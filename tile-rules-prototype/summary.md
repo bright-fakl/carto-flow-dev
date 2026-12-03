@@ -5,7 +5,7 @@ kind: investigation
 topic: symbol
 project: carto-flow
 related: tile-layout-review
-date: 2026-12-03 22:00
+date: 2026-12-03 23:30
 inputs: US states, Europe, Africa, South America, Asia; North America run once with the code frozen. Hexagon lattice, default settings.
 ---
 ## Prototype
@@ -52,3 +52,31 @@ All rules hold and the contact scores improve, but the placement is wrong: Panam
 ## Not verified
 
 Squares, other compactness values, grouped input, larger maps and run time above about 50 regions.
+
+## Second round: direction rule and push limit
+
+Added rule: neighbors do not point more than 90 degrees away from their true direction. No region may move more than 2 tile steps farther from its centroid than in the starting layout; separation yields when it would need more. Variant "replace": the search starts from the tiles layout without the contact descent. Unseen maps, fixed before the run: congressional districts of New York and California, one tile each. Both are a single landmass.
+
+Broken: borders / landmass pieces / touching foreign pairs / opposite neighbors. Order error: share of all region pairs, neighbors or not, that point more than 90 degrees away from their true direction.
+
+| map | layout | broken | touching | false contacts | order error | mean displacement |
+|---|---|---|---|---|---|---|
+| New York (unseen) | tiles | 0/0/0/4 | .60 | 28 | .014 | 1.66 |
+| New York (unseen) | replace | 0/0/0/0 | .84 | 14 | .000 | 1.70 |
+| New York (unseen) | grid | 1/0/0/3 | .84 | 8 | .011 | 1.23 |
+| California (unseen) | tiles | 1/0/0/7 | .70 | 36 | .006 | 1.35 |
+| California (unseen) | replace | 0/0/0/0 | .69 | 35 | .000 | 1.35 |
+| California (unseen) | grid | 0/0/0/6 | .73 | 28 | .007 | 1.24 |
+| States | replace | 0/0/0/0 | .80 (.79) | 24 (30) | .000 (.002) | .77 (.79) |
+| Europe | replace | 0/0/0/0 | .75 (.77) | 21 (20) | .000 (.003) | .68 (.60) |
+| Africa | replace | 0/0/0/0 | .69 (.73) | 37 (37) | .000 (.004) | .57 (.65) |
+| South America | replace | 0/0/0/0 | .65 (.70) | 4 (7) | .000 (.013) | .52 (.47) |
+| Asia | replace | 0/0/0/0 | .64 (.72) | 39 (35) | .005 (.006) | 1.17 (.97) |
+| North America | replace | 0/0/1/0 | 1.00 (.75) | 6 (18) | .072 (.111) | 1.52 (1.25) |
+
+Values in parentheses: tiles layout today. Script `rules2.py`.
+
+![Unseen maps](fig2_unseen.png)
+![Development maps](fig2_dev.png)
+
+Remaining: in North America the Caribbean islands are still scattered, and Cyprus (Asia) is still far northwest. Neither unseen map contains islands, so this case has not passed on new data.
