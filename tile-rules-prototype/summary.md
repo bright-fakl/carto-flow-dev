@@ -107,3 +107,11 @@ Observations:
 - The score agrees with the visual judgments on Europe, Asia, Florida and China. It does not capture the overall shape of the New York districts.
 - The large-water exemption is wrong: it accepts a tile that merely lies near any water body found in the input. In Asia it hides the empty tile between China, Myanmar, Thailand, Laos and the Koreas, next to which Laos and Vietnam touch South Korea.
 - New York and California change under the hole rule although their round-2 results have no holes: the round-2 search passes through intermediate states with holes, which the rule rejects (8 and 4 districts end on other tiles).
+
+## Round 4: false-contact cost grows with the input distance
+
+`rules4.py`: cost `0.5 * min(gap, 4)`, gap in tile steps (flat 0.5 before). `rules4b.py`: cost `0.5 * clip(gap, 1, 4)`. Holes are not a rule in either. Figures `fig4_*.png`, `fig4b_*.png`, `fig4_asia_ny.png`.
+
+- First version: near contacts become cheaper, and the search compacts. Asia and North America improve; US states, Africa, South America and New York get worse (South Carolina, Egypt, Venezuela move inland; New York loses touching borders, .84 to .71).
+- With the 0.5 minimum: only Asia and New York change. Asia 39 to 31 false contacts, 15 to 10 between regions over one tile apart; New York 14 to 9 and 4 to 1, touching unchanged, edge-and-side error .17 to .28.
+- Laos and Vietnam still touch South Korea. Single moves of South Korea, and a shift of both Koreas, remove the contacts and lower the energy, but each breaks one rule (landmasses apart, essential border, or neighbor direction).
