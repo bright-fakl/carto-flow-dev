@@ -1,0 +1,156 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #211: &quot;Tiles layout: hole limit and anchors&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #211: &quot;Tiles layout: hole limit and anchors&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/211">https://github.com/bright-fakl/carto-flow/pull/211</a></dd>
+<dt>Branch</dt><dd>feat/tiles-constraints</dd>
+<dt>Base</dt><dd>feat/tiles-layout</dd>
+<dt>Created</dt><dd>2026-12-02 12:00</dd>
+<dt>Before</dt><dd>TileLayout without the options (feat/tiles-layout)</dd>
+<dt>After</dt><dd>TileLayout with max_hole_tiles or anchors</dd>
+<dt>Inputs</dt><dd>49 contiguous US states, all 52 states and territories (inset example), 432 congressional districts grouped by state, Europe without Russia, Africa.</dd>
+</dl>
+<p class="desc">Draft. Two options of TileLayout, off by default. max_hole_tiles fills holes; anchors sets the position of selected regions or groups. Compared with the options off on US states, districts by state, Europe and Africa.</p>
+<h2>Change</h2>
+<ul><li><code>max_hole_tiles=N</code>: holes (unused tiles enclosed by used tiles) of more than <code>N</code> tiles are filled. Tile counts are unchanged. The tiles of a hole become usable and get a cost on being left unused, the assignment is solved again, and the contact descent rejects moves that create a larger hole.</li><li><code>anchors={label: (x, y) | {&quot;relative_to&quot;: label, &quot;offset&quot;: (dx, dy)}}</code>: a region of one tile is fixed to the nearest lattice tile; a region or group of more tiles has its geometry moved to the position. The lattice window grows on opposite sides to hold outside anchors, so the original tiles keep their positions. <code>compactness</code> refers to the original window.</li><li><code>TileMetrics.n_holes</code> and <code>n_hole_tiles</code>.</li></ul>
+<p>With both options at their default, tile positions and source regions are identical to the base branch in 24 of 24 cases (states, districts, Europe, Africa; compactness 0.25, 0.75, 1; with and without pre-morph).</p>
+<h2>Hole limit</h2>
+<p><code>max_hole_tiles=0</code> over hexagon and square lattices, three <code>components</code> modes, compactness 0, 0.25 and 0.5, with and without pre-morph: 36 configurations per input, 144 in total.</p>
+<table>
+<tr><th>input</th><th>configurations with holes before</th><th>with holes after</th></tr>
+<tr><td>States</td><td>18</td><td>0</td></tr>
+<tr><td>Districts by state</td><td>6</td><td>0</td></tr>
+<tr><td>Europe</td><td>2</td><td>0</td></tr>
+<tr><td>Africa</td><td>10</td><td>0</td></tr>
+</table>
+<p>Change over the 36 configurations that had holes (after minus before). All keep exact tile counts and have no split group.</p>
+<table>
+<tr><th>measure</th><th>mean</th><th>range</th></tr>
+<tr><td>mean displacement (tile steps)</td><td>+0.004</td><td>-0.05 to +0.05</td></tr>
+<tr><td>max displacement (tile steps)</td><td>+0.03</td><td>0 to +0.30</td></tr>
+<tr><td>share of true neighbors touching</td><td>-0.002</td><td>-0.019 to +0.014</td></tr>
+<tr><td>false contacts</td><td>+1.7</td><td>0 to +4</td></tr>
+<tr><td>runtime (s), 0.93 before</td><td>+0.11</td><td>-0.18 to +0.68</td></tr>
+</table>
+<p>Figures, up to three configurations per input with the most hole tiles; holes are outlined in red.</p>
+<p>!<a href="fig_holes_states.png">States</a> !<a href="fig_holes_districts.png">Districts by state</a> !<a href="fig_holes_europe.png">Europe</a> !<a href="fig_holes_africa.png">Africa</a></p>
+<h2>Anchors</h2>
+<p>Hexagon lattice, compactness 0.5. Anchored regions are outlined in red. Mean displacement is measured from the input geometries, so it includes the requested move.</p>
+<p>!<a href="fig_anchors_states.png">Insets</a> !<a href="fig_anchors_other.png">Other examples</a></p>
+<table>
+<tr><th>example</th><th>mean displacement</th><th>touching</th><th>false contacts</th><th>split groups</th><th>hole tiles</th></tr>
+<tr><td>Alaska and Hawaii insets</td><td>0.69 to 1.25</td><td>.79 to .80</td><td>26 to 25</td><td>0 to 0</td><td>1 to 1</td></tr>
+<tr><td>the same, pre-morph</td><td>0.96 to 1.25</td><td>.81 to .79</td><td>24 to 31</td><td>0 to 0</td><td>0 to 0</td></tr>
+<tr><td>Africa, Madagascar 2 steps east</td><td>0.59 to 0.64</td><td>.72 to .74</td><td>31 to 31</td><td>0 to 0</td><td>1 to 2</td></tr>
+<tr><td>Europe, Iceland 3 steps east, 1 south</td><td>0.67 to 0.84</td><td>.77 to .68</td><td>18 to 19</td><td>0 to 0</td><td>0 to 0</td></tr>
+<tr><td>States, Florida 2 steps east</td><td>0.71 to 0.66</td><td>.77 to .71</td><td>33 to 35</td><td>0 to 0</td><td>0 to 0</td></tr>
+<tr><td>Districts, Florida group 4 steps east</td><td>1.64 to 1.75</td><td>.79 to .79</td><td>24 to 25</td><td>0 to 1</td><td>0 to 3</td></tr>
+<tr><td>the same, pre-morph</td><td>2.36 to 2.37</td><td>.84 to .84</td><td>25 to 26</td><td>0 to 0</td><td>0 to 0</td></tr>
+</table>
+<h2>Limits</h2>
+<ul><li>An anchor changes the placement of other regions, also far from it. In the Europe example Spain and Portugal separate from France, and the share of touching neighbors falls from .77 to .68.</li><li>Moving a group far from its neighbors can split a group. Districts with the Florida group moved east, without pre-morph: one split group at 4 and 6 steps at compactness 0.5, none at 1 to 3 steps, and none at 4 and 6 steps at compactness 0.25 or 0.75. The layout warns.</li><li><code>max_hole_tiles=0</code> fills the holes of those runs but does not remove the split.</li><li>A region anchored away from its neighbors leaves unused tiles between them. The anchor takes precedence over contact.</li></ul>
+<h2>Checks</h2>
+<p>Tiles tests: 55 passed. ruff and mypy (tiles package) clean.</p>
+<p>Reproduce with <code>compare.py</code> (<code>holes</code>, <code>anchors</code>, <code>defaults OUT.json</code>); tables in <code>holes.csv</code> and <code>anchors.csv</code>.</p>
+<div class="figure">
+<img src="fig_anchors_other.png" alt="fig_anchors_other.png">
+<p class="caption">fig_anchors_other.png</p>
+</div><div class="figure">
+<img src="fig_anchors_states.png" alt="fig_anchors_states.png">
+<p class="caption">fig_anchors_states.png</p>
+</div><div class="figure">
+<img src="fig_holes_africa.png" alt="fig_holes_africa.png">
+<p class="caption">fig_holes_africa.png</p>
+</div><div class="figure">
+<img src="fig_holes_districts.png" alt="fig_holes_districts.png">
+<p class="caption">fig_holes_districts.png</p>
+</div><div class="figure">
+<img src="fig_holes_europe.png" alt="fig_holes_europe.png">
+<p class="caption">fig_holes_europe.png</p>
+</div><div class="figure">
+<img src="fig_holes_states.png" alt="fig_holes_states.png">
+<p class="caption">fig_holes_states.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
