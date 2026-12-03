@@ -51,6 +51,10 @@ def load(case):
     w = load_world()
     if case == "europe":
         g = w[(w.continent == "Europe") & (w["name"] != "Russia")].to_crs("EPSG:3035")
+        window = shapely.box(0.9e6, 0.5e6, 7.5e6, 8.5e6)  # overseas territories lie outside
+        g["geometry"] = [
+            shapely.union_all([p for p in getattr(x, "geoms", [x]) if p.intersects(window)]) for x in g.geometry
+        ]
     else:
         g = w[w.continent == "Africa"].to_crs("ESRI:102022")
     g = g.reset_index(drop=True)
