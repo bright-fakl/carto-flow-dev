@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Tiles layout: contact scoring prototype&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Tiles layout: contact scoring prototype&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>investigation</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-03 18:00</dd>
+<dt>Inputs</dt><dd>49 contiguous US states, Europe without Russia and overseas territories, Africa; hexagon lattice; compactness 0.25, 0.5, 1.</dd>
+</dl>
+<p class="desc">Prototype, not committed to carto-flow. An isolation penalty and a linear gap penalty in the contact descent, compared with the current score on US states, Europe and Africa.</p>
+<h2>Variants</h2>
+<p>The current score adds 0.5 times the squared hop gap, capped at 9, for each pair of neighbors that does not touch. Prototype: an extra 2 for each region that touches none of its neighbors, and 0.5 times the hop gap, capped at 3.</p>
+<p>Means over the nine runs; detached is the total number of regions that touch none of their neighbors.</p>
+<table>
+<tr><th>variant</th><th>mean displacement</th><th>max displacement</th><th>touching</th><th>false contacts</th><th>detached</th></tr>
+<tr><td>current</td><td>0.791</td><td>1.82</td><td>.722</td><td>33.4</td><td>4</td></tr>
+<tr><td>isolation</td><td>0.797</td><td>1.88</td><td>.723</td><td>33.4</td><td>1</td></tr>
+<tr><td>gap cap 4</td><td>0.787</td><td>1.84</td><td>.725</td><td>33.1</td><td>5</td></tr>
+<tr><td>gap linear</td><td>0.794</td><td>1.92</td><td>.743</td><td>31.4</td><td>6</td></tr>
+<tr><td>gap flat</td><td>0.801</td><td>1.96</td><td>.744</td><td>31.2</td><td>7</td></tr>
+<tr><td>isolation + cap 4</td><td>0.795</td><td>1.85</td><td>.725</td><td>33.2</td><td>0</td></tr>
+<tr><td>isolation + linear (prototype)</td><td>0.802</td><td>1.90</td><td>.738</td><td>32.0</td><td>1</td></tr>
+<tr><td>isolation + flat</td><td>0.802</td><td>1.89</td><td>.739</td><td>31.8</td><td>1</td></tr>
+</table>
+<p>With isolation + linear, no run touches less or has more false contacts than the current score.</p>
+<h2>Figures</h2>
+<p>Detached regions are outlined in red.</p>
+<p>!<a href="fig_c025.png">Compactness 0.25</a> !<a href="fig_c050.png">Compactness 0.5</a> !<a href="fig_c100.png">Compactness 1</a></p>
+<h2>Seen in the figures</h2>
+<ul><li>Denmark (Europe, c = .5 and 1) and Guinea-Bissau (Africa, c = 1) are attached; Maine stays detached at c = 1.</li><li>California and Arizona sit better at c = .25 and .5.</li><li>Worse placement despite equal or better scores: Italy moves north of Bosnia (Europe, c = .25 and .5); Connecticut, New Jersey and Rhode Island are reordered (states, c = .25); New Hampshire and Vermont swap sides and Alabama moves north of Mississippi (states, c = 1).</li><li>Spain and Portugal still do not touch France at c = .25 and .5.</li></ul>
+<h2>Not verified</h2>
+<p>Grouped input does not use the contact descent. Pre-morph, square lattices, other weights of the isolation penalty and tests were not run. Change in <code>prototype.patch</code>; script <code>variants.py</code> (run against a source copy with the patch applied).</p>
+<div class="figure">
+<img src="fig_c025.png" alt="fig_c025.png">
+<p class="caption">fig_c025.png</p>
+</div><div class="figure">
+<img src="fig_c050.png" alt="fig_c050.png">
+<p class="caption">fig_c050.png</p>
+</div><div class="figure">
+<img src="fig_c100.png" alt="fig_c100.png">
+<p class="caption">fig_c100.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

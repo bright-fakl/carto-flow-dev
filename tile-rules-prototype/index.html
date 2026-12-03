@@ -1,0 +1,204 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Tiles layout: rule-enforcing prototype&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Tiles layout: rule-enforcing prototype&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>investigation</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../tile-layout-review/index.html">&quot;Tiles layout: review of the approach&quot;</a> <span class="meta">(investigation)</span></dd>
+<dt>Created</dt><dd>2026-12-03 23:30</dd>
+<dt>Inputs</dt><dd>US states, Europe, Africa, South America, Asia; North America run once with the code frozen. Hexagon lattice, default settings.</dd>
+</dl>
+<p class="desc">Prototype, not part of carto-flow. A search after the tiles layout enforces essential borders, one piece per landmass and separation of landmasses. Five development maps and North America as an unseen map.</p>
+<h2>Prototype</h2>
+<p>Rules, derived from the input map without parameters: borders whose removal separates the neighbor graph must touch; the tiles of one landmass form one piece; tiles of different landmasses do not touch. The search starts from the default result of the tiles layout and uses swaps, relocations and rigid shifts of region blocks. It accepts a move when 100 times the graded rule violation plus the current contact energy drops. Allocation limits are ignored in this step. Contact weights are unchanged.</p>
+<p>Broken: essential borders / extra landmass pieces / touching pairs of different landmasses.</p>
+<table>
+<tr><th>map</th><th>layout</th><th>broken</th><th>touching</th><th>false contacts</th><th>wrong direction</th><th>mean displacement</th></tr>
+<tr><td>States</td><td>tiles</td><td>0/0/0</td><td>.79</td><td>30</td><td>.02</td><td>.79</td></tr>
+<tr><td>States</td><td>tiles + rules</td><td>0/0/0</td><td>.82</td><td>26</td><td>.02</td><td>.77</td></tr>
+<tr><td>States</td><td>grid</td><td>0/0/0</td><td>.83</td><td>14</td><td>.00</td><td>.73</td></tr>
+<tr><td>Europe</td><td>tiles</td><td>1/1/3</td><td>.77</td><td>20</td><td>.03</td><td>.60</td></tr>
+<tr><td>Europe</td><td>tiles + rules</td><td>0/0/0</td><td>.79</td><td>16</td><td>.04</td><td>.68</td></tr>
+<tr><td>Europe</td><td>grid</td><td>1/1/1</td><td>.72</td><td>18</td><td>.11</td><td>1.14</td></tr>
+<tr><td>Africa</td><td>tiles</td><td>0/0/1</td><td>.73</td><td>37</td><td>.05</td><td>.65</td></tr>
+<tr><td>Africa</td><td>tiles + rules</td><td>0/0/0</td><td>.73</td><td>36</td><td>.05</td><td>.65</td></tr>
+<tr><td>Africa</td><td>grid</td><td>0/0/0</td><td>.72</td><td>29</td><td>.02</td><td>.59</td></tr>
+<tr><td>South America</td><td>tiles</td><td>0/0/0</td><td>.70</td><td>7</td><td>.04</td><td>.47</td></tr>
+<tr><td>South America</td><td>tiles + rules</td><td>0/0/0</td><td>.78</td><td>4</td><td>.04</td><td>.51</td></tr>
+<tr><td>South America</td><td>grid</td><td>0/0/0</td><td>.78</td><td>3</td><td>.04</td><td>.75</td></tr>
+<tr><td>Asia</td><td>tiles</td><td>2/2/6</td><td>.72</td><td>35</td><td>.08</td><td>.97</td></tr>
+<tr><td>Asia</td><td>tiles + rules</td><td>0/0/0</td><td>.75</td><td>35</td><td>.04</td><td>1.09</td></tr>
+<tr><td>Asia</td><td>grid</td><td>5/1/1</td><td>.63</td><td>28</td><td>.14</td><td>1.35</td></tr>
+<tr><td>North America (unseen)</td><td>tiles</td><td>2/2/15</td><td>.75</td><td>18</td><td>.25</td><td>1.25</td></tr>
+<tr><td>North America (unseen)</td><td>tiles + rules</td><td>0/0/0</td><td>.92</td><td>3</td><td>.42</td><td>1.84</td></tr>
+<tr><td>North America (unseen)</td><td>grid</td><td>2/1/9</td><td>.67</td><td>15</td><td>.25</td><td>1.44</td></tr>
+</table>
+<p>Search time 0 to 4 s.</p>
+<h2>Development maps</h2>
+<p>Rule violations are outlined in red.</p>
+<p>!<a href="fig_dev.png">Development maps</a></p>
+<h2>Unseen map</h2>
+<p>!<a href="fig_n-america.png">North America</a></p>
+<p>All rules hold and the contact scores improve, but the placement is wrong: Panama lies northwest of Costa Rica, Belize and El Salvador lie east of the United States, and the Caribbean islands are scattered, Cuba far to the south. No rule protects direction or limits how far a landmass is pushed. In Asia, Cyprus is pushed far to the northwest for the same reason.</p>
+<h2>Not verified</h2>
+<p>Squares, other compactness values, grouped input, larger maps and run time above about 50 regions.</p>
+<h2>Second round: direction rule and push limit</h2>
+<p>Added rule: neighbors do not point more than 90 degrees away from their true direction. No region may move more than 2 tile steps farther from its centroid than in the starting layout; separation yields when it would need more. Variant &quot;replace&quot;: the search starts from the tiles layout without the contact descent. Unseen maps, fixed before the run: congressional districts of New York and California, one tile each. Both are a single landmass.</p>
+<p>Broken: borders / landmass pieces / touching foreign pairs / opposite neighbors. Order error: share of all region pairs, neighbors or not, that point more than 90 degrees away from their true direction.</p>
+<table>
+<tr><th>map</th><th>layout</th><th>broken</th><th>touching</th><th>false contacts</th><th>order error</th><th>mean displacement</th></tr>
+<tr><td>New York (unseen)</td><td>tiles</td><td>0/0/0/4</td><td>.60</td><td>28</td><td>.014</td><td>1.66</td></tr>
+<tr><td>New York (unseen)</td><td>replace</td><td>0/0/0/0</td><td>.84</td><td>14</td><td>.000</td><td>1.70</td></tr>
+<tr><td>New York (unseen)</td><td>grid</td><td>1/0/0/3</td><td>.84</td><td>8</td><td>.011</td><td>1.23</td></tr>
+<tr><td>California (unseen)</td><td>tiles</td><td>1/0/0/7</td><td>.70</td><td>36</td><td>.006</td><td>1.35</td></tr>
+<tr><td>California (unseen)</td><td>replace</td><td>0/0/0/0</td><td>.69</td><td>35</td><td>.000</td><td>1.35</td></tr>
+<tr><td>California (unseen)</td><td>grid</td><td>0/0/0/6</td><td>.73</td><td>28</td><td>.007</td><td>1.24</td></tr>
+<tr><td>States</td><td>replace</td><td>0/0/0/0</td><td>.80 (.79)</td><td>24 (30)</td><td>.000 (.002)</td><td>.77 (.79)</td></tr>
+<tr><td>Europe</td><td>replace</td><td>0/0/0/0</td><td>.75 (.77)</td><td>21 (20)</td><td>.000 (.003)</td><td>.68 (.60)</td></tr>
+<tr><td>Africa</td><td>replace</td><td>0/0/0/0</td><td>.69 (.73)</td><td>37 (37)</td><td>.000 (.004)</td><td>.57 (.65)</td></tr>
+<tr><td>South America</td><td>replace</td><td>0/0/0/0</td><td>.65 (.70)</td><td>4 (7)</td><td>.000 (.013)</td><td>.52 (.47)</td></tr>
+<tr><td>Asia</td><td>replace</td><td>0/0/0/0</td><td>.64 (.72)</td><td>39 (35)</td><td>.005 (.006)</td><td>1.17 (.97)</td></tr>
+<tr><td>North America</td><td>replace</td><td>0/0/1/0</td><td>1.00 (.75)</td><td>6 (18)</td><td>.072 (.111)</td><td>1.52 (1.25)</td></tr>
+</table>
+<p>Values in parentheses: tiles layout today. Script <code>rules2.py</code>.</p>
+<p>!<a href="fig2_unseen.png">Unseen maps</a> !<a href="fig2_dev.png">Development maps</a></p>
+<p>Remaining: in North America the Caribbean islands are still scattered, and Cyprus (Asia) is still far northwest. Neither unseen map contains islands, so this case has not passed on new data.</p>
+<h2>Round 3: chain moves for holes, edge-and-side score</h2>
+<p>Changes (<code>rules3.py</code>, <code>fill_last.py</code>):</p>
+<ul><li>Holes count as broken rules. A hole is an enclosed set of empty tiles surrounded by one landmass and not at a large water body of the input.</li><li>Chain move: up to four regions shift one after another into a hole until the vacated tile borders the outside.</li><li>Edge-and-side score (measured, not used by the search): for each region on the input coast or outer border, whether it is on the outside of the layout and faces roughly the same direction. Lower is better.</li></ul>
+<p>Two variants: holes as a rule during the whole search (<code>fig3_1.png</code>, <code>fig3_2.png</code>), and filling holes only after the round-2 search (<code>fig3_fill_last.png</code>).</p>
+<table>
+<tr><th>Map</th><th>Holes before/after</th><th>Touching, round 2 / filled last</th><th>False contacts</th><th>Edge-and-side error</th></tr>
+<tr><td>US states</td><td>1 / 0</td><td>.80 / .80</td><td>24 / 28</td><td>.27 / .28</td></tr>
+<tr><td>Africa</td><td>2 / 0</td><td>.69 / .69</td><td>37 / 39</td><td>.26 / .29</td></tr>
+<tr><td>South America</td><td>1 / 0</td><td>.65 / .65</td><td>4 / 8</td><td>.12 / .16</td></tr>
+<tr><td>Asia</td><td>1 / 0</td><td>.64 / .66</td><td>39 / 41</td><td>.43 / .44</td></tr>
+</table>
+<p>Observations:</p>
+<ul><li>Both variants remove every hole without breaking the other rules.</li><li>As a rule during the whole search, New York and California get worse although they had no holes.</li><li>Filling afterwards leaves them unchanged, but the fills move coastal regions inward: Florida ends up between Alabama and South Carolina, Libya leaves the coast and a notch opens beside Tunisia, Venezuela moves inland. The unfilled maps keep the outline better.</li><li>The edge-and-side error rises for every filled map, so it registers these losses. A fill chosen or rejected by this score has not been tried.</li><li>The score agrees with the visual judgments on Europe, Asia, Florida and China. It does not capture the overall shape of the New York districts.</li><li>The large-water exemption is wrong: it accepts a tile that merely lies near any water body found in the input. In Asia it hides the empty tile between China, Myanmar, Thailand, Laos and the Koreas, next to which Laos and Vietnam touch South Korea.</li><li>New York and California change under the hole rule although their round-2 results have no holes: the round-2 search passes through intermediate states with holes, which the rule rejects (8 and 4 districts end on other tiles).</li></ul>
+<h2>Round 4: false-contact cost grows with the input distance</h2>
+<p><code>rules4.py</code>: cost <code>0.5 * min(gap, 4)</code>, gap in tile steps (flat 0.5 before). <code>rules4b.py</code>: cost <code>0.5 * clip(gap, 1, 4)</code>. Holes are not a rule in either. Figures <code>fig4_*.png</code>, <code>fig4b_*.png</code>, <code>fig4_asia_ny.png</code>.</p>
+<ul><li>First version: near contacts become cheaper, and the search compacts. Asia and North America improve; US states, Africa, South America and New York get worse (South Carolina, Egypt, Venezuela move inland; New York loses touching borders, .84 to .71).</li><li>With the 0.5 minimum: only Asia and New York change. Asia 39 to 31 false contacts, 15 to 10 between regions over one tile apart; New York 14 to 9 and 4 to 1, touching unchanged, edge-and-side error .17 to .28.</li><li>Laos and Vietnam still touch South Korea. Single moves of South Korea, and a shift of both Koreas, remove the contacts and lower the energy, but each breaks one rule (landmasses apart, essential border, or neighbor direction).</li></ul>
+<div class="figure">
+<img src="compare_1.png" alt="compare_1.png">
+<p class="caption">compare_1.png</p>
+</div><div class="figure">
+<img src="compare_2.png" alt="compare_2.png">
+<p class="caption">compare_2.png</p>
+</div><div class="figure">
+<img src="fig2_dev.png" alt="fig2_dev.png">
+<p class="caption">fig2_dev.png</p>
+</div><div class="figure">
+<img src="fig2_unseen.png" alt="fig2_unseen.png">
+<p class="caption">fig2_unseen.png</p>
+</div><div class="figure">
+<img src="fig3_1.png" alt="fig3_1.png">
+<p class="caption">fig3_1.png</p>
+</div><div class="figure">
+<img src="fig3_2.png" alt="fig3_2.png">
+<p class="caption">fig3_2.png</p>
+</div><div class="figure">
+<img src="fig3_fill_last.png" alt="fig3_fill_last.png">
+<p class="caption">fig3_fill_last.png</p>
+</div><div class="figure">
+<img src="fig4_1.png" alt="fig4_1.png">
+<p class="caption">fig4_1.png</p>
+</div><div class="figure">
+<img src="fig4_2.png" alt="fig4_2.png">
+<p class="caption">fig4_2.png</p>
+</div><div class="figure">
+<img src="fig4_asia_ny.png" alt="fig4_asia_ny.png">
+<p class="caption">fig4_asia_ny.png</p>
+</div><div class="figure">
+<img src="fig4b_1.png" alt="fig4b_1.png">
+<p class="caption">fig4b_1.png</p>
+</div><div class="figure">
+<img src="fig4b_2.png" alt="fig4b_2.png">
+<p class="caption">fig4b_2.png</p>
+</div><div class="figure">
+<img src="fig_dev.png" alt="fig_dev.png">
+<p class="caption">fig_dev.png</p>
+</div><div class="figure">
+<img src="fig_n-america.png" alt="fig_n-america.png">
+<p class="caption">fig_n-america.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
