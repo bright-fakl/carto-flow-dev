@@ -105,4 +105,5 @@ Observations:
 - Filling afterwards leaves them unchanged, but the fills move coastal regions inward: Florida ends up between Alabama and South Carolina, Libya leaves the coast and a notch opens beside Tunisia, Venezuela moves inland. The unfilled maps keep the outline better.
 - The edge-and-side error rises for every filled map, so it registers these losses. A fill chosen or rejected by this score has not been tried.
 - The score agrees with the visual judgments on Europe, Asia, Florida and China. It does not capture the overall shape of the New York districts.
-- The large-water exemption is implemented but not verified on a map with a Black Sea or Caspian Sea enclosed by regions.
+- The large-water exemption is wrong: it accepts a tile that merely lies near any water body found in the input. In Asia it hides the empty tile between China, Myanmar, Thailand, Laos and the Koreas, next to which Laos and Vietnam touch South Korea.
+- New York and California change under the hole rule although their round-2 results have no holes: the round-2 search passes through intermediate states with holes, which the rule rejects (8 and 4 districts end on other tiles).
