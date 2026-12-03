@@ -6,7 +6,7 @@ Reproduce (from a carto-flow checkout that has the tiles layout, with its enviro
     uv run python compare.py states     # one use case
 
 Use cases: states (49 contiguous US states, one tile each), districts (432 congressional
-districts grouped by state), europe (38 regions without Russia), africa (51 regions).
+districts grouped by state), europe (38 regions without Russia and without overseas territories), africa (51 regions).
 All with the hexagon lattice. Each layout builds its own lattice: the mosaic layout calibrates its
 tile size so that the tiles overlapping the input match the tile budget, grid and tiles use a tile
 with the area of one needed tile; tile sizes (and so displacements in tile steps, pockets and
@@ -81,6 +81,11 @@ def load_case(case):
     if case == "europe":
         g = w[w.continent == "Europe"].to_crs("EPSG:3035")
         g = g[g["name"] != "Russia"].reset_index(drop=True)
+        # overseas territories (French Guiana among them) lie outside this window in EPSG:3035
+        window = shapely.box(0.9e6, 0.5e6, 7.5e6, 8.5e6)
+        g["geometry"] = [
+            shapely.union_all([p for p in getattr(x, "geoms", [x]) if p.intersects(window)]) for x in g.geometry
+        ]
         from europe_iso import ISO
 
         labels = [ISO.get(n, short_labels([n])[0]) for n in g["name"]]
