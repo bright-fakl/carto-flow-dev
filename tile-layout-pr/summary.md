@@ -9,10 +9,10 @@ url: https://github.com/bright-fakl/carto-flow/pull/210
 branch: feat/tiles-layout
 base: main
 related: tile-layout-unification
-date: 2026-11-07 12:00
+date: 2026-12-03 12:00
 before: main; grid (one tile per region, energy-based) and mosaic (tile_count and group_by, morph then Hungarian and repair) are separate algorithms
 after: feat/tiles-layout (draft); "tiles" is a third layout, grid and mosaic unchanged
-inputs: US states (49), 432 congressional districts grouped by state, Europe without Russia (38 regions), Africa; hexagon lattice; tiles at compactness 0.25 and 1, with and without pre-morph; grid and mosaic at their defaults.
+inputs: US states (49), 432 congressional districts grouped by state, Europe without Russia and overseas territories (38 regions), Africa; hexagon lattice; tiles at compactness 0.25 and 1, with and without pre-morph; grid and mosaic at their defaults.
 ---
 ## Change
 
@@ -28,10 +28,10 @@ Mean/max displacement in tile steps; touching of truly adjacent pairs (plain/bor
 
 | case | grid | mosaic | tiles c=.25 | tiles c=1 | tiles c=1 pre-morph |
 |---|---|---|---|---|---|
-| States | .73/1.8, .83/.88, 14 | .86/1.8, .65/.74, 45 | .62/1.6, .78/.86, 30 | 1.48/3.2, .73/.79, 37 | .93/2.2, .80/.85, 32 |
-| Districts by state | 3.90/9.7, .72/.73, 122, split 37/77 | 2.54/5.0, .83/.87, 25, 0/0 | 1.56/3.8, .81/.88, 21, 0/0 | 4.23/7.5, .81/.87, 33, split 1/5 | 2.55/4.6, .83/.90, 25, 0/0 |
-| Europe | 1.80/3.1, .79/.77, 9 | .91/1.9, .63/.73, 38 | .84/2.7, .72/.76, 22 | 1.03/2.3, .69/.72, 29 | .94/2.6, .76/.83, 31 |
-| Africa | .59/1.8, .72/.74, 29 | .82/2.2, .51/.54, 63 | .62/1.6, .71/.73, 32 | .85/1.9, .67/.69, 50 | .78/2.0, .69/.69, 47 |
+| States | 0.73/1.8, 0.83/0.88, 14 | 0.86/1.8, 0.65/0.74, 45 | 0.61/1.2, 0.75/0.82, 36 | 1.48/3.2, 0.73/0.79, 37 | 0.93/2.2, 0.80/0.85, 32 |
+| Districts by state | 3.90/9.7, 0.72/0.73, 122, split 37/77 | 2.54/5.0, 0.83/0.87, 25 | 1.56/3.8, 0.81/0.88, 21 | 4.23/7.5, 0.81/0.87, 33, split 1/5 | 2.55/4.6, 0.83/0.90, 25 |
+| Europe | 1.14/2.1, 0.72/0.76, 18 | 0.94/3.5, 0.52/0.57, 47 | 0.62/1.5, 0.72/0.77, 21 | 1.04/2.4, 0.66/0.75, 36 | 0.80/2.5, 0.73/0.76, 31 |
+| Africa | 0.59/1.8, 0.72/0.74, 29 | 0.82/2.2, 0.51/0.54, 63 | 0.58/1.5, 0.72/0.75, 37 | 0.85/1.9, 0.67/0.69, 50 | 0.78/2.0, 0.69/0.69, 47 |
 
 Runtime: 0.2 to 1.2 s for tiles on ungrouped input, 1.8 to 2.8 s on districts; mosaic on districts 6.8 s.
 
@@ -45,11 +45,18 @@ Figures (one per use case, one panel per layout and variant, fixed colors per re
 
 - On grouped input tiles beats grid (grid splits 37 of 49 states; tiles splits 0, or 1 at c = 1) and matches mosaic at c = .25 and with pre-morph at c = 1 (2.55 against 2.54 mean displacement).
 - On ungrouped input tiles beats mosaic on touching and false contacts.
-- Tiles is worse than grid on ungrouped touching and false contacts (states .78 against .83 with 30 against 14 false contacts; Europe .72 against .79 with 22 against 9; Africa .71 against .72 with 32 against 29). Raising the false-contact penalty to .75 or 1.0 did not pass the criteria on all datasets (displacement or touching worsened), so it stays at .5.
+- Against grid on ungrouped input: on Europe tiles at c = .25 has lower displacement (.62 against 1.14), equal touching (.72) and 21 against 18 false contacts. On states grid has more touching (.83 against .75) and fewer false contacts (14 against 36). On Africa touching is equal (.72) with 37 against 29 false contacts.
 - At c = 1 mosaic is better on districts without pre-morph (2.54 against 4.23).
-- Pre-morph helps at c = 1 on states and districts and adds under 0.3 s.
-- Europe at c = .25: the UK and Ireland land part is allocated before the largest part; max displacement 3.5 became 2.7 (4.4 became 2.2 with pre-morph) at a cost of 4 false contacts.
-- `protect_contacts` has a small, mixed effect (Europe c = 1: 49 to 50 true contacts, states identical).
+
+## Fixes after the first version
+
+![Before and after](fig_fixes.png)
+
+- Contact descent: pockets are compared on the same tiles before and after a move. Before, leaving a pocket behind scored as an improvement, which detached regions (Tunisia). On states at c = .25 false contacts rise from 30 to 36 and touching drops from .78 to .75; on Africa at c = .25 false contacts rise from 32 to 37.
+- `connected` and `spaced`: land parts are placed against the tiles the earlier parts need, and all parts take spare tiles in turn. Europe, `connected`, c = 0: max displacement 15.8 to 2.8 tile steps.
+- Europe input no longer contains overseas territories (French Guiana shifted France by about 1.9 tiles and widened the window). The Europe column is not comparable with the first version of this page; the "before" Europe panels above use the old input. The layout now warns about such geometries.
+- A false-contact weight of 1.0 improves the mean scores (false contacts 29.6 against 33.4) but detaches Tunisia, Gambia and Lesotho and misorders Maine, so the weight stays at .5. At .6 and .75 the changes are marginal.
+- Remaining: Spain and Portugal do not touch France at c = .25; Maine and Denmark touch no true neighbor in some settings.
 
 ## Review
 
@@ -60,6 +67,8 @@ A separate critic agent reviewed the first version: full suite, adversarial chec
 Full suite 2124 passed, 2 skipped, 4 xfailed; ruff check, ruff format and mypy clean; 34 new tests. Scaling on synthetic grids (before the last fixes): 100 regions 0.5 s, 289 regions 1.0 s, 576 regions 2.8 s, 1024 regions 8.1 s at 450 MB.
 
 ## What was not verified
+
+- The critic review ran before the fixes. After them the tiles and adjacency tests and CI cover the change; the scaling numbers were not rerun.
 
 - Docs build (the gallery plugin fails on this machine's clock; nav and links checked by reading).
 - Counties and other sizes above about 1000 regions; contiguity at c = 1 is not guaranteed (0 to 2 split groups on some lattice offsets).
