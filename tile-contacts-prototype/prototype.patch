@@ -1,0 +1,27 @@
+--- /home/fakl/carto-flow/.claude/worktrees/agent-a3e39ffc669fdda81/src/carto_flow/symbol_cartogram/layouts/tiles/_descent.py	2026-12-03 00:05:19.262913318 -0500
++++ src/carto_flow/symbol_cartogram/layouts/tiles/_descent.py	2026-12-03 00:28:10.126522452 -0500
+@@ -12,6 +12,8 @@
+ 
+ _FALSE_CONTACT = 0.5  # energy of a touching pair of regions that are not neighbors
+ _HOP_CAP = 9.0  # cap of the squared hop gap of a neighboring pair that does not touch
++_ISOLATED = 0.0  # prototype: energy of a region that touches none of its neighbors
++_GAP_POWER = 2  # prototype
+ _RELOCATE_REACH = 2  # hops a region may move to a free tile
+ _SWAP_REACH = 3  # hops between two regions that may exchange their tiles
+ 
+@@ -127,9 +129,14 @@
+                         n_true += 1
+                     else:
+                         gap = hops[tile_of[g], tile_of[h]] - 1
+-                        energy += 0.5 * min(gap * gap, _HOP_CAP)
++                        energy += 0.5 * min(gap**_GAP_POWER, _HOP_CAP)
+                 elif touch:
+                     energy += _FALSE_CONTACT
++        if _ISOLATED:
++            for g in set(regions).union(*(neighbors_of.get(r, ()) for r in regions)):
++                mine = neighbors_of.get(g)
++                if mine and not any(tile_of[h] in nbr_sets[tile_of[g]] for h in mine):
++                    energy += _ISOLATED
+         tiles = set(around)
+         for t in list(tiles):
+             tiles.update(nbrs[t])
