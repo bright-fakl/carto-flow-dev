@@ -9,6 +9,8 @@ date: 2026-12-03
 inputs: US states, Europe, Africa, South America, Asia, North America, congressional districts of New York and California (development); Texas, Florida, Pennsylvania districts (held out, never looked at before the code was fixed). Hexagon lattice, one tile per region, one setting for all maps.
 ---
 
+> Sections 1 to 5 are the first round. After the owner's verdicts, section 6 replaces the equal-area reference as ground truth and supersedes the recommendation of section 5.
+
 ## 1. What was missing in the framing
 
 1. **Wrong reference shape.** With one tile per region every region gets the same area. The silhouette a reader can expect is therefore not the geographic outline but the outline of an *equal-area cartogram* of the input (each region scaled to the same area). Rounds 1 to 4 measured displacement, holes and coasts against the raw geography, so dense parts (north-eastern US, Benelux, New York City) always look "displaced" and the hole rule needed an ad-hoc "large water" exemption. The flow cartogram in carto-flow builds this reference in 0.3 to 1.2 s (`MorphOptions(n_iter=200)`). In the reference, land and water are explicit: an empty tile is a sea, a bay or a gap if the reference has no land there, and a spurious hole if it has land there.
@@ -159,3 +161,74 @@ Build the one-tile-per-region path of `tiles` as: equal-area pre-morph (the exis
 - Risks: run time grows quickly with region count (not for counties; fall back to A); time-limited MILP results are machine-dependent; landmass connectivity is not guaranteed (Florida panhandle); morph failure on extreme size differences (North America) needs a fallback to raw centroids; the shape weight 1.5 and contact weights are set by reasoning, not fitted, and have not been varied.
 - Before building: the owner should judge `fig_*_final.png` (milp-local against round 2 above all) with the pairwise sheet of section 2, answer the Florida/Scandinavia/Italy probes, and say whether the equal-area reference of New York looks acceptable. If milp-local does not win clearly on states, Europe and Asia, do not build it; then the cheapest 3.0 option is round 2 as the repair step.
 - Next experiment if it wins: landmark constraints (E) for peninsulas, a connectivity cut for landmasses, and the landmark measure, tested on the held-out maps plus a new held-out set.
+
+
+## 6. Round 2: original map first, equal-area information only where it helps
+
+Owner's verdicts on local1 (equal-area targets) against round 2: US better; Africa better only in holes, outline a bit off; South America better in holes but Brazil boxed in; Europe similar; Asia better but China boxed in. The equal-area morph squeezes large regions (Brazil, China, India) into slivers and swells small neighbors (Suriname, Guyana), and local1 follows it. My measures of round 1 used the morph as ground truth, so they could not see this.
+
+### What each source tells reliably
+
+| information | from the original map | from the equal-area reference |
+|---|---|---|
+| which regions are on the outline, share of coast, coast side | reliable (Brazil east, China east, Italy south) | misleading: large regions become slivers and lose their coast |
+| tips and peninsulas (region whose neighbors all lie within less than 160 degrees) | reliable | partly lost (India, Italy thinned) |
+| relative order and direction of neighbors | reliable locally | distorted around large regions |
+| borders and their length, landmasses | reliable (the morph keeps topology but not border length) | - |
+| room needed in dense areas (north-eastern US, Benelux, New York City) | misleading: targets crowd, tiles spill | reliable, that is what the morph is for |
+| how much of a water gap survives | misleading: a narrow strait can vanish in tile units, a wide sea stays | gaps change with the swelling; did not converge for North America |
+| outline as land/water raster | over-weights large regions (Canada, Brazil cover many tiles of land) | under-weights them |
+
+Alternatives tried: a partial morph (target area proportional to area^0.5) and a smoothed displacement (the morph's centroid displacements averaged with a Gaussian kernel of 2 tile steps, applied to the original geometry, so dense areas get room but the outline and the order change only smoothly).
+
+### Variants (study2.py, final2.py; one setting for all maps)
+
+All: shape-aware assignment, then the 1-hop MILP. Coast, borders, tips and landmasses always from the original map.
+- (a) raw: targets and land/water raster from the original map, no morph.
+- (b) raw + coast: plus the coast requirement: a region with coast share >= 0.2 keeps its neighbor tile in the direction of its coast empty, slack weight 4 x coast share (`x[r,c] + occupancy(neighbor of c on r's coast side) <= 1 + slack`, linear).
+- (c) smoothed displacement + coast.
+- partial morph 0.5 + coast.
+- Final runs of (b) and (c) with a deterministic limit (HiGHS node limit 1: the root node and its heuristics) and up to two rounds of connectivity cuts: for each stray landmass piece, at least one border between it and the rest must touch; candidates of the regions at that border widen to 2 steps and to the tiles next to their neighbors.
+
+New measures, all derived from the original map without names: boxed (coastal region with no empty neighbor reachable from outside), side lost (no such neighbor within 60 degrees of its coast direction), tips lost (a tip region whose neighbors in the layout no longer lie on one side, in the right direction), enclosed empty tiles.
+
+### Region by region (fig3_<map>.png; my reading of the figures plus the named checks printed by final2.py)
+
+| example | round 2 | local1 | (b) raw + coast | (c) smoothed + coast |
+|---|---|---|---|---|
+| Brazil on the east coast | yes | no (boxed) | yes | yes |
+| China not boxed in | yes | no | yes | no (boxed by Mongolia, Kazakhstan, India rows) |
+| Florida peninsula | yes | yes | yes, next to Alabama | yes, south of Georgia |
+| Italy at a southern tip | yes | yes | yes, but it touches Spain | yes |
+| India protruding south | yes | no | yes | no |
+| Africa's outline | holes | narrow south | no holes; north coast stepped (Tunisia above Morocco, Libya a row lower) | no holes, flatter north coast; one notch at Sudan/Eritrea |
+| no US hole | no (one hole) | yes | yes | yes |
+| Laos/Vietnam not touching South Korea | no | yes | yes | yes |
+| Iberia attached | yes | yes | yes | yes |
+| Luxembourg near Belgium and France | France no | yes | yes | yes |
+| Florida districts panhandle attached | yes | no | no (cuts could not reconnect it) | yes, after 2 cut rounds |
+
+Counts (boxed / side lost / tips lost / enclosed, rules b/p/a/o), round 2 vs (b) vs (c):
+states 4/4/3/1, 0/0/0/0 vs 1/2/5/0, 0/0/0/0 vs 3/3/2/0, 0/0/0/0; Asia 3/7/8/2, 0/0/0/0 vs 3/5/8/0, 0/0/0/2 vs 2/5/6/1, 1/0/0/1; Africa 1/1/3/2 vs 0/0/1/0 vs 0/0/3/0; Europe 0/0/4/0 vs 0/0/2/0 vs 1/1/2/1. Full lines in log_final2.txt and log2_*.txt.
+
+Run time with node limit 1: 0.4 to 3 s per map, 4.5 to 7 s where cut rounds are needed (Florida, Asia); 0.6 to 23 s with node limit 500. Node limit 1 is deterministic and loses little on the objective (states equal, Asia 100.7 vs 94.0, Africa 52.0 vs 51.8); the optimality gap stays large, nothing is proven optimal.
+
+Failures and limits:
+- Neither (b) nor (c) wins everywhere. (b) keeps China, India and Brazil on their coasts but has the worst local order on Asia (39 degrees; the Arabian peninsula is shuffled), Italy touching Spain, New Jersey sticking out east, and the Florida panhandle detached. (c) fixes the panhandle and the Asian order but boxes China and loses India's tip.
+- The partial morph behaved like (b) on most maps and boxed China; I did not pursue it.
+- Connectivity is still not guaranteed: cuts with a 1-step neighborhood can fail (Florida (b), Asia (c) keeps one broken border).
+- Contacts across a narrow sea (Italy-Spain) are allowed because they are only 2 steps apart in the near graph.
+- North America: the equal-area reference does not converge, so (c) there is close to (b).
+- The coast requirement uses one direction per region; a region with two coasts (Turkey, Mexico) counts only the mean.
+
+### Updated recommendation
+
+Withdrawn: the equal-area morph as ground truth for measures and as the target for the assignment (local1); "pre-morph on by default"; the shape and wrong-hole measures of section 2 as judges of quality (they reward following the morph).
+
+Kept: the MILP framework (shape-aware assignment plus exact contact terms), solved with a deterministic node limit, and the separation of hard-ish rules (borders, landmasses, far contacts) from the target positions.
+
+For 3.0.0: targets, land/water raster, coast requirement, borders and tips from the original map (variant b), with connectivity cuts, node limit 1. Equal-area information enters only as an option or as the smoothed displacement (c) for inputs with dense clusters (districts, north-eastern US), not by default. This replaces in PR #210 the same parts as named in section 5 (silhouette allocation with compactness, optimal-transport reserve, `_descent.py`, `protect_contacts`) for the one-tile-per-region path; about 350 to 450 lines with tests; no new dependency.
+
+Risks: Italy touching Spain and the shuffled Arabian peninsula show that (b) still needs a direction term for near-miss contacts; connectivity is not guaranteed; the weights (shape 1.5, coast 4, contacts 1 to 4, borders 10, far 2, landmasses 4) are reasoned, not fitted; held-out maps (Texas, Florida, Pennsylvania) are small and inland-dominated.
+
+What the owner should judge next: fig3_<map>.png, panels "(b) raw + coast, node limit 1, cuts" and "(c) smoothed + coast, node limit 1, cuts" against round 2, especially Asia, Africa and the US. If (b) is preferred but round 2 is still better on Europe and Africa, the cheapest 3.0 path is round 2 with the coast requirement and the far-contact term added to its rules.
