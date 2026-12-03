@@ -80,3 +80,29 @@ Values in parentheses: tiles layout today. Script `rules2.py`.
 ![Development maps](fig2_dev.png)
 
 Remaining: in North America the Caribbean islands are still scattered, and Cyprus (Asia) is still far northwest. Neither unseen map contains islands, so this case has not passed on new data.
+
+## Round 3: chain moves for holes, edge-and-side score
+
+Changes (`rules3.py`, `fill_last.py`):
+
+- Holes count as broken rules. A hole is an enclosed set of empty tiles surrounded by one landmass and not at a large water body of the input.
+- Chain move: up to four regions shift one after another into a hole until the vacated tile borders the outside.
+- Edge-and-side score (measured, not used by the search): for each region on the input coast or outer border, whether it is on the outside of the layout and faces roughly the same direction. Lower is better.
+
+Two variants: holes as a rule during the whole search (`fig3_1.png`, `fig3_2.png`), and filling holes only after the round-2 search (`fig3_fill_last.png`).
+
+| Map | Holes before/after | Touching, round 2 / filled last | False contacts | Edge-and-side error |
+|---|---|---|---|---|
+| US states | 1 / 0 | .80 / .80 | 24 / 28 | .27 / .28 |
+| Africa | 2 / 0 | .69 / .69 | 37 / 39 | .26 / .29 |
+| South America | 1 / 0 | .65 / .65 | 4 / 8 | .12 / .16 |
+| Asia | 1 / 0 | .64 / .66 | 39 / 41 | .43 / .44 |
+
+Observations:
+
+- Both variants remove every hole without breaking the other rules.
+- As a rule during the whole search, New York and California get worse although they had no holes.
+- Filling afterwards leaves them unchanged, but the fills move coastal regions inward: Florida ends up between Alabama and South Carolina, Libya leaves the coast and a notch opens beside Tunisia, Venezuela moves inland. The unfilled maps keep the outline better.
+- The edge-and-side error rises for every filled map, so it registers these losses. A fill chosen or rejected by this score has not been tried.
+- The score agrees with the visual judgments on Europe, Asia, Florida and China. It does not capture the overall shape of the New York districts.
+- The large-water exemption is implemented but not verified on a map with a Black Sea or Caspian Sea enclosed by regions.
