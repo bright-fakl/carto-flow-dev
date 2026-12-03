@@ -1,0 +1,252 @@
+<title>Tile Reference Editor</title>
+<style>
+/* Layout: toolbar over a two-column workbench: large editing sheet, narrow column with both source maps */
+:root{--bg:#f4f6f5;--panel:#fff;--fg:#18221f;--muted:#5d6b66;--line:#cfd8d4;--accent:#c2410c;--grid:#7d8f88;--land:#e3e9e6;--ink:#0d1412;
+--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101614;--panel:#171f1d;--fg:#e5ece9;--muted:#93a49e;--line:#2d3a36;--accent:#fb923c;--grid:#8aa098;--land:#26312e;--ink:#0d1412;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101614;--panel:#171f1d;--fg:#e5ece9;--muted:#93a49e;--line:#2d3a36;--accent:#fb923c;--grid:#8aa098;--land:#26312e;--ink:#0d1412;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:14px/1.4 var(--sans)}
+#app{padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+button,select,input,textarea{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 9px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button.danger{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type=range]{padding:0;border:0;background:none;width:100px;accent-color:var(--accent)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px);gap:10px;align-items:start}
+@media (max-width:820px){.work{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--panel);border:1px solid var(--line);position:relative;min-width:0}
+#main{display:block;width:100%;height:72vh;min-height:360px;touch-action:none;user-select:none}
+#status{position:absolute;left:8px;bottom:6px;font:12px var(--mono);color:var(--muted);pointer-events:none}
+#sel{position:absolute;left:8px;top:6px;font-weight:600;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.side figure{margin:0;background:var(--panel);border:1px solid var(--line);padding:6px}
+.side svg{display:block;width:100%;height:auto;max-height:34vh}
+textarea{width:100%;box-sizing:border-box;min-height:56px;resize:vertical}
+.country{stroke:var(--panel);stroke-width:.5px;vector-effect:non-scaling-stroke;cursor:pointer}
+.country.nb{stroke:var(--fg);stroke-width:1.4px}
+.country.sel{fill:var(--accent)!important;stroke:var(--fg);stroke-width:1.4px}
+.under{pointer-events:none;stroke:var(--grid);stroke-width:.035}
+.under.sel{fill:var(--accent)!important;stroke:var(--accent);stroke-width:.08}
+.under.nb{stroke:var(--accent);stroke-width:.06}
+.cell{fill:none;stroke:var(--grid);stroke-width:.018;stroke-opacity:.4}
+.tile{cursor:grab}
+.tile polygon{stroke:var(--ink);stroke-width:.035}
+.tile text{font:600 .24px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:.045;stroke-linejoin:round}
+.tile.nb polygon{stroke:var(--accent);stroke-width:.09;stroke-dasharray:.14 .08}
+.tile.sel polygon{stroke:var(--accent);stroke-width:.15}
+.drop{fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:.05;pointer-events:none}
+#export{width:100%;box-sizing:border-box;font:11px var(--mono);height:90px}
+</style>
+<div id="app">
+  <div class="bar">
+    <div class="group"><span class="lbl">Map</span><select id="scenario" aria-label="Map"></select></div>
+    <div class="group"><span class="lbl">Reference</span><select id="refs" aria-label="Saved reference"></select>
+      <input id="name" aria-label="Reference name" size="18">
+      <button id="dup">Duplicate</button><button id="del">Delete</button></div>
+    <div class="group"><span class="lbl">New from</span><select id="from" aria-label="Starting layout"></select><button id="new">Create</button></div>
+  </div>
+  <div class="bar">
+    <div class="group"><span class="lbl">Underlay</span>
+      <button data-under="original">Original</button><button data-under="equal">Equal-area</button><button data-under="off">Off</button>
+      <label class="group"><span class="lbl">Map</span><input type="range" id="mapOp" min="10" max="100" value="55"></label>
+      <label class="group"><span class="lbl">Tiles</span><input type="range" id="tileOp" min="10" max="100" value="75"></label></div>
+    <div class="group"><span class="lbl">Grid shift</span>
+      <button id="gridMode" title="While on, dragging moves the grid and tiles over the map">Drag grid</button>
+      <button data-nudge="-1,0" aria-label="Shift grid left">&#8592;</button><button data-nudge="1,0" aria-label="Shift grid right">&#8594;</button>
+      <button data-nudge="0,-1" aria-label="Shift grid up">&#8593;</button><button data-nudge="0,1" aria-label="Shift grid down">&#8595;</button>
+      <button id="gridReset">Reset</button></div>
+    <div class="group"><button id="undo">Undo</button><button id="redo">Redo</button><button id="fit">Fit view</button><button id="nbs" aria-pressed="true">Show neighbors</button></div>
+  </div>
+  <div class="work">
+    <div class="sheet"><svg id="main" tabindex="0" aria-label="Tile map editor"></svg><div id="sel"></div><div id="status" role="status">Loading maps</div></div>
+    <div class="side">
+      <figure><div class="lbl">Original map</div><svg id="mapOriginal"></svg></figure>
+      <figure><div class="lbl">Equal-area map <span id="mapNote"></span></div><svg id="mapEqual"></svg></figure>
+      <label><span class="lbl">Notes on this reference</span><textarea id="note" placeholder="What matters here, and which trade-offs you accepted"></textarea></label>
+      <div class="lbl">Drag a tile to move it; dropping on a tile swaps them. Shift-click selects several to move together. Drag the background to pan, scroll or pinch to zoom.</div>
+      <button id="showExport">Show as JSON</button><textarea id="export" hidden readonly aria-label="Reference as JSON"></textarea>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg", H=Math.sqrt(3)/2, R=1/Math.sqrt(3);
+const HEX=[...Array(6)].map((_,i)=>{const a=Math.PI/180*(60*i-90);return [R*Math.cos(a),R*Math.sin(a)]});
+const hexPts=s=>HEX.map(p=>(p[0]*s).toFixed(4)+","+(p[1]*s).toFixed(4)).join(" ");
+const xy=([q,r])=>[q+r/2,r*H];
+function toCell(x,y){let r=y/H,q=x-r/2,s=-q-r,a=Math.round(q),b=Math.round(r),c=Math.round(s);
+  const da=Math.abs(a-q),db=Math.abs(b-r),dc=Math.abs(c-s);if(da>db&&da>dc)a=-b-c;else if(db>dc)b=-a-c;return [a+0,b+0]}
+const key=c=>c[0]+","+c[1];
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+
+let DATA=[],sc,refs=new Map(),cur=null,db=null,view={x:0,y:0,w:20,h:12},under="original",gridMode=false,showNb=true;
+let selected=new Set(),hover=null,undoStack=[],redoStack=[],drag=null,tileEls=[],underEls=[],sideEls=[[],[]],layers={};
+
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function status(t){$("status").textContent=t}
+
+/* ---------- persistence: one document per reference ---------- */
+const timers=new Map(),writing=new Map();
+const localKey="tile-refs";
+function saveLocal(){if(!db)store.set(localKey,JSON.stringify([...refs]))}
+function save(id){if(!db){saveLocal();status("Saved in this browser only");return}
+  status("Saving");clearTimeout(timers.get(id));timers.set(id,setTimeout(()=>flush(id),700))}
+function flush(id){const prev=writing.get(id)||Promise.resolve();
+  const next=prev.then(()=>{const d=refs.get(id);return d?db.collection("refs").doc(id).set(d):null})
+    .then(()=>status("Saved"),e=>status("Could not save ("+(e&&e.code||"error")+"). Use Show as JSON to keep a copy."));
+  writing.set(id,next)}
+
+/* ---------- references ---------- */
+const scRefs=()=>[...refs].filter(([,d])=>d.scenario===sc.key).sort((a,b)=>a[1].created-b[1].created);
+function draftFrom(layoutKey){const l=sc.layouts.find(l=>l.key===layoutKey)||sc.layouts[0];
+  return {scenario:sc.key,name:"",note:"",startedFrom:l.key,labels:sc.labels,cells:l.cells.map(c=>c.slice()),offset:[0,0],created:Date.now(),updated:Date.now()}}
+function open(id,doc){cur={id,doc};selected.clear();undoStack=[];redoStack=[];refreshRefList();$("name").value=doc.name;$("note").value=doc.note;render()}
+function refreshRefList(){const s=$("refs");s.textContent="";const list=scRefs();
+  if(!cur.id)s.add(new Option("Unsaved draft ("+layoutName(cur.doc.startedFrom)+")",""));
+  for(const [id,d] of list)s.add(new Option(d.name,id));
+  s.value=cur.id||"";$("del").disabled=!cur.id;$("del").textContent="Delete";$("del").classList.remove("danger");$("name").disabled=!cur.id}
+const layoutName=k=>(sc.layouts.find(l=>l.key===k)||{name:k}).name;
+function newName(){const used=new Set(scRefs().map(([,d])=>d.name));let i=1;while(used.has("Reference "+i))i++;return "Reference "+i}
+function persistNew(doc){const id=sc.key+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  doc.name=newName();doc.created=doc.updated=Date.now();refs.set(id,doc);return id}
+function create(doc){const id=persistNew(doc);open(id,doc);save(id)}
+/* the first edit of a draft turns it into a saved reference */
+function touched(){const d=cur.doc;d.updated=Date.now();if(!cur.id){cur.id=persistNew(d);refreshRefList();$("name").value=d.name}save(cur.id);if(!$("export").hidden)showJSON()}
+function snapshot(){return JSON.stringify([cur.doc.cells,cur.doc.offset])}
+function commit(before){if(before===snapshot())return;undoStack.push(before);redoStack=[];touched();render()}
+function restore(from,to){if(!from.length)return;to.push(snapshot());const [c,o]=JSON.parse(from.pop());cur.doc.cells=c;cur.doc.offset=o;touched();render()}
+
+/* ---------- scenario ---------- */
+function setScenario(k){sc=DATA.find(s=>s.key===k)||DATA[0];store.set("tile-scenario",sc.key);$("scenario").value=sc.key;
+  const f=$("from");f.textContent="";for(const l of sc.layouts)f.add(new Option(l.name,l.key));
+  $("mapNote").textContent=sc.note?"(did not converge)":"";
+  build();const list=scRefs();if(list.length){const [id,d]=list[list.length-1];open(id,d)}else open(null,draftFrom(sc.layouts[0].key));
+  fit()}
+function build(){const m=$("main");m.textContent="";
+  layers.under=el("g",{},m);layers.grid=el("g",{},m);layers.cells=el("g",{},layers.grid);layers.tiles=el("g",{},layers.grid);layers.drop=el("g",{},layers.grid);
+  underEls=sc.labels.map((_,i)=>el("path",{class:"under",fill:sc.colors[i],"fill-rule":"evenodd"},layers.under));
+  tileEls=sc.labels.map((lab,i)=>{const g=el("g",{class:"tile"},layers.tiles);g.dataset.i=i;
+    el("polygon",{points:hexPts(.97),fill:sc.colors[i]},g);el("text",{},g).textContent=lab;el("title",{},g).textContent=sc.names[i];return g});
+  ["original","equal"].forEach((which,n)=>{const s=$(n?"mapEqual":"mapOriginal");s.textContent="";
+    sideEls[n]=sc[which].map((d,i)=>{const p=el("path",{d,class:"country",fill:sc.colors[i],"fill-rule":"evenodd"},s);p.dataset.i=i;el("title",{},p).textContent=sc.names[i];return p});
+    const b=s.getBBox();s.setAttribute("viewBox",`${b.x-.3} ${b.y-.3} ${b.width+.6} ${b.height+.6}`)});
+  setUnder(under);applyOpacity()}
+function applyOpacity(){layers.under.style.opacity=$("mapOp").value/100;layers.tiles.style.opacity=$("tileOp").value/100}
+function setUnder(u){under=u;for(const b of document.querySelectorAll("[data-under]"))b.setAttribute("aria-pressed",b.dataset.under===u);
+  if(!sc)return;layers.under.style.display=u==="off"?"none":"";if(u!=="off")underEls.forEach((p,i)=>p.setAttribute("d",sc[u][i]))}
+function bounds(){const pts=cur.doc.cells.map(xy).map(p=>[p[0]+cur.doc.offset[0],p[1]+cur.doc.offset[1]]);
+  const b=sideEls[0][0].ownerSVGElement.getBBox();
+  return [Math.min(b.x,...pts.map(p=>p[0]-1)),Math.min(b.y,...pts.map(p=>p[1]-1)),Math.max(b.x+b.width,...pts.map(p=>p[0]+1)),Math.max(b.y+b.height,...pts.map(p=>p[1]+1))]}
+function fit(){const [x0,y0,x1,y1]=bounds(),r=$("main").getBoundingClientRect(),a=r.width/r.height||1.6;
+  let w=(x1-x0)*1.05,h=(y1-y0)*1.05;if(w/h<a)w=h*a;else h=w/a;view={x:(x0+x1-w)/2,y:(y0+y1-h)/2,w,h};applyView()}
+function applyView(){$("main").setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${view.h}`);drawCells()}
+let cellRange="";
+function drawCells(){const [ox,oy]=cur.doc.offset;const r=$("main").getBoundingClientRect(),a=r.width/r.height||1.6;
+  const vw=Math.max(view.w,view.h*a),vh=Math.max(view.h,view.w/a),cx=view.x+view.w/2-ox,cy=view.y+view.h/2-oy;
+  const r0=Math.floor((cy-vh/2)/H)-1,r1=Math.ceil((cy+vh/2)/H)+1,x0=Math.floor(cx-vw/2)-1,x1=Math.ceil(cx+vw/2)+1;
+  const k=[r0,r1,x0,x1].join();if(k===cellRange&&layers.cells.firstChild)return;cellRange=k;
+  let d="";if((r1-r0)*(x1-x0)<9000)for(let row=r0;row<=r1;row++)for(let x=x0;x<=x1;x++){const px=x+(((row%2)+2)%2)/2,py=row*H;
+    d+="M"+HEX.map(p=>(px+p[0]).toFixed(3)+" "+(py+p[1]).toFixed(3)).join("L")+"Z"}
+  layers.cells.textContent="";el("path",{d,class:"cell"},layers.cells)}
+
+/* ---------- drawing ---------- */
+function render(){const d=cur.doc;layers.grid.setAttribute("transform",`translate(${d.offset[0]} ${d.offset[1]})`);
+  d.cells.forEach((c,i)=>{const [x,y]=xy(c);tileEls[i].setAttribute("transform",`translate(${x} ${y})`)});
+  $("undo").disabled=!undoStack.length;$("redo").disabled=!redoStack.length;drawCells();mark()}
+function mark(){const focus=new Set(selected);if(hover!==null)focus.add(hover);const nb=new Set();
+  if(showNb&&focus.size===1){const f=[...focus][0];for(const [a,b] of sc.neighbors){if(a===f)nb.add(b);if(b===f)nb.add(a)}}
+  for(const set of [tileEls,underEls,...sideEls])set.forEach((e,i)=>{e.classList.toggle("sel",focus.has(i));e.classList.toggle("nb",nb.has(i))});
+  /* outlined shapes must be drawn above their surroundings */
+  for(const set of [underEls,...sideEls])for(const i of [...nb,...focus])set[i].parentNode.appendChild(set[i]);
+  const names=[...focus].map(i=>sc.names[i]===sc.labels[i]?sc.labels[i]:sc.names[i]+" ("+sc.labels[i]+")");
+  $("sel").textContent=names.length>3?names.length+" regions":names.join(", ")}
+
+/* ---------- moving ---------- */
+function moveTiles(ids,dq,dr){if(!dq&&!dr)return;const d=cur.doc,moving=new Set(ids),before=snapshot();
+  const targets=new Set(ids.map(i=>key([d.cells[i][0]+dq,d.cells[i][1]+dr])));
+  const displaced=d.cells.map((c,i)=>i).filter(i=>!moving.has(i)&&targets.has(key(d.cells[i])));
+  const vacated=ids.map(i=>d.cells[i].slice()).filter(c=>!targets.has(key(c)));
+  for(const i of ids)d.cells[i]=[d.cells[i][0]+dq,d.cells[i][1]+dr];
+  /* displaced tiles take the nearest vacated cell */
+  for(const i of displaced){const [x,y]=xy(d.cells[i]);let best=0,bd=1e9;vacated.forEach((c,k)=>{const [u,v]=xy(c),dist=Math.hypot(u-x,v-y);if(dist<bd){bd=dist;best=k}});d.cells[i]=vacated.splice(best,1)[0]}
+  commit(before)}
+function nudge(dx,dy){const before=snapshot(),o=cur.doc.offset;cur.doc.offset=[+(o[0]+dx).toFixed(3),+(o[1]+dy).toFixed(3)];commit(before)}
+
+const svgPoint=(x,y)=>{const m=$("main").getScreenCTM().inverse();return [m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]};
+const pointers=new Map();let pinch=null;
+function zoom(f,cx,cy){const w=Math.min(200,Math.max(4,view.w*f));f=w/view.w;view={x:cx-(cx-view.x)*f,y:cy-(cy-view.y)*f,w,h:view.h*f};applyView()}
+function wire(){const m=$("main");
+  m.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0015),...svgPoint(e.clientX,e.clientY))},{passive:false});
+  m.addEventListener("pointerdown",e=>{if(e.button>0)return;m.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);m.focus({preventScroll:true});
+    if(pointers.size===2){if(drag&&drag.type==="grid")cur.doc.offset=drag.offset;drag=null;layers.drop.textContent="";render();pinch=null;return}
+    const t=e.target.closest(".tile"),start=svgPoint(e.clientX,e.clientY);
+    if(gridMode)drag={type:"grid",start,offset:cur.doc.offset.slice(),before:snapshot()};
+    else if(t){const i=+t.dataset.i;
+      if(e.shiftKey){selected.has(i)?selected.delete(i):selected.add(i);mark();return}
+      if(!selected.has(i)){selected=new Set([i]);mark()}
+      drag={type:"tile",i,start,moved:false}}
+    else drag={type:"pan",px:e.clientX,py:e.clientY,view:{...view},scale:1/m.getScreenCTM().a,moved:false,shift:e.shiftKey}});
+  m.addEventListener("pointermove",e=>{
+    if(pointers.has(e.pointerId))pointers.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pointers.size===2){const [a,b]=[...pointers.values()],dist=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      if(pinch)zoom(pinch/dist,...svgPoint((a[0]+b[0])/2,(a[1]+b[1])/2));pinch=dist;return}
+    if(!drag){const t=e.target.closest&&e.target.closest(".tile"),h=t?+t.dataset.i:null;if(h!==hover&&!selected.size){hover=h;mark()}return}
+    if(drag.type==="pan"){const dx=e.clientX-drag.px,dy=e.clientY-drag.py;if(Math.hypot(dx,dy)>4)drag.moved=true;
+      if(drag.moved){view={...drag.view,x:drag.view.x-dx*drag.scale,y:drag.view.y-dy*drag.scale};applyView()}return}
+    const p=svgPoint(e.clientX,e.clientY),dx=p[0]-drag.start[0],dy=p[1]-drag.start[1];
+    if(drag.type==="grid"){cur.doc.offset=[+(drag.offset[0]+dx).toFixed(3),+(drag.offset[1]+dy).toFixed(3)];render();return}
+    if(Math.hypot(dx,dy)>.25)drag.moved=true;if(!drag.moved)return;
+    const c=cur.doc.cells[drag.i],[x,y]=xy(c),t=toCell(x+dx,y+dy);drag.dq=t[0]-c[0];drag.dr=t[1]-c[1];
+    layers.drop.textContent="";for(const i of selected){const q=cur.doc.cells[i],[u,v]=xy([q[0]+drag.dq,q[1]+drag.dr]);el("polygon",{points:hexPts(1),class:"drop",transform:`translate(${u} ${v})`},layers.drop)}});
+  const end=e=>{pointers.delete(e.pointerId);pinch=null;if(!drag)return;const d=drag;drag=null;layers.drop.textContent="";
+    if(e.type==="pointercancel"){if(d.type==="grid"){cur.doc.offset=d.offset;render()}return}
+    if(d.type==="grid")commit(d.before);
+    else if(d.type==="tile"&&d.moved)moveTiles([...selected],d.dq,d.dr);
+    else if(d.type==="pan"&&!d.moved&&!d.shift){selected.clear();hover=null;mark()}};
+  m.addEventListener("pointerup",end);m.addEventListener("pointercancel",end);
+  m.addEventListener("pointerleave",()=>{if(!drag&&hover!==null){hover=null;mark()}});
+  for(const id of ["mapOriginal","mapEqual"]){const s=$(id);
+    s.addEventListener("click",e=>{const p=e.target.closest(".country");if(!p){selected.clear()}else{const i=+p.dataset.i;if(e.shiftKey)selected.has(i)?selected.delete(i):selected.add(i);else selected=new Set([i])}hover=null;mark()})}
+  document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+    if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();e.shiftKey?restore(redoStack,undoStack):restore(undoStack,redoStack)}
+    else if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();restore(redoStack,undoStack)}
+    else if(k==="escape"){selected.clear();mark()}});
+  $("scenario").onchange=e=>setScenario(e.target.value);
+  $("refs").onchange=e=>{const d=refs.get(e.target.value);if(d){open(e.target.value,d);fit()}};
+  $("new").onclick=()=>{create(draftFrom($("from").value));fit()};
+  $("dup").onclick=()=>{const c=JSON.parse(JSON.stringify(cur.doc));c.note=c.note||"";create(c)};
+  $("del").onclick=async()=>{const b=$("del");if(!b.classList.contains("danger")){b.classList.add("danger");b.textContent="Confirm delete";return}
+    const id=cur.id;clearTimeout(timers.get(id));
+    try{await writing.get(id);if(db)await db.collection("refs").doc(id).delete()}catch(e){status("Could not delete ("+(e&&e.code||"error")+")");return}
+    refs.delete(id);saveLocal();status("Deleted");setScenario(sc.key)};
+  $("name").onchange=e=>{const v=e.target.value.trim();if(v&&cur.id){cur.doc.name=v;touched();refreshRefList()}else e.target.value=cur.doc.name};
+  $("note").oninput=e=>{cur.doc.note=e.target.value;touched()};
+  for(const b of document.querySelectorAll("[data-under]"))b.onclick=()=>{setUnder(b.dataset.under);mark()};
+  $("mapOp").oninput=applyOpacity;$("tileOp").oninput=applyOpacity;
+  $("gridMode").setAttribute("aria-pressed","false");
+  $("gridMode").onclick=()=>{gridMode=!gridMode;$("gridMode").setAttribute("aria-pressed",gridMode);$("main").style.cursor=gridMode?"move":""};
+  for(const b of document.querySelectorAll("[data-nudge]"))b.onclick=()=>{const [x,y]=b.dataset.nudge.split(",").map(Number);nudge(x*.1,y*.1)};
+  $("gridReset").onclick=()=>{const before=snapshot();cur.doc.offset=[0,0];commit(before)};
+  $("undo").onclick=()=>restore(undoStack,redoStack);$("redo").onclick=()=>restore(redoStack,undoStack);
+  $("fit").onclick=fit;$("nbs").onclick=()=>{showNb=!showNb;$("nbs").setAttribute("aria-pressed",showNb);mark()};
+  $("showExport").onclick=()=>{$("export").hidden=!$("export").hidden;if(!$("export").hidden){showJSON();$("export").select()}};
+  new ResizeObserver(()=>{if(cur){cellRange="";fit()}}).observe($("main"))}
+function showJSON(){$("export").value=JSON.stringify({id:cur.id,...cur.doc})}
+
+async function start(){
+  try{const r=await fetch("data.json");if(!r.ok)throw 0;DATA=await r.json()}catch(e){status("Could not load the map data. Reload the page.");return}
+  for(const s of DATA)$("scenario").add(new Option(s.name,s.key));
+  try{db=window.claude?await claude.use("db"):null}catch(e){db=null}
+  let loaded="";
+  if(db){try{const snap=await Promise.race([db.collection("refs").get(),new Promise((_,no)=>setTimeout(()=>no(new Error()),10000))]);
+      for(const d of snap.docs){const v=d.data();if(v&&Array.isArray(v.cells))refs.set(d.id,JSON.parse(JSON.stringify(v)))}loaded="References are saved with this page"}
+    catch(e){db=null;loaded="Could not reach saved references; changes stay in this browser"}}
+  else loaded="Changes are saved in this browser only";
+  if(!db){try{for(const [k,v] of JSON.parse(store.get(localKey)||"[]"))refs.set(k,v)}catch(e){}}
+  wire();setScenario(store.get("tile-scenario")||"states");status(loaded)}
+start();
+</script>
