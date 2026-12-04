@@ -1,0 +1,964 @@
+"""Surface tension post-pass, second iteration (prototype).
+
+Energy (per polygon part p of region r, N regions):
+
+    E_c = (1/N) sum_p Q_p^2 / (4 pi T_r),   Q_p = (outline length of p) + (lam / 2) (shared length of p)
+
+lam = 2 is the first version (P^2 / 4 pi T, every shared border counted in both regions). The line tension of an
+edge is dE/dL: sigma_p = Q_p / (2 pi T_r) on an outline edge and lam (sigma_p + sigma_q) / 2 on a shared edge, so
+lam is the tension of a shared border relative to an outline border (lam = 1: soap-like contact, lam = 2: zero
+contact angle). Stickiness is k = 2 - lam.
+
+Topology: a border (arc) that shrinks below a small length is removed by a neighbor exchange (T1) on the vertex
+mesh: the two regions part and the two regions at its ends become neighbors (or open water reaches the third
+region at a coastal border). The water side must be the open outline. A border whose both ends are on the coast
+(a land connection) is protected unless ``allow_split``. A thinness gate (``gate``) can additionally release a
+border where one of the two regions is thin.
+"""
+
+import importlib.util
+import time
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
+import shapely
+import shapely.affinity
+
+_spec = importlib.util.spec_from_file_location("surface_tension_v1", Path(__file__).parent.parent / "surface_tension.py")
+ST = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ST)
+Mesh = ST.Mesh
+WATER = -1
+
+
+# ----------------------------------------------------------------------------- mesh from rings
+def mesh_from_rings(X, rings, n_regions, spacing, passengers=()):
+    """Mesh structures (arcs, outline) for given rings, without resampling. Unused vertices are dropped.
+    Returns (mesh, old_ids) with old_ids[new] = old vertex id."""
+    used = np.unique(np.concatenate([ids for *_, ids in rings]))
+    new = -np.ones(len(X), int)
+    new[used] = np.arange(len(used))
+    X = X[used]
+    parts = sorted({p for _, p, _ in rings})
+    pmap = {p: i for i, p in enumerate(parts)}
+    rings = [(r, pmap[p], new[ids]) for r, p, ids in rings]
+    use = defaultdict(int)
+    adj = defaultdict(set)
+    for _, _, ids in rings:
+        for a, b in zip(ids, np.roll(ids, -1)):
+            use[(min(a, b), max(a, b))] += 1
+            adj[a].add(b)
+            adj[b].add(a)
+    junction = {v for v, s in adj.items() if len(s) != 2}
+    seen = set()
+    arcs = []
+
+    def walk(a, b):
+        path = [a, b]
+        seen.add((min(a, b), max(a, b)))
+        while path[-1] not in junction and path[-1] != path[0]:
+            u, v = path[-2], path[-1]
+            w = next(x for x in adj[v] if x != u)
+            seen.add((min(v, w), max(v, w)))
+            path.append(w)
+        return path
+
+    for j in sorted(junction):
+        for b in sorted(adj[j]):
+            if (min(j, b), max(j, b)) not in seen:
+                arcs.append(np.array(walk(j, b)))
+    for _, _, ids in rings:
+        for a, b in zip(ids, np.roll(ids, -1)):
+            if (min(a, b), max(a, b)) not in seen:
+                s = min(ids)
+                arcs.append(np.array(ST.walk_loop(s, sorted(adj[s])[0], adj, seen)))
+                break
+    outline = np.zeros(len(X), bool)
+    for (a, b), c in use.items():
+        if c == 1:
+            outline[a] = outline[b] = True
+    part_region = np.zeros(len(parts), int)
+    for r, p, _ in rings:
+        part_region[p] = r
+    info = dict(n_vertices=len(X), n_arcs=len(arcs), n_junctions=len(junction), spacing=spacing,
+                edges_used_3plus=sum(1 for v in use.values() if v > 2))
+    return Mesh(X, rings, n_regions, len(parts), part_region, arcs, outline, info, list(passengers)), used
+
+
+def topology(mesh):
+    """Owner part of each directed ring edge, the two sides of each arc, the phases at each vertex and the
+    open-water flag of outline vertices (outline loops with positive signed area bound the open sea)."""
+    owner = {}
+    for _, p, ids in mesh.rings:
+        for a, b in zip(ids, np.roll(ids, -1)):
+            owner[(a, b)] = p
+    sides = []
+    for ids in mesh.arcs:
+        a, b = ids[0], ids[1]
+        sides.append((owner.get((a, b), WATER), owner.get((b, a), WATER)))
+    phases = defaultdict(set)
+    for _, p, ids in mesh.rings:
+        for v in ids:
+            phases[v].add(p)
+    # outline loops follow the ring direction of their single owner
+    nxt = {}
+    for (a, b), p in owner.items():
+        if (b, a) not in owner:
+            nxt[a] = b  # an outline vertex can have two outgoing outline edges at a pinch; rare, ignored
+    open_v = np.zeros(len(mesh.X), bool)
+    done = set()
+    for s in list(nxt):
+        if s in done:
+            continue
+        loop = [s]
+        done.add(s)
+        v = nxt[s]
+        while v != s and v not in done and v in nxt:
+            loop.append(v)
+            done.add(v)
+            v = nxt[v]
+        if ST._signed_area(mesh.X[loop]) > 0:
+            open_v[loop] = True
+    for v in np.where(mesh.outline)[0]:
+        phases[v].add(WATER)
+    return owner, sides, phases, open_v
+
+
+# ----------------------------------------------------------------------------- problem
+class Problem:
+    def __init__(self, mesh, values, anchor, coast, lam=1.0, s=0.3, mu=30.0, eps_rel=0.05, allow_split=False,
+                 gate=None, protected=frozenset(), form="foam", curve=None):
+        self.mesh, self.lam, self.s, self.mu, self.form = mesh, lam, s, mu, form
+        X0 = mesh.X
+        self.n = n = len(X0)
+        self.anchor = anchor  # (n, 2) anchor positions (original cartogram)
+        ei, ej, ep = [], [], []
+        for r, p, ids in mesh.rings:
+            ei.append(ids)
+            ej.append(np.roll(ids, -1))
+            ep.append(np.full(len(ids), p))
+        self.ei, self.ej, self.ep = map(np.concatenate, (ei, ej, ep))
+        a, b = np.minimum(self.ei, self.ej), np.maximum(self.ei, self.ej)
+        und, inv, cnt = np.unique(np.column_stack([a, b]), axis=0, return_inverse=True, return_counts=True)
+        self.ua, self.ub = und[:, 0], und[:, 1]
+        self.shared = cnt[inv.ravel()] == 2  # per directed ring edge
+        self.fe = np.where(self.shared, lam / 2, 1.0)
+        # targets
+        v = np.asarray(values, float)
+        A0p = self.part_area(X0)
+        A0r = np.bincount(mesh.part_region, A0p, minlength=mesh.n_regions)
+        pa = np.zeros(mesh.n_regions)
+        for r, poly, _ in mesh.passengers:
+            pa[r] += poly.area
+        self.Tr = v / v.sum() * (A0r.sum() + pa.sum())
+        self.norm = np.sum(2 * np.sqrt(np.pi * self.Tr))  # foam form: total perimeter of separate disks
+        Tm = np.maximum(self.Tr - pa, 0.05 * self.Tr)
+        self.Tp = Tm[mesh.part_region] * A0p / A0r[mesh.part_region]
+        acc, c = np.zeros(n), np.zeros(n)
+        np.add.at(acc, self.ei, self.Tr[mesh.part_region[self.ep]])
+        np.add.at(c, self.ei, 1)
+        self.Av = acc / c
+        self.w_out = coast.astype(float)
+        self.curve = curve  # (tree, A, B): original outline segments; coast vertices are pulled onto it (can slide)
+        self.mask = np.ones(n)
+        # arcs: releasable or protected
+        self.owner, self.sides, self.phases, self.open_v = topology(mesh)
+        L0 = np.array([np.sum(np.linalg.norm(np.diff(X0[ids], axis=0), axis=1)) for ids in mesh.arcs])
+        scale = np.array([np.sqrt(self.Av[ids].mean()) for ids in mesh.arcs])
+        self.L0 = L0
+        self.kind = [self.arc_kind(i, allow_split) for i in range(len(mesh.arcs))]
+        for i in range(len(mesh.arcs)):
+            if self.kind[i] is not None and self.arc_key(i) in protected:
+                self.kind[i] = None
+        self.releasable = np.array([k is not None for k in self.kind])
+        side_scale = np.array([np.sqrt(min(self.Tr[mesh.part_region[p]] for p in sd if p != WATER)) if any(p != WATER for p in sd)
+                               else 1.0 for sd in self.sides])
+        self.eps = eps_rel * side_scale  # release length
+        self.arc_min = np.where(self.releasable, 0.0, 0.5 * np.minimum(L0, 0.1 * scale))
+        self.arc_row = np.concatenate([np.full(len(ids) - 1, i) for i, ids in enumerate(mesh.arcs)])
+        self.arc_a = np.concatenate([ids[:-1] for ids in mesh.arcs])
+        self.arc_b = np.concatenate([ids[1:] for ids in mesh.arcs])
+        self.gate = gate
+        self.fmin = 1.0
+        self.h = mesh.info["spacing"]
+
+    def arc_key(self, i):
+        sd = self.sides[i]
+        return tuple(sorted(self.mesh.part_region[p] if p != WATER else WATER for p in sd))
+
+    def arc_kind(self, i, allow_split):
+        """None (protected) or (pL, pR, k, l): the parts left and right of the arc and the third phase at its
+        start and end. Only shared borders between two different regions can be released."""
+        ids = self.mesh.arcs[i]
+        pL, pR = self.sides[i]
+        if pL == WATER or pR == WATER or ids[0] == ids[-1]:
+            return None
+        pr = self.mesh.part_region
+        if pr[pL] == pr[pR]:
+            return None
+        ends = []
+        for v in (ids[0], ids[-1]):
+            ph = self.phases[v] - {pL, pR}
+            if len(ph) != 1 or len(self.phases[v]) != 3:
+                return None
+            (k,) = ph
+            if k == WATER and not self.open_v[v]:
+                return None  # water that is not open sea: never open an enclosed gap
+            ends.append(k)
+        k, l = ends
+        if k == WATER and l == WATER and not allow_split:
+            return None  # a land connection
+        if k == l:
+            return None
+        if k != WATER and l != WATER and pr[k] == pr[l]:
+            return None
+        return (pL, pR, k, l)
+
+    # geometry
+    def part_area(self, X):
+        cr = X[self.ei, 0] * X[self.ej, 1] - X[self.ej, 0] * X[self.ei, 1]
+        return 0.5 * np.bincount(self.ep, cr, minlength=self.mesh.n_parts)
+
+    def arc_lengths(self, X):
+        al = np.linalg.norm(X[self.arc_b] - X[self.arc_a], axis=1)
+        return np.bincount(self.arc_row, al, minlength=len(self.mesh.arcs))
+
+    def compactness(self, X):
+        L = np.linalg.norm(X[self.ej] - X[self.ei], axis=1)
+        P = np.bincount(self.ep, L, minlength=self.mesh.n_parts)
+        return 4 * np.pi * self.part_area(X) / P**2
+
+    def area_jac(self, X):
+        K = self.mesh.n_parts
+        xi, yi = X[self.ei, 0], X[self.ei, 1]
+        xj, yj = X[self.ej, 0], X[self.ej, 1]
+        rows = np.concatenate([self.ep] * 4)
+        cols = np.concatenate([2 * self.ei, 2 * self.ei + 1, 2 * self.ej, 2 * self.ej + 1])
+        vals = 0.5 * np.concatenate([yj, -xj, -yi, xi])
+        return sp.csr_matrix((vals, (rows, cols)), shape=(K, 2 * self.n))
+
+    def energy(self, X, grad=False):
+        if not np.all(np.isfinite(X)):
+            return (np.inf, np.zeros_like(X)) if grad else np.inf
+        m, s, mu = self.mesh, self.s, self.mu
+        N = m.n_regions
+        d = X[self.ej] - X[self.ei]
+        L = np.linalg.norm(d, axis=1)
+        Q = np.bincount(self.ep, self.fe * L, minlength=m.n_parts)
+        Tr_p = self.Tr[m.part_region]
+        if self.form == "q2":
+            Ec = np.sum(Q**2 / (4 * np.pi * Tr_p)) / N
+        else:  # uniform tension: 1 on outline edges, lam on shared edges
+            Ec = np.sum(Q) / self.norm
+        D = X - self.anchor
+        sq = np.sum(D**2, axis=1) / self.Av
+        Ea = np.mean(sq)
+        if self.curve is None:
+            Dc = D * (self.w_out > 0)[:, None]
+        else:
+            Dc = self.coast_offset(X)
+        Eo = np.sum(np.sum(Dc**2, axis=1) / self.Av) / self.n
+        AL = self.arc_lengths(X)
+        prot = ~self.releasable
+        viol = np.zeros(len(AL))
+        viol[prot] = np.maximum(0, 1 - AL[prot] / (2 * self.arc_min[prot]))
+        Eb = 10.0 * np.sum(viol**2) / N
+        E = (1 - s) * Ea + s * Ec + mu * Eo + Eb
+        if not grad:
+            return E
+        g = np.zeros_like(X)
+        u = d / np.maximum(L, 1e-300)[:, None]
+        coef = s * 2 * Q / (4 * np.pi * Tr_p) / N if self.form == "q2" else np.full(m.n_parts, s / self.norm)
+        w = (coef[self.ep] * self.fe)[:, None] * u
+        np.add.at(g, self.ej, w)
+        np.subtract.at(g, self.ei, w)
+        g += ((1 - s) / self.n) * 2 * D / self.Av[:, None]
+        g += (mu / self.n) * 2 * Dc / self.Av[:, None]
+        cb = np.zeros(len(AL))
+        cb[prot] = -10.0 * 2 * viol[prot] / (2 * self.arc_min[prot]) / N
+        al = np.linalg.norm(X[self.arc_b] - X[self.arc_a], axis=1)
+        ua = (X[self.arc_b] - X[self.arc_a]) / np.maximum(al, 1e-300)[:, None]
+        wb = cb[self.arc_row][:, None] * ua
+        np.add.at(g, self.arc_b, wb)
+        np.subtract.at(g, self.arc_a, wb)
+        return E, g
+
+    def coast_offset(self, X):
+        tree, A, B = self.curve
+        cv = np.where(self.w_out > 0)[0]
+        out = np.zeros_like(X)
+        if len(cv) == 0:
+            return out
+        P = X[cv]
+        _, j = tree.query_nearest(shapely.points(P), all_matches=False)
+        a, b = A[j], B[j]
+        ab = b - a
+        t = np.clip(np.sum((P - a) * ab, axis=1) / np.maximum(np.sum(ab * ab, axis=1), 1e-300), 0, 1)
+        out[cv] = P - (a + t[:, None] * ab)
+        return out
+
+    def arcs_ok(self, X):
+        if np.any(self.part_area(X) <= 0):
+            return False
+        AL = self.arc_lengths(X)
+        return not np.any(AL[~self.releasable] < self.arc_min[~self.releasable])
+
+    # ---- safety: point-segment pairs within a search radius
+    def near_pairs(self, X, R):
+        a, b = self.ua, self.ub
+        P, Q = X[a], X[b]
+        lo, hi = np.minimum(P, Q) - R / 2, np.maximum(P, Q) + R / 2
+        boxes = shapely.box(lo[:, 0], lo[:, 1], hi[:, 0], hi[:, 1])
+        i, j = shapely.STRtree(boxes).query(boxes)
+        k = i < j
+        i, j = i[k], j[k]
+        ai, bi, aj, bj = a[i], b[i], a[j], b[j]
+        p = np.concatenate([ai, bi, aj, bj])
+        sa = np.concatenate([aj, aj, ai, ai])
+        sb = np.concatenate([bj, bj, bi, bi])
+        k = (p != sa) & (p != sb)
+        return p[k], sa[k], sb[k]
+
+    def pair_dist(self, X, pairs):
+        p, sa, sb = pairs
+        return ST._pt_seg(X[p], X[sa], X[sb])
+
+    def metric(self, X, cv):
+        h = self.h
+        el = np.linalg.norm(X[self.ua] - X[self.ub], axis=1)
+        lv = np.full(self.n, np.inf)
+        np.minimum.at(lv, self.ua, el)
+        np.minimum.at(lv, self.ub, el)
+        free = np.where((self.mask > 0) & (cv > 0.01 * np.minimum(lv, h)))[0]
+        idx = -np.ones(self.n, int)
+        idx[free] = np.arange(len(free))
+        a, b = self.ua, self.ub
+        w = 1.0 / np.maximum(np.sum((X[a] - X[b]) ** 2, axis=1), 1e-300)
+        k = (idx[a] >= 0) & (idx[b] >= 0)
+        ia, ib, wk = idx[a[k]], idx[b[k]], w[k]
+        f = np.maximum(np.minimum(1.0, cv / h), self.fmin)  # optional slow-down near contacts
+        diag = 1.0 / (self.Av[free] * f[free])
+        dw = np.zeros(len(free))
+        np.add.at(dw, idx[a][idx[a] >= 0], w[idx[a] >= 0])
+        np.add.at(dw, idx[b][idx[b] >= 0], w[idx[b] >= 0])
+        H = sp.coo_matrix((np.concatenate([diag + dw, -wk, -wk]),
+                           (np.concatenate([np.arange(len(free)), ia, ib]), np.concatenate([np.arange(len(free)), ib, ia]))),
+                          shape=(len(free), len(free))).tocsc()
+        lu = spla.splu(H, permc_spec="MMD_AT_PLUS_A", diag_pivot_thresh=0.0, options=dict(SymmetricMode=True))
+        return ST._Metric(lu, free, self.n)
+
+    def prepare(self, X, Mi):
+        J = self.area_jac(X)
+        Jd = (sp.diags(1 / self.Tp) @ J).tocsr()
+        K = J.shape[0]
+        # H^-1 J^T, only for the vertices of each part (columns are sparse in J but dense after the solve)
+        HJ = Mi.apply(Jd.T.toarray().reshape(self.n, 2, K))
+        S = Jd @ HJ.reshape(2 * self.n, K)
+        act = np.diag(S) > 1e-6 * np.median(np.diag(S))
+        Sinv = np.zeros_like(S)
+        Sinv[np.ix_(act, act)] = np.linalg.pinv(S[np.ix_(act, act)], rcond=1e-10, hermitian=True)
+        return Mi, HJ.reshape(2 * self.n, K), Sinv, Jd
+
+    def project(self, X, T, prep, iters=12, tol=1e-9):
+        _, HJ, Sinv, _ = prep
+        for _ in range(iters):
+            c = self.part_area(X) - T
+            if np.max(np.abs(c) / T) < tol:
+                break
+            X = X - (HJ @ (Sinv @ (c / self.Tp))).reshape(self.n, 2)
+        return X
+
+    def tangent(self, g, prep):
+        Mi, HJ, Sinv, Jd = prep
+        Hg = Mi.apply(g)
+        return Hg - (HJ @ (Sinv @ (Jd @ Hg.ravel()))).reshape(self.n, 2)
+
+    def crossings(self, X):
+        segs = shapely.linestrings(np.stack([X[self.ua], X[self.ub]], axis=1))
+        return shapely.STRtree(segs).query(segs, predicate="crosses").shape[1] // 2
+
+
+# ----------------------------------------------------------------------------- solver
+def solve(prob, max_iter=600, ramp=20, stop_frac=2e-3, stop_window=30, refresh=5, timers=None):
+    """Area correction ramp, then projected descent. Steps are limited by a pairwise relative-displacement test
+    (two features at distance d may move by less than d relative to each other), which lets thin parts slide.
+    Returns when converged, or as soon as a releasable border is shorter than its release length."""
+    T = timers if timers is not None else defaultdict(float)
+    X = prob.X0 = prob.mesh.X.copy()
+    h = prob.h
+    R = 2.0 * h  # pair search radius; pairs are re-searched after a cumulative displacement of h / 2
+    cap_glob = 0.45 * h
+    A_start = prob.part_area(X)
+    state = dict(Xref=None, pairs=None)
+
+    def pairs_at(X):
+        if state["Xref"] is None or np.max(np.linalg.norm(X - state["Xref"], axis=1)) > 0.5 * (R - h):
+            t = time.perf_counter()
+            pr = prob.near_pairs(X, R)
+            V = np.concatenate(pr)
+            order = np.argsort(V, kind="stable")
+            uniq, starts = np.unique(V[order], return_index=True)
+            state["pairs"] = pr
+            state["red"] = (order % len(pr[0]), uniq, starts)
+            state["Xref"] = X.copy()
+            T["pairs"] += time.perf_counter() - t
+        return state["pairs"]
+
+    def clearance(X):
+        pr = pairs_at(X)
+        d = prob.pair_dist(X, pr)
+        cv = np.full(prob.n, h)
+        order, uniq, starts = state["red"]
+        if len(order):
+            cv[uniq] = np.minimum(h, np.minimum.reduceat(d[order], starts))
+        return cv, pr, d
+
+    def unsafe(Xa, Xb, pr, d):
+        D = Xb - Xa
+        if np.max(np.linalg.norm(D, axis=1)) >= cap_glob:
+            return None
+        p, sa, sb = pr
+        rel = np.maximum(np.linalg.norm(D[p] - D[sa], axis=1), np.linalg.norm(D[p] - D[sb], axis=1))
+        bad = rel >= 0.9 * d
+        return bad, rel
+
+    def safe(Xa, Xb, pr, d):
+        u = unsafe(Xa, Xb, pr, d)
+        return u is not None and not u[0].any() and prob.arcs_ok(Xb)
+
+    def prep_at(X, cv):
+        t = time.perf_counter()
+        out = prob.prepare(X, prob.metric(X, cv))
+        T["prepare"] += time.perf_counter() - t
+        return out
+
+    def areas_ok(Xb, Tt, Xa):
+        eb = np.abs(prob.part_area(Xb) / Tt - 1)
+        ea = np.abs(prob.part_area(Xa) / Tt - 1)
+        return np.all(eb < np.maximum(1e-6, ea + 1e-6))
+
+    # 1) ramp the areas to their targets
+    f, df, tries = 0.0, 1.0 / ramp, 0
+    if np.max(np.abs(A_start / prob.Tp - 1)) < 1e-6:
+        f = 1.0
+    while f < 1.0 and tries < 50 * ramp:
+        tries += 1
+        cv, pr, d = clearance(X)
+        f1 = min(1.0, f + df)
+        Xn = prob.project(X, A_start + f1 * (prob.Tp - A_start), prep_at(X, cv))
+        if np.all(np.isfinite(Xn)) and safe(X, Xn, pr, d):
+            X, f = Xn, f1
+            df = min(df * 1.5, 4.0 / ramp)
+        else:
+            df *= 0.5
+    for _ in range(3):
+        cv, pr, d = clearance(X)
+        Xn = prob.project(X, prob.Tp, prep_at(X, cv))
+        if not (np.all(np.isfinite(Xn)) and safe(X, Xn, pr, d)):
+            break
+        X = Xn
+    Ar = prob.part_area(X)
+    unreached = np.abs(Ar / prob.Tp - 1) > 1e-5
+    prob.Tp = np.where(unreached, Ar, prob.Tp)
+    # 2) descent
+    c = 0.1
+    E, g = prob.energy(X, grad=True)
+    hist = [E]
+    it = n_rej = 0
+    prep = None
+    reasons = defaultdict(int)
+    events = []
+    while it < max_iter and c > 1e-4:
+        it += 1
+        t0 = time.perf_counter()
+        cv, pr, d = clearance(X)
+        T["clearance"] += time.perf_counter() - t0
+        if it % refresh == 1 or prep is None:
+            prep = prep_at(X, cv)
+        t0 = time.perf_counter()
+        dv = -prob.tangent(g, prep)
+        dn = np.linalg.norm(dv, axis=1)
+        # most vertices move about c * h; the few with much larger directions are clamped
+        alpha = c * h / max(np.percentile(dn, 95), 1e-300)
+        step = alpha * dv * np.minimum(1.0, 0.4 * h / np.maximum(alpha * dn, 1e-300))[:, None]
+        why = None
+        for _ in range(4):
+            Xn = prob.project(X + step, prob.Tp, prep)
+            u = unsafe(X, Xn, pr, d)
+            if u is None:
+                why = "cap"
+                break
+            bad, rel = u
+            if not bad.any():
+                why = None
+                break
+            # local damping of the vertices in unsafe pairs
+            fac = np.ones(prob.n)
+            r_ = 0.6 * d[bad] / rel[bad]
+            for v in pr:
+                np.minimum.at(fac, v[bad], r_)
+            step = step * fac[:, None]
+            why = "pairs"
+        T["step"] += time.perf_counter() - t0
+        if why is None:
+            En, gn = prob.energy(Xn, grad=True)
+            why = ("energy" if not (np.isfinite(En) and En < E) else "arc" if not prob.arcs_ok(Xn)
+                   else "area" if not areas_ok(Xn, prob.Tp, X) else None)
+        if why is None:
+            X = Xn
+            E, g = En, gn
+            c = min(c * 1.2, 0.45)
+            hist.append(E)
+            AL = prob.arc_lengths(X)
+            hit = np.where(prob.releasable & (AL < prob.eps) & (AL < 0.5 * prob.L0))[0]
+            if prob.gate is not None:
+                hit = np.union1d(hit, prob.gate(prob, X))
+            if len(hit):
+                events = list(hit)
+                break
+            k = len(hist)
+            if k > stop_window and (hist[-stop_window] - E) < stop_frac * (hist[0] - E):
+                break
+        else:
+            n_rej += 1
+            reasons[why] += 1
+            c *= 0.5  # X is unchanged, so the metric and Jacobian stay valid
+    return X, dict(iterations=it, rejected=n_rej, reasons=dict(reasons), unreached_parts=int(unreached.sum()),
+                   energy=hist, events=events)
+
+
+# ----------------------------------------------------------------------------- surgery
+# Operations edit a list of rings [(region, part, vertex id list)] and append new vertices to Xl / anchors.
+def _find_run(ring, first, ids):
+    """Index of ``first`` in ring, if the ring continues with the whole id sequence ``ids`` from there."""
+    if first not in ring:
+        return None
+    st = ring.index(first)
+    rot = ring[st:] + ring[:st]
+    return st if rot[: len(ids)] == list(ids) else None
+
+
+def op_t1(rings, Xl, anl, prob, X, ai, delta):
+    """Neighbor exchange on arc ai (see module docstring). Returns the touched vertex ids or None."""
+    pL, pR, k, l = prob.kind[ai]
+    ids = [int(v) for v in prob.mesh.arcs[ai]]
+    v0, vm = ids[0], ids[-1]
+    P = X[ids]
+    seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+    sc = np.concatenate([[0], np.cumsum(seg)])
+    mid = np.array([np.interp(sc[-1] / 2, sc, P[:, 0]), np.interp(sc[-1] / 2, sc, P[:, 1])])
+    t = X[vm] - X[v0]
+    t = t / max(np.linalg.norm(t), 1e-300)
+    nrm = np.array([-t[1], t[0]])  # left of v0 -> vm, i.e. into pL
+    m1, m2 = len(Xl), len(Xl) + 1
+    new = []
+    for r, p, ring in rings:
+        ring = list(ring)
+        if p == pL or p == pR:
+            run = ids if p == pL else ids[::-1]
+            st = _find_run(ring, run[0], run)
+            if st is None:
+                return None
+            rot = ring[st:] + ring[:st]
+            ring = [m1 if p == pL else m2] + rot[len(run):]
+        if p == k and v0 in ring:
+            i = ring.index(v0)
+            ring[i:i + 1] = [m2, m1]
+        if p == l and vm in ring:
+            i = ring.index(vm)
+            ring[i:i + 1] = [m1, m2]
+        new.append((r, p, ring))
+    rings[:] = new
+    Xl.extend([mid + delta * nrm, mid - delta * nrm])
+    anl.extend([mid + delta * nrm, mid - delta * nrm])  # new vertices are anchored where they are created
+    return set(ids)
+
+
+def op_zip(rings, Xl, anl, prob, X, ri, j, fwd, bwd):
+    """Retract an arm of part A at its tip vertex: ring ri of A runs ... bwd[-1] .. bwd[0] = J = fwd[0] .. fwd[-1]
+    ...; the tip between the two ends a- = bwd[-1] and a+ = fwd[-1] goes to the neighbors. With one neighbor X on
+    both sides (tip inside X) the tip is cut off by the chord a- a+. At a junction (A, F, B) a new vertex J' at
+    the middle of the chord becomes the end of a new F|B border J J'."""
+    r, pA, ring = rings[ri]
+    ring = list(ring)
+    owner = prob.owner
+    F = owner.get((fwd[1], fwd[0]), WATER)
+    B = owner.get((bwd[0], bwd[1]), WATER)
+    am, ap = bwd[-1], fwd[-1]
+    tip = list(bwd[::-1]) + list(fwd[1:])  # a- .. J .. a+ in ring order
+    st = _find_run(ring, tip[0], tip)
+    if st is None:
+        return None
+    rot = ring[st:] + ring[:st]
+    if F == B:
+        if F == WATER:
+            return None
+        newA = [am, ap] + rot[len(tip):]
+        jn = None
+    else:
+        jn = len(Xl)
+        newA = [am, jn, ap] + rot[len(tip):]
+    out = []
+    for k, (rr, p, rg) in enumerate(rings):
+        rg = list(rg)
+        if k == ri:
+            rg = newA
+        elif F == B and p == F:
+            run = tip[::-1]
+            s2 = _find_run(rg, run[0], run)
+            if s2 is None:
+                return None
+            rot2 = rg[s2:] + rg[:s2]
+            rg = [ap, am] + rot2[len(run):]
+        elif F != B and p == F:
+            run = list(fwd[::-1])  # a+ .. J
+            s2 = _find_run(rg, run[0], run)
+            if s2 is None:
+                return None
+            rot2 = rg[s2:] + rg[:s2]
+            rg = [ap, jn, j] + rot2[len(run):]
+        elif F != B and p == B:
+            run = list(bwd)  # J .. a-
+            s2 = _find_run(rg, run[0], run)
+            if s2 is None:
+                return None
+            rot2 = rg[s2:] + rg[:s2]
+            rg = [j, jn, am] + rot2[len(run):]
+        out.append((rr, p, rg))
+    rings[:] = out
+    if jn is not None:
+        Xl.append(0.5 * (X[am] + X[ap]))
+        anl.append(0.5 * (X[am] + X[ap]))
+        anl[j] = np.asarray(X[j]).copy()  # the old tip junction no longer pulls back toward the arm
+    return set(tip)
+
+
+def zip_parts(prob, pA, J, fwd, bwd):
+    return {pA} | {x for x in (prob.owner.get((fwd[1], fwd[0]), WATER), prob.owner.get((bwd[0], bwd[1]), WATER))
+                   if x != WATER}
+
+
+def find_tips(prob, X, rho_max, ell_rel):
+    """Arm tips: vertices where a part's boundary folds back. rho = |p(s + l) - p(s - l)| / l, with p(s) the point
+    at boundary arc length s and l = ell_rel * sqrt(region target), is small at the tip of an arm narrower than
+    rho * l and about 1.7 at a 120 degree corner. Returns [(ring index, J, fwd ids, bwd ids, rho)]."""
+    m = prob.mesh
+    deg = defaultdict(int)
+    for v, ph in prob.phases.items():
+        deg[v] = len(ph)
+    out = []
+    shared_parts = set(prob.ep[prob.shared])
+    for ri, (r, p, ids) in enumerate(m.rings):
+        if p not in shared_parts:
+            continue
+        P = X[ids]
+        if ST._signed_area(P) <= 0:
+            continue
+        seg = np.linalg.norm(np.roll(P, -1, axis=0) - P, axis=1)
+        sc = np.concatenate([[0], np.cumsum(seg)])
+        per = sc[-1]
+        Pc = np.vstack([P, P[:1]])
+
+        def at(q):
+            q = np.mod(q, per)
+            return np.column_stack([np.interp(q, sc, Pc[:, 0]), np.interp(q, sc, Pc[:, 1])])
+
+        n = len(ids)
+        seenJ = set()
+        for ell in ell_rel * np.sqrt(prob.Tr[r]) * np.array([1.0, 0.7, 0.5]):
+          if per < 4 * ell:
+            continue
+          rho = np.linalg.norm(at(sc[:-1] + ell) - at(sc[:-1] - ell), axis=1) / ell
+          for i in np.where(rho < rho_max)[0]:
+              # local minimum within +-l/2
+              w = np.abs(((sc[:-1] - sc[i] + per / 2) % per) - per / 2) < ell / 2
+              if rho[i] > rho[w].min():
+                  continue
+              # snap to a junction within l/4
+              cand = [k for k in np.where(np.abs(((sc[:-1] - sc[i] + per / 2) % per) - per / 2) < ell / 4)[0]
+                      if deg[ids[k]] >= 3]
+              if cand:
+                  i = min(cand, key=lambda k: abs(((sc[k] - sc[i] + per / 2) % per) - per / 2))
+              J = int(ids[i])
+              if deg[J] > 3:
+                  continue
+              # walk l/2 each way, stopping before another junction
+              fwd, bwd = [J], [J]
+              stops = []
+              for lst, stp in ((fwd, 1), (bwd, -1)):
+                  k, L = i, 0.0
+                  stop = None
+                  while True:
+                      k2 = (k + stp) % n
+                      L += np.linalg.norm(X[ids[k2]] - X[ids[k]])
+                      if deg[ids[k2]] >= 3:
+                          stop = int(ids[k2])
+                          break
+                      if L > ell / 2 or len(lst) > n // 3:
+                          break
+                      lst.append(int(ids[k2]))
+                      k = k2
+                  stops.append(stop)
+              if J not in seenJ:
+                  seenJ.add(J)
+                  out.append((ri, J, fwd, bwd, float(rho[i]), stops))
+    return out
+
+
+def rings_valid(rings, X, n_regions, parts=None):
+    """Validity of the polygons of ``parts`` (all if None) and no overlap among them."""
+    polys = {}
+    for r, p, ids in rings:
+        if parts is not None and p not in parts:
+            continue
+        if len(ids) < 3:
+            return False
+        polys.setdefault((r, p), []).append(X[ids])
+    geoms = []
+    for (r, p), rs in polys.items():
+        ext = [c for c in rs if ST._signed_area(c) > 0]
+        holes = [c for c in rs if ST._signed_area(c) <= 0]
+        if len(ext) != 1:
+            return False
+        g = shapely.Polygon(ext[0], holes)
+        if not g.is_valid:
+            return False
+        geoms.append(g)
+    g = np.asarray(geoms, dtype=object)
+    tree = shapely.STRtree(g)
+    i, j = tree.query(g, predicate="intersects")
+    k = i < j
+    if k.any():
+        ov = shapely.area(shapely.intersection(g[i[k]], g[j[k]]))
+        if np.any(ov > 1e-9 * np.mean(shapely.area(g))):
+            return False
+    return True
+
+
+# ----------------------------------------------------------------------------- driver
+def run(geoms, values, lam=1.0, s=0.3, mu=30.0, eps_rel=0.05, allow_split=False, spike=None, ell_rel=0.5,
+        max_rounds=80, max_iter=600, zip_iter=120, island_gap_rel=0.02, verbose=False, form="foam", slide=True,
+        stop_frac=2e-3, max_zips=12):
+    """spike: release threshold rho_max of the thinness gate (None: off)."""
+    t_start = time.perf_counter()
+    timers = defaultdict(float)
+    m0 = ST.build_mesh(list(geoms))
+    m0.orig_other = None
+    if m0.passengers:  # per region: all other regions, to cap the water gap of its islands at the input distance
+        ga = np.asarray(list(geoms), dtype=object)
+        allu = shapely.union_all(ga)
+        m0.orig_other = {r: allu.difference(ga[r].buffer(0)) for r in {p[0] for p in m0.passengers}}
+    timers["mesh"] += time.perf_counter() - t_start
+    mesh = m0
+    anchor = m0.X.copy()
+    coast = m0.outline.copy()
+    curve = None
+    if slide:
+        use = defaultdict(int)
+        for _, _, ids in m0.rings:
+            for a, b in zip(ids, np.roll(ids, -1)):
+                use[(min(a, b), max(a, b))] += 1
+        e = np.array([k for k, c in use.items() if c == 1])
+        A, B = m0.X[e[:, 0]], m0.X[e[:, 1]]
+        curve = (shapely.STRtree(shapely.linestrings(np.stack([A, B], axis=1))), A, B)
+    kw = dict(lam=lam, s=s, mu=mu, eps_rel=eps_rel, allow_split=allow_split, form=form, curve=curve)
+    log = []
+    protected = set()
+    total_it = 0
+    zipped = False
+    rnd = 0
+    zips = defaultdict(int)  # zips per region; a region whose arm keeps growing back stops being zipped
+    for rnd in range(max_rounds):
+        prob = Problem(mesh, values, anchor, coast, protected=protected, **kw)
+        X, st = solve(prob, max_iter=zip_iter if zipped else max_iter, timers=timers, stop_frac=stop_frac)
+        total_it += st["iterations"]
+        t0 = time.perf_counter()
+        pr_ = mesh.part_region
+        ops = [("t1", int(a), None) for a in st["events"]]
+        tips = []
+        if spike is not None and not ops:
+            tips = find_tips(prob, X, spike, ell_rel)
+            for ri, J, fwd, bwd, rho, stops in tips:
+                # a border from the tip to a junction within the zip length is released (if allowed) ...
+                rel = None
+                for lst, q in zip((fwd, bwd), stops):
+                    if q is None:
+                        continue
+                    ai = next((a for a, ids in enumerate(mesh.arcs) if {int(ids[0]), int(ids[-1])} == {J, q}
+                               and len(ids) <= len(lst) + 1), None)
+                    if ai is not None and prob.releasable[ai]:
+                        rel = ai
+                        break
+                z = (ri, J, fwd, bwd, rho) if len(fwd) > 1 and len(bwd) > 1 else None
+                if rel is not None:
+                    ops.append(("t1", rel, z))
+                elif z is not None and zips[int(mesh.rings[ri][0])] < max_zips:  # ... otherwise the tip is zipped
+                    ops.append(("zip", z))
+        if verbose:
+            print(f"  round {rnd}: it {st['iterations']} rej {st['rejected']} {st['reasons']} ops "
+                  f"{[o[0] for o in ops]}", flush=True)
+        if not ops:
+            break
+        rings = [(r, p, [int(v) for v in ids]) for r, p, ids in mesh.rings]
+        Xl, anl = list(X), list(anchor)
+        co = list(coast)
+        touched = set()
+        done_any = False
+        ops2 = []
+        for o in ops:
+            ops2.append(o)
+        while ops2:
+            o = ops2.pop(0)
+            kind, arg = o[0], o[1]
+            trial_r, trial_X, trial_a = list(rings), list(Xl), list(anl)
+            if kind == "t1":
+                ai = arg
+                if prob.kind[ai] is None:
+                    continue
+                ids = set(int(v) for v in mesh.arcs[ai])
+                if ids & touched:
+                    continue
+                pL, pR, k, l = prob.kind[ai]
+                rec = dict(round=rnd, op="t1", parted=(int(pr_[pL]), int(pr_[pR])),
+                           joined=tuple(int(pr_[x]) if x != WATER else WATER for x in (k, l)))
+                delta = 0.5 * prob.eps[ai]
+                res = None
+                for _ in range(4):
+                    trial_r, trial_X, trial_a = list(rings), list(Xl), list(anl)
+                    res = op_t1(trial_r, trial_X, trial_a, prob, X, ai, delta)
+                    if res is not None and rings_valid(trial_r, np.asarray(trial_X), mesh.n_regions,
+                                                       {x for x in prob.kind[ai] if x != WATER}):
+                        break
+                    res = None
+                    delta *= 0.4
+                if res is None:
+                    if o[2] is not None:
+                        ops2.insert(0, ("zip", o[2]))  # gate release failed: retract the tip instead
+                    else:
+                        protected.add(prob.arc_key(ai))
+            else:
+                ri, J, fwd, bwd, rho = arg
+                if (set(fwd) | set(bwd)) & touched:
+                    continue
+                rec = dict(round=rnd, op="zip", region=int(mesh.rings[ri][0]), rho=rho, xy=tuple(np.round(X[J] / 1e5, 1)),
+                           n=(len(fwd), len(bwd)))
+                res = None
+                nf, nb = len(fwd), len(bwd)
+                while res is None and min(nf, nb) >= 2:
+                    trial_r, trial_X, trial_a = list(rings), list(Xl), list(anl)
+                    res = op_zip(trial_r, trial_X, trial_a, prob, X, ri, J, fwd[:nf], bwd[:nb])
+                    if res is not None and not rings_valid(trial_r, np.asarray(trial_X), mesh.n_regions,
+                                                           zip_parts(prob, mesh.rings[ri][1], J, fwd, bwd)):
+                        res = None
+                    nf, nb = (nf + 1) // 2 if nf > 2 else 1, (nb + 1) // 2 if nb > 2 else 1
+            rec["ok"] = res is not None
+            log.append(rec)
+            if kind == "zip":
+                zips[rec["region"]] += 1 if res is not None else 4  # failed attempts use up the budget faster
+            if res is None:
+                continue
+            touched |= res
+            # vertices next to the touched ones are also off limits for this round
+            rings, Xl, anl = trial_r, trial_X, trial_a
+            co.extend([False] * (len(Xl) - len(co)))
+            done_any = True
+        if done_any:
+            mesh, used = mesh_from_rings(np.asarray(Xl), [(r, p, np.array(ids)) for r, p, ids in rings],
+                                         mesh.n_regions, mesh.info["spacing"], m0.passengers)
+            anchor, coast = np.asarray(anl)[used], np.asarray(co)[used]
+            X = mesh.X
+        else:
+            mesh = ST.Mesh(X, mesh.rings, mesh.n_regions, mesh.n_parts, mesh.part_region, mesh.arcs, mesh.outline,
+                           mesh.info, mesh.passengers)
+        zipped = any(o[0] == "zip" for o in ops) and done_any
+        timers["surgery"] += time.perf_counter() - t0
+    if zipped:  # the last round ended right after a surgery: relax once more
+        prob = Problem(mesh, values, anchor, coast, protected=protected, **kw)
+        X, st = solve(prob, max_iter=max_iter, timers=timers, stop_frac=stop_frac)
+        total_it += st["iterations"]
+    t0 = time.perf_counter()
+    out = geometries(mesh, X, anchor, m0, island_gap_rel)
+    timers["islands"] += time.perf_counter() - t0
+    stats = dict(seconds=time.perf_counter() - t_start, rounds=rnd + 1, iterations=total_it, events=log,
+                 timers=dict(timers), crossings=prob.crossings(X), n_vertices=len(X))
+    return out, stats
+
+
+def geometries(mesh, X, anchor, m0, gap_rel):
+    """Polygons of the mesh, plus the small islands placed rigidly: each island moves with the displacement of
+    the mesh vertex whose anchor is nearest, then is pushed out of the land and other islands until a water gap
+    of gap_rel * sqrt(mean region area) remains."""
+    parts = {}
+    for r, p, ids in mesh.rings:
+        parts.setdefault((r, p), []).append(X[ids])
+    regions = [[] for _ in range(mesh.n_regions)]
+    for (r, p), rs in parts.items():
+        ext = [c for c in rs if ST._signed_area(c) > 0]
+        holes = [c for c in rs if ST._signed_area(c) <= 0]
+        regions[r].append(shapely.Polygon(ext[0], holes))
+    if m0.passengers:
+        A = sum(p.area for g in regions for p in g)
+        gap = gap_rel * np.sqrt(A / mesh.n_regions)
+        placed, pb, pr_ = [], [], []
+        land_parts = np.asarray([p for g in regions for p in g], dtype=object)
+        land_reg = np.asarray([r for r, g in enumerate(regions) for _ in g])
+        ltree = shapely.STRtree(land_parts)
+        # distance of each island to other regions in the input, to cap the gap
+        for r, poly, _ in sorted(m0.passengers, key=lambda t: -t[1].area):
+            c = np.asarray(poly.representative_point().coords)[0]
+            v = int(np.argmin(np.sum((anchor - c) ** 2, axis=1)))
+            dx, dy = X[v] - anchor[v]
+            q = shapely.affinity.translate(poly, dx, dy)
+            g_r = gap
+            if m0.orig_other is not None:
+                g_r = min(gap, float(shapely.distance(poly, m0.orig_other[r])))
+            for _ in range(60):
+                x0, y0, x1, y1 = q.bounds
+                box = shapely.box(x0 - 2 * gap, y0 - 2 * gap, x1 + 2 * gap, y1 + 2 * gap)
+                k = ltree.query(box)
+                other = [land_parts[i] for i in k if land_reg[i] != r]
+                same = [land_parts[i] for i in k if land_reg[i] == r]
+                if pb:
+                    B = np.asarray(pb)
+                    k = np.where((B[:, 0] < x1 + 2 * gap) & (B[:, 2] > x0 - 2 * gap) & (B[:, 1] < y1 + 2 * gap)
+                                 & (B[:, 3] > y0 - 2 * gap))[0]
+                    other += [placed[i] for i in k if pr_[i] != r]
+                    same += [placed[i] for i in k if pr_[i] == r]
+                bad = None
+                if other:
+                    uo = shapely.union_all(other)
+                    d = shapely.distance(q, uo)
+                    if d < g_r or (g_r == 0 and q.intersection(uo).area > 0):
+                        bad, dist, need = uo, d, g_r
+                if bad is None and same:
+                    us = shapely.union_all(same)
+                    if q.intersection(us).area > 0:
+                        bad, dist, need = us, 0.0, 0.0
+                if bad is None:
+                    break
+                if dist > 0:  # move straight away from the nearest obstacle point
+                    a_, b_ = shapely.ops.nearest_points(q, bad)
+                    vec = np.array([a_.x - b_.x, a_.y - b_.y])
+                    step = need - dist + 0.05 * gap
+                else:  # overlapping: away from the nearest boundary point of the obstacles, from the centroid
+                    a_, b_ = shapely.ops.nearest_points(q.centroid, bad.boundary)
+                    vec = np.array([a_.x - b_.x, a_.y - b_.y]) * (-1 if bad.contains(q.centroid) else 1)
+                    step = np.linalg.norm(vec) + need + 0.1 * np.sqrt(poly.area)
+                nv = np.linalg.norm(vec)
+                vec = vec / nv if nv > 0 else np.array([1.0, 0.0])
+                q = shapely.affinity.translate(q, *(vec * step))
+            placed.append(q)
+            pb.append(q.bounds)
+            pr_.append(r)
+            regions[r].append(q)
+    out = []
+    for g in regions:
+        u = g[0] if len(g) == 1 else shapely.MultiPolygon(g)
+        out.append(u if u.is_valid else shapely.make_valid(u))
+    return out
+
+
+import shapely.ops  # noqa: E402
