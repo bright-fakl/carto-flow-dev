@@ -29,11 +29,11 @@ from carto_flow.compaction import engine  # noqa: E402
 FLOW = ["eq-s-america", "eq-asia", "eq-europe", "eq-africa", "pop-europe", "pop-us"]
 
 
-def compact(geoms, targets=None, strength=0.3, coast=30.0, stickiness=1.0, split=False):
+def compact(geoms, targets=None, strength=0.3, coast=30.0, stickiness=1.0, split=False, cut=True):
     g = np.asarray(geoms, dtype=object)
     t = shapely.area(g) if targets is None else np.asarray(targets, float) / np.sum(targets) * shapely.area(g).sum()
     t0 = time.perf_counter()
-    r = engine.compact(list(g), t, strength, coast, stickiness, split)
+    r = engine.compact(list(g), t, strength, coast, stickiness, split, cut)
     seconds = time.perf_counter() - t0
     err = np.abs(shapely.area(np.asarray(r.geometries, dtype=object)) / t - 1).max()
     return r.geometries, seconds, float(err)
@@ -99,16 +99,13 @@ def settings():
 
 def thin_arms():
     inp = E.geoms_of("pop-us", "input")
-    original = engine.find_tips
     settings_ = [(0.05, 30.0), (0.3, 300.0), (0.3, 30.0)]
     fig, axs = grid(len(settings_), 3, 4.6)
     for row, (s, mu) in zip(axs, settings_):
         panel(row[0], "pop-us", inp, inp, "input", marks=False)
-        for ax, threshold, label in ((row[1], 0.7, "as in this PR"), (row[2], 0.0, "without the thin-arm test")):
-            engine.find_tips = lambda p, X, t=threshold: original(p, X, t)
-            out, _, _ = compact(inp, strength=s, coast=mu)
-            panel(ax, "pop-us", out, inp, f"strength={s}, coast_weight={mu:g}: {label}")
-    engine.find_tips = original
+        for ax, cut in ((row[1], True), (row[2], False)):
+            out, _, _ = compact(inp, strength=s, coast=mu, cut=cut)
+            panel(ax, "pop-us", out, inp, f"strength={s}, coast_weight={mu:g}, cut_thin_arms={cut}")
     save(fig, "thin_arms_gentle.png")
 
 
