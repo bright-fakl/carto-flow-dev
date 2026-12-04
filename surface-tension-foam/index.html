@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Surface tension, second version: soap-like walls and release of thin arms&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Surface tension, second version: soap-like walls and release of thin arms&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../surface-tension-prototype/index.html">Surface tension for flow cartograms</a> <span class="meta">(exploration)</span></dd>
+<dt>Referenced by</dt><dd><a href="../surface-tension-speed/index.html">&quot;Surface tension: run time&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Created</dt><dd>2026-12-03 23:45</dd>
+<dt>Inputs</dt><dd>equal-area South America, Asia, Europe and Africa; population-weighted Europe and US states. One set of settings for all maps (s = 0.3, outline weight 30, thinness threshold 0.7, at most 40 rounds).</dd>
+</dl>
+<p class="desc">Prototype, not part of carto-flow. Explains why shared borders pinched, gives shared borders an adjustable tension, and releases thin arms and slivers without opening holes.</p>
+<p>Code is in <code>surface-tension-prototype/v2/</code>. The runs, metrics and the analytic check were produced by a delegated study and were not re-run. <code>named_cases.png</code>, the border lengths and the assessment were added afterwards.</p>
+<h2>Why borders pinched</h2>
+<p>Soap bubbles do not pinch. All films have the same tension, a wall between equal pressures is flat (otherwise a circular arc), and films meet three at a time at 120 degrees. The first version summed <code>P^2 / (4 pi T)</code> over regions, so a shared border was counted twice and had twice the tension of the coast. For two equal regions the energy is then lowest at zero wall length; only the minimum arc length stopped the separation. The second version uses one tension on the outline and <code>lambda</code> on shared borders, with stickiness <code>k = 2 - lambda</code>. Two equal regions have a wall of 1.09 sqrt(A) at <code>k = 1</code> and 0.78 at <code>k = 0.5</code>; the solver reproduces both.</p>
+<h2>Method</h2>
+<ul><li>Coast vertices are pulled toward the original outline curve and may slide along it.</li><li>A shared border shorter than 0.05 sqrt(T) is replaced by a neighbor exchange. A coastal border opens only into open sea. A last land connection is protected unless <code>allow_split</code> is set.</li><li>Thinness gate: where a region&#x27;s boundary points a short distance apart (0.25 to 0.5 sqrt(T) along the boundary) are much closer than that distance in a straight line (ratio below 0.7), the arm tip is retracted or the border released.</li><li>Islands move rigidly and are pushed to a water gap.</li></ul>
+<h2>Results</h2>
+<p>Compactness is <code>4 pi A / P^2</code>, mean / worst. Area error is zero except where noted in the defects.</p>
+<table>
+<tr><th>Map</th><th>flow</th><th>first version</th><th>k=1</th><th>k=0.5</th><th>k=0</th><th>k=1, no gate</th><th>Lost / gained at k=1</th><th>Time at k=1</th></tr>
+<tr><td>South America (equal)</td><td>.44/.06</td><td>.59/.11</td><td>.75/.44</td><td>.76/.44</td><td>.72/.40</td><td>.66/.13</td><td>7/4</td><td>37 s</td></tr>
+<tr><td>Asia (equal)</td><td>.35/.02</td><td>.53/.03</td><td>.62/.07</td><td>.64/.07</td><td>.64/.07</td><td>.58/.06</td><td>10/10</td><td>385 s</td></tr>
+<tr><td>Europe (equal)</td><td>.44/.07</td><td>.59/.11</td><td>.65/.13</td><td>.66/.13</td><td>.67/.13</td><td>.61/.13</td><td>4/2</td><td>189 s</td></tr>
+<tr><td>Africa (equal)</td><td>.43/.07</td><td>.61/.09</td><td>.69/.10</td><td>.70/.11</td><td>.71/.11</td><td>.65/.09</td><td>5/5</td><td>147 s</td></tr>
+<tr><td>Europe (population)</td><td>.43/.05</td><td>.62/.07</td><td>.68/.09</td><td>.70/.09</td><td>.70/.09</td><td>.65/.09</td><td>3/1</td><td>121 s</td></tr>
+<tr><td>US (population)</td><td>.31/.05</td><td>.57/.15</td><td>.60/.13</td><td>.62/.14</td><td>.63/.14</td><td>.58/.13</td><td>3/2</td><td>159 s</td></tr>
+</table>
+<p>Shared border length in units of the mean region size:</p>
+<table>
+<tr><th>Border</th><th>flow</th><th>first version</th><th>k=1</th><th>k=0.5</th><th>k=0</th></tr>
+<tr><td>Denmark-Germany (equal)</td><td>0.40</td><td>0.19</td><td>0.27</td><td>0.21</td><td>0.12</td></tr>
+<tr><td>Denmark-Germany (population)</td><td>0.37</td><td>0.27</td><td>0.36</td><td>0.31</td><td>0.22</td></tr>
+<tr><td>Morocco-Algeria (equal)</td><td>1.41</td><td>0.71</td><td>0.80</td><td>0.79</td><td>0.76</td></tr>
+<tr><td>France-Italy (equal)</td><td>0.58</td><td>0.10</td><td>released</td><td>released</td><td>released</td></tr>
+</table>
+<h2>Assessment</h2>
+<ul><li>Pinching is explained and controllable: lower stickiness shortens the Denmark-Germany border steadily.</li><li>Brazil is the clear success. It becomes compact, walls are flat, and no hole opens at a released border.</li><li>Stickiness has little effect on which borders are released or on compactness. The thinness gate decides the releases: without it, almost no adjacency changes and the slivers remain.</li><li>The gate looks only at the cartogram shape, so it also removes real features. France-Italy is released at every stickiness on the equal-area map, and North Carolina loses its borders with Tennessee and Georgia on the US map while South Carolina gains one with Virginia.</li><li>China and India improve little. India stays thin and gains borders with Afghanistan and Tajikistan.</li><li>The goal that regions separate into circles only at extreme stickiness is not demonstrated: they do not separate even at <code>k = 0</code> with a weak coast anchor.</li></ul>
+<h2>Defects</h2>
+<ul><li>US states: 1 to 5 holes (first version: 4). The delegated study attributes them to mesh resampling closing bay mouths. Overlap 4e-7 on US at k=1 (island push not converged).</li><li>Arms grow back after retraction; several runs stop at the 40-round cap.</li><li>Area error 3.8% on population Europe without the gate and 3.6% on Africa at s = 0.7, outline weight 1.</li><li>Asia runs used island placement from before a fix (4 islands).</li><li>South Africa remains a ring around Lesotho.</li><li>Run time is 2 to 4 times that of the first version. The sparse solve and the faster clearance search were not done.</li></ul>
+<h2>Possible next step</h2>
+<p>Judge thinness against the original geometry: retract only arms that the cartogram made much thinner than they were, and keep borders that were long on the input map. Let the user-facing release setting drive the gate threshold, and keep contact tension for border length. Neither has been tried.</p>
+<div class="figure">
+<img src="eq-africa.png" alt="Equal-area Africa.">
+<p class="caption">Equal-area Africa.</p>
+</div><div class="figure">
+<img src="eq-asia.png" alt="Equal-area Asia.">
+<p class="caption">Equal-area Asia.</p>
+</div><div class="figure">
+<img src="eq-europe.png" alt="Equal-area Europe.">
+<p class="caption">Equal-area Europe.</p>
+</div><div class="figure">
+<img src="eq-s-america.png" alt="Equal-area South America. Red dashed: adjacency released; blue: adjacency created.">
+<p class="caption">Equal-area South America. Red dashed: adjacency released; blue: adjacency created.</p>
+</div><div class="figure">
+<img src="hypothesis.png" alt="Two regions: energy against shared wall length, and solver results for equal and unequal areas.">
+<p class="caption">Two regions: energy against shared wall length, and solver results for equal and unequal areas.</p>
+</div><div class="figure">
+<img src="named_cases.png" alt="Named cases: flow cartogram, first version (anchored), second version at stickiness 1. The window of each row is the same in all three columns.">
+<p class="caption">Named cases: flow cartogram, first version (anchored), second version at stickiness 1. The window of each row is the same in all three columns.</p>
+</div><div class="figure">
+<img src="pop-europe.png" alt="Population-weighted Europe.">
+<p class="caption">Population-weighted Europe.</p>
+</div><div class="figure">
+<img src="pop-us.png" alt="Population-weighted US states.">
+<p class="caption">Population-weighted US states.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

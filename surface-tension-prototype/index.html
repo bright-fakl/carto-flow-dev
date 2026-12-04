@@ -1,0 +1,212 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Surface tension for flow cartograms</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>Surface tension for flow cartograms</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Referenced by</dt><dd><a href="../surface-tension-foam/index.html">&quot;Surface tension, second version: soap-like walls and release of thin arms&quot;</a> <span class="meta">(exploration)</span></dd>
+</dl>
+<p class="desc">Prototype of a post-pass that makes the regions of a contiguous cartogram more compact while holding their areas, including equal-area maps next to a tile layout.</p>
+<h1>Surface tension for flow cartograms</h1>
+<p>Prototype, not part of carto-flow. The population-weighted runs and their metrics were produced by a delegated study (<code>surface_tension.py</code>, <code>run.py</code>, <code>extra.py</code>, <code>resolution.py</code>); this summary is written from its report and was not re-run. The equal-area runs (<code>equal_area.py</code>) were added afterwards.</p>
+<h2>Question</h2>
+<p>Can a contiguous flow cartogram make its regions as compact as possible (toward circles) while keeping the target areas and all neighbor relations, controlled by one strength setting? A web search found shape terms that preserve the original shape, but no work that rewards compactness.</p>
+<h2>Directions</h2>
+<table>
+<tr><th>Direction</th><th>Decision</th></tr>
+<tr><td>Post-pass on the shared-border mesh of a finished cartogram</td><td>Prototyped</td></tr>
+<tr><td>Curvature velocity inside the morph loop</td><td>Rejected: breaks the smooth-field guarantee against folds, and the density step undoes the compaction</td></tr>
+<tr><td>Threshold dynamics, multiphase field or Potts model on a raster</td><td>Rejected: small regions need very fine grids, adjacency changes freely, result must be vectorized</td></tr>
+<tr><td>Capacity-constrained power diagrams</td><td>Existing Voronoi cartogram, used as a reference only (default settings, not tuned)</td></tr>
+</table>
+<h2>Method</h2>
+<ul><li>Mesh: snapped coverage; arcs between junctions resampled to sqrt(mean area)/20. Islands without a shared border are carried along rigidly.</li><li>Objective: <code>(1 - s) * anchor + s * mean(P^2 / 4 pi T)</code>, with one exact area constraint per polygon part. Both terms are independent of scale and resolution.</li><li>Solver: projected descent in a smoothing metric with simplified Newton area projection.</li><li>Topology: each vertex moves less than half its clearance per step; arc-length floors keep borders from vanishing.</li><li>Outline: fixed, pulled toward the input (with a weight) or free.</li><li>One set of settings for all maps.</li></ul>
+<h2>Results: population-weighted</h2>
+<p>Compactness is <code>4 pi A / P^2</code> (1 for a circle, 0.91 for a regular hexagon). Full table in <code>data/tables.md</code>.</p>
+<table>
+<tr><th>Map</th><th>Mean compactness, flow / s=1 pull</th><th>Minimum, flow / s=1 pull</th><th>Largest area error, flow / s=1 pull</th></tr>
+<tr><td>US states</td><td>0.31 / 0.72</td><td>0.05 / 0.26</td><td>2.3% / 0.3% (island clipping)</td></tr>
+<tr><td>Europe</td><td>0.43 / 0.80</td><td>0.05 / 0.20</td><td>9.0% / 0%</td></tr>
+<tr><td>Africa</td><td>0.40 / 0.73</td><td>0.04 / 0.27</td><td>5.2% / 0%</td></tr>
+<tr><td>New York districts</td><td>0.31 / 0.65</td><td>0.09 / 0.19</td><td>7.4% / 0%</td></tr>
+</table>
+<ul><li>All 72 sweep runs and the follow-ups gave valid polygons, no overlaps, and no adjacency lost or gained.</li><li>Run time 15 to 70 s per run (2,300 to 4,000 mesh vertices); the flow cartogram takes 0.1 to 1.4 s.</li><li>Strength acts on a logarithmic scale. US: s = 0.003, 0.01, 0.03, 0.1, 1 gives 0.47, 0.52, 0.57, 0.63, 0.72.</li><li>Outline weight 1 looks almost like a free outline. Weight 30 keeps the outline close (US, s=1: compactness 0.64). A fixed outline gains least (0.46 to 0.61). In Europe a fixed outline keeps an 8.3% area error, because the total area inside a held outline cannot change.</li><li>Spacings of /10, /20 and /40 give compactness within 0.01, but the shapes differ (mean 1 - IoU 0.09 to 0.15 between /20 and /40): there are many near-equal minima and the 800-iteration cap stops early.</li><li>At s = 0 the pass only corrects areas (largest error below 0.02% on US and similar elsewhere, except where a fixed outline prevents it), changing regions by about 2% IoU.</li></ul>
+<p>Figures: <code>&lt;map&gt;_strength_{pull,fixed,free}.png</code>, <code>&lt;map&gt;_outline.png</code>, <code>&lt;map&gt;_extra.png</code>.</p>
+<h2>Equal-area maps and the tile layout</h2>
+<p>With every region given the same area, the result is the shape a one-tile-per-region layout has to approximate. Figures <code>equal_&lt;map&gt;.png</code> show the input, the equal-area flow cartogram, three surface tension settings and a tile layout from the design study.</p>
+<table>
+<tr><th>Map</th><th>Mean compactness: flow / fixed s=0.1 / anchored s=0.1 / pull s=0.5</th><th>Largest area error: flow / anchored</th></tr>
+<tr><td>US states</td><td>0.38 / 0.54 / 0.61 / 0.71</td><td>7.6% / 0.2%</td></tr>
+<tr><td>Europe</td><td>0.44 / 0.57 / 0.59 / 0.69</td><td>7.6% / 0%</td></tr>
+<tr><td>Africa</td><td>0.43 / 0.59 / 0.61 / 0.72</td><td>8.4% / 0%</td></tr>
+<tr><td>South America</td><td>0.44 / 0.57 / 0.60 / 0.69</td><td>9.2% / 0%</td></tr>
+<tr><td>Asia</td><td>0.35 / 0.51 / 0.53 / 0.63</td><td>8.6% / 0%</td></tr>
+<tr><td>New York districts</td><td>0.30 / 0.44 / 0.47 / 0.61</td><td>9.6% / 0%</td></tr>
+</table>
+<p>The flow cartograms report convergence at the default tolerances, which allow these maximum errors.</p>
+<p>Observations from the figures:</p>
+<ul><li>US: interior states move toward a honeycomb, close to the tile layout. With the anchored outline, Florida, Texas and New England stay recognizable. This is the strongest result.</li><li>South America, Asia, New York: regions that the equal-area morph squeezes into slivers (Brazil, China, India, the long upstate New York districts) stay slivers. Surface tension does not widen them.</li><li>Europe and Africa: dense groups and enclaves become circles inside crescent-shaped neighbors (Moldova, Lesotho, Burundi).</li><li>Consequence for the tile work: the compacted equal-area map is not yet a usable target for assigning tiles. It inherits the distortion of large regions that was the objection to the equal-area reference. It would need compaction during the morph, or an explicit minimum width, to change that.</li></ul>
+<h2>Defects</h2>
+<ul><li>Shared borders shrink to near points, so regions look like a string of beads (Morocco and Algeria, New York districts, the Balkans).</li><li>Thin regions stay thin (Chad, Togo, Benin, Norway, Sweden, Nevada): the clearance limit freezes them.</li><li>Small regions barely change under population weights (DC, Delaware, Rhode Island).</li><li>Enclaves become circles inside a ring-shaped neighbor.</li><li>Resampling the mesh smooths coastlines even at s = 0.</li></ul>
+<h2>Recommendation</h2>
+<p>Not ready for carto-flow. Needed first:</p>
+<ol><li>A strength parameter on a logarithmic scale.</li><li>A minimum border length relative to the original border.</li><li>A default outline weight in the tens.</li><li>A way to widen thin regions, and faster convergence (numba kernels, fewer solves per step).</li></ol>
+<p>Possible API: a module <code>carto_flow.flow_cartogram.compaction</code> with <code>compact_regions(geometries, values, strength, outline=&quot;pull&quot;)</code> and <code>Cartogram.compact()</code>, outside <code>MorphOptions</code> and off by default. Estimated 900 to 1,200 lines plus tests. No new dependency.</p>
+<div class="figure">
+<img src="africa_extra.png" alt="africa_extra.png">
+<p class="caption">africa_extra.png</p>
+</div><div class="figure">
+<img src="africa_outline.png" alt="africa_outline.png">
+<p class="caption">africa_outline.png</p>
+</div><div class="figure">
+<img src="africa_strength_fixed.png" alt="africa_strength_fixed.png">
+<p class="caption">africa_strength_fixed.png</p>
+</div><div class="figure">
+<img src="africa_strength_free.png" alt="africa_strength_free.png">
+<p class="caption">africa_strength_free.png</p>
+</div><div class="figure">
+<img src="africa_strength_pull.png" alt="africa_strength_pull.png">
+<p class="caption">africa_strength_pull.png</p>
+</div><div class="figure">
+<img src="equal_africa.png" alt="equal_africa.png">
+<p class="caption">equal_africa.png</p>
+</div><div class="figure">
+<img src="equal_asia.png" alt="equal_asia.png">
+<p class="caption">equal_asia.png</p>
+</div><div class="figure">
+<img src="equal_europe.png" alt="equal_europe.png">
+<p class="caption">equal_europe.png</p>
+</div><div class="figure">
+<img src="equal_ny.png" alt="equal_ny.png">
+<p class="caption">equal_ny.png</p>
+</div><div class="figure">
+<img src="equal_s-america.png" alt="equal_s-america.png">
+<p class="caption">equal_s-america.png</p>
+</div><div class="figure">
+<img src="equal_states.png" alt="equal_states.png">
+<p class="caption">equal_states.png</p>
+</div><div class="figure">
+<img src="europe_extra.png" alt="europe_extra.png">
+<p class="caption">europe_extra.png</p>
+</div><div class="figure">
+<img src="europe_outline.png" alt="europe_outline.png">
+<p class="caption">europe_outline.png</p>
+</div><div class="figure">
+<img src="europe_strength_fixed.png" alt="europe_strength_fixed.png">
+<p class="caption">europe_strength_fixed.png</p>
+</div><div class="figure">
+<img src="europe_strength_free.png" alt="europe_strength_free.png">
+<p class="caption">europe_strength_free.png</p>
+</div><div class="figure">
+<img src="europe_strength_pull.png" alt="europe_strength_pull.png">
+<p class="caption">europe_strength_pull.png</p>
+</div><div class="figure">
+<img src="ny_extra.png" alt="ny_extra.png">
+<p class="caption">ny_extra.png</p>
+</div><div class="figure">
+<img src="ny_outline.png" alt="ny_outline.png">
+<p class="caption">ny_outline.png</p>
+</div><div class="figure">
+<img src="ny_strength_fixed.png" alt="ny_strength_fixed.png">
+<p class="caption">ny_strength_fixed.png</p>
+</div><div class="figure">
+<img src="ny_strength_free.png" alt="ny_strength_free.png">
+<p class="caption">ny_strength_free.png</p>
+</div><div class="figure">
+<img src="ny_strength_pull.png" alt="ny_strength_pull.png">
+<p class="caption">ny_strength_pull.png</p>
+</div><div class="figure">
+<img src="us_extra.png" alt="us_extra.png">
+<p class="caption">us_extra.png</p>
+</div><div class="figure">
+<img src="us_outline.png" alt="us_outline.png">
+<p class="caption">us_outline.png</p>
+</div><div class="figure">
+<img src="us_strength_fixed.png" alt="us_strength_fixed.png">
+<p class="caption">us_strength_fixed.png</p>
+</div><div class="figure">
+<img src="us_strength_free.png" alt="us_strength_free.png">
+<p class="caption">us_strength_free.png</p>
+</div><div class="figure">
+<img src="us_strength_pull.png" alt="us_strength_pull.png">
+<p class="caption">us_strength_pull.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
