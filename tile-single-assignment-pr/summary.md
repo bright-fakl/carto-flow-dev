@@ -81,6 +81,40 @@ On the 33 maps the split land masses, cut-off regions, lone regions, holes and s
 ![432 districts](fig_speed_districts.png)
 ![500 counties](fig_speed_counties500.png)
 
+## Shorter annealing schedule, faster setup and a penalty table
+
+Three further commits:
+
+1. Each run takes 12,000 tried moves per region instead of 20,000 and ends at the temperature that the 20,000-move schedule had after 60% of its moves (new best layouts are rare below it).
+2. Setup: coasts are tested only against nearby regions with prepared geometries, tiles fully inside or outside a land mass need no intersection, and shared borders are measured on threads. Layouts identical on 33 maps and 250 and 500 counties.
+3. The annealing keeps the lost border weights of the current layout in a table. Layouts identical on the same 35; 7 to 10% less time per move.
+
+Run time of a layout on 16 cores. Counties are the first N by x position.
+
+| input | before the three commits | after |
+|---|---|---|
+| 33 maps, total | 17.6 s | 10.8 s |
+| 250 counties | 6.4 s | 4.0 s |
+| 500 counties | 12.3 s | 7.3 s |
+| 900 counties | 21 s | 12 s |
+| 1800 counties | 43 s | 27 s |
+
+Effect of the shorter schedule on layouts: 33 of 35 are identical. Over four seed sets on 250 and 500 counties the mean energy and neighbor pairs kept are the same within 0.5 energy units and 0.3 pairs.
+
+| map | regions that change tile | pairs touching | false contacts | holes | energy (lower is better; relative to the start) |
+|---|---|---|---|---|---|
+| US states | 6 | 89 to 91 of 107 | 20 to 18 | 0 | -56.06 to -55.82 |
+| 500 counties | 11 | 1032 of 1336, 13 lost and 13 regained | 301 to 299 | 10 to 8 | -417.8 to -416.9 |
+
+By the layout's own energy both changed maps are slightly worse; the counts shown are not what the energy weights. US states: Virginia moves southeast of West Virginia; Virginia-Maryland, Virginia-North Carolina, North Carolina-Georgia, North Carolina-Tennessee and Georgia-Tennessee touch; Alabama-Tennessee, Kentucky-Virginia and Tennessee-Virginia no longer do. Over 24 seeds both schedules find the same lowest energy, -56.06.
+
+With other random seeds, 29 of 33 maps give identical tiles (mean share 97%): the states, Europe and the Washington and South Carolina counties vary.
+
+![states](fig_stop_states.png)
+![500 counties](fig_stop_counties500.png)
+
+Reference-map tables below were computed before these commits; the US states entries were not recomputed.
+
 ## Reference maps
 
 Each cell: 210 / integer program / annealing free below 90 / annealing graded. Rules: lost landmass connection - landmass split - contacts between landmasses - contacts between opposite regions.

@@ -81,7 +81,7 @@
 <dt>Topic</dt><dd>symbol</dd>
 <dt>Status</dt><dd><span class="status todo">needs review</span></dd>
 <dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-references/index.html">&quot;Hand-drawn reference tile maps compared with the prototypes&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-grouped/index.html">&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-direction/index.html">&quot;Tiles layout: scoring the direction between neighbors&quot;</a> <span class="meta">(exploration)</span></dd>
-<dt>Referenced by</dt><dd><a href="../tile-parity/index.html">&quot;Tiles layout against grid and mosaic: features and options&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-border-weight/index.html">&quot;Tiles layout: weighting a lost border&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-quality/index.html">&quot;Tiles layout: error rates, run time and the optimizer&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Referenced by</dt><dd><a href="../tile-parity/index.html">&quot;Tiles layout against grid and mosaic: features and options&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-border-weight/index.html">&quot;Tiles layout: weighting a lost border&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-adjacency-pr/index.html">&quot;Tiles layout: supplied adjacency matrix&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-quality/index.html">&quot;Tiles layout: error rates, run time and the optimizer&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/215">https://github.com/bright-fakl/carto-flow/pull/215</a></dd>
 <dt>Branch</dt><dd>feat/tiles-single-assignment</dd>
 <dt>Base</dt><dd>feat/tiles-layout</dd>
@@ -138,6 +138,28 @@
 </table>
 <p>On the 33 maps the split land masses, cut-off regions, lone regions, holes and share of touching pairs are unchanged; the layouts of Europe and the Washington counties differ. Over four seed sets 29 of 33 maps gave identical tiles (mean share 97%). On 432 districts three seed sets kept 769, 763 and 757 pairs with 2, 0 and 2 holes (50,000 moves: 758, 764 and 761 with 2, 2 and 0). On 500 counties and below 10,000 moves the results were clearly worse, so the budget was not lowered further.</p>
 <p>!<a href="fig_speed_europe.png">europe</a> !<a href="fig_speed_co_Washington.png">Washington counties</a> !<a href="fig_speed_districts.png">432 districts</a> !<a href="fig_speed_counties500.png">500 counties</a></p>
+<h2>Shorter annealing schedule, faster setup and a penalty table</h2>
+<p>Three further commits:</p>
+<ol><li>Each run takes 12,000 tried moves per region instead of 20,000 and ends at the temperature that the 20,000-move schedule had after 60% of its moves (new best layouts are rare below it).</li><li>Setup: coasts are tested only against nearby regions with prepared geometries, tiles fully inside or outside a land mass need no intersection, and shared borders are measured on threads. Layouts identical on 33 maps and 250 and 500 counties.</li><li>The annealing keeps the lost border weights of the current layout in a table. Layouts identical on the same 35; 7 to 10% less time per move.</li></ol>
+<p>Run time of a layout on 16 cores. Counties are the first N by x position.</p>
+<table>
+<tr><th>input</th><th>before the three commits</th><th>after</th></tr>
+<tr><td>33 maps, total</td><td>17.6 s</td><td>10.8 s</td></tr>
+<tr><td>250 counties</td><td>6.4 s</td><td>4.0 s</td></tr>
+<tr><td>500 counties</td><td>12.3 s</td><td>7.3 s</td></tr>
+<tr><td>900 counties</td><td>21 s</td><td>12 s</td></tr>
+<tr><td>1800 counties</td><td>43 s</td><td>27 s</td></tr>
+</table>
+<p>Effect of the shorter schedule on layouts: 33 of 35 are identical. Over four seed sets on 250 and 500 counties the mean energy and neighbor pairs kept are the same within 0.5 energy units and 0.3 pairs.</p>
+<table>
+<tr><th>map</th><th>regions that change tile</th><th>pairs touching</th><th>false contacts</th><th>holes</th><th>energy (lower is better; relative to the start)</th></tr>
+<tr><td>US states</td><td>6</td><td>89 to 91 of 107</td><td>20 to 18</td><td>0</td><td>-56.06 to -55.82</td></tr>
+<tr><td>500 counties</td><td>11</td><td>1032 of 1336, 13 lost and 13 regained</td><td>301 to 299</td><td>10 to 8</td><td>-417.8 to -416.9</td></tr>
+</table>
+<p>By the layout&#x27;s own energy both changed maps are slightly worse; the counts shown are not what the energy weights. US states: Virginia moves southeast of West Virginia; Virginia-Maryland, Virginia-North Carolina, North Carolina-Georgia, North Carolina-Tennessee and Georgia-Tennessee touch; Alabama-Tennessee, Kentucky-Virginia and Tennessee-Virginia no longer do. Over 24 seeds both schedules find the same lowest energy, -56.06.</p>
+<p>With other random seeds, 29 of 33 maps give identical tiles (mean share 97%): the states, Europe and the Washington and South Carolina counties vary.</p>
+<p>!<a href="fig_stop_states.png">states</a> !<a href="fig_stop_counties500.png">500 counties</a></p>
+<p>Reference-map tables below were computed before these commits; the US states entries were not recomputed.</p>
 <h2>Reference maps</h2>
 <p>Each cell: 210 / integer program / annealing free below 90 / annealing graded. Rules: lost landmass connection - landmass split - contacts between landmasses - contacts between opposite regions.</p>
 <table>
@@ -217,6 +239,12 @@
 </div><div class="figure">
 <img src="fig_states.png" alt="fig_states.png">
 <p class="caption">fig_states.png</p>
+</div><div class="figure">
+<img src="fig_stop_counties500.png" alt="fig_stop_counties500.png">
+<p class="caption">fig_stop_counties500.png</p>
+</div><div class="figure">
+<img src="fig_stop_states.png" alt="fig_stop_states.png">
+<p class="caption">fig_stop_states.png</p>
 </div><div class="figure">
 <img src="fig_tx.png" alt="fig_tx.png">
 <p class="caption">fig_tx.png</p>
