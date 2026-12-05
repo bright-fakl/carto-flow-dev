@@ -87,7 +87,7 @@
 <dt>Base</dt><dd>feat/tiles-single-assignment</dd>
 <dt>Created</dt><dd>2026-12-05 18:00</dd>
 <dt>Before</dt><dd>feat/tiles-single-assignment (215, draft), f39f64a; the adjacency argument has no effect on the tiles layout</dd>
-<dt>After</dt><dd>feat/tiles-adjacency, 8723a1a</dd>
+<dt>After</dt><dd>feat/tiles-adjacency, 148fc94</dd>
 <dt>Inputs</dt><dd>US states, Washington and South Carolina counties, Europe (one tile per region, with and without edited links); US states by division and by region, New England, Mid-Atlantic and Southwest counties by state (group_by); 38 to 150 regions, hexagon lattice.</dd>
 </dl>
 <p class="desc">On top of 215. The tiles layout uses a user-supplied adjacency matrix with one tile per region, and arranges the members of group_by groups by it; effect on touching pairs, side effects and figures.</p>
@@ -173,7 +173,7 @@
 <h2>Limits</h2>
 <ul><li>Distant pairs have no effect.</li><li>A removed pair is not pushed apart.</li><li>Values must lie between 0 and 1.</li><li>Every nonzero entry is a pair. Dense matrices were not tested.</li><li>The weighted geometric matrix reproduces the layout without a matrix on some maps only; the binary one changes it.</li><li>Annealing settings and other weights are those of 215.</li><li><code>group_by</code>: false contacts are not penalized in the arrangement.</li></ul>
 <h2>Checks</h2>
-<p><code>make check</code> clean; 2177 tests passed, 2 skipped, 4 xfailed; mypy clean on Python 3.10. Without a supplied matrix the 47 compared inputs give the same tiles as 215. Docs build not run.</p>
+<p><code>make check</code> clean; 2177 tests passed, 2 skipped, 4 xfailed; mypy clean on Python 3.10. Without a supplied matrix the 47 compared inputs give the same tiles as 215. The first CI docs check failed on a cross-reference to <code>compute_adjacency</code>, removed in 148fc94; the strict docs build then passed locally.</p>
 <p>Scripts: <code>lib.py</code>, <code>measure.py</code> (<code>measures.txt</code>, <code>measures.json</code>, <code>runs.pkl</code>), <code>figs.py</code>, <code>checks.py</code> (<code>checks.txt</code>), <code>identity.py</code>, <code>refrun.py</code> (<code>refs.txt</code>). PR description draft: <code>pr_body.md</code>.</p>
 <div class="figure">
 <img src="fig_africa__rule.png" alt="fig_africa__rule.png">

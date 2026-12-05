@@ -13,6 +13,6 @@ On seven inputs at 0.8 to 1.25 times the default size: exact tile counts and no 
 
 ## Checks
 
-`make check` clean; 2186 tests passed, 2 skipped, 4 xfailed. Docs build not run.
+`make check` clean; 2186 tests passed, 2 skipped, 4 xfailed; mypy clean on Python 3.10. Docs build not run.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

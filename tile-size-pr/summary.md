@@ -1,7 +1,9 @@
 ---
 title: "Tiles layout: tile size option and hole counts"
-description: Local branch on top of 216. TileLayout takes a tile_size, and its metrics count enclosed unused tiles; layouts at 0.8 to 1.25 times the default size.
+description: On top of 216. TileLayout takes a tile_size, and its metrics count enclosed unused tiles; layouts at 0.8 to 1.25 times the default size.
 kind: pr
+pr: 217
+url: https://github.com/bright-fakl/carto-flow/pull/217
 topic: symbol
 project: carto-flow
 branch: feat/tiles-size
@@ -9,7 +11,7 @@ base: feat/tiles-adjacency
 related: tile-adjacency-pr, tile-single-assignment-pr, tile-parity
 date: 2026-12-05 20:00
 before: feat/tiles-adjacency (216, draft)
-after: feat/tiles-size, 0f41608 (local commit)
+after: feat/tiles-size, 0f41608 (later merges of 216 do not change layouts without a supplied matrix)
 inputs: US states, Europe, Africa, Washington and South Carolina counties (one tile per region), US states grouped by region, US House seats as tile_count; hexagon lattice.
 ---
 

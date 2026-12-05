@@ -11,7 +11,7 @@ base: feat/tiles-single-assignment
 related: tile-single-assignment-pr
 date: 2026-12-05 18:00
 before: feat/tiles-single-assignment (215, draft), f39f64a; the adjacency argument has no effect on the tiles layout
-after: feat/tiles-adjacency, 8723a1a
+after: feat/tiles-adjacency, 148fc94
 inputs: US states, Washington and South Carolina counties, Europe (one tile per region, with and without edited links); US states by division and by region, New England, Mid-Atlantic and Southwest counties by state (group_by); 38 to 150 regions, hexagon lattice.
 ---
 ## Change
@@ -156,6 +156,6 @@ One tile per region: as without a matrix (states 2 to 3 s, counties about 1 s). 
 
 ## Checks
 
-`make check` clean; 2177 tests passed, 2 skipped, 4 xfailed; mypy clean on Python 3.10. Without a supplied matrix the 47 compared inputs give the same tiles as 215. Docs build not run.
+`make check` clean; 2177 tests passed, 2 skipped, 4 xfailed; mypy clean on Python 3.10. Without a supplied matrix the 47 compared inputs give the same tiles as 215. The first CI docs check failed on a cross-reference to `compute_adjacency`, removed in 148fc94; the strict docs build then passed locally.
 
 Scripts: `lib.py`, `measure.py` (`measures.txt`, `measures.json`, `runs.pkl`), `figs.py`, `checks.py` (`checks.txt`), `identity.py`, `refrun.py` (`refs.txt`). PR description draft: `pr_body.md`.
