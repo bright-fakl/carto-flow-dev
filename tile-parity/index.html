@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Tiles layout against grid and mosaic: features and options&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Tiles layout against grid and mosaic: features and options&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-grouped/index.html">&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-quality/index.html">&quot;Tiles layout: error rates, run time and the optimizer&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Created</dt><dd>2026-12-05 23:55</dd>
+<dt>Before</dt><dd>grid and mosaic layouts (carto-flow 2.x)</dd>
+<dt>After</dt><dd>tiles layout as of carto-flow#215 (draft)</dd>
+<dt>Inputs</dt><dd>33 single-tile maps, 8 tile_count inputs, 8 group_by inputs (hexagons); 16 unit squares and small edge cases for behavior; US counties and states for run time.</dd>
+</dl>
+<p class="desc">What users would lose if the tiles layout replaced the grid and mosaic layouts in carto-flow 3.0.0, with quality and run time measurements and the work that removal needs.</p>
+<h2>Gaps in tiles</h2>
+<table>
+<tr><th>gap</th><th>detail</th><th>suggestion</th></tr>
+<tr><td>Large one-tile-per-region inputs</td><td>900 regions 50 s (grid 4 s, mosaic 6 s); 3100 counties did not finish within 300 s (grid and mosaic about 60 s)</td><td>fix before removal</td></tr>
+<tr><td><code>adjacency</code>, <code>adjacency_mode</code>, <code>distance_tolerance</code></td><td>grid follows a given adjacency matrix; tiles derives borders from the geometries and ignores them without a warning (mosaic ignores a given matrix too)</td><td>support a given matrix, or warn</td></tr>
+<tr><td>Explicit <code>tile_size</code></td><td>mosaic has it; tiles derives the size from the mean geometry area</td><td>add</td></tr>
+<tr><td>Enclosed hole count in the metrics</td><td>mosaic reports enclosed unused tiles; tiles reports pockets (more than half of the neighbors used)</td><td>add</td></tr>
+</table>
+<h2>Options with no counterpart</h2>
+<table>
+<tr><th>layout</th><th>option</th><th>in tiles</th></tr>
+<tr><td>grid</td><td><code>origin_weight</code>, <code>neighbor_weight</code>, <code>topology_weight</code>, <code>compactness</code></td><td>fixed internal weights; the tiles <code>compactness</code> is a different quantity and applies only with <code>tile_count</code> or <code>group_by</code></td></tr>
+<tr><td>grid</td><td><code>fill_holes</code>, <code>min_hole_fraction</code>, <code>fix_islands</code>, <code>verbose</code></td><td>built into the objective; no switch (a hole limit is in carto-flow#211)</td></tr>
+<tr><td>grid</td><td><code>grid_size</code>, <code>symbol_shape</code>, <code>symbol_orientation</code></td><td>nothing to lose: grid accepts and never reads them</td></tr>
+<tr><td>mosaic</td><td><code>morph</code> (default True), <code>morph_options</code></td><td><code>pre_morph</code> (default False), <code>morph_options</code></td></tr>
+<tr><td>mosaic</td><td><code>extra_tile_rings</code>, <code>min_overlap_frac</code></td><td>replaced by <code>compactness</code></td></tr>
+<tr><td>mosaic</td><td><code>min_one_tile_per_region</code></td><td>not needed: every region is placed</td></tr>
+<tr><td>mosaic</td><td><code>hungarian_options</code> (9 settings)</td><td>none</td></tr>
+<tr><td>mosaic</td><td>metrics <code>repair_passes</code>, <code>n_unassigned_core_tiles</code>, <code>n_noncontiguous_regions</code></td><td><code>n_split_groups</code>, <code>n_stray_tiles</code>, <code>n_pockets</code></td></tr>
+</table>
+<p><code>tiling</code>, <code>spacing</code>, <code>rotation</code> and <code>offset</code> exist in all three.</p>
+<h2>Same or better in tiles</h2>
+<ul><li><code>tile_count</code> and <code>group_by</code> (grid has no <code>group_by</code>).</li><li>Sizing by a column: symbol sizes equal grid&#x27;s at default settings. <code>size_normalization=&quot;total&quot;</code> enlarges the grid lattice and symbols; tiles and mosaic ignore it.</li><li>Zero values and zero tile counts. With all sizes zero, grid draws nothing; mosaic and tiles draw full tiles.</li><li>Square, hexagon, triangle and quadrilateral tilings, rotation and offset ran in all three.</li><li>Plotting the tiling and saving and loading results (<code>tiles_gdf</code> is not restored for mosaic or tiles).</li><li>Result does not depend on row order.</li></ul>
+<h2>Quality (hexagons)</h2>
+<table>
+<tr><th>inputs</th><th>layout</th><th>groups or land masses split</th><th>tiles disconnected</th><th>unplaced</th><th>lone regions</th><th>neighbor pairs kept</th><th>false contacts per region</th><th>holes (on land)</th><th>total time</th></tr>
+<tr><td>33 single-tile maps, 756 regions</td><td>grid</td><td>3/53</td><td>3</td><td>0</td><td>12 (1.6%)</td><td>77.4%</td><td>0.35</td><td>0</td><td>2 s</td></tr>
+<tr><td></td><td>mosaic</td><td>0/53</td><td>0</td><td>4</td><td>28 (3.8%)</td><td>64.5%</td><td>0.84</td><td>0</td><td>14 s</td></tr>
+<tr><td></td><td>tiles</td><td>1/53</td><td>1</td><td>0</td><td>1 (0.14%)</td><td>82.2%</td><td>0.38</td><td>0</td><td>33 s</td></tr>
+<tr><td>8 tile_count inputs, 243 regions</td><td>grid</td><td>69/243</td><td>114 (9.7%)</td><td>0</td><td>3 (1.3%)</td><td>78.7%</td><td>1.38</td><td>2 (2)</td><td>1 s</td></tr>
+<tr><td></td><td>mosaic</td><td>0/243</td><td>0</td><td>0</td><td>6 (2.5%)</td><td>69.0%</td><td>0.68</td><td>3 (0)</td><td>6 s</td></tr>
+<tr><td></td><td>tiles</td><td>0/243</td><td>0</td><td>0</td><td>7 (3.0%)</td><td>72.8%</td><td>0.60</td><td>1 (1)</td><td>2 s</td></tr>
+<tr><td>8 group_by inputs, 1320 regions, 83 groups</td><td>mosaic</td><td>0/83</td><td>0</td><td>3</td><td>63 (4.9%)</td><td>54.8%</td><td>1.27</td><td>14 (0)</td><td>15 s</td></tr>
+<tr><td></td><td>tiles</td><td>0/83</td><td>0</td><td>0</td><td>21 (1.6%)</td><td>63.5%</td><td>1.12</td><td>0</td><td>4 s</td></tr>
+</table>
+<h2>Run time</h2>
+<table>
+<tr><th>input</th><th>grid</th><th>mosaic</th><th>tiles</th></tr>
+<tr><td>250 counties, one tile each</td><td>0.9 s</td><td>1.7 s</td><td>14 s</td></tr>
+<tr><td>900 counties</td><td>4 s</td><td>6 s</td><td>50 s</td></tr>
+<tr><td>3100 counties</td><td>59 s (2.3 GB)</td><td>57 s (1.0 GB)</td><td>over 300 s</td></tr>
+<tr><td>49 states, about 500 tiles</td><td>0.7 s</td><td>3.5 s</td><td>1.2 s</td></tr>
+</table>
+<p>16 cores, 7 GB memory.</p>
+<h2>Behavior shared by all three</h2>
+<p>Point geometries, empty geometries and a <code>tile_count</code> column of only zeros fail with errors that do not name the cause.</p>
+<h2>Work to remove grid and mosaic</h2>
+<ul><li><code>tiles</code> imports <code>_build_geodataframes</code> and <code>_build_transforms</code> from the mosaic module, and <code>TileLayoutResult</code> subclasses <code>MosaicLayoutResult</code>.</li><li>The preset <code>tile_map_cartogram</code> uses <code>GridBasedLayout</code>.</li><li>Saved files with <code>layout_type</code> &quot;grid&quot; or &quot;mosaic&quot; need to keep loading.</li><li>Exports, README, the tutorial, two explanation pages and two overview pages, examples, how-to notebooks.</li><li>About 15 test files refer to grid or mosaic, among them 1500 lines of mosaic tests to port or drop.</li><li>A migration table of the options above in the 3.0 migration guide.</li><li>The <code>TileLayout</code> class docstring in carto-flow#215 still describes an integer program.</li></ul>
+<p>Scripts: <code>probe.py</code>, <code>probe2.py</code>, <code>probe3.py</code>, <code>parity_q.py</code>, <code>scale.py</code>; values in <code>q_grid.json</code>, <code>q_mosaic.json</code> and <code>../tile-quality/graded.json</code>.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
