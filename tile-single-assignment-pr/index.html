@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #215: &quot;Tiles layout: one tile per region by an integer program&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #215: &quot;Tiles layout: one tile per region by an integer program&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-references/index.html">&quot;Hand-drawn reference tile maps compared with the prototypes&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-grouped/index.html">&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/215">https://github.com/bright-fakl/carto-flow/pull/215</a></dd>
+<dt>Branch</dt><dd>feat/tiles-single-assignment</dd>
+<dt>Base</dt><dd>feat/tiles-layout</dd>
+<dt>Created</dt><dd>2026-12-04 22:00</dd>
+<dt>Before</dt><dd>feat/tiles-layout (210); capacity-1 optimal transport followed by a contact descent, optional protect_contacts</dd>
+<dt>After</dt><dd>feat/tiles-single-assignment (215, draft); shape-aware linear assignment, then scipy.optimize.milp over one-step candidates</dd>
+<dt>Inputs</dt><dd>US states (49), New York and California congressional districts, Africa, South America, Europe, Asia, North America (the 8 maps with hand-drawn references); Texas, Florida and Pennsylvania districts without references; hexagon lattice.</dd>
+</dl>
+<p class="desc">Draft on top of 210. Replaces the contact descent for single tiles with a shape-aware linear assignment and a small integer program; before/after figures on 8 reference scenarios and 3 holdout maps.</p>
+<h2>Change</h2>
+<p>Only the path with one tile per region changes. <code>tile_count</code> and <code>group_by</code> results are identical to 210 on six cases.</p>
+<ol><li>Linear assignment on position and on which sides of a region face open water or the map edge.</li><li>Integer program over tiles at most one step from that assignment: lost borders, lost landmass connections, contacts between far regions or different landmasses, boxed-in coasts, split landmasses.</li></ol>
+<p><code>protect_contacts</code> and <code>tiles/_descent.py</code> are removed.</p>
+<h2>Measures</h2>
+<p>Boxed/side/tips lost: coastal regions without open side, with the open side wrong, peninsula tips lost. Rules: lost landmass connection / landmass split / contacts between landmasses / contacts between opposite regions. Within one tile: share of regions within one step of a hand-drawn reference (two values where there are two references).</p>
+<table>
+<tr><th>map</th><th>boxed/side/tips, 210 to 215</th><th>touch</th><th>false contacts</th><th>rules, 210 to 215</th><th>within one tile, 215</th></tr>
+<tr><td>states</td><td>5/6/5 to 1/2/4</td><td>.79 to .82</td><td>30 to 21</td><td>0/0/0/2 to 0/0/0/0</td><td>.98</td></tr>
+<tr><td>europe</td><td>2/2/2 to 1/1/0</td><td>.77 to .77</td><td>20 to 17</td><td>1/1/3/2 to 0/0/1/0</td><td>.92, .95</td></tr>
+<tr><td>africa</td><td>1/1/3 to 0/0/2</td><td>.73 to .76</td><td>37 to 34</td><td>0/0/1/5 to 0/0/0/3</td><td>.94, .96</td></tr>
+<tr><td>s-america</td><td>1/1/2 to 0/0/1</td><td>.70 to .78</td><td>7 to 2</td><td>0/0/0/1 to 0/0/0/0</td><td>1.00</td></tr>
+<tr><td>asia</td><td>6/9/9 to 3/4/2</td><td>.72 to .67</td><td>35 to 37</td><td>2/2/6/6 to 1/1/1/0</td><td>.89</td></tr>
+<tr><td>n-america</td><td>2/6/6 to 0/0/0</td><td>.75 to 1.00</td><td>18 to 11</td><td>2/2/15/3 to 0/0/7/0</td><td>.94</td></tr>
+<tr><td>ny</td><td>1/2/2 to 0/1/1</td><td>.60 to .87</td><td>28 to 11</td><td>0/0/0/4 to 0/0/0/0</td><td>.96</td></tr>
+<tr><td>ca</td><td>3/3/3 to 0/1/2</td><td>.70 to .74</td><td>36 to 30</td><td>1/0/0/7 to 0/0/0/1</td><td>.89</td></tr>
+<tr><td>tx</td><td>0/0/2 to 1/1/1</td><td>.62 to .72</td><td>25 to 19</td><td>1/1/0/5 to 0/0/0/0</td><td></td></tr>
+<tr><td>fl</td><td>0/0/2 to 0/0/1</td><td>.69 to .76</td><td>17 to 10</td><td>1/0/0/2 to 0/0/0/0</td><td></td></tr>
+<tr><td>pa</td><td>0/0/2 to 0/0/1</td><td>.83 to .89</td><td>6 to 5</td><td>0/0/0/1 to 0/0/0/0</td><td></td></tr>
+</table>
+<p>Mean over the 10 reference maps: within one tile .90 (210) to .94 (215); contact overlap .55 to .59. All references were started from an earlier prototype layout, which biases closeness toward prototypes derived from it.</p>
+<h2>Figures</h2>
+<p>Panels: original, before (210), after (215), study prototype (b), hand-drawn references.</p>
+<p>!<a href="fig_states.png">states</a> !<a href="fig_europe.png">europe</a> !<a href="fig_africa.png">africa</a> !<a href="fig_s-america.png">south america</a> !<a href="fig_asia.png">asia</a> !<a href="fig_n-america.png">north america</a> !<a href="fig_ny.png">new york</a> !<a href="fig_ca.png">california</a> !<a href="fig_tx.png">texas</a> !<a href="fig_fl.png">florida</a> !<a href="fig_pa.png">pennsylvania</a></p>
+<h2>Defects visible after the change</h2>
+<ul><li>US states: a one-tile hole between Missouri and Kentucky.</li><li>Africa: Egypt no longer touches Libya and sticks out with a notch beside it.</li><li>Asia: one lost landmass connection, one landmass in two pieces; touching share lower than before.</li><li>The figures differ from the prototype (b) on several maps (europe, africa, asia, ny, ca, fl), see below.</li></ul>
+<h2>Cost and limits</h2>
+<ul><li>Run time 0.5 to 6 s up to about 90 regions; Texas counties (254) 101 s; 432 districts without grouping 172 s; a few seconds before.</li><li>The integer program stops at the root node and is not solved to optimality. Rows are sorted before solving, so row order has no effect, but permuting the solver input changed 20 to 50 % of the tiles on larger maps with similar objective values. Raising the node limit to 100 or 2000 did not remove this reliably. A local search after the program is a possible follow-up.</li><li>211 (hole limit and anchors) builds on the removed descent and needs rework.</li></ul>
+<h2>Checks</h2>
+<p><code>make check</code> clean; 2134 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.</p>
+<p>Scripts: <code>run_new.py</code> (run from the 215 checkout), <code>cmp_new.py</code> (run from the 210 checkout), <code>figs.py</code>; values in <code>measures.txt</code>.</p>
+<div class="figure">
+<img src="fig_africa.png" alt="fig_africa.png">
+<p class="caption">fig_africa.png</p>
+</div><div class="figure">
+<img src="fig_asia.png" alt="fig_asia.png">
+<p class="caption">fig_asia.png</p>
+</div><div class="figure">
+<img src="fig_ca.png" alt="fig_ca.png">
+<p class="caption">fig_ca.png</p>
+</div><div class="figure">
+<img src="fig_europe.png" alt="fig_europe.png">
+<p class="caption">fig_europe.png</p>
+</div><div class="figure">
+<img src="fig_fl.png" alt="fig_fl.png">
+<p class="caption">fig_fl.png</p>
+</div><div class="figure">
+<img src="fig_n-america.png" alt="fig_n-america.png">
+<p class="caption">fig_n-america.png</p>
+</div><div class="figure">
+<img src="fig_ny.png" alt="fig_ny.png">
+<p class="caption">fig_ny.png</p>
+</div><div class="figure">
+<img src="fig_pa.png" alt="fig_pa.png">
+<p class="caption">fig_pa.png</p>
+</div><div class="figure">
+<img src="fig_s-america.png" alt="fig_s-america.png">
+<p class="caption">fig_s-america.png</p>
+</div><div class="figure">
+<img src="fig_states.png" alt="fig_states.png">
+<p class="caption">fig_states.png</p>
+</div><div class="figure">
+<img src="fig_tx.png" alt="fig_tx.png">
+<p class="caption">fig_tx.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by an integer program&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-04 22:00</dd>
+<dt>Inputs</dt><dd>US states with House seats as tile_count; Europe (150 tiles) and South America (70 tiles) by population; 432 districts grouped by state; 49 states grouped by census division; New England counties grouped by state.</dd>
+</dl>
+<p class="desc">Six inputs with several tiles per region or grouped regions, comparing the tiles layout (210) with mosaic and, for tile_count, grid.</p>
+<h2>Question</h2>
+<p>Does the tiles layout hold up against grid and mosaic when regions get several tiles or are grouped? Results of 215 on these cases are identical to 210.</p>
+<h2>Results (hexagon lattice)</h2>
+<p>Displacement mean/max in tile steps. Split: groups or regions in more than one piece. Within: touching share of adjacent members of the same group.</p>
+<table>
+<tr><th>case</th><th>layout</th><th>split</th><th>displacement</th><th>touch</th><th>false</th><th>within</th></tr>
+<tr><td>seats</td><td>grid</td><td>37</td><td>3.90/9.7</td><td>.72</td><td>122</td><td></td></tr>
+<tr><td>seats</td><td>mosaic</td><td>0</td><td>2.48/4.2</td><td>.81</td><td>30</td><td></td></tr>
+<tr><td>seats</td><td>tiles c=.25</td><td>0</td><td>1.53/3.5</td><td>.80</td><td>25</td><td></td></tr>
+<tr><td>seats</td><td>tiles default</td><td>0</td><td>2.15/4.4</td><td>.81</td><td>23</td><td></td></tr>
+<tr><td>europe 150</td><td>grid</td><td>14</td><td>1.75/3.5</td><td>.86</td><td>40</td><td></td></tr>
+<tr><td>europe 150</td><td>mosaic</td><td>0</td><td>1.38/3.6</td><td>.70</td><td>27</td><td></td></tr>
+<tr><td>europe 150</td><td>tiles default</td><td>0</td><td>0.75/2.6</td><td>.77</td><td>21</td><td></td></tr>
+<tr><td>s. america 70</td><td>grid</td><td>3</td><td>1.92/3.2</td><td>.96</td><td>2</td><td></td></tr>
+<tr><td>s. america 70</td><td>mosaic</td><td>0</td><td>1.21/3.0</td><td>.65</td><td>3</td><td></td></tr>
+<tr><td>s. america 70</td><td>tiles default</td><td>0</td><td>0.56/1.5</td><td>.96</td><td>0</td><td></td></tr>
+<tr><td>districts by state</td><td>mosaic</td><td>0</td><td>2.54/5.0</td><td>.85</td><td>25</td><td>.58</td></tr>
+<tr><td>districts by state</td><td>tiles default</td><td>0</td><td>2.19/4.3</td><td>.81</td><td>22</td><td>.60</td></tr>
+<tr><td>states by division</td><td>mosaic</td><td>0</td><td>0.61/1.1</td><td>1.00</td><td>1</td><td>.69</td></tr>
+<tr><td>states by division</td><td>tiles default</td><td>0</td><td>0.73/1.2</td><td>1.00</td><td>1</td><td>.85</td></tr>
+<tr><td>new england counties</td><td>mosaic</td><td>1, one county unplaced</td><td>0.58/1.5</td><td>1.00</td><td>1</td><td>.54</td></tr>
+<tr><td>new england counties</td><td>tiles default</td><td>0</td><td>0.56/0.9</td><td>1.00</td><td>1</td><td>.79</td></tr>
+</table>
+<p>All tile counts are exact. Tiles at compactness 0.25 and default never split a region or group. At compactness 1 it split one region or group on seats, Europe and districts, and displacement on the US cases roughly doubled.</p>
+<h2>Figures</h2>
+<p>!<a href="fig_seats.png">seats</a> !<a href="fig_europe-pop.png">europe</a> !<a href="fig_samerica-pop.png">south america</a> !<a href="fig_districts.png">districts</a> !<a href="fig_divisions.png">divisions</a> !<a href="fig_newengland.png">new england</a></p>
+<h2>Reading</h2>
+<ul><li>Tiles at default compactness is better than mosaic in South America and New England, and keeps group members together better (divisions, New England).</li><li>On the US cases (seats, districts) tiles has a thin waist across the Mountain West where mosaic is fuller, and one one-tile hole in seats (Arizona/Utah). Whether that is worse than mosaic is a judgment from the figures.</li><li>Both attach Britain to the continent in the Europe case.</li><li>Compactness 1 is not reliable.</li></ul>
+<p>Scripts: <code>cases.py</code>, <code>compare_grouped.py</code>, <code>figs.py</code>; values in <code>results_&lt;case&gt;.json</code>.</p>
+<div class="figure">
+<img src="fig_districts.png" alt="fig_districts.png">
+<p class="caption">fig_districts.png</p>
+</div><div class="figure">
+<img src="fig_divisions.png" alt="fig_divisions.png">
+<p class="caption">fig_divisions.png</p>
+</div><div class="figure">
+<img src="fig_europe-pop.png" alt="fig_europe-pop.png">
+<p class="caption">fig_europe-pop.png</p>
+</div><div class="figure">
+<img src="fig_newengland.png" alt="fig_newengland.png">
+<p class="caption">fig_newengland.png</p>
+</div><div class="figure">
+<img src="fig_samerica-pop.png" alt="fig_samerica-pop.png">
+<p class="caption">fig_samerica-pop.png</p>
+</div><div class="figure">
+<img src="fig_seats.png" alt="fig_seats.png">
+<p class="caption">fig_seats.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
