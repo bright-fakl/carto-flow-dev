@@ -85,16 +85,27 @@
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/216">https://github.com/bright-fakl/carto-flow/pull/216</a></dd>
 <dt>Branch</dt><dd>feat/tiles-adjacency</dd>
 <dt>Base</dt><dd>feat/tiles-single-assignment</dd>
-<dt>Created</dt><dd>2026-12-05 12:30</dd>
+<dt>Created</dt><dd>2026-12-05 18:00</dd>
 <dt>Before</dt><dd>feat/tiles-single-assignment (215, draft), f39f64a; the adjacency argument has no effect on the tiles layout</dd>
-<dt>After</dt><dd>feat/tiles-adjacency, 1782127</dd>
+<dt>After</dt><dd>feat/tiles-adjacency, 8723a1a</dd>
 <dt>Inputs</dt><dd>US states, Washington and South Carolina counties, Europe (one tile per region, with and without edited links); US states by division and by region, New England, Mid-Atlantic and Southwest counties by state (group_by); 38 to 150 regions, hexagon lattice.</dd>
 </dl>
 <p class="desc">On top of 215. The tiles layout uses a user-supplied adjacency matrix with one tile per region, and arranges the members of group_by groups by it; effect on touching pairs, side effects and figures.</p>
 <h2>Change</h2>
-<ul><li><code>create_layout</code> marks a supplied matrix (<code>LayoutData.user_adjacency</code>). Without one, tiles and warnings are identical to 215 on the 47 harness inputs with at most 250 regions (<code>identity.py</code>). The numbers and figures are from the branch rebased on the shorter annealing schedule of 215, except where noted.</li><li>One tile per region: the nonzero pairs (either direction) replace the geometry-derived neighbors and border weights. Bridges, graph steps, false contacts and the moves next to a neighbor follow from them. The linear assignment, directions, coasts and land masses still come from the geometry.</li><li><code>group_by</code>: groups are placed as before. The members of each group then exchange tiles by the same annealing kernel, with the lost-border weights plus the squared distance in tile steps from the matched tile. Every group keeps its tiles.</li><li><code>tile_count</code> other than 1 everywhere: warning, matrix ignored. With <code>tile_count</code>, <code>create_layout</code> accepts a matrix with one row per region (expanded to one per tile, the tiles of a region being neighbors) or one per tile.</li><li>Wrong shape, NaN, infinite and negative values raise <code>ValueError</code>.</li></ul>
-<p>Weight of a pair: <code>1 + 3 * min(value / median, 1)</code>, value = larger of the two entries, median over all pairs; 10 for a pair that alone connects two groups of regions.</p>
-<p>Dividing by the largest entry was tried first. With the weighted geometric matrix it kept fewer borders than no matrix on six of seven single-tile maps and tied on one (states 85 against 89; median rule 90). The median rule was chosen after that comparison (<code>checks.txt</code>), made before the rebase.</p>
+<ul><li><code>create_layout</code> marks a supplied matrix (<code>LayoutData.user_adjacency</code>). Without one, tiles and warnings are identical to 215 on the 47 harness inputs with at most 250 regions (<code>identity.py</code>). The numbers and figures are from 8723a1a.</li><li>One tile per region: the nonzero pairs (either direction) replace the geometry-derived neighbors and border weights. Bridges, graph steps, false contacts and the moves next to a neighbor follow from them. The linear assignment, directions, coasts and land masses still come from the geometry.</li><li><code>group_by</code>: groups are placed as before. The members of each group then exchange tiles by the same annealing kernel, with the lost-border weights plus the squared distance in tile steps from the matched tile. Every group keeps its tiles.</li><li><code>tile_count</code> other than 1 everywhere: warning, matrix ignored. With <code>tile_count</code>, <code>create_layout</code> accepts a matrix with one row per region (expanded to one per tile, the tiles of a region being neighbors) or one per tile.</li><li>A wrong shape, NaN and values outside 0 to 1 (off the diagonal) raise <code>ValueError</code>. <code>compute_adjacency</code> now caps its border-share values at 1 (a border measured along one region can exceed the other&#x27;s outline by rounding).</li></ul>
+<p>Weight of a pair: <code>1 + 3 * min(value / 0.25, 1)</code>, value = larger of the two entries, the rule of shared borders; 10 for a pair that alone connects two groups of regions.</p>
+<h2>Weight rule</h2>
+<p>216 first used <code>value / median</code> over all pairs, for matrices of any scale. It is replaced: values must lie between 0 and 1, and one pair&#x27;s weight no longer depends on the others. Counts or flows have to be scaled first.</p>
+<p>Borders touching (and false contacts), totals over states, Europe, Africa, Washington, South Carolina, New York and California counties (<code>checks.txt</code>):</p>
+<table>
+<tr><th>matrix</th><th>full from 0.25 (used)</th><th>median</th><th>linear up to 1</th></tr>
+<tr><td>none</td><td>525 (140)</td><td></td><td></td></tr>
+<tr><td>binary</td><td>543 (126)</td><td></td><td></td></tr>
+<tr><td>geometric weighted</td><td>523 (147)</td><td>526 (143)</td><td>508 (159)</td></tr>
+<tr><td>geometric area-weighted</td><td>533 (136)</td><td>529 (136)</td><td>517 (148)</td></tr>
+</table>
+<ul><li>Full from 0.25 and median are equal within seed noise in total and differ per map: Europe weighted 54 against 57, states area-weighted 95 against 92, Africa area-weighted 86 against 89.</li><li>Linear up to 1 is worse than both.</li><li>With the weighted matrix and full from 0.25 the layout is identical to the one without a matrix on Africa, Washington, New York and California, and 98 % the same on South Carolina: that matrix holds the shares of the geometric borders.</li></ul>
+<p>!<a href="fig_europe__rule.png">Europe, weighted matrix</a> !<a href="fig_states__rule.png">states, area-weighted matrix</a> !<a href="fig_africa__rule.png">Africa, area-weighted matrix</a></p>
 <h2>One tile per region, matrix equal to the geography</h2>
 <p>Bordering pairs that touch; false = touching pairs that do not border.</p>
 <table>
@@ -102,19 +113,19 @@
 <tr><td>states</td><td>91/107, false 18</td><td>91, false 22</td><td>95, false 19</td><td>90, false 24</td></tr>
 <tr><td>Washington counties</td><td>65/78, false 18</td><td>66, false 17</td><td>66, false 17</td><td>65, false 18</td></tr>
 <tr><td>South Carolina counties</td><td>91/107, false 18</td><td>93, false 16</td><td>95, false 15</td><td>91, false 18</td></tr>
-<tr><td>Europe</td><td>55/71, false 16</td><td>57, false 13</td><td>57, false 13</td><td>57, false 14</td></tr>
+<tr><td>Europe</td><td>55/71, false 16</td><td>57, false 13</td><td>57, false 13</td><td>54, false 16</td></tr>
 </table>
-<p>A binary matrix gives all pairs the weight 4 and keeps zero to four more borders. Over six sets of annealing seeds the states keep 89 to 91 without a matrix and 91 to 95 with the binary one.</p>
-<p>On the 11 reference maps (<code>refs.txt</code>, measured before the rebase):</p>
+<p>A binary matrix gives all pairs the weight 4 and keeps zero to four more borders. The weighted matrix keeps one fewer to none more. Over six sets of annealing seeds the states keep 89 to 91 without a matrix and 91 to 95 with the binary one.</p>
+<p>On the 11 reference maps (<code>refs.txt</code>):</p>
 <table>
 <tr><th></th><th>no matrix</th><th>binary</th><th>weighted</th></tr>
-<tr><td>boxed-in coasts / wrong side open / peninsula tips lost</td><td>6 / 11 / 10</td><td>7 / 11 / 8</td><td>8 / 12 / 13</td></tr>
-<tr><td>neighbor pairs touching (mean share)</td><td>.827</td><td>.839</td><td>.830</td></tr>
-<tr><td>false contacts</td><td>171</td><td>162</td><td>173</td></tr>
-<tr><td>within one tile of the 10 references (mean)</td><td>.937</td><td>.934</td><td>.934</td></tr>
+<tr><td>boxed-in coasts / wrong side open / peninsula tips lost</td><td>6 / 12 / 11</td><td>5 / 8 / 10</td><td>9 / 13 / 13</td></tr>
+<tr><td>neighbor pairs touching (mean share)</td><td>.829</td><td>.835</td><td>.826</td></tr>
+<tr><td>false contacts</td><td>169</td><td>165</td><td>177</td></tr>
+<tr><td>within one tile of the 10 references (mean)</td><td>.937</td><td>.936</td><td>.948</td></tr>
 <tr><td>contact overlap with the references (mean)</td><td>.61</td><td>.59</td><td>.62</td></tr>
 </table>
-<p>Totals are close, single maps differ: on US states both matrices gave worse coasts (boxed 2 to 4, wrong side 2 to 5 or 4).</p>
+<p>Totals are close, single maps differ: on US states the weighted matrix gave worse coasts (boxed / wrong side / tips 2 / 3 / 1 without, 4 / 4 / 3 weighted).</p>
 <h2>One tile per region, edited links</h2>
 <p>Random edits: k added pairs of regions two borders apart and k removed borders (k = 10 for states, 8 for counties), means of five seeds. The second column compares the same supplied pairs without and with the matrix; the last three isolate the edits, against the unedited binary matrix.</p>
 <table>
@@ -148,11 +159,11 @@
 <p>Matrix = geometric matrix of the input. Every group keeps exactly the same tiles; no group splits and no holes appear.</p>
 <table>
 <tr><th>input (regions, groups)</th><th>supplied pairs touching, binary</th><th>weighted</th><th>bordering pairs touching: none / binary of bordering pairs</th><th>false contacts, none → geometric binary</th><th>regions moved (binary)</th><th>largest move, tile steps</th></tr>
-<tr><td>states by division (49, 9)</td><td>80 → 85 of 109</td><td>80 → 85</td><td>79 / 84 of 107</td><td>38 → 33</td><td>9</td><td>1.0</td></tr>
+<tr><td>states by division (49, 9)</td><td>80 → 85 of 109</td><td>80 → 84</td><td>79 / 84 of 107</td><td>38 → 33</td><td>9</td><td>1.0</td></tr>
 <tr><td>states by region (49, 4)</td><td>81 → 87 of 109</td><td>81 → 87</td><td>80 / 86 of 107</td><td>38 → 32</td><td>12</td><td>1.0</td></tr>
 <tr><td>New England counties (67, 6)</td><td>108 → 114 of 151</td><td>108 → 111</td><td>106 / 110 of 149</td><td>60 → 54</td><td>10</td><td>1.7</td></tr>
 <tr><td>Mid-Atlantic counties (150, 3)</td><td>263 → 286 of 393</td><td>263 → 281</td><td>259 / 284 of 384</td><td>143 → 121</td><td>44</td><td>2.6</td></tr>
-<tr><td>Southwest counties (141, 4)</td><td>262 → 282 of 386</td><td>262 → 277</td><td>253 / 277 of 369</td><td>125 → 101</td><td>43</td><td>1.7</td></tr>
+<tr><td>Southwest counties (141, 4)</td><td>262 → 282 of 386</td><td>262 → 279</td><td>253 / 277 of 369</td><td>125 → 101</td><td>43</td><td>1.7</td></tr>
 </table>
 <p>Within and across groups, geometric binary: division 53 → 54 of 63 and 27 → 31 of 46; region 70 → 72 of 86 and 11 → 15 of 23; New England 90 → 93 of 114 and 18 → 21 of 37; Mid-Atlantic 259 → 280 of 355 and 4 → 6 of 38; Southwest 242 → 258 of 347 and 20 → 24 of 39.</p>
 <ul><li>Cross-group pairs gain little where the groups&#x27; tiles do not touch (Mid-Atlantic 6 of 38).</li><li>Totals are net: borders that touched before are also lost (regions: 10 gained, 4 lost; Mid-Atlantic binary: 40 gained, 18 lost). In the region grouping DC stops touching Virginia.</li><li>Regions move away from their matched tile, up to 2.6 tile steps.</li><li>Eight pairs added within divisions (regions two borders apart): 3 touch before and after, layout unchanged.</li></ul>
@@ -160,11 +171,14 @@
 <h2>Run time</h2>
 <p>One tile per region: as without a matrix (states 2 to 3 s, counties about 1 s). <code>group_by</code>: the arrangement adds up to about 1.4 s (Mid-Atlantic 0.2 s to 1.2-1.5 s).</p>
 <h2>Limits</h2>
-<ul><li>Distant pairs have no effect.</li><li>A removed pair is not pushed apart.</li><li>Every nonzero entry is a pair. Dense matrices were not tested.</li><li>No supplied matrix was shown to reproduce the geometric weighting, so supplying the geography changes the layout.</li><li>Annealing settings and other weights are those of 215.</li><li><code>group_by</code>: false contacts are not penalized in the arrangement.</li></ul>
+<ul><li>Distant pairs have no effect.</li><li>A removed pair is not pushed apart.</li><li>Values must lie between 0 and 1.</li><li>Every nonzero entry is a pair. Dense matrices were not tested.</li><li>The weighted geometric matrix reproduces the layout without a matrix on some maps only; the binary one changes it.</li><li>Annealing settings and other weights are those of 215.</li><li><code>group_by</code>: false contacts are not penalized in the arrangement.</li></ul>
 <h2>Checks</h2>
-<p><code>make check</code> clean; 2177 tests passed, 2 skipped, 4 xfailed. 25 new tests in <code>tests/test_symbol_cartogram_tiles_adjacency.py</code>. Docs build not run.</p>
+<p><code>make check</code> clean; 2177 tests passed, 2 skipped, 4 xfailed; mypy clean on Python 3.10. Without a supplied matrix the 47 compared inputs give the same tiles as 215. Docs build not run.</p>
 <p>Scripts: <code>lib.py</code>, <code>measure.py</code> (<code>measures.txt</code>, <code>measures.json</code>, <code>runs.pkl</code>), <code>figs.py</code>, <code>checks.py</code> (<code>checks.txt</code>), <code>identity.py</code>, <code>refrun.py</code> (<code>refs.txt</code>). PR description draft: <code>pr_body.md</code>.</p>
 <div class="figure">
+<img src="fig_africa__rule.png" alt="fig_africa__rule.png">
+<p class="caption">fig_africa__rule.png</p>
+</div><div class="figure">
 <img src="fig_co-SouthCarolina__random-edits.png" alt="fig_co-SouthCarolina__random-edits.png">
 <p class="caption">fig_co-SouthCarolina__random-edits.png</p>
 </div><div class="figure">
@@ -173,6 +187,9 @@
 </div><div class="figure">
 <img src="fig_divisions.png" alt="fig_divisions.png">
 <p class="caption">fig_divisions.png</p>
+</div><div class="figure">
+<img src="fig_europe__rule.png" alt="fig_europe__rule.png">
+<p class="caption">fig_europe__rule.png</p>
 </div><div class="figure">
 <img src="fig_europe__sea-links.png" alt="fig_europe__sea-links.png">
 <p class="caption">fig_europe__sea-links.png</p>
@@ -197,6 +214,9 @@
 </div><div class="figure">
 <img src="fig_states__random-edits.png" alt="fig_states__random-edits.png">
 <p class="caption">fig_states__random-edits.png</p>
+</div><div class="figure">
+<img src="fig_states__rule.png" alt="fig_states__rule.png">
+<p class="caption">fig_states__rule.png</p>
 </div>
 <a class="back" href="../index.html">&larr; back to index</a>
 

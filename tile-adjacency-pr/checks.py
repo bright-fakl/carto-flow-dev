@@ -44,25 +44,40 @@ def noise():
 
 
 def mapping():
-    """Weighted geometric matrix: strength relative to the median pair (used) or to the largest entry."""
+    """Weight rules for matrices of values between 0 and 1: full from 0.25 (used), median pair, linear."""
     real = _links.link_strengths
 
-    def largest(adjacency, n):
+    def sym(adjacency):
         m = np.maximum(adjacency, adjacency.T).astype(float)
         np.fill_diagonal(m, 0)
-        return m / m.max() if m.max() > 0 else m
+        return m
 
-    for case in ["states", "europe", "co:Washington", "co:South Carolina", "africa", "ny", "ca", "divisions",
-                 "group:midatlantic", "group:southwest", "group:newengland"]:
+    def median(adjacency, n):
+        m = sym(adjacency)
+        values = m[np.triu(m, 1) > 0]
+        return np.minimum(m / np.median(values), 1) if len(values) else m
+
+    rules = {"full from 0.25": real, "median": median, "linear": lambda a, n: sym(a)}
+    total = {}
+    for case in ["states", "europe", "africa", "co:Washington", "co:South Carolina", "ny", "ca"]:
         data = H.load(case)
-        weighted = compute_adjacency(data["gdf"], mode="weighted")
+        base = run(data)
+        runs = [("no matrix", real, None), ("binary", real, "binary")]
+        runs += [(f"{mode}, {rule}", f, mode) for mode in ("weighted", "area_weighted") for rule, f in rules.items()]
         line = [case]
-        for name, f, m in (("none", real, None), ("largest", largest, weighted), ("median", real, weighted)):
+        for name, f, mode in runs:
             _links.link_strengths = f
-            row = H.measure(data, (r := run(data, m))["got"], r["tr"])
-            line.append(f"{name}: kept {row['kept']}/{row['pairs']} false {row['false']} lone {row['lone']}")
-        print(" | ".join(line), flush=True)
+            r = base if mode is None else run(data, compute_adjacency(data["gdf"], mode=mode))
+            row = H.measure(data, r["got"], r["tr"])
+            same = np.mean(r["where"] == base["where"])
+            line.append(f"{name}: kept {row['kept']} false {row['false']} same tile as no matrix {same:.0%}")
+            total.setdefault(name, np.zeros(2, dtype=int))
+            total[name] += (row["kept"], row["false"])
+        print("\n  ".join(line), flush=True)
     _links.link_strengths = real
+    print("total over the 7 maps (kept, false):")
+    for name, value in total.items():
+        print(f"  {name}: {value[0]}, {value[1]}")
 
 
 def sea():

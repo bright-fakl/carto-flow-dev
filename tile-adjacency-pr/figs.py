@@ -165,3 +165,32 @@ for case, slug, title in (("divisions", "divisions", "US states grouped by divis
     data = H.load(case)
     o = borders(data["gdf"])
     compare_figure(slug, data, o, [(f"geometric {m} matrix supplied", compute_adjacency(data["gdf"], mode=m)) for m in ("binary", "weighted")], title)
+
+# the weight rule against the median rule used before, on matrices that are not binary
+from carto_flow.symbol_cartogram.layouts.tiles import _links
+
+used = _links.link_strengths
+
+
+def median_rule(adjacency, n):
+    m = np.maximum(adjacency, adjacency.T).astype(float)
+    np.fill_diagonal(m, 0)
+    values = m[np.triu(m, 1) > 0]
+    return np.minimum(m / np.median(values), 1) if len(values) else m
+
+
+for case, slug, mode, title in (("europe", "europe", "weighted", "Europe, weighted geometric matrix"),
+                                ("states", "states", "area_weighted", "US states, area-weighted geometric matrix"),
+                                ("africa", "africa", "area_weighted", "Africa, area-weighted geometric matrix")):
+    data = H.load(case)
+    o, mat = borders(data["gdf"]), compute_adjacency(data["gdf"], mode=mode)
+    base = run(data)
+    panels = [("original", None, []), (f"without matrix\nborders touching {count(base, o)}", base, [])]
+    for name, rule in (("full weight at the median value", median_rule), ("full weight from 0.25 (used)", used)):
+        _links.link_strengths = rule
+        r = run(data, mat)
+        marks = [(touching(r, o) - touching(base, o), ADDED, False), (touching(base, o) - touching(r, o), REMOVED, True)]
+        panels.append((f"{name}\nborders touching {count(r, o)} (gained {len(marks[0][0])}, lost {len(marks[1][0])})", r, marks))
+    _links.link_strengths = used
+    legend = [("border that touches only with the matrix", ADDED, False), ("border that touches only without it", REMOVED, True)]
+    figure(f"{slug}__rule", data, panels, legend, title)
