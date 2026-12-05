@@ -40,6 +40,6 @@ The `adjacency` argument of `create_layout` and `create_symbol_cartogram` had no
 
 ## Checks
 
-`make check` clean; 2177 tests passed, 2 skipped, 4 xfailed; mypy clean on Python 3.10. Docs build not run.
+`make check` clean; 2177 tests passed, 2 skipped, 4 xfailed; mypy clean on Python 3.10. The strict docs build passes locally.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
