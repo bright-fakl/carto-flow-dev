@@ -56,6 +56,37 @@ The order term did not help by itself. Graded 30 to 90 gives the best angles but
 - US states: DC sits between Virginia and North Carolina, so those two no longer touch.
 - Asia: less agreement with the reference (.87 to .81 within one tile).
 
+## Other tilings
+
+There is no option; the scoring is fixed. The free angle is 180 degrees divided by the number of edge neighbors of a tile, and a pair counts as lost from 120 degrees.
+
+Best direction available in the worst case (half the widest gap between a tile's neighbor directions) against the free angle used:
+
+| tiling | neighbors | free angle | worst case | types where the worst case is more than 5 degrees above |
+|---|---|---|---|---|
+| square, hexagon, triangle | 4, 6, 3 | 45, 30, 60 | the same | none |
+| quadrilateral (default parallelogram) | 4 | 45 | 60 | |
+| isohedral, 6 neighbors (19 types) | 6 | 30 | 30 | 0 |
+| isohedral, 4 neighbors (37) | 4 | 45 | 45 to 60 | 7 |
+| isohedral, 3 neighbors (16) | 3 | 60 | 60 to 75 | 8 |
+| isohedral, 5 neighbors, the pentagons (9) | 5 | 36 | 45 to 60 | 9 |
+
+Layouts of US states, Europe and South Carolina counties together (scores only, no figures judged), 215 to graded:
+
+| tiling | pairs touching | touching pairs over 60 degrees off | over 90 | lone regions |
+|---|---|---|---|---|
+| hexagon | .839 to .825 | .084 to .047 | 0 to 0 | 0 to 0 |
+| square | .621 to .621 | .051 to .028 | 0 to .011 | 0 to 0 |
+| triangle | .516 to .516 | .088 to .061 | 0 to .007 | 0 to 1 |
+| quadrilateral | .632 to .607 | .106 to .064 | 0 to 0 | 0 to 0 |
+| IH21 (pentagon) | .733 to .758 | .062 to .023 | .005 to .005 | 0 to 0 |
+| IH28 (pentagon) | .740 to .737 | .076 to .033 | 0 to 0 | 0 to 1 |
+| IH41 | .621 to .618 | .051 to .034 | 0 to 0 | 0 to 0 |
+| IH88 | .523 to .516 | .128 to .109 | 0 to 0 | 0 to 0 |
+| IH93 | .516 to .516 | .150 to .095 | 0 to 0 | 0 to 0 |
+
+No region was cut off and no hole appeared on any tiling. Script: `tilings.py`.
+
 ## Checks
 
 `make check` clean; 2142 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.

@@ -108,6 +108,32 @@
 <p>!<a href="fig_states.png">states</a> !<a href="fig_europe.png">europe</a> !<a href="fig_africa.png">africa</a> !<a href="fig_s-america.png">south america</a> !<a href="fig_asia.png">asia</a> !<a href="fig_n-america.png">north america</a> !<a href="fig_ny.png">new york</a> !<a href="fig_ca.png">california</a> !<a href="fig_tx.png">texas</a> !<a href="fig_fl.png">florida</a> !<a href="fig_pa.png">pennsylvania</a></p>
 <h2>Visible problems</h2>
 <ul><li>US states: DC sits between Virginia and North Carolina, so those two no longer touch.</li><li>Asia: less agreement with the reference (.87 to .81 within one tile).</li></ul>
+<h2>Other tilings</h2>
+<p>There is no option; the scoring is fixed. The free angle is 180 degrees divided by the number of edge neighbors of a tile, and a pair counts as lost from 120 degrees.</p>
+<p>Best direction available in the worst case (half the widest gap between a tile&#x27;s neighbor directions) against the free angle used:</p>
+<table>
+<tr><th>tiling</th><th>neighbors</th><th>free angle</th><th>worst case</th><th>types where the worst case is more than 5 degrees above</th></tr>
+<tr><td>square, hexagon, triangle</td><td>4, 6, 3</td><td>45, 30, 60</td><td>the same</td><td>none</td></tr>
+<tr><td>quadrilateral (default parallelogram)</td><td>4</td><td>45</td><td>60</td><td></td></tr>
+<tr><td>isohedral, 6 neighbors (19 types)</td><td>6</td><td>30</td><td>30</td><td>0</td></tr>
+<tr><td>isohedral, 4 neighbors (37)</td><td>4</td><td>45</td><td>45 to 60</td><td>7</td></tr>
+<tr><td>isohedral, 3 neighbors (16)</td><td>3</td><td>60</td><td>60 to 75</td><td>8</td></tr>
+<tr><td>isohedral, 5 neighbors, the pentagons (9)</td><td>5</td><td>36</td><td>45 to 60</td><td>9</td></tr>
+</table>
+<p>Layouts of US states, Europe and South Carolina counties together (scores only, no figures judged), 215 to graded:</p>
+<table>
+<tr><th>tiling</th><th>pairs touching</th><th>touching pairs over 60 degrees off</th><th>over 90</th><th>lone regions</th></tr>
+<tr><td>hexagon</td><td>.839 to .825</td><td>.084 to .047</td><td>0 to 0</td><td>0 to 0</td></tr>
+<tr><td>square</td><td>.621 to .621</td><td>.051 to .028</td><td>0 to .011</td><td>0 to 0</td></tr>
+<tr><td>triangle</td><td>.516 to .516</td><td>.088 to .061</td><td>0 to .007</td><td>0 to 1</td></tr>
+<tr><td>quadrilateral</td><td>.632 to .607</td><td>.106 to .064</td><td>0 to 0</td><td>0 to 0</td></tr>
+<tr><td>IH21 (pentagon)</td><td>.733 to .758</td><td>.062 to .023</td><td>.005 to .005</td><td>0 to 0</td></tr>
+<tr><td>IH28 (pentagon)</td><td>.740 to .737</td><td>.076 to .033</td><td>0 to 0</td><td>0 to 1</td></tr>
+<tr><td>IH41</td><td>.621 to .618</td><td>.051 to .034</td><td>0 to 0</td><td>0 to 0</td></tr>
+<tr><td>IH88</td><td>.523 to .516</td><td>.128 to .109</td><td>0 to 0</td><td>0 to 0</td></tr>
+<tr><td>IH93</td><td>.516 to .516</td><td>.150 to .095</td><td>0 to 0</td><td>0 to 0</td></tr>
+</table>
+<p>No region was cut off and no hole appeared on any tiling. Script: <code>tilings.py</code>.</p>
 <h2>Checks</h2>
 <p><code>make check</code> clean; 2142 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.</p>
 <p>Scripts: <code>../tile-quality/direction.py</code> and <code>variants.py</code>; <code>run_new.py</code>, <code>cmp_new.py</code> (from the 210 checkout), <code>figs.py</code>; values in <code>measures.txt</code> and <code>measures_step.txt</code>.</p>
