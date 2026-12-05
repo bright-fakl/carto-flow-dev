@@ -1,0 +1,168 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Tiles layout: tile size option and hole counts&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Tiles layout: tile size option and hole counts&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../tile-adjacency-pr/index.html">&quot;Tiles layout: supplied adjacency matrix&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-parity/index.html">&quot;Tiles layout against grid and mosaic: features and options&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd>(missing)</dd>
+<dt>Branch</dt><dd>feat/tiles-size</dd>
+<dt>Base</dt><dd>feat/tiles-adjacency</dd>
+<dt>Created</dt><dd>2026-12-05 20:00</dd>
+<dt>Before</dt><dd>feat/tiles-adjacency (216, draft)</dd>
+<dt>After</dt><dd>feat/tiles-size, 0f41608 (local commit)</dd>
+<dt>Inputs</dt><dd>US states, Europe, Africa, Washington and South Carolina counties (one tile per region), US states grouped by region, US House seats as tile_count; hexagon lattice.</dd>
+</dl>
+<p class="desc">Local branch on top of 216. TileLayout takes a tile_size, and its metrics count enclosed unused tiles; layouts at 0.8 to 1.25 times the default size.</p>
+<h2>Change</h2>
+<ul><li><code>TileLayout(tile_size=...)</code> sets the lattice tile size, in the units of <code>TileMetrics.tile_size</code>. None (default) keeps the previous size, the mean area of a needed tile. Giving the default size explicitly yields the same layout.</li><li>A size that is not a positive finite number raises <code>ValueError</code>, as does one that gives a lattice of more than 200,000 tiles.</li><li><code>TileMetrics</code> gains <code>n_holes</code> (unused tiles with no path over unused tiles to the lattice edge) and <code>n_land_holes</code> (those more than half over the input). <code>n_pockets</code> is unchanged.</li></ul>
+<h2>Tile sizes around the default</h2>
+<p>Factor of the default size. Touching: bordering pairs of regions whose tiles touch; alone: regions touching none of their neighbors; split: land masses or groups in more pieces than their land areas. The hole counts of the new metrics agree with the independent count of the test harness in every row.</p>
+<table>
+<tr><th>input</th><th>factor</th><th>touching</th><th>false contacts</th><th>alone</th><th>split</th><th>holes (over land)</th><th>pockets</th></tr>
+<tr><td>states</td><td>0.8</td><td>89/107</td><td>20</td><td>0</td><td>0</td><td>0 (0)</td><td>3</td></tr>
+<tr><td>states</td><td>0.9</td><td>92/107</td><td>18</td><td>0</td><td>0</td><td>0 (0)</td><td>3</td></tr>
+<tr><td>states</td><td>1.0</td><td>91/107</td><td>18</td><td>0</td><td>0</td><td>0 (0)</td><td>4</td></tr>
+<tr><td>states</td><td>1.1</td><td>93/107</td><td>22</td><td>0</td><td>0</td><td>0 (0)</td><td>0</td></tr>
+<tr><td>states</td><td>1.25</td><td>91/107</td><td>25</td><td>0</td><td>0</td><td>0 (0)</td><td>1</td></tr>
+<tr><td>europe</td><td>0.8</td><td>54/71</td><td>15</td><td>0</td><td>0</td><td>0 (0)</td><td>4</td></tr>
+<tr><td>europe</td><td>0.9</td><td>55/71</td><td>16</td><td>0</td><td>0</td><td>0 (0)</td><td>3</td></tr>
+<tr><td>europe</td><td>1.0</td><td>55/71</td><td>16</td><td>0</td><td>0</td><td>0 (0)</td><td>3</td></tr>
+<tr><td>europe</td><td>1.1</td><td>55/71</td><td>16</td><td>0</td><td>0</td><td>0 (0)</td><td>5</td></tr>
+<tr><td>europe</td><td>1.25</td><td>56/71</td><td>18</td><td>0</td><td>0</td><td>0 (0)</td><td>4</td></tr>
+<tr><td>africa</td><td>0.8</td><td>85/109</td><td>19</td><td>0</td><td>0</td><td>0 (0)</td><td>4</td></tr>
+<tr><td>africa</td><td>0.9</td><td>86/109</td><td>22</td><td>0</td><td>0</td><td>0 (0)</td><td>3</td></tr>
+<tr><td>africa</td><td>1.0</td><td>84/109</td><td>32</td><td>0</td><td>0</td><td>0 (0)</td><td>0</td></tr>
+<tr><td>africa</td><td>1.1</td><td>85/109</td><td>32</td><td>0</td><td>0</td><td>0 (0)</td><td>2</td></tr>
+<tr><td>africa</td><td>1.25</td><td>84/109</td><td>34</td><td>0</td><td>0</td><td>0 (0)</td><td>1</td></tr>
+<tr><td>co:Washington</td><td>0.8</td><td>63/78</td><td>12</td><td>0</td><td>0</td><td>0 (0)</td><td>4</td></tr>
+<tr><td>co:Washington</td><td>0.9</td><td>65/78</td><td>16</td><td>0</td><td>0</td><td>0 (0)</td><td>2</td></tr>
+<tr><td>co:Washington</td><td>1.0</td><td>65/78</td><td>18</td><td>0</td><td>0</td><td>0 (0)</td><td>1</td></tr>
+<tr><td>co:Washington</td><td>1.1</td><td>65/78</td><td>22</td><td>0</td><td>0</td><td>0 (0)</td><td>2</td></tr>
+<tr><td>co:Washington</td><td>1.25</td><td>64/78</td><td>21</td><td>0</td><td>0</td><td>0 (0)</td><td>1</td></tr>
+<tr><td>co:South Carolina</td><td>0.8</td><td>93/107</td><td>14</td><td>0</td><td>0</td><td>0 (0)</td><td>3</td></tr>
+<tr><td>co:South Carolina</td><td>0.9</td><td>92/107</td><td>15</td><td>0</td><td>0</td><td>0 (0)</td><td>3</td></tr>
+<tr><td>co:South Carolina</td><td>1.0</td><td>91/107</td><td>18</td><td>0</td><td>0</td><td>0 (0)</td><td>0</td></tr>
+<tr><td>co:South Carolina</td><td>1.1</td><td>90/107</td><td>20</td><td>0</td><td>0</td><td>0 (0)</td><td>0</td></tr>
+<tr><td>co:South Carolina</td><td>1.25</td><td>91/107</td><td>22</td><td>0</td><td>0</td><td>0 (0)</td><td>0</td></tr>
+<tr><td>regions</td><td>0.8</td><td>74/107</td><td>43</td><td>0</td><td>0</td><td>0 (0)</td><td>2</td></tr>
+<tr><td>regions</td><td>0.9</td><td>78/107</td><td>39</td><td>0</td><td>0</td><td>0 (0)</td><td>1</td></tr>
+<tr><td>regions</td><td>1.0</td><td>80/107</td><td>38</td><td>0</td><td>0</td><td>0 (0)</td><td>0</td></tr>
+<tr><td>regions</td><td>1.1</td><td>80/107</td><td>40</td><td>0</td><td>0</td><td>0 (0)</td><td>0</td></tr>
+<tr><td>regions</td><td>1.25</td><td>83/107</td><td>37</td><td>0</td><td>0</td><td>0 (0)</td><td>0</td></tr>
+<tr><td>seats</td><td>0.8</td><td>73/107</td><td>24</td><td>1</td><td>0</td><td>0 (0)</td><td>3</td></tr>
+<tr><td>seats</td><td>0.9</td><td>83/107</td><td>23</td><td>1</td><td>0</td><td>0 (0)</td><td>6</td></tr>
+<tr><td>seats</td><td>1.0</td><td>87/107</td><td>23</td><td>1</td><td>0</td><td>1 (1)</td><td>7</td></tr>
+<tr><td>seats</td><td>1.1</td><td>86/107</td><td>25</td><td>0</td><td>0</td><td>0 (0)</td><td>3</td></tr>
+<tr><td>seats</td><td>1.25</td><td>94/107</td><td>25</td><td>0</td><td>0</td><td>0 (0)</td><td>1</td></tr>
+</table>
+<ul><li>All tile counts are exact and nothing is split at any of the sizes.</li><li>The tiles do not stretch to the map: at smaller sizes the layout contracts into a smaller block inside the outline, and at larger sizes it reaches beyond it.</li><li>Seats at 0.8 keep fewer touching pairs (73 against 87 of 107).</li><li>Smaller tiles tend to give fewer false contacts and larger ones more; touching pairs change little except for the seats.</li></ul>
+<h2>Figures</h2>
+<p>!<a href="fig_size_states.png">US states</a> !<a href="fig_size_europe.png">Europe</a> !<a href="fig_size_africa.png">Africa</a> !<a href="fig_size_co_Washington.png">Washington counties</a> !<a href="fig_size_co_SouthCarolina.png">South Carolina counties</a> !<a href="fig_size_regions.png">US states grouped by region</a> !<a href="fig_size_seats.png">US House seats (tile_count)</a></p>
+<h2>Not done</h2>
+<p>Run time above about 2,000 regions was not worked on.</p>
+<h2>Checks</h2>
+<p><code>make check</code> clean, mypy clean on Python 3.10 and 3.13, test suite 2186 passed, 2 skipped, 4 xfailed. Docs build not run.</p>
+<p>Script: <code>measure.py</code> (<code>measures.txt</code>).</p>
+<div class="figure">
+<img src="fig_size_africa.png" alt="fig_size_africa.png">
+<p class="caption">fig_size_africa.png</p>
+</div><div class="figure">
+<img src="fig_size_co_SouthCarolina.png" alt="fig_size_co_SouthCarolina.png">
+<p class="caption">fig_size_co_SouthCarolina.png</p>
+</div><div class="figure">
+<img src="fig_size_co_Washington.png" alt="fig_size_co_Washington.png">
+<p class="caption">fig_size_co_Washington.png</p>
+</div><div class="figure">
+<img src="fig_size_europe.png" alt="fig_size_europe.png">
+<p class="caption">fig_size_europe.png</p>
+</div><div class="figure">
+<img src="fig_size_regions.png" alt="fig_size_regions.png">
+<p class="caption">fig_size_regions.png</p>
+</div><div class="figure">
+<img src="fig_size_seats.png" alt="fig_size_seats.png">
+<p class="caption">fig_size_seats.png</p>
+</div><div class="figure">
+<img src="fig_size_states.png" alt="fig_size_states.png">
+<p class="caption">fig_size_states.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
