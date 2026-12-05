@@ -1,0 +1,151 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #213: compact_coverage makes regions rounder at unchanged areas</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #213: compact_coverage makes regions rounder at unchanged areas</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../surface-tension-speed-2/index.html">&quot;Surface tension: further speedups and county maps&quot;</a> <span class="meta">(exploration)</span><br><a href="../surface-tension-foam/index.html">&quot;Surface tension, second version: soap-like walls and release of thin arms&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/213">https://github.com/bright-fakl/carto-flow/pull/213</a></dd>
+<dt>Branch</dt><dd>feat/compact-coverage</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-04 16:00</dd>
+<dt>Before</dt><dd>surface tension prototype (surface-tension-prototype/v4)</dd>
+<dt>After</dt><dd>feat/compact-coverage @ 9585553</dd>
+<dt>Inputs</dt><dd>equal-area flow cartograms and input maps of South America, Asia, Europe, Africa; population flow cartograms and input maps of Europe and the US; population flow cartogram of the 254 Texas counties. Default settings unless stated.</dd>
+</dl>
+<p class="desc">A new subpackage, carto_flow.compaction, applies surface tension to any polygon coverage while every region keeps its area. Ported from the surface tension prototype, with four defects fixed and a switch for the cutting of thin arms.</p>
+<p>Red dashed lines mark neighbor pairs that part, blue lines pairs that meet. Scripts: <code>figures.py</code>, <code>counties.py</code> and <code>islands.py</code> in this folder.</p>
+<h2>Compared with the prototype</h2>
+<p>On the same targets the mesh, energy and gradient are identical. After many iterations the vertex positions differ by up to 0.6 mesh spacings; the prototype differs from itself by 0.4 to 0.9 spacings when its start is perturbed by 1e-13. The table is for flow cartograms, with the final code (including the densification fix).</p>
+<table>
+<tr><th>Map</th><th>Compactness: flow / prototype / compact_coverage</th><th>Parted, met: prototype / compact_coverage</th><th>Time</th></tr>
+<tr><td>South America (equal)</td><td>0.44 / 0.74 / 0.76</td><td>7, 4 / 7, 4</td><td>3 s</td></tr>
+<tr><td>Asia (equal)</td><td>0.35 / 0.63 / 0.62</td><td>11, 10 / 10, 10</td><td>14 s</td></tr>
+<tr><td>Europe (equal)</td><td>0.44 / 0.66 / 0.65</td><td>6, 4 / 4, 2</td><td>5 s</td></tr>
+<tr><td>Africa (equal)</td><td>0.43 / 0.69 / 0.69</td><td>5, 5 / 5, 5</td><td>7 s</td></tr>
+<tr><td>Europe (population)</td><td>0.43 / 0.68 / 0.68</td><td>3, 1 / 3, 1</td><td>3 s</td></tr>
+<tr><td>US (population)</td><td>0.31 / 0.60 / 0.60</td><td>3, 2 / 3, 2</td><td>12 s</td></tr>
+</table>
+<p>No holes are created on these maps (the prototype creates 1 on the population US map).</p>
+<h2>Defects fixed</h2>
+<ul><li>Arcs with fewer source vertices than the mesh spacing calls for were not densified. A square stayed a square. The flow cartograms used for the prototype were dense, which hid it; the Europe input map was affected.</li><li>A region made only of small parts divided by zero or missed its area.</li><li>Target areas were based on the areas of the resampled mesh; they are now based on the input areas.</li><li>Islands were pushed away from obstacles step by step, which often failed in crowded water. On the population US cartogram (771 islands) the remaining overlaps caused 2 specks of enclosed water and area errors up to 0.06 %. Islands now go to the nearest free position: no holes, overlap 1e-15, largest area error 5e-8, placement 1.3 s instead of 2.5 s. Their mean distance from the position that follows the land rises from 0.003 to 0.008 region widths; the largest stays 0.18.</li></ul>
+<h2>target_areas</h2>
+<p>On the US map no neighbor pair changes and no hole appears while no region is asked to change by more than 1.7 times. At 2.7 times 2 pairs part and 1 meets; at 17 times 13 part, 13 meet and 4 holes open. Other maps behave similarly (South America and Europe: no additional changes up to 1.7 and 1.8 times; Africa: one at 1.2 to 2.3). The function warns beyond a factor of 1.5. An earlier version of this page reported holes from a factor of 1.3; those came from the island defect.</p>
+<h2>Thin arms</h2>
+<p>With <code>strength=0.05</code> or <code>coast_weight=300</code> the US map loses 3 to 4 neighbor pairs, more than at the default settings, which lose none. The traced pairs at <code>strength=0.05, coast_weight=30</code> and <code>strength=0.3, coast_weight=300</code> are all releases by the thin-arm test of borders still at 94 to 103 % of their original length: the Oklahoma panhandle, southwest Virginia and western North Carolina. At the default settings tension widens these parts before the test runs. The keyword <code>cut_thin_arms</code> (default True) switches the test off: no pair changes, and mean compactness is lower by 0.04 to 0.05.</p>
+<h2>County scale</h2>
+<p>254 Texas counties: 140 s, 33 rounds, finished, mean compactness 0.23 to 0.45, all areas matched. Thin strips remain. The nine-state set (869 counties) was not run with this code.</p>
+<div class="figure">
+<img src="counties_tx.png" alt="254 Texas counties: flow cartogram and compact_coverage.">
+<p class="caption">254 Texas counties: flow cartogram and compact_coverage.</p>
+</div><div class="figure">
+<img src="flow_cartograms_1.png" alt="Equal-area South America, Asia, Europe: flow cartogram, prototype, compact_coverage.">
+<p class="caption">Equal-area South America, Asia, Europe: flow cartogram, prototype, compact_coverage.</p>
+</div><div class="figure">
+<img src="flow_cartograms_2.png" alt="Equal-area Africa, population Europe, population US: same columns.">
+<p class="caption">Equal-area Africa, population Europe, population US: same columns.</p>
+</div><div class="figure">
+<img src="input_maps.png" alt="Input maps compacted with areas unchanged: input, strength 0.3, strength 0.95.">
+<p class="caption">Input maps compacted with areas unchanged: input, strength 0.3, strength 0.95.</p>
+</div><div class="figure">
+<img src="islands.png" alt="Defect fixed: island placement on the population US cartogram; zoom on Maine before and after.">
+<p class="caption">Defect fixed: island placement on the population US cartogram; zoom on Maine before and after.</p>
+</div><div class="figure">
+<img src="settings_eq-s-america.png" alt="South America input: strength 0.05, 0.3, 0.95 (columns) by coast_weight 0, 30, 300 (rows).">
+<p class="caption">South America input: strength 0.05, 0.3, 0.95 (columns) by coast_weight 0, 30, 300 (rows).</p>
+</div><div class="figure">
+<img src="settings_pop-us.png" alt="US input: same grid.">
+<p class="caption">US input: same grid.</p>
+</div><div class="figure">
+<img src="straight_borders.png" alt="Defect fixed: borders with few vertices could not bend (square, bar, Europe input).">
+<p class="caption">Defect fixed: borders with few vertices could not bend (square, bar, Europe input).</p>
+</div><div class="figure">
+<img src="target_areas_eq-s-america.png" alt="target_areas moving from the input areas toward equal areas, South America.">
+<p class="caption">target_areas moving from the input areas toward equal areas, South America.</p>
+</div><div class="figure">
+<img src="target_areas_pop-us.png" alt="target_areas moving from the input areas toward population, US.">
+<p class="caption">target_areas moving from the input areas toward population, US.</p>
+</div><div class="figure">
+<img src="thin_arms_gentle.png" alt="US input at two weak settings and the default, with cut_thin_arms True and False.">
+<p class="caption">US input at two weak settings and the default, with cut_thin_arms True and False.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
