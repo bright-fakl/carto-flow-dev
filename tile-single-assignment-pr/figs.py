@@ -1,4 +1,4 @@
-"""Before (draft PR 210), after (this branch), prototype (b) and the hand-drawn references, one figure per map."""
+"""Before (draft PR 210), the integer program tried first on this branch, the annealing, and the hand-drawn references, one figure per map."""
 import pickle
 from pathlib import Path
 
@@ -14,13 +14,15 @@ import common as K
 
 HERE = Path(__file__).parent
 store = pickle.loads((HERE / "new_cells.pkl").read_bytes())
+milp = pickle.loads((HERE / "milp_cells.pkl").read_bytes())
 for name, cells in store.items():
+    cells = dict(cells, milp=milp[name]["new"])
     data = K.load(name)
     geoms = K.R.C.unit_geometries(data)
     col = K.R.C.colors(np.array([g.centroid.coords[0] for g in geoms]))
     lab = data["labels"]
     refs = sorted(k for k in cells if k.startswith("ref"))
-    cols = [("original", None), ("before (210)", "tiles"), ("after (this PR)", "new"), ("prototype (b)", "b")] + [
+    cols = [("original", None), ("before (210)", "tiles"), ("integer program (earlier)", "milp"), ("annealing (this PR)", "new")] + [
         (f"hand-drawn reference {k[3:]}", k) for k in refs]
     xy = {k: np.c_[v[:, 0] + v[:, 1] / 2, -v[:, 1] * np.sqrt(3) / 2] for k, v in cells.items()}
     half = max((np.ptp(xy[k], axis=0) for _, k in cols if k), key=lambda p: p.sum()) / 2 + 1.2
