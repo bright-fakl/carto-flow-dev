@@ -9,7 +9,7 @@ url: https://github.com/bright-fakl/carto-flow/pull/215
 branch: feat/tiles-single-assignment
 base: feat/tiles-layout
 related: tile-layout-pr, tile-references, tile-grouped, tile-direction
-date: 2026-12-05 22:00
+date: 2026-12-05 23:59
 before: feat/tiles-layout (210); capacity-1 optimal transport followed by a contact descent, optional protect_contacts
 after: feat/tiles-single-assignment (215, draft); shape-aware linear assignment, then simulated annealing (four seeded runs on threads) with graded direction
 inputs: 11 maps used during design (8 with hand-drawn references), 22 further district and county maps not used in design, 16 grouped and multi-tile inputs; hexagon lattice.
@@ -58,6 +58,29 @@ Stability (graded): repeating the whole layout with three other sets of random s
 
 On the 22 maps not used in design, neighbor pairs kept: 210 79.2%, free below 90 85.5%, graded 84.2%; graded has no lone region, no region cut off and no hole.
 
+## Run time at 20,000 moves per region
+
+The last commit lowers the moves per region from 50,000 to 20,000, finds bridges in one depth-first search (the previous method grew with the cube of the number of regions), speeds up coast sampling and contact weights, and counts the pieces of a land mass only for moves that can pass. Apart from the move count the layouts are identical (checked on the 33 maps). The tables above under "Run time and stability" describe the version before this commit; the reference tables are updated.
+
+| input | before | after |
+|---|---|---|
+| 33 single-tile maps, total | 33 s | about 18 s |
+| US states | 2-4 s | 2.3 s |
+| 250 counties | 13 s | 6 s |
+| 432 districts | 29 s | 13 s |
+| 500 counties | 29 s | 12 s |
+| 900 counties | 50 s | 21 s |
+| 1800 counties | not measured | 43 s |
+| 2400 counties | not measured | 80 s |
+| 3100 counties | over 300 s | not re-run after the last change |
+
+On the 33 maps the split land masses, cut-off regions, lone regions, holes and share of touching pairs are unchanged; the layouts of Europe and the Washington counties differ. Over four seed sets 29 of 33 maps gave identical tiles (mean share 97%). On 432 districts three seed sets kept 769, 763 and 757 pairs with 2, 0 and 2 holes (50,000 moves: 758, 764 and 761 with 2, 2 and 0). On 500 counties and below 10,000 moves the results were clearly worse, so the budget was not lowered further.
+
+![europe](fig_speed_europe.png)
+![Washington counties](fig_speed_co_Washington.png)
+![432 districts](fig_speed_districts.png)
+![500 counties](fig_speed_counties500.png)
+
 ## Reference maps
 
 Each cell: 210 / integer program / annealing free below 90 / annealing graded. Rules: lost landmass connection - landmass split - contacts between landmasses - contacts between opposite regions.
@@ -65,7 +88,7 @@ Each cell: 210 / integer program / annealing free below 90 / annealing graded. R
 | map | holes | boxed/side/tips lost | touch | false contacts | rules | within one tile of references |
 |---|---|---|---|---|---|---|
 | states | 0 / 1 / 0 / 0 | 5-6-5 / 1-2-4 / 1-2-3 / 2-2-0 | 0.79 / 0.82 / 0.84 / 0.83 | 30 / 21 / 22 / 20 | 0/0/0/2 / 0/0/0/0 / 0/0/0/0 / 0/0/0/1 | 0.98 / 0.98 / 0.94 / 0.94 |
-| europe | 0 / 0 / 0 / 0 | 2-2-2 / 1-1-0 / 2-3-2 / 1-1-0 | 0.77 / 0.77 / 0.82 / 0.77 | 20 / 17 / 15 / 15 | 1/1/3/2 / 0/0/1/0 / 0/0/0/0 / 0/0/0/0 | 0.92, 0.92 / 0.92, 0.95 / 0.89, 0.92 / 0.92, 0.95 |
+| europe | 0 / 0 / 0 / 0 | 2-2-2 / 1-1-0 / 2-3-2 / 0-0-0 | 0.77 / 0.77 / 0.82 / 0.77 | 20 / 17 / 15 / 16 | 1/1/3/2 / 0/0/1/0 / 0/0/0/0 / 0/0/0/1 | 0.92, 0.92 / 0.92, 0.95 / 0.89, 0.92 / 0.95, 0.92 |
 | africa | 1 / 0 / 0 / 0 | 1-1-3 / 0-0-2 / 0-0-2 / 0-0-1 | 0.73 / 0.76 / 0.79 / 0.77 | 37 / 34 / 31 / 32 | 0/0/1/5 / 0/0/0/3 / 0/0/0/0 / 0/0/0/0 | 0.96, 0.92 / 0.94, 0.96 / 0.98, 1.00 / 0.98, 0.98 |
 | s-america | 0 / 0 / 0 / 0 | 1-1-2 / 0-0-1 / 0-0-1 / 0-0-1 | 0.70 / 0.78 / 0.78 / 0.78 | 7 / 2 / 2 / 2 | 0/0/0/1 / 0/0/0/0 / 0/0/0/0 / 0/0/0/0 | 1.00 / 1.00 / 1.00 / 1.00 |
 | asia | 0 / 0 / 0 / 0 | 6-9-9 / 3-4-2 / 2-5-6 / 1-5-4 | 0.72 / 0.67 / 0.75 / 0.75 | 35 / 37 / 25 / 24 | 2/2/6/6 / 1/1/1/0 / 1/1/0/2 / 1/1/0/2 | 0.85 / 0.89 / 0.87 / 0.81 |
@@ -80,11 +103,11 @@ Totals over the 11 maps:
 
 | | 210 | integer program | free below 90 | graded |
 |---|---|---|---|---|
-| boxed-in coasts | 21 | 6 | 8 | 7 |
-| coasts open on the wrong side | 30 | 10 | 15 | 12 |
+| boxed-in coasts | 21 | 6 | 8 | 6 |
+| coasts open on the wrong side | 30 | 10 | 15 | 11 |
 | peninsula tips lost | 38 | 15 | 20 | 10 |
 | regions within one tile of the 10 references (mean) | 89.9% | 94.3% | 92.8% | 93.7% |
-| contact overlap with the references (mean) | .55 | .59 | .61 | .62 |
+| contact overlap with the references (mean) | .55 | .59 | .61 | .61 |
 
 All references were started from an earlier prototype layout.
 
@@ -122,6 +145,6 @@ Better than free below 90: Great Britain sits beside Ireland; Maine, Florida and
 
 ## Checks
 
-`make check` clean; 2142 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.
+`make check` clean; 2151 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.
 
 Scripts: `run_new.py`, `cmp_new.py` (run from the 210 checkout), `figs.py`; values in `measures.txt` (graded), `measures_step.txt` (free below 90) and `measures_milp.txt`. Error rates, run time and stability: `../tile-quality/`.
