@@ -1,13 +1,13 @@
 ---
 title: "Tiles layout: scoring the direction between neighbors"
-description: Graded direction penalty for touching neighbors in place of the 90-degree cut-off; variants, measures and before/after figures. Local branch, not yet part of a pull request.
+description: Graded direction penalty for touching neighbors in place of the 90-degree cut-off; variants, measures and before/after figures. The chosen scheme is part of carto-flow#215.
 kind: exploration
 topic: symbol
 project: carto-flow
 related: tile-single-assignment-pr, tile-quality
 date: 2026-12-05 18:00
 before: carto-flow#215; touching neighbors are free below 90 degrees from the centroid direction and lost above
-after: local branch feat/tiles-direction; free up to half the angle between tile directions (30 degrees on hexagons), then growing with the cosine, lost from 120 degrees
+after: graded direction, in carto-flow#215; free up to half the angle between tile directions (30 degrees on hexagons), then growing with the cosine, lost from 120 degrees
 inputs: 11 single-tile maps used during design (8 with hand-drawn references), 22 further district and county maps; hexagon lattice.
 ---
 ## Where direction stood

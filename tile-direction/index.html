@@ -83,10 +83,10 @@
 <dt>Related</dt><dd><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-quality/index.html">&quot;Tiles layout: error rates, run time and the optimizer&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Created</dt><dd>2026-12-05 18:00</dd>
 <dt>Before</dt><dd>carto-flow#215; touching neighbors are free below 90 degrees from the centroid direction and lost above</dd>
-<dt>After</dt><dd>local branch feat/tiles-direction; free up to half the angle between tile directions (30 degrees on hexagons), then growing with the cosine, lost from 120 degrees</dd>
+<dt>After</dt><dd>graded direction, in carto-flow#215; free up to half the angle between tile directions (30 degrees on hexagons), then growing with the cosine, lost from 120 degrees</dd>
 <dt>Inputs</dt><dd>11 single-tile maps used during design (8 with hand-drawn references), 22 further district and county maps; hexagon lattice.</dd>
 </dl>
-<p class="desc">Graded direction penalty for touching neighbors in place of the 90-degree cut-off; variants, measures and before/after figures. Local branch, not yet part of a pull request.</p>
+<p class="desc">Graded direction penalty for touching neighbors in place of the 90-degree cut-off; variants, measures and before/after figures. The chosen scheme is part of carto-flow#215.</p>
 <h2>Where direction stood</h2>
 <p>Over all neighbor pairs, 1.2% are more than 90 degrees off in the hand-drawn maps and 0.5% in 215; the mean angle between touching neighbors is 29 degrees in both. There was no systematic gap to the references.</p>
 <h2>Variants</h2>

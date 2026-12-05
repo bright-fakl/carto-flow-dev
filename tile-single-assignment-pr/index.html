@@ -80,28 +80,30 @@
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>symbol</dd>
 <dt>Status</dt><dd><span class="status todo">needs review</span></dd>
-<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-references/index.html">&quot;Hand-drawn reference tile maps compared with the prototypes&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-grouped/index.html">&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</a> <span class="meta">(exploration)</span></dd>
-<dt>Referenced by</dt><dd><a href="../tile-direction/index.html">&quot;Tiles layout: scoring the direction between neighbors&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-quality/index.html">&quot;Tiles layout: error rates, run time and the optimizer&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-references/index.html">&quot;Hand-drawn reference tile maps compared with the prototypes&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-grouped/index.html">&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-direction/index.html">&quot;Tiles layout: scoring the direction between neighbors&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Referenced by</dt><dd><a href="../tile-quality/index.html">&quot;Tiles layout: error rates, run time and the optimizer&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/215">https://github.com/bright-fakl/carto-flow/pull/215</a></dd>
 <dt>Branch</dt><dd>feat/tiles-single-assignment</dd>
 <dt>Base</dt><dd>feat/tiles-layout</dd>
-<dt>Created</dt><dd>2026-12-05 12:00</dd>
+<dt>Created</dt><dd>2026-12-05 22:00</dd>
 <dt>Before</dt><dd>feat/tiles-layout (210); capacity-1 optimal transport followed by a contact descent, optional protect_contacts</dd>
-<dt>After</dt><dd>feat/tiles-single-assignment (215, draft); shape-aware linear assignment, then simulated annealing (four seeded runs on threads)</dd>
+<dt>After</dt><dd>feat/tiles-single-assignment (215, draft); shape-aware linear assignment, then simulated annealing (four seeded runs on threads) with graded direction</dd>
 <dt>Inputs</dt><dd>11 maps used during design (8 with hand-drawn references), 22 further district and county maps not used in design, 16 grouped and multi-tile inputs; hexagon lattice.</dd>
 </dl>
-<p class="desc">Draft on top of 210. Replaces the contact descent for single tiles with a shape-aware linear assignment and seeded simulated annealing (an integer program was tried first); error rates over 49 inputs and figures.</p>
+<p class="desc">Draft on top of 210. Replaces the contact descent for single tiles with a shape-aware linear assignment and seeded simulated annealing with a graded direction score between neighbors; error rates over 49 inputs and figures.</p>
 <h2>Change</h2>
 <p>Only the path with one tile per region changes; <code>tile_count</code> and <code>group_by</code> results are unchanged from 210.</p>
-<ol><li>Linear assignment on position and on which sides of a region face open water or the map edge.</li><li>Simulated annealing over tiles at most three steps from step 1. Terms: tile cost, lost borders, false contacts, contacts between land masses, boxed-in coasts, enclosed unused land tiles, split land masses. Moves: one or two steps, next to a neighbor, with swaps and straight or turning pushes. Four runs of 50,000 moves per region on threads, best taken.</li></ol>
+<ol><li>Linear assignment on position and on which sides of a region face open water or the map edge.</li><li>Simulated annealing over tiles at most three steps from step 1. Terms: tile cost, lost borders (including the direction score below), false contacts, contacts between land masses, boxed-in coasts, enclosed unused land tiles, split land masses. Moves: one or two steps, next to a neighbor, with swaps and straight or turning pushes. Four runs of 50,000 moves per region on threads, best taken.</li></ol>
 <p>An integer program (<code>scipy.optimize.milp</code>, stopped at the root node) was the first version of this branch. It was far from the minimum of its own objective: on the same terms annealing reaches clearly lower values (Africa 63 to 41, Texas counties 157 to 51-56). New relative to the program: the enclosed-tile term, exact counting of land mass pieces instead of added cuts.</p>
+<p>Direction: a touching pair of neighbors costs nothing while the line between its tiles is within half the angle between adjacent tile directions (30 degrees on hexagons) of the line between the region centroids. The cost then grows linearly in the cosine and equals a lost border from 120 degrees. The previous version of this branch was free below 90 degrees and counted a pair as lost above. Variants and other tilings: <code>../tile-direction/</code>.</p>
 <h2>Error rates</h2>
 <p>Disconnected means outside the largest piece of its group (grouped, multi-tile) or land mass (one tile per region); a group with several separate land areas may have that many pieces. Lone: a region touching none of its true neighbors.</p>
 <table>
 <tr><th>inputs</th><th>layout</th><th>groups or land masses split</th><th>tiles disconnected</th><th>unplaced</th><th>lone regions</th><th>neighbor pairs kept</th><th>holes on land</th><th>total time (max)</th></tr>
 <tr><td>33 single-tile maps, 756 regions</td><td>210</td><td>4/53</td><td>12 (1.59%)</td><td>0</td><td>7 (0.95%)</td><td>75.6%</td><td>3</td><td>5 s (1.1)</td></tr>
 <tr><td></td><td>integer program</td><td>1/53</td><td>1 (0.13%)</td><td>0</td><td>2 (0.27%)</td><td>80.8%</td><td>3</td><td>51 s (6.5)</td></tr>
-<tr><td></td><td>annealing</td><td>1/53</td><td>1 (0.13%)</td><td>0</td><td>1 (0.14%)</td><td>83.6%</td><td>0</td><td>28 s (3.8)</td></tr>
+<tr><td></td><td>annealing, free below 90</td><td>1/53</td><td>1 (0.13%)</td><td>0</td><td>1 (0.14%)</td><td>83.6%</td><td>0</td><td>28 s (3.8)</td></tr>
+<tr><td></td><td>annealing, graded (this PR)</td><td>1/53</td><td>1 (0.13%)</td><td>0</td><td>1 (0.14%)</td><td>82.2%</td><td>0</td><td>33 s (4.1)</td></tr>
 <tr><td>8 group_by inputs, 1320 regions, 83 groups</td><td>tiles (210 = 215)</td><td>0/83</td><td>0</td><td>0</td><td>21 (1.6%)</td><td>63.5%</td><td>0</td><td>4 s (1.7)</td></tr>
 <tr><td></td><td>tiles, compactness 1</td><td>1/83</td><td>1 (0.08%)</td><td>0</td><td>32 (2.5%)</td><td>59.8%</td><td>0</td><td>5 s</td></tr>
 <tr><td></td><td>mosaic</td><td>0/83</td><td>0</td><td>3</td><td>63 (4.9%)</td><td>54.8%</td><td>0 (14 over water)</td><td>15 s</td></tr>
@@ -112,40 +114,51 @@
 <p>The disconnected tile on the single-tile maps is East Timor, which does not touch Indonesia.</p>
 <h2>Run time and stability</h2>
 <table>
-<tr><th>regions</th><th>210</th><th>integer program</th><th>annealing</th></tr>
-<tr><td>about 50 (US states)</td><td>about 1 s</td><td>3-4 s</td><td>2-4 s</td></tr>
-<tr><td>254 (Texas counties)</td><td>few s</td><td>101 s</td><td>10-15 s</td></tr>
-<tr><td>432 (districts, ungrouped)</td><td>few s</td><td>172 s</td><td>23 s</td></tr>
+<tr><th>regions</th><th>210</th><th>integer program</th><th>annealing, free below 90</th><th>annealing, graded</th></tr>
+<tr><td>about 50 (US states)</td><td>about 1 s</td><td>3-4 s</td><td>2-4 s</td><td>2-4 s</td></tr>
+<tr><td>254 (Texas counties)</td><td>few s</td><td>101 s</td><td>10-15 s</td><td>14 s</td></tr>
+<tr><td>432 (districts, ungrouped)</td><td>few s</td><td>172 s</td><td>23 s</td><td>29 s</td></tr>
 </table>
 <p>The first run after installation compiles the kernel (about 7 s once). Times are on 16 cores; with one core the four runs follow each other.</p>
-<p>Stability: repeating the whole layout with three other sets of random seeds gave identical tiles on 31 of 35 maps (all up to 36 regions and most up to 53). Mean share of identical tiles 97%; Ohio counties (88) 62%, Texas counties (254) 66%.</p>
+<p>Stability (graded): repeating the whole layout with three other sets of random seeds gave identical tiles on 31 of 35 maps. Mean share of identical tiles 97%; large maps (about 90 regions and more) vary between seed sets.</p>
+<p>On the 22 maps not used in design, neighbor pairs kept: 210 79.2%, free below 90 85.5%, graded 84.2%; graded has no lone region, no region cut off and no hole.</p>
 <h2>Reference maps</h2>
-<p>Each cell: 210 / integer program / annealing. Rules: lost landmass connection - landmass split - contacts between landmasses - contacts between opposite regions.</p>
+<p>Each cell: 210 / integer program / annealing free below 90 / annealing graded. Rules: lost landmass connection - landmass split - contacts between landmasses - contacts between opposite regions.</p>
 <table>
 <tr><th>map</th><th>holes</th><th>boxed/side/tips lost</th><th>touch</th><th>false contacts</th><th>rules</th><th>within one tile of references</th></tr>
-<tr><td>states</td><td>0 / 1 / 0</td><td>5-6-5 / 1-2-4 / 1-2-3</td><td>0.79 / 0.82 / 0.84</td><td>30 / 21 / 22</td><td>0/0/0/2 / 0/0/0/0 / 0/0/0/0</td><td>0.98 / 0.98 / 0.94</td></tr>
-<tr><td>europe</td><td>0 / 0 / 0</td><td>2-2-2 / 1-1-0 / 2-3-2</td><td>0.77 / 0.77 / 0.82</td><td>20 / 17 / 15</td><td>1/1/3/2 / 0/0/1/0 / 0/0/0/0</td><td>0.92, 0.92 / 0.92, 0.95 / 0.89, 0.92</td></tr>
-<tr><td>africa</td><td>1 / 0 / 0</td><td>1-1-3 / 0-0-2 / 0-0-2</td><td>0.73 / 0.76 / 0.79</td><td>37 / 34 / 31</td><td>0/0/1/5 / 0/0/0/3 / 0/0/0/0</td><td>0.96, 0.92 / 0.94, 0.96 / 0.98, 1.00</td></tr>
-<tr><td>s-america</td><td>0 / 0 / 0</td><td>1-1-2 / 0-0-1 / 0-0-1</td><td>0.70 / 0.78 / 0.78</td><td>7 / 2 / 2</td><td>0/0/0/1 / 0/0/0/0 / 0/0/0/0</td><td>1.00 / 1.00 / 1.00</td></tr>
-<tr><td>asia</td><td>0 / 0 / 0</td><td>6-9-9 / 3-4-2 / 2-5-6</td><td>0.72 / 0.67 / 0.75</td><td>35 / 37 / 25</td><td>2/2/6/6 / 1/1/1/0 / 1/1/0/2</td><td>0.85 / 0.89 / 0.87</td></tr>
-<tr><td>n-america</td><td>1 / 0 / 0</td><td>2-6-6 / 0-0-0 / 0-0-0</td><td>0.75 / 1.00 / 1.00</td><td>18 / 11 / 13</td><td>2/2/15/3 / 0/0/7/0 / 0/0/8/0</td><td>0.83 / 0.94 / 0.83</td></tr>
-<tr><td>ny</td><td>0 / 0 / 0</td><td>1-2-2 / 0-1-1 / 1-3-1</td><td>0.60 / 0.87 / 0.91</td><td>28 / 11 / 14</td><td>0/0/0/4 / 0/0/0/0 / 0/0/0/0</td><td>0.78 / 0.96 / 0.96</td></tr>
-<tr><td>ca</td><td>0 / 0 / 0</td><td>3-3-3 / 0-1-2 / 1-1-1</td><td>0.70 / 0.74 / 0.81</td><td>36 / 30 / 24</td><td>1/0/0/7 / 0/0/0/1 / 0/0/0/1</td><td>0.83 / 0.89 / 0.89</td></tr>
-<tr><td>tx</td><td>0 / 0 / 0</td><td>0-0-2 / 1-1-1 / 1-1-1</td><td>0.62 / 0.72 / 0.76</td><td>25 / 19 / 16</td><td>1/1/0/5 / 0/0/0/0 / 0/0/0/1</td><td></td></tr>
-<tr><td>fl</td><td>0 / 0 / 0</td><td>0-0-2 / 0-0-1 / 0-0-1</td><td>0.69 / 0.76 / 0.85</td><td>17 / 10 / 7</td><td>1/0/0/2 / 0/0/0/0 / 0/0/0/1</td><td></td></tr>
-<tr><td>pa</td><td>0 / 0 / 0</td><td>0-0-2 / 0-0-1 / 0-0-2</td><td>0.83 / 0.89 / 0.92</td><td>6 / 5 / 3</td><td>0/0/0/1 / 0/0/0/0 / 0/0/0/0</td><td></td></tr>
+<tr><td>states</td><td>0 / 1 / 0 / 0</td><td>5-6-5 / 1-2-4 / 1-2-3 / 2-2-0</td><td>0.79 / 0.82 / 0.84 / 0.83</td><td>30 / 21 / 22 / 20</td><td>0/0/0/2 / 0/0/0/0 / 0/0/0/0 / 0/0/0/1</td><td>0.98 / 0.98 / 0.94 / 0.94</td></tr>
+<tr><td>europe</td><td>0 / 0 / 0 / 0</td><td>2-2-2 / 1-1-0 / 2-3-2 / 1-1-0</td><td>0.77 / 0.77 / 0.82 / 0.77</td><td>20 / 17 / 15 / 15</td><td>1/1/3/2 / 0/0/1/0 / 0/0/0/0 / 0/0/0/0</td><td>0.92, 0.92 / 0.92, 0.95 / 0.89, 0.92 / 0.92, 0.95</td></tr>
+<tr><td>africa</td><td>1 / 0 / 0 / 0</td><td>1-1-3 / 0-0-2 / 0-0-2 / 0-0-1</td><td>0.73 / 0.76 / 0.79 / 0.77</td><td>37 / 34 / 31 / 32</td><td>0/0/1/5 / 0/0/0/3 / 0/0/0/0 / 0/0/0/0</td><td>0.96, 0.92 / 0.94, 0.96 / 0.98, 1.00 / 0.98, 0.98</td></tr>
+<tr><td>s-america</td><td>0 / 0 / 0 / 0</td><td>1-1-2 / 0-0-1 / 0-0-1 / 0-0-1</td><td>0.70 / 0.78 / 0.78 / 0.78</td><td>7 / 2 / 2 / 2</td><td>0/0/0/1 / 0/0/0/0 / 0/0/0/0 / 0/0/0/0</td><td>1.00 / 1.00 / 1.00 / 1.00</td></tr>
+<tr><td>asia</td><td>0 / 0 / 0 / 0</td><td>6-9-9 / 3-4-2 / 2-5-6 / 1-5-4</td><td>0.72 / 0.67 / 0.75 / 0.75</td><td>35 / 37 / 25 / 24</td><td>2/2/6/6 / 1/1/1/0 / 1/1/0/2 / 1/1/0/2</td><td>0.85 / 0.89 / 0.87 / 0.81</td></tr>
+<tr><td>n-america</td><td>1 / 0 / 0 / 0</td><td>2-6-6 / 0-0-0 / 0-0-0 / 0-0-0</td><td>0.75 / 1.00 / 1.00 / 1.00</td><td>18 / 11 / 13 / 13</td><td>2/2/15/3 / 0/0/7/0 / 0/0/8/0 / 0/0/8/0</td><td>0.83 / 0.94 / 0.83 / 0.89</td></tr>
+<tr><td>ny</td><td>0 / 0 / 0 / 0</td><td>1-2-2 / 0-1-1 / 1-3-1 / 1-2-1</td><td>0.60 / 0.87 / 0.91 / 0.89</td><td>28 / 11 / 14 / 11</td><td>0/0/0/4 / 0/0/0/0 / 0/0/0/0 / 0/0/0/0</td><td>0.78 / 0.96 / 0.96 / 0.96</td></tr>
+<tr><td>ca</td><td>0 / 0 / 0 / 0</td><td>3-3-3 / 0-1-2 / 1-1-1 / 1-1-0</td><td>0.70 / 0.74 / 0.81 / 0.78</td><td>36 / 30 / 24 / 27</td><td>1/0/0/7 / 0/0/0/1 / 0/0/0/1 / 0/0/0/1</td><td>0.83 / 0.89 / 0.89 / 0.94</td></tr>
+<tr><td>tx</td><td>0 / 0 / 0 / 0</td><td>0-0-2 / 1-1-1 / 1-1-1 / 1-1-0</td><td>0.62 / 0.72 / 0.76 / 0.76</td><td>25 / 19 / 16 / 16</td><td>1/1/0/5 / 0/0/0/0 / 0/0/0/1 / 0/0/0/1</td><td></td></tr>
+<tr><td>fl</td><td>0 / 0 / 0 / 0</td><td>0-0-2 / 0-0-1 / 0-0-1 / 0-0-1</td><td>0.69 / 0.76 / 0.85 / 0.85</td><td>17 / 10 / 7 / 7</td><td>1/0/0/2 / 0/0/0/0 / 0/0/0/1 / 0/0/0/1</td><td></td></tr>
+<tr><td>pa</td><td>0 / 0 / 0 / 0</td><td>0-0-2 / 0-0-1 / 0-0-2 / 0-0-2</td><td>0.83 / 0.89 / 0.92 / 0.92</td><td>6 / 5 / 3 / 3</td><td>0/0/0/1 / 0/0/0/0 / 0/0/0/0 / 0/0/0/0</td><td></td></tr>
 </table>
-<p>Mean over the 10 references, share of regions within one tile: 210 .90, integer program .94, annealing .93; contact overlap .55, .59, .61. All references were started from an earlier prototype layout.</p>
+<p>Totals over the 11 maps:</p>
+<table>
+<tr><th></th><th>210</th><th>integer program</th><th>free below 90</th><th>graded</th></tr>
+<tr><td>boxed-in coasts</td><td>21</td><td>6</td><td>8</td><td>7</td></tr>
+<tr><td>coasts open on the wrong side</td><td>30</td><td>10</td><td>15</td><td>12</td></tr>
+<tr><td>peninsula tips lost</td><td>38</td><td>15</td><td>20</td><td>10</td></tr>
+<tr><td>regions within one tile of the 10 references (mean)</td><td>89.9%</td><td>94.3%</td><td>92.8%</td><td>93.7%</td></tr>
+<tr><td>contact overlap with the references (mean)</td><td>.55</td><td>.59</td><td>.61</td><td>.62</td></tr>
+</table>
+<p>All references were started from an earlier prototype layout.</p>
 <h2>Figures</h2>
-<p>Panels: original, before (210), integer program, annealing, hand-drawn references.</p>
+<p>Panels: original, before (210), integer program, annealing free below 90, annealing with graded direction (this PR), hand-drawn references.</p>
 <p>!<a href="fig_states.png">states</a> !<a href="fig_europe.png">europe</a> !<a href="fig_africa.png">africa</a> !<a href="fig_s-america.png">s-america</a> !<a href="fig_asia.png">asia</a> !<a href="fig_n-america.png">n-america</a> !<a href="fig_ny.png">ny</a> !<a href="fig_ca.png">ca</a> !<a href="fig_tx.png">tx</a> !<a href="fig_fl.png">fl</a> !<a href="fig_pa.png">pa</a></p>
-<h2>Where it is worse than the integer program</h2>
-<ul><li>Asia: more lost peninsula tips (2 to 6); the United Arab Emirates sits between Kuwait and Afghanistan instead of by Oman.</li><li>Europe: coastal sides worse (1-1-0 to 2-3-2); Great Britain sits above Ireland, not beside it.</li><li>North America: islands rearranged, 83% within one tile of the reference against 94%.</li><li>Africa: Morocco sticks up one tile.</li></ul>
+<h2>Where graded is worse than an earlier version</h2>
+<ul><li>Neighbor pairs touching on the 33 maps: 82.2% against 83.6% (free below 90).</li><li>US states: DC sits between Virginia and North Carolina, which no longer touch.</li><li>Asia: agreement with the reference drops (87% to 81% within one tile); Cyprus and North Cyprus sit farther from Lebanon; East Timor moves farther from Indonesia.</li><li>Against the integer program: North America 89% within one tile of the reference against 94%; Asia 81% against 89% and more lost peninsula tips (2 to 4).</li></ul>
+<p>Better than free below 90: Great Britain sits beside Ireland; Maine, Florida and Estonia stick out.</p>
 <h2>Limits</h2>
-<ul><li>Term weights are those of the earlier study; the new enclosed-tile weight (10) and split weight (20) were set once and not tuned on these maps.</li><li>Large maps (90 regions and more) still depend on the random draw.</li><li>The 22 further maps have no references and were measured by scores, not judged from figures.</li></ul>
+<ul><li>Term weights are those of the earlier study; the enclosed-tile weight (10) and split weight (20) were set once and not tuned. The direction scheme was chosen among seven variants on totals that include the maps not used in design.</li><li>Large maps (about 90 regions and more) depend on the random draw.</li><li>The 22 further maps have no references and were measured by scores, not judged from figures.</li><li>The free angle is derived from the tile degree. It matches the tile directions on squares, hexagons, triangles and the six-neighbor isohedral types; it is narrower than the best available direction on pentagons and some three- and four-neighbor types. Elongated tiles give poorer results (<code>../tile-direction/</code>).</li></ul>
 <h2>Checks</h2>
-<p><code>make check</code> clean; 2137 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.</p>
-<p>Scripts: <code>run_new.py</code>, <code>cmp_new.py</code> (run from the 210 checkout), <code>figs.py</code>; values in <code>measures.txt</code> and <code>measures_milp.txt</code>. Error rates, run time and stability: <code>../tile-quality/</code>.</p>
+<p><code>make check</code> clean; 2142 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.</p>
+<p>Scripts: <code>run_new.py</code>, <code>cmp_new.py</code> (run from the 210 checkout), <code>figs.py</code>; values in <code>measures.txt</code> (graded), <code>measures_step.txt</code> (free below 90) and <code>measures_milp.txt</code>. Error rates, run time and stability: <code>../tile-quality/</code>.</p>
 <div class="figure">
 <img src="fig_africa.png" alt="fig_africa.png">
 <p class="caption">fig_africa.png</p>
