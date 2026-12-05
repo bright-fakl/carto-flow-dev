@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Tiles layout: weighting a lost border&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Tiles layout: weighting a lost border&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-direction/index.html">&quot;Tiles layout: scoring the direction between neighbors&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Created</dt><dd>2026-12-05 23:00</dd>
+<dt>Before</dt><dd>carto-flow#215; weight from the share of the shorter outline, full from a quarter</dd>
+<dt>After</dt><dd>not adopted; mean of both shares, geometric mean of the outlines, share of the longer outline</dd>
+<dt>Inputs</dt><dd>33 single-tile maps (756 regions); 11 of them with figures against hand-drawn references (8 maps have references); hexagon lattice.</dd>
+</dl>
+<p class="desc">Four ways to derive the weight of a lost border from the shared length, tested because a very small region (DC) places Virginia south-west of West Virginia. None is a clear improvement; carto-flow#215 is unchanged.</p>
+<h2>Cause that prompted the test</h2>
+<p>Without DC, Virginia sits south-east of West Virginia. DC borders Virginia and Maryland only, and both borders get the maximum weight 4.0 (Virginia-Maryland 2.2, Virginia-North Carolina 3.0). Forcing Virginia south-east with DC present costs 49.4 against 49.2: nearly a tie. 48 runs at 50,000 and 500,000 moves per region found nothing below 49.2.</p>
+<h2>Weights and Virginia</h2>
+<table>
+<tr><th>border share</th><th>DC-VA</th><th>DC-MD</th><th>VA-MD</th><th>VA-NC</th><th>WV-VA</th><th>Virginia seen from West Virginia</th></tr>
+<tr><td>shorter outline (215)</td><td>4.0</td><td>4.0</td><td>2.2</td><td>3.0</td><td>4.0</td><td>south-west</td></tr>
+<tr><td>mean of both shares</td><td>4.0</td><td>4.0</td><td>2.1</td><td>2.8</td><td>4.0</td><td>south-west</td></tr>
+<tr><td>geometric mean of outlines</td><td>1.8</td><td>2.6</td><td>2.1</td><td>2.8</td><td>4.0</td><td>south-west</td></tr>
+<tr><td>longer outline</td><td>1.1</td><td>1.3</td><td>2.0</td><td>2.6</td><td>3.8</td><td>south-east</td></tr>
+</table>
+<p>The mean of both shares leaves DC at the maximum: its own share is large enough to reach the cap alone.</p>
+<h2>Measures</h2>
+<table>
+<tr><th></th><th>shorter (215)</th><th>mean</th><th>geometric</th><th>longer</th></tr>
+<tr><td>maps changed (of 33)</td><td>-</td><td>8</td><td>11</td><td>15</td></tr>
+<tr><td>neighbor pairs touching</td><td>82.2%</td><td>81.7%</td><td>81.4%</td><td>81.5%</td></tr>
+<tr><td>shared border length kept</td><td>87.5%</td><td>87.5%</td><td>87.2%</td><td>87.3%</td></tr>
+<tr><td>pairs with a very small region (of 128)</td><td>116</td><td>114</td><td>114</td><td>108</td></tr>
+<tr><td>other pairs (of 1369)</td><td>1114</td><td>1109</td><td>1105</td><td>1112</td></tr>
+<tr><td>touching pairs more than 60 degrees off</td><td>4.6%</td><td>4.3%</td><td>3.9%</td><td>3.6%</td></tr>
+<tr><td>boxed-in coasts (11 maps)</td><td>7</td><td>7</td><td>6</td><td>5</td></tr>
+<tr><td>coasts open on the wrong side</td><td>12</td><td>12</td><td>11</td><td>8</td></tr>
+<tr><td>peninsula tips lost</td><td>10</td><td>10</td><td>9</td><td>4</td></tr>
+<tr><td>false contacts</td><td>170</td><td>177</td><td>178</td><td>181</td></tr>
+<tr><td>within one tile of references</td><td>93.7%</td><td>92.9%</td><td>92.9%</td><td>93.5%</td></tr>
+<tr><td>contact overlap with references</td><td>.619</td><td>.616</td><td>.614</td><td>.615</td></tr>
+</table>
+<p>Very small: area below a tenth of the median of the map. Split land masses, cut-off regions, lone regions and holes are equal in all four.</p>
+<h2>What the longer outline changes</h2>
+<ul><li>US states: Virginia is south-east of West Virginia. Regained borders: VA-MD, VA-NC, NC-TN, GA-NC, GA-TN, TX-AR, ID-MT. Newly lost: NY-CT, CT-MA, AR-TN, OH-KY, MN-IA, MT-SD. Connecticut moves next to Delaware, away from New York and Massachusetts.</li><li>Asia: closer to the reference (81% to 87% within one tile); the United Arab Emirates sits by Oman; no lost peninsula tips (from 4).</li><li>Very small regions keep fewer of their neighbors (116 to 108 pairs).</li></ul>
+<h2>Figures</h2>
+<p>Maps whose layout changes under at least one variant.</p>
+<p>!<a href="fig_states.png">states</a> !<a href="fig_asia.png">asia</a> !<a href="fig_europe.png">europe</a> !<a href="fig_africa.png">africa</a> !<a href="fig_ca.png">ca</a> !<a href="fig_fl.png">fl</a> !<a href="fig_s-america.png">s-america</a> !<a href="fig_pa.png">pa</a> !<a href="fig_cd_Illinois.png">Illinois districts</a> !<a href="fig_cd_Ohio.png">Ohio districts</a> !<a href="fig_cd_Virginia.png">Virginia districts</a> !<a href="fig_cd_Arizona.png">Arizona districts</a> !<a href="fig_co_New_Jersey.png">New Jersey counties</a> !<a href="fig_co_Washington.png">Washington counties</a> !<a href="fig_co_South_Carolina.png">South Carolina counties</a></p>
+<h2>Limits</h2>
+<ul><li>Only the weight rule was varied; the full-weight share (a quarter) stayed, so rules that give smaller shares also lower the weight of borders against the other terms.</li><li>District and county maps in the figures are labeled by row number or a shortened name.</li></ul>
+<p>Scripts: <code>variant.py</code>, <code>measure.py</code>, <code>figs.py</code>, <code>run_new.py</code>, <code>cmp_new.py</code> (run from the 210 checkout); values in <code>measures_*.txt</code> and <code>*.json</code>.</p>
+<div class="figure">
+<img src="fig_africa.png" alt="fig_africa.png">
+<p class="caption">fig_africa.png</p>
+</div><div class="figure">
+<img src="fig_asia.png" alt="fig_asia.png">
+<p class="caption">fig_asia.png</p>
+</div><div class="figure">
+<img src="fig_ca.png" alt="fig_ca.png">
+<p class="caption">fig_ca.png</p>
+</div><div class="figure">
+<img src="fig_cd_Arizona.png" alt="fig_cd_Arizona.png">
+<p class="caption">fig_cd_Arizona.png</p>
+</div><div class="figure">
+<img src="fig_cd_Illinois.png" alt="fig_cd_Illinois.png">
+<p class="caption">fig_cd_Illinois.png</p>
+</div><div class="figure">
+<img src="fig_cd_Ohio.png" alt="fig_cd_Ohio.png">
+<p class="caption">fig_cd_Ohio.png</p>
+</div><div class="figure">
+<img src="fig_cd_Virginia.png" alt="fig_cd_Virginia.png">
+<p class="caption">fig_cd_Virginia.png</p>
+</div><div class="figure">
+<img src="fig_co_New_Jersey.png" alt="fig_co_New_Jersey.png">
+<p class="caption">fig_co_New_Jersey.png</p>
+</div><div class="figure">
+<img src="fig_co_South_Carolina.png" alt="fig_co_South_Carolina.png">
+<p class="caption">fig_co_South_Carolina.png</p>
+</div><div class="figure">
+<img src="fig_co_Washington.png" alt="fig_co_Washington.png">
+<p class="caption">fig_co_Washington.png</p>
+</div><div class="figure">
+<img src="fig_europe.png" alt="fig_europe.png">
+<p class="caption">fig_europe.png</p>
+</div><div class="figure">
+<img src="fig_fl.png" alt="fig_fl.png">
+<p class="caption">fig_fl.png</p>
+</div><div class="figure">
+<img src="fig_pa.png" alt="fig_pa.png">
+<p class="caption">fig_pa.png</p>
+</div><div class="figure">
+<img src="fig_s-america.png" alt="fig_s-america.png">
+<p class="caption">fig_s-america.png</p>
+</div><div class="figure">
+<img src="fig_states.png" alt="fig_states.png">
+<p class="caption">fig_states.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
