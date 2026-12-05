@@ -87,6 +87,25 @@ Layouts of US states, Europe and South Carolina counties together (scores only, 
 
 No region was cut off and no hole appeared on any tiling. Script: `tilings.py`.
 
+## Stretched tiles
+
+Rectangles of equal area and growing aspect ratio (US states, Europe, South Carolina counties; graded scoring). Side-by-side and stacked: neighbor pairs that lie mainly east-west or north-south in the input.
+
+| tile aspect | distance unit | pairs touching | side-by-side | stacked | touching pairs over 60 degrees off | mean displacement (square root of tile area) | holes |
+|---|---|---|---|---|---|---|---|
+| 1:1 | short side | .618 | .603 | .633 | .034 | .59 | 0 |
+| 1:2 | short side (as now) | .575 | .500 | .655 | .085 | .67 | 0 |
+| 1:4 | short side (as now) | .488 | .336 | .647 | .237 | .68 | 3 |
+| 1:2 | square root of area | .582 | .507 | .662 | .084 | .67 | 0 |
+| 1:4 | square root of area | .530 | .418 | .647 | .159 | .78 | 0 |
+
+A free angle per tile does not change rectangles: their four directions are evenly spaced. As proposed, a free angle that depends on the tile in use would also reward tiles with poor directions, since the same error would cost nothing there and something on a better tile. A free angle per pair of regions, the worst best-available angle over all tile orientations, avoids that.
+
+![stretched, short side as unit](fig_elongated.png)
+![stretched, square root of area as unit](fig_elongated_area.png)
+
+Script: `elongated.py`.
+
 ## Checks
 
 `make check` clean; 2142 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.
