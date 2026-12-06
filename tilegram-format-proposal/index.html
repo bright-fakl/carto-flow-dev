@@ -1,0 +1,197 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Tilegram document format&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Tilegram document format&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../tile-size-pr/index.html">&quot;Tiles layout: tile size option and hole counts&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-adjacency-pr/index.html">&quot;Tiles layout: supplied adjacency matrix&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/218">#218</a></dd>
+<dt>Created</dt><dd>2026-12-05 21:45</dd>
+<dt>Inputs</dt><dd>carto-flow feat/tiles-size (bc3f5f9); US states on hexagon and triangle lattices, states grouped by region, US House seats as tile_count. The periodic structure was also checked on square and quadrilateral lattices, rotated and offset lattices and six isohedral types.</dd>
+</dl>
+<p class="desc">Design of the JSON document that carto-flow writes and reads for hand-edited tile maps, and that a generic tilegram editor displays and changes; lattice, regions, assignment, edit list, carto-flow mapping and open decisions, with a prototype export checked on four layouts.</p>
+<h2>Scope</h2>
+<p>A <strong>tilegram document</strong> is a self-contained JSON description of a tile map: a lattice of tiles, a set of regions, and which tiles each region holds. A producer writes it, an editor changes the assignment and returns it, the producer applies it.</p>
+<ul><li>carto-flow is one producer. The editor (planned as <code>tilegram-editor</code>, a separate repository) must not need carto-flow or its concepts.</li><li>Design and implementation of the editor wait for that repository. This page fixes the document and the carto-flow side (<a href="https://github.com/bright-fakl/carto-flow/issues/218">#218</a>).</li></ul>
+<h2>Principles</h2>
+<ol><li><strong>Geometry is data.</strong> Tiles are polygons in the document. The editor computes no tilings.</li><li><strong>One source of truth.</strong> <code>assignment</code> says where every region is. <code>edits</code> is a convenience record.</li><li><strong>Small core, optional rest.</strong> Only <code>format</code>, <code>version</code>, <code>lattice</code>, <code>regions</code> and <code>assignment</code> are required.</li><li><strong>Nothing is lost.</strong> An editor returns unknown fields and every <code>ext</code> entry unchanged.</li><li><strong>No geography assumed.</strong> Coordinates are planar, y up. Regions can be anything.</li></ol>
+<h2>Top level</h2>
+<table>
+<tr><th>field</th><th>required</th><th>content</th></tr>
+<tr><td><code>format</code></td><td>yes</td><td><code>&quot;tilegram&quot;</code></td></tr>
+<tr><td><code>version</code></td><td>yes</td><td><code>&quot;major.minor&quot;</code>. Readers reject an unknown major version and accept unknown fields of a newer minor one.</td></tr>
+<tr><td><code>producer</code></td><td></td><td><code>name</code>, <code>version</code></td></tr>
+<tr><td><code>title</code>, <code>crs</code></td><td></td><td>free text; coordinate system of the plane, if it has one</td></tr>
+<tr><td><code>lattice</code></td><td>yes</td><td>the tiles</td></tr>
+<tr><td><code>regions</code></td><td>yes</td><td>what is placed</td></tr>
+<tr><td><code>groups</code></td><td></td><td><code>id</code>, <code>name</code>, optional <code>color</code>, <code>properties</code></td></tr>
+<tr><td><code>relations</code></td><td></td><td>pairs of regions that should touch</td></tr>
+<tr><td><code>references</code></td><td></td><td>background layers to compare with</td></tr>
+<tr><td><code>constraints</code></td><td></td><td>what the editor may change</td></tr>
+<tr><td><code>assignment</code></td><td>yes</td><td>list of <code>[tile, region id]</code></td></tr>
+<tr><td><code>edits</code></td><td></td><td>list of changes made</td></tr>
+<tr><td><code>ext</code></td><td></td><td>producer data, one key per namespace; also allowed on regions and groups</td></tr>
+</table>
+<h2>Lattice</h2>
+<p>Two types with one interface: a tile reference gives a polygon and its neighbors.</p>
+<h3>Periodic</h3>
+<p>For regular and isohedral tilings. A tile reference is <code>[i, j, k]</code>: cell <code>(i, j)</code>, prototile <code>k</code>.</p>
+<pre><code>{&quot;type&quot;: &quot;periodic&quot;,
+ &quot;basis&quot;: [[ux, uy], [vx, vy]],
+ &quot;prototiles&quot;: [
+   {&quot;polygon&quot;: [[x, y], ...],
+    &quot;center&quot;: [x, y],
+    &quot;neighbors&quot;: [[di, dj, k], ...],
+    &quot;corner_neighbors&quot;: [[di, dj, k], ...]}]}</code></pre>
+<ul><li>Tile <code>[i, j, k]</code> is the polygon of prototile <code>k</code> shifted by <code>i*u + j*v</code>. The prototile polygons are those of cell <code>(0, 0)</code>, so no separate origin is needed.</li><li><code>neighbors</code> share an edge, <code>corner_neighbors</code> (optional) only a corner; both are given as cell offsets.</li><li>The lattice has no edge: the editor can place a tile anywhere, and the document stays small (one polygon per prototile).</li><li>Rotated or mirrored tiles are separate prototiles. Curved edges are polygons with more points.</li></ul>
+<h3>Explicit</h3>
+<p>For anything without a period, or a fixed set of cells (a given geographic grid, an aperiodic tiling). A tile reference is a string.</p>
+<pre><code>{&quot;type&quot;: &quot;explicit&quot;,
+ &quot;tiles&quot;: [{&quot;id&quot;: &quot;a1&quot;, &quot;polygon&quot;: [[x, y], ...], &quot;center&quot;: [x, y], &quot;neighbors&quot;: [&quot;a2&quot;, &quot;b1&quot;]}]}</code></pre>
+<h2>Regions, groups, relations, references</h2>
+<pre><code>&quot;regions&quot;:   [{&quot;id&quot;: &quot;9&quot;, &quot;key&quot;: 9, &quot;name&quot;: &quot;TX&quot;, &quot;tiles&quot;: 38, &quot;group&quot;: &quot;South&quot;,
+               &quot;color&quot;: &quot;#a0c4ff&quot;, &quot;scale&quot;: 1.0, &quot;properties&quot;: {&quot;population&quot;: 29145505}}],
+&quot;relations&quot;: [{&quot;a&quot;: &quot;0&quot;, &quot;b&quot;: &quot;2&quot;, &quot;weight&quot;: 0.14}],
+&quot;references&quot;: [{&quot;id&quot;: &quot;original&quot;, &quot;name&quot;: &quot;Original map&quot;,
+                &quot;shapes&quot;: [{&quot;region&quot;: &quot;9&quot;, &quot;polygons&quot;: [[[[x, y], ...]]]}]}]</code></pre>
+<ul><li><code>id</code>: unique string. <code>key</code>: any JSON value the producer wants back (for carto-flow, the index label).</li><li><code>tiles</code>: the number of tiles the region should have.</li><li><code>scale</code>: size of the symbol relative to its tile, for display.</li><li><code>relations.weight</code>: 0 to 1, how much the pair should touch; 1 if omitted. The editor can show pairs that do not touch and touching pairs that are not listed. carto-flow writes the supplied adjacency if there is one, else the shared border relative to the shorter outline.</li><li><code>references</code>: any number of layers in the same coordinates (original map, morphed map, an earlier layout drawn as outlines). A shape may name a region, a group or nothing.</li><li><code>constraints</code>: <code>{&quot;tile_counts&quot;: &quot;fixed&quot;}</code> (default) or <code>&quot;free&quot;</code>. With <code>fixed</code>, a returned document gives every region exactly <code>tiles</code> tiles. An editor may hold regions unplaced while editing.</li></ul>
+<h2>Assignment and edits</h2>
+<pre><code>&quot;assignment&quot;: [[[-5, 2, 1], &quot;9&quot;], [[-4, 1, 1], &quot;30&quot;]],
+&quot;edits&quot;: [
+  {&quot;op&quot;: &quot;swap&quot;,
+   &quot;changes&quot;: [{&quot;tile&quot;: [-5, 2, 1], &quot;from&quot;: &quot;30&quot;, &quot;to&quot;: &quot;9&quot;},
+               {&quot;tile&quot;: [-4, 1, 1], &quot;from&quot;: &quot;9&quot;, &quot;to&quot;: &quot;30&quot;}]},
+  {&quot;op&quot;: &quot;move&quot;, &quot;note&quot;: &quot;keep the peninsula outside&quot;,
+   &quot;changes&quot;: [{&quot;tile&quot;: [-4, 2, 0], &quot;from&quot;: &quot;12&quot;, &quot;to&quot;: null},
+               {&quot;tile&quot;: [-3, 2, 0], &quot;from&quot;: null, &quot;to&quot;: &quot;12&quot;}]}]</code></pre>
+<ul><li>Every edit is a list of tile changes. <code>op</code> (<code>move</code>, <code>swap</code>, <code>add</code>, <code>remove</code>, or any other string) only labels it, so a new editor tool needs no format change.</li><li><code>from</code> and <code>to</code> make an edit reversible: undoing the list in reverse order from <code>assignment</code> gives the starting layout, which is therefore not stored.</li><li>The list is the history after undo: undone steps are not in it.</li><li>If edits and assignment disagree, the assignment counts and the reader warns.</li><li>Edits are appended to those already in the document.</li></ul>
+<h2>Validity</h2>
+<p>A reader rejects: a tile reference outside the lattice; a tile assigned twice; an unknown region or group id; duplicate ids; with fixed counts, a region with the wrong number of tiles.</p>
+<h2>carto-flow</h2>
+<h3>Mapping of features</h3>
+<table>
+<tr><th>carto-flow</th><th>document</th></tr>
+<tr><td>hexagon, square, triangle, quadrilateral, isohedral tilings; rotation and offset</td><td>periodic lattice</td></tr>
+<tr><td>one tile per region</td><td><code>tiles: 1</code></td></tr>
+<tr><td><code>tile_count</code></td><td><code>tiles: n</code>; fixed counts</td></tr>
+<tr><td><code>group_by</code></td><td><code>groups</code>, <code>regions[].group</code></td></tr>
+<tr><td>supplied <code>adjacency</code> or geometric borders</td><td><code>relations</code></td></tr>
+<tr><td>input geometries; pre-morphed geometries</td><td><code>references</code></td></tr>
+<tr><td>value columns for coloring</td><td><code>regions[].properties</code></td></tr>
+<tr><td>symbol <code>spacing</code> and sizes</td><td><code>regions[].scale</code>, <code>ext</code></td></tr>
+<tr><td>tiling definition, tile size, layout type, rows skipped for null values</td><td><code>ext[&quot;carto-flow&quot;]</code></td></tr>
+<tr><td>tile metrics (split groups, holes)</td><td>not stored; recomputed on apply</td></tr>
+</table>
+<h3>Python calls (proposed)</h3>
+<pre><code>document = cartogram.to_tilegram(properties=[&quot;population&quot;])   # dict, JSON-serializable
+edited = cartogram.apply_tilegram(document)                    # new SymbolCartogram</code></pre>
+<ul><li>They belong to <code>SymbolCartogram</code>, not <code>LayoutResult</code>: only the cartogram has the index labels and input geometries.</li><li><code>apply_tilegram</code> returns a new cartogram with the same data and styling. It rebuilds <code>tiling_result</code> from the document&#x27;s lattice over a window that contains all assigned tiles, then the tile and region tables and the metrics.</li><li>It requires the same region ids as the cartogram&#x27;s rows, the same lattice (within a tolerance) and, with <code>tile_count</code>, the same counts. Otherwise it raises <code>ValueError</code>.</li><li>Only the assignment is applied. Replaying <code>edits</code> onto a newly computed layout is not part of #218.</li><li><code>SymbolCartogram.save()</code> keeps tile polygons and transforms but not the tile set, so it has to store the periodic lattice for a loaded cartogram to be exported.</li><li>No new dependency: the document is plain dictionaries and lists.</li></ul>
+<h2>Prototype</h2>
+<p><code>export.py</code> builds documents from current <code>TileLayout</code> results (it is not carto-flow code), then rebuilds the tiles from the JSON alone and compares them with the result.</p>
+<table>
+<tr><th>case</th><th>regions</th><th>placed tiles</th><th>prototiles</th><th>neighbor mismatches</th><th>size</th><th>without outlines</th></tr>
+<tr><td>states, hexagon</td><td>49</td><td>49</td><td>1</td><td>0</td><td>144 kB</td><td>7 kB</td></tr>
+<tr><td>states, triangle</td><td>49</td><td>49</td><td>2</td><td>0</td><td>145 kB</td><td>7 kB</td></tr>
+<tr><td>states by region (<code>group_by</code>)</td><td>49</td><td>49</td><td>1</td><td>0</td><td>145 kB</td><td>8 kB</td></tr>
+<tr><td>House seats (<code>tile_count</code>)</td><td>49</td><td>433</td><td>1</td><td>0</td><td>205 kB</td><td>13 kB</td></tr>
+</table>
+<p>Polygons agree to better than 1e-9 of a tile (<code>checks.txt</code>). Separately, the periodic description reproduced polygons and edge neighbors on hexagon, square, triangle and quadrilateral lattices, plain and rotated with an offset, and on isohedral types 1, 4, 28, 41, 76 and 93. Outlines, simplified to 3 % of a tile width, make up most of the size.</p>
+<p>!<a href="fig_from_document.png">the four layouts drawn from their documents</a></p>
+<p>Examples: <code>states-hexagon.tilegram.json</code>, <code>states-triangle.tilegram.json</code>, <code>states-by-region.tilegram.json</code>, <code>house-seats.tilegram.json</code>. They contain no <code>ext</code>, <code>properties</code> or <code>edits</code>.</p>
+<h2>Not verified</h2>
+<ul><li>Applying a document back to a cartogram: nothing of the carto-flow side is implemented.</li><li>Isohedral types other than the six above, and curved edges.</li><li>Documents for thousands of regions.</li><li>Conversion to or from other tile map formats (for example HexJSON, which covers hexagon and square grids). An editor could import and export them; the core format does not depend on them.</li></ul>
+<h2>Decisions</h2>
+<table>
+<tr><th>question</th><th>recommendation</th></tr>
+<tr><td>Name</td><td>format <code>&quot;tilegram&quot;</code>, repository <code>tilegram-editor</code></td></tr>
+<tr><td>Both lattice types in 1.0?</td><td>yes: periodic is what carto-flow needs, explicit keeps the editor generic at little cost</td></tr>
+<tr><td>Where the specification lives</td><td>with carto-flow&#x27;s implementation for 3.0.0, with a JSON Schema; moved to <code>tilegram-editor</code> when that repository starts</td></tr>
+<tr><td>Python names</td><td><code>to_tilegram</code>, <code>apply_tilegram</code> on <code>SymbolCartogram</code></td></tr>
+<tr><td>Free tile counts in carto-flow</td><td>reject on apply: the counts come from the data</td></tr>
+<tr><td>Apply to a different lattice (other tile size, recomputed layout)</td><td>reject in 3.0.0; replaying edits can be added later</td></tr>
+<tr><td>Which layouts export</td><td><code>tiles</code> only; grid and mosaic are to be removed</td></tr>
+</table>
+<div class="figure">
+<img src="fig_from_document.png" alt="fig_from_document.png">
+<p class="caption">fig_from_document.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
