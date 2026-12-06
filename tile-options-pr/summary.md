@@ -87,6 +87,6 @@ Measures over the 11 inputs (kept neighbor pairs of the input in total, false co
 
 ## Checks
 
-`ruff check` and `ruff format --check` clean; the tiles tests and the 27 new tests pass, tests with `symbol`, `displacement` or `tiling` in their name pass (1146); mypy clean on Python 3.10. Docs build (`make docs-test`): see the PR.
+`ruff check` and `ruff format --check` clean; the tiles tests and the 27 new tests pass, tests with `symbol`, `displacement` or `tiling` in their name pass (1146); mypy clean on Python 3.10. Docs build (`make docs-test`) passes locally and in CI; all CI checks pass.
 
 Scripts: `same_tiles.py`, `compactness_measure.py`, `figures.py`.
