@@ -81,7 +81,7 @@
 <dt>Topic</dt><dd>infra</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../tilegram-format-proposal/index.html">&quot;Tilegram document format&quot;</a> <span class="meta">(proposal)</span></dd>
-<dt>Created</dt><dd>2026-12-06 14:15</dd>
+<dt>Created</dt><dd>2026-12-06 15:00</dd>
 </dl>
 <p class="desc">Every open PR, issue, decision and report, in dependency order, with links; the single place to see what is outstanding.</p>
 <p>State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.</p>
@@ -97,6 +97,7 @@
 <tr><td>5</td><td>Is the editor part of the 3.0.0 release, or only the import in carto-flow (#218)?</td><td>issue #218</td><td>import and export in 3.0.0, the editor repository in parallel and not blocking</td></tr>
 <tr><td>6</td><td><code>to_geojson</code> default and the check of <code>save</code>/<code>load</code></td><td>done in #219</td><td>none</td></tr>
 <tr><td>7</td><td>Options interface of <code>tiles</code>: <code>compactness</code> and <code>components</code> apply only with <code>tile_count</code> and <code>group_by</code> (ignored with one tile per region); same for <code>adjacency</code> (single only), <code>shared</code>, <code>size_normalization</code>. Support them for one tile per region, with which defaults?</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/">tile-options-audit</a></td><td>support both through the allocation mask (prototype, small); decide the <code>compactness</code> default per path or lower and common after measuring grouped inputs</td></tr>
+<tr><td>8</td><td>Neighbor test: the symbol pipeline (<code>compute_adjacency</code>) and <code>tiles</code> use two different tests. Make the pipeline use the bordering rule (one definition of neighbors for symbol cartograms)?</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/">tile-options-audit</a></td><td>yes for <code>compute_adjacency</code> only, in a separate PR after A5; leave <code>find_adjacent_pairs</code> for Voronoi cells, contiguity repair and <code>prescale</code></td></tr>
 </table>
 <h2>2. Dependency graph</h2>
 <pre><code>main

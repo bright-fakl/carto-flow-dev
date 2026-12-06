@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-06 14:15
+date: 2026-12-06 15:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -28,6 +28,7 @@ State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an e
 | 5 | Is the editor part of the 3.0.0 release, or only the import in carto-flow (#218)? | issue #218 | import and export in 3.0.0, the editor repository in parallel and not blocking |
 | 6 | `to_geojson` default and the check of `save`/`load` | done in #219 | none |
 | 7 | Options interface of `tiles`: `compactness` and `components` apply only with `tile_count` and `group_by` (ignored with one tile per region); same for `adjacency` (single only), `shared`, `size_normalization`. Support them for one tile per region, with which defaults? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | support both through the allocation mask (prototype, small); decide the `compactness` default per path or lower and common after measuring grouped inputs |
+| 8 | Neighbor test: the symbol pipeline (`compute_adjacency`) and `tiles` use two different tests. Make the pipeline use the bordering rule (one definition of neighbors for symbol cartograms)? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | yes for `compute_adjacency` only, in a separate PR after A5; leave `find_adjacent_pairs` for Voronoi cells, contiguity repair and `prescale` |
 
 ## 2. Dependency graph
 

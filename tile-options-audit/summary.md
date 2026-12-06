@@ -99,6 +99,10 @@ The pipeline test accepts any contact longer than a thousandth of a diameter, so
 
 The tiles test never finds a pair that the pipeline test misses. The adjacency plots and anything built from `result.adjacency` therefore show a few contacts that the tiles placement did not try to keep.
 
+## Duplication
+
+`find_adjacent_pairs` has other users that need its exact-cell behavior or its `min_shared_length` filter: Voronoi contiguity and extraction (cells that share edges exactly), `repair_contiguity`, and `prescale`. `compute_adjacency` (symbol pipeline) is the only user that corresponds to the tiles test. Making `compute_adjacency` use `find_bordering_pairs` gives one definition of neighbors for symbol cartograms; `distance_tolerance` would then set the buffer width. It changes the neighbor sets of packing and centroid by 0 to 2 pairs per map on the maps above, and `pre_scale` components where a corner touch joined two components; none of that is measured on those layouts yet.
+
 ## Not checked
 
 - Grouped inputs with a lower common compactness default.

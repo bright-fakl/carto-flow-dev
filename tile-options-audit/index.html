@@ -153,6 +153,8 @@
 <tr><td>Europe, South America, North America</td><td>equal</td><td>equal</td><td>none</td></tr>
 </table>
 <p>The tiles test never finds a pair that the pipeline test misses. The adjacency plots and anything built from <code>result.adjacency</code> therefore show a few contacts that the tiles placement did not try to keep.</p>
+<h2>Duplication</h2>
+<p><code>find_adjacent_pairs</code> has other users that need its exact-cell behavior or its <code>min_shared_length</code> filter: Voronoi contiguity and extraction (cells that share edges exactly), <code>repair_contiguity</code>, and <code>prescale</code>. <code>compute_adjacency</code> (symbol pipeline) is the only user that corresponds to the tiles test. Making <code>compute_adjacency</code> use <code>find_bordering_pairs</code> gives one definition of neighbors for symbol cartograms; <code>distance_tolerance</code> would then set the buffer width. It changes the neighbor sets of packing and centroid by 0 to 2 pairs per map on the maps above, and <code>pre_scale</code> components where a corner touch joined two components; none of that is measured on those layouts yet.</p>
 <h2>Not checked</h2>
 <ul><li>Grouped inputs with a lower common compactness default.</li><li>Figures of the prototype layouts.</li><li>Counties and districts as one tile per region with these options.</li></ul>
 <h2>Correction (2026-12-06)</h2>
