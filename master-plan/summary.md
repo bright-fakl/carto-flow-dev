@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-06 13:00
+date: 2026-12-06 13:30
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -66,25 +66,21 @@ Open points inside the stack: run time above about 1800 regions (3100 counties i
 | PR 213 `compact_coverage` (closes #212) | draft, CI green | your review; open point: thin arms and county-scale run time | [#213](https://github.com/bright-fakl/carto-flow/pull/213), [compaction](https://bright-fakl.github.io/carto-flow-dev/compaction/) |
 | Issue 220 save/load for Voronoi and noncontiguous | issue | not scheduled | [#220](https://github.com/bright-fakl/carto-flow/issues/220) |
 
-### B2. Open PRs that the removal makes obsolete
+### B2. Closed and open PRs of the grid layout
 
-| PR | content | recommendation | decided by | report |
-|---|---|---|---|---|
-| [#207](https://github.com/bright-fakl/carto-flow/pull/207) | grid layout assigns tiles by minimizing one energy (draft) | close: grid is removed and `tiles` replaces the approach | you | [grid-energy-assignment-pr](https://bright-fakl.github.io/carto-flow-dev/grid-energy-assignment-pr/) |
-| [#206](https://github.com/bright-fakl/carto-flow/pull/206) | grid layout closes a one-tile gap between region groups (fixes #198) | close: same reason; #198 closes with C4 | you | [grid-island-fix-pr](https://bright-fakl.github.io/carto-flow-dev/grid-island-fix-pr/) |
-| [#205](https://github.com/bright-fakl/carto-flow/pull/205) | `repair_contiguity` follows only chains that can still reach the main body (fixes #191) | decide at C7: keep for Voronoi only if measured, otherwise close | you | [repair-contiguity-search-pr](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) |
+| PR | content | state |
+|---|---|---|
+| [#207](https://github.com/bright-fakl/carto-flow/pull/207) | grid assigns tiles by one energy | closed unmerged 2026-12-06; branch kept as tag `archive/grid-energy`; [report](https://bright-fakl.github.io/carto-flow-dev/grid-energy-assignment-pr/) |
+| [#206](https://github.com/bright-fakl/carto-flow/pull/206) | grid closes a one-tile gap between groups (partial fix of #198) | closed unmerged 2026-12-06; branch kept as tag `archive/grid-island-fix`; [report](https://bright-fakl.github.io/carto-flow-dev/grid-island-fix-pr/) |
+| [#205](https://github.com/bright-fakl/carto-flow/pull/205) | `repair_contiguity` follows only chains that can still reach the main body (fixes #191) | open; decide at C7: keep for Voronoi only if measured, otherwise close; [report](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) |
 
-State on 2026-12-06 (reports of 2026-11-01 to 11-03, numbers not re-measured on current `main`):
-
-- #206 is ready for review and its checks passed, but it conflicts with `main`. Its report says the acceptance of #198 is not met: the mean distance over 180 runs improves only from 0.898 to 0.893 (one case, tree, improves clearly, 1.676 to 1.204); 5 cases get a worse distance and 9 a worse touching count.
-- #207 is a draft built on #206, conflicts with `main` and has a failing check. Its report shows larger gains (distance 0.898 to 0.793, touching pairs 68.4 to 71.8 of 109, no repairs needed) at 1.48 times the run time, and it changes the default of the grid layout. It has not been reviewed.
-- Neither is a confirmed improvement that was agreed to land. Landing them before the tag would need rebases, review and, for #207, a decision on its new default, for a layout that is removed in the same release. Recommendation: do not land them; close both and keep their branches (tag each, for example `archive/grid-island-fix`, `archive/grid-energy`) so the work can be found with the 2.x tag.
+#206 and #207 were not ready (conflicts with `main`, #206 acceptance not met, #207 a draft with a failing check and a new default) and were not confirmed improvements; both reports record the numbers of 2026-11-01 to 11-03. The tag `archive/*` points at each branch head.
 
 ### C. Removing grid and mosaic (needs A5 for PR 1 on)
 
 | step | content | needs |
 |---|---|---|
-| C0 | Answer decisions 1 and 2; close PRs #206 and #207 (section B2) | you |
+| C0 | Answer decisions 1 and 2 (PRs #206 and #207 are closed, section B2) | you |
 | C1 | PR 1: tiles parity (symbol order, `group_index` with `tile_count`, displacement vectors, `shared`, `size_normalization`, progress messages) | A5 |
 | C2 | PR 2: decouple `tiles` from mosaic code, load saved grid and mosaic results as tiles | C1 |
 | C3 | PR 3: preset, README, docs and examples use `tiles` | C2 |
@@ -93,7 +89,7 @@ State on 2026-12-06 (reports of 2026-11-01 to 11-03, numbers not re-measured on 
 | C6 | Optional PR 6: run time on large inputs | A5; not blocking unless you decide so (decision D3) |
 | C7 | D4: keep part of #205 for Voronoi only if measured; otherwise close #205 and #191 | C4 |
 | C8 | D11: remove the `CirclePacking*` aliases (small PR) | independent |
-| C9 | D12: delete the untracked `src/carto_flow/mosaic_cartogram/` and branches of 204, 206, 207 | your confirmation |
+| C9 | D12: delete the untracked `src/carto_flow/mosaic_cartogram/` and the remote branches of 204, 206, 207 (206 and 207 are kept as archive tags; 204 has no tag yet) | your confirmation |
 
 ### D. Tile editing (needs decision 3)
 
@@ -127,7 +123,7 @@ State on 2026-12-06 (reports of 2026-11-01 to 11-03, numbers not re-measured on 
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
 | [#208](https://github.com/bright-fakl/carto-flow/issues/208) one tile algorithm | implemented by A1 to A4; close at A5 |
 | [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0, not started |
-| [#198](https://github.com/bright-fakl/carto-flow/issues/198) grid margin tiles | closes with C4 |
+| [#198](https://github.com/bright-fakl/carto-flow/issues/198) grid margin tiles | closes with C4; the attempts are the archive tags of #206 and #207 |
 | [#191](https://github.com/bright-fakl/carto-flow/issues/191) repair_contiguity | decided at C7 |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
@@ -136,13 +132,13 @@ State on 2026-12-06 (reports of 2026-11-01 to 11-03, numbers not re-measured on 
 | [#92](https://github.com/bright-fakl/carto-flow/issues/92), [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#89](https://github.com/bright-fakl/carto-flow/issues/89), [#79](https://github.com/bright-fakl/carto-flow/issues/79), [#75](https://github.com/bright-fakl/carto-flow/issues/75) | after 3.0.0 |
 | [#80](https://github.com/bright-fakl/carto-flow/issues/80) comparison | the run is part of the release |
 
-Open PRs #205 to #207 are in section B2. The isotile repository has no open PR or issue; isotile 0.1.0 is released.
+PR #205 is in section B2. The isotile repository has no open PR or issue; isotile 0.1.0 is released.
 
 ## 5. Not verified when this page was written
 
 - Time and decisions of the remaining flow work (#202).
 - The state of the isotile GUI issues (#9, #4, #6) in the `isohedral-tiling-ui` repository.
-- Whether the five open PRs 205 to 207 still merge cleanly into `main`.
+- Whether PR 205 still merges cleanly into `main`.
 
 ## 6. Where things live
 

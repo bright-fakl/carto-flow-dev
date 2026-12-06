@@ -290,8 +290,8 @@ PR 5 can be folded into PR 4. PRs 3 and 4 can be one; two keep PR 4 to deletion 
 | item | state | recommendation |
 |---|---|---|
 | carto-flow#198 (grid: margin tiles change the assignment) | open | close with PR 4. Whether tiles is sensitive to unused lattice tiles was not tested |
-| carto-flow#206 (fix for 198) | open, conflicting | close; can be done now |
-| carto-flow#207 (grid energy assignment) | draft, conflicting | close; can be done now |
+| carto-flow#206 (fix for 198) | closed 2026-12-06 | branch kept as tag `archive/grid-island-fix` |
+| carto-flow#207 (grid energy assignment) | closed 2026-12-06 | branch kept as tag `archive/grid-energy` |
 | carto-flow#191 (`repair_contiguity` slow, incomplete) | open | measured only through mosaic; close with PR 4 unless D4 keeps part of 205 |
 | carto-flow#205 (speedup and fixes in `repair_contiguity`) | open, mergeable | D4. Changes in `geo_utils/contiguity.py` (about 280 added or removed lines) and two test files also affect voronoi (inferred from the shared function). Mosaic edits are obsolete; `retries` is passed only by mosaic |
 | carto-flow#204 (mosaic lattice phase search), issue 192 | closed | nothing to do |
@@ -317,5 +317,5 @@ PR 5 can be folded into PR 4. PRs 3 and 4 can be one; two keep PR 4 to deletion 
 | D9 | `pre_morph` default | keep False; mention it first in the mosaic migration |
 | D10 | `tile_map_cartogram` | keep name and signature, build on `TileLayout` |
 | D11 | `CirclePacking*` aliases (`layouts/packing/__init__.py:34-44` warns they go "in the next major release") and the `"topology"` key | outside this removal, but 3.0.0 is that release: remove the aliases in a small PR, or change the warning |
-| D12 | Untracked `src/carto_flow/mosaic_cartogram/`, branches of 204, 206, 207 | delete after the owner confirms nothing there is wanted |
+| D12 | Untracked `src/carto_flow/mosaic_cartogram/`, branch of 204 (206 and 207 are archive tags) | delete after the owner confirms nothing there is wanted |
 | D13 | `size_normalization` in `tiles` | honor it as in grid, default `"max"`; with `tile_count` and `group_by` apply it to tile-level sizes (largest tile symbol fills its tile; `"total"` scales the tile size so tile symbol areas sum to the geometry area); explicit `tile_size` wins |
