@@ -5,11 +5,11 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-06 16:08
+date: 2026-12-06 16:29
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
-State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
+State on 2026-12-06. PRs 210, 215, 216 and 217 are merged into `main`; the other draft PRs below pass CI. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
 
 ## How to read this page
 
@@ -24,7 +24,7 @@ State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an e
 | 1 | Remove grid and mosaic outright in 3.0.0 (D1), symbol order by region (D2), large inputs not blocking (D3), D4 to D13 | [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/) | as in the page; D13 is `size_normalization` honored in `tiles` |
 | 2 | Tag for the last commit that holds grid and mosaic: before the removal, or before PR 4 merges | same | tag just before PR 4 merges, so it includes the tiles fixes |
 | 3 | Tilegram format: names, explicit lattice type, spec location, Python names, free tile counts, apply to other lattices | [tilegram-format-proposal](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/) | as in the page |
-| 4 | Review the drafts in section 2 (figures of 216, 217; code of all) | PRs | review in the order of section 2 |
+| 4 | Review and merge PRs 210, 215, 216, 217 | done 2026-12-06 | none |
 | 5 | Is the editor part of the 3.0.0 release, or only the import in carto-flow (#218)? | issue #218 | import and export in 3.0.0, the editor repository in parallel and not blocking |
 | 6 | `to_geojson` default and the check of `save`/`load` | done in #219 | none |
 | 7 | Options interface of `tiles`: `compactness` and `components` apply only with `tile_count` and `group_by` (ignored with one tile per region); same for `adjacency` (single only), `shared`, `size_normalization`. Support them for one tile per region, with which defaults? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | support both through the allocation mask (prototype, small); decide the `compactness` default per path or lower and common after measuring grouped inputs |
@@ -34,7 +34,7 @@ State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an e
 
 ```
 main
- |- 210 tiles layout  <- 215 single assignment  <- 216 adjacency  <- 217 tile size
+ |- 210 tiles layout  <- 215 single assignment  <- 216 adjacency  <- 217 tile size   (all merged)
  |                                                                    |
  |                        (all four merged in this order) ------------+
  |                                                                    v
@@ -52,13 +52,13 @@ main
 
 | step | item | state | needs | links |
 |---|---|---|---|---|
-| A1 | PR 210 tiles layout | reviewed by you (2026-12-06), ready to merge | merge (A5) | [#210](https://github.com/bright-fakl/carto-flow/pull/210) |
-| A2 | PR 215 seeded simulated annealing, graded direction | reviewed by you (2026-12-06), ready to merge | merge (A5) | [#215](https://github.com/bright-fakl/carto-flow/pull/215), [tile-single-assignment-pr](https://bright-fakl.github.io/carto-flow-dev/tile-single-assignment-pr/) |
-| A3 | PR 216 supplied adjacency | reviewed by you (2026-12-06), ready to merge | merge (A5) | [#216](https://github.com/bright-fakl/carto-flow/pull/216), [tile-adjacency-pr](https://bright-fakl.github.io/carto-flow-dev/tile-adjacency-pr/) |
-| A4 | PR 217 tile size and hole counts | reviewed by you (2026-12-06), ready to merge | merge (A5) | [#217](https://github.com/bright-fakl/carto-flow/pull/217), [tile-size-pr](https://bright-fakl.github.io/carto-flow-dev/tile-size-pr/) |
-| A4b | Options consistency review of the stack (decision 7); the changes go into a new PR on top of 217 (A4), not into 215 (A2), which is reviewed by then and would force rebasing 216 and 217 | not started | decision 7 | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) |
-| A4c | Explanation follow-up: more docstrings that say what is computed and how, and a review of the explanation pages so that non-experts can follow the algorithms; goes into a new PR after A5 (or on top of 217 if A5 waits) | not started | your answer on where it goes | [symbol-cartogram-tile-layout](https://bright-fakl.github.io/carto-flow/explanations/symbol-cartogram-tile-layout/) |
-| A5 | Merge A1 to A4 into `main` | not started | A1 to A4 reviewed; retarget each PR to `main` before merging the one below it and do not delete the base branch first | merge each into `main` in order |
+| A1 | PR 210 tiles layout | merged into `main` (2026-12-06, squash `a097202`) | nothing | [#210](https://github.com/bright-fakl/carto-flow/pull/210) |
+| A2 | PR 215 seeded simulated annealing, graded direction | merged into `main` (2026-12-06, squash `a9449b5`) | nothing | [#215](https://github.com/bright-fakl/carto-flow/pull/215), [tile-single-assignment-pr](https://bright-fakl.github.io/carto-flow-dev/tile-single-assignment-pr/) |
+| A3 | PR 216 supplied adjacency | merged into `main` (2026-12-06, squash `f749fa5`) | nothing | [#216](https://github.com/bright-fakl/carto-flow/pull/216), [tile-adjacency-pr](https://bright-fakl.github.io/carto-flow-dev/tile-adjacency-pr/) |
+| A4 | PR 217 tile size and hole counts | merged into `main` (2026-12-06, squash `320d51b`) | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217), [tile-size-pr](https://bright-fakl.github.io/carto-flow-dev/tile-size-pr/) |
+| A4b | Options consistency review of the stack (decision 7); the changes go into a new PR on top of 217 (A4), not into 215 (A2), which is reviewed by then and would force rebasing 216 and 217 | not started (A1 to A4 are merged, so this is a new PR on `main`) | decision 7 | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) |
+| A4c | Explanation follow-up: more docstrings that say what is computed and how, and a review of the explanation pages so that non-experts can follow the algorithms; goes into a new PR on `main`; docstrings and the comments next to the code, not only the docstrings | not started | nothing; next to start | [symbol-cartogram-tile-layout](https://bright-fakl.github.io/carto-flow/explanations/symbol-cartogram-tile-layout/) |
+| A5 | Merge A1 to A4 into `main` (squash, each retargeted to `main`, `main` merged into the next branch with the branch side kept; the base branches are not deleted) | done 2026-12-06; `main` equals the tip of `feat/tiles-size` | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217) |
 
 Open points inside the stack: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you; `tile_size_expansion="shared"` does not work yet (removal PR 1).
 
