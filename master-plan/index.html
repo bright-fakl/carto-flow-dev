@@ -81,7 +81,7 @@
 <dt>Topic</dt><dd>infra</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../tilegram-format-proposal/index.html">&quot;Tilegram document format&quot;</a> <span class="meta">(proposal)</span></dd>
-<dt>Created</dt><dd>2026-12-06 15:00</dd>
+<dt>Created</dt><dd>2026-12-06 13:06</dd>
 </dl>
 <p class="desc">Every open PR, issue, decision and report, in dependency order, with links; the single place to see what is outstanding.</p>
 <p>State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.</p>
@@ -119,7 +119,7 @@
 <tr><td>A2</td><td>PR 215 seeded simulated annealing, graded direction</td><td>draft, CI green, figures judged good</td><td>your review</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/215">#215</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/tile-single-assignment-pr/">tile-single-assignment-pr</a></td></tr>
 <tr><td>A3</td><td>PR 216 supplied adjacency</td><td>draft, CI green</td><td>your review</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/216">#216</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/tile-adjacency-pr/">tile-adjacency-pr</a></td></tr>
 <tr><td>A4</td><td>PR 217 tile size and hole counts</td><td>draft, CI green</td><td>your review</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/217">#217</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/tile-size-pr/">tile-size-pr</a></td></tr>
-<tr><td>A4b</td><td>Options consistency review of the stack (decision 7); changes would go into 215 or a new PR on top of 217</td><td>not started</td><td>decision 7</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/">tile-options-audit</a></td></tr>
+<tr><td>A4b</td><td>Options consistency review of the stack (decision 7); the changes go into a new PR on top of 217 (A4), not into 215 (A2), which is reviewed by then and would force rebasing 216 and 217</td><td>not started</td><td>decision 7</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/">tile-options-audit</a></td></tr>
 <tr><td>A5</td><td>Merge A1 to A4 into <code>main</code></td><td>not started</td><td>A1 to A4 reviewed; retarget each PR to <code>main</code> before merging the one below it and do not delete the base branch first</td><td>merge each into <code>main</code> in order</td></tr>
 </table>
 <p>Open points inside the stack: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the <code>tile_count</code> warning agreed with you; <code>tile_size_expansion=&quot;shared&quot;</code> does not work yet (removal PR 1).</p>
