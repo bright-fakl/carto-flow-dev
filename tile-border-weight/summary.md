@@ -9,6 +9,9 @@ date: 2026-12-05 23:00
 before: carto-flow#215; weight from the share of the shorter outline, full from a quarter
 after: not adopted; mean of both shares, geometric mean of the outlines, share of the longer outline
 inputs: 33 single-tile maps (756 regions); 11 of them with figures against hand-drawn references (8 maps have references); hexagon lattice.
+outcome: No weight rule for a lost border was clearly better than the current one; carto-flow#215 is unchanged.
+status: no-action
+closed: 2026-12-06 00:32
 ---
 ## Cause that prompted the test
 
@@ -76,3 +79,7 @@ Maps whose layout changes under at least one variant.
 - District and county maps in the figures are labeled by row number or a shortened name.
 
 Scripts: `variant.py`, `measure.py`, `figs.py`, `run_new.py`, `cmp_new.py` (run from the 210 checkout); values in `measures_*.txt` and `*.json`.
+
+## Outcome (2026-12-06)
+
+No weight rule for a lost border was clearly better than the current one; carto-flow#215 is unchanged.

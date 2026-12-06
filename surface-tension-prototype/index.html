@@ -78,8 +78,10 @@
 <dl class="meta-list">
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
+<dt>Related</dt><dd><a href="../compaction/index.html">compact_coverage makes regions rounder at unchanged areas</a> <span class="meta">(pr)</span></dd>
 <dt>Referenced by</dt><dd><a href="../surface-tension-foam/index.html">&quot;Surface tension, second version: soap-like walls and release of thin arms&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Closed</dt><dd>2026-12-06 00:31</dd>
 </dl>
 <p class="desc">Prototype of a post-pass that makes the regions of a contiguous cartogram more compact while holding their areas, including equal-area maps next to a tile layout.</p>
 <h1>Surface tension for flow cartograms</h1>
@@ -127,6 +129,8 @@
 <p>Not ready for carto-flow. Needed first:</p>
 <ol><li>A strength parameter on a logarithmic scale.</li><li>A minimum border length relative to the original border.</li><li>A default outline weight in the tens.</li><li>A way to widen thin regions, and faster convergence (numba kernels, fewer solves per step).</li></ol>
 <p>Possible API: a module <code>carto_flow.flow_cartogram.compaction</code> with <code>compact_regions(geometries, values, strength, outline=&quot;pull&quot;)</code> and <code>Cartogram.compact()</code>, outside <code>MorphOptions</code> and off by default. Estimated 900 to 1,200 lines plus tests. No new dependency.</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The method is <code>compact_coverage</code> in carto-flow#213, which closes issue 212.</p>
 <div class="figure">
 <img src="africa_extra.png" alt="africa_extra.png">
 <p class="caption">africa_extra.png</p>

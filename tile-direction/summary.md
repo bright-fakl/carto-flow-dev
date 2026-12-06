@@ -9,6 +9,8 @@ date: 2026-12-05 18:00
 before: carto-flow#215; touching neighbors are free below 90 degrees from the centroid direction and lost above
 after: graded direction, in carto-flow#215; free up to half the angle between tile directions (30 degrees on hexagons), then growing with the cosine, lost from 120 degrees
 inputs: 11 single-tile maps used during design (8 with hand-drawn references), 22 further district and county maps; hexagon lattice.
+status: led-to
+closed: 2026-12-06 00:31
 ---
 ## Where direction stood
 
@@ -111,3 +113,7 @@ Script: `elongated.py`.
 `make check` clean; 2142 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.
 
 Scripts: `../tile-quality/direction.py` and `variants.py`; `run_new.py`, `cmp_new.py` (from the 210 checkout), `figs.py`; values in `measures.txt` and `measures_step.txt`.
+
+## Outcome (2026-12-06)
+
+The graded direction scoring is part of carto-flow#215.

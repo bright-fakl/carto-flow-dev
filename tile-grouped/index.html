@@ -79,10 +79,11 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>symbol</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
 <dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>Referenced by</dt><dd><a href="../tile-parity/index.html">&quot;Tiles layout against grid and mosaic: features and options&quot;</a> <span class="meta">(exploration)</span><br><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../tile-quality/index.html">&quot;Tiles layout: error rates, run time and the optimizer&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Created</dt><dd>2026-12-04 22:00</dd>
+<dt>Closed</dt><dd>2026-12-06 00:32</dd>
 <dt>Inputs</dt><dd>US states with House seats as tile_count; Europe (150 tiles) and South America (70 tiles) by population; 432 districts grouped by state; 49 states grouped by census division; New England counties grouped by state.</dd>
 </dl>
 <p class="desc">Six inputs with several tiles per region or grouped regions, comparing the tiles layout (210) with mosaic and, for tile_count, grid.</p>
@@ -115,6 +116,8 @@
 <h2>Reading</h2>
 <ul><li>Tiles at default compactness is better than mosaic in South America and New England, and keeps group members together better (divisions, New England).</li><li>On the US cases (seats, districts) tiles has a thin waist across the Mountain West where mosaic is fuller, and one one-tile hole in seats (Arizona/Utah). Whether that is worse than mosaic is a judgment from the figures.</li><li>Both attach Britain to the continent in the Europe case.</li><li>Compactness 1 is not reliable.</li></ul>
 <p>Scripts: <code>cases.py</code>, <code>compare_grouped.py</code>, <code>figs.py</code>; values in <code>results_&lt;case&gt;.json</code>.</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The comparison is part of the basis of the removal plan.</p>
 <div class="figure">
 <img src="fig_districts.png" alt="fig_districts.png">
 <p class="caption">fig_districts.png</p>

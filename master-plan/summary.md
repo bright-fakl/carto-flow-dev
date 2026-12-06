@@ -9,7 +9,7 @@ date: 2026-12-06 10:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
-State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes; the date above is the last edit.
+State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
 
 ## How to read this page
 
@@ -134,29 +134,20 @@ Open PRs not in sections A and B: [#207](https://github.com/bright-fakl/carto-fl
 
 Dev reports: this repository. Memory and decisions of earlier sessions are not part of the repository; the dates of decisions are in the reports.
 
-## 7. Reports: open ones and what to do
+## 7. Reports
 
-Counted from the report front matter: 23 explorations and proposals are not closed. Recommended statuses (apply with `--set-status`; I changed nothing yet).
+Status applied 2026-12-06: 17 reports closed (the isotile design pages and release readiness, the four surface-tension pages, tile-direction, tile-quality, tile-references, tile-grouped and tile-parity as `led-to`; tile-border-weight as `no-action`; tile-contacts-prototype, tile-layout-review and tile-rules-prototype, now kind `exploration`, as `superseded`). Open reports and what happens to them:
 
-| report | now | recommendation | reason |
-|---|---|---|---|
-| exploration-overview | on-hold | keep | waits for #75 |
-| flow-convergence-synthesis | open | keep until #202 | the synthesis of what is open |
-| mosaic-distance-normalisation | on-hold | `no-action` at C4 | mosaic is removed |
-| isotile-release-readiness | open | `led-to` isotile-release-0-1-0-pr | isotile 0.1.0 released 2026-10-29 |
-| proposal-isohedral-tiling-library | open | `led-to` isotile-phase-1-pr | phases 1 to 4 merged |
-| proposal-isotile-adoption | open | `led-to` isotile-adoption-step-3-pr | adopted |
-| proposal-isotile-gui | open | `led-to` isotile-gui-port-pr | ported and deployed |
-| surface-tension-prototype, surface-tension-foam, surface-tension-speed, surface-tension-speed-2 | open | `led-to` compaction | PR 213 and issue 212 |
-| tile-layout-unification | open | `led-to` tile-single-assignment-pr after A5 | implemented by the stack |
-| tile-contacts-prototype, tile-layout-review, tile-rules-prototype | open, kind `investigation` (not valid; the builder warns) | kind `exploration`, `superseded` by tile-single-assignment-pr | the rule prototypes were replaced by 215 |
-| tile-direction | open | `led-to` tile-single-assignment-pr | graded direction is in 215 |
-| tile-border-weight | open | `no-action` | no weight rule was clearly better; 215 unchanged |
-| tile-quality | open | `led-to` tile-single-assignment-pr | error rates behind 215 |
-| tile-references | open | `no-action` (reference data) or `led-to` 215 | your call: the drawn references are ground truth, not a change |
-| tile-grouped, tile-parity | open | `led-to` remove-grid-mosaic-proposal | its findings are the basis of the plan |
-| remove-grid-mosaic-proposal | open | keep | decisions D1 to D13 |
-| tilegram-format-proposal | open | keep | decisions of section 1 |
+| report | status | next |
+|---|---|---|
+| exploration-overview | on-hold | keep; waits for #75 |
+| flow-convergence-synthesis | open | keep until #202 |
+| mosaic-distance-normalisation | on-hold | `no-action` when mosaic is removed (C4) |
+| tile-layout-unification | open | `led-to` tile-single-assignment-pr after A5 |
+| remove-grid-mosaic-proposal | open | decisions D1 to D13 |
+| tilegram-format-proposal | open | decisions of section 1 |
+
+Three pages lack metadata (`title`, `description`, `date`): tile-design-study, tile-editor, and the date of surface-tension-prototype. The builder warns about them; they are not fixed yet.
 
 ## 8. Clean-up
 
@@ -166,5 +157,4 @@ Counted from the report front matter: 23 explorations and proposals are not clos
 | 17 agent worktrees under `.claude/worktrees` and 23 worktrees overall | remove finished ones after your confirmation |
 | Remote branches of merged PRs | not deleted |
 | Squash title of #181 (still says `validity="quadtree"`) | stale |
-| `PRs 206/207 branches` | with C9 |
 | isotile GUI: staging Space `devfakl/isohedral-tiling-ui-staging`, issues #9, #4, #6 | to check |

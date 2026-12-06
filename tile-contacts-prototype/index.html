@@ -76,12 +76,13 @@
 <a class="back" href="../index.html">&larr; back to index</a>
 <h1>&quot;Tiles layout: contact scoring prototype&quot;</h1>
 <dl class="meta-list">
-<dt>Kind</dt><dd>investigation</dd>
+<dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>symbol</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
-<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Status</dt><dd><span class="status done">superseded</span></dd>
+<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>Created</dt><dd>2026-12-03 18:00</dd>
+<dt>Closed</dt><dd>2026-12-06 00:32</dd>
 <dt>Inputs</dt><dd>49 contiguous US states, Europe without Russia and overseas territories, Africa; hexagon lattice; compactness 0.25, 0.5, 1.</dd>
 </dl>
 <p class="desc">Prototype, not committed to carto-flow. An isolation penalty and a linear gap penalty in the contact descent, compared with the current score on US states, Europe and Africa.</p>
@@ -107,6 +108,8 @@
 <ul><li>Denmark (Europe, c = .5 and 1) and Guinea-Bissau (Africa, c = 1) are attached; Maine stays detached at c = 1.</li><li>California and Arizona sit better at c = .25 and .5.</li><li>Worse placement despite equal or better scores: Italy moves north of Bosnia (Europe, c = .25 and .5); Connecticut, New Jersey and Rhode Island are reordered (states, c = .25); New Hampshire and Vermont swap sides and Alabama moves north of Mississippi (states, c = 1).</li><li>Spain and Portugal still do not touch France at c = .25 and .5.</li></ul>
 <h2>Not verified</h2>
 <p>Grouped input does not use the contact descent. Pre-morph, square lattices, other weights of the isolation penalty and tests were not run. Change in <code>prototype.patch</code>; script <code>variants.py</code> (run against a source copy with the patch applied).</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The contact scoring was replaced by the seeded annealing of carto-flow#215.</p>
 <div class="figure">
 <img src="fig_c025.png" alt="fig_c025.png">
 <p class="caption">fig_c025.png</p>

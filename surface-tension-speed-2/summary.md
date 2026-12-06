@@ -7,6 +7,8 @@ project: carto-flow
 related: surface-tension-speed
 date: 2026-12-04 15:00
 inputs: the six maps at stickiness 1; population-weighted counties of Texas (254) and of nine south-central states (869). 16 cores, one run at a time.
+status: led-to
+closed: 2026-12-06 00:31
 ---
 
 figure: compare_1.png — Equal-area South America, Asia, Europe: flow cartogram, previous version, previous version with vertices moved by 0.001 of the mesh spacing, new version.
@@ -60,3 +62,7 @@ Gauss-Newton directions, momentum, less frequent factorization, metric weights a
 - Both runs stop at the 40-round limit, so they are not converged. Thin strips remain between large counties.
 - Many neighbor relations change at this scale.
 - Time grows faster than linearly with size; clearance and pair search are about a third of it.
+
+## Outcome (2026-12-06)
+
+The method is `compact_coverage` in carto-flow#213, which closes issue 212.

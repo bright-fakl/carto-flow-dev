@@ -79,10 +79,11 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>symbol</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
 <dt>Related</dt><dd><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-grouped/index.html">&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-quality/index.html">&quot;Tiles layout: error rates, run time and the optimizer&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Referenced by</dt><dd><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../tile-size-pr/index.html">&quot;Tiles layout: tile size option and hole counts&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>Created</dt><dd>2026-12-05 23:55</dd>
+<dt>Closed</dt><dd>2026-12-06 00:32</dd>
 <dt>Before</dt><dd>grid and mosaic layouts (carto-flow 2.x)</dd>
 <dt>After</dt><dd>tiles layout as of carto-flow#215 (draft)</dd>
 <dt>Inputs</dt><dd>33 single-tile maps, 8 tile_count inputs, 8 group_by inputs (hexagons); 16 unit squares and small edge cases for behavior; US counties and states for run time.</dd>
@@ -137,6 +138,8 @@
 <h2>Work to remove grid and mosaic</h2>
 <ul><li><code>tiles</code> imports <code>_build_geodataframes</code> and <code>_build_transforms</code> from the mosaic module, and <code>TileLayoutResult</code> subclasses <code>MosaicLayoutResult</code>.</li><li>The preset <code>tile_map_cartogram</code> uses <code>GridBasedLayout</code>.</li><li>Saved files with <code>layout_type</code> &quot;grid&quot; or &quot;mosaic&quot; need to keep loading.</li><li>Exports, README, the tutorial, two explanation pages and two overview pages, examples, how-to notebooks.</li><li>About 15 test files refer to grid or mosaic, among them 1500 lines of mosaic tests to port or drop.</li><li>A migration table of the options above in the 3.0 migration guide.</li><li>The <code>TileLayout</code> class docstring in carto-flow#215 still describes an integer program.</li></ul>
 <p>Scripts: <code>probe.py</code>, <code>probe2.py</code>, <code>probe3.py</code>, <code>parity_q.py</code>, <code>scale.py</code>; values in <code>q_grid.json</code>, <code>q_mosaic.json</code> and <code>../tile-quality/graded.json</code>.</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The comparison is part of the basis of the removal plan.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

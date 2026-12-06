@@ -1,6 +1,9 @@
 ---
 title: Surface tension for flow cartograms
 description: Prototype of a post-pass that makes the regions of a contiguous cartogram more compact while holding their areas, including equal-area maps next to a tile layout.
+related: compaction
+status: led-to
+closed: 2026-12-06 00:31
 ---
 
 # Surface tension for flow cartograms
@@ -110,3 +113,7 @@ Not ready for carto-flow. Needed first:
 Possible API: a module `carto_flow.flow_cartogram.compaction` with
 `compact_regions(geometries, values, strength, outline="pull")` and `Cartogram.compact()`, outside
 `MorphOptions` and off by default. Estimated 900 to 1,200 lines plus tests. No new dependency.
+
+## Outcome (2026-12-06)
+
+The method is `compact_coverage` in carto-flow#213, which closes issue 212.

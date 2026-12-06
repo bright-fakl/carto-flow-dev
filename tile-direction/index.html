@@ -79,10 +79,11 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>symbol</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
 <dt>Related</dt><dd><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-quality/index.html">&quot;Tiles layout: error rates, run time and the optimizer&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Referenced by</dt><dd><a href="../tile-border-weight/index.html">&quot;Tiles layout: weighting a lost border&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Created</dt><dd>2026-12-05 18:00</dd>
+<dt>Closed</dt><dd>2026-12-06 00:31</dd>
 <dt>Before</dt><dd>carto-flow#215; touching neighbors are free below 90 degrees from the centroid direction and lost above</dd>
 <dt>After</dt><dd>graded direction, in carto-flow#215; free up to half the angle between tile directions (30 degrees on hexagons), then growing with the cosine, lost from 120 degrees</dd>
 <dt>Inputs</dt><dd>11 single-tile maps used during design (8 with hand-drawn references), 22 further district and county maps; hexagon lattice.</dd>
@@ -151,6 +152,8 @@
 <h2>Checks</h2>
 <p><code>make check</code> clean; 2142 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.</p>
 <p>Scripts: <code>../tile-quality/direction.py</code> and <code>variants.py</code>; <code>run_new.py</code>, <code>cmp_new.py</code> (from the 210 checkout), <code>figs.py</code>; values in <code>measures.txt</code> and <code>measures_step.txt</code>.</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The graded direction scoring is part of carto-flow#215.</p>
 <div class="figure">
 <img src="fig_africa.png" alt="fig_africa.png">
 <p class="caption">fig_africa.png</p>

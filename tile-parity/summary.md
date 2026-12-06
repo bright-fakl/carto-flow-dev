@@ -9,6 +9,8 @@ date: 2026-12-05 23:55
 before: grid and mosaic layouts (carto-flow 2.x)
 after: tiles layout as of carto-flow#215 (draft)
 inputs: 33 single-tile maps, 8 tile_count inputs, 8 group_by inputs (hexagons); 16 unit squares and small edge cases for behavior; US counties and states for run time.
+status: led-to
+closed: 2026-12-06 00:32
 ---
 ## Gaps in tiles
 
@@ -82,3 +84,7 @@ Point geometries, empty geometries and a `tile_count` column of only zeros fail 
 - The `TileLayout` class docstring in carto-flow#215 still describes an integer program.
 
 Scripts: `probe.py`, `probe2.py`, `probe3.py`, `parity_q.py`, `scale.py`; values in `q_grid.json`, `q_mosaic.json` and `../tile-quality/graded.json`.
+
+## Outcome (2026-12-06)
+
+The comparison is part of the basis of the removal plan.

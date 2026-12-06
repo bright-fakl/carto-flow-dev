@@ -11,6 +11,8 @@ date: 2026-10-29 19:00
 before: bright-fakl/isotile main at c1535fc (version 0.1.0.dev0, no publish workflow, no RELEASING.md)
 after: audit only; the fixes are in the two PRs linked under related
 inputs: uv 0.8.17, Python 3.10 and 3.13 venvs locally, twine check (uvx), mkdocs build -s, curl against pypi.org and test.pypi.org (read only); nothing was uploaded, tagged or released
+status: led-to
+closed: 2026-12-06 00:31
 ---
 
 Phase 5 of the plan in [proposal-isohedral-tiling-library](../proposal-isohedral-tiling-library/index.html), sections 8.4 and 8.5. Status: OK (ready on main), FIX (changed by a release PR), GAP (missing on main, added by a release PR), MANUAL (only the maintainer can do it).
@@ -51,3 +53,7 @@ Phase 5 of the plan in [proposal-isohedral-tiling-library](../proposal-isohedral
 - The only packaging blockers were the missing release workflow and the dev version; the artifacts themselves were already correct (data files, licenses, `py.typed` in wheel and sdist).
 - At default parameters and straight edges many types look alike (IH1 to IH20 are all hexagons). The catalog therefore draws each type at example parameters with example curves, by a stated rule (see isotile-release-docs-pr).
 - `scripts/make_doc_figures.py --check` reports the committed figures as stale in a local environment with newer matplotlib than the lock file resolves for CI; it is not run in CI.
+
+## Outcome (2026-12-06)
+
+isotile 0.1.0 was released on 2026-10-29.

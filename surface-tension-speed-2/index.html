@@ -79,10 +79,11 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>flow</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
 <dt>Related</dt><dd><a href="../surface-tension-speed/index.html">&quot;Surface tension: run time&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Referenced by</dt><dd><a href="../compaction/index.html">compact_coverage makes regions rounder at unchanged areas</a> <span class="meta">(pr)</span></dd>
 <dt>Created</dt><dd>2026-12-04 15:00</dd>
+<dt>Closed</dt><dd>2026-12-06 00:31</dd>
 <dt>Inputs</dt><dd>the six maps at stickiness 1; population-weighted counties of Texas (254) and of nine south-central states (869). 16 cores, one run at a time.</dd>
 </dl>
 <p class="desc">Prototype, not part of carto-flow. About 2.5 times faster again with the same borders on five of six maps; county-scale maps run but are slow and do not converge.</p>
@@ -109,6 +110,8 @@
 <tr><td>Nine states</td><td>869</td><td>375 s</td><td>0.28 / 0.56</td><td>0.1%</td><td>546 / 512</td></tr>
 </table>
 <ul><li>The previous version fails on Texas: after a surgery creates two touching features every step is rejected, and 58 counties end more than 1% off their area (up to 117%).</li><li>Both runs stop at the 40-round limit, so they are not converged. Thin strips remain between large counties.</li><li>Many neighbor relations change at this scale.</li><li>Time grows faster than linearly with size; clearance and pair search are about a third of it.</li></ul>
+<h2>Outcome (2026-12-06)</h2>
+<p>The method is <code>compact_coverage</code> in carto-flow#213, which closes issue 212.</p>
 <div class="figure">
 <img src="compare_1.png" alt="Equal-area South America, Asia, Europe: flow cartogram, previous version, previous version with vertices moved by 0.001 of the mesh spacing, new version.">
 <p class="caption">Equal-area South America, Asia, Europe: flow cartogram, previous version, previous version with vertices moved by 0.001 of the mesh spacing, new version.</p>

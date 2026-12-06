@@ -79,10 +79,11 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>flow</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
 <dt>Related</dt><dd><a href="../surface-tension-prototype/index.html">Surface tension for flow cartograms</a> <span class="meta">(exploration)</span></dd>
 <dt>Referenced by</dt><dd><a href="../compaction/index.html">compact_coverage makes regions rounder at unchanged areas</a> <span class="meta">(pr)</span><br><a href="../surface-tension-speed/index.html">&quot;Surface tension: run time&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Created</dt><dd>2026-12-03 23:45</dd>
+<dt>Closed</dt><dd>2026-12-06 00:31</dd>
 <dt>Inputs</dt><dd>equal-area South America, Asia, Europe and Africa; population-weighted Europe and US states. One set of settings for all maps (s = 0.3, outline weight 30, thinness threshold 0.7, at most 40 rounds).</dd>
 </dl>
 <p class="desc">Prototype, not part of carto-flow. Explains why shared borders pinched, gives shared borders an adjustable tension, and releases thin arms and slivers without opening holes.</p>
@@ -116,6 +117,8 @@
 <ul><li>US states: 1 to 5 holes (first version: 4). The delegated study attributes them to mesh resampling closing bay mouths. Overlap 4e-7 on US at k=1 (island push not converged).</li><li>Arms grow back after retraction; several runs stop at the 40-round cap.</li><li>Area error 3.8% on population Europe without the gate and 3.6% on Africa at s = 0.7, outline weight 1.</li><li>Asia runs used island placement from before a fix (4 islands).</li><li>South Africa remains a ring around Lesotho.</li><li>Run time is 2 to 4 times that of the first version. The sparse solve and the faster clearance search were not done.</li></ul>
 <h2>Possible next step</h2>
 <p>Judge thinness against the original geometry: retract only arms that the cartogram made much thinner than they were, and keep borders that were long on the input map. Let the user-facing release setting drive the gate threshold, and keep contact tension for border length. Neither has been tried.</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The method is <code>compact_coverage</code> in carto-flow#213, which closes issue 212.</p>
 <div class="figure">
 <img src="eq-africa.png" alt="Equal-area Africa.">
 <p class="caption">Equal-area Africa.</p>

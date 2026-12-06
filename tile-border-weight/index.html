@@ -79,9 +79,11 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>symbol</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">no-action</span></dd>
+<dt>Outcome</dt><dd>No weight rule for a lost border was clearly better than the current one; carto-flow#215 is unchanged.</dd>
 <dt>Related</dt><dd><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-direction/index.html">&quot;Tiles layout: scoring the direction between neighbors&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Created</dt><dd>2026-12-05 23:00</dd>
+<dt>Closed</dt><dd>2026-12-06 00:32</dd>
 <dt>Before</dt><dd>carto-flow#215; weight from the share of the shorter outline, full from a quarter</dd>
 <dt>After</dt><dd>not adopted; mean of both shares, geometric mean of the outlines, share of the longer outline</dd>
 <dt>Inputs</dt><dd>33 single-tile maps (756 regions); 11 of them with figures against hand-drawn references (8 maps have references); hexagon lattice.</dd>
@@ -123,6 +125,8 @@
 <h2>Limits</h2>
 <ul><li>Only the weight rule was varied; the full-weight share (a quarter) stayed, so rules that give smaller shares also lower the weight of borders against the other terms.</li><li>District and county maps in the figures are labeled by row number or a shortened name.</li></ul>
 <p>Scripts: <code>variant.py</code>, <code>measure.py</code>, <code>figs.py</code>, <code>run_new.py</code>, <code>cmp_new.py</code> (run from the 210 checkout); values in <code>measures_*.txt</code> and <code>*.json</code>.</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>No weight rule for a lost border was clearly better than the current one; carto-flow#215 is unchanged.</p>
 <div class="figure">
 <img src="fig_africa.png" alt="fig_africa.png">
 <p class="caption">fig_africa.png</p>

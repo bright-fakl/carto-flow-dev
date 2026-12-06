@@ -4,9 +4,11 @@ description: Prototype, not part of carto-flow. The surface tension pass made ab
 kind: exploration
 topic: flow
 project: carto-flow
-related: surface-tension-foam
+related: surface-tension-foam, compaction
 date: 2026-12-04 12:00
 inputs: the six maps of the second version at stickiness 1, plus stickiness 0.5 and 0 on three of them. 16 cores, default thread settings.
+status: led-to
+closed: 2026-12-06 00:31
 ---
 
 figure: compare_1.png — Equal-area South America, Asia, Europe: flow cartogram, second version, faster version.
@@ -63,3 +65,7 @@ An earlier stopping rule was tried and rejected: it saved at most a few seconds.
 About three quarters of the time is in the sparse factorizations and solves, spread over 1,500 to 4,300 iterations.
 Further speed would need fewer iterations (a better optimizer or a coarse-to-fine mesh), which changes results.
 Not measured: maps with many more regions, such as US counties.
+
+## Outcome (2026-12-06)
+
+The method is `compact_coverage` in carto-flow#213, which closes issue 212.

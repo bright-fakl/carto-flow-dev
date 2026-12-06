@@ -1,12 +1,14 @@
 ---
 title: "Tiles layout: contact scoring prototype"
 description: Prototype, not committed to carto-flow. An isolation penalty and a linear gap penalty in the contact descent, compared with the current score on US states, Europe and Africa.
-kind: investigation
+kind: exploration
 topic: symbol
 project: carto-flow
-related: tile-layout-pr
+related: tile-layout-pr, tile-single-assignment-pr
 date: 2026-12-03 18:00
 inputs: 49 contiguous US states, Europe without Russia and overseas territories, Africa; hexagon lattice; compactness 0.25, 0.5, 1.
+status: superseded
+closed: 2026-12-06 00:32
 ---
 ## Variants
 
@@ -45,3 +47,7 @@ Detached regions are outlined in red.
 ## Not verified
 
 Grouped input does not use the contact descent. Pre-morph, square lattices, other weights of the isolation penalty and tests were not run. Change in `prototype.patch`; script `variants.py` (run against a source copy with the patch applied).
+
+## Outcome (2026-12-06)
+
+The contact scoring was replaced by the seeded annealing of carto-flow#215.

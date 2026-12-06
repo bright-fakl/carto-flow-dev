@@ -5,10 +5,11 @@ project: isotile
 description: Prototype of the core (81 types, fill, lattice adjacency; 1,143 tests pass against tactile and against geometric adjacency), the mapping of square, hexagon, triangle and quadrilateral tilings to types IH76, IH20, IH84 and IH46 (all 19 named carto-flow cases reproduced, any triangle and simple quadrilateral expressible), the finding that valid custom curves never change the lattice neighbors (243 of 243 trials) while carto-flow's tolerance and its validity repair do, and the specification of the remaining work.
 kind: proposal
 topic: symbol
-status: open
+status: led-to
 related: isotile-phase-1-pr, isotile-docs-skeleton-pr, isotile-logo-assets, isotile-doc-figures, isotile-phase-2-pr
 date: 2026-10-26 23:48
 inputs: tactile 0.1.0 (BSD 3-Clause, Craig S. Kaplan), the 81 types, parameters = defaults plus uniform noise of 0.05 to 0.3 (valid draws only), carto-flow main at 408284b, isohedral-tiling-ui (read only), Python 3.12, numpy 2.3.3, scipy 1.16.2, shapely 2.1.2 (GEOS 3.13.1). Single runs; benchmark timings on a 16-core WSL2 machine with other jobs running.
+closed: 2026-12-06 00:31
 ---
 
 This page continues the design of issue 159. The first version (earlier today) fixed the scope and showed by a spike that adjacency is a per-type table. This version adds a working prototype of the core, the mapping of carto-flow's four convenience tilings onto isohedral types, a test of the open question about custom edge curves and the validity repair, and the specification of the work that remains. Section 10 lists the decisions that are still open; section 9 lists what was not verified.
@@ -360,3 +361,7 @@ Merged in `bright-fakl/isotile`:
 - Phase 2 (PR 3, report `isotile-phase-2-pr`): edge curves, index-based `enforce_symmetry`, presets, serialization, plotting. The open validity rule of the edge curves is decided: the outline is a simple closed curve with positive area, the straight prototile is valid, and parts that are not consecutive are at least `1e-6 * diameter` apart. The test is exact for the curve and does not depend on sampling.
 
 Next: phase 3 (carto-flow adoption), phase 4 (`isohedral-tiling-ui`), phase 5 (docs, benchmark page, release `0.1.0`). This page stays open until phase 3 is decided.
+
+## Outcome (2026-12-06)
+
+Phases 1 to 4 of the library, the adoption in carto-flow and the GUI were merged.

@@ -79,10 +79,11 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>symbol</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
 <dt>Related</dt><dd><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-grouped/index.html">&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Referenced by</dt><dd><a href="../tile-parity/index.html">&quot;Tiles layout against grid and mosaic: features and options&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-direction/index.html">&quot;Tiles layout: scoring the direction between neighbors&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Created</dt><dd>2026-12-05 12:00</dd>
+<dt>Closed</dt><dd>2026-12-06 00:31</dd>
 <dt>Inputs</dt><dd>33 single-tile maps (US states, continents, congressional districts, counties), 8 group_by and 8 tile_count inputs; hexagon lattice.</dd>
 </dl>
 <p class="desc">Error rates over 49 inputs, and the measurements that led from the integer program to simulated annealing.</p>
@@ -90,6 +91,8 @@
 <p><code>harness.py</code> runs a checkout&#x27;s tiles layout (or mosaic, <code>LAYOUT=mosaic</code>) over all inputs; <code>--summary</code> totals the JSON files: <code>base210.json</code>, <code>base215.json</code> (integer program), <code>anneal.json</code>, <code>mosaic.json</code>, <code>c1.json</code> (compactness 1). The totals are in the page of the pull request.</p>
 <h2>Optimizer</h2>
 <ul><li><code>compare_plain.txt</code>: objective of the integer program against a first annealing prototype (<code>anneal.py</code>, <code>study.py</code>, <code>tune.py</code>; these match the library at commit f8c4d02). Annealing was equal or lower on all but one map, Washington counties (11.4 against 11.0).</li><li>Schedules, restarts and temperatures differed by little; four times more moves brought all maps close to the best known value, so speed per move mattered most.</li><li>A move that pushes a straight row of tiles reduced the spread between runs on large maps.</li><li>At 100,000 moves per region the objective was close to the best found with 200,000; the library takes the best of four runs of 50,000 on threads.</li></ul>
+<h2>Outcome (2026-12-06)</h2>
+<p>The error rates and run times describe the optimizer of carto-flow#215.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

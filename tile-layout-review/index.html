@@ -76,19 +76,22 @@
 <a class="back" href="../index.html">&larr; back to index</a>
 <h1>&quot;Tiles layout: review of the approach&quot;</h1>
 <dl class="meta-list">
-<dt>Kind</dt><dd>investigation</dd>
+<dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>symbol</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
-<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span></dd>
-<dt>Referenced by</dt><dd><a href="../tile-rules-prototype/index.html">&quot;Tiles layout: rule-enforcing prototype&quot;</a> <span class="meta">(investigation)</span></dd>
+<dt>Status</dt><dd><span class="status done">superseded</span></dd>
+<dt>Related</dt><dd><a href="../tile-layout-pr/index.html">&quot;Tiles layout: shared allocation and optimal transport assignment&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Referenced by</dt><dd><a href="../tile-rules-prototype/index.html">&quot;Tiles layout: rule-enforcing prototype&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Created</dt><dd>2026-12-03 20:00</dd>
+<dt>Closed</dt><dd>2026-12-06 00:32</dd>
 <dt>Inputs</dt><dd>49 contiguous US states, 38 European countries without overseas territories, Africa, South America, Asia; hexagon lattice.</dd>
 </dl>
 <p class="desc">Default settings of the tiles layout, with and without the contact descent, and the grid layout, on US states, Europe, Africa and, as maps not used for tuning, South America and Asia.</p>
 <h2>Default settings on five maps</h2>
 <p>Tiles outlined in red are not connected to the main block of their own landmass. South America and Asia were not used for tuning.</p>
 <p>!<a href="fig_defaults.png">Defaults</a></p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The review led to the design of carto-flow#215.</p>
 <div class="figure">
 <img src="fig_defaults.png" alt="fig_defaults.png">
 <p class="caption">fig_defaults.png</p>

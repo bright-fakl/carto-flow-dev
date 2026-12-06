@@ -79,10 +79,11 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>flow</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
-<dt>Related</dt><dd><a href="../surface-tension-foam/index.html">&quot;Surface tension, second version: soap-like walls and release of thin arms&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
+<dt>Related</dt><dd><a href="../surface-tension-foam/index.html">&quot;Surface tension, second version: soap-like walls and release of thin arms&quot;</a> <span class="meta">(exploration)</span><br><a href="../compaction/index.html">compact_coverage makes regions rounder at unchanged areas</a> <span class="meta">(pr)</span></dd>
 <dt>Referenced by</dt><dd><a href="../surface-tension-speed-2/index.html">&quot;Surface tension: further speedups and county maps&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Created</dt><dd>2026-12-04 12:00</dd>
+<dt>Closed</dt><dd>2026-12-06 00:31</dd>
 <dt>Inputs</dt><dd>the six maps of the second version at stickiness 1, plus stickiness 0.5 and 0 on three of them. 16 cores, default thread settings.</dd>
 </dl>
 <p class="desc">Prototype, not part of carto-flow. The surface tension pass made about 3 to 12 times faster; two of six maps release a few borders differently.</p>
@@ -116,6 +117,8 @@
 <ul><li>Mean compactness is within 0.01 of the second version on all six maps. Area errors are below 1e-7 except on the US map (about 0.1%, as before, from islands), and overlaps stay below 5e-7 of the total area.</li><li>South America, Africa, population Europe and US: the same borders are released and created.</li><li>Equal-area Europe: France-Germany and Switzerland-Germany are now released as well, because Luxembourg reaches Austria and Switzerland. France-Germany is only a thin strip in the flow cartogram, and the second version released it at stickiness 0.2.</li><li>Equal-area Asia: 14 borders lost and 13 gained (second version: 10 and 10), mostly around China.</li><li>Border lengths still follow stickiness: Denmark-Germany and Morocco-Algeria agree with the second version to within 0.005 of the mean region size at stickiness 1, 0.5 and 0.</li></ul>
 <h2>Remaining cost</h2>
 <p>About three quarters of the time is in the sparse factorizations and solves, spread over 1,500 to 4,300 iterations. Further speed would need fewer iterations (a better optimizer or a coarse-to-fine mesh), which changes results. Not measured: maps with many more regions, such as US counties.</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The method is <code>compact_coverage</code> in carto-flow#213, which closes issue 212.</p>
 <div class="figure">
 <img src="compare_1.png" alt="Equal-area South America, Asia, Europe: flow cartogram, second version, faster version.">
 <p class="caption">Equal-area South America, Asia, Europe: flow cartogram, second version, faster version.</p>

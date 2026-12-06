@@ -6,6 +6,8 @@ topic: symbol
 project: carto-flow
 related: tile-single-assignment-pr
 date: 2026-12-04 16:30
+status: led-to
+closed: 2026-12-06 00:31
 ---
 # Hand-drawn reference tile maps compared with the prototypes
 
@@ -45,3 +47,7 @@ All references were started from the rule-search (round 2) layout, which biases 
 - Asia: a notch for the Caspian Sea; no coastal region enclosed.
 - Africa: flat southern end, Lesotho not hanging below South Africa.
 - New York: Long Island ends pointing east.
+
+## Outcome (2026-12-06)
+
+The hand-drawn references served as the check of the layouts of carto-flow#215.

@@ -7,6 +7,8 @@ project: carto-flow
 related: surface-tension-prototype
 date: 2026-12-03 23:45
 inputs: equal-area South America, Asia, Europe and Africa; population-weighted Europe and US states. One set of settings for all maps (s = 0.3, outline weight 30, thinness threshold 0.7, at most 40 rounds).
+status: led-to
+closed: 2026-12-06 00:31
 ---
 
 figure: named_cases.png — Named cases: flow cartogram, first version (anchored), second version at stickiness 1. The window of each row is the same in all three columns.
@@ -90,3 +92,7 @@ Shared border length in units of the mean region size:
 Judge thinness against the original geometry: retract only arms that the cartogram made much thinner than they were,
 and keep borders that were long on the input map. Let the user-facing release setting drive the gate threshold, and
 keep contact tension for border length. Neither has been tried.
+
+## Outcome (2026-12-06)
+
+The method is `compact_coverage` in carto-flow#213, which closes issue 212.

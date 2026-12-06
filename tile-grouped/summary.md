@@ -7,6 +7,8 @@ project: carto-flow
 related: tile-layout-pr, tile-single-assignment-pr
 date: 2026-12-04 22:00
 inputs: US states with House seats as tile_count; Europe (150 tiles) and South America (70 tiles) by population; 432 districts grouped by state; 49 states grouped by census division; New England counties grouped by state.
+status: led-to
+closed: 2026-12-06 00:32
 ---
 ## Question
 
@@ -54,3 +56,7 @@ All tile counts are exact. Tiles at compactness 0.25 and default never split a r
 - Compactness 1 is not reliable.
 
 Scripts: `cases.py`, `compare_grouped.py`, `figs.py`; values in `results_<case>.json`.
+
+## Outcome (2026-12-06)
+
+The comparison is part of the basis of the removal plan.

@@ -1,12 +1,14 @@
 ---
 title: "Tiles layout: rule-enforcing prototype"
 description: Prototype, not part of carto-flow. A search after the tiles layout enforces essential borders, one piece per landmass and separation of landmasses. Five development maps and North America as an unseen map.
-kind: investigation
+kind: exploration
 topic: symbol
 project: carto-flow
-related: tile-layout-review
+related: tile-layout-review, tile-single-assignment-pr
 date: 2026-12-03 23:30
 inputs: US states, Europe, Africa, South America, Asia; North America run once with the code frozen. Hexagon lattice, default settings.
+status: superseded
+closed: 2026-12-06 00:32
 ---
 ## Prototype
 
@@ -115,3 +117,7 @@ Observations:
 - First version: near contacts become cheaper, and the search compacts. Asia and North America improve; US states, Africa, South America and New York get worse (South Carolina, Egypt, Venezuela move inland; New York loses touching borders, .84 to .71).
 - With the 0.5 minimum: only Asia and New York change. Asia 39 to 31 false contacts, 15 to 10 between regions over one tile apart; New York 14 to 9 and 4 to 1, touching unchanged, edge-and-side error .17 to .28.
 - Laos and Vietnam still touch South Korea. Single moves of South Korea, and a shift of both Koreas, remove the contacts and lower the energy, but each breaks one rule (landmasses apart, essential border, or neighbor direction).
+
+## Outcome (2026-12-06)
+
+The rule search was replaced by the seeded annealing of carto-flow#215.

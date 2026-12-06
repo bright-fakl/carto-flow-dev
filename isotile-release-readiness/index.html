@@ -79,12 +79,13 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>isotile</dd>
 <dt>Topic</dt><dd>infra</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
 <dt>Related</dt><dd><a href="../isotile-release-infra-pr/index.html">&quot;isotile: release infrastructure for 0.1.0&quot;</a> <span class="meta">(pr)</span><br><a href="../isotile-release-docs-pr/index.html">&quot;isotile: catalog, migration notes, benchmark and README for 0.1.0&quot;</a> <span class="meta">(pr)</span><br><a href="../proposal-isohedral-tiling-library/index.html">Design of the standalone isohedral tiling library (replacing tactile)</a> <span class="meta">(proposal)</span></dd>
 <dt>Referenced by</dt><dd><a href="../isotile-release-0-1-0-pr/index.html">&quot;isotile: release 0.1.0&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>Branch</dt><dd>release-infra, release-docs</dd>
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-10-29 19:00</dd>
+<dt>Closed</dt><dd>2026-12-06 00:31</dd>
 <dt>Before</dt><dd>bright-fakl/isotile main at c1535fc (version 0.1.0.dev0, no publish workflow, no RELEASING.md)</dd>
 <dt>After</dt><dd>audit only; the fixes are in the two PRs linked under related</dd>
 <dt>Inputs</dt><dd>uv 0.8.17, Python 3.10 and 3.13 venvs locally, twine check (uvx), mkdocs build -s, curl against pypi.org and test.pypi.org (read only); nothing was uploaded, tagged or released</dd>
@@ -123,6 +124,8 @@
 </table>
 <h2>Findings that matter for the release</h2>
 <ul><li>The only packaging blockers were the missing release workflow and the dev version; the artifacts themselves were already correct (data files, licenses, <code>py.typed</code> in wheel and sdist).</li><li>At default parameters and straight edges many types look alike (IH1 to IH20 are all hexagons). The catalog therefore draws each type at example parameters with example curves, by a stated rule (see isotile-release-docs-pr).</li><li><code>scripts/make_doc_figures.py --check</code> reports the committed figures as stale in a local environment with newer matplotlib than the lock file resolves for CI; it is not run in CI.</li></ul>
+<h2>Outcome (2026-12-06)</h2>
+<p>isotile 0.1.0 was released on 2026-10-29.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
