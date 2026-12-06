@@ -87,6 +87,14 @@
 <dt>Inputs</dt><dd>US states, Europe, Africa, Asia, South America, North America (one tile per region); hexagon lattice; Asia with <code>tile_count</code> for the check of components. Numbers are counts, no figures were judged.</dd>
 </dl>
 <p class="desc">Which TileLayout and pipeline options apply with one tile per region, group_by and tile_count, and a prototype that applies compactness and components to one tile per region, measured on six maps.</p>
+<h2>Pipelines</h2>
+<p>Current pipeline: the pipeline computes tile sizes and an adjacency matrix with its own neighbor test; <code>TileLayout</code> finds neighbors by the border rule and draws from the region sizes.</p>
+<p>!<a href="fig_pipeline_current.svg">current pipeline</a></p>
+<p>Current paths inside <code>TileLayout</code>:</p>
+<p>!<a href="fig_tiles_current.svg">current paths</a></p>
+<p>Proposed: the allocation step (compactness, components) runs for every input, both solvers use only the allowed tiles, the adjacency matrix uses the border rule, and symbols are drawn from tile-level sizes.</p>
+<p>!<a href="fig_tiles_proposed.svg">proposed paths</a></p>
+<p>Not in the proposal: the supplied adjacency stays ignored with <code>tile_count</code>, and the default of <code>compactness</code> still has to be settled for one tile per region (decision 7 of the master plan).</p>
 <h2>Options by input type (bc3f5f9)</h2>
 <table>
 <tr><th>option</th><th>one tile per region</th><th><code>group_by</code></th><th><code>tile_count</code></th></tr>

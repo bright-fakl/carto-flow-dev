@@ -11,6 +11,22 @@ after: prototype patch on bc3f5f9 (not a branch, `prototype.patch`)
 inputs: US states, Europe, Africa, Asia, South America, North America (one tile per region); hexagon lattice; Asia with `tile_count` for the check of components. Numbers are counts, no figures were judged.
 ---
 
+## Pipelines
+
+Current pipeline: the pipeline computes tile sizes and an adjacency matrix with its own neighbor test; `TileLayout` finds neighbors by the border rule and draws from the region sizes.
+
+![current pipeline](fig_pipeline_current.svg)
+
+Current paths inside `TileLayout`:
+
+![current paths](fig_tiles_current.svg)
+
+Proposed: the allocation step (compactness, components) runs for every input, both solvers use only the allowed tiles, the adjacency matrix uses the border rule, and symbols are drawn from tile-level sizes.
+
+![proposed paths](fig_tiles_proposed.svg)
+
+Not in the proposal: the supplied adjacency stays ignored with `tile_count`, and the default of `compactness` still has to be settled for one tile per region (decision 7 of the master plan).
+
 ## Options by input type (bc3f5f9)
 
 | option | one tile per region | `group_by` | `tile_count` |
