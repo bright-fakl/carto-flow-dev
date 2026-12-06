@@ -22,7 +22,7 @@ inputs: US states, Europe, Africa, Asia, South America, North America (one tile 
 | supplied `adjacency` | applies | arranges the members of each group only | ignored, with a warning |
 | `tile_size_expansion="shared"` | not relevant | not relevant | no effect (defect) |
 | `size_normalization` | no effect (gap, D13 of the removal plan) | no effect | no effect |
-| `distance_tolerance`, `adjacency_mode` | no effect | no effect | no effect |
+| `distance_tolerance`, `adjacency_mode` (pipeline arguments) | not used by the placement; they still set `pre_scale` components and the adjacency stored on the result | same | same |
 
 Behavior that has no option and exists on one path only: the shape-aware annealing (kept borders, open coasts, direction, one piece per land mass) runs with one tile per region; transport, swap and chain repair run with `group_by` and `tile_count`.
 
@@ -83,3 +83,8 @@ The charge makes no difference in kept pairs (one pair at most) and removing it 
 - Grouped inputs with a lower common compactness default.
 - Figures of the prototype layouts.
 - Counties and districts as one tile per region with these options.
+
+
+## Correction (2026-12-06)
+
+`distance_tolerance` and `adjacency_mode` are arguments of `create_symbol_cartogram`/`prepare_layout_data` for every layout: they build the adjacency matrix that grid, packing and centroid use for placement, that `pre_scale` uses to find connected components, and that the result stores for the adjacency plots. The tiles placement takes its neighbors from the shared border length and does not read them, but they are not without effect with `tiles`. Recommendation: document that on `TileLayout`; no warning.

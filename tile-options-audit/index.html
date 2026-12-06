@@ -97,7 +97,7 @@
 <tr><td>supplied <code>adjacency</code></td><td>applies</td><td>arranges the members of each group only</td><td>ignored, with a warning</td></tr>
 <tr><td><code>tile_size_expansion=&quot;shared&quot;</code></td><td>not relevant</td><td>not relevant</td><td>no effect (defect)</td></tr>
 <tr><td><code>size_normalization</code></td><td>no effect (gap, D13 of the removal plan)</td><td>no effect</td><td>no effect</td></tr>
-<tr><td><code>distance_tolerance</code>, <code>adjacency_mode</code></td><td>no effect</td><td>no effect</td><td>no effect</td></tr>
+<tr><td><code>distance_tolerance</code>, <code>adjacency_mode</code> (pipeline arguments)</td><td>not used by the placement; they still set <code>pre_scale</code> components and the adjacency stored on the result</td><td>same</td><td>same</td></tr>
 </table>
 <p>Behavior that has no option and exists on one path only: the shape-aware annealing (kept borders, open coasts, direction, one piece per land mass) runs with one tile per region; transport, swap and chain repair run with <code>group_by</code> and <code>tile_count</code>.</p>
 <p>The path follows from the options: <code>group_by</code>, or any count above one, takes the allocation path. A <code>tile_count</code> column that is 1 everywhere takes the single path.</p>
@@ -137,6 +137,8 @@
 <p><code>TileLayout</code> draws each symbol with <code>_build_transforms(..., sizes_G, ...)</code>, the sizes of the regions before the tile expansion. <code>prepare_layout_data</code> applies <code>tile_size_expansion</code> and <code>size_normalization</code> to the sizes of the tiles (<code>data.sizes</code>), which the tiles layout does not use for drawing. So <code>&quot;shared&quot;</code> and <code>&quot;total&quot;</code> cannot have an effect for <code>tile_count</code>.</p>
 <h2>Not checked</h2>
 <ul><li>Grouped inputs with a lower common compactness default.</li><li>Figures of the prototype layouts.</li><li>Counties and districts as one tile per region with these options.</li></ul>
+<h2>Correction (2026-12-06)</h2>
+<p><code>distance_tolerance</code> and <code>adjacency_mode</code> are arguments of <code>create_symbol_cartogram</code>/<code>prepare_layout_data</code> for every layout: they build the adjacency matrix that grid, packing and centroid use for placement, that <code>pre_scale</code> uses to find connected components, and that the result stores for the adjacency plots. The tiles placement takes its neighbors from the shared border length and does not read them, but they are not without effect with <code>tiles</code>. Recommendation: document that on <code>TileLayout</code>; no warning.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

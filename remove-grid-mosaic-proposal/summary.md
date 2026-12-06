@@ -313,7 +313,7 @@ PR 5 can be folded into PR 4. PRs 3 and 4 can be one; two keep PR 4 to deletion 
 | D5 | `SymbolShape`, `SymbolOrientation` | remove both |
 | D6 | Result classes and fields | one `TileLayoutResult` on `TiledLayoutResult`; one `allowed_tile_indices`; remove `show_pool`, `LayoutData.components`, `component_labels`; keep `default_size_normalization` (D13) |
 | D7 | `tile_size_expansion="shared"` | support it in tiles |
-| D8 | `distance_tolerance`, `adjacency_mode` in tiles | document that they do not apply; warn when `distance_tolerance` is set |
+| D8 | `distance_tolerance`, `adjacency_mode` in tiles | generic pipeline arguments: they build the adjacency used by `pre_scale` and stored on the result; the tiles placement does not read them. Document that on `TileLayout`; no warning (corrected 2026-12-06) |
 | D9 | `pre_morph` default | keep False; mention it first in the mosaic migration |
 | D10 | `tile_map_cartogram` | keep name and signature, build on `TileLayout` |
 | D11 | `CirclePacking*` aliases (`layouts/packing/__init__.py:34-44` warns they go "in the next major release") and the `"topology"` key | outside this removal, but 3.0.0 is that release: remove the aliases in a small PR, or change the warning |
