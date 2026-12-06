@@ -137,7 +137,22 @@
 <tr><td>3100 counties</td><td>over 300 s</td><td>not re-run after the last change</td></tr>
 </table>
 <p>On the 33 maps the split land masses, cut-off regions, lone regions, holes and share of touching pairs are unchanged; the layouts of Europe and the Washington counties differ. Over four seed sets 29 of 33 maps gave identical tiles (mean share 97%). On 432 districts three seed sets kept 769, 763 and 757 pairs with 2, 0 and 2 holes (50,000 moves: 758, 764 and 761 with 2, 2 and 0). On 500 counties and below 10,000 moves the results were clearly worse, so the budget was not lowered further.</p>
-<p>!<a href="fig_speed_europe.png">europe</a> !<a href="fig_speed_co_Washington.png">Washington counties</a> !<a href="fig_speed_districts.png">432 districts</a> !<a href="fig_speed_counties500.png">500 counties</a></p>
+<div class="figure">
+<img src="fig_speed_europe.png" alt="europe">
+<p class="caption">europe</p>
+</div>
+<div class="figure">
+<img src="fig_speed_co_Washington.png" alt="Washington counties">
+<p class="caption">Washington counties</p>
+</div>
+<div class="figure">
+<img src="fig_speed_districts.png" alt="432 districts">
+<p class="caption">432 districts</p>
+</div>
+<div class="figure">
+<img src="fig_speed_counties500.png" alt="500 counties">
+<p class="caption">500 counties</p>
+</div>
 <h2>Shorter annealing schedule, faster setup and a penalty table</h2>
 <p>Three further commits:</p>
 <ol><li>Each run takes 12,000 tried moves per region instead of 20,000 and ends at the temperature that the 20,000-move schedule had after 60% of its moves (new best layouts are rare below it).</li><li>Setup: coasts are tested only against nearby regions with prepared geometries, tiles fully inside or outside a land mass need no intersection, and shared borders are measured on threads. Layouts identical on 33 maps and 250 and 500 counties.</li><li>The annealing keeps the lost border weights of the current layout in a table. Layouts identical on the same 35; 7 to 10% less time per move.</li></ol>
@@ -158,7 +173,14 @@
 </table>
 <p>By the layout&#x27;s own energy both changed maps are slightly worse; the counts shown are not what the energy weights. US states: Virginia moves southeast of West Virginia; Virginia-Maryland, Virginia-North Carolina, North Carolina-Georgia, North Carolina-Tennessee and Georgia-Tennessee touch; Alabama-Tennessee, Kentucky-Virginia and Tennessee-Virginia no longer do. Over 24 seeds both schedules find the same lowest energy, -56.06.</p>
 <p>With other random seeds, 29 of 33 maps give identical tiles (mean share 97%): the states, Europe and the Washington and South Carolina counties vary.</p>
-<p>!<a href="fig_stop_states.png">states</a> !<a href="fig_stop_counties500.png">500 counties</a></p>
+<div class="figure">
+<img src="fig_stop_states.png" alt="states">
+<p class="caption">states</p>
+</div>
+<div class="figure">
+<img src="fig_stop_counties500.png" alt="500 counties">
+<p class="caption">500 counties</p>
+</div>
 <p>Reference-map tables below were computed before these commits; the US states entries were not recomputed.</p>
 <h2>Reference maps</h2>
 <p>Each cell: 210 / integer program / annealing free below 90 / annealing graded. Rules: lost landmass connection - landmass split - contacts between landmasses - contacts between opposite regions.</p>
@@ -188,7 +210,50 @@
 <p>All references were started from an earlier prototype layout.</p>
 <h2>Figures</h2>
 <p>Panels: original, before (210), integer program, annealing free below 90, annealing with graded direction (this PR), hand-drawn references.</p>
-<p>!<a href="fig_states.png">states</a> !<a href="fig_europe.png">europe</a> !<a href="fig_africa.png">africa</a> !<a href="fig_s-america.png">s-america</a> !<a href="fig_asia.png">asia</a> !<a href="fig_n-america.png">n-america</a> !<a href="fig_ny.png">ny</a> !<a href="fig_ca.png">ca</a> !<a href="fig_tx.png">tx</a> !<a href="fig_fl.png">fl</a> !<a href="fig_pa.png">pa</a></p>
+<div class="figure">
+<img src="fig_states.png" alt="states">
+<p class="caption">states</p>
+</div>
+<div class="figure">
+<img src="fig_europe.png" alt="europe">
+<p class="caption">europe</p>
+</div>
+<div class="figure">
+<img src="fig_africa.png" alt="africa">
+<p class="caption">africa</p>
+</div>
+<div class="figure">
+<img src="fig_s-america.png" alt="s-america">
+<p class="caption">s-america</p>
+</div>
+<div class="figure">
+<img src="fig_asia.png" alt="asia">
+<p class="caption">asia</p>
+</div>
+<div class="figure">
+<img src="fig_n-america.png" alt="n-america">
+<p class="caption">n-america</p>
+</div>
+<div class="figure">
+<img src="fig_ny.png" alt="ny">
+<p class="caption">ny</p>
+</div>
+<div class="figure">
+<img src="fig_ca.png" alt="ca">
+<p class="caption">ca</p>
+</div>
+<div class="figure">
+<img src="fig_tx.png" alt="tx">
+<p class="caption">tx</p>
+</div>
+<div class="figure">
+<img src="fig_fl.png" alt="fl">
+<p class="caption">fl</p>
+</div>
+<div class="figure">
+<img src="fig_pa.png" alt="pa">
+<p class="caption">pa</p>
+</div>
 <h2>Where graded is worse than an earlier version</h2>
 <ul><li>Neighbor pairs touching on the 33 maps: 82.2% against 83.6% (free below 90).</li><li>US states: DC sits between Virginia and North Carolina, which no longer touch.</li><li>Asia: agreement with the reference drops (87% to 81% within one tile); Cyprus and North Cyprus sit farther from Lebanon; East Timor moves farther from Indonesia.</li><li>Against the integer program: North America 89% within one tile of the reference against 94%; Asia 81% against 89% and more lost peninsula tips (2 to 4).</li></ul>
 <p>Better than free below 90: Great Britain sits beside Ireland; Maine, Florida and Estonia stick out.</p>
@@ -197,58 +262,7 @@
 <h2>Checks</h2>
 <p><code>make check</code> clean; 2151 tests passed, 2 skipped, 4 xfailed. Docs build not run locally.</p>
 <p>Scripts: <code>run_new.py</code>, <code>cmp_new.py</code> (run from the 210 checkout), <code>figs.py</code>; values in <code>measures.txt</code> (graded), <code>measures_step.txt</code> (free below 90) and <code>measures_milp.txt</code>. Error rates, run time and stability: <code>../tile-quality/</code>.</p>
-<div class="figure">
-<img src="fig_africa.png" alt="fig_africa.png">
-<p class="caption">fig_africa.png</p>
-</div><div class="figure">
-<img src="fig_asia.png" alt="fig_asia.png">
-<p class="caption">fig_asia.png</p>
-</div><div class="figure">
-<img src="fig_ca.png" alt="fig_ca.png">
-<p class="caption">fig_ca.png</p>
-</div><div class="figure">
-<img src="fig_europe.png" alt="fig_europe.png">
-<p class="caption">fig_europe.png</p>
-</div><div class="figure">
-<img src="fig_fl.png" alt="fig_fl.png">
-<p class="caption">fig_fl.png</p>
-</div><div class="figure">
-<img src="fig_n-america.png" alt="fig_n-america.png">
-<p class="caption">fig_n-america.png</p>
-</div><div class="figure">
-<img src="fig_ny.png" alt="fig_ny.png">
-<p class="caption">fig_ny.png</p>
-</div><div class="figure">
-<img src="fig_pa.png" alt="fig_pa.png">
-<p class="caption">fig_pa.png</p>
-</div><div class="figure">
-<img src="fig_s-america.png" alt="fig_s-america.png">
-<p class="caption">fig_s-america.png</p>
-</div><div class="figure">
-<img src="fig_speed_co_Washington.png" alt="fig_speed_co_Washington.png">
-<p class="caption">fig_speed_co_Washington.png</p>
-</div><div class="figure">
-<img src="fig_speed_counties500.png" alt="fig_speed_counties500.png">
-<p class="caption">fig_speed_counties500.png</p>
-</div><div class="figure">
-<img src="fig_speed_districts.png" alt="fig_speed_districts.png">
-<p class="caption">fig_speed_districts.png</p>
-</div><div class="figure">
-<img src="fig_speed_europe.png" alt="fig_speed_europe.png">
-<p class="caption">fig_speed_europe.png</p>
-</div><div class="figure">
-<img src="fig_states.png" alt="fig_states.png">
-<p class="caption">fig_states.png</p>
-</div><div class="figure">
-<img src="fig_stop_counties500.png" alt="fig_stop_counties500.png">
-<p class="caption">fig_stop_counties500.png</p>
-</div><div class="figure">
-<img src="fig_stop_states.png" alt="fig_stop_states.png">
-<p class="caption">fig_stop_states.png</p>
-</div><div class="figure">
-<img src="fig_tx.png" alt="fig_tx.png">
-<p class="caption">fig_tx.png</p>
-</div>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>

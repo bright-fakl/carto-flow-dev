@@ -782,3 +782,31 @@ class TestClosedForExplorations:
         assert any("'date'" in w for w in page.warnings)
         dated = mod.scan_pr_dir(_write(tmp_path, "m", title="t", description="d", date="2026-10-01 09:00"))
         assert dated.warnings == []
+
+
+class TestInlineImages:
+    def test_standalone_image_line_becomes_a_figure(self, mod):
+        found = set()
+        page = mod.render_markdown("before\n![alt text](fig.svg)\nafter", {"fig.svg": "Caption"}, found)
+
+        assert '<div class="figure">' in page and 'src="fig.svg"' in page
+        assert "Caption" in page
+        assert found == {"fig.svg"}
+        assert page.startswith("<p>before</p>") and page.endswith("<p>after</p>")
+
+    def test_alt_text_is_the_caption_without_a_figure_line(self, mod):
+        page = mod.render_markdown("![The alt](fig.png)", {}, set())
+
+        assert '<p class="caption">The alt</p>' in page
+
+    def test_remote_and_nested_images_stay_out_of_the_set(self, mod):
+        found = set()
+        mod.render_markdown("![a](https://e.org/x.png)\n\n![b](sub/y.png)", {}, found)
+
+        assert found == set()
+
+    def test_image_inside_text_is_unchanged(self, mod):
+        found = set()
+        page = mod.render_markdown("see ![a](fig.png) here", {}, found)
+
+        assert 'class="figure"' not in page and found == set()

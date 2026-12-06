@@ -105,10 +105,32 @@
 <tr><td>runtime (s)</td><td>+0.12</td><td>-0.02 to +0.72</td></tr>
 </table>
 <p>Figures, up to three configurations per input with the most hole tiles; holes are outlined in red.</p>
-<p>!<a href="fig_holes_states.png">States</a> !<a href="fig_holes_districts.png">Districts by state</a> !<a href="fig_holes_europe.png">Europe</a> !<a href="fig_holes_africa.png">Africa</a></p>
+<div class="figure">
+<img src="fig_holes_states.png" alt="States">
+<p class="caption">States</p>
+</div>
+<div class="figure">
+<img src="fig_holes_districts.png" alt="Districts by state">
+<p class="caption">Districts by state</p>
+</div>
+<div class="figure">
+<img src="fig_holes_europe.png" alt="Europe">
+<p class="caption">Europe</p>
+</div>
+<div class="figure">
+<img src="fig_holes_africa.png" alt="Africa">
+<p class="caption">Africa</p>
+</div>
 <h2>Anchors</h2>
 <p>Hexagon lattice, compactness 0.5. Anchored regions are outlined in red. Mean displacement is measured from the input geometries, so it includes the requested move.</p>
-<p>!<a href="fig_anchors_states.png">Insets</a> !<a href="fig_anchors_other.png">Other examples</a></p>
+<div class="figure">
+<img src="fig_anchors_states.png" alt="Insets">
+<p class="caption">Insets</p>
+</div>
+<div class="figure">
+<img src="fig_anchors_other.png" alt="Other examples">
+<p class="caption">Other examples</p>
+</div>
 <table>
 <tr><th>example</th><th>mean displacement</th><th>touching</th><th>false contacts</th><th>split groups</th><th>hole tiles</th></tr>
 <tr><td>Alaska and Hawaii insets</td><td>0.69 to 1.22</td><td>.79 to .80</td><td>26 to 29</td><td>0 to 0</td><td>1 to 1</td></tr>
@@ -124,25 +146,7 @@
 <h2>Checks</h2>
 <p>Tiles and adjacency tests: 65 passed. ruff and mypy (tiles package) clean.</p>
 <p>Reproduce with <code>compare.py</code> (<code>holes</code>, <code>anchors</code>, <code>defaults OUT.json</code>); tables in <code>holes.csv</code> and <code>anchors.csv</code>.</p>
-<div class="figure">
-<img src="fig_anchors_other.png" alt="fig_anchors_other.png">
-<p class="caption">fig_anchors_other.png</p>
-</div><div class="figure">
-<img src="fig_anchors_states.png" alt="fig_anchors_states.png">
-<p class="caption">fig_anchors_states.png</p>
-</div><div class="figure">
-<img src="fig_holes_africa.png" alt="fig_holes_africa.png">
-<p class="caption">fig_holes_africa.png</p>
-</div><div class="figure">
-<img src="fig_holes_districts.png" alt="fig_holes_districts.png">
-<p class="caption">fig_holes_districts.png</p>
-</div><div class="figure">
-<img src="fig_holes_europe.png" alt="fig_holes_europe.png">
-<p class="caption">fig_holes_europe.png</p>
-</div><div class="figure">
-<img src="fig_holes_states.png" alt="fig_holes_states.png">
-<p class="caption">fig_holes_states.png</p>
-</div>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>

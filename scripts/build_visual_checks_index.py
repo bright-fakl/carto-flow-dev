@@ -73,7 +73,9 @@ lines anywhere in the file:
     figure: <filename> — <caption>
 
 Each PNG or SVG with a matching ``figure:`` line uses that caption; otherwise the
-filename itself is used as the caption.
+filename itself is used as the caption. A line that holds only ``![alt](file.png)`` places
+the figure at that line, with the caption of its ``figure:`` line or else the alt text; the
+gallery at the end leaves out the figures placed this way.
 
 This script builds:
 
@@ -597,7 +599,21 @@ def _render_list(lines: list[str]) -> str:
     return build(0, items[0][0])[0]
 
 
-def render_markdown(text: str) -> str:
+_IMAGE_LINE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)$")
+
+
+def render_markdown(
+    text: str,
+    captions: dict[str, str] | None = None,
+    inline_images: set[str] | None = None,
+) -> str:
+    """Render the summary body as HTML.
+
+    A line that holds only ``![alt](file)`` becomes a figure at that place, with the caption of a
+    ``figure:`` line for the file, else the alt text. The file names of such figures are added to
+    *inline_images* so that the gallery at the end of the page leaves them out.
+    """
+    captions = captions or {}
     lines = text.splitlines()
     html_parts: list[str] = []
     i = 0
@@ -612,6 +628,20 @@ def render_markdown(text: str) -> str:
 
         # Skip `figure: ...` caption directives - they are metadata, not prose.
         if re.match(r"^figure:\s*\S", stripped):
+            i += 1
+            continue
+
+        image_match = _IMAGE_LINE.match(stripped)
+        if image_match:
+            alt, source = image_match.groups()
+            name = source.rsplit("/", 1)[-1]
+            caption = captions.get(name) or alt or name
+            if inline_images is not None and "/" not in source and not source.startswith("http"):
+                inline_images.add(name)
+            html_parts.append(
+                f'<div class="figure">\n<img src="{html.escape(source)}" alt="{html.escape(alt or caption)}">\n'
+                f'<p class="caption">{_render_inline(caption)}</p>\n</div>'
+            )
             i += 1
             continue
 
@@ -654,7 +684,7 @@ def render_markdown(text: str) -> str:
         while (
             i < n
             and lines[i].strip()
-            and not re.match(r"^(#{1,6}\s|\||```|[-*]\s|\d+\.\s|figure:\s*\S)", lines[i].strip())
+            and not re.match(r"^(#{1,6}\s|\||```|[-*]\s|\d+\.\s|figure:\s*\S|!\[[^\]]*\]\([^)\s]+\)$)", lines[i].strip())
         ):
             para_lines.append(lines[i].strip())
             i += 1
@@ -1165,10 +1195,13 @@ def build_pr_page(
 
     description_html = f'<p class="desc">{_render_inline(pr.description)}</p>' if pr.description else ""
 
-    body_html = render_markdown(pr.body_text)
+    inline_images: set[str] = set()
+    body_html = render_markdown(pr.body_text, captions, inline_images)
 
     figures = []
     for png in sorted([*pr.path.glob("*.png"), *pr.path.glob("*.svg")]):
+        if png.name in inline_images:
+            continue
         caption = captions.get(png.name, png.name)
         figures.append(
             f'<div class="figure">\n'

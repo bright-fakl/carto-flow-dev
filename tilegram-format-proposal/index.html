@@ -176,7 +176,10 @@ edited = cartogram.apply_tilegram(document)                    # new SymbolCarto
 <tr><td>House seats (<code>tile_count</code>)</td><td>49</td><td>433</td><td>1</td><td>0</td><td>205 kB</td><td>13 kB</td></tr>
 </table>
 <p>Polygons agree to better than 1e-9 of a tile (<code>checks.txt</code>). Separately, the periodic description reproduced polygons and edge neighbors on hexagon, square, triangle and quadrilateral lattices, plain and rotated with an offset, and on isohedral types 1, 4, 28, 41, 76 and 93. Outlines, simplified to 3 % of a tile width, make up most of the size.</p>
-<p>!<a href="fig_from_document.png">the four layouts drawn from their documents</a></p>
+<div class="figure">
+<img src="fig_from_document.png" alt="the four layouts drawn from their documents">
+<p class="caption">the four layouts drawn from their documents</p>
+</div>
 <p>Examples: <code>states-hexagon.tilegram.json</code>, <code>states-triangle.tilegram.json</code>, <code>states-by-region.tilegram.json</code>, <code>house-seats.tilegram.json</code>. They contain no <code>ext</code>, <code>properties</code> or <code>edits</code>.</p>
 <h2>GeoJSON export</h2>
 <p>A converter writes a GeoJSON FeatureCollection with one feature per region: the union of its tiles as a Polygon or MultiPolygon, <code>id</code> the region id, and <code>properties</code> holding <code>name</code>, <code>group</code>, <code>tiles</code> (count) and the region <code>properties</code>. It loses the lattice, relations, constraints and edits, so it is an output for maps and GIS tools, not an editing format. A reference layer with <code>href</code> uses the same shape in the other direction. From a carto-flow result the call is <code>cartogram.to_geojson()</code> (carto-flow#219, symbols in WGS 84); the document converter is a separate function of the tilegram tooling, for example <code>tilegram_to_geojson(document)</code>, so any producer&#x27;s document can be converted. The converter unions tiles, while <code>cartogram.to_geojson()</code> writes the symbols.</p>
@@ -193,10 +196,7 @@ edited = cartogram.apply_tilegram(document)                    # new SymbolCarto
 <tr><td>Apply to a different lattice (other tile size, recomputed layout)</td><td>reject in 3.0.0; replaying edits can be added later</td></tr>
 <tr><td>Which layouts export</td><td><code>tiles</code> only; grid and mosaic are to be removed</td></tr>
 </table>
-<div class="figure">
-<img src="fig_from_document.png" alt="fig_from_document.png">
-<p class="caption">fig_from_document.png</p>
-</div>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>

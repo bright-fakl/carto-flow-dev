@@ -113,19 +113,21 @@
 </table>
 <ul><li>The search adds no hole and no non-contiguous region.</li><li>It triggers on the grids, states with hexagons and districts with squares; it does not trigger on states with squares and districts with hexagons.</li><li>When it triggers, calibration takes about twice as long, up to four times on the grid.</li><li>Mean distance is worse on four of the six grid cases (squares k = 7 and 8, hexagons k = 3 and 6): the sliver tiles at the boundary are replaced by tiles at a different phase, and the outline is less straight.</li></ul>
 <p>Figures (before and after, unassigned core tiles in red): <code>grid-squares-k7.png</code>, <code>grid-hexagons-k3.png</code>, <code>districts-squares.png</code>.</p>
-<p>!<a href="grid-squares-k7.png">Grid squares k=7</a> !<a href="grid-hexagons-k3.png">Grid hexagons k=3</a> !<a href="districts-squares.png">Districts squares</a></p>
+<div class="figure">
+<img src="grid-squares-k7.png" alt="Grid squares k=7">
+<p class="caption">Grid squares k=7</p>
+</div>
+<div class="figure">
+<img src="grid-hexagons-k3.png" alt="Grid hexagons k=3">
+<p class="caption">Grid hexagons k=3</p>
+</div>
+<div class="figure">
+<img src="districts-squares.png" alt="Districts squares">
+<p class="caption">Districts squares</p>
+</div>
 <h2>Other options tested (single runs, morph=False)</h2>
 <ul><li><code>min_overlap_frac</code> of 0.2, 0.3 and 0.5 lowers the unassigned count on hexagons (states 10 -&gt; 1, 2, 2; districts 13 -&gt; 7, 3, 2) and raises the mean distance (states 3.37 -&gt; 4.9, 4.3, 4.9; districts 6.91 -&gt; 7.5, 8.1, 8.7). On squares at 0.5 states gets 4 unassigned tiles and 3 split regions.</li><li><code>ring_swapback_max_hops</code> of 64 changes the count by at most 2.</li><li>Trimming or adding tiles to the exact budget makes some inputs worse than today (grid hexagons at k = 10: 0 -&gt; 8 unassigned; states with hexagons: mean distance 3.37 -&gt; 4.40).</li><li>Rotation closes the squares k = 7 case (30 or 45 degrees, 0 unassigned, mean distance 0.33 at 30) but not hexagons k = 6.</li></ul>
-<div class="figure">
-<img src="districts-squares.png" alt="districts-squares.png">
-<p class="caption">districts-squares.png</p>
-</div><div class="figure">
-<img src="grid-hexagons-k3.png" alt="grid-hexagons-k3.png">
-<p class="caption">grid-hexagons-k3.png</p>
-</div><div class="figure">
-<img src="grid-squares-k7.png" alt="grid-squares-k7.png">
-<p class="caption">grid-squares-k7.png</p>
-</div>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>

@@ -114,22 +114,25 @@
 </table>
 <p>Chain repair alone on districts by state with hexagons: 3.79 s -&gt; 0.02 s. Districts by state with squares: mean tile distance +0.24 % (660,409 -&gt; 662,005), time 4.9 s; all other inputs have identical split groups, non-contiguous count and mean distance, and the retries do not run on them. <code>pytest -k &quot;contiguity or mosaic or voronoi or symbol&quot;</code>: 577 passed. The 8-hop probe in <code>TestRingSwapbackReach</code> now asserts that 16 hops strand fewer core tiles than 8 hops and no longer depends on the repair failing.</p>
 <p>Figures (split groups outlined in red):</p>
-<p>!<a href="before_hexagon.png">before, hexagon</a> !<a href="after_hexagon.png">after, hexagon</a> !<a href="before_square.png">before, square</a> !<a href="after_square.png">after, square</a></p>
+<div class="figure">
+<img src="before_hexagon.png" alt="before, hexagon">
+<p class="caption">before, hexagon</p>
+</div>
+<div class="figure">
+<img src="after_hexagon.png" alt="after, hexagon">
+<p class="caption">after, hexagon</p>
+</div>
+<div class="figure">
+<img src="before_square.png" alt="before, square">
+<p class="caption">before, square</p>
+</div>
+<div class="figure">
+<img src="after_square.png" alt="after, square">
+<p class="caption">after, square</p>
+</div>
 <h2>Open</h2>
 <ul><li>Only one real input (districts by state with squares) exercises the retries, and the portfolio order was tuned on it (the third entry closes it); robustness on other inputs is unknown. An exact repartition (mixed-integer program) was too slow as a default.</li><li>Layout setup time (about 4 s on districts by state with hexagons): tile intersections with the study union about 45 %, tile and geometry adjacency about 26 %. Not tried, because the change is not small.</li></ul>
-<div class="figure">
-<img src="after_hexagon.png" alt="after_hexagon.png">
-<p class="caption">after_hexagon.png</p>
-</div><div class="figure">
-<img src="after_square.png" alt="after_square.png">
-<p class="caption">after_square.png</p>
-</div><div class="figure">
-<img src="before_hexagon.png" alt="before_hexagon.png">
-<p class="caption">before_hexagon.png</p>
-</div><div class="figure">
-<img src="before_square.png" alt="before_square.png">
-<p class="caption">before_square.png</p>
-</div>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>

@@ -103,7 +103,14 @@
 <tr><td>100 (before)</td><td>100 (did not converge)</td><td>0.306</td><td>26%</td><td>baseline</td></tr>
 <tr><td>300 (after)</td><td>176 (self-stopped)</td><td>0.099</td><td>8.1%</td><td>+12s</td></tr>
 </table>
-<p>!<a href="voronoi_districts_before.png">districts before</a> !<a href="voronoi_districts_after.png">districts after</a></p>
+<div class="figure">
+<img src="voronoi_districts_before.png" alt="districts before">
+<p class="caption">districts before</p>
+</div>
+<div class="figure">
+<img src="voronoi_districts_after.png" alt="districts after">
+<p class="caption">districts after</p>
+</div>
 <h2>Custom boundary (RasterBackend(256), circle boundary, area_cv_tol=0.05)</h2>
 <table>
 <tr><th>n_iter</th><th>final area_cv</th><th>wall time</th></tr>
@@ -111,7 +118,14 @@
 <tr><td>300 (after)</td><td>0.0639</td><td>+1.6s</td></tr>
 </table>
 <p>Already close to <code>area_cv_tol</code> at n_iter=100, so the visual/metric change here is small - included for completeness.</p>
-<p>!<a href="voronoi_custom_boundary_before.png">custom boundary before</a> !<a href="voronoi_custom_boundary_after.png">custom boundary after</a></p>
+<div class="figure">
+<img src="voronoi_custom_boundary_before.png" alt="custom boundary before">
+<p class="caption">custom boundary before</p>
+</div>
+<div class="figure">
+<img src="voronoi_custom_boundary_after.png" alt="custom boundary after">
+<p class="caption">custom boundary after</p>
+</div>
 <h2>Elastic boundary example (RasterBackend(256), area_cv_tol=0.05)</h2>
 <p>Measured directly (not full mkdocs build):</p>
 <table>
@@ -147,19 +161,7 @@ OverflowError: date value out of range</code></pre>
 <ul><li><code>cross_group_pull_scale=0</code> removes cross-group *pull* but does not isolate groups - the density field is built from all pairs together and covers the full domain, so groups still interact through push forces and shared field geometry.</li><li><code>convergence_tolerance</code> is checked against the *mean* relative NN spacing error across all pairs, not a per-pair bound, so individual pairs (including some residual overlap) can remain above tolerance when the layout reports convergence.</li></ul>
 <h1>Verification</h1>
 <ul><li><code>make check</code> (pre-commit/ruff/mypy/deptry, lock check): clean</li><li><code>uv run pytest -q</code>: 487 passed</li><li><code>uv run mkdocs build -s</code>: succeeds (see flake note above)</li><li>Pushed tree verified: <code>git log --oneline -1</code> on the branch equals the commit referenced above; PR #37 opened against <code>main</code>.</li></ul>
-<div class="figure">
-<img src="voronoi_custom_boundary_after.png" alt="voronoi_custom_boundary_after.png">
-<p class="caption">voronoi_custom_boundary_after.png</p>
-</div><div class="figure">
-<img src="voronoi_custom_boundary_before.png" alt="voronoi_custom_boundary_before.png">
-<p class="caption">voronoi_custom_boundary_before.png</p>
-</div><div class="figure">
-<img src="voronoi_districts_after.png" alt="voronoi_districts_after.png">
-<p class="caption">voronoi_districts_after.png</p>
-</div><div class="figure">
-<img src="voronoi_districts_before.png" alt="voronoi_districts_before.png">
-<p class="caption">voronoi_districts_before.png</p>
-</div>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>

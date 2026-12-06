@@ -133,11 +133,25 @@
 <h2>Compactness is not linear</h2>
 <p>The allowed-set size is linear in c by construction; the metrics are not (hexagon, no pre-morph, c = 0 to 1 in steps of 0.1):</p>
 <ul><li>States: mean displacement .62 to .71 for c = 0 to .8, then 1.12 at .9 and 1.49 at 1.</li><li>Districts: 1.52 to 1.73 for c = 0 to .7, then 2.12, 2.76, 4.25 at .8, .9, 1.</li><li>States with pre-morph: no knee (.75 to .85, then .91 at 1).</li><li>The knee is where the allowed set shrinks below about 1.2 to 1.4 times n; the displacement rises steeply as the ratio n_allowed/n approaches 1.</li><li>At c in [0, .1] the result is identical on states (the hull sink makes the lowest range redundant); pockets are noisy with no trend.</li></ul>
-<p>!<a href="c_linearity.png">Compactness</a></p>
+<div class="figure">
+<img src="c_linearity.png" alt="Compactness">
+<p class="caption">Compactness</p>
+</div>
 <p>Suggested parametrization: spread the useful range with a geometric scale, <code>n_allowed = n (m/n)^(1 - c)</code>. On states c&#x27; = .8 gives ratio 1.24, where linear c = .9 does. Simpler: keep linear c and document c above .8 as the range where shape fidelity trades against displacement.</p>
 <h2>Texas tip and feature preservation</h2>
 <ul><li>A tile exists at the Texas tip (nearest allowed tile 0.87 steps on states, 1.13 on districts); plain OT gives it to Louisiana because capacities trade tiles globally. The earlier extreme-direction test was ill-posed (the extreme tile in that direction belongs to Florida or Georgia); a nearest-tip test replaces it.</li><li>Pre-morph is the most effective single change (states c = 1: displacement 1.48 to .91; districts: 2 split groups to 0, displacement 4.25 to 2.54).</li><li>Extremes pinning (fixing the tiles at the extreme points of the outline to their regions) is nearly free on hexagon, costs more on square (1.72 against 1.44) and fails Maine and Washington there. Keep it optional; user-supplied landmark lists work the same way.</li><li>Boundary alignment (matching boundary regions to boundary tiles in cyclic order) drops touching from .72 to .51 and splits 14 of 49 groups; dropped. The growth variant (grow regions from OT seeds) leaves 2 to 12 groups split and worse touching; dropped.</li></ul>
-<p>!<a href="part_texas_diag.png">Texas</a> !<a href="part_sink_states.png">Sink forms</a> !<a href="part_landmarks_districts.png">Landmarks</a></p>
+<div class="figure">
+<img src="part_texas_diag.png" alt="Texas">
+<p class="caption">Texas</p>
+</div>
+<div class="figure">
+<img src="part_sink_states.png" alt="Sink forms">
+<p class="caption">Sink forms</p>
+</div>
+<div class="figure">
+<img src="part_landmarks_districts.png" alt="Landmarks">
+<p class="caption">Landmarks</p>
+</div>
 <h2>Contiguity</h2>
 <p>Groups split (stray tiles) on districts by state:</p>
 <table>
@@ -150,7 +164,10 @@
 <h2>Land parts, multi-part regions and the allowed set (Europe)</h2>
 <p>Europe without Russia has four land parts: the mainland (32 regions), Scandinavia (NOR, SWE, FIN), UK with Ireland, and Iceland. Findings:</p>
 <ul><li>Parts must come from the original geometries. A pre-morph merges Scandinavia with the mainland in the morphed geometries.</li><li>Part membership was not enforced in assignment or repair at first; the separate mode alone gave no gap. Enforcing membership (a region may only use tiles of its own part) is needed. With the spaced allocation it is the only separation approach that held up (see the next section).</li><li>Multi-part regions: a main-part anchor plus capacity split by part area gives France 11 tiles plus 2 for French Guiana. Svalbard and similar parts need the same treatment.</li><li>Compactness on a geometric scale, <code>n_allowed = round(n (m/n)^(1 - c))</code>, spreads the useful range (see above).</li></ul>
-<p>!<a href="morph_first_europe.png">Europe, morph first</a></p>
+<div class="figure">
+<img src="morph_first_europe.png" alt="Europe, morph first">
+<p class="caption">Europe, morph first</p>
+</div>
 <h2>Separating land parts: approaches tested</h2>
 <p>All on Europe first, then checked on the other datasets. None except enforced membership with spaced allocation survived.</p>
 <table>
@@ -162,10 +179,24 @@
 <tr><td>exposure and direction labels (water side per region, hard and soft rule, four labelings)</td><td>hard rule hurts all datasets; soft rule trades false contacts for touching and pockets</td></tr>
 <tr><td>landmarks and pins</td><td>work (Italy pin); &quot;south of each part&quot; pins Greece and Crete; stays an optional user input</td></tr>
 </table>
-<p>!<a href="water_rule4_europe.png">Water rule</a> !<a href="exposure_europe.png">Exposure</a> !<a href="europe_buffer_zone.png">Buffer and zone</a></p>
+<div class="figure">
+<img src="water_rule4_europe.png" alt="Water rule">
+<p class="caption">Water rule</p>
+</div>
+<div class="figure">
+<img src="exposure_europe.png" alt="Exposure">
+<p class="caption">Exposure</p>
+</div>
+<div class="figure">
+<img src="europe_buffer_zone.png" alt="Buffer and zone">
+<p class="caption">Buffer and zone</p>
+</div>
 <h2>Algorithm quality: upper bound and independent review</h2>
 <ul><li><strong>Annealing probe.</strong> Simulated annealing on one fixed energy (0.5 times mean squared centroid displacement, 0.5 times mean squared hop gap of true neighbor pairs, 0.5 times share of non-adjacent touching pairs) improves the energy by 0 to 14 percent over Hungarian plus descent, with no visible gain. At c = 1 Hungarian plus descent is close to the optimum; at c&#x27; below 1 annealing is somewhat better.</li><li><strong>Morph first.</strong> Pre-morphing before assignment fixes outliers (Luxembourg, Texas tip) and adds 0.03 to 0.06 weighted touching on US states. It does not change touching on Europe or Africa.</li><li><strong>Ceiling.</strong> The degree bound sum_i min(deg_i, 6) / (2 P) is .95 on Europe and .97 on US states and says little. A review (Opus, read-only, no figures) estimates the real ceiling for one tile per region on hex tiles at 0.80 to 0.85 weighted touching, about 0.80 unweighted. Not proven; an exact ILP would settle it.</li><li><strong>Review recommendation.</strong> Mean touching is the wrong target. Use per-region acceptance tests (below).</li></ul>
-<p>!<a href="sa_europe.png">Annealing, Europe</a></p>
+<div class="figure">
+<img src="sa_europe.png" alt="Annealing, Europe">
+<p class="caption">Annealing, Europe</p>
+</div>
 <h2>Force-based layout of the target positions</h2>
 <p>Idea: replace the pre-morph by a force relaxation of region positions, then assign. Model: one node per region; vector springs on land-adjacent pairs toward the original offset (stiffness 1, scaled to tile units); finite-range pushes on water pairs (visible, non-adjacent, within 3 tiles; rest length 2 tiles; zero beyond 2; no pull); hard minimum spacing 0.92 tile; cap of 6 edges per region; edges crossing a third region weakened to 0.25; optional per-region anchor to the original centroid with stiffness ka. Weights were fixed once on states and Europe.</p>
 <p>Findings:</p>
@@ -180,7 +211,10 @@
 <tr><td>Asia</td><td>.735</td><td>.740</td><td>.786</td><td>.726</td></tr>
 </table>
 <p>No force variant beats the morph everywhere; max displacement is mostly higher than the morph&#x27;s (Europe 1.35 to 1.93 against 1.61). The Europe defects remain: Italy at 2 rows above its south tile, Nordic row, Scandinavia 1 to 2 hops from the mainland.</p>
-<p>!<a href="force_graph8_europe.png">Europe graph (A-k0)</a></p>
+<div class="figure">
+<img src="force_graph8_europe.png" alt="Europe graph (A-k0)">
+<p class="caption">Europe graph (A-k0)</p>
+</div>
 <h2>The contact descent loses contacts</h2>
 <p>Diagnostic on Europe: after the OT stage Spain touched France (cost 0.03). The descent moved Spain to a farther tile because that removed a false contact (energy change -1.00, displacement +0.16 to +0.35, true contacts 0). Denmark moved one tile to fill a hole and lost Germany. Across 267 accepted moves that lose at least one true contact, the most negative term was false contacts in 115, the true-contact term in 107, displacement in 75, pockets in 17. The descent still gains more contacts than it loses (gains 12 to 27, loses 4 to 22 per run).</p>
 <p>Protected descent (a move is rejected if the net true-contact count of the moved regions decreases; one setting, no tuning) restores Spain-France and Denmark-Germany:</p>
@@ -191,7 +225,14 @@
 <tr><td>A-k0</td><td>.746 / .819</td><td>.789 / .854</td></tr>
 </table>
 <p>Cost: false contacts rise (15 to 17 become 18 to 22) and max displacement rises about 0.7 to 1 tile (to 2.0 to 2.2). Holes are unchanged. The protected descent also helps the morph baseline: weighted touching Europe .788 to .813, South America .739 to .783, Asia .720 to .747, Africa .697 to .706; it lowers states (.813 to .785). Tripling the true-contact term (W) is weaker and gives more false contacts.</p>
-<p>!<a href="force9_europe.png">Descent variants, Europe</a> !<a href="force9_states.png">Descent variants, states</a></p>
+<div class="figure">
+<img src="force9_europe.png" alt="Descent variants, Europe">
+<p class="caption">Descent variants, Europe</p>
+</div>
+<div class="figure">
+<img src="force9_states.png" alt="Descent variants, states">
+<p class="caption">Descent variants, states</p>
+</div>
 <h2>Recommendation for 3.0.0</h2>
 <ol><li>One tile per region: Hungarian assignment on centroids, then the contact descent. Decide whether to ship the protected-contact variant (higher touching on Europe, South America and Asia, higher false contacts and displacement).</li><li>Allocation: silhouette allocation with compactness on the geometric scale and enforced part membership; main-part anchors and capacity split for multi-part regions.</li><li><code>tile_count</code> and <code>group_by</code>: capacitated OT with the hull reserve sink, contiguity-guarded swaps and chain moves. This unifies grid and mosaic.</li><li>Pre-morph: optional, off by default; recommended when region sizes vary a lot (US states).</li><li>Land adjacency for contact terms and metrics: shared border length, not a distance tolerance.</li><li>Not recommended: a force stage, water or buffer geometries, exposure or direction labels, a cross-part penalty, annealing.</li><li>Document the limits: Italy&#x27;s boot, the Nordic row and Iberia&#x27;s shape are not reproduced generally; about 75 to 85 percent of true neighbor pairs touch; a small region in a dense cluster can be one hop from its neighbors. Landmarks or pins are the supported fix and can follow after 3.0.</li></ol>
 <h2>Acceptance tests for a unified layout</h2>
@@ -202,36 +243,6 @@
 <h2>What was not verified</h2>
 <ul><li>Michigan notch feature test; only 6 lattice offsets; square lattice shows the same picture with touching .45 to .55 on ungrouped data.</li><li>Pre-morph left 2 invalid output regions on Europe (not repaired).</li><li>Labels in the new figures are 3-letter truncations and ambiguous for small tiles.</li><li>No test with multi-part groups or with counties; districts were not run in the force, water and descent experiments (the scratch pipeline there assumes one tile per region).</li><li>The ceiling estimate (0.80 to 0.85) is a reviewer&#x27;s estimate; the review read logs, not figures.</li><li>Force experiments: the morph baseline uses its own pre-morph geometries; force variants move the original geometries to the relaxed positions; the tables mix distance-tolerance adjacency (earlier) and border-length adjacency (later); a timer glitch gives negative runtimes in two cells; the force weights were fixed on states and Europe only.</li><li>Figures were checked by eye for Europe and states only; Africa, South America and Asia panels were produced but not inspected in detail.</li><li>Several defects in the force and OT results (holes on states and Africa, misplaced tiles in Asia) were reported by the reader and not traced to a cause.</li></ul>
 <div class="figure">
-<img src="c_linearity.png" alt="c_linearity.png">
-<p class="caption">c_linearity.png</p>
-</div><div class="figure">
-<img src="europe_buffer_zone.png" alt="europe_buffer_zone.png">
-<p class="caption">europe_buffer_zone.png</p>
-</div><div class="figure">
-<img src="exposure_europe.png" alt="exposure_europe.png">
-<p class="caption">exposure_europe.png</p>
-</div><div class="figure">
-<img src="force9_europe.png" alt="force9_europe.png">
-<p class="caption">force9_europe.png</p>
-</div><div class="figure">
-<img src="force9_states.png" alt="force9_states.png">
-<p class="caption">force9_states.png</p>
-</div><div class="figure">
-<img src="force_graph8_europe.png" alt="force_graph8_europe.png">
-<p class="caption">force_graph8_europe.png</p>
-</div><div class="figure">
-<img src="morph_first_europe.png" alt="morph_first_europe.png">
-<p class="caption">morph_first_europe.png</p>
-</div><div class="figure">
-<img src="part_landmarks_districts.png" alt="part_landmarks_districts.png">
-<p class="caption">part_landmarks_districts.png</p>
-</div><div class="figure">
-<img src="part_sink_states.png" alt="part_sink_states.png">
-<p class="caption">part_sink_states.png</p>
-</div><div class="figure">
-<img src="part_texas_diag.png" alt="part_texas_diag.png">
-<p class="caption">part_texas_diag.png</p>
-</div><div class="figure">
 <img src="pipe_africa.png" alt="pipe_africa.png">
 <p class="caption">pipe_africa.png</p>
 </div><div class="figure">
@@ -243,12 +254,6 @@
 </div><div class="figure">
 <img src="pipe_states.png" alt="pipe_states.png">
 <p class="caption">pipe_states.png</p>
-</div><div class="figure">
-<img src="sa_europe.png" alt="sa_europe.png">
-<p class="caption">sa_europe.png</p>
-</div><div class="figure">
-<img src="water_rule4_europe.png" alt="water_rule4_europe.png">
-<p class="caption">water_rule4_europe.png</p>
 </div>
 <a class="back" href="../index.html">&larr; back to index</a>
 

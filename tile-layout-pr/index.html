@@ -109,7 +109,10 @@
 <h2>Findings</h2>
 <ul><li>On grouped input tiles beats grid (grid splits 37 of 49 states; tiles splits 0, or 1 at c = 1) and matches mosaic at c = .25 and with pre-morph at c = 1 (2.55 against 2.54 mean displacement).</li><li>On ungrouped input tiles beats mosaic on touching and false contacts.</li><li>Against grid on ungrouped input: on Europe tiles at c = .25 has lower displacement (.62 against 1.14), equal touching (.72) and 21 against 18 false contacts. On states grid has more touching (.83 against .75) and fewer false contacts (14 against 36). On Africa touching is equal (.72) with 37 against 29 false contacts.</li><li>At c = 1 mosaic is better on districts without pre-morph (2.54 against 4.23).</li></ul>
 <h2>Fixes after the first version</h2>
-<p>!<a href="fig_fixes.png">Before and after</a></p>
+<div class="figure">
+<img src="fig_fixes.png" alt="Before and after">
+<p class="caption">Before and after</p>
+</div>
 <ul><li>Contact descent: pockets are compared on the same tiles before and after a move. Before, leaving a pocket behind scored as an improvement, which detached regions (Tunisia). On states at c = .25 false contacts rise from 30 to 36 and touching drops from .78 to .75; on Africa at c = .25 false contacts rise from 32 to 37.</li><li><code>connected</code> and <code>spaced</code>: land parts are placed against the tiles the earlier parts need, and all parts take spare tiles in turn. Europe, <code>connected</code>, c = 0: max displacement 15.8 to 2.8 tile steps.</li><li>Europe input no longer contains overseas territories (French Guiana shifted France by about 1.9 tiles and widened the window). The Europe column is not comparable with the first version of this page; the &quot;before&quot; Europe panels above use the old input. The layout now warns about such geometries.</li><li>A false-contact weight of 1.0 improves the mean scores (false contacts 29.6 against 33.4) but detaches Tunisia, Gambia and Lesotho and misorders Maine, so the weight stays at .5. At .6 and .75 the changes are marginal.</li><li>Remaining: Spain and Portugal do not touch France at c = .25; Maine and Denmark touch no true neighbor in some settings.</li></ul>
 <h2>Review</h2>
 <p>A separate critic agent reviewed the first version: full suite, adversarial checks and a rerun of the states comparison. No blockers. Should-fix items addressed afterwards: row-order invariance, repeated repair rounds with a warning when groups remain split, <code>protect_contacts</code> result check, allocation order for small parts, size guard, docs scope. The critic could not run the docs build.</p>
@@ -127,9 +130,6 @@
 </div><div class="figure">
 <img src="fig_europe.png" alt="fig_europe.png">
 <p class="caption">fig_europe.png</p>
-</div><div class="figure">
-<img src="fig_fixes.png" alt="fig_fixes.png">
-<p class="caption">fig_fixes.png</p>
 </div><div class="figure">
 <img src="fig_states.png" alt="fig_states.png">
 <p class="caption">fig_states.png</p>

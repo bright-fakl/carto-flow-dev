@@ -109,22 +109,25 @@
 </table>
 <p>Of the 22 curved cases that change, the mean distance is better in 17 and worse in 5 (worst +0.049: wavy_square at (0.4, 0.9), 0.760 to 0.809); touching pairs are better in 3 and worse in 9 (worst -3). Largest improvements: tree (0.9, 0.1) -0.473, flowers (0, 0) 1.066 to 0.978, scalloped_quad (0.5, 0.25) 0.968 to 0.925. Touching-pair counts vary by about 3 with small layout changes. The count here uses 109 edge-adjacent pairs (the issue uses 107).</p>
 <p>Figures (left: straight outline, 158 tiles; right: curved outline, 175 tiles):</p>
-<p>!<a href="tree_before.png">tree before</a> !<a href="tree_after.png">tree after</a> !<a href="others_before.png">other presets before</a> !<a href="others_after.png">other presets after</a></p>
+<div class="figure">
+<img src="tree_before.png" alt="tree before">
+<p class="caption">tree before</p>
+</div>
+<div class="figure">
+<img src="tree_after.png" alt="tree after">
+<p class="caption">tree after</p>
+</div>
+<div class="figure">
+<img src="others_before.png" alt="other presets before">
+<p class="caption">other presets before</p>
+</div>
+<div class="figure">
+<img src="others_after.png" alt="other presets after">
+<p class="caption">other presets after</p>
+</div>
 <h2>Not met</h2>
 <ul><li>The acceptance &quot;no case gets worse&quot; is not met: 5 cases get a worse mean distance and 9 a worse touching count, all by small amounts.</li><li>Tree on 158 and on 175 tiles still differ (1.100 and 1.204) because the unused margin tiles still enter the refinement. Excluding them needs knowledge of the outline that the placement step does not have.</li><li>Gaps wider than one tile use the old rule. Mosaic and district inputs were not checked.</li></ul>
-<div class="figure">
-<img src="others_after.png" alt="others_after.png">
-<p class="caption">others_after.png</p>
-</div><div class="figure">
-<img src="others_before.png" alt="others_before.png">
-<p class="caption">others_before.png</p>
-</div><div class="figure">
-<img src="tree_after.png" alt="tree_after.png">
-<p class="caption">tree_after.png</p>
-</div><div class="figure">
-<img src="tree_before.png" alt="tree_before.png">
-<p class="caption">tree_before.png</p>
-</div>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>

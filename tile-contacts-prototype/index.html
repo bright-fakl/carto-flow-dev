@@ -103,23 +103,25 @@
 <p>With isolation + linear, no run touches less or has more false contacts than the current score.</p>
 <h2>Figures</h2>
 <p>Detached regions are outlined in red.</p>
-<p>!<a href="fig_c025.png">Compactness 0.25</a> !<a href="fig_c050.png">Compactness 0.5</a> !<a href="fig_c100.png">Compactness 1</a></p>
+<div class="figure">
+<img src="fig_c025.png" alt="Compactness 0.25">
+<p class="caption">Compactness 0.25</p>
+</div>
+<div class="figure">
+<img src="fig_c050.png" alt="Compactness 0.5">
+<p class="caption">Compactness 0.5</p>
+</div>
+<div class="figure">
+<img src="fig_c100.png" alt="Compactness 1">
+<p class="caption">Compactness 1</p>
+</div>
 <h2>Seen in the figures</h2>
 <ul><li>Denmark (Europe, c = .5 and 1) and Guinea-Bissau (Africa, c = 1) are attached; Maine stays detached at c = 1.</li><li>California and Arizona sit better at c = .25 and .5.</li><li>Worse placement despite equal or better scores: Italy moves north of Bosnia (Europe, c = .25 and .5); Connecticut, New Jersey and Rhode Island are reordered (states, c = .25); New Hampshire and Vermont swap sides and Alabama moves north of Mississippi (states, c = 1).</li><li>Spain and Portugal still do not touch France at c = .25 and .5.</li></ul>
 <h2>Not verified</h2>
 <p>Grouped input does not use the contact descent. Pre-morph, square lattices, other weights of the isolation penalty and tests were not run. Change in <code>prototype.patch</code>; script <code>variants.py</code> (run against a source copy with the patch applied).</p>
 <h2>Outcome (2026-12-06)</h2>
 <p>The contact scoring was replaced by the seeded annealing of carto-flow#215.</p>
-<div class="figure">
-<img src="fig_c025.png" alt="fig_c025.png">
-<p class="caption">fig_c025.png</p>
-</div><div class="figure">
-<img src="fig_c050.png" alt="fig_c050.png">
-<p class="caption">fig_c050.png</p>
-</div><div class="figure">
-<img src="fig_c100.png" alt="fig_c100.png">
-<p class="caption">fig_c100.png</p>
-</div>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>

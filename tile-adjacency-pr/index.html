@@ -105,7 +105,18 @@
 <tr><td>geometric area-weighted</td><td>533 (136)</td><td>529 (136)</td><td>517 (148)</td></tr>
 </table>
 <ul><li>Full from 0.25 and median are equal within seed noise in total and differ per map: Europe weighted 54 against 57, states area-weighted 95 against 92, Africa area-weighted 86 against 89.</li><li>Linear up to 1 is worse than both.</li><li>With the weighted matrix and full from 0.25 the layout is identical to the one without a matrix on Africa, Washington, New York and California, and 98 % the same on South Carolina: that matrix holds the shares of the geometric borders.</li></ul>
-<p>!<a href="fig_europe__rule.png">Europe, weighted matrix</a> !<a href="fig_states__rule.png">states, area-weighted matrix</a> !<a href="fig_africa__rule.png">Africa, area-weighted matrix</a></p>
+<div class="figure">
+<img src="fig_europe__rule.png" alt="Europe, weighted matrix">
+<p class="caption">Europe, weighted matrix</p>
+</div>
+<div class="figure">
+<img src="fig_states__rule.png" alt="states, area-weighted matrix">
+<p class="caption">states, area-weighted matrix</p>
+</div>
+<div class="figure">
+<img src="fig_africa__rule.png" alt="Africa, area-weighted matrix">
+<p class="caption">Africa, area-weighted matrix</p>
+</div>
 <h2>One tile per region, matrix equal to the geography</h2>
 <p>Bordering pairs that touch; false = touching pairs that do not border.</p>
 <table>
@@ -142,7 +153,26 @@
 </table>
 <ul><li>Most added pairs stay apart: 2 to 4 of 8 or 10 touch.</li><li>Most removed pairs still touch: geography keeps them together and touching costs nothing.</li><li>Seed noise: over six sets of annealing seeds the borders touching were 89 to 91 (states, no matrix), 91 to 95 (states, binary), 63 to 65 and 66 to 67 (Washington), 89 to 91 and 93 to 95 (South Carolina). Differences of 2 to 4 pairs are within it.</li></ul>
 <p>Named edits on states (6 added, 5 removed): supplied pairs 89 → 92 of 108; added 1 → 2 of 6 and removed 3 → 1 of 5 touching.</p>
-<p>!<a href="fig_states__hand-edits.png">states, named edits</a> !<a href="fig_states__random-edits.png">states, random edits</a> !<a href="fig_states__geometric.png">states, geometric matrices</a> !<a href="fig_co-Washington__random-edits.png">Washington counties</a> !<a href="fig_co-SouthCarolina__random-edits.png">South Carolina counties</a></p>
+<div class="figure">
+<img src="fig_states__hand-edits.png" alt="states, named edits">
+<p class="caption">states, named edits</p>
+</div>
+<div class="figure">
+<img src="fig_states__random-edits.png" alt="states, random edits">
+<p class="caption">states, random edits</p>
+</div>
+<div class="figure">
+<img src="fig_states__geometric.png" alt="states, geometric matrices">
+<p class="caption">states, geometric matrices</p>
+</div>
+<div class="figure">
+<img src="fig_co-Washington__random-edits.png" alt="Washington counties">
+<p class="caption">Washington counties</p>
+</div>
+<div class="figure">
+<img src="fig_co-SouthCarolina__random-edits.png" alt="South Carolina counties">
+<p class="caption">South Carolina counties</p>
+</div>
 <h3>Distant pairs</h3>
 <p>California to New York, Washington to Florida and Texas to Maine, singly or together: none touch. Regions move at most three tiles from the linear assignment, which does not see the matrix. The extra pair still changes the sequence of annealing moves, so about half of the regions change tile; the borders kept (92 to 95) stay within the seed range.</p>
 <h3>Links between separate land masses (Europe)</h3>
@@ -154,7 +184,10 @@
 <tr><td>Iceland to United Kingdom</td><td>4 → 1 (touch)</td><td>21</td></tr>
 </table>
 <p>A link does not merge land masses. Each is still placed by its own position and kept in one piece; the linked regions may touch without the penalty between land masses, and the link weighs 10 here because it is the only connection. Whether they touch depends on the other terms: United Kingdom and France do not, although the three-tile range allows it. With all three links, two touch and a region moves up to 2.6 tile steps.</p>
-<p>!<a href="fig_europe__sea-links.png">Europe</a></p>
+<div class="figure">
+<img src="fig_europe__sea-links.png" alt="Europe">
+<p class="caption">Europe</p>
+</div>
 <h2>group_by</h2>
 <p>Matrix = geometric matrix of the input. Every group keeps exactly the same tiles; no group splits and no holes appear.</p>
 <table>
@@ -167,7 +200,26 @@
 </table>
 <p>Within and across groups, geometric binary: division 53 → 54 of 63 and 27 → 31 of 46; region 70 → 72 of 86 and 11 → 15 of 23; New England 90 → 93 of 114 and 18 → 21 of 37; Mid-Atlantic 259 → 280 of 355 and 4 → 6 of 38; Southwest 242 → 258 of 347 and 20 → 24 of 39.</p>
 <ul><li>Cross-group pairs gain little where the groups&#x27; tiles do not touch (Mid-Atlantic 6 of 38).</li><li>Totals are net: borders that touched before are also lost (regions: 10 gained, 4 lost; Mid-Atlantic binary: 40 gained, 18 lost). In the region grouping DC stops touching Virginia.</li><li>Regions move away from their matched tile, up to 2.6 tile steps.</li><li>Eight pairs added within divisions (regions two borders apart): 3 touch before and after, layout unchanged.</li></ul>
-<p>!<a href="fig_divisions.png">divisions</a> !<a href="fig_regions.png">regions</a> !<a href="fig_group-newengland.png">New England</a> !<a href="fig_group-midatlantic.png">Mid-Atlantic</a> !<a href="fig_group-southwest.png">Southwest</a></p>
+<div class="figure">
+<img src="fig_divisions.png" alt="divisions">
+<p class="caption">divisions</p>
+</div>
+<div class="figure">
+<img src="fig_regions.png" alt="regions">
+<p class="caption">regions</p>
+</div>
+<div class="figure">
+<img src="fig_group-newengland.png" alt="New England">
+<p class="caption">New England</p>
+</div>
+<div class="figure">
+<img src="fig_group-midatlantic.png" alt="Mid-Atlantic">
+<p class="caption">Mid-Atlantic</p>
+</div>
+<div class="figure">
+<img src="fig_group-southwest.png" alt="Southwest">
+<p class="caption">Southwest</p>
+</div>
 <h2>Run time</h2>
 <p>One tile per region: as without a matrix (states 2 to 3 s, counties about 1 s). <code>group_by</code>: the arrangement adds up to about 1.4 s (Mid-Atlantic 0.2 s to 1.2-1.5 s).</p>
 <h2>Limits</h2>
@@ -175,49 +227,7 @@
 <h2>Checks</h2>
 <p><code>make check</code> clean; 2177 tests passed, 2 skipped, 4 xfailed; mypy clean on Python 3.10. Without a supplied matrix the 47 compared inputs give the same tiles as 215. The first CI docs check failed on a cross-reference to <code>compute_adjacency</code>, removed in 148fc94; the strict docs build then passed locally.</p>
 <p>Scripts: <code>lib.py</code>, <code>measure.py</code> (<code>measures.txt</code>, <code>measures.json</code>, <code>runs.pkl</code>), <code>figs.py</code>, <code>checks.py</code> (<code>checks.txt</code>), <code>identity.py</code>, <code>refrun.py</code> (<code>refs.txt</code>). PR description draft: <code>pr_body.md</code>.</p>
-<div class="figure">
-<img src="fig_africa__rule.png" alt="fig_africa__rule.png">
-<p class="caption">fig_africa__rule.png</p>
-</div><div class="figure">
-<img src="fig_co-SouthCarolina__random-edits.png" alt="fig_co-SouthCarolina__random-edits.png">
-<p class="caption">fig_co-SouthCarolina__random-edits.png</p>
-</div><div class="figure">
-<img src="fig_co-Washington__random-edits.png" alt="fig_co-Washington__random-edits.png">
-<p class="caption">fig_co-Washington__random-edits.png</p>
-</div><div class="figure">
-<img src="fig_divisions.png" alt="fig_divisions.png">
-<p class="caption">fig_divisions.png</p>
-</div><div class="figure">
-<img src="fig_europe__rule.png" alt="fig_europe__rule.png">
-<p class="caption">fig_europe__rule.png</p>
-</div><div class="figure">
-<img src="fig_europe__sea-links.png" alt="fig_europe__sea-links.png">
-<p class="caption">fig_europe__sea-links.png</p>
-</div><div class="figure">
-<img src="fig_group-midatlantic.png" alt="fig_group-midatlantic.png">
-<p class="caption">fig_group-midatlantic.png</p>
-</div><div class="figure">
-<img src="fig_group-newengland.png" alt="fig_group-newengland.png">
-<p class="caption">fig_group-newengland.png</p>
-</div><div class="figure">
-<img src="fig_group-southwest.png" alt="fig_group-southwest.png">
-<p class="caption">fig_group-southwest.png</p>
-</div><div class="figure">
-<img src="fig_regions.png" alt="fig_regions.png">
-<p class="caption">fig_regions.png</p>
-</div><div class="figure">
-<img src="fig_states__geometric.png" alt="fig_states__geometric.png">
-<p class="caption">fig_states__geometric.png</p>
-</div><div class="figure">
-<img src="fig_states__hand-edits.png" alt="fig_states__hand-edits.png">
-<p class="caption">fig_states__hand-edits.png</p>
-</div><div class="figure">
-<img src="fig_states__random-edits.png" alt="fig_states__random-edits.png">
-<p class="caption">fig_states__random-edits.png</p>
-</div><div class="figure">
-<img src="fig_states__rule.png" alt="fig_states__rule.png">
-<p class="caption">fig_states__rule.png</p>
-</div>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>
