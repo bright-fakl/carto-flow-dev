@@ -123,6 +123,18 @@
 <p>Components at compactness 0.5 (kept / false): Europe separate 55 / 16, connected 56 / 16, spaced 55 / 16; Asia 55 / 32, 55 / 30, 60 / 26; North America 11 / 11, 10 / 11, 10 / 6; Africa the same for all three.</p>
 <h2>What this shows</h2>
 <ul><li>Applying both options to one tile per region is a small change: the allocation of the grouped path gives the allowed tiles, and a mask on the cost and the annealing&#x27;s reach enforces them. It runs as fast as the current path.</li><li>The default of <code>compactness</code> cannot be the same for all paths without a loss: 0.75 loses 4 pairs and adds 10 contacts on the states; the grouped paths need spare-tile limits to stay contiguous. A default that follows the path, or a lower common default measured on the grouped inputs, is needed.</li><li><code>components</code> changes the placement of islands a little on these maps; the effect on kept pairs is between minus 2 and plus 5 and not consistent. No figures were judged.</li><li>The contact cost between land masses (the <code>FOREIGN</code> term of the annealing) and <code>connected</code> pull in opposite directions: <code>connected</code> puts islands against the main block and the energy counts those contacts as false.</li></ul>
+<h2>Connected and the contact cost between land masses</h2>
+<p>The annealing charges a contact between regions of different land masses (<code>_FOREIGN</code>, 4.0) unless they belong to one group of nearby islands. <code>foreign_check.py</code> runs <code>connected</code> at compactness 0.5 with and without that charge (kept pairs of the input / contacts the input does not have):</p>
+<table>
+<tr><th>map</th><th>connected with the charge</th><th>connected without</th><th>separate</th></tr>
+<tr><td>Europe</td><td>56 of 71 / 16</td><td>55 / 20</td><td>55 / 16</td></tr>
+<tr><td>Asia</td><td>55 of 76 / 30</td><td>56 / 34</td><td>55 / 32</td></tr>
+<tr><td>North America</td><td>10 of 12 / 11</td><td>10 / 12</td><td>11 / 11</td></tr>
+<tr><td>States (one land mass)</td><td>88 of 107 / 28</td><td>88 / 28</td><td>88 / 28</td></tr>
+</table>
+<p>The charge makes no difference in kept pairs (one pair at most) and removing it adds 1 to 4 contacts the input does not have. With the allocation mask the contacts between land masses are mostly fixed by the allocation, so the earlier concern that the charge opposes <code>connected</code> does not show in these numbers.</p>
+<h2><code>tile_count</code> and the sizes (cause of the <code>shared</code> and <code>size_normalization</code> gaps)</h2>
+<p><code>TileLayout</code> draws each symbol with <code>_build_transforms(..., sizes_G, ...)</code>, the sizes of the regions before the tile expansion. <code>prepare_layout_data</code> applies <code>tile_size_expansion</code> and <code>size_normalization</code> to the sizes of the tiles (<code>data.sizes</code>), which the tiles layout does not use for drawing. So <code>&quot;shared&quot;</code> and <code>&quot;total&quot;</code> cannot have an effect for <code>tile_count</code>.</p>
 <h2>Not checked</h2>
 <ul><li>Grouped inputs with a lower common compactness default.</li><li>Figures of the prototype layouts.</li><li>Counties and districts as one tile per region with these options.</li></ul>
 

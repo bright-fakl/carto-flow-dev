@@ -61,6 +61,23 @@ Components at compactness 0.5 (kept / false): Europe separate 55 / 16, connected
 - `components` changes the placement of islands a little on these maps; the effect on kept pairs is between minus 2 and plus 5 and not consistent. No figures were judged.
 - The contact cost between land masses (the `FOREIGN` term of the annealing) and `connected` pull in opposite directions: `connected` puts islands against the main block and the energy counts those contacts as false.
 
+## Connected and the contact cost between land masses
+
+The annealing charges a contact between regions of different land masses (`_FOREIGN`, 4.0) unless they belong to one group of nearby islands. `foreign_check.py` runs `connected` at compactness 0.5 with and without that charge (kept pairs of the input / contacts the input does not have):
+
+| map | connected with the charge | connected without | separate |
+|---|---|---|---|
+| Europe | 56 of 71 / 16 | 55 / 20 | 55 / 16 |
+| Asia | 55 of 76 / 30 | 56 / 34 | 55 / 32 |
+| North America | 10 of 12 / 11 | 10 / 12 | 11 / 11 |
+| States (one land mass) | 88 of 107 / 28 | 88 / 28 | 88 / 28 |
+
+The charge makes no difference in kept pairs (one pair at most) and removing it adds 1 to 4 contacts the input does not have. With the allocation mask the contacts between land masses are mostly fixed by the allocation, so the earlier concern that the charge opposes `connected` does not show in these numbers.
+
+## `tile_count` and the sizes (cause of the `shared` and `size_normalization` gaps)
+
+`TileLayout` draws each symbol with `_build_transforms(..., sizes_G, ...)`, the sizes of the regions before the tile expansion. `prepare_layout_data` applies `tile_size_expansion` and `size_normalization` to the sizes of the tiles (`data.sizes`), which the tiles layout does not use for drawing. So `"shared"` and `"total"` cannot have an effect for `tile_count`.
+
 ## Not checked
 
 - Grouped inputs with a lower common compactness default.
