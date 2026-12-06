@@ -13,17 +13,17 @@ inputs: US states, Europe, Africa, Asia, South America, North America (one tile 
 
 ## Pipelines
 
-Current pipeline: the pipeline computes tile sizes and an adjacency matrix with its own neighbor test; `TileLayout` finds neighbors by the border rule and draws from the region sizes.
+Figures at the end of the page. Current pipeline: the pipeline computes tile sizes and an adjacency matrix with its own neighbor test; `TileLayout` finds neighbors by the border rule and draws from the region sizes.
 
-![current pipeline](fig_pipeline_current.svg)
+figure: fig_pipeline_current.svg — Current pipeline: the pipeline's neighbor test and tile sizes against the border rule and region sizes of TileLayout. Amber marks an unused input or two definitions of neighbors.
 
 Current paths inside `TileLayout`:
 
-![current paths](fig_tiles_current.svg)
+figure: fig_tiles_current.svg — Current paths inside TileLayout after the shared setup, with the options each path ignores.
 
 Proposed: the allocation step (compactness, components) runs for every input, both solvers use only the allowed tiles, the adjacency matrix uses the border rule, and symbols are drawn from tile-level sizes.
 
-![proposed paths](fig_tiles_proposed.svg)
+figure: fig_tiles_proposed.svg — Proposed: allocation for every input, allowed tiles for both solvers, tile-level sizes, one neighbor test. Teal marks what changes.
 
 Not in the proposal: the supplied adjacency stays ignored with `tile_count`, and the default of `compactness` still has to be settled for one tile per region (decision 7 of the master plan).
 

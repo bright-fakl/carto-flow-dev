@@ -88,12 +88,9 @@
 </dl>
 <p class="desc">Which TileLayout and pipeline options apply with one tile per region, group_by and tile_count, and a prototype that applies compactness and components to one tile per region, measured on six maps.</p>
 <h2>Pipelines</h2>
-<p>Current pipeline: the pipeline computes tile sizes and an adjacency matrix with its own neighbor test; <code>TileLayout</code> finds neighbors by the border rule and draws from the region sizes.</p>
-<p>!<a href="fig_pipeline_current.svg">current pipeline</a></p>
+<p>Figures at the end of the page. Current pipeline: the pipeline computes tile sizes and an adjacency matrix with its own neighbor test; <code>TileLayout</code> finds neighbors by the border rule and draws from the region sizes.</p>
 <p>Current paths inside <code>TileLayout</code>:</p>
-<p>!<a href="fig_tiles_current.svg">current paths</a></p>
 <p>Proposed: the allocation step (compactness, components) runs for every input, both solvers use only the allowed tiles, the adjacency matrix uses the border rule, and symbols are drawn from tile-level sizes.</p>
-<p>!<a href="fig_tiles_proposed.svg">proposed paths</a></p>
 <p>Not in the proposal: the supplied adjacency stays ignored with <code>tile_count</code>, and the default of <code>compactness</code> still has to be settled for one tile per region (decision 7 of the master plan).</p>
 <h2>Options by input type (bc3f5f9)</h2>
 <table>
@@ -167,7 +164,16 @@
 <ul><li>Grouped inputs with a lower common compactness default.</li><li>Figures of the prototype layouts.</li><li>Counties and districts as one tile per region with these options.</li></ul>
 <h2>Correction (2026-12-06)</h2>
 <p><code>distance_tolerance</code> and <code>adjacency_mode</code> are arguments of <code>create_symbol_cartogram</code>/<code>prepare_layout_data</code> for every layout: they build the adjacency matrix that grid, packing and centroid use for placement, that <code>pre_scale</code> uses to find connected components, and that the result stores for the adjacency plots. The tiles placement takes its neighbors from the shared border length and does not read them, but they are not without effect with <code>tiles</code>. Recommendation: document that on <code>TileLayout</code>; no warning.</p>
-
+<div class="figure">
+<img src="fig_pipeline_current.svg" alt="Current pipeline: the pipeline&#x27;s neighbor test and tile sizes against the border rule and region sizes of TileLayout. Amber marks an unused input or two definitions of neighbors.">
+<p class="caption">Current pipeline: the pipeline&#x27;s neighbor test and tile sizes against the border rule and region sizes of TileLayout. Amber marks an unused input or two definitions of neighbors.</p>
+</div><div class="figure">
+<img src="fig_tiles_current.svg" alt="Current paths inside TileLayout after the shared setup, with the options each path ignores.">
+<p class="caption">Current paths inside TileLayout after the shared setup, with the options each path ignores.</p>
+</div><div class="figure">
+<img src="fig_tiles_proposed.svg" alt="Proposed: allocation for every input, allowed tiles for both solvers, tile-level sizes, one neighbor test. Teal marks what changes.">
+<p class="caption">Proposed: allocation for every input, allowed tiles for both solvers, tile-level sizes, one neighbor test. Teal marks what changes.</p>
+</div>
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>

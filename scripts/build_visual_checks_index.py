@@ -72,7 +72,7 @@ lines anywhere in the file:
 
     figure: <filename> — <caption>
 
-Each PNG with a matching ``figure:`` line uses that caption; otherwise the
+Each PNG or SVG with a matching ``figure:`` line uses that caption; otherwise the
 filename itself is used as the caption.
 
 This script builds:
@@ -84,7 +84,7 @@ This script builds:
 - ``<root>/<subdir>/index.html`` - a standalone page per subdirectory:
   ``<h1>PR #N: title</h1>``, a definition list (URL, branch, base, date,
   before/after, inputs), the description, the rest of ``summary.md``
-  rendered as HTML, and every PNG in the directory as an ``<img>`` with its
+  rendered as HTML, and every PNG and SVG in the directory as an ``<img>`` with its
   caption (relative link, not embedded). A "back to index" link appears at
   top and bottom.
 - ``<root>/README.md`` - a short note on how to add a check, the header
@@ -1043,7 +1043,7 @@ def scan_pr_dir(directory: Path, default_repo: str = DEFAULT_REPO) -> PrDir:
     description = meta.get("description") or ""
     url = meta.get("url") or None
 
-    figure_count = len(sorted(directory.glob("*.png")))
+    figure_count = len(sorted([*directory.glob("*.png"), *directory.glob("*.svg")]))
 
     for msg in warnings:
         print(f"WARNING: {msg}", file=sys.stderr)
@@ -1168,7 +1168,7 @@ def build_pr_page(
     body_html = render_markdown(pr.body_text)
 
     figures = []
-    for png in sorted(pr.path.glob("*.png")):
+    for png in sorted([*pr.path.glob("*.png"), *pr.path.glob("*.svg")]):
         caption = captions.get(png.name, png.name)
         figures.append(
             f'<div class="figure">\n'
