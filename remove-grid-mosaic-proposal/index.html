@@ -1,0 +1,346 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Removing the grid and mosaic layouts&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Removing the grid and mosaic layouts&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../tile-parity/index.html">&quot;Tiles layout against grid and mosaic: features and options&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-grouped/index.html">&quot;tile_count and group_by: tiles layout against grid and mosaic&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Referenced by</dt><dd><a href="../tilegram-format-proposal/index.html">&quot;Tilegram document format&quot;</a> <span class="meta">(proposal)</span></dd>
+<dt>Created</dt><dd>2026-12-05 22:15</dd>
+</dl>
+<p class="desc">What has to be done to remove the grid and mosaic symbol layouts so that the tiles layout replaces both in carto-flow 3.0.0, with inventory, capability gaps, migration behavior, a PR split and the open decisions.</p>
+<h2>Basis</h2>
+<ul><li>Code read and run: branch <code>feat/tiles-size</code> (bc3f5f9), the top of the draft stack carto-flow#210, #215, #216, #217. All four are mergeable with passing checks. <code>main</code> has no tiles layout. Line numbers refer to bc3f5f9; paths without a prefix are under <code>src/carto_flow/symbol_cartogram/</code>.</li><li>&quot;Verified&quot; means read in the code or run. Runs used the 49 states (one tile each, and 1 to 2 or about 150 tiles) and the small fixtures of the tests. &quot;Inferred&quot; is marked as such.</li><li>The symbol order, displacement vector and <code>tile_count</code> grouping results below were run a second time by a separate check, with the same numbers.</li><li>Not run: the full test suite, <code>make docs-test</code>, mypy, large inputs. Run times of large inputs are quoted from tile-parity and carto-flow#215.</li></ul>
+<h2>Main findings</h2>
+<ol><li>Removal is mostly deletion. Source: <code>layouts/grid/</code> (1245 lines) and <code>layouts/mosaic/</code> (1806 lines). <code>tiles</code> depends on mosaic in two places: <code>layouts/tiles/__init__.py:298</code> imports <code>_build_geodataframes</code> and <code>_build_transforms</code>, and <code>TileLayoutResult</code> subclasses <code>MosaicLayoutResult</code> (<code>layouts/layout_result.py:651</code>).</li><li>Three differences from grid that tile-parity does not list, verified by running: the symbol row order, the missing <code>group_index</code> with <code>tile_count</code>, and <code>tile_size_expansion=&quot;shared&quot;</code> having no effect. Mosaic shares all three.</li><li>The row order makes <code>SymbolCartogram.get_displacement_vectors()</code> silently wrong for <code>tiles</code> and <code>mosaic</code> results; <code>plot_displacement</code> uses it.</li><li>No dependency in <code>pyproject.toml</code> is needed only by grid or mosaic.</li><li>Saved grid and mosaic results can keep loading with a few lines in <code>from_serialized</code>; no grid or mosaic class has to survive.</li></ol>
+<h2>Verified defects and differences to fix before removal</h2>
+<p>States, one tile each, <code>size=&quot;Population&quot;</code>:</p>
+<table>
+<tr><th></th><th>grid</th><th>mosaic</th><th>tiles</th></tr>
+<tr><td><code>result.symbols</code> row i is input row i</td><td>yes</td><td>no</td><td>no</td></tr>
+<tr><td><code>to_geodataframe()</code> in input row order</td><td>yes</td><td>no</td><td>no</td></tr>
+<tr><td><code>facecolor=&lt;array in input order&gt;</code> colors the right regions</td><td>yes</td><td>no (inferred, same ordering)</td><td>no</td></tr>
+<tr><td><code>facecolor=&quot;column&quot;</code> colors the right regions</td><td>yes</td><td>yes (inferred)</td><td>yes</td></tr>
+<tr><td><code>get_displacement_vectors()</code> mean length / <code>_displacement</code> column mean (km)</td><td>313 / 313</td><td>1786 / 428</td><td>1689 / 276</td></tr>
+<tr><td><code>Styling.set_symbol(indices=[0])</code> changes region 0</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>plot_adjacency</code> edges join true neighbors</td><td>109 of 109</td><td>not run</td><td>109 of 109</td></tr>
+</table>
+<ul><li>Cause of the order: <code>_build_transforms</code> emits symbols in tile index order (<code>layouts/mosaic/__init__.py:1061-1092</code>, <code>layouts/tiles/__init__.py:513,524</code>). Grid emits them in input order (<code>layouts/grid/__init__.py:342-354</code>).</li><li>Cause of the displacement error: <code>result.py:783-799</code> subtracts region-level <code>layout_result.positions</code> from symbol-level coordinates without indexing by <code>original_index</code>. <code>visualization.py:194</code> uses the same region-level origins for the arrows. With <code>tile_count</code>, <code>get_displacement_vectors</code> and <code>plot_displacement</code> raise <code>ValueError</code> (broadcast shapes) for grid and tiles alike.</li><li>A copy of <code>tests/test_tiling_cartogram.py</code> and other grid-using test files with <code>TileLayout</code> substituted for <code>GridBasedLayout</code> gave 195 passed, 8 failed. Five failures are removed options (<code>symbol_orientation</code>, <code>topology_weight</code>, <code>origin_weight</code>, <code>fill_holes</code> twice), two are the <code>&quot;max&quot;</code> default of grid, and one (<code>test_mixed_symbol_list_per_symbol_sizing</code>) is the row order.</li></ul>
+<p>With <code>tile_count</code>:</p>
+<table>
+<tr><th></th><th>grid</th><th>mosaic</th><th>tiles</th><th>packing</th></tr>
+<tr><td><code>group_index</code> column on the symbols</td><td>yes</td><td>no</td><td>no</td><td>yes</td></tr>
+<tr><td><code>to_geodataframe(level=&quot;group&quot;)</code></td><td>works</td><td><code>ValueError</code></td><td><code>ValueError</code></td><td>works</td></tr>
+<tr><td><code>tile_size_expansion=&quot;shared&quot;</code> changes symbol scales</td><td>yes</td><td>no</td><td>no</td><td>not run</td></tr>
+</table>
+<ul><li>Cause of <code>group_index</code>: <code>layouts/tiles/__init__.py:575</code> and <code>layouts/mosaic/__init__.py:943</code> set <code>group_ids</code> only from <code>group_ids_G</code> (<code>group_by</code>); grid passes <code>data.group_ids</code> (<code>layouts/grid/__init__.py:388</code>). <code>docs/reference/symbol_cartogram/index.md</code> (&quot;Tiled and Grouped Layouts&quot;) shows <code>tile_count</code> with <code>set_group_symbol(group_indices=...)</code>.</li><li>Cause of <code>shared</code>: tiles and mosaic size symbols from <code>data.sizes_G</code> (<code>layouts/data_prep.py:477</code>), which ignores the expansion applied to <code>data.sizes</code> (<code>:432-436</code>).</li></ul>
+<h2>1. Inventory of what goes</h2>
+<h3>Source</h3>
+<table>
+<tr><th>item</th><th>location</th><th>note</th></tr>
+<tr><td>grid package</td><td><code>layouts/grid/__init__.py</code> (389), <code>_placement.py</code> (856)</td><td>delete</td></tr>
+<tr><td>mosaic package</td><td><code>layouts/mosaic/__init__.py</code> (1092), <code>_assignment.py</code> (512), <code>_calibration.py</code> (202)</td><td>delete after moving two functions</td></tr>
+<tr><td>registry keys</td><td><code>layouts/__init__.py:67-68</code> (<code>&quot;grid&quot;</code>, <code>&quot;mosaic&quot;</code>)</td><td>neither has an alias; <code>&quot;topology&quot;</code> (<code>:71</code>) is a packing alias</td></tr>
+<tr><td>layouts exports</td><td><code>layouts/__init__.py:14,16,35-44</code></td><td><code>GridBasedLayout</code>, <code>GridBasedLayoutOptions</code>, <code>GridMetrics</code>, <code>MosaicLayout</code>, <code>MosaicLayoutOptions</code>, <code>MosaicMetrics</code>, <code>HungarianOptions</code></td></tr>
+<tr><td>package exports</td><td><code>__init__.py:128-137,225-238</code>; module docstring <code>:6,19,34-35</code></td><td>same seven names</td></tr>
+<tr><td>enums used only by grid options</td><td><code>options.py</code> <code>SymbolShape</code>, <code>SymbolOrientation</code>; exported at <code>__init__.py:154-155,253,255</code>; <code>SymbolShape</code> also at <code>src/carto_flow/__init__.py:127,154</code></td><td>grid stores both and never reads them; no other user in <code>src</code></td></tr>
+<tr><td>result classes</td><td><code>layouts/layout_result.py:417-605</code> (<code>TiledLayoutResult</code>), <code>:616-621</code> (<code>GridLayoutResult</code>), <code>:623-648</code> (<code>MosaicLayoutResult</code>)</td><td>see section 2; none is exported from the package root</td></tr>
+<tr><td>serialization</td><td><code>layout_result.py:393-398</code></td><td><code>layout_type</code> <code>&quot;grid&quot;</code>/<code>&quot;mosaic&quot;</code> select the result class. Layout results have no <code>from_dict</code>; <code>from_dict</code> exists only on tilings</td></tr>
+<tr><td>plot code</td><td><code>plot_tiling</code> arguments <code>show_pool</code>, <code>core_edgecolor</code>, <code>ring_edgecolor</code>, <code>pool_linewidth</code> and ring buckets (<code>layout_result.py:439-585</code>); <code>TilingPlotResult.core_tiles</code>, <code>ring_tiles</code> (<code>plot_results.py:163-192</code>)</td><td>for tiles, core and pool are the same set, so ring tiles are always empty</td></tr>
+<tr><td>plot messages</td><td><code>result.py:152-161</code>, <code>visualization.py:749-800</code> (&quot;grid or mosaic&quot;, &quot;grid-placement&quot;)</td><td>reword</td></tr>
+<tr><td>preset</td><td><code>presets.py:45,374-409</code> (<code>tile_map_cartogram</code> builds <code>GridBasedLayout</code>); docstring <code>:32-35</code></td><td>switch to <code>TileLayout</code></td></tr>
+<tr><td><code>Layout.default_size_normalization</code></td><td><code>layouts/base.py:178-186</code>, <code>api.py:339</code></td><td>only grid overrides it (<code>grid/__init__.py:170</code>)</td></tr>
+<tr><td><code>LayoutData.components</code>, <code>component_labels</code></td><td><code>layouts/data_prep.py:94-95,478</code></td><td>only mosaic reads them (<code>mosaic/__init__.py:577-581</code>)</td></tr>
+<tr><td>docstrings</td><td><code>api.py:76-77,97,151-155,258-259,278,318</code>; <code>data_prep.py:72,270,472</code>; <code>layout_result.py:37,169-170,419,470</code></td><td>reword</td></tr>
+</table>
+<h3>Tests</h3>
+<table>
+<tr><th>file</th><th>tests</th><th>action</th></tr>
+<tr><td><code>tests/test_symbol_cartogram_mosaic.py</code> (1517 lines)</td><td>79</td><td>port shared behavior: <code>TestZeroTileCount</code>, <code>TestGroupIdLevels</code>, <code>TestGroupBy</code>, <code>TestIslands</code>, <code>TestPreScale</code>, <code>TestCollapsedComponentAcrossLayouts</code>, <code>TestAdjacencyPreservation</code>, <code>TestPlotting</code>, <code>TestSerialization</code>, <code>TestSymbolsFillTilesWithoutOverlap</code>, exact counts. Delete: ring swap-back, chain swap repair, calibration, mosaic metrics, inner sea, morph ladder, <code>min_one_tile_per_region</code></td></tr>
+<tr><td><code>tests/test_tiling_cartogram.py</code> (591)</td><td>40</td><td>switch tiling and symbol tests to <code>TileLayout</code>; delete <code>TestHungarianWeights</code>, <code>TestSymbolOrientation::test_with_tile_orientation</code>, <code>TestSparsePlacementHelpers</code>, <code>TestFillInternalHoles</code></td></tr>
+<tr><td><code>tests/test_tiling_lattice_options.py</code> (347)</td><td>37</td><td>parametrize <code>TestOptions</code> (<code>:235</code>) and <code>TestLayouts</code> on <code>TileLayoutOptions</code> (not covered there today); delete calibration tests</td></tr>
+<tr><td><code>tests/test_tiling_layouts_golden.py</code> (108), <code>tests/data/layouts.json</code></td><td>1 parametrized</td><td>delete, or regenerate for tiles</td></tr>
+<tr><td><code>tests/test_grid_placement_cost.py</code> (125)</td><td>1</td><td>delete</td></tr>
+<tr><td><code>tests/test_symbol_cartogram_baseline.py</code></td><td><code>:350-460</code>, <code>:500-575</code></td><td>drop grid default and mosaic normalization tests; update <code>EXPECTED_LAYOUT_TYPES</code> and the result class mapping</td></tr>
+<tr><td><code>tests/test_symbol_cartogram_group_by_support.py</code></td><td><code>:53,66,85,205</code></td><td>update lists and the error message test</td></tr>
+<tr><td><code>tests/test_symbol_cartogram_zero_size.py</code></td><td><code>:21-28,157-164</code></td><td>replace by tiles (the substituted copy passed)</td></tr>
+<tr><td><code>test_integration.py:88-94</code>, <code>test_symbol_cartogram_coverage.py:84-104</code>, <code>test_symbol_plot_vocabulary.py:16,54</code>, <code>test_symbol_style.py:16,56</code></td><td></td><td>switch to <code>TileLayout</code></td></tr>
+<tr><td><code>tests/test_tilings_golden.py:278-300</code>, <code>tests/data/saved_cartogram.json</code> (<code>layout_type</code> grid)</td><td></td><td>keep: legacy load test for grid</td></tr>
+</table>
+<p><code>&quot;mosaic&quot;</code> in <code>tests/test_flow_validity.py:121</code> is an invalid value of a flow option and is unaffected.</p>
+<h3>Docs, scripts, other</h3>
+<table>
+<tr><th>item</th><th>action</th></tr>
+<tr><td><code>docs/explanations/symbol-cartogram-grid-layout.md</code> (167), <code>symbol-cartogram-mosaic-layout.md</code> (502)</td><td>delete; <code>mkdocs.yml:141,144</code></td></tr>
+<tr><td><code>docs/how-to/choose-grid-or-mosaic-layout.ipynb</code> (473 lines)</td><td>delete; <code>mkdocs.yml:37</code>, <code>docs/how-to/index.md:42-45</code></td></tr>
+<tr><td><code>docs/how-to/tile-count-maps.ipynb</code></td><td>rewrite for tiles (cells 0, 4-5, 10-13, 15-16, 20-21, links)</td></tr>
+<tr><td><code>docs/how-to/premorph-before-layouts.ipynb</code></td><td>cells 13 and 17 describe <code>MosaicLayout(morph=True)</code> and grid</td></tr>
+<tr><td><code>docs/tutorials/basic-symbol-cartogram.ipynb</code></td><td>cells 0, 14, 22-23</td></tr>
+<tr><td><code>docs/examples/plot_symbol_cartogram.py:25</code>, <code>docs/examples/symbol_cartogram/plot_symbol_styling.py:21</code>, <code>plot_symbol_plot_tiling.py:23</code></td><td>switch to <code>TileLayout</code></td></tr>
+<tr><td><code>docs/examples/symbol_cartogram/plot_symbol_mosaic_layout.py</code>, <code>plot_symbol_mosaic_groups.py</code></td><td>rewrite as tiles examples, rename</td></tr>
+<tr><td><code>docs/explanations/symbol-cartogram-pipeline.md:72-74,114,137,164-170</code></td><td>rewrite; the layout table shown at <code>:160-167</code> has no <code>tiles</code> row</td></tr>
+<tr><td><code>docs/explanations/symbol-cartogram-tile-layout.md:28,205-215</code></td><td>remove comparisons with grid and mosaic</td></tr>
+<tr><td><code>docs/explanations/tiling-system.md:5,46,154-156</code></td><td>rewrite</td></tr>
+<tr><td><code>docs/explanations/index.md:32-48</code></td><td>remove two entries; the tile entry still says &quot;contact descent&quot;, which carto-flow#215 removed</td></tr>
+<tr><td><code>docs/reference/symbol_cartogram/index.md:31,153-169</code></td><td>update; other reference pages are generated from modules</td></tr>
+<tr><td><code>README.md:21,35,73</code>; <code>scripts/make_readme_figure.py:44</code>; <code>cartogram-example.png</code></td><td>switch and regenerate</td></tr>
+<tr><td><code>CHANGELOG.md</code>, Unreleased</td><td>add the breaking change; lines 24, 33, 48, 81-84, 101-104, 295, 567-574 describe unreleased grid and mosaic changes: remove or reword. 331 and the 2.0.0 section stay</td></tr>
+<tr><td><code>docs/migrating-to-2.0.md</code></td><td>historical, keep; no links to the deleted pages found</td></tr>
+<tr><td><code>mkdocs.yml:157</code></td><td>add &quot;Migrating to 3.0&quot;</td></tr>
+<tr><td><code>benchmarks/</code> (incl. <code>comparison/</code>), <code>docs/performance/</code></td><td>no reference to grid or mosaic layouts found</td></tr>
+<tr><td><code>pyproject.toml</code></td><td>no change</td></tr>
+</table>
+<p>Old superseded code: <code>src/carto_flow/mosaic_cartogram/</code> exists only as an untracked, not ignored directory in the main checkout. Not deleted. Inferred: a wheel built locally from that checkout could include it.</p>
+<h2>2. Shared code</h2>
+<h3>Must move or stay</h3>
+<table>
+<tr><th>code</th><th>users</th><th>action</th></tr>
+<tr><td><code>_build_geodataframes</code>, <code>_build_transforms</code> (<code>layouts/mosaic/__init__.py:987-1092</code>)</td><td>mosaic, tiles</td><td>move to <code>layouts/tiles/_output.py</code></td></tr>
+<tr><td><code>TiledLayoutResult</code> and its <code>plot_tiling</code></td><td>tile results; <code>result.py:158-162,632-640,754-758</code> (plot, save, load)</td><td>keep; fold the fields of <code>MosaicLayoutResult</code> into <code>TileLayoutResult(TiledLayoutResult)</code></td></tr>
+<tr><td><code>_assigned_color</code> (<code>layout_result.py:608</code>)</td><td><code>plot_tiling</code></td><td>keep</td></tr>
+<tr><td><code>Layout</code>, <code>_orient_tiling</code>, <code>_validate_lattice_options</code>, <code>_apply_kwargs_to_options</code> (<code>layouts/base.py</code>)</td><td>tiles and others</td><td>keep</td></tr>
+<tr><td><code>LayoutData.counts_G</code>, <code>sizes_G</code>, <code>group_ids_G</code>, <code>user_adjacency</code>; <code>components_from_adjacency</code> (also for <code>pre_scale</code>, <code>data_prep.py:392</code>)</td><td>tiles, data preparation</td><td>keep</td></tr>
+<tr><td><code>geo_utils.find_adjacent_pairs</code></td><td>symbol adjacency, prescale, contiguity, voronoi</td><td>keep</td></tr>
+<tr><td><code>geo_utils.find_bordering_pairs</code></td><td>tiles</td><td>keep</td></tr>
+<tr><td><code>geo_utils.contiguity.repair_contiguity</code> and the other <code>repair_*</code></td><td>voronoi (<code>voronoi_cartogram/contiguity.py</code>, <code>result.py</code>); mosaic</td><td>keep</td></tr>
+<tr><td><code>tiling.py</code>: <code>Tiling</code>, <code>TilingResult</code>, <code>symbol_size_for_tile_size</code></td><td>tiles</td><td>keep</td></tr>
+</table>
+<p>No flow or proportional cartogram code imports anything from the grid or mosaic packages.</p>
+<h3>Becomes dead</h3>
+<table>
+<tr><th>code</th><th>note</th></tr>
+<tr><td><code>layouts/mosaic/_calibration.py</code>, <code>_assignment.py</code>, <code>_chain_swap_repair</code>, <code>_relocate_ring_tiles</code>, <code>_count_split_units</code>, <code>_enclosed_unassigned</code></td><td>delete; tiles has <code>split_groups</code> and <code>enclosed_tiles</code></td></tr>
+<tr><td><code>layouts/grid/_placement.py</code></td><td>delete</td></tr>
+<tr><td><code>repair_contiguity(adjacency=, max_candidate_paths=)</code></td><td>only mosaic passes them. Public parameters: keep</td></tr>
+<tr><td><code>geo_utils.repair_group_assignment</code></td><td>no caller in <code>src</code> today, independent of this removal</td></tr>
+<tr><td><code>Tiling.tile_size_for_symbol_size</code>, <code>TilingResult.vertex_adjacency</code></td><td>grid is the only layout using them. Public tiling API: keep</td></tr>
+<tr><td><code>LayoutData.components</code>, <code>component_labels</code></td><td>recommended: remove</td></tr>
+<tr><td><code>default_size_normalization</code></td><td>recommended: remove and resolve <code>None</code> to <code>&quot;total&quot;</code></td></tr>
+</table>
+<h2>3. Capability gaps</h2>
+<p>&quot;Port&quot; means before removal.</p>
+<h3>Grid options (<code>layouts/grid/__init__.py:32-139</code>)</h3>
+<table>
+<tr><th>option (default)</th><th>tiles</th><th>loss</th><th>recommendation</th></tr>
+<tr><td><code>tiling</code>, <code>spacing</code>, <code>rotation</code>, <code>offset</code></td><td>same names</td><td>none</td><td>-</td></tr>
+<tr><td><code>origin_weight</code>, <code>neighbor_weight</code>, <code>topology_weight</code> (0.5)</td><td>none; fixed weights</td><td>control of position against contact and direction</td><td>drop</td></tr>
+<tr><td><code>compactness</code> (0.1, a cost weight)</td><td>none for one tile per region. <code>TileLayout.compactness</code> is a different quantity, applies only with <code>tile_count</code>/<code>group_by</code>, warns otherwise (<code>tiles/__init__.py:431-437</code>)</td><td>small</td><td>drop; the guide must say not to copy the value</td></tr>
+<tr><td><code>fill_holes</code>, <code>min_hole_fraction</code>, <code>fix_islands</code></td><td>part of the objective, no switch</td><td>small</td><td>drop</td></tr>
+<tr><td><code>verbose</code></td><td>none</td><td>none</td><td>drop</td></tr>
+<tr><td><code>grid_size</code>, <code>symbol_shape</code>, <code>symbol_orientation</code></td><td>none</td><td>none: stored, never read</td><td>drop</td></tr>
+<tr><td><code>size_normalization</code> default <code>&quot;max&quot;</code>; <code>&quot;total&quot;</code> enlarges lattice and symbols</td><td>ignored (verified: same area and tile size for both)</td><td>a way to scale the whole map; <code>tile_size</code> replaces it</td><td>drop; document</td></tr>
+</table>
+<h3>Mosaic options (<code>layouts/mosaic/__init__.py:323-505</code>)</h3>
+<table>
+<tr><th>option (default)</th><th>tiles</th><th>loss</th><th>recommendation</th></tr>
+<tr><td><code>tiling</code>, <code>spacing</code>, <code>rotation</code>, <code>offset</code></td><td>same</td><td>none</td><td>-</td></tr>
+<tr><td><code>tile_size</code></td><td><code>tile_size</code> (carto-flow#217); lattice limited to 200,000 tiles (<code>tiles/__init__.py:367-372</code>)</td><td>none expected; the default size differs (mosaic calibrates, tiles takes the mean tile area)</td><td>-</td></tr>
+<tr><td><code>morph</code> (True)</td><td><code>pre_morph</code> (False)</td><td>default changes</td><td>keep False; document</td></tr>
+<tr><td><code>morph_options</code></td><td>same name; default shows no progress, and a failed morph falls back with a warning (<code>:578-600</code>) where mosaic raises</td><td>none</td><td>-</td></tr>
+<tr><td><code>extra_tile_rings</code> (1), <code>min_overlap_frac</code> (0.1)</td><td><code>compactness</code> (0.75), not one to one</td><td>none that matters</td><td>drop</td></tr>
+<tr><td><code>min_one_tile_per_region</code> (False)</td><td>not needed: every region with a nonzero count is placed</td><td>the option to leave tiny land parts out</td><td>drop</td></tr>
+<tr><td><code>hungarian_options</code>: <code>distance_weight</code>, <code>outside_penalty</code>, <code>interior_bonus</code>, <code>max_connectivity_iters</code>, <code>penalize_disconnected</code>, <code>neighbor_weight</code>, <code>neighbor_bfs</code>, <code>swap_repair_passes</code>, <code>ring_swapback_max_hops</code></td><td>none</td><td>tuning</td><td>drop</td></tr>
+</table>
+<h3>Pipeline arguments</h3>
+<table>
+<tr><th>argument</th><th>grid</th><th>mosaic</th><th>tiles</th><th>recommendation</th></tr>
+<tr><td><code>adjacency=</code>, one tile per region</td><td>used</td><td>ignored (verified)</td><td>used (carto-flow#216)</td><td>-</td></tr>
+<tr><td><code>adjacency=</code> with <code>tile_count</code></td><td>used (verified)</td><td>ignored (verified)</td><td>ignored with a warning (<code>tiles/__init__.py:326-335</code>)</td><td>defer; the warning covers it</td></tr>
+<tr><td><code>adjacency_mode</code></td><td>shapes the matrix grid uses</td><td>not used for assignment (inferred)</td><td>ignored without a warning when no matrix is supplied</td><td>document</td></tr>
+<tr><td><code>distance_tolerance</code></td><td>changes the matrix grid uses</td><td>changes the geographic components (<code>data_prep.py:478</code>)</td><td>no effect: land parts come from the geometry union (<code>tiles/_allocation.py:63-104</code>); read, not run</td><td>users with gaps between polygons lose a way to join them; document, or defer a land part tolerance</td></tr>
+<tr><td><code>tile_size_expansion=&quot;shared&quot;</code></td><td>honored</td><td>no effect</td><td>no effect</td><td>port (small)</td></tr>
+<tr><td>null <code>size</code> values</td><td>aligned (verified, one null row)</td><td>not run</td><td>aligned (verified)</td><td>-</td></tr>
+<tr><td><code>pre_scale</code></td><td>applies</td><td>applies</td><td>applies through <code>prepare_layout_data</code> (inferred)</td><td>port the tests</td></tr>
+<tr><td>edited <code>LayoutData.positions</code></td><td>used</td><td>geometry used</td><td>geometry used (<code>tiles/__init__.py:317,384</code>)</td><td>drop; document</td></tr>
+<tr><td><code>show_progress</code></td><td>not used</td><td>prints</td><td>not used</td><td>defer</td></tr>
+<tr><td><code>group_by</code></td><td>refused</td><td>supported</td><td>supported</td><td>-</td></tr>
+</table>
+<h3>Result attributes</h3>
+<table>
+<tr><th>attribute</th><th>grid</th><th>mosaic</th><th>tiles</th><th>recommendation</th></tr>
+<tr><td><code>tiling_result</code>, <code>assignments</code></td><td>yes</td><td>yes</td><td>yes</td><td>-</td></tr>
+<tr><td>symbol order</td><td>input order</td><td>tile order</td><td>tile order</td><td>port: order by region, then tile</td></tr>
+<tr><td><code>source_indices</code> with one tile per region</td><td>None</td><td>set</td><td>set</td><td>keep; document</td></tr>
+<tr><td><code>group_ids</code> with <code>tile_count</code></td><td>set</td><td>None</td><td>None</td><td>port</td></tr>
+<tr><td><code>tiles_gdf</code>, <code>regions_gdf</code>, <code>counts</code></td><td>no</td><td>yes</td><td>yes</td><td>not restored by load; defer</td></tr>
+<tr><td><code>core_tile_indices</code>, <code>pool_tile_indices</code></td><td>no</td><td>yes</td><td>both hold the allowed tiles</td><td>merge into one</td></tr>
+<tr><td><code>base_size</code></td><td>mean native symbol size</td><td>tile symbol size</td><td>tile symbol size</td><td>symbol areas are equal at default settings (verified for the preset)</td></tr>
+</table>
+<h3>Metrics</h3>
+<table>
+<tr><th>old metric</th><th>tiles</th><th>note</th></tr>
+<tr><td><code>GridMetrics.tiling</code>, <code>tile_size</code>, <code>n_tiles</code></td><td>same names</td><td>for a tiling instance, <code>tiling</code> is the class name; grid gave <code>str()</code> of the instance</td></tr>
+<tr><td><code>MosaicMetrics.tiling</code>, <code>tile_size</code>, <code>regions_correct</code>, <code>regions_total</code>, <code>n_split_groups</code></td><td>same names</td><td>without <code>group_by</code>, <code>n_split_groups</code> counts split regions</td></tr>
+<tr><td><code>n_components</code></td><td><code>n_parts</code></td><td>from geometry, not from adjacency</td></tr>
+<tr><td><code>n_noncontiguous_regions</code></td><td><code>n_split_groups</code> without <code>group_by</code></td><td>inferred: pieces made for remote parts of a region are counted separately (<code>tiles/__init__.py:386-405</code>), so such a region is not reported as split. Drop; document</td></tr>
+<tr><td><code>repair_passes</code></td><td>none (<code>iterations</code> is always 1)</td><td>drop</td></tr>
+<tr><td><code>n_unassigned_core_tiles</code></td><td>none; <code>n_pockets</code> is related</td><td>drop</td></tr>
+<tr><td><code>n_enclosed_unassigned_tiles</code></td><td><code>n_holes</code>, <code>n_land_holes</code></td><td>-</td></tr>
+<tr><td><code>AlgorithmMetrics.converged</code> (grid: always True)</td><td>all counts exact and nothing split</td><td>document</td></tr>
+</table>
+<h3>Plot methods</h3>
+<p><code>plot</code>, <code>plot_tiling</code>, <code>plot_adjacency</code>, <code>plot_displacement</code> and <code>plot_comparison</code> are shared; neither layout adds a method. <code>show_pool</code> loses its two classes (core, ring). Recommended: remove it and its three style arguments.</p>
+<h3>Quality and run time (not remeasured)</h3>
+<ul><li>tile-parity: with one tile per region, tiles keeps more neighbor pairs than grid and mosaic and splits fewer groups than grid. tile-grouped: tiles is better than mosaic on some <code>tile_count</code>/<code>group_by</code> inputs; on the US seats and district cases the comparison of shapes is a judgment from figures.</li><li>Run time is the remaining loss against both: 900 regions take 12 s (carto-flow#215) against 4 s grid and 6 s mosaic (tile-parity). 3100 counties did not finish within 300 s in tile-parity; the later speedup was not measured at that size. With <code>tile_count</code>/<code>group_by</code>, memory grows with the square of the usable tiles.</li></ul>
+<h3>Shared by all three, not a blocker</h3>
+<p>A <code>tile_count</code> column of only zeros raises <code>ZeroDivisionError</code> in grid, mosaic and tiles (verified), so the message &quot;TileLayout needs at least one tile to place&quot; (<code>tiles/__init__.py:322</code>) is not reached by that input. tile-parity reports that point and empty geometries fail without naming the cause.</p>
+<h2>4. Removal strategy</h2>
+<h3>Remove outright or deprecate first</h3>
+<p>Recommendation: remove in 3.0.0 without a deprecation release. 3.0.0 already changes the lattice and therefore every grid and mosaic result, and removes the deprecated names (carto-flow#200). A 2.x deprecation release would need a separate branch carrying a young <code>tiles</code> layout. An alias from the old keys to <code>tiles</code> would return different maps under the old name.</p>
+<p>Alternative: ship both in 3.0.0 with <code>DeprecationWarning</code> and remove in 4.0.0. This keeps about 3000 lines of source and issues 191 and 198 alive for a major cycle.</p>
+<h3>What a user gets</h3>
+<table>
+<tr><th>action</th><th>behavior</th></tr>
+<tr><td><code>layout=&quot;grid&quot;</code> or <code>&quot;mosaic&quot;</code></td><td><code>ValueError</code>: &quot;The &#x27;grid&#x27; layout was removed in carto-flow 3.0.0; use &#x27;tiles&#x27;. See the 3.0 migration guide.&quot; A table of removed keys in <code>get_layout</code> (<code>layouts/base.py</code>). No alias</td></tr>
+<tr><td><code>from carto_flow.symbol_cartogram import GridBasedLayout</code> (any of the seven classes, and the two enums)</td><td><code>ImportError</code> with the same kind of message, from a module <code>__getattr__</code> in <code>symbol_cartogram</code> and <code>symbol_cartogram.layouts</code> (both already define one for the packing aliases). Verified with a toy module: an <code>AttributeError</code> message is replaced by the generic &quot;cannot import name&quot;; an <code>ImportError</code> message survives. Side effect: <code>hasattr</code> raises for these names</td></tr>
+<tr><td>import of <code>...layouts.grid</code> or <code>.mosaic</code></td><td>plain <code>ModuleNotFoundError</code>; no stubs</td></tr>
+<tr><td><code>carto_flow.SymbolShape</code></td><td>same message from <code>carto_flow/__init__.py</code> if removed</td></tr>
+<tr><td>load a saved grid or mosaic result (<code>SymbolCartogram.load</code>, <code>LayoutResult.from_serialized</code>)</td><td>loads as <code>TileLayoutResult</code> with <code>layout_type</code> kept as <code>&quot;grid&quot;</code>/<code>&quot;mosaic&quot;</code>; plot, restyle and <code>plot_tiling</code> work. Metrics and <code>tiles_gdf</code> are not restored, as today. Nothing is recomputed</td></tr>
+</table>
+<p>Add a mosaic file saved with the current code to <code>tests/data/</code> before mosaic is deleted; only a grid fixture exists.</p>
+<h3>Migration mapping (for the guide)</h3>
+<table>
+<tr><th>2.x</th><th>3.0</th></tr>
+<tr><td><code>layout=&quot;grid&quot;</code>, <code>GridBasedLayout(...)</code></td><td><code>layout=&quot;tiles&quot;</code>, <code>TileLayout(...)</code></td></tr>
+<tr><td><code>layout=&quot;mosaic&quot;</code>, <code>MosaicLayout(...)</code></td><td><code>layout=&quot;tiles&quot;</code>; <code>TileLayout(pre_morph=True)</code> to keep a pre-morph</td></tr>
+<tr><td><code>GridBasedLayoutOptions</code>, <code>MosaicLayoutOptions</code></td><td><code>TileLayoutOptions</code></td></tr>
+<tr><td><code>GridMetrics</code>, <code>MosaicMetrics</code></td><td><code>TileMetrics</code> (metrics table)</td></tr>
+<tr><td><code>tiling</code>, <code>spacing</code>, <code>rotation</code>, <code>offset</code>, <code>tile_size</code>, <code>morph_options</code></td><td>same names</td></tr>
+<tr><td><code>morph=True</code> / <code>False</code></td><td><code>pre_morph=True</code> / <code>False</code> (default False)</td></tr>
+<tr><td><code>extra_tile_rings</code>, <code>min_overlap_frac</code></td><td>remove; <code>compactness</code> controls spare tiles with <code>tile_count</code>/<code>group_by</code></td></tr>
+<tr><td><code>min_one_tile_per_region</code>, <code>hungarian_options</code>, <code>HungarianOptions</code></td><td>remove</td></tr>
+<tr><td>grid <code>origin_weight</code>, <code>neighbor_weight</code>, <code>topology_weight</code>, <code>compactness</code>, <code>fill_holes</code>, <code>min_hole_fraction</code>, <code>fix_islands</code>, <code>verbose</code>, <code>grid_size</code>, <code>symbol_shape</code>, <code>symbol_orientation</code></td><td>remove</td></tr>
+<tr><td><code>size_normalization=&quot;total&quot;</code> with grid</td><td>no effect; set <code>tile_size</code></td></tr>
+<tr><td><code>SymbolOrientation</code>, <code>SymbolShape</code></td><td>remove; symbols follow the tile orientation as before</td></tr>
+<tr><td><code>show_pool</code>, <code>core_edgecolor</code>, <code>ring_edgecolor</code>, <code>pool_linewidth</code></td><td>remove</td></tr>
+<tr><td>code that indexes <code>result.symbols</code> by input row</td><td>unchanged for grid users if the order is ported; otherwise use <code>original_index</code></td></tr>
+<tr><td><code>tile_map_cartogram</code></td><td>same call, different tile choice</td></tr>
+</table>
+<p>All results differ from grid and mosaic results; arrays of tile indices do not carry over.</p>
+<h2>5. PR split</h2>
+<p>Sizes are estimates of changed lines. Every PR: <code>make check</code>; <code>pytest</code>; mypy on 3.13 and on 3.10 (<code>UV_PROJECT_ENVIRONMENT=&lt;scratch dir&gt; uv run --frozen --python 3.10 mypy</code>, since <code>make check</code> covers only 3.13); <code>make docs-test</code> (about 9 minutes) when docs, docstring cross-references or public names change; a report page. Result changes need before/after figures.</p>
+<table>
+<tr><th>#</th><th>PR</th><th>depends on</th><th>size</th><th>specific checks</th></tr>
+<tr><td>0</td><td>Merge 210, 215, 216, 217 into <code>main</code> in order, retargeting each</td><td>owner review</td><td>-</td><td>CI on <code>main</code>, which has moved (carto-flow#214)</td></tr>
+<tr><td>1</td><td>Result parity in tiles: symbols ordered by region; <code>group_index</code> with <code>tile_count</code>; displacement vectors and arrows by <code>original_index</code> (also fixes <code>tile_count</code>); <code>tile_size_expansion=&quot;shared&quot;</code>; the &quot;contact descent&quot; index entry</td><td>0 (or stacked on 217)</td><td>~100 source, ~150 tests</td><td>same tile per region before and after on a set of inputs; new tests for the two tables above; before/after figures for <code>plot_displacement</code> and <code>shared</code></td></tr>
+<tr><td>2</td><td>Decouple: <code>_build_*</code> into <code>tiles/_output.py</code>; result class hierarchy; legacy load mapping; mosaic fixture</td><td>1</td><td>~250, mostly moves</td><td>tiles, grid and mosaic outputs identical; both fixtures load, plot, round trip</td></tr>
+<tr><td>3</td><td>Switch consumers: <code>tile_map_cartogram</code>, README and figure, tutorial, gallery examples, how-tos, pipeline, tiling and tile layout explanations</td><td>1</td><td>~400 plus notebook diffs</td><td>notebooks and gallery run in <code>make docs-test</code>; preset before/after figures; prose claims match runs</td></tr>
+<tr><td>4</td><td>Remove grid and mosaic: packages, exports, registry, error messages, enums, dead fields, <code>show_pool</code>, tests deleted or ported, two explanation pages, one how-to, nav, changelog</td><td>2, 3</td><td>about -3100 source, -2000 tests, -1100 docs; +250 tests</td><td>tests for each error message and legacy load; coverage of ported behavior; search for <code>grid</code>/<code>mosaic</code> in <code>src</code>, <code>docs</code>, <code>tests</code>; delete stale <code>docs/generated</code> before the docs build; wheel smoke test in CI</td></tr>
+<tr><td>5</td><td><code>docs/migrating-to-3.0.md</code> (also the isotile tilings and carto-flow#200), cleanup of unreleased grid and mosaic changelog entries, nav</td><td>4</td><td>~300 docs</td><td>every snippet in the guide run; strict docs build</td></tr>
+<tr><td>6</td><td>Run time of tiles on large inputs (D3 decides whether it blocks the release)</td><td>0</td><td>unknown</td><td>quality unchanged on the tile-quality harness; time and memory at 900, 1800, 3100</td></tr>
+<tr><td>7</td><td>Issue 218, load hand-edited tile positions</td><td>2 (final result class and symbol order); format decisions</td><td>separate design</td><td>round trip of an exported document; metrics recomputed</td></tr>
+</table>
+<p>PR 5 can be folded into PR 4. PRs 3 and 4 can be one; two keep PR 4 to deletion and error handling.</p>
+<h2>6. Issues and pull requests</h2>
+<table>
+<tr><th>item</th><th>state</th><th>recommendation</th></tr>
+<tr><td>carto-flow#198 (grid: margin tiles change the assignment)</td><td>open</td><td>close with PR 4. Whether tiles is sensitive to unused lattice tiles was not tested</td></tr>
+<tr><td>carto-flow#206 (fix for 198)</td><td>open, conflicting</td><td>close; can be done now</td></tr>
+<tr><td>carto-flow#207 (grid energy assignment)</td><td>draft, conflicting</td><td>close; can be done now</td></tr>
+<tr><td>carto-flow#191 (<code>repair_contiguity</code> slow, incomplete)</td><td>open</td><td>measured only through mosaic; close with PR 4 unless D4 keeps part of 205</td></tr>
+<tr><td>carto-flow#205 (speedup and fixes in <code>repair_contiguity</code>)</td><td>open, mergeable</td><td>D4. Changes in <code>geo_utils/contiguity.py</code> (about 280 added or removed lines) and two test files also affect voronoi (inferred from the shared function). Mosaic edits are obsolete; <code>retries</code> is passed only by mosaic</td></tr>
+<tr><td>carto-flow#204 (mosaic lattice phase search), issue 192</td><td>closed</td><td>nothing to do</td></tr>
+<tr><td>carto-flow#208 (one tile algorithm)</td><td>open</td><td>implemented by the stack; close after PR 0 and move open points (large inputs, multi-part geometries, compactness 1) to new issues</td></tr>
+<tr><td>carto-flow#218 (hand-edited positions)</td><td>open</td><td>applies to tiles; PR 7</td></tr>
+<tr><td>carto-flow#209 (nested group cartogram)</td><td>open</td><td>applies; update its references to 198 and 207</td></tr>
+<tr><td>carto-flow#210, #215, #216, #217</td><td>drafts</td><td>PR 0; the text of 210 still leaves replacing grid and mosaic as a separate decision</td></tr>
+<tr><td>carto-flow#113, #80 (benchmarks, comparison)</td><td>open</td><td>apply; add symbol benchmarks after removal, for tiles only</td></tr>
+<tr><td>carto-flow#159 (tilings by isotile)</td><td>open</td><td>unaffected; closes with the release</td></tr>
+</table>
+<h2>7. Open decisions</h2>
+<table>
+<tr><th>#</th><th>decision</th><th>recommendation</th></tr>
+<tr><td>D1</td><td>Remove in 3.0.0 or deprecate first</td><td>remove, with the error messages and legacy loading of section 4</td></tr>
+<tr><td>D2</td><td>Symbol order of tile results</td><td>order by region, then tile, so <code>result.symbols</code> stays aligned with the input for one tile per region</td></tr>
+<tr><td>D3</td><td>Large inputs</td><td>do not block the removal; state measured times in docs and guide, improve in a separate PR. Block the release only if county maps with one tile per county must work in 3.0.0: grid and mosaic finish 3100 in about 60 s, tiles did not within 300 s when measured</td></tr>
+<tr><td>D4</td><td>carto-flow#205</td><td>keep the path pruning and the satellite fix for voronoi, without <code>retries</code>, only if voronoi runs with and without it justify the change; otherwise close 205 and 191</td></tr>
+<tr><td>D5</td><td><code>SymbolShape</code>, <code>SymbolOrientation</code></td><td>remove both</td></tr>
+<tr><td>D6</td><td>Result classes and fields</td><td>one <code>TileLayoutResult</code> on <code>TiledLayoutResult</code>; one <code>allowed_tile_indices</code>; remove <code>show_pool</code>, <code>LayoutData.components</code>, <code>component_labels</code>, <code>default_size_normalization</code></td></tr>
+<tr><td>D7</td><td><code>tile_size_expansion=&quot;shared&quot;</code></td><td>support it in tiles</td></tr>
+<tr><td>D8</td><td><code>distance_tolerance</code>, <code>adjacency_mode</code> in tiles</td><td>document that they do not apply; warn when <code>distance_tolerance</code> is set</td></tr>
+<tr><td>D9</td><td><code>pre_morph</code> default</td><td>keep False; mention it first in the mosaic migration</td></tr>
+<tr><td>D10</td><td><code>tile_map_cartogram</code></td><td>keep name and signature, build on <code>TileLayout</code></td></tr>
+<tr><td>D11</td><td><code>CirclePacking*</code> aliases (<code>layouts/packing/__init__.py:34-44</code> warns they go &quot;in the next major release&quot;) and the <code>&quot;topology&quot;</code> key</td><td>outside this removal, but 3.0.0 is that release: remove the aliases in a small PR, or change the warning</td></tr>
+<tr><td>D12</td><td>Untracked <code>src/carto_flow/mosaic_cartogram/</code>, branches of 204, 206, 207</td><td>delete after the owner confirms nothing there is wanted</td></tr>
+</table>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
