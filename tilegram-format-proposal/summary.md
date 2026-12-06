@@ -171,7 +171,7 @@ Examples: `states-hexagon.tilegram.json`, `states-triangle.tilegram.json`, `stat
 
 ## GeoJSON export
 
-A converter writes a GeoJSON FeatureCollection with one feature per region: the union of its tiles as a Polygon or MultiPolygon, `id` the region id, and `properties` holding `name`, `group`, `tiles` (count) and the region `properties`. It loses the lattice, relations, constraints and edits, so it is an output for maps and GIS tools, not an editing format. A reference layer with `href` uses the same shape in the other direction. The carto-flow call would be `cartogram.to_tilegram().to_geojson()`.
+A converter writes a GeoJSON FeatureCollection with one feature per region: the union of its tiles as a Polygon or MultiPolygon, `id` the region id, and `properties` holding `name`, `group`, `tiles` (count) and the region `properties`. It loses the lattice, relations, constraints and edits, so it is an output for maps and GIS tools, not an editing format. A reference layer with `href` uses the same shape in the other direction. From a carto-flow result the call is `cartogram.to_geojson()` (carto-flow#219, symbols in WGS 84); the document converter is a separate function of the tilegram tooling, for example `tilegram_to_geojson(document)`, so any producer's document can be converted. The converter unions tiles, while `cartogram.to_geojson()` writes the symbols.
 
 ## Not verified
 
