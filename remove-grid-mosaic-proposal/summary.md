@@ -160,7 +160,7 @@ No flow or proportional cartogram code imports anything from the grid or mosaic 
 | `fill_holes`, `min_hole_fraction`, `fix_islands` | part of the objective, no switch | small | drop |
 | `verbose` | none | none | drop |
 | `grid_size`, `symbol_shape`, `symbol_orientation` | none | none: stored, never read | drop |
-| `size_normalization` default `"max"`; `"total"` enlarges lattice and symbols | ignored (verified: same area and tile size for both) | a way to scale the whole map; `tile_size` replaces it | drop; document |
+| `size_normalization` default `"max"`; `"total"` enlarges lattice and symbols | ignored (verified: same area and tile size for both) | the pipeline option stays (it sizes symbols for the other layouts); tiles ignore it because symbol scale comes from the lattice, so document that and set the whole-map scale with `tile_size` | keep the option; drop only grid's default `"max"` and its lattice-enlarging effect |
 
 ### Mosaic options (`layouts/mosaic/__init__.py:323-505`)
 
@@ -186,7 +186,7 @@ No flow or proportional cartogram code imports anything from the grid or mosaic 
 | null `size` values | aligned (verified, one null row) | not run | aligned (verified) | - |
 | `pre_scale` | applies | applies | applies through `prepare_layout_data` (inferred) | port the tests |
 | edited `LayoutData.positions` | used | geometry used | geometry used (`tiles/__init__.py:317,384`) | drop; document |
-| `show_progress` | not used | prints | not used | defer |
+| `show_progress` | not used | prints | not used | print phase messages in tiles (PR 1): runs take tens of seconds on large inputs |
 | `group_by` | refused | supported | supported | - |
 
 ### Result attributes
@@ -274,7 +274,7 @@ Sizes are estimates of changed lines. Every PR: `make check`; `pytest`; mypy on 
 
 | # | PR | depends on | size | specific checks |
 |---|---|---|---|---|
-| 0 | Merge 210, 215, 216, 217 into `main` in order, retargeting each | owner review | - | CI on `main`, which has moved (carto-flow#214) |
+| 0 | Tag `main` before any removal (for example `v2-grid-mosaic`, which would show the last commit holding both layouts); merge 210, 215, 216, 217 into `main` in order, retargeting each | owner review | - | CI on `main`, which has moved (carto-flow#214) |
 | 1 | Result parity in tiles: symbols ordered by region; `group_index` with `tile_count`; displacement vectors and arrows by `original_index` (also fixes `tile_count`); `tile_size_expansion="shared"`; the "contact descent" index entry | 0 (or stacked on 217) | ~100 source, ~150 tests | same tile per region before and after on a set of inputs; new tests for the two tables above; before/after figures for `plot_displacement` and `shared` |
 | 2 | Decouple: `_build_*` into `tiles/_output.py`; result class hierarchy; legacy load mapping; mosaic fixture | 1 | ~250, mostly moves | tiles, grid and mosaic outputs identical; both fixtures load, plot, round trip |
 | 3 | Switch consumers: `tile_map_cartogram`, README and figure, tutorial, gallery examples, how-tos, pipeline, tiling and tile layout explanations | 1 | ~400 plus notebook diffs | notebooks and gallery run in `make docs-test`; preset before/after figures; prose claims match runs |
