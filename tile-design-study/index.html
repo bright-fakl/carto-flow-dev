@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>tile-design-study</title>
+<title>&quot;Tile map layout: design study&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,14 +74,183 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>tile-design-study</h1>
+<h1>&quot;Tile map layout: design study&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status done">superseded</span></dd>
+<dt>Related</dt><dd><a href="../tile-rules-prototype/index.html">&quot;Tiles layout: rule-enforcing prototype&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-03 03:12</dd>
+<dt>Closed</dt><dd>2026-12-06 00:45</dd>
+<dt>Inputs</dt><dd>US states, Europe, Africa, South America, Asia, North America, congressional districts of New York and California (development); Texas, Florida, Pennsylvania districts (held out, never looked at before the code was fixed). Hexagon lattice, one tile per region, one setting for all maps.</dd>
 </dl>
-
-
+<p class="desc">Prototype, not part of carto-flow. Measures checked against the owner&#x27;s verdicts, a different layout pipeline (equal-area morph, shape-aware assignment, exact contact repair by MILP), compared with tiles, round-2 search and grid on eleven maps.</p>
+<p>&gt; Sections 1 to 5 are the first round. After the owner&#x27;s verdicts, section 6 replaces the equal-area reference as ground truth and supersedes the recommendation of section 5.</p>
+<h2>1. What was missing in the framing</h2>
+<ol><li><strong>Wrong reference shape.</strong> With one tile per region every region gets the same area. The silhouette a reader can expect is therefore not the geographic outline but the outline of an *equal-area cartogram* of the input (each region scaled to the same area). Rounds 1 to 4 measured displacement, holes and coasts against the raw geography, so dense parts (north-eastern US, Benelux, New York City) always look &quot;displaced&quot; and the hole rule needed an ad-hoc &quot;large water&quot; exemption. The flow cartogram in carto-flow builds this reference in 0.3 to 1.2 s (<code>MorphOptions(n_iter=200)</code>). In the reference, land and water are explicit: an empty tile is a sea, a bay or a gap if the reference has no land there, and a spurious hole if it has land there.</li><li><strong>Rules as a sum of penalties on a local search.</strong> The round-2 to round-4 searches are path dependent: the result depends on which moves are tried in which order, so a new term changes unrelated maps. A global solver with the same kind of objective avoids that (section 4).</li><li><strong>Holes were treated as the defect, not as a symptom.</strong> Filling holes by chain moves keeps the tile set and moves coastal regions inward. In the new pipeline the tile set and the assignment are chosen together, so a hole either has water under it in the reference or costs something.</li><li><strong>The published pipeline already exists.</strong> McNeill and Hale (2017, &quot;Generating Tile Maps&quot;, Computer Graphics Forum) and the R package <code>tilemaps</code> first transform the regions with a flow-based cartogram so that they have equal area, then fit and assign tiles; they judge layouts by location, adjacency and relative orientation (after Eppstein et al., &quot;Improved Grid Map Layout by Point Set Matching&quot;). I recall these details from memory; the search results confirm the three criteria and the authors&#x27; note that a salient peninsula can be lost. PR #210 has <code>pre_morph</code> as an option that is off by default; the study suggests making it the default for one tile per region.</li></ol>
+<h2>2. Measures (common.py, <code>measures</code>)</h2>
+<p>All measures compare against the equal-area reference, fitted to the layout by translation and uniform scale (least squares on centroids).</p>
+<table>
+<tr><th>measure</th><th>definition</th><th>stands for</th></tr>
+<tr><td>shape coarse / fine</td><td>half the summed difference between tile occupancy and reference coverage per tile, divided by n; coarse after two rounds of averaging over neighboring tiles</td><td>overall silhouette / local outline</td></tr>
+<tr><td>wrong holes</td><td>empty tiles that are enclosed or have at least 4 of 6 neighbors used, where the reference has at least 50% land</td><td>spurious holes (water gaps are counted separately)</td></tr>
+<tr><td>coast</td><td>edge-and-side error of rules3.py: coastal regions on the outside, facing their true side</td><td>peninsulas and coasts</td></tr>
+<tr><td>order</td><td>mean angle between reference and layout direction to the 6 nearest regions</td><td>local relative position</td></tr>
+<tr><td>salient touch</td><td>touching share of bordering pairs, weighted by shared border / shorter perimeter</td><td>adjacency weighted by how much it is seen</td></tr>
+<tr><td>far contacts</td><td>touching pairs that are 3 or more steps apart in the &quot;near&quot; graph (neighbors, or within half a tile in the reference)</td><td>absurd contacts such as Laos and South Korea</td></tr>
+<tr><td>rules b/p/a/o</td><td>broken essential borders / extra landmass pieces / touching landmasses / neighbors more than 90 degrees off</td><td>rules of round 2</td></tr>
+<tr><td>sea gap</td><td>per landmass, empty tiles to the nearest other landmass beyond max(1, reference gap)</td><td>islands pushed away (UK, Scandinavia)</td></tr>
+</table>
+<p>There are no fitted weights; each measure is reported on its own.</p>
+<h3>Check against every verdict (measures_all.csv, measures_final.csv)</h3>
+<table>
+<tr><th>verdict</th><th>what the measures say</th><th>agree?</th></tr>
+<tr><td>Europe: round 2 looks best of tiles, round 2 and grid</td><td>shape .06/.06/.10; rules 7 broken / 0 / 11; order 24/25/33</td><td>yes, but tiles and round 2 differ only in rule counts</td></tr>
+<tr><td>Europe: Portugal and Spain detached is not good enough</td><td>broken border and extra piece in tiles</td><td>yes</td></tr>
+<tr><td>Europe: Ireland+UK and Scandinavia far from the mainland</td><td>sea gap 1 in tiles, round 2 and lap; 0 in grid and milp-local</td><td>partly; it flags one landmass and does not say which</td></tr>
+<tr><td>Europe: Italy placed well in one variant</td><td>no measure looks at Italy</td><td>no (missing measure)</td></tr>
+<tr><td>Europe: detached Tunisia (earlier version) is a defect</td><td>&quot;isolated&quot; (region touching none of its neighbors) would flag it; that version was not rerun</td><td>not tested</td></tr>
+<tr><td>US: round 2 has a hole Alabama could fill</td><td>wrong holes: round 2 1, tiles 0</td><td>yes</td></tr>
+<tr><td>US: would people miss Florida touching Alabama if Florida is a south-east peninsula?</td><td>not answerable by measures; a preference question</td><td>open</td></tr>
+<tr><td>New York: shape quite different from the input</td><td>shape coarse: round 2 .12, grid .09, lap .05, milp-local .06; raw-outline shape .33 to .38 for every layout</td><td>partly: against the equal-area reference round 2 is worse; against the raw outline no layout can do well, because 13 of 26 districts are in New York City</td></tr>
+<tr><td>California: fine</td><td>all layouts low on shape, no holes</td><td>yes</td></tr>
+<tr><td>Asia: round 2 probably better than the others</td><td>shape, order and coast are better for tiles (.07 / 35 / .48) than round 2 (.12 / 34 / .43) except coast; round 2 wins only on rules</td><td>partly</td></tr>
+<tr><td>Asia: Laos and Vietnam touch South Korea</td><td>far contacts 3 for round 2, 0 for every other layout</td><td>yes, it pins the defect</td></tr>
+<tr><td>Africa: holes, shape otherwise fine</td><td>round 2: 3 wrong holes, shape .05</td><td>yes</td></tr>
+<tr><td>South America: OK but a hole</td><td>round 2: 1 wrong hole</td><td>yes</td></tr>
+<tr><td>North America: challenging</td><td>order error 46 to 61 degrees for all three</td><td>yes, but the reference morph did not converge (US and Canada would need to shrink to one Jamaica), so shape numbers there are unreliable</td></tr>
+<tr><td>A hole at a large inland water body (Black Sea) can be right</td><td>water gaps are separate from wrong holes by construction</td><td>yes; but Asia milp-local gets 3 &quot;wrong holes&quot; at the Arabian Sea and the Bay of Bengal, where the morph swells coastal regions into the sea: false positives</td></tr>
+<tr><td>Filling holes by chain moves (Florida, Libya, Venezuela inland) is worse</td><td>wrong holes drop and shape fine improves (South America .22 to .17); only coast rises (.27 to .28, .26 to .29, .12 to .16)</td><td>no: only the coast measure agrees, weakly</td></tr>
+</table>
+<p>Conclusion: holes, absurd contacts and rule breaks are measured well. What is missing is a <strong>landmark measure</strong>: whether a few salient regions (peninsulas and coastal regions with a large share of coast: Florida, Italy, Denmark, Korea, the Horn of Africa, Venezuela) keep their place on the outline and their side. The coast score averages over all coastal regions and dilutes them. Proposed, not tested: weight each region by its coast share times its protrusion (distance of its centroid outside the convex hull of its neighbors) and report the worst few rather than the mean.</p>
+<h3>Cheap ground truth</h3>
+<ol><li>Pairwise choices: per map, 3 pairs (new vs round 2, new vs tiles, round 2 vs grid), shown side by side without names, the owner picks one or &quot;same&quot;. 11 maps x 3 = 33 clicks, about 10 minutes. This is what the measures need to predict, and it is far cheaper than free-text verdicts.</li><li>Defect probes: two or three hand-edited variants of one layout that differ in one relation only (Florida touching Alabama vs Florida a peninsula not touching it; Scandinavia one tile vs two tiles from the mainland; Italy as a boot vs a block). Each answer settles which rule matters, instead of inferring it from whole-map verdicts.</li><li>Reference layouts people already accept: the NPR hex map of the US states (D. DeBelius, 2015) and similar newsroom maps. I do not trust my memory of exact tile positions, so I did not encode one. The owner (or a quick look at the published image) can type one in as a 49-row table of label, column, row in about 15 minutes; then layout agreement (relative position and adjacency) with it becomes a measure on states. There is no comparably canonical Europe tile map that I know of.</li><li>Show the equal-area reference next to the New York layouts and ask whether the reference itself &quot;looks like New York&quot;. If not, the complaint is about one tile per district, not the algorithm, and the fix is a partial morph (area to the power 0.5, say), not search.</li></ol>
+<h2>3. Algorithm ideas</h2>
+<table>
+<tr><th>idea</th><th>substance</th><th>tested</th></tr>
+<tr><td>A. Shape-aware assignment (&quot;lap&quot;)</td><td>one Hungarian assignment over *all* lattice tiles; cost of region r on tile c = squared distance to r&#x27;s centroid in the equal-area reference, in tile steps, + 1.5 x (1 - 2 x coverage of c by r&#x27;s landmass + 2 x coverage by other landmasses). Tile set and assignment chosen together: land in the reference lowers the cost, water raises it. Deterministic, 0.1 s</td><td>yes</td></tr>
+<tr><td>B. Exact contact repair (&quot;milp-local&quot;)</td><td>starting from A, every region may move to its tile or one of its 6 neighbors. Linear terms of A, plus: each bordering pair should touch with the right side (<code>x[a,c] &lt;= sum of x[b,c&#x27;]</code> over neighbor tiles c&#x27; within 90 degrees of the true direction, plus a slack paid with weight 1 to 4 by salience, 10 for essential borders); far pairs and different landmasses should not touch (<code>x[a,c] + sum of x[b,c&#x27;] &lt;= 1 + slack</code>, weight 2 and 4). Solved by HiGHS through <code>scipy.optimize.milp</code>, no new dependency</td><td>yes</td></tr>
+<tr><td>B&#x27;. Wider MILP</td><td>the same over all tiles within 3 steps of the reference centroid</td><td>yes; reaches the same or slightly better objective but always runs into the 60 s limit</td></tr>
+<tr><td>C. Simulated annealing on the objective of B</td><td>swaps and moves within 3 steps</td><td>yes; failed: 30 to 60% higher objective than B in the same time (states 6.3 vs -3.2, Asia 61 vs 40)</td></tr>
+<tr><td>D. Position by distance to the morphed region instead of its centroid</td><td>for long regions such as the Florida panhandle</td><td>yes; no improvement, dropped</td></tr>
+<tr><td>E. Landmark constraints</td><td>for peninsula regions, require an empty tile on their true side: <code>x[r,c] &lt;= 1 - occupancy(c + d)</code>, linear, fits into B</td><td>no; the next thing to try for Florida, Italy, Venezuela</td></tr>
+<tr><td>F. Partial morph</td><td>reference with area to a power between 0 and 1</td><td>no; for the New York case</td></tr>
+<tr><td>G. Gromov-Wasserstein matching</td><td>match the reference distance matrix to lattice distances; needs the <code>pot</code> package (new dependency), non-convex, gives soft couplings that need rounding</td><td>no; low priority, B already uses relations directly</td></tr>
+<tr><td>H. Hierarchical placement</td><td>landmass, then clusters, then regions; for counties and other large inputs where B is too large</td><td>no; not needed for 3.0</td></tr>
+</table>
+<h2>4. Experiments</h2>
+<p>Scripts: <code>common.py</code> (maps, existing layouts, reference, measures), <code>newlayout.py</code> (lap, milp, annealing), <code>run.py</code>, <code>verdicts.py</code>, <code>probe_*.py</code>, <code>final_figs.py</code>. Run from the PR #210 worktree with <code>PYTHONPATH=&lt;tile-rules-prototype&gt;:&lt;this folder&gt;</code>.</p>
+<p>Figures, one per map, panels: equal-area reference, tiles, round 2, grid, lap, milp-local (1-hop MILP, 30 s limit): <code>fig_&lt;map&gt;_final.png</code> for states, europe, africa, s-america, asia, n-america, ny, ca and the held-out tx, fl, pa. <code>fig_&lt;map&gt;.png</code> show the wider MILP (60 s) instead.</p>
+<table>
+<tr><th>map</th><th>layout</th><th>shape coarse/fine</th><th>wrong holes</th><th>coast</th><th>order (deg)</th><th>salient touch</th><th>far contacts</th><th>rules b/p/a/o</th><th>sea gap</th></tr>
+<tr><td>states</td><td>tiles</td><td>0.06/0.12</td><td>0</td><td>0.40</td><td>25</td><td>0.86</td><td>1</td><td>0/0/0/2</td><td>0</td></tr>
+<tr><td>states</td><td>round2</td><td>0.05/0.13</td><td>1</td><td>0.27</td><td>23</td><td>0.89</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>states</td><td>grid</td><td>0.06/0.17</td><td>5</td><td>0.13</td><td>24</td><td>0.89</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>states</td><td>lap</td><td>0.03/0.10</td><td>0</td><td>0.20</td><td>20</td><td>0.83</td><td>0</td><td>0/0/0/1</td><td>0</td></tr>
+<tr><td>states</td><td>milp-local</td><td>0.04/0.09</td><td>0</td><td>0.23</td><td>25</td><td>0.89</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>europe</td><td>tiles</td><td>0.06/0.21</td><td>1</td><td>0.24</td><td>24</td><td>0.82</td><td>0</td><td>1/1/3/2</td><td>1</td></tr>
+<tr><td>europe</td><td>round2</td><td>0.06/0.22</td><td>1</td><td>0.21</td><td>25</td><td>0.79</td><td>0</td><td>0/0/0/0</td><td>1</td></tr>
+<tr><td>europe</td><td>grid</td><td>0.10/0.28</td><td>2</td><td>0.35</td><td>33</td><td>0.73</td><td>1</td><td>1/1/1/8</td><td>0</td></tr>
+<tr><td>europe</td><td>lap</td><td>0.06/0.18</td><td>1</td><td>0.25</td><td>19</td><td>0.83</td><td>0</td><td>1/1/3/0</td><td>1</td></tr>
+<tr><td>europe</td><td>milp-local</td><td>0.06/0.20</td><td>0</td><td>0.22</td><td>26</td><td>0.88</td><td>0</td><td>0/0/0/1</td><td>0</td></tr>
+<tr><td>africa</td><td>tiles</td><td>0.05/0.12</td><td>1</td><td>0.30</td><td>26</td><td>0.80</td><td>1</td><td>0/0/1/5</td><td>0</td></tr>
+<tr><td>africa</td><td>round2</td><td>0.05/0.14</td><td>3</td><td>0.26</td><td>21</td><td>0.81</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>africa</td><td>grid</td><td>0.07/0.20</td><td>3</td><td>0.23</td><td>21</td><td>0.79</td><td>1</td><td>0/0/0/2</td><td>0</td></tr>
+<tr><td>africa</td><td>lap</td><td>0.03/0.11</td><td>0</td><td>0.20</td><td>19</td><td>0.78</td><td>1</td><td>0/0/1/0</td><td>0</td></tr>
+<tr><td>africa</td><td>milp-local</td><td>0.06/0.13</td><td>0</td><td>0.25</td><td>27</td><td>0.90</td><td>0</td><td>0/0/0/3</td><td>0</td></tr>
+<tr><td>s-america</td><td>tiles</td><td>0.08/0.17</td><td>0</td><td>0.15</td><td>23</td><td>0.73</td><td>0</td><td>0/0/0/1</td><td>0</td></tr>
+<tr><td>s-america</td><td>round2</td><td>0.07/0.22</td><td>1</td><td>0.12</td><td>20</td><td>0.70</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>s-america</td><td>grid</td><td>0.13/0.29</td><td>0</td><td>0.15</td><td>36</td><td>0.80</td><td>0</td><td>0/0/0/1</td><td>0</td></tr>
+<tr><td>s-america</td><td>lap</td><td>0.04/0.16</td><td>1</td><td>0.23</td><td>17</td><td>0.67</td><td>0</td><td>0/0/1/0</td><td>0</td></tr>
+<tr><td>s-america</td><td>milp-local</td><td>0.10/0.20</td><td>0</td><td>0.20</td><td>27</td><td>0.88</td><td>0</td><td>0/0/0/1</td><td>0</td></tr>
+<tr><td>asia</td><td>tiles</td><td>0.07/0.24</td><td>0</td><td>0.48</td><td>35</td><td>0.81</td><td>0</td><td>2/2/6/6</td><td>0</td></tr>
+<tr><td>asia</td><td>round2</td><td>0.12/0.31</td><td>2</td><td>0.43</td><td>34</td><td>0.75</td><td>3</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>asia</td><td>grid</td><td>0.13/0.37</td><td>4</td><td>0.46</td><td>45</td><td>0.67</td><td>0</td><td>5/1/1/11</td><td>1</td></tr>
+<tr><td>asia</td><td>lap</td><td>0.06/0.18</td><td>0</td><td>0.34</td><td>21</td><td>0.72</td><td>0</td><td>1/1/9/1</td><td>0</td></tr>
+<tr><td>asia</td><td>milp-local</td><td>0.07/0.27</td><td>3</td><td>0.26</td><td>25</td><td>0.86</td><td>0</td><td>1/1/0/1</td><td>0</td></tr>
+<tr><td>n-america</td><td>tiles</td><td>0.16/0.34</td><td>0</td><td>0.48</td><td>52</td><td>0.76</td><td>4</td><td>2/2/15/3</td><td>1</td></tr>
+<tr><td>n-america</td><td>round2</td><td>0.11/0.51</td><td>0</td><td>0.39</td><td>46</td><td>1.00</td><td>0</td><td>0/0/1/0</td><td>1</td></tr>
+<tr><td>n-america</td><td>grid</td><td>0.16/0.49</td><td>1</td><td>0.36</td><td>61</td><td>0.62</td><td>1</td><td>2/1/9/3</td><td>1</td></tr>
+<tr><td>n-america</td><td>lap</td><td>0.06/0.24</td><td>0</td><td>0.38</td><td>14</td><td>0.94</td><td>0</td><td>1/1/14/0</td><td>1</td></tr>
+<tr><td>n-america</td><td>milp-local</td><td>0.12/0.39</td><td>4</td><td>0.33</td><td>20</td><td>0.85</td><td>0</td><td>0/0/3/0</td><td>1</td></tr>
+<tr><td>ny</td><td>tiles</td><td>0.19/0.31</td><td>0</td><td>0.32</td><td>39</td><td>0.63</td><td>4</td><td>0/0/0/4</td><td>0</td></tr>
+<tr><td>ny</td><td>round2</td><td>0.12/0.22</td><td>0</td><td>0.17</td><td>31</td><td>0.91</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>ny</td><td>grid</td><td>0.09/0.26</td><td>2</td><td>0.24</td><td>34</td><td>0.88</td><td>0</td><td>1/0/0/3</td><td>0</td></tr>
+<tr><td>ny</td><td>lap</td><td>0.05/0.15</td><td>0</td><td>0.25</td><td>24</td><td>0.76</td><td>0</td><td>0/0/0/3</td><td>0</td></tr>
+<tr><td>ny</td><td>milp-local</td><td>0.06/0.17</td><td>2</td><td>0.25</td><td>28</td><td>0.97</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>ca</td><td>tiles</td><td>0.08/0.14</td><td>0</td><td>0.47</td><td>30</td><td>0.71</td><td>0</td><td>1/0/0/7</td><td>0</td></tr>
+<tr><td>ca</td><td>round2</td><td>0.08/0.15</td><td>0</td><td>0.23</td><td>27</td><td>0.74</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>ca</td><td>grid</td><td>0.10/0.16</td><td>2</td><td>0.29</td><td>30</td><td>0.74</td><td>0</td><td>0/0/0/6</td><td>0</td></tr>
+<tr><td>ca</td><td>lap</td><td>0.03/0.09</td><td>0</td><td>0.19</td><td>23</td><td>0.73</td><td>0</td><td>0/0/0/3</td><td>0</td></tr>
+<tr><td>ca</td><td>milp-local</td><td>0.06/0.11</td><td>3</td><td>0.20</td><td>24</td><td>0.84</td><td>0</td><td>0/0/0/1</td><td>0</td></tr>
+<tr><td>tx (held out)</td><td>tiles</td><td>0.05/0.16</td><td>0</td><td>0.14</td><td>29</td><td>0.67</td><td>0</td><td>1/1/0/5</td><td>0</td></tr>
+<tr><td>tx</td><td>round2</td><td>0.05/0.14</td><td>0</td><td>0.07</td><td>27</td><td>0.70</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>tx</td><td>grid</td><td>0.09/0.21</td><td>4</td><td>0.14</td><td>31</td><td>0.68</td><td>0</td><td>0/0/0/4</td><td>0</td></tr>
+<tr><td>tx</td><td>lap</td><td>0.04/0.10</td><td>0</td><td>0.27</td><td>24</td><td>0.69</td><td>0</td><td>1/1/0/1</td><td>0</td></tr>
+<tr><td>tx</td><td>milp-local</td><td>0.06/0.13</td><td>0</td><td>0.24</td><td>27</td><td>0.82</td><td>0</td><td>0/0/0/2</td><td>0</td></tr>
+<tr><td>fl (held out)</td><td>tiles</td><td>0.12/0.21</td><td>0</td><td>0.14</td><td>29</td><td>0.74</td><td>1</td><td>1/0/0/2</td><td>0</td></tr>
+<tr><td>fl</td><td>round2</td><td>0.13/0.27</td><td>1</td><td>0.13</td><td>22</td><td>0.67</td><td>2</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>fl</td><td>grid</td><td>0.18/0.27</td><td>2</td><td>0.20</td><td>27</td><td>0.90</td><td>0</td><td>0/0/0/2</td><td>0</td></tr>
+<tr><td>fl</td><td>lap</td><td>0.06/0.17</td><td>0</td><td>0.14</td><td>19</td><td>0.64</td><td>0</td><td>2/1/0/0</td><td>0</td></tr>
+<tr><td>fl</td><td>milp-local</td><td>0.10/0.22</td><td>0</td><td>0.22</td><td>21</td><td>0.84</td><td>0</td><td>0/1/0/0</td><td>0</td></tr>
+<tr><td>pa (held out)</td><td>tiles</td><td>0.06/0.13</td><td>0</td><td>0.17</td><td>22</td><td>0.88</td><td>0</td><td>0/0/0/1</td><td>0</td></tr>
+<tr><td>pa</td><td>round2</td><td>0.10/0.20</td><td>1</td><td>0.21</td><td>24</td><td>0.86</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>pa</td><td>grid</td><td>0.06/0.18</td><td>1</td><td>0.25</td><td>39</td><td>0.81</td><td>0</td><td>0/0/0/3</td><td>0</td></tr>
+<tr><td>pa</td><td>lap</td><td>0.06/0.13</td><td>0</td><td>0.13</td><td>17</td><td>0.88</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+<tr><td>pa</td><td>milp-local</td><td>0.07/0.17</td><td>0</td><td>0.19</td><td>26</td><td>0.96</td><td>0</td><td>0/0/0/0</td><td>0</td></tr>
+</table>
+<p>Run times: tiles 0.1 to 1.2 s, round 2 0.2 to 2.5 s, grid up to 0.3 s, equal-area morph 0.3 to 1.2 s, lap 0.1 s or less, milp-local 0.7 to 6 s where HiGHS proves optimality (South America, North America, New York, Florida, Pennsylvania, Europe 23 s) and the 30 s limit otherwise (states, Africa, Asia, California, Texas). With a 3 s limit most of the gain remains (objective, lap / 3 s / 30 s: states 20.0 / -1.7 / -3.2, Asia 99.7 / 42.2 / 40.2, California 79.0 / 45.0 / 45.0, Texas 69.2 / 44.1 / 36.1; Africa 47.9 / 34.9 / 21.1 is the exception). The three runs shared the machine, so times are rough.</p>
+<p>What the figures show (my reading; the owner&#x27;s judgment decides):</p>
+<ul><li>milp-local removes the named defects: the US hole (Florida stays a south-east peninsula, Maine north-east), Laos and Vietnam no longer touch South Korea and China sits between Central Asia and the Koreas, Africa and South America have no holes, Portugal and Spain touch France, Ireland and the UK sit one tile off the Benelux.</li><li>lap alone has the best silhouette and order numbers on most maps but breaks the landmass rules (Iberia split, Asia islands touching the mainland, Florida panhandle detached).</li><li>Failures: Florida districts, milp-local leaves the panhandle (districts 0 and 1) apart from the rest: the equal-area morph stretches the panhandle so far that the objective prefers the break; with essential-border weight 100 and wider candidates (<code>probe_join.py</code>) that border holds but the landmass is still in two pieces, because landmass connectivity is not a constraint in the MILP. North America: the reference morph does not converge, so the new pipeline has a wrong target there. Asia milp-local has three &quot;wrong holes&quot; that are probably correct seas (false positives of the measure). The MILP stops at a time limit on half the maps, which makes the result machine-dependent unless a deterministic limit (node or work limit) replaces it. Italy is still a block, not a boot, in every layout.</li><li>Held-out maps (Texas, Florida, Pennsylvania): no tuning was done after looking at them. Texas and Pennsylvania look as good as the development maps; Florida shows the failure above. Round 2 has zero rule breaks on all three (its search enforces them as hard rules).</li></ul>
+<h2>5. Recommendation for 3.0.0</h2>
+<p>Build the one-tile-per-region path of <code>tiles</code> as: equal-area pre-morph (the existing <code>pre_morph</code>, on by default for this path) -&gt; shape-aware assignment (A) -&gt; 1-hop MILP repair (B) with a deterministic limit, falling back to A when the MILP has more than about 3000 variables or fails.</p>
+<ul><li>Replaces in PR #210 for this path: the silhouette allocation with <code>compactness</code> (A chooses the tile set; <code>compactness</code> would only apply to <code>tile_count</code>/<code>group_by</code>), the optimal-transport reserve, <code>_descent.py</code> (contact descent, 202 lines) and the <code>protect_contacts</code> option. The grouped path (tile_count, group_by) is unchanged; this study did not look at it.</li><li>Size: about 250 to 350 lines (cost matrix 40, MILP builder 150, fallback and options 30, tests), no new dependency (scipy&#x27;s HiGHS).</li><li>Risks: run time grows quickly with region count (not for counties; fall back to A); time-limited MILP results are machine-dependent; landmass connectivity is not guaranteed (Florida panhandle); morph failure on extreme size differences (North America) needs a fallback to raw centroids; the shape weight 1.5 and contact weights are set by reasoning, not fitted, and have not been varied.</li><li>Before building: the owner should judge <code>fig_*_final.png</code> (milp-local against round 2 above all) with the pairwise sheet of section 2, answer the Florida/Scandinavia/Italy probes, and say whether the equal-area reference of New York looks acceptable. If milp-local does not win clearly on states, Europe and Asia, do not build it; then the cheapest 3.0 option is round 2 as the repair step.</li><li>Next experiment if it wins: landmark constraints (E) for peninsulas, a connectivity cut for landmasses, and the landmark measure, tested on the held-out maps plus a new held-out set.</li></ul>
+<h2>6. Round 2: original map first, equal-area information only where it helps</h2>
+<p>Owner&#x27;s verdicts on local1 (equal-area targets) against round 2: US better; Africa better only in holes, outline a bit off; South America better in holes but Brazil boxed in; Europe similar; Asia better but China boxed in. The equal-area morph squeezes large regions (Brazil, China, India) into slivers and swells small neighbors (Suriname, Guyana), and local1 follows it. My measures of round 1 used the morph as ground truth, so they could not see this.</p>
+<h3>What each source tells reliably</h3>
+<table>
+<tr><th>information</th><th>from the original map</th><th>from the equal-area reference</th></tr>
+<tr><td>which regions are on the outline, share of coast, coast side</td><td>reliable (Brazil east, China east, Italy south)</td><td>misleading: large regions become slivers and lose their coast</td></tr>
+<tr><td>tips and peninsulas (region whose neighbors all lie within less than 160 degrees)</td><td>reliable</td><td>partly lost (India, Italy thinned)</td></tr>
+<tr><td>relative order and direction of neighbors</td><td>reliable locally</td><td>distorted around large regions</td></tr>
+<tr><td>borders and their length, landmasses</td><td>reliable (the morph keeps topology but not border length)</td><td>-</td></tr>
+<tr><td>room needed in dense areas (north-eastern US, Benelux, New York City)</td><td>misleading: targets crowd, tiles spill</td><td>reliable, that is what the morph is for</td></tr>
+<tr><td>how much of a water gap survives</td><td>misleading: a narrow strait can vanish in tile units, a wide sea stays</td><td>gaps change with the swelling; did not converge for North America</td></tr>
+<tr><td>outline as land/water raster</td><td>over-weights large regions (Canada, Brazil cover many tiles of land)</td><td>under-weights them</td></tr>
+</table>
+<p>Alternatives tried: a partial morph (target area proportional to area^0.5) and a smoothed displacement (the morph&#x27;s centroid displacements averaged with a Gaussian kernel of 2 tile steps, applied to the original geometry, so dense areas get room but the outline and the order change only smoothly).</p>
+<h3>Variants (study2.py, final2.py; one setting for all maps)</h3>
+<p>All: shape-aware assignment, then the 1-hop MILP. Coast, borders, tips and landmasses always from the original map.</p>
+<ul><li>(a) raw: targets and land/water raster from the original map, no morph.</li><li>(b) raw + coast: plus the coast requirement: a region with coast share &gt;= 0.2 keeps its neighbor tile in the direction of its coast empty, slack weight 4 x coast share (<code>x[r,c] + occupancy(neighbor of c on r&#x27;s coast side) &lt;= 1 + slack</code>, linear).</li><li>(c) smoothed displacement + coast.</li><li>partial morph 0.5 + coast.</li><li>Final runs of (b) and (c) with a deterministic limit (HiGHS node limit 1: the root node and its heuristics) and up to two rounds of connectivity cuts: for each stray landmass piece, at least one border between it and the rest must touch; candidates of the regions at that border widen to 2 steps and to the tiles next to their neighbors.</li></ul>
+<p>New measures, all derived from the original map without names: boxed (coastal region with no empty neighbor reachable from outside), side lost (no such neighbor within 60 degrees of its coast direction), tips lost (a tip region whose neighbors in the layout no longer lie on one side, in the right direction), enclosed empty tiles.</p>
+<h3>Region by region (fig3_&lt;map&gt;.png; my reading of the figures plus the named checks printed by final2.py)</h3>
+<table>
+<tr><th>example</th><th>round 2</th><th>local1</th><th>(b) raw + coast</th><th>(c) smoothed + coast</th></tr>
+<tr><td>Brazil on the east coast</td><td>yes</td><td>no (boxed)</td><td>yes</td><td>yes</td></tr>
+<tr><td>China not boxed in</td><td>yes</td><td>no</td><td>yes</td><td>no (boxed by Mongolia, Kazakhstan, India rows)</td></tr>
+<tr><td>Florida peninsula</td><td>yes</td><td>yes</td><td>yes, next to Alabama</td><td>yes, south of Georgia</td></tr>
+<tr><td>Italy at a southern tip</td><td>yes</td><td>yes</td><td>yes, but it touches Spain</td><td>yes</td></tr>
+<tr><td>India protruding south</td><td>yes</td><td>no</td><td>yes</td><td>no</td></tr>
+<tr><td>Africa&#x27;s outline</td><td>holes</td><td>narrow south</td><td>no holes; north coast stepped (Tunisia above Morocco, Libya a row lower)</td><td>no holes, flatter north coast; one notch at Sudan/Eritrea</td></tr>
+<tr><td>no US hole</td><td>no (one hole)</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>Laos/Vietnam not touching South Korea</td><td>no</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>Iberia attached</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>Luxembourg near Belgium and France</td><td>France no</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>Florida districts panhandle attached</td><td>yes</td><td>no</td><td>no (cuts could not reconnect it)</td><td>yes, after 2 cut rounds</td></tr>
+</table>
+<p>Counts (boxed / side lost / tips lost / enclosed, rules b/p/a/o), round 2 vs (b) vs (c): states 4/4/3/1, 0/0/0/0 vs 1/2/5/0, 0/0/0/0 vs 3/3/2/0, 0/0/0/0; Asia 3/7/8/2, 0/0/0/0 vs 3/5/8/0, 0/0/0/2 vs 2/5/6/1, 1/0/0/1; Africa 1/1/3/2 vs 0/0/1/0 vs 0/0/3/0; Europe 0/0/4/0 vs 0/0/2/0 vs 1/1/2/1. Full lines in log_final2.txt and log2_*.txt.</p>
+<p>Run time with node limit 1: 0.4 to 3 s per map, 4.5 to 7 s where cut rounds are needed (Florida, Asia); 0.6 to 23 s with node limit 500. Node limit 1 is deterministic and loses little on the objective (states equal, Asia 100.7 vs 94.0, Africa 52.0 vs 51.8); the optimality gap stays large, nothing is proven optimal.</p>
+<p>Failures and limits:</p>
+<ul><li>Neither (b) nor (c) wins everywhere. (b) keeps China, India and Brazil on their coasts but has the worst local order on Asia (39 degrees; the Arabian peninsula is shuffled), Italy touching Spain, New Jersey sticking out east, and the Florida panhandle detached. (c) fixes the panhandle and the Asian order but boxes China and loses India&#x27;s tip.</li><li>The partial morph behaved like (b) on most maps and boxed China; I did not pursue it.</li><li>Connectivity is still not guaranteed: cuts with a 1-step neighborhood can fail (Florida (b), Asia (c) keeps one broken border).</li><li>Contacts across a narrow sea (Italy-Spain) are allowed because they are only 2 steps apart in the near graph.</li><li>North America: the equal-area reference does not converge, so (c) there is close to (b).</li><li>The coast requirement uses one direction per region; a region with two coasts (Turkey, Mexico) counts only the mean.</li></ul>
+<h3>Updated recommendation</h3>
+<p>Withdrawn: the equal-area morph as ground truth for measures and as the target for the assignment (local1); &quot;pre-morph on by default&quot;; the shape and wrong-hole measures of section 2 as judges of quality (they reward following the morph).</p>
+<p>Kept: the MILP framework (shape-aware assignment plus exact contact terms), solved with a deterministic node limit, and the separation of hard-ish rules (borders, landmasses, far contacts) from the target positions.</p>
+<p>For 3.0.0: targets, land/water raster, coast requirement, borders and tips from the original map (variant b), with connectivity cuts, node limit 1. Equal-area information enters only as an option or as the smoothed displacement (c) for inputs with dense clusters (districts, north-eastern US), not by default. This replaces in PR #210 the same parts as named in section 5 (silhouette allocation with compactness, optimal-transport reserve, <code>_descent.py</code>, <code>protect_contacts</code>) for the one-tile-per-region path; about 350 to 450 lines with tests; no new dependency.</p>
+<p>Risks: Italy touching Spain and the shuffled Arabian peninsula show that (b) still needs a direction term for near-miss contacts; connectivity is not guaranteed; the weights (shape 1.5, coast 4, contacts 1 to 4, borders 10, far 2, landmasses 4) are reasoned, not fitted; held-out maps (Texas, Florida, Pennsylvania) are small and inland-dominated.</p>
+<p>What the owner should judge next: fig3_&lt;map&gt;.png, panels &quot;(b) raw + coast, node limit 1, cuts&quot; and &quot;(c) smoothed + coast, node limit 1, cuts&quot; against round 2, especially Asia, Africa and the US. If (b) is preferred but round 2 is still better on Europe and Africa, the cheapest 3.0 path is round 2 with the coast requirement and the far-contact term added to its rules.</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The equal-area reference was withdrawn after the owner&#x27;s verdicts (section 6). The tiles layout of carto-flow#215 replaced the study&#x27;s prototypes.</p>
 <div class="figure">
 <img src="fig2_africa.png" alt="fig2_africa.png">
 <p class="caption">fig2_africa.png</p>

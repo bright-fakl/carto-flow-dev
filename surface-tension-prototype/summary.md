@@ -2,6 +2,7 @@
 title: Surface tension for flow cartograms
 description: Prototype of a post-pass that makes the regions of a contiguous cartogram more compact while holding their areas, including equal-area maps next to a tile layout.
 related: compaction
+date: 2026-12-03 16:48
 status: led-to
 closed: 2026-12-06 00:31
 ---

@@ -1,12 +1,14 @@
 ---
 title: "Tile map layout: design study"
 description: Prototype, not part of carto-flow. Measures checked against the owner's verdicts, a different layout pipeline (equal-area morph, shape-aware assignment, exact contact repair by MILP), compared with tiles, round-2 search and grid on eleven maps.
-kind: investigation
+kind: exploration
 topic: symbol
 project: carto-flow
-related: tile-rules-prototype
-date: 2026-12-03
+related: tile-rules-prototype, tile-single-assignment-pr
+date: 2026-12-03 03:12
 inputs: US states, Europe, Africa, South America, Asia, North America, congressional districts of New York and California (development); Texas, Florida, Pennsylvania districts (held out, never looked at before the code was fixed). Hexagon lattice, one tile per region, one setting for all maps.
+status: superseded
+closed: 2026-12-06 00:45
 ---
 
 > Sections 1 to 5 are the first round. After the owner's verdicts, section 6 replaces the equal-area reference as ground truth and supersedes the recommendation of section 5.
@@ -232,3 +234,7 @@ For 3.0.0: targets, land/water raster, coast requirement, borders and tips from 
 Risks: Italy touching Spain and the shuffled Arabian peninsula show that (b) still needs a direction term for near-miss contacts; connectivity is not guaranteed; the weights (shape 1.5, coast 4, contacts 1 to 4, borders 10, far 2, landmasses 4) are reasoned, not fitted; held-out maps (Texas, Florida, Pennsylvania) are small and inland-dominated.
 
 What the owner should judge next: fig3_<map>.png, panels "(b) raw + coast, node limit 1, cuts" and "(c) smoothed + coast, node limit 1, cuts" against round 2, especially Asia, Africa and the US. If (b) is preferred but round 2 is still better on Europe and Africa, the cheapest 3.0 path is round 2 with the coast requirement and the far-contact term added to its rules.
+
+## Outcome (2026-12-06)
+
+The equal-area reference was withdrawn after the owner's verdicts (section 6). The tiles layout of carto-flow#215 replaced the study's prototypes.

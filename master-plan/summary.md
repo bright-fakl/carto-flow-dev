@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-06 10:00
+date: 2026-12-06 12:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -136,7 +136,7 @@ Dev reports: this repository. Memory and decisions of earlier sessions are not p
 
 ## 7. Reports
 
-Status applied 2026-12-06: 17 reports closed (the isotile design pages and release readiness, the four surface-tension pages, tile-direction, tile-quality, tile-references, tile-grouped and tile-parity as `led-to`; tile-border-weight as `no-action`; tile-contacts-prototype, tile-layout-review and tile-rules-prototype, now kind `exploration`, as `superseded`). Open reports and what happens to them:
+Status applied 2026-12-06: 19 reports closed (the isotile design pages and release readiness, the four surface-tension pages, tile-direction, tile-quality, tile-references, tile-grouped and tile-parity as `led-to`; tile-border-weight as `no-action`; tile-contacts-prototype, tile-layout-review and tile-rules-prototype, now kind `exploration`, as `superseded`). Open reports and what happens to them:
 
 | report | status | next |
 |---|---|---|
@@ -147,7 +147,7 @@ Status applied 2026-12-06: 17 reports closed (the isotile design pages and relea
 | remove-grid-mosaic-proposal | open | decisions D1 to D13 |
 | tilegram-format-proposal | open | decisions of section 1 |
 
-Three pages lack metadata (`title`, `description`, `date`): tile-design-study, tile-editor, and the date of surface-tension-prototype. The builder warns about them; they are not fixed yet.
+Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed to `summary.md`, now `superseded` by tile-single-assignment-pr), tile-editor (new `summary.md`, `led-to` tilegram-format-proposal) and the date of surface-tension-prototype. The builder gives no warnings.
 
 ## 8. Clean-up
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>tile-editor</title>
+<title>&quot;Tile map editor for reference layouts&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,14 +74,22 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>tile-editor</h1>
+<h1>&quot;Tile map editor for reference layouts&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
+<dt>Related</dt><dd><a href="../tilegram-format-proposal/index.html">&quot;Tilegram document format&quot;</a> <span class="meta">(proposal)</span></dd>
+<dt>Created</dt><dd>2026-12-03 12:18</dd>
+<dt>Closed</dt><dd>2026-12-06 00:45</dd>
 </dl>
-
-
+<p class="desc">Editor in which hand-drawn reference tile maps were made and saved as versions; the starting layouts come from export.py, the saved maps were the ground truth of the tile layout studies.</p>
+<h2>What it was</h2>
+<p>A published artifact (not in this repository) for moving tiles on a hexagon lattice by hand and saving reference versions in the artifact database (collection <code>refs</code>). <code>export.py</code> writes the study maps and starting layouts to <code>data.json</code>: coordinates in tile steps, cells axial <code>(q, r)</code>.</p>
+<p>The maps drawn in it are analyzed in tile-references.</p>
+<h2>Outcome (2026-12-06)</h2>
+<p>The editor is replaced by the generic tilegram editor and its document format; see tilegram-format-proposal. Only <code>export.py</code> and <code>data.json</code> are kept here.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
