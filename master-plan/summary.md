@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-06 16:29
+date: 2026-12-06 16:47
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -57,7 +57,7 @@ main
 | A3 | PR 216 supplied adjacency | merged into `main` (2026-12-06, squash `f749fa5`) | nothing | [#216](https://github.com/bright-fakl/carto-flow/pull/216), [tile-adjacency-pr](https://bright-fakl.github.io/carto-flow-dev/tile-adjacency-pr/) |
 | A4 | PR 217 tile size and hole counts | merged into `main` (2026-12-06, squash `320d51b`) | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217), [tile-size-pr](https://bright-fakl.github.io/carto-flow-dev/tile-size-pr/) |
 | A4b | Options consistency review of the stack (decision 7); the changes go into a new PR on top of 217 (A4), not into 215 (A2), which is reviewed by then and would force rebasing 216 and 217 | not started (A1 to A4 are merged, so this is a new PR on `main`) | decision 7 | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) |
-| A4c | Explanation follow-up: more docstrings that say what is computed and how, and a review of the explanation pages so that non-experts can follow the algorithms; goes into a new PR on `main`; docstrings and the comments next to the code, not only the docstrings | not started | nothing; next to start | [symbol-cartogram-tile-layout](https://bright-fakl.github.io/carto-flow/explanations/symbol-cartogram-tile-layout/) |
+| A4c | Explanation follow-up: more docstrings that say what is computed and how, and a review of the explanation pages so that non-experts can follow the algorithms; goes into a new PR on `main`; docstrings and the comments next to the code, not only the docstrings | draft PR open, strict docs build passes | your reading review | [#221](https://github.com/bright-fakl/carto-flow/pull/221), [tile-explanations-pr](https://bright-fakl.github.io/carto-flow-dev/tile-explanations-pr/), [symbol-cartogram-tile-layout](https://bright-fakl.github.io/carto-flow/explanations/symbol-cartogram-tile-layout/) |
 | A5 | Merge A1 to A4 into `main` (squash, each retargeted to `main`, `main` merged into the next branch with the branch side kept; the base branches are not deleted) | done 2026-12-06; `main` equals the tip of `feat/tiles-size` | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217) |
 
 Open points inside the stack: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you; `tile_size_expansion="shared"` does not work yet (removal PR 1).
@@ -157,7 +157,8 @@ Status applied 2026-12-06: 19 reports closed (the isotile design pages and relea
 | exploration-overview | on-hold | keep; waits for #75 |
 | flow-convergence-synthesis | open | keep until #202 |
 | mosaic-distance-normalisation | on-hold | `no-action` when mosaic is removed (C4) |
-| tile-layout-unification | open | `led-to` tile-single-assignment-pr after A5 |
+| tile-layout-unification | led-to | closed 2026-12-06 after A5; successor tile-single-assignment-pr |
+| tile-explanations-pr | open (draft PR 221) | A4c, your reading review |
 | remove-grid-mosaic-proposal | open | decisions D1 to D13 |
 | tilegram-format-proposal | open | decisions of section 1 |
 

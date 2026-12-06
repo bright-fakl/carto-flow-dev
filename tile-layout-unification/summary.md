@@ -4,12 +4,13 @@ description: Design of a shared algorithm for the grid and mosaic layouts: alloc
 kind: proposal
 topic: symbol
 project: carto-flow
-status: open
-related: grid-energy-assignment-pr
+status: led-to
+related: grid-energy-assignment-pr, tile-single-assignment-pr
 date: 2026-11-06 12:00
 before: GridBasedLayout (one tile per region, energy descent) and MosaicLayout (tile_count and group_by, morph then Hungarian and repair) are separate algorithms
 after: prototype only (scratch scripts, nothing committed)
 inputs: US states (49), 432 congressional districts grouped by state, Europe without Russia (38 regions), Africa, South America, Asia; hexagon lattice (square for checks); compactness c in {0.25, 1}, 11 values for the linearity test; pre-morph on and off; later experiments at geometric compactness c' in {0.5, 1}.
+closed: 2026-12-06 16:47
 ---
 ## Goal
 
