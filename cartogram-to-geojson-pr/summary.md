@@ -17,21 +17,22 @@ inputs: US census states without Alaska and Hawaii (Albers projection), populati
 ## Change
 
 - `to_geojson(path=None, ...)` on `Cartogram`, `CartogramWorkflow`, `SymbolCartogram`, `VoronoiCartogram` and `NoncontiguousCartogram`. It returns the rows of `to_geodataframe` as GeoJSON text, or writes them to `path` and returns None. It takes the arguments of `to_geodataframe`. The proportional module has no result class.
-- Coordinates are converted to WGS 84 (EPSG:4326) when the data has a CRS, as GeoJSON requires. Without a CRS they are written unchanged.
-- The first version kept the projected coordinates. geopandas then writes a legacy `crs` member, and GDAL could not read the ESRI Albers CRS of the census data back (the file was placed at degrees in the wrong CRS). Writing WGS 84 reads back correctly everywhere.
+- The coordinates stay in the CRS of the cartogram, because a cartogram's areas are proportional to the data only in that projection. The CRS is written as the legacy `crs` member: the EPSG URN where there is one, otherwise the WKT string. GDAL, GeoPandas and GIS software read it and show the undeformed cartogram. Web map libraries ignore the member and assume WGS 84, so they misplace the file.
+- `to_wgs84=True` converts to WGS 84, as RFC 7946 requires, and writes no CRS. A web map then draws the areas in its own projection, so they no longer match the data.
+- GeoPandas' own `to_json()` writes no CRS for a CRS without an EPSG code (the ESRI Albers of the census data), and a reader then takes the meters as degrees. The WKT in the `crs` member avoids this; it reads back with an identical CRS.
 
 ## Result
 
-The figures below are read from the GeoJSON text with `geopandas.read_file`, colored by population.
+The figures are read from the GeoJSON text with `geopandas.read_file` and drawn in the CRS they carry, colored by population.
 
 ![four cartograms read back from their GeoJSON](fig_geojson.png)
 
 ## Checks
 
-- `tests/test_to_geojson.py` (6 tests): feature count and an attribute column equal those of `to_geodataframe` for all five classes, the written file equals the returned text, and a projected input gives degrees.
+- `tests/test_to_geojson.py` (9 tests): feature count and an attribute column equal those of `to_geodataframe` for all five classes and the written file equals the returned text; the CRS reads back equal for EPSG:3857 and ESRI:102008 and stays absent without a CRS, with bounds equal to 1e-9; `to_wgs84=True` gives degrees and no `crs` member.
 - ruff, mypy on Python 3.10.
 
 ## Not covered
 
 - `level="group"` for symbol cartograms with `tile_count` fails as `to_geodataframe` does (no `group_index` in tiles results); see the removal plan.
-- Reprojection round trips are exact to about 1e-9 degrees, not bit-identical.
+- Web map libraries (Leaflet, Mapbox, geojson.io) ignore the `crs` member; they need `to_wgs84=True` and then show distorted areas. Planar viewers (d3 `geoIdentity`, Vega, Plotly) draw the default file undeformed.
