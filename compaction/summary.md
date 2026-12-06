@@ -80,3 +80,38 @@ mean compactness is lower by 0.04 to 0.05.
 
 254 Texas counties: 140 s, 33 rounds, finished, mean compactness 0.23 to 0.45, all areas matched. Thin strips
 remain. The nine-state set (869 counties) was not run with this code.
+
+## Documentation pass
+
+Module docstrings (problem, idea, steps, terms, worked numbers), a docstring for every function and class, and comments
+at the non-obvious steps were added to all modules of `carto_flow.compaction` (`api`, `mesh`, `problem`, `solver`,
+`surgery`, `engine`, `islands`, `_kernels`). `docs/explanations/compaction.md` was rewritten in the structure of the
+tile layout page: overview, terms table, the mesh, the energy with a worked example, stickiness, the minimization step by
+step, changes of neighbors (release rule, thin-arm test with its ratio, borders that are never released), islands, a
+parameter table, limits. No behavior changed. Every statement was checked against the code; small examples (two squares,
+an island, the stickiness weights) confirmed the numbers used.
+
+Corrections to the old text:
+
+- The release rule also requires the border to be shorter than half of its length at the start of the round; the old
+  page gave only the 1/20 limit.
+- The step test: the old page said boundaries may not move toward each other "by as much as their distance"; the code
+  rejects a relative displacement of 0.9 of the distance, for pairs closer than twice the spacing, and slows down the
+  vertices involved.
+- `E_coast` is the mean over all vertices (zero for vertices off the coast), not over the coast only.
+- Islands: a part is an island only if it shares no border, is not the largest part of its region and is below 1 % of
+  its region; the old text gave only the 1 % criterion.
+- The spacing is 1/20 of the root of the mean area, finer for small rings (about 24 vertices) and halved where chords
+  of an arc would cross another arc.
+- "Borders that were released and would have to be restored" is a rule against undoing an earlier release; it also
+  protects a border where no valid change was found.
+- Thin arms are only examined on exterior rings of parts that share a border; an arm with water on both sides is not
+  retracted.
+- An island keeps a twentieth of the gap (not the full gap) from land of its own region.
+
+Open points (not changed):
+
+- `allow_split` is described as "the last land connection": the code protects every border with open water at both ends.
+- The run-time statements ("faster than linearly", "hundreds of regions take minutes") were not re-measured.
+- The coast term is a mean over all vertices, so the effect of `coast_weight` depends on the share of vertices on the
+  coast.
