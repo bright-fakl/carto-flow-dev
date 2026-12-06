@@ -1,0 +1,170 @@
+---
+title: "Master plan: what is left for carto-flow 3.0.0"
+description: Every open PR, issue, decision and report, in dependency order, with links; the single place to see what is outstanding.
+kind: proposal
+status: open
+topic: infra
+project: carto-flow
+date: 2026-12-06 10:00
+related: remove-grid-mosaic-proposal, tilegram-format-proposal
+---
+
+State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes; the date above is the last edit.
+
+## How to read this page
+
+- Items are in the order they can be done. "Needs" says what blocks the item; "Owner" is who must act next (you or Claude).
+- Release target: carto-flow 3.0.0. `tiles` replaces the grid and mosaic layouts in it.
+- Section 7 lists reports that can be closed. Section 8 lists clean-up.
+
+## 1. Decisions waiting for you
+
+| # | decision | where | recommendation |
+|---|---|---|---|
+| 1 | Remove grid and mosaic outright in 3.0.0 (D1), symbol order by region (D2), large inputs not blocking (D3), D4 to D13 | [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/) | as in the page; D13 is `size_normalization` honored in `tiles` |
+| 2 | Tag for the last commit that holds grid and mosaic: before the removal, or before PR 4 merges | same | tag just before PR 4 merges, so it includes the tiles fixes |
+| 3 | Tilegram format: names, explicit lattice type, spec location, Python names, free tile counts, apply to other lattices | [tilegram-format-proposal](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/) | as in the page |
+| 4 | Review the drafts in section 2 (figures of 216, 217; code of all) | PRs | review in the order of section 2 |
+| 5 | Is the editor part of the 3.0.0 release, or only the import in carto-flow (#218)? | issue #218 | import and export in 3.0.0, the editor repository in parallel and not blocking |
+| 6 | `to_geojson` default and the check of `save`/`load` | done in #219 | none |
+
+## 2. Dependency graph
+
+```
+main
+ |- 210 tiles layout  <- 215 single assignment  <- 216 adjacency  <- 217 tile size
+ |                                                                    |
+ |                        (all four merged in this order) ------------+
+ |                                                                    v
+ |      removal PR 1 (tiles parity) -> PR 2 (decouple, legacy load) -> PR 3 (consumers) -> PR 4 (remove)
+ |                                                                                          -> PR 5 (migration guide)
+ |      tilegram decisions -> #218 export/apply (needs 210..217) -> editor repository
+ |- 213 compaction (independent)       |- 219 to_geojson (independent)
+ |- 205 contiguity speedup (decide after removal D4)
+ '- #202 flow plateau, symbol benchmarks (after PR 4), comparison run, release
+```
+
+## 3. Work in order
+
+### A. Review and merge, in this order
+
+| step | item | state | needs | links |
+|---|---|---|---|---|
+| A1 | PR 210 tiles layout | draft, CI green | your review | [#210](https://github.com/bright-fakl/carto-flow/pull/210) |
+| A2 | PR 215 seeded simulated annealing, graded direction | draft, CI green, figures judged good | your review | [#215](https://github.com/bright-fakl/carto-flow/pull/215), [tile-single-assignment-pr](https://bright-fakl.github.io/carto-flow-dev/tile-single-assignment-pr/) |
+| A3 | PR 216 supplied adjacency | draft, CI green | your review | [#216](https://github.com/bright-fakl/carto-flow/pull/216), [tile-adjacency-pr](https://bright-fakl.github.io/carto-flow-dev/tile-adjacency-pr/) |
+| A4 | PR 217 tile size and hole counts | draft, CI green | your review | [#217](https://github.com/bright-fakl/carto-flow/pull/217), [tile-size-pr](https://bright-fakl.github.io/carto-flow-dev/tile-size-pr/) |
+| A5 | Merge A1 to A4 into `main` | not started | A1 to A4 reviewed; retarget each PR to `main` before merging the one below it and do not delete the base branch first | merge each into `main` in order |
+
+Open points inside the stack: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you; `tile_size_expansion="shared"` does not work yet (removal PR 1).
+
+### B. Independent PRs (any time)
+
+| item | state | needs | links |
+|---|---|---|---|
+| PR 219 `to_geojson` on every cartogram result | draft, CI green | your review | [#219](https://github.com/bright-fakl/carto-flow/pull/219), [report](https://bright-fakl.github.io/carto-flow-dev/cartogram-to-geojson-pr/) |
+| PR 213 `compact_coverage` (closes #212) | draft, CI green | your review; open point: thin arms and county-scale run time | [#213](https://github.com/bright-fakl/carto-flow/pull/213), [compaction](https://bright-fakl.github.io/carto-flow-dev/compaction/) |
+| Issue 220 save/load for Voronoi and noncontiguous | issue | not scheduled | [#220](https://github.com/bright-fakl/carto-flow/issues/220) |
+
+### C. Removing grid and mosaic (needs A5 for PR 1 on)
+
+| step | content | needs |
+|---|---|---|
+| C0 | Answer decisions 1 and 2; close #206 and #207 now | you |
+| C1 | PR 1: tiles parity (symbol order, `group_index` with `tile_count`, displacement vectors, `shared`, `size_normalization`, progress messages) | A5 |
+| C2 | PR 2: decouple `tiles` from mosaic code, load saved grid and mosaic results as tiles | C1 |
+| C3 | PR 3: preset, README, docs and examples use `tiles` | C2 |
+| C4 | PR 4: tag, remove grid and mosaic; closes #198; #208 closes after A5 | C3 |
+| C5 | PR 5: migration guide for 3.0 (also notes the `to_geojson` and `tile_size` additions) | C4 |
+| C6 | Optional PR 6: run time on large inputs | A5; not blocking unless you decide so (decision D3) |
+| C7 | D4: keep part of #205 for Voronoi only if measured; otherwise close #205 and #191 | C4 |
+| C8 | D11: remove the `CirclePacking*` aliases (small PR) | independent |
+| C9 | D12: delete the untracked `src/carto_flow/mosaic_cartogram/` and branches of 204, 206, 207 | your confirmation |
+
+### D. Tile editing (needs decision 3)
+
+| step | content | needs |
+|---|---|---|
+| D1 | Settle the format decisions; add the explicit edge list, `href` and GeoJSON export to the page (done) | you |
+| D2 | #218: `to_tilegram` and `apply_tilegram` on `SymbolCartogram` (target 3.0.0) | A5, D1 |
+| D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | D1; starts when you say so |
+
+### E. Release 3.0.0
+
+| item | needs |
+|---|---|
+| #202 flow maximum error plateau (decided to fix before 3.0) | not started; independent |
+| Symbol benchmarks on `tiles` only (part of #113) | C4 |
+| Comparison workflow run (#75, #80) | all of the above except the migration guide; run only after the remaining 3.0.0 issues are done |
+| `migrating-to-3.0.md`, CHANGELOG review | C5 |
+| Release 3.0.0; closes #159 | everything above |
+
+### F. After 3.0.0
+
+#209 nested group cartogram; #163, #164 rectangles; #135 water landmarks; #113 other cartogram benchmarks; #92 audience and web app; #90 anisotropy; #89 sphere; #79 rubber sheet; #75 GSM solver (report exploration-overview is on hold for it); #220.
+
+## 4. Open issues, one line each
+
+| issue | state |
+|---|---|
+| [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
+| [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2 |
+| [#212](https://github.com/bright-fakl/carto-flow/issues/212) compaction | closes with #213 |
+| [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
+| [#208](https://github.com/bright-fakl/carto-flow/issues/208) one tile algorithm | implemented by A1 to A4; close at A5 |
+| [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0, not started |
+| [#198](https://github.com/bright-fakl/carto-flow/issues/198) grid margin tiles | closes with C4 |
+| [#191](https://github.com/bright-fakl/carto-flow/issues/191) repair_contiguity | decided at C7 |
+| [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
+| [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
+| [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks | after 3.0.0 |
+| [#113](https://github.com/bright-fakl/carto-flow/issues/113) benchmarks | symbol part after C4, rest later |
+| [#92](https://github.com/bright-fakl/carto-flow/issues/92), [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#89](https://github.com/bright-fakl/carto-flow/issues/89), [#79](https://github.com/bright-fakl/carto-flow/issues/79), [#75](https://github.com/bright-fakl/carto-flow/issues/75) | after 3.0.0 |
+| [#80](https://github.com/bright-fakl/carto-flow/issues/80) comparison | the run is part of the release |
+
+Open PRs not in sections A and B: [#207](https://github.com/bright-fakl/carto-flow/pull/207) (grid energy, draft, to close), [#206](https://github.com/bright-fakl/carto-flow/pull/206) (grid one-tile gap, to close), [#205](https://github.com/bright-fakl/carto-flow/pull/205) (see C7). The isotile repository has no open PR or issue; isotile 0.1.0 is released.
+
+## 5. Not verified when this page was written
+
+- Time and decisions of the remaining flow work (#202).
+- The state of the isotile GUI issues (#9, #4, #6) in the `isohedral-tiling-ui` repository.
+- Whether the five open PRs 205 to 207 still merge cleanly into `main`.
+
+## 6. Where things live
+
+Dev reports: this repository. Memory and decisions of earlier sessions are not part of the repository; the dates of decisions are in the reports.
+
+## 7. Reports: open ones and what to do
+
+Counted from the report front matter: 23 explorations and proposals are not closed. Recommended statuses (apply with `--set-status`; I changed nothing yet).
+
+| report | now | recommendation | reason |
+|---|---|---|---|
+| exploration-overview | on-hold | keep | waits for #75 |
+| flow-convergence-synthesis | open | keep until #202 | the synthesis of what is open |
+| mosaic-distance-normalisation | on-hold | `no-action` at C4 | mosaic is removed |
+| isotile-release-readiness | open | `led-to` isotile-release-0-1-0-pr | isotile 0.1.0 released 2026-10-29 |
+| proposal-isohedral-tiling-library | open | `led-to` isotile-phase-1-pr | phases 1 to 4 merged |
+| proposal-isotile-adoption | open | `led-to` isotile-adoption-step-3-pr | adopted |
+| proposal-isotile-gui | open | `led-to` isotile-gui-port-pr | ported and deployed |
+| surface-tension-prototype, surface-tension-foam, surface-tension-speed, surface-tension-speed-2 | open | `led-to` compaction | PR 213 and issue 212 |
+| tile-layout-unification | open | `led-to` tile-single-assignment-pr after A5 | implemented by the stack |
+| tile-contacts-prototype, tile-layout-review, tile-rules-prototype | open, kind `investigation` (not valid; the builder warns) | kind `exploration`, `superseded` by tile-single-assignment-pr | the rule prototypes were replaced by 215 |
+| tile-direction | open | `led-to` tile-single-assignment-pr | graded direction is in 215 |
+| tile-border-weight | open | `no-action` | no weight rule was clearly better; 215 unchanged |
+| tile-quality | open | `led-to` tile-single-assignment-pr | error rates behind 215 |
+| tile-references | open | `no-action` (reference data) or `led-to` 215 | your call: the drawn references are ground truth, not a change |
+| tile-grouped, tile-parity | open | `led-to` remove-grid-mosaic-proposal | its findings are the basis of the plan |
+| remove-grid-mosaic-proposal | open | keep | decisions D1 to D13 |
+| tilegram-format-proposal | open | keep | decisions of section 1 |
+
+## 8. Clean-up
+
+| item | state |
+|---|---|
+| Untracked directories in the carto-flow checkout: `.kilo/`, `_deferred/`, `data/`, `notebooks/`, `plans/`, `src/carto_flow/mosaic_cartogram/` | `mosaic_cartogram/` is superseded (C9); the others are yours to decide, none is tracked |
+| 17 agent worktrees under `.claude/worktrees` and 23 worktrees overall | remove finished ones after your confirmation |
+| Remote branches of merged PRs | not deleted |
+| Squash title of #181 (still says `validity="quadtree"`) | stale |
+| `PRs 206/207 branches` | with C9 |
+| isotile GUI: staging Space `devfakl/isohedral-tiling-ui-staging`, issues #9, #4, #6 | to check |

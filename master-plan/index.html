@@ -1,0 +1,221 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Master plan: what is left for carto-flow 3.0.0&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Master plan: what is left for carto-flow 3.0.0&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../tilegram-format-proposal/index.html">&quot;Tilegram document format&quot;</a> <span class="meta">(proposal)</span></dd>
+<dt>Created</dt><dd>2026-12-06 10:00</dd>
+</dl>
+<p class="desc">Every open PR, issue, decision and report, in dependency order, with links; the single place to see what is outstanding.</p>
+<p>State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes; the date above is the last edit.</p>
+<h2>How to read this page</h2>
+<ul><li>Items are in the order they can be done. &quot;Needs&quot; says what blocks the item; &quot;Owner&quot; is who must act next (you or Claude).</li><li>Release target: carto-flow 3.0.0. <code>tiles</code> replaces the grid and mosaic layouts in it.</li><li>Section 7 lists reports that can be closed. Section 8 lists clean-up.</li></ul>
+<h2>1. Decisions waiting for you</h2>
+<table>
+<tr><th>#</th><th>decision</th><th>where</th><th>recommendation</th></tr>
+<tr><td>1</td><td>Remove grid and mosaic outright in 3.0.0 (D1), symbol order by region (D2), large inputs not blocking (D3), D4 to D13</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/">remove-grid-mosaic-proposal</a></td><td>as in the page; D13 is <code>size_normalization</code> honored in <code>tiles</code></td></tr>
+<tr><td>2</td><td>Tag for the last commit that holds grid and mosaic: before the removal, or before PR 4 merges</td><td>same</td><td>tag just before PR 4 merges, so it includes the tiles fixes</td></tr>
+<tr><td>3</td><td>Tilegram format: names, explicit lattice type, spec location, Python names, free tile counts, apply to other lattices</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/">tilegram-format-proposal</a></td><td>as in the page</td></tr>
+<tr><td>4</td><td>Review the drafts in section 2 (figures of 216, 217; code of all)</td><td>PRs</td><td>review in the order of section 2</td></tr>
+<tr><td>5</td><td>Is the editor part of the 3.0.0 release, or only the import in carto-flow (#218)?</td><td>issue #218</td><td>import and export in 3.0.0, the editor repository in parallel and not blocking</td></tr>
+<tr><td>6</td><td><code>to_geojson</code> default and the check of <code>save</code>/<code>load</code></td><td>done in #219</td><td>none</td></tr>
+</table>
+<h2>2. Dependency graph</h2>
+<pre><code>main
+ |- 210 tiles layout  &lt;- 215 single assignment  &lt;- 216 adjacency  &lt;- 217 tile size
+ |                                                                    |
+ |                        (all four merged in this order) ------------+
+ |                                                                    v
+ |      removal PR 1 (tiles parity) -&gt; PR 2 (decouple, legacy load) -&gt; PR 3 (consumers) -&gt; PR 4 (remove)
+ |                                                                                          -&gt; PR 5 (migration guide)
+ |      tilegram decisions -&gt; #218 export/apply (needs 210..217) -&gt; editor repository
+ |- 213 compaction (independent)       |- 219 to_geojson (independent)
+ |- 205 contiguity speedup (decide after removal D4)
+ &#x27;- #202 flow plateau, symbol benchmarks (after PR 4), comparison run, release</code></pre>
+<h2>3. Work in order</h2>
+<h3>A. Review and merge, in this order</h3>
+<table>
+<tr><th>step</th><th>item</th><th>state</th><th>needs</th><th>links</th></tr>
+<tr><td>A1</td><td>PR 210 tiles layout</td><td>draft, CI green</td><td>your review</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/210">#210</a></td></tr>
+<tr><td>A2</td><td>PR 215 seeded simulated annealing, graded direction</td><td>draft, CI green, figures judged good</td><td>your review</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/215">#215</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/tile-single-assignment-pr/">tile-single-assignment-pr</a></td></tr>
+<tr><td>A3</td><td>PR 216 supplied adjacency</td><td>draft, CI green</td><td>your review</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/216">#216</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/tile-adjacency-pr/">tile-adjacency-pr</a></td></tr>
+<tr><td>A4</td><td>PR 217 tile size and hole counts</td><td>draft, CI green</td><td>your review</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/217">#217</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/tile-size-pr/">tile-size-pr</a></td></tr>
+<tr><td>A5</td><td>Merge A1 to A4 into <code>main</code></td><td>not started</td><td>A1 to A4 reviewed; retarget each PR to <code>main</code> before merging the one below it and do not delete the base branch first</td><td>merge each into <code>main</code> in order</td></tr>
+</table>
+<p>Open points inside the stack: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the <code>tile_count</code> warning agreed with you; <code>tile_size_expansion=&quot;shared&quot;</code> does not work yet (removal PR 1).</p>
+<h3>B. Independent PRs (any time)</h3>
+<table>
+<tr><th>item</th><th>state</th><th>needs</th><th>links</th></tr>
+<tr><td>PR 219 <code>to_geojson</code> on every cartogram result</td><td>draft, CI green</td><td>your review</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/219">#219</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/cartogram-to-geojson-pr/">report</a></td></tr>
+<tr><td>PR 213 <code>compact_coverage</code> (closes #212)</td><td>draft, CI green</td><td>your review; open point: thin arms and county-scale run time</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/213">#213</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/compaction/">compaction</a></td></tr>
+<tr><td>Issue 220 save/load for Voronoi and noncontiguous</td><td>issue</td><td>not scheduled</td><td><a href="https://github.com/bright-fakl/carto-flow/issues/220">#220</a></td></tr>
+</table>
+<h3>C. Removing grid and mosaic (needs A5 for PR 1 on)</h3>
+<table>
+<tr><th>step</th><th>content</th><th>needs</th></tr>
+<tr><td>C0</td><td>Answer decisions 1 and 2; close #206 and #207 now</td><td>you</td></tr>
+<tr><td>C1</td><td>PR 1: tiles parity (symbol order, <code>group_index</code> with <code>tile_count</code>, displacement vectors, <code>shared</code>, <code>size_normalization</code>, progress messages)</td><td>A5</td></tr>
+<tr><td>C2</td><td>PR 2: decouple <code>tiles</code> from mosaic code, load saved grid and mosaic results as tiles</td><td>C1</td></tr>
+<tr><td>C3</td><td>PR 3: preset, README, docs and examples use <code>tiles</code></td><td>C2</td></tr>
+<tr><td>C4</td><td>PR 4: tag, remove grid and mosaic; closes #198; #208 closes after A5</td><td>C3</td></tr>
+<tr><td>C5</td><td>PR 5: migration guide for 3.0 (also notes the <code>to_geojson</code> and <code>tile_size</code> additions)</td><td>C4</td></tr>
+<tr><td>C6</td><td>Optional PR 6: run time on large inputs</td><td>A5; not blocking unless you decide so (decision D3)</td></tr>
+<tr><td>C7</td><td>D4: keep part of #205 for Voronoi only if measured; otherwise close #205 and #191</td><td>C4</td></tr>
+<tr><td>C8</td><td>D11: remove the <code>CirclePacking*</code> aliases (small PR)</td><td>independent</td></tr>
+<tr><td>C9</td><td>D12: delete the untracked <code>src/carto_flow/mosaic_cartogram/</code> and branches of 204, 206, 207</td><td>your confirmation</td></tr>
+</table>
+<h3>D. Tile editing (needs decision 3)</h3>
+<table>
+<tr><th>step</th><th>content</th><th>needs</th></tr>
+<tr><td>D1</td><td>Settle the format decisions; add the explicit edge list, <code>href</code> and GeoJSON export to the page (done)</td><td>you</td></tr>
+<tr><td>D2</td><td>#218: <code>to_tilegram</code> and <code>apply_tilegram</code> on <code>SymbolCartogram</code> (target 3.0.0)</td><td>A5, D1</td></tr>
+<tr><td>D3</td><td>New repository <code>tilegram-editor</code>: generic editor, notebook, web app and MCP use cases</td><td>D1; starts when you say so</td></tr>
+</table>
+<h3>E. Release 3.0.0</h3>
+<table>
+<tr><th>item</th><th>needs</th></tr>
+<tr><td>#202 flow maximum error plateau (decided to fix before 3.0)</td><td>not started; independent</td></tr>
+<tr><td>Symbol benchmarks on <code>tiles</code> only (part of #113)</td><td>C4</td></tr>
+<tr><td>Comparison workflow run (#75, #80)</td><td>all of the above except the migration guide; run only after the remaining 3.0.0 issues are done</td></tr>
+<tr><td><code>migrating-to-3.0.md</code>, CHANGELOG review</td><td>C5</td></tr>
+<tr><td>Release 3.0.0; closes #159</td><td>everything above</td></tr>
+</table>
+<h3>F. After 3.0.0</h3>
+<p>#209 nested group cartogram; #163, #164 rectangles; #135 water landmarks; #113 other cartogram benchmarks; #92 audience and web app; #90 anisotropy; #89 sphere; #79 rubber sheet; #75 GSM solver (report exploration-overview is on hold for it); #220.</p>
+<h2>4. Open issues, one line each</h2>
+<table>
+<tr><th>issue</th><th>state</th></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/220">#220</a> save/load Voronoi, noncontiguous</td><td>after 3.0.0</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/218">#218</a> hand-edited tile positions</td><td>3.0.0, D2</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/212">#212</a> compaction</td><td>closes with #213</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/209">#209</a> nested group cartogram</td><td>after 3.0.0; update references to 198, 207</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/208">#208</a> one tile algorithm</td><td>implemented by A1 to A4; close at A5</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/202">#202</a> flow plateau</td><td>3.0.0, not started</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/198">#198</a> grid margin tiles</td><td>closes with C4</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/191">#191</a> repair_contiguity</td><td>decided at C7</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/164">#164</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a> rectangles</td><td>your decision, later</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/159">#159</a> tilings by isotile</td><td>closes at the release</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a> water landmarks</td><td>after 3.0.0</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/113">#113</a> benchmarks</td><td>symbol part after C4, rest later</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/92">#92</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/90">#90</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/79">#79</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/75">#75</a></td><td>after 3.0.0</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/80">#80</a> comparison</td><td>the run is part of the release</td></tr>
+</table>
+<p>Open PRs not in sections A and B: <a href="https://github.com/bright-fakl/carto-flow/pull/207">#207</a> (grid energy, draft, to close), <a href="https://github.com/bright-fakl/carto-flow/pull/206">#206</a> (grid one-tile gap, to close), <a href="https://github.com/bright-fakl/carto-flow/pull/205">#205</a> (see C7). The isotile repository has no open PR or issue; isotile 0.1.0 is released.</p>
+<h2>5. Not verified when this page was written</h2>
+<ul><li>Time and decisions of the remaining flow work (#202).</li><li>The state of the isotile GUI issues (#9, #4, #6) in the <code>isohedral-tiling-ui</code> repository.</li><li>Whether the five open PRs 205 to 207 still merge cleanly into <code>main</code>.</li></ul>
+<h2>6. Where things live</h2>
+<p>Dev reports: this repository. Memory and decisions of earlier sessions are not part of the repository; the dates of decisions are in the reports.</p>
+<h2>7. Reports: open ones and what to do</h2>
+<p>Counted from the report front matter: 23 explorations and proposals are not closed. Recommended statuses (apply with <code>--set-status</code>; I changed nothing yet).</p>
+<table>
+<tr><th>report</th><th>now</th><th>recommendation</th><th>reason</th></tr>
+<tr><td>exploration-overview</td><td>on-hold</td><td>keep</td><td>waits for #75</td></tr>
+<tr><td>flow-convergence-synthesis</td><td>open</td><td>keep until #202</td><td>the synthesis of what is open</td></tr>
+<tr><td>mosaic-distance-normalisation</td><td>on-hold</td><td><code>no-action</code> at C4</td><td>mosaic is removed</td></tr>
+<tr><td>isotile-release-readiness</td><td>open</td><td><code>led-to</code> isotile-release-0-1-0-pr</td><td>isotile 0.1.0 released 2026-10-29</td></tr>
+<tr><td>proposal-isohedral-tiling-library</td><td>open</td><td><code>led-to</code> isotile-phase-1-pr</td><td>phases 1 to 4 merged</td></tr>
+<tr><td>proposal-isotile-adoption</td><td>open</td><td><code>led-to</code> isotile-adoption-step-3-pr</td><td>adopted</td></tr>
+<tr><td>proposal-isotile-gui</td><td>open</td><td><code>led-to</code> isotile-gui-port-pr</td><td>ported and deployed</td></tr>
+<tr><td>surface-tension-prototype, surface-tension-foam, surface-tension-speed, surface-tension-speed-2</td><td>open</td><td><code>led-to</code> compaction</td><td>PR 213 and issue 212</td></tr>
+<tr><td>tile-layout-unification</td><td>open</td><td><code>led-to</code> tile-single-assignment-pr after A5</td><td>implemented by the stack</td></tr>
+<tr><td>tile-contacts-prototype, tile-layout-review, tile-rules-prototype</td><td>open, kind <code>investigation</code> (not valid; the builder warns)</td><td>kind <code>exploration</code>, <code>superseded</code> by tile-single-assignment-pr</td><td>the rule prototypes were replaced by 215</td></tr>
+<tr><td>tile-direction</td><td>open</td><td><code>led-to</code> tile-single-assignment-pr</td><td>graded direction is in 215</td></tr>
+<tr><td>tile-border-weight</td><td>open</td><td><code>no-action</code></td><td>no weight rule was clearly better; 215 unchanged</td></tr>
+<tr><td>tile-quality</td><td>open</td><td><code>led-to</code> tile-single-assignment-pr</td><td>error rates behind 215</td></tr>
+<tr><td>tile-references</td><td>open</td><td><code>no-action</code> (reference data) or <code>led-to</code> 215</td><td>your call: the drawn references are ground truth, not a change</td></tr>
+<tr><td>tile-grouped, tile-parity</td><td>open</td><td><code>led-to</code> remove-grid-mosaic-proposal</td><td>its findings are the basis of the plan</td></tr>
+<tr><td>remove-grid-mosaic-proposal</td><td>open</td><td>keep</td><td>decisions D1 to D13</td></tr>
+<tr><td>tilegram-format-proposal</td><td>open</td><td>keep</td><td>decisions of section 1</td></tr>
+</table>
+<h2>8. Clean-up</h2>
+<table>
+<tr><th>item</th><th>state</th></tr>
+<tr><td>Untracked directories in the carto-flow checkout: <code>.kilo/</code>, <code>_deferred/</code>, <code>data/</code>, <code>notebooks/</code>, <code>plans/</code>, <code>src/carto_flow/mosaic_cartogram/</code></td><td><code>mosaic_cartogram/</code> is superseded (C9); the others are yours to decide, none is tracked</td></tr>
+<tr><td>17 agent worktrees under <code>.claude/worktrees</code> and 23 worktrees overall</td><td>remove finished ones after your confirmation</td></tr>
+<tr><td>Remote branches of merged PRs</td><td>not deleted</td></tr>
+<tr><td>Squash title of #181 (still says <code>validity=&quot;quadtree&quot;</code>)</td><td>stale</td></tr>
+<tr><td><code>PRs 206/207 branches</code></td><td>with C9</td></tr>
+<tr><td>isotile GUI: staging Space <code>devfakl/isohedral-tiling-ui-staging</code>, issues #9, #4, #6</td><td>to check</td></tr>
+</table>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
