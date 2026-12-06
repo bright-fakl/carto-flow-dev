@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-06 12:30
+date: 2026-12-06 13:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -74,7 +74,11 @@ Open points inside the stack: run time above about 1800 regions (3100 counties i
 | [#206](https://github.com/bright-fakl/carto-flow/pull/206) | grid layout closes a one-tile gap between region groups (fixes #198) | close: same reason; #198 closes with C4 | you | [grid-island-fix-pr](https://bright-fakl.github.io/carto-flow-dev/grid-island-fix-pr/) |
 | [#205](https://github.com/bright-fakl/carto-flow/pull/205) | `repair_contiguity` follows only chains that can still reach the main body (fixes #191) | decide at C7: keep for Voronoi only if measured, otherwise close | you | [repair-contiguity-search-pr](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) |
 
-Nothing else depends on closing #206 and #207; they can be closed as soon as you confirm that grid is removed.
+State on 2026-12-06 (reports of 2026-11-01 to 11-03, numbers not re-measured on current `main`):
+
+- #206 is ready for review and its checks passed, but it conflicts with `main`. Its report says the acceptance of #198 is not met: the mean distance over 180 runs improves only from 0.898 to 0.893 (one case, tree, improves clearly, 1.676 to 1.204); 5 cases get a worse distance and 9 a worse touching count.
+- #207 is a draft built on #206, conflicts with `main` and has a failing check. Its report shows larger gains (distance 0.898 to 0.793, touching pairs 68.4 to 71.8 of 109, no repairs needed) at 1.48 times the run time, and it changes the default of the grid layout. It has not been reviewed.
+- Neither is a confirmed improvement that was agreed to land. Landing them before the tag would need rebases, review and, for #207, a decision on its new default, for a layout that is removed in the same release. Recommendation: do not land them; close both and keep their branches (tag each, for example `archive/grid-island-fix`, `archive/grid-energy`) so the work can be found with the 2.x tag.
 
 ### C. Removing grid and mosaic (needs A5 for PR 1 on)
 

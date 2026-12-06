@@ -81,7 +81,7 @@
 <dt>Topic</dt><dd>infra</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../tilegram-format-proposal/index.html">&quot;Tilegram document format&quot;</a> <span class="meta">(proposal)</span></dd>
-<dt>Created</dt><dd>2026-12-06 12:30</dd>
+<dt>Created</dt><dd>2026-12-06 13:00</dd>
 </dl>
 <p class="desc">Every open PR, issue, decision and report, in dependency order, with links; the single place to see what is outstanding.</p>
 <p>State on 2026-12-06. All draft PRs below pass CI. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.</p>
@@ -134,7 +134,8 @@
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/pull/206">#206</a></td><td>grid layout closes a one-tile gap between region groups (fixes #198)</td><td>close: same reason; #198 closes with C4</td><td>you</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/grid-island-fix-pr/">grid-island-fix-pr</a></td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/pull/205">#205</a></td><td><code>repair_contiguity</code> follows only chains that can still reach the main body (fixes #191)</td><td>decide at C7: keep for Voronoi only if measured, otherwise close</td><td>you</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/">repair-contiguity-search-pr</a></td></tr>
 </table>
-<p>Nothing else depends on closing #206 and #207; they can be closed as soon as you confirm that grid is removed.</p>
+<p>State on 2026-12-06 (reports of 2026-11-01 to 11-03, numbers not re-measured on current <code>main</code>):</p>
+<ul><li>#206 is ready for review and its checks passed, but it conflicts with <code>main</code>. Its report says the acceptance of #198 is not met: the mean distance over 180 runs improves only from 0.898 to 0.893 (one case, tree, improves clearly, 1.676 to 1.204); 5 cases get a worse distance and 9 a worse touching count.</li><li>#207 is a draft built on #206, conflicts with <code>main</code> and has a failing check. Its report shows larger gains (distance 0.898 to 0.793, touching pairs 68.4 to 71.8 of 109, no repairs needed) at 1.48 times the run time, and it changes the default of the grid layout. It has not been reviewed.</li><li>Neither is a confirmed improvement that was agreed to land. Landing them before the tag would need rebases, review and, for #207, a decision on its new default, for a layout that is removed in the same release. Recommendation: do not land them; close both and keep their branches (tag each, for example <code>archive/grid-island-fix</code>, <code>archive/grid-energy</code>) so the work can be found with the 2.x tag.</li></ul>
 <h3>C. Removing grid and mosaic (needs A5 for PR 1 on)</h3>
 <table>
 <tr><th>step</th><th>content</th><th>needs</th></tr>
