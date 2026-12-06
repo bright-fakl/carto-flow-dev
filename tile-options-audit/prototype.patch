@@ -1,0 +1,67 @@
+diff --git a/src/carto_flow/symbol_cartogram/layouts/tiles/__init__.py b/src/carto_flow/symbol_cartogram/layouts/tiles/__init__.py
+index 0168934..519e881 100644
+--- a/src/carto_flow/symbol_cartogram/layouts/tiles/__init__.py
++++ b/src/carto_flow/symbol_cartogram/layouts/tiles/__init__.py
+@@ -429,12 +429,21 @@ class TileLayout(Layout):
+         label: NDArray[np.intp]
+         allowed: NDArray[np.intp]
+         if plain:
+-            if opts.compactness != TileLayoutOptions.compactness or opts.components != TileLayoutOptions.components:
++            if False:
+                 warnings.warn(
+                     "compactness and components apply only with tile_count or group_by and are ignored",
+                     UserWarning,
+                     stacklevel=3,
+                 )
++            import os
++            allowed_mask = foreign_mask = None
++            if os.environ.get("PROTO") == "1":
++                size_p = allocation_size(n, n_lattice, opts.compactness)
++                alloc = allocate_tiles(outlines, need, centers, tiling_result.adjacency, size_p, opts.components)
++                allowed_mask = np.zeros(n_lattice, dtype=bool)
++                allowed_mask[alloc.tiles] = True
++                foreign_mask = alloc.part_of_tile[None, :] != piece_part[:, None]
++                foreign_mask |= ~allowed_mask[None, :]
+             tile_of = assign_single(
+                 piece_geom,
+                 working,
+@@ -444,6 +453,8 @@ class TileLayout(Layout):
+                 tiling_result.polygons,
+                 step,
+                 None if links is None else links[np.ix_(piece_unit_arr, piece_unit_arr)],
++                allowed_mask,
++                foreign_mask,
+             )
+             label = np.full(n_lattice, RESERVE, dtype=np.intp)
+             label[tile_of] = np.arange(n_pieces)
+diff --git a/src/carto_flow/symbol_cartogram/layouts/tiles/_single.py b/src/carto_flow/symbol_cartogram/layouts/tiles/_single.py
+index d82e109..725d628 100644
+--- a/src/carto_flow/symbol_cartogram/layouts/tiles/_single.py
++++ b/src/carto_flow/symbol_cartogram/layouts/tiles/_single.py
+@@ -326,6 +326,8 @@ def assign_single(
+     polygons: Sequence,
+     step: float,
+     links: NDArray[np.float64] | None = None,
++    allowed: NDArray[np.bool_] | None = None,
++    foreign: NDArray[np.bool_] | None = None,
+ ) -> NDArray[np.intp]:
+     """Tile of each region, one tile per region.
+ 
+@@ -363,9 +365,16 @@ def assign_single(
+         Tile of each region.
+     """
+     problem = _Problem(geometries, working, part, centers, nbrs, polygons, step, links)
++    block = np.zeros_like(problem.cost, dtype=bool)
++    if allowed is not None:
++        block |= ~allowed[None, :]
++    if foreign is not None:
++        block |= foreign
++    problem.cost = np.where(block, problem.cost + 1e4, problem.cost)
++    problem.block = block
+     regions, tiles = linear_sum_assignment(problem.cost)
+     start = np.empty(problem.n, dtype=np.int64)
+     start[regions] = tiles
+     if problem.n < 2:
+         return start.astype(np.intp)
+-    return _best_of_runs(problem.terms(), start, problem.reach(start)).astype(np.intp)
++    return _best_of_runs(problem.terms(), start, problem.reach(start) & ~block).astype(np.intp)

@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Tiles layout: options by input type, and compactness and components for single tiles&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Tiles layout: options by input type, and compactness and components for single tiles&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../tile-single-assignment-pr/index.html">&quot;Tiles layout: one tile per region by annealing&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-parity/index.html">&quot;Tiles layout against grid and mosaic: features and options&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Created</dt><dd>2026-12-06 14:00</dd>
+<dt>Before</dt><dd>feat/tiles-size, bc3f5f9 (the stack of carto-flow#215 to #217)</dd>
+<dt>After</dt><dd>prototype patch on bc3f5f9 (not a branch, <code>prototype.patch</code>)</dd>
+<dt>Inputs</dt><dd>US states, Europe, Africa, Asia, South America, North America (one tile per region); hexagon lattice; Asia with <code>tile_count</code> for the check of components. Numbers are counts, no figures were judged.</dd>
+</dl>
+<p class="desc">Which TileLayout and pipeline options apply with one tile per region, group_by and tile_count, and a prototype that applies compactness and components to one tile per region, measured on six maps.</p>
+<h2>Options by input type (bc3f5f9)</h2>
+<table>
+<tr><th>option</th><th>one tile per region</th><th><code>group_by</code></th><th><code>tile_count</code></th></tr>
+<tr><td><code>tiling</code>, <code>rotation</code>, <code>offset</code>, <code>spacing</code>, <code>tile_size</code></td><td>applies</td><td>applies</td><td>applies</td></tr>
+<tr><td><code>pre_morph</code>, <code>morph_options</code></td><td>applies</td><td>applies</td><td>applies</td></tr>
+<tr><td><code>compactness</code></td><td>ignored, with a warning</td><td>applies</td><td>applies</td></tr>
+<tr><td><code>components</code></td><td>ignored, with a warning</td><td>applies</td><td>applies</td></tr>
+<tr><td>supplied <code>adjacency</code></td><td>applies</td><td>arranges the members of each group only</td><td>ignored, with a warning</td></tr>
+<tr><td><code>tile_size_expansion=&quot;shared&quot;</code></td><td>not relevant</td><td>not relevant</td><td>no effect (defect)</td></tr>
+<tr><td><code>size_normalization</code></td><td>no effect (gap, D13 of the removal plan)</td><td>no effect</td><td>no effect</td></tr>
+<tr><td><code>distance_tolerance</code>, <code>adjacency_mode</code></td><td>no effect</td><td>no effect</td><td>no effect</td></tr>
+</table>
+<p>Behavior that has no option and exists on one path only: the shape-aware annealing (kept borders, open coasts, direction, one piece per land mass) runs with one tile per region; transport, swap and chain repair run with <code>group_by</code> and <code>tile_count</code>.</p>
+<p>The path follows from the options: <code>group_by</code>, or any count above one, takes the allocation path. A <code>tile_count</code> column that is 1 everywhere takes the single path.</p>
+<h2>Check of <code>components</code> (210 against the stack)</h2>
+<p><code>components_check.py</code> on Asia with one tile per region and with <code>tile_count</code>:</p>
+<table>
+<tr><th></th><th>210 (2528f49)</th><th>stack (bc3f5f9)</th></tr>
+<tr><td>one tile per region</td><td>the three values give different tile sets</td><td>identical tile sets, warning</td></tr>
+<tr><td><code>tile_count</code></td><td>different</td><td>different</td></tr>
+</table>
+<h2>Prototype: compactness and components for one tile per region</h2>
+<p><code>prototype.patch</code> runs the allocation of the grouped path first (the usable tiles by compactness, and the land mass each tile belongs to), then restricts the annealing and its start to those tiles and lets each region use tiles of its own land mass only. <code>proto_run.py</code> measures it. Counts of neighbor pairs kept of those in the input, contacts the input does not have, and regions touching no true neighbor.</p>
+<table>
+<tr><th>map</th><th>current</th><th>c = 0</th><th>c = 0.5</th><th>c = 0.75</th><th>c = 1</th></tr>
+<tr><td>states, kept / false</td><td>91 of 107 / 18</td><td>91 / 18</td><td>88 / 28</td><td>87 / 28</td><td>80 / 35</td></tr>
+<tr><td>Europe</td><td>55 of 71 / 16</td><td>55 / 17</td><td>55 / 16</td><td>52 / 24</td><td>49 / 34</td></tr>
+<tr><td>Africa</td><td>84 of 109 / 32</td><td>84 / 32</td><td>84 / 31</td><td>81 / 37</td><td>79 / 44</td></tr>
+<tr><td>Asia</td><td>57 of 76 / 24</td><td>52 / 20</td><td>55 / 32</td><td>56 / 32</td><td>53 / 44</td></tr>
+<tr><td>South America</td><td>18 of 23 / 2</td><td>18 / 2</td><td>16 / 5</td><td>16 / 5</td><td>15 / 7</td></tr>
+<tr><td>North America</td><td>12 of 12 / 13</td><td>12 / 5</td><td>11 / 11</td><td>10 / 20</td><td>9 / 26</td></tr>
+</table>
+<p>No enclosed unused tiles in any run except North America at 0.75 with <code>connected</code> (2). Compactness 0 gives the current results, within the noise of Asia and North America. Compactness costs neighbor pairs and adds contacts the input does not have, step by step.</p>
+<p>Components at compactness 0.5 (kept / false): Europe separate 55 / 16, connected 56 / 16, spaced 55 / 16; Asia 55 / 32, 55 / 30, 60 / 26; North America 11 / 11, 10 / 11, 10 / 6; Africa the same for all three.</p>
+<h2>What this shows</h2>
+<ul><li>Applying both options to one tile per region is a small change: the allocation of the grouped path gives the allowed tiles, and a mask on the cost and the annealing&#x27;s reach enforces them. It runs as fast as the current path.</li><li>The default of <code>compactness</code> cannot be the same for all paths without a loss: 0.75 loses 4 pairs and adds 10 contacts on the states; the grouped paths need spare-tile limits to stay contiguous. A default that follows the path, or a lower common default measured on the grouped inputs, is needed.</li><li><code>components</code> changes the placement of islands a little on these maps; the effect on kept pairs is between minus 2 and plus 5 and not consistent. No figures were judged.</li><li>The contact cost between land masses (the <code>FOREIGN</code> term of the annealing) and <code>connected</code> pull in opposite directions: <code>connected</code> puts islands against the main block and the energy counts those contacts as false.</li></ul>
+<h2>Not checked</h2>
+<ul><li>Grouped inputs with a lower common compactness default.</li><li>Figures of the prototype layouts.</li><li>Counties and districts as one tile per region with these options.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

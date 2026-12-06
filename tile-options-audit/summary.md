@@ -1,0 +1,68 @@
+---
+title: "Tiles layout: options by input type, and compactness and components for single tiles"
+description: Which TileLayout and pipeline options apply with one tile per region, group_by and tile_count, and a prototype that applies compactness and components to one tile per region, measured on six maps.
+kind: exploration
+topic: symbol
+project: carto-flow
+related: tile-single-assignment-pr, tile-parity
+date: 2026-12-06 14:00
+before: feat/tiles-size, bc3f5f9 (the stack of carto-flow#215 to #217)
+after: prototype patch on bc3f5f9 (not a branch, `prototype.patch`)
+inputs: US states, Europe, Africa, Asia, South America, North America (one tile per region); hexagon lattice; Asia with `tile_count` for the check of components. Numbers are counts, no figures were judged.
+---
+
+## Options by input type (bc3f5f9)
+
+| option | one tile per region | `group_by` | `tile_count` |
+|---|---|---|---|
+| `tiling`, `rotation`, `offset`, `spacing`, `tile_size` | applies | applies | applies |
+| `pre_morph`, `morph_options` | applies | applies | applies |
+| `compactness` | ignored, with a warning | applies | applies |
+| `components` | ignored, with a warning | applies | applies |
+| supplied `adjacency` | applies | arranges the members of each group only | ignored, with a warning |
+| `tile_size_expansion="shared"` | not relevant | not relevant | no effect (defect) |
+| `size_normalization` | no effect (gap, D13 of the removal plan) | no effect | no effect |
+| `distance_tolerance`, `adjacency_mode` | no effect | no effect | no effect |
+
+Behavior that has no option and exists on one path only: the shape-aware annealing (kept borders, open coasts, direction, one piece per land mass) runs with one tile per region; transport, swap and chain repair run with `group_by` and `tile_count`.
+
+The path follows from the options: `group_by`, or any count above one, takes the allocation path. A `tile_count` column that is 1 everywhere takes the single path.
+
+## Check of `components` (210 against the stack)
+
+`components_check.py` on Asia with one tile per region and with `tile_count`:
+
+| | 210 (2528f49) | stack (bc3f5f9) |
+|---|---|---|
+| one tile per region | the three values give different tile sets | identical tile sets, warning |
+| `tile_count` | different | different |
+
+## Prototype: compactness and components for one tile per region
+
+`prototype.patch` runs the allocation of the grouped path first (the usable tiles by compactness, and the land mass each tile belongs to), then restricts the annealing and its start to those tiles and lets each region use tiles of its own land mass only. `proto_run.py` measures it. Counts of neighbor pairs kept of those in the input, contacts the input does not have, and regions touching no true neighbor.
+
+| map | current | c = 0 | c = 0.5 | c = 0.75 | c = 1 |
+|---|---|---|---|---|---|
+| states, kept / false | 91 of 107 / 18 | 91 / 18 | 88 / 28 | 87 / 28 | 80 / 35 |
+| Europe | 55 of 71 / 16 | 55 / 17 | 55 / 16 | 52 / 24 | 49 / 34 |
+| Africa | 84 of 109 / 32 | 84 / 32 | 84 / 31 | 81 / 37 | 79 / 44 |
+| Asia | 57 of 76 / 24 | 52 / 20 | 55 / 32 | 56 / 32 | 53 / 44 |
+| South America | 18 of 23 / 2 | 18 / 2 | 16 / 5 | 16 / 5 | 15 / 7 |
+| North America | 12 of 12 / 13 | 12 / 5 | 11 / 11 | 10 / 20 | 9 / 26 |
+
+No enclosed unused tiles in any run except North America at 0.75 with `connected` (2). Compactness 0 gives the current results, within the noise of Asia and North America. Compactness costs neighbor pairs and adds contacts the input does not have, step by step.
+
+Components at compactness 0.5 (kept / false): Europe separate 55 / 16, connected 56 / 16, spaced 55 / 16; Asia 55 / 32, 55 / 30, 60 / 26; North America 11 / 11, 10 / 11, 10 / 6; Africa the same for all three.
+
+## What this shows
+
+- Applying both options to one tile per region is a small change: the allocation of the grouped path gives the allowed tiles, and a mask on the cost and the annealing's reach enforces them. It runs as fast as the current path.
+- The default of `compactness` cannot be the same for all paths without a loss: 0.75 loses 4 pairs and adds 10 contacts on the states; the grouped paths need spare-tile limits to stay contiguous. A default that follows the path, or a lower common default measured on the grouped inputs, is needed.
+- `components` changes the placement of islands a little on these maps; the effect on kept pairs is between minus 2 and plus 5 and not consistent. No figures were judged.
+- The contact cost between land masses (the `FOREIGN` term of the annealing) and `connected` pull in opposite directions: `connected` puts islands against the main block and the energy counts those contacts as false.
+
+## Not checked
+
+- Grouped inputs with a lower common compactness default.
+- Figures of the prototype layouts.
+- Counties and districts as one tile per region with these options.
