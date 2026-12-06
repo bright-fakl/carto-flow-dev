@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>tile-options-pr</title>
+<title>PR #222: &quot;Tiles layout: options for every input&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,14 +74,72 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>tile-options-pr</h1>
+<h1>PR #222: &quot;Tiles layout: options for every input&quot;</h1>
 <dl class="meta-list">
-<dt>Kind</dt><dd>exploration</dd>
+<dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../tile-options-audit/index.html">&quot;Tiles layout: options by input type, and compactness and components for single tiles&quot;</a> <span class="meta">(exploration)</span><br><a href="../tile-size-pr/index.html">&quot;Tiles layout: tile size option and hole counts&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/222">https://github.com/bright-fakl/carto-flow/pull/222</a></dd>
+<dt>Branch</dt><dd>feat/tiles-options</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-06 17:15</dd>
+<dt>Before</dt><dd>main, 320d51b</dd>
+<dt>After</dt><dd>feat/tiles-options, 7e8d9f5 (draft)</dd>
+<dt>Inputs</dt><dd>US states (one tile per region, grouped by region, as tile_count with House seats), Europe, Africa, Asia, South America, North America, counties of Massachusetts and Maryland, districts of Illinois, Michigan and Virginia; hexagon lattice.</dd>
 </dl>
-
-
+<p class="desc">Tile-level sizes (size_normalization, tile_size_expansion), symbols in input order with group_index and correct displacement vectors, and compactness and components for one tile per region.</p>
+<h2>Change</h2>
+<p>Three commits on <code>main</code>, in this order.</p>
+<ol><li>Tile-level sizes. <code>TileLayout</code> draws the symbols from <code>data.sizes</code> (sizes of the tiles), not from the region sizes. The tile has the area of the largest symbol. The default <code>size_normalization</code> of the layout is <code>&quot;max&quot;</code> (largest symbol = mean area of a needed tile, the previous tile size); <code>&quot;total&quot;</code> gives larger tiles when the sizes differ; <code>tile_size_expansion=&quot;shared&quot;</code> with <code>tile_count</code> makes the symbols of a region with k tiles <code>1 / sqrt(k)</code> times as large. A given <code>tile_size</code> replaces <code>size_normalization</code>. Same behavior with one tile per region, <code>tile_count</code> and <code>group_by</code>.</li><li>Symbols in input row order, <code>group_index</code> with <code>tile_count</code>, <code>get_displacement_vectors()</code> and <code>plot_displacement</code> by <code>source_indices</code> (also fixes <code>tile_count</code>, and <code>MosaicLayout</code> with a tile count).</li><li><code>compactness</code> and <code>components</code> for one tile per region. <code>compactness=None</code> is the default of the input: 0.75 with <code>tile_count</code> or <code>group_by</code>, 0 with one tile per region. With one tile per region, 0 and <code>&quot;separate&quot;</code> restrict nothing (the previous layout); a larger value, or <code>&quot;connected&quot;</code> or <code>&quot;spaced&quot;</code>, uses the allocation of the tile-count path and limits each region to the usable tiles of its own land part. The warning that both are ignored is removed.</li></ol>
+<p>Not changed: neighbor tests (decision 8), <code>distance_tolerance</code>, <code>adjacency_mode</code>.</p>
+<h2>Default options give the same tiles as <code>main</code></h2>
+<p><code>same_tiles.py</code> saves the tile of every region on <code>main</code> and compares it with the branch. 33 single-tile inputs of the tile-quality harness (11 maps: US states, five continents, five single states; 12 district sets; 10 county sets) and 16 grouped and tile-count inputs (districts, divisions, regions, world, four state groups, seats, three population tile counts, four county tile counts): identical on all 49, after each of the three commits. The test inputs use no size column; the sized cases are in the figures below and change by design.</p>
+<h2>1. Sizes</h2>
+<p>Before: any <code>size_normalization</code>, and <code>copied</code>, give the left panel (the options had no effect). After: right panel. Tile size is <code>TileMetrics.tile_size</code>. Tiles drawn are the tiles used.</p>
+<div class="figure">
+<img src="fig_size.png" alt="size options">
+<p class="caption">Left before, right after. Rows 1 and 2: states with size = Population, one tile per region and grouped by region, <code>size_normalization</code> max against total (the tile size is 2.4 times larger, the tile area 5.9 times; the layout covers far more than the land). Rows 3 and 4: House seats, <code>tile_size_expansion</code> copied against shared, without and with a size column (with Population, the shared symbols are about equal because the population follows the seats).</p>
+</div>
+<h2>2. Symbol order and displacement</h2>
+<p><code>plot_displacement</code> with the states (size = Population) and the House seats (<code>tile_count</code>), before and after.</p>
+<div class="figure">
+<img src="fig_displacement_before.png" alt="displacement before">
+<p class="caption">Before: arrows join symbols to the wrong regions; <code>tile_count</code> raises <code>ValueError</code>.</p>
+</div>
+<div class="figure">
+<img src="fig_displacement_after.png" alt="displacement after">
+<p class="caption">After: each arrow starts at the centroid of the region of its symbol.</p>
+</div>
+<p>Tests check, for one tile per region, <code>group_by</code> and <code>tile_count</code>: <code>symbols[&quot;original_index&quot;]</code> is non-decreasing (the identity without <code>tile_count</code>), <code>tiles_gdf</code> has the same order, <code>get_displacement_vectors()</code> equals symbol position minus the centroid of the region and matches the <code>_displacement</code> column, <code>group_index</code> is the group (<code>group_by</code>), the region (<code>tile_count</code>), and absent otherwise.</p>
+<h2>3. Compactness and components for one tile per region</h2>
+<p>Before: the options were ignored (the left panel is the default, which is unchanged). <code>compactness_measure.py</code> (<code>compactness.txt</code>) measures 11 inputs at default, 0.25, 0.5, 0.75, 1 and, at 0.5, <code>connected</code> and <code>spaced</code>: neighbor pairs of the input kept, contacts the input does not have, regions touching no true neighbor, enclosed unused tiles, split land masses.</p>
+<div class="figure">
+<img src="fig_compactness.png" alt="compactness">
+<p class="caption">States, Europe and North America at the default (the layout of earlier versions) and compactness 0.5, 0.75 and 1.</p>
+</div>
+<div class="figure">
+<img src="fig_components.png" alt="components">
+<p class="caption">Asia, North America and Europe at the default and at compactness 0.5 with <code>separate</code>, <code>connected</code> and <code>spaced</code>.</p>
+</div>
+<p>Measures over the 11 inputs (kept neighbor pairs of the input in total, false contacts in total):</p>
+<table>
+<tr><th>config</th><th>kept / pairs</th><th>false contacts</th></tr>
+<tr><td>default</td><td>437 / 536</td><td>126</td></tr>
+<tr><td>0.25</td><td>430 / 536</td><td>127</td></tr>
+<tr><td>0.5</td><td>429 / 536</td><td>144</td></tr>
+<tr><td>0.75</td><td>418 / 536</td><td>177</td></tr>
+<tr><td>1</td><td>387 / 536</td><td>241</td></tr>
+<tr><td>0.5 connected</td><td>430 / 536</td><td>139</td></tr>
+<tr><td>0.5 spaced</td><td>434 / 536</td><td>130</td></tr>
+</table>
+<ul><li>The counts of the options audit hold on the branch: compactness costs neighbor pairs and adds contacts the input does not have, step by step. At 1, the counties of Maryland keep 24 of 35 pairs (33 at the default) with 22 false contacts (5).</li><li>No enclosed unused tile over land in any run; one land mass is split at compactness 1 on North America and in <code>connected</code> at 0.5, and in Asia at all settings including the default (one of 6).</li><li><code>components</code> changes few tiles: the kept pairs differ by at most 5 between <code>separate</code>, <code>connected</code> and <code>spaced</code>. <code>spaced</code> leaves the island regions one tile apart and has the fewest false contacts on North America (6 against 11).</li><li>Run time is the same as the default (0.1 to 2.4 seconds on these inputs).</li></ul>
+<h2>Open points for the owner</h2>
+<ul><li><code>size_normalization=&quot;total&quot;</code> with a skewed size column enlarges the tiles by the ratio of the largest symbol to the one that <code>&quot;max&quot;</code> gives: the states with Population give 5.9 times the tile area, and the layout is far larger than the map. This follows D13 (the grid layout does the same); the default stays <code>&quot;max&quot;</code>.</li><li><code>size_normalization=&quot;total&quot;</code> with an explicit <code>tile_size</code>: the given size wins and there is no warning (D13 asked for one). The layout cannot tell whether <code>&quot;total&quot;</code> was passed or is the default of another layout; a warning needs a new field on <code>LayoutData</code>.</li><li>The default <code>compactness=None</code> is 0 on the single path, and 0 given explicitly equals it. A value just above 0 restricts regions to the tiles of their land part and differs a little from 0 (Asia, North America); the step at 0 is small in the measures.</li><li><code>get_displacement_vectors()</code> now follows <code>source_indices</code> for all layouts, which changes <code>MosaicLayout</code> results with a tile count from an error to a result.</li></ul>
+<h2>Checks</h2>
+<p><code>ruff check</code> and <code>ruff format --check</code> clean; the tiles tests and the 27 new tests pass, tests with <code>symbol</code>, <code>displacement</code> or <code>tiling</code> in their name pass (1146); mypy clean on Python 3.10. Docs build (<code>make docs-test</code>): see the PR.</p>
+<p>Scripts: <code>same_tiles.py</code>, <code>compactness_measure.py</code>, <code>figures.py</code>.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
