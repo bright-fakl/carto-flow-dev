@@ -69,12 +69,17 @@ For regular and isohedral tilings. A tile reference is `[i, j, k]`: cell `(i, j)
 
 ### Explicit
 
-For anything without a period, or a fixed set of cells (a given geographic grid, an aperiodic tiling). A tile reference is a string.
+For anything without a period, or a fixed set of cells (a given geographic grid, an aperiodic tiling). A tile reference is its index in `tiles`.
 
 ```json
 {"type": "explicit",
- "tiles": [{"id": "a1", "polygon": [[x, y], ...], "center": [x, y], "neighbors": ["a2", "b1"]}]}
+ "tiles": [{"polygon": [[x, y], ...], "center": [x, y], "id": "a1"}],
+ "edges": [[0, 1], [0, 5], [1, 2]],
+ "corner_edges": [[0, 6]]}
 ```
+
+- `edges` lists each pair of tiles that share an edge once, as indexes into `tiles`; `corner_edges` (optional) lists pairs that only share a corner. This is the sparse form of an adjacency matrix: a tile has 3 to 12 neighbors, so a dense matrix would grow with the square of the tile count (9 million cells for 3,000 tiles) while the list grows linearly (about 9,000 pairs, 100 KB).
+- `id` is optional and only for display; assignments refer to tiles by index.
 
 ## Regions, groups, relations, references
 
@@ -90,7 +95,7 @@ For anything without a period, or a fixed set of cells (a given geographic grid,
 - `tiles`: the number of tiles the region should have.
 - `scale`: size of the symbol relative to its tile, for display.
 - `relations.weight`: 0 to 1, how much the pair should touch; 1 if omitted. The editor can show pairs that do not touch and touching pairs that are not listed. carto-flow writes the supplied adjacency if there is one, else the shared border relative to the shorter outline.
-- `references`: any number of layers in the same coordinates (original map, morphed map, an earlier layout drawn as outlines). A shape may name a region, a group or nothing.
+- `references`: any number of layers in the same coordinates (original map, morphed map, an earlier layout drawn as outlines). A shape may name a region, a group or nothing. A layer holds either `shapes` or `href`, a relative path or URL of a separate GeoJSON file in the same coordinates with a region id in each feature's `id` or `properties.region`; this keeps large outlines out of the document.
 - `constraints`: `{"tile_counts": "fixed"}` (default) or `"free"`. With `fixed`, a returned document gives every region exactly `tiles` tiles. An editor may hold regions unplaced while editing.
 
 ## Assignment and edits
@@ -164,12 +169,17 @@ Polygons agree to better than 1e-9 of a tile (`checks.txt`). Separately, the per
 
 Examples: `states-hexagon.tilegram.json`, `states-triangle.tilegram.json`, `states-by-region.tilegram.json`, `house-seats.tilegram.json`. They contain no `ext`, `properties` or `edits`.
 
+## GeoJSON export
+
+A converter writes a GeoJSON FeatureCollection with one feature per region: the union of its tiles as a Polygon or MultiPolygon, `id` the region id, and `properties` holding `name`, `group`, `tiles` (count) and the region `properties`. It loses the lattice, relations, constraints and edits, so it is an output for maps and GIS tools, not an editing format. A reference layer with `href` uses the same shape in the other direction. The carto-flow call would be `cartogram.to_tilegram().to_geojson()`.
+
 ## Not verified
 
 - Applying a document back to a cartogram: nothing of the carto-flow side is implemented.
 - Isohedral types other than the six above, and curved edges.
 - Documents for thousands of regions.
-- Conversion to or from other tile map formats (for example HexJSON, which covers hexagon and square grids). An editor could import and export them; the core format does not depend on them.
+- HexJSON import and export (it covers hexagon and square grids only). An editor could offer it; the core format does not depend on it.
+- GeoJSON export is in 1.0, see below; it is not verified yet.
 
 ## Decisions
 

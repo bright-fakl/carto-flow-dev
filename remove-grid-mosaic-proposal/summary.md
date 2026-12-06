@@ -144,7 +144,7 @@ No flow or proportional cartogram code imports anything from the grid or mosaic 
 | `geo_utils.repair_group_assignment` | no caller in `src` today, independent of this removal |
 | `Tiling.tile_size_for_symbol_size`, `TilingResult.vertex_adjacency` | grid is the only layout using them. Public tiling API: keep |
 | `LayoutData.components`, `component_labels` | recommended: remove |
-| `default_size_normalization` | recommended: remove and resolve `None` to `"total"` |
+| `default_size_normalization` | keep: `tiles` and grid-style use `"max"` (D13) |
 
 ## 3. Capability gaps
 
@@ -160,7 +160,7 @@ No flow or proportional cartogram code imports anything from the grid or mosaic 
 | `fill_holes`, `min_hole_fraction`, `fix_islands` | part of the objective, no switch | small | drop |
 | `verbose` | none | none | drop |
 | `grid_size`, `symbol_shape`, `symbol_orientation` | none | none: stored, never read | drop |
-| `size_normalization` default `"max"`; `"total"` enlarges lattice and symbols | ignored (verified: same area and tile size for both) | the pipeline option stays (it sizes symbols for the other layouts); tiles ignore it because symbol scale comes from the lattice, so document that and set the whole-map scale with `tile_size` | keep the option; drop only grid's default `"max"` and its lattice-enlarging effect |
+| `size_normalization` default `"max"`; `"total"` enlarges lattice and symbols | ignored (verified: same area and tile size for both) | `"max"`: the largest symbol fills its tile, as in grid. `"total"`: symbol areas sum to the total geometry area and the lattice grows with them (grid: 1.7 times the area on a test map) | port: `tiles` honors the option by scaling the tile size, default `"max"`; `tile_size`, if given, wins and `"total"` then only warns. With `tile_count` and `group_by` the same rule applies to the tile-level sizes `prepare_layout_data` already computes (decision D13) |
 
 ### Mosaic options (`layouts/mosaic/__init__.py:323-505`)
 
@@ -260,7 +260,7 @@ Add a mosaic file saved with the current code to `tests/data/` before mosaic is 
 | `extra_tile_rings`, `min_overlap_frac` | remove; `compactness` controls spare tiles with `tile_count`/`group_by` |
 | `min_one_tile_per_region`, `hungarian_options`, `HungarianOptions` | remove |
 | grid `origin_weight`, `neighbor_weight`, `topology_weight`, `compactness`, `fill_holes`, `min_hole_fraction`, `fix_islands`, `verbose`, `grid_size`, `symbol_shape`, `symbol_orientation` | remove |
-| `size_normalization="total"` with grid | no effect; set `tile_size` |
+| `size_normalization="total"` with grid | same effect in `tiles` once ported (D13) |
 | `SymbolOrientation`, `SymbolShape` | remove; symbols follow the tile orientation as before |
 | `show_pool`, `core_edgecolor`, `ring_edgecolor`, `pool_linewidth` | remove |
 | code that indexes `result.symbols` by input row | unchanged for grid users if the order is ported; otherwise use `original_index` |
@@ -311,10 +311,11 @@ PR 5 can be folded into PR 4. PRs 3 and 4 can be one; two keep PR 4 to deletion 
 | D3 | Large inputs | do not block the removal; state measured times in docs and guide, improve in a separate PR. Block the release only if county maps with one tile per county must work in 3.0.0: grid and mosaic finish 3100 in about 60 s, tiles did not within 300 s when measured |
 | D4 | carto-flow#205 | keep the path pruning and the satellite fix for voronoi, without `retries`, only if voronoi runs with and without it justify the change; otherwise close 205 and 191 |
 | D5 | `SymbolShape`, `SymbolOrientation` | remove both |
-| D6 | Result classes and fields | one `TileLayoutResult` on `TiledLayoutResult`; one `allowed_tile_indices`; remove `show_pool`, `LayoutData.components`, `component_labels`, `default_size_normalization` |
+| D6 | Result classes and fields | one `TileLayoutResult` on `TiledLayoutResult`; one `allowed_tile_indices`; remove `show_pool`, `LayoutData.components`, `component_labels`; keep `default_size_normalization` (D13) |
 | D7 | `tile_size_expansion="shared"` | support it in tiles |
 | D8 | `distance_tolerance`, `adjacency_mode` in tiles | document that they do not apply; warn when `distance_tolerance` is set |
 | D9 | `pre_morph` default | keep False; mention it first in the mosaic migration |
 | D10 | `tile_map_cartogram` | keep name and signature, build on `TileLayout` |
 | D11 | `CirclePacking*` aliases (`layouts/packing/__init__.py:34-44` warns they go "in the next major release") and the `"topology"` key | outside this removal, but 3.0.0 is that release: remove the aliases in a small PR, or change the warning |
 | D12 | Untracked `src/carto_flow/mosaic_cartogram/`, branches of 204, 206, 207 | delete after the owner confirms nothing there is wanted |
+| D13 | `size_normalization` in `tiles` | honor it as in grid, default `"max"`; with `tile_count` and `group_by` apply it to tile-level sizes (largest tile symbol fills its tile; `"total"` scales the tile size so tile symbol areas sum to the geometry area); explicit `tile_size` wins |
