@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-06 16:50
+date: 2026-12-06 17:14
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -67,7 +67,7 @@ Open points inside the stack: run time above about 1800 regions (3100 counties i
 | item | state | needs | links |
 |---|---|---|---|
 | PR 219 `to_geojson` on every cartogram result | draft, CI green | your review | [#219](https://github.com/bright-fakl/carto-flow/pull/219), [report](https://bright-fakl.github.io/carto-flow-dev/cartogram-to-geojson-pr/) |
-| PR 213 `compact_coverage` (closes #212) | draft, CI green | your review; open point: thin arms and county-scale run time | [#213](https://github.com/bright-fakl/carto-flow/pull/213), [compaction](https://bright-fakl.github.io/carto-flow-dev/compaction/) |
+| PR 213 `compact_coverage` (closes #212) | draft, CI green, merged with `main`, documentation pass done (2026-12-06) | your review; open points: thin arms and county-scale run time; doubtful behaviors listed in the PR body (`allow_split` protects every border with open water at both ends, `coast_weight` effect depends on the coast share of vertices, peninsulas are never retracted) | [#213](https://github.com/bright-fakl/carto-flow/pull/213), [compaction](https://bright-fakl.github.io/carto-flow-dev/compaction/) |
 | Issue 220 save/load for Voronoi and noncontiguous | issue | not scheduled | [#220](https://github.com/bright-fakl/carto-flow/issues/220) |
 
 ### B2. Closed and open PRs of the grid layout
