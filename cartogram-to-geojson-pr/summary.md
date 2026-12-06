@@ -29,10 +29,11 @@ The figures are read from the GeoJSON text with `geopandas.read_file` and drawn 
 
 ## Checks
 
-- `tests/test_to_geojson.py` (9 tests): feature count and an attribute column equal those of `to_geodataframe` for all five classes and the written file equals the returned text; the CRS reads back equal for EPSG:3857 and ESRI:102008 and stays absent without a CRS, with bounds equal to 1e-9; `to_wgs84=True` gives degrees and no `crs` member.
+- `tests/test_to_geojson.py` (18 tests): feature count and an attribute column equal those of `to_geodataframe` for all five classes and the written file equals the returned text; the CRS reads back equal for EPSG:3857 and ESRI:102008 and stays absent without a CRS, with bounds equal to 1e-9; `to_wgs84=True` gives degrees and no `crs` member; `save` then `load` of a flow cartogram, a workflow and a symbol cartogram keeps the CRS (EPSG:3857, ESRI:102008, none), and `to_geojson` after loading writes it.
 - ruff, mypy on Python 3.10.
 
 ## Not covered
 
+- Voronoi and noncontiguous cartograms have no `save`/`load`.
 - `level="group"` for symbol cartograms with `tile_count` fails as `to_geodataframe` does (no `group_index` in tiles results); see the removal plan.
 - Web map libraries (Leaflet, Mapbox, geojson.io) ignore the `crs` member; they need `to_wgs84=True` and then show distorted areas. Planar viewers (d3 `geoIdentity`, Vega, Plotly) draw the default file undeformed.
