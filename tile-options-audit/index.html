@@ -135,6 +135,24 @@
 <p>The charge makes no difference in kept pairs (one pair at most) and removing it adds 1 to 4 contacts the input does not have. With the allocation mask the contacts between land masses are mostly fixed by the allocation, so the earlier concern that the charge opposes <code>connected</code> does not show in these numbers.</p>
 <h2><code>tile_count</code> and the sizes (cause of the <code>shared</code> and <code>size_normalization</code> gaps)</h2>
 <p><code>TileLayout</code> draws each symbol with <code>_build_transforms(..., sizes_G, ...)</code>, the sizes of the regions before the tile expansion. <code>prepare_layout_data</code> applies <code>tile_size_expansion</code> and <code>size_normalization</code> to the sizes of the tiles (<code>data.sizes</code>), which the tiles layout does not use for drawing. So <code>&quot;shared&quot;</code> and <code>&quot;total&quot;</code> cannot have an effect for <code>tile_count</code>.</p>
+<h2>Neighbor tests: pipeline adjacency and tiles</h2>
+<table>
+<tr><th></th><th>pipeline (<code>find_adjacent_pairs</code>, behind <code>compute_adjacency</code>)</th><th>tiles (<code>find_bordering_pairs</code>)</th></tr>
+<tr><td>Buffer</td><td>half of <code>distance_tolerance</code> around each geometry; default 0.1 % of the mean region diameter</td><td>1 % of the mean region diameter around each boundary</td></tr>
+<tr><td>A pair is neighbors when</td><td>the overlap of the two buffers has an outline longer than <code>distance_tolerance</code> (default 0.1 % of the diameter)</td><td>the shared border exceeds 5 % of the mean region diameter</td></tr>
+<tr><td>Shared length</td><td>boundary of one region inside the buffer of the other</td><td>mean of both directions</td></tr>
+<tr><td>Weights</td><td><code>adjacency_mode</code>: binary, shared length over perimeter, or neighbor area share</td><td>strength from the shared length over the shorter outline, full from 0.25</td></tr>
+</table>
+<p>The pipeline test accepts any contact longer than a thousandth of a diameter, so it counts corner touches; the tiles test needs a border of a twentieth of a diameter. Pairs found by one test only (<code>neighbor_tests.py</code>, default settings):</p>
+<table>
+<tr><th>map</th><th>pipeline</th><th>tiles</th><th>pipeline only</th></tr>
+<tr><td>states</td><td>109</td><td>107</td><td>Utah-New Mexico, Arizona-Colorado (Four Corners)</td></tr>
+<tr><td>Africa</td><td>110</td><td>109</td><td>Botswana-Zambia</td></tr>
+<tr><td>Asia</td><td>77</td><td>76</td><td>Turkey-Azerbaijan (a short real border)</td></tr>
+<tr><td>Illinois districts</td><td>37</td><td>36</td><td>one pair of districts</td></tr>
+<tr><td>Europe, South America, North America</td><td>equal</td><td>equal</td><td>none</td></tr>
+</table>
+<p>The tiles test never finds a pair that the pipeline test misses. The adjacency plots and anything built from <code>result.adjacency</code> therefore show a few contacts that the tiles placement did not try to keep.</p>
 <h2>Not checked</h2>
 <ul><li>Grouped inputs with a lower common compactness default.</li><li>Figures of the prototype layouts.</li><li>Counties and districts as one tile per region with these options.</li></ul>
 <h2>Correction (2026-12-06)</h2>

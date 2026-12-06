@@ -78,6 +78,27 @@ The charge makes no difference in kept pairs (one pair at most) and removing it 
 
 `TileLayout` draws each symbol with `_build_transforms(..., sizes_G, ...)`, the sizes of the regions before the tile expansion. `prepare_layout_data` applies `tile_size_expansion` and `size_normalization` to the sizes of the tiles (`data.sizes`), which the tiles layout does not use for drawing. So `"shared"` and `"total"` cannot have an effect for `tile_count`.
 
+## Neighbor tests: pipeline adjacency and tiles
+
+| | pipeline (`find_adjacent_pairs`, behind `compute_adjacency`) | tiles (`find_bordering_pairs`) |
+|---|---|---|
+| Buffer | half of `distance_tolerance` around each geometry; default 0.1 % of the mean region diameter | 1 % of the mean region diameter around each boundary |
+| A pair is neighbors when | the overlap of the two buffers has an outline longer than `distance_tolerance` (default 0.1 % of the diameter) | the shared border exceeds 5 % of the mean region diameter |
+| Shared length | boundary of one region inside the buffer of the other | mean of both directions |
+| Weights | `adjacency_mode`: binary, shared length over perimeter, or neighbor area share | strength from the shared length over the shorter outline, full from 0.25 |
+
+The pipeline test accepts any contact longer than a thousandth of a diameter, so it counts corner touches; the tiles test needs a border of a twentieth of a diameter. Pairs found by one test only (`neighbor_tests.py`, default settings):
+
+| map | pipeline | tiles | pipeline only |
+|---|---|---|---|
+| states | 109 | 107 | Utah-New Mexico, Arizona-Colorado (Four Corners) |
+| Africa | 110 | 109 | Botswana-Zambia |
+| Asia | 77 | 76 | Turkey-Azerbaijan (a short real border) |
+| Illinois districts | 37 | 36 | one pair of districts |
+| Europe, South America, North America | equal | equal | none |
+
+The tiles test never finds a pair that the pipeline test misses. The adjacency plots and anything built from `result.adjacency` therefore show a few contacts that the tiles placement did not try to keep.
+
 ## Not checked
 
 - Grouped inputs with a lower common compactness default.
