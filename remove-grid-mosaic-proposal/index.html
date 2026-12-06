@@ -191,7 +191,7 @@
 <tr><td><code>geo_utils.repair_group_assignment</code></td><td>no caller in <code>src</code> today, independent of this removal</td></tr>
 <tr><td><code>Tiling.tile_size_for_symbol_size</code>, <code>TilingResult.vertex_adjacency</code></td><td>grid is the only layout using them. Public tiling API: keep</td></tr>
 <tr><td><code>LayoutData.components</code>, <code>component_labels</code></td><td>recommended: remove</td></tr>
-<tr><td><code>default_size_normalization</code></td><td>recommended: remove and resolve <code>None</code> to <code>&quot;total&quot;</code></td></tr>
+<tr><td><code>default_size_normalization</code></td><td>keep: <code>tiles</code> and grid-style use <code>&quot;max&quot;</code> (D13)</td></tr>
 </table>
 <h2>3. Capability gaps</h2>
 <p>&quot;Port&quot; means before removal.</p>
@@ -204,7 +204,7 @@
 <tr><td><code>fill_holes</code>, <code>min_hole_fraction</code>, <code>fix_islands</code></td><td>part of the objective, no switch</td><td>small</td><td>drop</td></tr>
 <tr><td><code>verbose</code></td><td>none</td><td>none</td><td>drop</td></tr>
 <tr><td><code>grid_size</code>, <code>symbol_shape</code>, <code>symbol_orientation</code></td><td>none</td><td>none: stored, never read</td><td>drop</td></tr>
-<tr><td><code>size_normalization</code> default <code>&quot;max&quot;</code>; <code>&quot;total&quot;</code> enlarges lattice and symbols</td><td>ignored (verified: same area and tile size for both)</td><td>a way to scale the whole map; <code>tile_size</code> replaces it</td><td>drop; document</td></tr>
+<tr><td><code>size_normalization</code> default <code>&quot;max&quot;</code>; <code>&quot;total&quot;</code> enlarges lattice and symbols</td><td>ignored (verified: same area and tile size for both)</td><td><code>&quot;max&quot;</code>: the largest symbol fills its tile, as in grid. <code>&quot;total&quot;</code>: symbol areas sum to the total geometry area and the lattice grows with them (grid: 1.7 times the area on a test map)</td><td>port: <code>tiles</code> honors the option by scaling the tile size, default <code>&quot;max&quot;</code>; <code>tile_size</code>, if given, wins and <code>&quot;total&quot;</code> then only warns. With <code>tile_count</code> and <code>group_by</code> the same rule applies to the tile-level sizes <code>prepare_layout_data</code> already computes (decision D13)</td></tr>
 </table>
 <h3>Mosaic options (<code>layouts/mosaic/__init__.py:323-505</code>)</h3>
 <table>
@@ -228,7 +228,7 @@
 <tr><td>null <code>size</code> values</td><td>aligned (verified, one null row)</td><td>not run</td><td>aligned (verified)</td><td>-</td></tr>
 <tr><td><code>pre_scale</code></td><td>applies</td><td>applies</td><td>applies through <code>prepare_layout_data</code> (inferred)</td><td>port the tests</td></tr>
 <tr><td>edited <code>LayoutData.positions</code></td><td>used</td><td>geometry used</td><td>geometry used (<code>tiles/__init__.py:317,384</code>)</td><td>drop; document</td></tr>
-<tr><td><code>show_progress</code></td><td>not used</td><td>prints</td><td>not used</td><td>defer</td></tr>
+<tr><td><code>show_progress</code></td><td>not used</td><td>prints</td><td>not used</td><td>print phase messages in tiles (PR 1): runs take tens of seconds on large inputs</td></tr>
 <tr><td><code>group_by</code></td><td>refused</td><td>supported</td><td>supported</td><td>-</td></tr>
 </table>
 <h3>Result attributes</h3>
@@ -286,7 +286,7 @@
 <tr><td><code>extra_tile_rings</code>, <code>min_overlap_frac</code></td><td>remove; <code>compactness</code> controls spare tiles with <code>tile_count</code>/<code>group_by</code></td></tr>
 <tr><td><code>min_one_tile_per_region</code>, <code>hungarian_options</code>, <code>HungarianOptions</code></td><td>remove</td></tr>
 <tr><td>grid <code>origin_weight</code>, <code>neighbor_weight</code>, <code>topology_weight</code>, <code>compactness</code>, <code>fill_holes</code>, <code>min_hole_fraction</code>, <code>fix_islands</code>, <code>verbose</code>, <code>grid_size</code>, <code>symbol_shape</code>, <code>symbol_orientation</code></td><td>remove</td></tr>
-<tr><td><code>size_normalization=&quot;total&quot;</code> with grid</td><td>no effect; set <code>tile_size</code></td></tr>
+<tr><td><code>size_normalization=&quot;total&quot;</code> with grid</td><td>same effect in <code>tiles</code> once ported (D13)</td></tr>
 <tr><td><code>SymbolOrientation</code>, <code>SymbolShape</code></td><td>remove; symbols follow the tile orientation as before</td></tr>
 <tr><td><code>show_pool</code>, <code>core_edgecolor</code>, <code>ring_edgecolor</code>, <code>pool_linewidth</code></td><td>remove</td></tr>
 <tr><td>code that indexes <code>result.symbols</code> by input row</td><td>unchanged for grid users if the order is ported; otherwise use <code>original_index</code></td></tr>
@@ -297,7 +297,7 @@
 <p>Sizes are estimates of changed lines. Every PR: <code>make check</code>; <code>pytest</code>; mypy on 3.13 and on 3.10 (<code>UV_PROJECT_ENVIRONMENT=&lt;scratch dir&gt; uv run --frozen --python 3.10 mypy</code>, since <code>make check</code> covers only 3.13); <code>make docs-test</code> (about 9 minutes) when docs, docstring cross-references or public names change; a report page. Result changes need before/after figures.</p>
 <table>
 <tr><th>#</th><th>PR</th><th>depends on</th><th>size</th><th>specific checks</th></tr>
-<tr><td>0</td><td>Merge 210, 215, 216, 217 into <code>main</code> in order, retargeting each</td><td>owner review</td><td>-</td><td>CI on <code>main</code>, which has moved (carto-flow#214)</td></tr>
+<tr><td>0</td><td>Tag <code>main</code> before any removal (for example <code>v2-grid-mosaic</code>, which would show the last commit holding both layouts); merge 210, 215, 216, 217 into <code>main</code> in order, retargeting each</td><td>owner review</td><td>-</td><td>CI on <code>main</code>, which has moved (carto-flow#214)</td></tr>
 <tr><td>1</td><td>Result parity in tiles: symbols ordered by region; <code>group_index</code> with <code>tile_count</code>; displacement vectors and arrows by <code>original_index</code> (also fixes <code>tile_count</code>); <code>tile_size_expansion=&quot;shared&quot;</code>; the &quot;contact descent&quot; index entry</td><td>0 (or stacked on 217)</td><td>~100 source, ~150 tests</td><td>same tile per region before and after on a set of inputs; new tests for the two tables above; before/after figures for <code>plot_displacement</code> and <code>shared</code></td></tr>
 <tr><td>2</td><td>Decouple: <code>_build_*</code> into <code>tiles/_output.py</code>; result class hierarchy; legacy load mapping; mosaic fixture</td><td>1</td><td>~250, mostly moves</td><td>tiles, grid and mosaic outputs identical; both fixtures load, plot, round trip</td></tr>
 <tr><td>3</td><td>Switch consumers: <code>tile_map_cartogram</code>, README and figure, tutorial, gallery examples, how-tos, pipeline, tiling and tile layout explanations</td><td>1</td><td>~400 plus notebook diffs</td><td>notebooks and gallery run in <code>make docs-test</code>; preset before/after figures; prose claims match runs</td></tr>
@@ -331,13 +331,14 @@
 <tr><td>D3</td><td>Large inputs</td><td>do not block the removal; state measured times in docs and guide, improve in a separate PR. Block the release only if county maps with one tile per county must work in 3.0.0: grid and mosaic finish 3100 in about 60 s, tiles did not within 300 s when measured</td></tr>
 <tr><td>D4</td><td>carto-flow#205</td><td>keep the path pruning and the satellite fix for voronoi, without <code>retries</code>, only if voronoi runs with and without it justify the change; otherwise close 205 and 191</td></tr>
 <tr><td>D5</td><td><code>SymbolShape</code>, <code>SymbolOrientation</code></td><td>remove both</td></tr>
-<tr><td>D6</td><td>Result classes and fields</td><td>one <code>TileLayoutResult</code> on <code>TiledLayoutResult</code>; one <code>allowed_tile_indices</code>; remove <code>show_pool</code>, <code>LayoutData.components</code>, <code>component_labels</code>, <code>default_size_normalization</code></td></tr>
+<tr><td>D6</td><td>Result classes and fields</td><td>one <code>TileLayoutResult</code> on <code>TiledLayoutResult</code>; one <code>allowed_tile_indices</code>; remove <code>show_pool</code>, <code>LayoutData.components</code>, <code>component_labels</code>; keep <code>default_size_normalization</code> (D13)</td></tr>
 <tr><td>D7</td><td><code>tile_size_expansion=&quot;shared&quot;</code></td><td>support it in tiles</td></tr>
 <tr><td>D8</td><td><code>distance_tolerance</code>, <code>adjacency_mode</code> in tiles</td><td>document that they do not apply; warn when <code>distance_tolerance</code> is set</td></tr>
 <tr><td>D9</td><td><code>pre_morph</code> default</td><td>keep False; mention it first in the mosaic migration</td></tr>
 <tr><td>D10</td><td><code>tile_map_cartogram</code></td><td>keep name and signature, build on <code>TileLayout</code></td></tr>
 <tr><td>D11</td><td><code>CirclePacking*</code> aliases (<code>layouts/packing/__init__.py:34-44</code> warns they go &quot;in the next major release&quot;) and the <code>&quot;topology&quot;</code> key</td><td>outside this removal, but 3.0.0 is that release: remove the aliases in a small PR, or change the warning</td></tr>
 <tr><td>D12</td><td>Untracked <code>src/carto_flow/mosaic_cartogram/</code>, branches of 204, 206, 207</td><td>delete after the owner confirms nothing there is wanted</td></tr>
+<tr><td>D13</td><td><code>size_normalization</code> in <code>tiles</code></td><td>honor it as in grid, default <code>&quot;max&quot;</code>; with <code>tile_count</code> and <code>group_by</code> apply it to tile-level sizes (largest tile symbol fills its tile; <code>&quot;total&quot;</code> scales the tile size so tile symbol areas sum to the geometry area); explicit <code>tile_size</code> wins</td></tr>
 </table>
 
 <a class="back" href="../index.html">&larr; back to index</a>
