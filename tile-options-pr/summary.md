@@ -90,3 +90,7 @@ Measures over the 11 inputs (kept neighbor pairs of the input in total, false co
 `ruff check` and `ruff format --check` clean; the tiles tests and the 27 new tests pass, tests with `symbol`, `displacement` or `tiling` in their name pass (1146); mypy clean on Python 3.10. Docs build (`make docs-test`) passes locally and in CI; all CI checks pass.
 
 Scripts: `same_tiles.py`, `compactness_measure.py`, `figures.py`.
+
+## Update after PR 221
+
+PR 221 (explanations of the tile layout) was merged into `main`; this branch merged `main` (a83bce3). The behavior changes were re-applied in the style of the new docstrings, comments and page: the lattice, one-tile-per-region and allocation sections of the page, the module and class docstrings, and the comments in `_compute` and `_single.py`. Checks repeated after the merge: tiles tests (114), default-options tiles identical on all 49 inputs, mypy on Python 3.10, `make docs-test`, CI.

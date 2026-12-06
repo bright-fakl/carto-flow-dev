@@ -140,6 +140,8 @@
 <h2>Checks</h2>
 <p><code>ruff check</code> and <code>ruff format --check</code> clean; the tiles tests and the 27 new tests pass, tests with <code>symbol</code>, <code>displacement</code> or <code>tiling</code> in their name pass (1146); mypy clean on Python 3.10. Docs build (<code>make docs-test</code>) passes locally and in CI; all CI checks pass.</p>
 <p>Scripts: <code>same_tiles.py</code>, <code>compactness_measure.py</code>, <code>figures.py</code>.</p>
+<h2>Update after PR 221</h2>
+<p>PR 221 (explanations of the tile layout) was merged into <code>main</code>; this branch merged <code>main</code> (a83bce3). The behavior changes were re-applied in the style of the new docstrings, comments and page: the lattice, one-tile-per-region and allocation sections of the page, the module and class docstrings, and the comments in <code>_compute</code> and <code>_single.py</code>. Checks repeated after the merge: tiles tests (114), default-options tiles identical on all 49 inputs, mypy on Python 3.10, <code>make docs-test</code>, CI.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
