@@ -1,4 +1,6 @@
-"""Does tile_size change the assignment, and does a tile-size factor reproduce a compactness setting?
+"""(Written for the tile_size option, now tile_scale: a length factor f is tile_scale = f * f.)
+
+Does tile_size change the assignment, and does a tile-size factor reproduce a compactness setting?
 
     uv run python tilesize_vs_compactness.py > tilesize_vs_compactness.txt   (also writes fig_tilesize_compactness.png)
 
@@ -67,7 +69,7 @@ for name in CASES:
     step0, size0 = base["step"], base["size"]
     tile_series, comp_series = {}, {}
     for f in FACTORS:
-        res = base if f == 1.0 else run(data, tile_size=size0 * f)
+        res = base if f == 1.0 else run(data, tile_scale=f * f)  # factor f of the tile length = f * f of the tile area
         tile_series[f] = res
         m = metrics(data, res, step0, base)
         out.append(f"{name} | tile_size | x{f} | {res['size']:.0f} | {m['disp0']:.2f} | {m['disp']:.2f} | {m['kept']}/{m['pairs']} | {m['false']} | {m['moved']}/{m['n']}")

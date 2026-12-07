@@ -80,8 +80,8 @@ Measures over the 11 inputs (kept neighbor pairs of the input in total, false co
 
 ## Open points for the owner
 
-- With `size_normalization="total"` and a skewed size column the largest symbols exceed their tiles (the states with Population: California about 3 times the tile radius) and overlap neighbors. The owner accepted this; a `tile_scale` option is not added.
-- No warning for `"total"` with an explicit `tile_size`: the tile no longer depends on `size_normalization`, so there is nothing to warn about.
+- With `size_normalization="total"` and a skewed size column the largest symbols exceed their tiles (the states with Population: California about 3 times the tile radius) and overlap neighbors. The owner accepted this.
+- No warning for `"total"`: the tile no longer depends on `size_normalization`, so there is nothing to warn about.
 - The default `compactness=None` is 0 on the single path, and 0 given explicitly equals it. A value just above 0 restricts regions to the tiles of their land part and differs a little from 0 (Asia, North America); the step at 0 is small in the measures.
 - `get_displacement_vectors()` now follows `source_indices` for all layouts, which changes `MosaicLayout` results with a tile count from an error to a result.
 
@@ -154,21 +154,24 @@ Findings:
 
 Conclusion: part of the earlier recommendation changes. Tile size does move the shape of the whole map toward rounder, so a tile factor between 1.2 and 1.4 gives states and Maryland the whole-layout shape of a compactness value of 0.25 to 1. It is still no substitute for compactness: it also enlarges the drawn tiles and the area covered by a factor of 1.4 squared or more, multiplies the displacement in map units (states 0.64 to 1.26 default steps at 1.4), moves 14 to 48 regions to other places, and does not act on the groups, where compactness is the control (and where compactness 1 is the cost). Compactness reaches rounder shapes than any factor on Illinois and Europe. No change to compactness is needed; no tile-size factor is needed as an option. A note in the `tile_size` docstring that a larger size makes a rounder, more spread-out layout would state this.
 
-## Tile size independent of size_normalization
+## Tile size independent of size_normalization, and tile_scale
 
-Decision of the owner: the tile size does not depend on `size_normalization`. Last commit of the PR.
+Decisions of the owner: the tile size does not depend on `size_normalization`, and the option `tile_size` is replaced by `tile_scale`. Last two commits of the PR.
 
-- The default tile has the area `sum of the geometry areas / n` (coverage) for `"max"` and `"total"`, and for one tile per region, `tile_count` (copied and shared) and `group_by`. This is the tile size of the previous default, so every default layout is unchanged.
-- A symbol is drawn at `data.sizes` (radii in input units, from the pipeline) divided by the radius of that default tile, times `1 / (1 + spacing)`. `data.sizes` already carries the normalization: `"max"` gives the largest symbol the area of a tile, `"total"` makes the symbol areas sum to the geometry area. No new `LayoutData` field was needed.
-- A given `tile_size` changes tiles and symbols together: the fraction of its tile that a symbol takes stays as the normalization set it, and `spacing` still acts relative to the tile. With `"max"` this is the same drawing as before; with `"total"` it differs.
-- No `tile_scale` option and no warning for `"total"` with `tile_size`. The grid layout is unchanged (`_build_transforms` has a new optional `reference_size`; mosaic and grid do not pass it).
+- The default tile has the area `sum of the geometry areas / n` (coverage) for `"max"` and `"total"`, and for one tile per region, `tile_count` (copied and shared) and `group_by`. This is the tile of the previous default, so every default layout is unchanged.
+- `tile_scale` (float, default 1.0, finite and above 0) is an area factor on that tile: tile area = `tile_scale` times the coverage area. 1.5 gives a tile with 50 percent more area. The tiling still takes a length: `tile_size = sqrt(tile_area / unit_area)` is computed inside, and `TileMetrics.tile_size` reports it as a length (documented in its docstring). `tile_size` is no longer an option; TileLayout is in the unreleased section of the CHANGELOG, so there is nothing to deprecate.
+- A symbol is drawn at `data.sizes` (radii in input units, from the pipeline) divided by the radius of the coverage tile, times `1 / (1 + spacing)`. `data.sizes` already carries the normalization: `"max"` gives the largest symbol the area of a tile, `"total"` makes the symbol areas sum to the geometry area. No new `LayoutData` field was needed. The tile gets larger with `tile_scale`, and the symbol with it, so a symbol keeps its size relative to its tile (the drawn symbol area grows by `tile_scale`); `spacing` still acts relative to the tile.
+- The lattice guard (`_MAX_LATTICE`, 200,000 tiles) applies for `tile_scale` below 1 and its message names `tile_scale`.
+- No warning for `"total"`, and the grid layout is unchanged (`_build_transforms` has a new optional `reference_size`; mosaic and grid do not pass it).
 
-Layouts that change: only `size_normalization="total"` with a size column. The tiles go back to the coverage size (before this commit they were 2.4 times larger in size for the states with Population) and the largest symbols are larger than their tiles. Nothing else changes: default options (`"max"`) give identical tiles on all 49 inputs and symbol scales whose maximum is 1/(1+spacing) to nine digits on the states, Europe, Washington counties, Illinois districts, seats and regions, with and without a size column. Equal sizes give the same drawing for `"max"` and `"total"`.
+Layouts that change: only `size_normalization="total"` with a size column. The tiles go back to the coverage size (before the first of these commits they were 2.4 times larger in size for the states with Population) and the largest symbols are larger than their tiles. Nothing else changes: default options (`"max"`, `tile_scale=1`) give identical tiles on all 49 inputs after both commits, and symbol scales whose maximum is 1/(1+spacing) to nine digits on the states, Europe, Washington counties, Illinois districts, seats and regions, with and without a size column. Equal sizes give the same drawing for `"max"` and `"total"`.
 
 ![tile size rule before and after](fig_sizerule.png)
 
-figure: fig_sizerule.png — Left before (tile = largest symbol), right after (tile = coverage). Row 1: states, size = Population, `"total"`: the tiles shrink to the coverage size and the large symbols exceed them. Row 2: `"max"` with `tile_size` 1.5 times the default: unchanged. Row 3: `"total"` with `tile_size` 1.5 times the default: the symbols grow with the tile and exceed it.
+figure: fig_sizerule.png — Left before (tile = largest symbol; for the rows with a scale, `tile_size` of sqrt(1.5) times the default, the same area), right after (tile = coverage; `tile_scale` 1.5). Row 1: states, size = Population, `"total"`: the tiles shrink to the coverage size and the large symbols exceed them. Row 2: `"max"` with `tile_scale` 1.5: unchanged. Row 3: `"total"` with `tile_scale` 1.5: the symbols grow with the tile and exceed it.
 
-Tests: tile size equal for `"max"` and `"total"` on one tile per region, `group_by` and `tile_count`; the largest symbol fills its tile with `"max"`; the symbol areas sum to the geometry area with `"total"`; a given `tile_size` scales the drawn symbols with the tile (`_symbol_size` 1.5 times) for both normalizations; `spacing=0` with `tile_size`; `tile_count` with `copied` and `shared` and both normalizations.
+Tests: tile size equal for `"max"` and `"total"` on one tile per region, `group_by` and `tile_count`; the largest symbol fills its tile with `"max"`; the symbol areas sum to the geometry area with `"total"`; `tile_scale` 2.25 multiplies the tile area by 2.25 and the drawn symbol size by 1.5, for both normalizations and all three paths; `spacing=0` with `tile_scale`; `tile_count` with `copied` and `shared` and both normalizations; `tile_scale` 1 equals the default; validation of 0, negative, NaN and infinite values; a very small `tile_scale` raises.
 
-Checks of this commit: ruff clean, mypy clean on Python 3.10, tiles tests 128 pass, default-options tiles identical on 49 inputs.
+The series on this page that are labeled with `tile_size` factors (x0.7 to x2.0 of the tile length) were run with `tile_size` before it was replaced; the scripts now run them as `tile_scale` of the factor squared, which gives the same tiles (a length factor f is an area factor f squared). In `tile_scale` terms x0.7 is 0.49, x1.4 is 1.96 and x2.0 is 4.
+
+Checks: ruff clean, mypy clean on Python 3.10, tiles tests pass, default-options tiles identical on 49 inputs, `make docs-test` and CI: see the PR.

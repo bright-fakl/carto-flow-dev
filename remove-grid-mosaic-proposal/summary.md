@@ -160,14 +160,14 @@ No flow or proportional cartogram code imports anything from the grid or mosaic 
 | `fill_holes`, `min_hole_fraction`, `fix_islands` | part of the objective, no switch | small | drop |
 | `verbose` | none | none | drop |
 | `grid_size`, `symbol_shape`, `symbol_orientation` | none | none: stored, never read | drop |
-| `size_normalization` default `"max"`; `"total"` enlarges lattice and symbols | ignored (verified: same area and tile size for both) | `"max"`: the largest symbol fills its tile, as in grid. `"total"`: symbol areas sum to the total geometry area and the lattice grows with them (grid: 1.7 times the area on a test map) | port: `tiles` honors the option by scaling the tile size, default `"max"`; `tile_size`, if given, wins and `"total"` then only warns. With `tile_count` and `group_by` the same rule applies to the tile-level sizes `prepare_layout_data` already computes (decision D13) |
+| `size_normalization` default `"max"`; `"total"` enlarges lattice and symbols | ignored (verified: same area and tile size for both) | `"max"`: the largest symbol fills its tile, as in grid. `"total"`: symbol areas sum to the total geometry area and the lattice grows with them (grid: 1.7 times the area on a test map) | port: `tiles` honors the option through the symbol sizes, default `"max"`; the tile does not depend on it: tile area = total area / n times `tile_scale`, for `"max"` and `"total"`, and symbols keep their size relative to the tile. With `tile_count` and `group_by` the same rule applies to the tile-level sizes `prepare_layout_data` already computes (decision D13, tile rule of the master plan decision 9) |
 
 ### Mosaic options (`layouts/mosaic/__init__.py:323-505`)
 
 | option (default) | tiles | loss | recommendation |
 |---|---|---|---|
 | `tiling`, `spacing`, `rotation`, `offset` | same | none | - |
-| `tile_size` | `tile_size` (carto-flow#217); lattice limited to 200,000 tiles (`tiles/__init__.py:367-372`) | none expected; the default size differs (mosaic calibrates, tiles takes the mean tile area) | - |
+| `tile_size` | `tile_scale` (carto-flow#222, replaces the `tile_size` of carto-flow#217): an area factor on the tile that covers the input; lattice limited to 200,000 tiles for `tile_scale` below 1 | none expected; the default size differs (mosaic calibrates, tiles takes the mean tile area) | - |
 | `morph` (True) | `pre_morph` (False) | default changes | keep False; document |
 | `morph_options` | same name; default shows no progress, and a failed morph falls back with a warning (`:578-600`) where mosaic raises | none | - |
 | `extra_tile_rings` (1), `min_overlap_frac` (0.1) | `compactness` (0.75), not one to one | none that matters | drop |
@@ -255,7 +255,8 @@ Add a mosaic file saved with the current code to `tests/data/` before mosaic is 
 | `layout="mosaic"`, `MosaicLayout(...)` | `layout="tiles"`; `TileLayout(pre_morph=True)` to keep a pre-morph |
 | `GridBasedLayoutOptions`, `MosaicLayoutOptions` | `TileLayoutOptions` |
 | `GridMetrics`, `MosaicMetrics` | `TileMetrics` (metrics table) |
-| `tiling`, `spacing`, `rotation`, `offset`, `tile_size`, `morph_options` | same names |
+| `tiling`, `spacing`, `rotation`, `offset`, `morph_options` | same names |
+| `tile_size` | `tile_scale`, a factor on the tile area (default 1) |
 | `morph=True` / `False` | `pre_morph=True` / `False` (default False) |
 | `extra_tile_rings`, `min_overlap_frac` | remove; `compactness` controls spare tiles with `tile_count`/`group_by` |
 | `min_one_tile_per_region`, `hungarian_options`, `HungarianOptions` | remove |
@@ -318,4 +319,4 @@ PR 5 can be folded into PR 4. PRs 3 and 4 can be one; two keep PR 4 to deletion 
 | D10 | `tile_map_cartogram` | keep name and signature, build on `TileLayout` |
 | D11 | `CirclePacking*` aliases (`layouts/packing/__init__.py:34-44` warns they go "in the next major release") and the `"topology"` key | outside this removal, but 3.0.0 is that release: remove the aliases in a small PR, or change the warning |
 | D12 | Untracked `src/carto_flow/mosaic_cartogram/`, branch of 204 (206 and 207 are archive tags) | delete after the owner confirms nothing there is wanted |
-| D13 | `size_normalization` in `tiles` | honor it as in grid, default `"max"`; with `tile_count` and `group_by` apply it to tile-level sizes (largest tile symbol fills its tile; `"total"` scales the tile size so tile symbol areas sum to the geometry area); explicit `tile_size` wins |
+| D13 | `size_normalization` in `tiles` | honor it as in grid, default `"max"`; with `tile_count` and `group_by` apply it to tile-level sizes (with `"max"` the largest tile symbol fills its tile; with `"total"` the tile symbol areas sum to the geometry area and the largest symbols can exceed their tiles). The tile does not depend on it: tile area = total area / n times `tile_scale` (default 1, an area factor; replaces `tile_size`), and symbols keep their size relative to the tile (updated 2026-12-06, master plan decision 9) |

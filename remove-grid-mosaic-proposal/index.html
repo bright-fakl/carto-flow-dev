@@ -204,13 +204,13 @@
 <tr><td><code>fill_holes</code>, <code>min_hole_fraction</code>, <code>fix_islands</code></td><td>part of the objective, no switch</td><td>small</td><td>drop</td></tr>
 <tr><td><code>verbose</code></td><td>none</td><td>none</td><td>drop</td></tr>
 <tr><td><code>grid_size</code>, <code>symbol_shape</code>, <code>symbol_orientation</code></td><td>none</td><td>none: stored, never read</td><td>drop</td></tr>
-<tr><td><code>size_normalization</code> default <code>&quot;max&quot;</code>; <code>&quot;total&quot;</code> enlarges lattice and symbols</td><td>ignored (verified: same area and tile size for both)</td><td><code>&quot;max&quot;</code>: the largest symbol fills its tile, as in grid. <code>&quot;total&quot;</code>: symbol areas sum to the total geometry area and the lattice grows with them (grid: 1.7 times the area on a test map)</td><td>port: <code>tiles</code> honors the option by scaling the tile size, default <code>&quot;max&quot;</code>; <code>tile_size</code>, if given, wins and <code>&quot;total&quot;</code> then only warns. With <code>tile_count</code> and <code>group_by</code> the same rule applies to the tile-level sizes <code>prepare_layout_data</code> already computes (decision D13)</td></tr>
+<tr><td><code>size_normalization</code> default <code>&quot;max&quot;</code>; <code>&quot;total&quot;</code> enlarges lattice and symbols</td><td>ignored (verified: same area and tile size for both)</td><td><code>&quot;max&quot;</code>: the largest symbol fills its tile, as in grid. <code>&quot;total&quot;</code>: symbol areas sum to the total geometry area and the lattice grows with them (grid: 1.7 times the area on a test map)</td><td>port: <code>tiles</code> honors the option through the symbol sizes, default <code>&quot;max&quot;</code>; the tile does not depend on it: tile area = total area / n times <code>tile_scale</code>, for <code>&quot;max&quot;</code> and <code>&quot;total&quot;</code>, and symbols keep their size relative to the tile. With <code>tile_count</code> and <code>group_by</code> the same rule applies to the tile-level sizes <code>prepare_layout_data</code> already computes (decision D13, tile rule of the master plan decision 9)</td></tr>
 </table>
 <h3>Mosaic options (<code>layouts/mosaic/__init__.py:323-505</code>)</h3>
 <table>
 <tr><th>option (default)</th><th>tiles</th><th>loss</th><th>recommendation</th></tr>
 <tr><td><code>tiling</code>, <code>spacing</code>, <code>rotation</code>, <code>offset</code></td><td>same</td><td>none</td><td>-</td></tr>
-<tr><td><code>tile_size</code></td><td><code>tile_size</code> (carto-flow#217); lattice limited to 200,000 tiles (<code>tiles/__init__.py:367-372</code>)</td><td>none expected; the default size differs (mosaic calibrates, tiles takes the mean tile area)</td><td>-</td></tr>
+<tr><td><code>tile_size</code></td><td><code>tile_scale</code> (carto-flow#222, replaces the <code>tile_size</code> of carto-flow#217): an area factor on the tile that covers the input; lattice limited to 200,000 tiles for <code>tile_scale</code> below 1</td><td>none expected; the default size differs (mosaic calibrates, tiles takes the mean tile area)</td><td>-</td></tr>
 <tr><td><code>morph</code> (True)</td><td><code>pre_morph</code> (False)</td><td>default changes</td><td>keep False; document</td></tr>
 <tr><td><code>morph_options</code></td><td>same name; default shows no progress, and a failed morph falls back with a warning (<code>:578-600</code>) where mosaic raises</td><td>none</td><td>-</td></tr>
 <tr><td><code>extra_tile_rings</code> (1), <code>min_overlap_frac</code> (0.1)</td><td><code>compactness</code> (0.75), not one to one</td><td>none that matters</td><td>drop</td></tr>
@@ -281,7 +281,8 @@
 <tr><td><code>layout=&quot;mosaic&quot;</code>, <code>MosaicLayout(...)</code></td><td><code>layout=&quot;tiles&quot;</code>; <code>TileLayout(pre_morph=True)</code> to keep a pre-morph</td></tr>
 <tr><td><code>GridBasedLayoutOptions</code>, <code>MosaicLayoutOptions</code></td><td><code>TileLayoutOptions</code></td></tr>
 <tr><td><code>GridMetrics</code>, <code>MosaicMetrics</code></td><td><code>TileMetrics</code> (metrics table)</td></tr>
-<tr><td><code>tiling</code>, <code>spacing</code>, <code>rotation</code>, <code>offset</code>, <code>tile_size</code>, <code>morph_options</code></td><td>same names</td></tr>
+<tr><td><code>tiling</code>, <code>spacing</code>, <code>rotation</code>, <code>offset</code>, <code>morph_options</code></td><td>same names</td></tr>
+<tr><td><code>tile_size</code></td><td><code>tile_scale</code>, a factor on the tile area (default 1)</td></tr>
 <tr><td><code>morph=True</code> / <code>False</code></td><td><code>pre_morph=True</code> / <code>False</code> (default False)</td></tr>
 <tr><td><code>extra_tile_rings</code>, <code>min_overlap_frac</code></td><td>remove; <code>compactness</code> controls spare tiles with <code>tile_count</code>/<code>group_by</code></td></tr>
 <tr><td><code>min_one_tile_per_region</code>, <code>hungarian_options</code>, <code>HungarianOptions</code></td><td>remove</td></tr>
@@ -338,7 +339,7 @@
 <tr><td>D10</td><td><code>tile_map_cartogram</code></td><td>keep name and signature, build on <code>TileLayout</code></td></tr>
 <tr><td>D11</td><td><code>CirclePacking*</code> aliases (<code>layouts/packing/__init__.py:34-44</code> warns they go &quot;in the next major release&quot;) and the <code>&quot;topology&quot;</code> key</td><td>outside this removal, but 3.0.0 is that release: remove the aliases in a small PR, or change the warning</td></tr>
 <tr><td>D12</td><td>Untracked <code>src/carto_flow/mosaic_cartogram/</code>, branch of 204 (206 and 207 are archive tags)</td><td>delete after the owner confirms nothing there is wanted</td></tr>
-<tr><td>D13</td><td><code>size_normalization</code> in <code>tiles</code></td><td>honor it as in grid, default <code>&quot;max&quot;</code>; with <code>tile_count</code> and <code>group_by</code> apply it to tile-level sizes (largest tile symbol fills its tile; <code>&quot;total&quot;</code> scales the tile size so tile symbol areas sum to the geometry area); explicit <code>tile_size</code> wins</td></tr>
+<tr><td>D13</td><td><code>size_normalization</code> in <code>tiles</code></td><td>honor it as in grid, default <code>&quot;max&quot;</code>; with <code>tile_count</code> and <code>group_by</code> apply it to tile-level sizes (with <code>&quot;max&quot;</code> the largest tile symbol fills its tile; with <code>&quot;total&quot;</code> the tile symbol areas sum to the geometry area and the largest symbols can exceed their tiles). The tile does not depend on it: tile area = total area / n times <code>tile_scale</code> (default 1, an area factor; replaces <code>tile_size</code>), and symbols keep their size relative to the tile (updated 2026-12-06, master plan decision 9)</td></tr>
 </table>
 
 <a class="back" href="../index.html">&larr; back to index</a>

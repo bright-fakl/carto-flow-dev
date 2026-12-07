@@ -1,4 +1,6 @@
-"""Shape of the layout at tile_size factors and compactness values (same inputs and seed as tilesize_vs_compactness.py).
+"""(tile_size factors v are run as tile_scale = v * v.)
+
+Shape of the layout at tile_size factors and compactness values (same inputs and seed as tilesize_vs_compactness.py).
 
     uv run python shapes_vs_tilesize.py     (writes shapes_vs_tilesize.txt and fig_shape.png)
 
@@ -81,7 +83,7 @@ for name in CASES:
     for series, values, key in [("tile_size", FACTORS, "size_factor"), ("compactness", COMPACT, "compactness")]:
         for v in values:
             if series == "tile_size":
-                size, whole, grp = base if v == 1.0 else run(data, tile_size=base[0] * v)
+                size, whole, grp = base if v == 1.0 else run(data, tile_scale=v * v)  # length factor v = area factor v * v
                 label = f"x{v}"
             else:
                 size, whole, grp = run(data, compactness=v)
