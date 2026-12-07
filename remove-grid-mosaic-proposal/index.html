@@ -289,7 +289,7 @@
 <tr><td>grid <code>origin_weight</code>, <code>neighbor_weight</code>, <code>topology_weight</code>, <code>compactness</code>, <code>fill_holes</code>, <code>min_hole_fraction</code>, <code>fix_islands</code>, <code>verbose</code>, <code>grid_size</code>, <code>symbol_shape</code>, <code>symbol_orientation</code></td><td>remove</td></tr>
 <tr><td><code>size_normalization=&quot;total&quot;</code> with grid</td><td>same effect in <code>tiles</code> once ported (D13)</td></tr>
 <tr><td><code>SymbolOrientation</code>, <code>SymbolShape</code></td><td>remove; symbols follow the tile orientation as before</td></tr>
-<tr><td><code>show_pool</code>, <code>core_edgecolor</code>, <code>ring_edgecolor</code>, <code>pool_linewidth</code></td><td>remove</td></tr>
+<tr><td><code>show_pool</code>, <code>core_edgecolor</code>, <code>ring_edgecolor</code>, <code>pool_linewidth</code></td><td><code>show_allowed</code> (one edge color for the allowed tiles) replaces them (D6)</td></tr>
 <tr><td>code that indexes <code>result.symbols</code> by input row</td><td>unchanged for grid users if the order is ported; otherwise use <code>original_index</code></td></tr>
 <tr><td><code>tile_map_cartogram</code></td><td>same call, different tile choice</td></tr>
 </table>
@@ -327,12 +327,12 @@
 <h2>7. Open decisions</h2>
 <table>
 <tr><th>#</th><th>decision</th><th>recommendation</th></tr>
-<tr><td>D1</td><td>Remove in 3.0.0 or deprecate first</td><td>remove, with the error messages and legacy loading of section 4</td></tr>
-<tr><td>D2</td><td>Symbol order of tile results</td><td>order by region, then tile, so <code>result.symbols</code> stays aligned with the input for one tile per region</td></tr>
-<tr><td>D3</td><td>Large inputs</td><td>do not block the removal; state measured times in docs and guide, improve in a separate PR. Block the release only if county maps with one tile per county must work in 3.0.0: grid and mosaic finish 3100 in about 60 s, tiles did not within 300 s when measured</td></tr>
+<tr><td>D1</td><td>Remove in 3.0.0 or deprecate first</td><td>decided 2026-12-07: remove, with the error messages and legacy loading of section 4</td></tr>
+<tr><td>D2</td><td>Symbol order of tile results</td><td>decided 2026-12-07: order by region, then tile, so <code>result.symbols</code> stays aligned with the input for one tile per region</td></tr>
+<tr><td>D3</td><td>Large inputs</td><td>decided 2026-12-07: do not block the removal; state measured times in docs and guide, improve in a separate PR. Block the release only if county maps with one tile per county must work in 3.0.0: grid and mosaic finish 3100 in about 60 s, tiles did not within 300 s when measured</td></tr>
 <tr><td>D4</td><td>carto-flow#205</td><td>keep the path pruning and the satellite fix for voronoi, without <code>retries</code>, only if voronoi runs with and without it justify the change; otherwise close 205 and 191</td></tr>
-<tr><td>D5</td><td><code>SymbolShape</code>, <code>SymbolOrientation</code></td><td>remove both</td></tr>
-<tr><td>D6</td><td>Result classes and fields</td><td>one <code>TileLayoutResult</code> on <code>TiledLayoutResult</code>; one <code>allowed_tile_indices</code>; remove <code>show_pool</code>, <code>LayoutData.components</code>, <code>component_labels</code>; keep <code>default_size_normalization</code> (D13)</td></tr>
+<tr><td>D5</td><td><code>SymbolShape</code>, <code>SymbolOrientation</code></td><td>decided 2026-12-07: remove both (nothing reads them)</td></tr>
+<tr><td>D6</td><td>Result classes and fields</td><td>decided 2026-12-07: one <code>TileLayoutResult</code> on <code>TiledLayoutResult</code> (<code>GridLayoutResult</code> and <code>MosaicLayoutResult</code> deleted); one <code>allowed_tile_indices</code> in place of <code>core_tile_indices</code> and <code>pool_tile_indices</code> (equal for tiles); <code>show_allowed</code> with one edge color replaces <code>show_pool</code>, <code>core_edgecolor</code>, <code>ring_edgecolor</code> and <code>pool_linewidth</code> (the allowed tiles can still be drawn); remove <code>LayoutData.components</code> and <code>component_labels</code> (only mosaic reads them; tiles finds land parts from the geometries); keep <code>default_size_normalization</code> (D13)</td></tr>
 <tr><td>D7</td><td><code>tile_size_expansion=&quot;shared&quot;</code></td><td>support it in tiles</td></tr>
 <tr><td>D8</td><td><code>distance_tolerance</code>, <code>adjacency_mode</code> in tiles</td><td>generic pipeline arguments: they build the adjacency used by <code>pre_scale</code> and stored on the result; the tiles placement does not read them. Document that on <code>TileLayout</code>; no warning (corrected 2026-12-06)</td></tr>
 <tr><td>D9</td><td><code>pre_morph</code> default</td><td>keep False; mention it first in the mosaic migration</td></tr>

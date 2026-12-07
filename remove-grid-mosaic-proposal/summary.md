@@ -263,7 +263,7 @@ Add a mosaic file saved with the current code to `tests/data/` before mosaic is 
 | grid `origin_weight`, `neighbor_weight`, `topology_weight`, `compactness`, `fill_holes`, `min_hole_fraction`, `fix_islands`, `verbose`, `grid_size`, `symbol_shape`, `symbol_orientation` | remove |
 | `size_normalization="total"` with grid | same effect in `tiles` once ported (D13) |
 | `SymbolOrientation`, `SymbolShape` | remove; symbols follow the tile orientation as before |
-| `show_pool`, `core_edgecolor`, `ring_edgecolor`, `pool_linewidth` | remove |
+| `show_pool`, `core_edgecolor`, `ring_edgecolor`, `pool_linewidth` | `show_allowed` (one edge color for the allowed tiles) replaces them (D6) |
 | code that indexes `result.symbols` by input row | unchanged for grid users if the order is ported; otherwise use `original_index` |
 | `tile_map_cartogram` | same call, different tile choice |
 
@@ -307,12 +307,12 @@ PR 5 can be folded into PR 4. PRs 3 and 4 can be one; two keep PR 4 to deletion 
 
 | # | decision | recommendation |
 |---|---|---|
-| D1 | Remove in 3.0.0 or deprecate first | remove, with the error messages and legacy loading of section 4 |
-| D2 | Symbol order of tile results | order by region, then tile, so `result.symbols` stays aligned with the input for one tile per region |
-| D3 | Large inputs | do not block the removal; state measured times in docs and guide, improve in a separate PR. Block the release only if county maps with one tile per county must work in 3.0.0: grid and mosaic finish 3100 in about 60 s, tiles did not within 300 s when measured |
+| D1 | Remove in 3.0.0 or deprecate first | decided 2026-12-07: remove, with the error messages and legacy loading of section 4 |
+| D2 | Symbol order of tile results | decided 2026-12-07: order by region, then tile, so `result.symbols` stays aligned with the input for one tile per region |
+| D3 | Large inputs | decided 2026-12-07: do not block the removal; state measured times in docs and guide, improve in a separate PR. Block the release only if county maps with one tile per county must work in 3.0.0: grid and mosaic finish 3100 in about 60 s, tiles did not within 300 s when measured |
 | D4 | carto-flow#205 | keep the path pruning and the satellite fix for voronoi, without `retries`, only if voronoi runs with and without it justify the change; otherwise close 205 and 191 |
-| D5 | `SymbolShape`, `SymbolOrientation` | remove both |
-| D6 | Result classes and fields | one `TileLayoutResult` on `TiledLayoutResult`; one `allowed_tile_indices`; remove `show_pool`, `LayoutData.components`, `component_labels`; keep `default_size_normalization` (D13) |
+| D5 | `SymbolShape`, `SymbolOrientation` | decided 2026-12-07: remove both (nothing reads them) |
+| D6 | Result classes and fields | decided 2026-12-07: one `TileLayoutResult` on `TiledLayoutResult` (`GridLayoutResult` and `MosaicLayoutResult` deleted); one `allowed_tile_indices` in place of `core_tile_indices` and `pool_tile_indices` (equal for tiles); `show_allowed` with one edge color replaces `show_pool`, `core_edgecolor`, `ring_edgecolor` and `pool_linewidth` (the allowed tiles can still be drawn); remove `LayoutData.components` and `component_labels` (only mosaic reads them; tiles finds land parts from the geometries); keep `default_size_normalization` (D13) |
 | D7 | `tile_size_expansion="shared"` | support it in tiles |
 | D8 | `distance_tolerance`, `adjacency_mode` in tiles | generic pipeline arguments: they build the adjacency used by `pre_scale` and stored on the result; the tiles placement does not read them. Document that on `TileLayout`; no warning (corrected 2026-12-06) |
 | D9 | `pre_morph` default | keep False; mention it first in the mosaic migration |
