@@ -94,3 +94,31 @@ Scripts: `same_tiles.py`, `compactness_measure.py`, `figures.py`.
 ## Update after PR 221
 
 PR 221 (explanations of the tile layout) was merged into `main`; this branch merged `main` (a83bce3). The behavior changes were re-applied in the style of the new docstrings, comments and page: the lattice, one-tile-per-region and allocation sections of the page, the module and class docstrings, and the comments in `_compute` and `_single.py`. Checks repeated after the merge: tiles tests (114), default-options tiles identical on all 49 inputs, mypy on Python 3.10, `make docs-test`, CI.
+
+## Tile size against compactness (analysis, no code change)
+
+Question: does `tile_size` change the assignment, and does a tile-size factor reproduce a compactness setting? `tilesize_vs_compactness.py` runs six inputs (states, Europe, Illinois districts and Maryland counties with one tile per region; states grouped by region with `group_by`; House seats with `tile_count`) at `tile_size` 0.7 to 2.0 times the default, and at `compactness` 0, 0.25, 0.5, 0.75, 1 with the default tile size. Same seed. The full table is `tilesize_vs_compactness.txt`.
+
+![tile size and compactness series](fig_tilesize_compactness.png)
+
+figure: fig_tilesize_compactness.png — Blue: `tile_size` factor (bottom axis); red: `compactness` (top axis). Rows: displacement from the region centroid in default tile steps, neighbor pairs kept, contacts the input does not have.
+
+Selected numbers (displacement in default tile steps, kept of pairs, false contacts):
+
+| input | tile_size x0.7 | x1.0 | x1.4 | x2.0 | compactness 0 | 0.5 | 0.75 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| states | 0.55, 85/107, 11 | 0.64, 91, 18 | 1.26, 93, 22 | 2.51, 91, 28 | 0.64, 91, 18 | 0.72, 88, 28 | 0.80, 87, 28 | 1.46, 80, 35 |
+| Europe | 0.50, 52/71, 9 | 0.62, 55, 16 | 1.30, 57, 17 | 2.58, 57, 18 | 0.62, 55, 16 | 0.62, 55, 16 | 0.56, 52, 24 | 1.06, 49, 34 |
+| Illinois | 0.68, 28/36, 5 | 0.99, 29, 5 | 1.38, 30, 6 | 2.11, 29, 8 | 0.99, 29, 5 | 0.99, 29, 5 | 1.13, 28, 10 | 1.74, 29, 9 |
+| Maryland | 0.52, 26/35, 2 | 0.49, 33, 5 | 0.68, 32, 14 | 1.79, 33, 14 | 0.49, 33, 5 | 0.49, 33, 5 | 0.48, 33, 7 | 1.16, 24, 22 |
+| regions (group_by) | 1.28, 81/107, 36 | 1.10, 80, 38 | 1.58, 83, 37 | 2.82, 75, 46 | 0.96, 78, 40 | 0.97, 81, 37 | 1.10, 80, 38 | 1.48, 63, 52 |
+| seats (tile_count) | 2.94, 72/107, 22 | 2.65, 87, 23 | 4.00, 92, 31 | 7.67, 87, 40 | 2.16, 85, 23 | 2.21, 85, 25 | 2.65, 87, 23 | 4.77, 89, 32 |
+
+Findings:
+
+- `tile_size` changes the assignment completely. At factor 0.85 already 13 to 29 of 24 to 49 regions move by more than half a default tile step; at 1.4, 14 to 48. It changes the lattice (another set of positions and another window) and the scale of the position cost, which is counted in tile steps, so a larger tile makes the same map distance cheaper against the contact terms. Part of the movement is the new lattice, not the cost scale; the two are not separated here.
+- A larger tile does not give a more compact layout. The displacement in default tile steps grows with the factor on every input (states 0.64 to 2.51 at 2.0), because the needed tiles cover a larger area than the land and the layout spreads past the outline. In its own tile steps the displacement is lowest near factor 1 for states and Europe. Between factors 1.2 and 1.4 more neighbor pairs are kept (states 91 to 93, Europe 55 to 57, Illinois 29 to 30) and contacts that the input does not have increase (states 18 to 22, Maryland 5 to 14); factor 0.7 keeps fewer pairs (85, 52, 28, 26) and has fewer false contacts.
+- Compactness on the one-tile-per-region path: on `main` it had no effect (the option was ignored with a warning). On this branch it applies when above 0. On Europe, Illinois and Maryland values up to 0.5 give the same tiles as the default (the allowed set does not bind), and 0.75 changes 19 of 38, 10 of 18 and 1 of 24 regions. On the states every value above 0 changes 28 to 47 of 49 regions. With `group_by` and `tile_count` the default is 0.75, so 0.75 equals the default and lower values change 22 to 46 regions.
+- No tile-size factor reproduces a compactness setting. The best factor places at most 21 of 49 regions (states, compactness 0.25 to 0.75) within half a default tile step of the compactness run, and 3 of 49, 8 of 38, 1 of 18 and 6 of 24 at compactness 1 (factors 1.4, 0.7, 1.7, 0.85). Compactness lowers the kept pairs and raises the false contacts step by step (states 91, 90, 88, 87, 80 and 18, 24, 28, 28, 35) while the layout stays on the land; tile size at 1.2 or more keeps the pairs and spreads the layout over a larger area.
+
+Recommendation: the data do not call for a tile-size factor as a substitute for compactness, and do not call for a change of compactness. They are separate controls: `tile_size` sets the size of the drawn tiles, and changing it gives another layout rather than a tighter or looser version of the same one. The docstring of `tile_size` could say that the assignment changes with it. Compactness has a flat range on the single path (no change up to 0.5 on three of the four inputs), so its useful range there is 0.5 to 1; this does not need a code change.
