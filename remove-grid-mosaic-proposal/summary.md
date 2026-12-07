@@ -216,7 +216,7 @@ No flow or proportional cartogram code imports anything from the grid or mosaic 
 
 ### Plot methods
 
-`plot`, `plot_tiling`, `plot_adjacency`, `plot_displacement` and `plot_comparison` are shared; neither layout adds a method. `show_pool` loses its two classes (core, ring). Recommended: remove it and its three style arguments.
+`plot`, `plot_tiling`, `plot_adjacency`, `plot_displacement` and `plot_comparison` are shared; neither layout adds a method. `show_pool` loses its two classes (core, ring). Decided 2026-12-07 (D6): `show_allowed` with one edge color marks the allowed tiles; `core_edgecolor`, `ring_edgecolor` and `pool_linewidth` go.
 
 ### Quality and run time (not remeasured)
 

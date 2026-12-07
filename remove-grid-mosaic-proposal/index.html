@@ -255,7 +255,7 @@
 <tr><td><code>AlgorithmMetrics.converged</code> (grid: always True)</td><td>all counts exact and nothing split</td><td>document</td></tr>
 </table>
 <h3>Plot methods</h3>
-<p><code>plot</code>, <code>plot_tiling</code>, <code>plot_adjacency</code>, <code>plot_displacement</code> and <code>plot_comparison</code> are shared; neither layout adds a method. <code>show_pool</code> loses its two classes (core, ring). Recommended: remove it and its three style arguments.</p>
+<p><code>plot</code>, <code>plot_tiling</code>, <code>plot_adjacency</code>, <code>plot_displacement</code> and <code>plot_comparison</code> are shared; neither layout adds a method. <code>show_pool</code> loses its two classes (core, ring). Decided 2026-12-07 (D6): <code>show_allowed</code> with one edge color marks the allowed tiles; <code>core_edgecolor</code>, <code>ring_edgecolor</code> and <code>pool_linewidth</code> go.</p>
 <h3>Quality and run time (not remeasured)</h3>
 <ul><li>tile-parity: with one tile per region, tiles keeps more neighbor pairs than grid and mosaic and splits fewer groups than grid. tile-grouped: tiles is better than mosaic on some <code>tile_count</code>/<code>group_by</code> inputs; on the US seats and district cases the comparison of shapes is a judgment from figures.</li><li>Run time is the remaining loss against both: 900 regions take 12 s (carto-flow#215) against 4 s grid and 6 s mosaic (tile-parity). 3100 counties did not finish within 300 s in tile-parity; the later speedup was not measured at that size. With <code>tile_count</code>/<code>group_by</code>, memory grows with the square of the usable tiles.</li></ul>
 <h3>Shared by all three, not a blocker</h3>
