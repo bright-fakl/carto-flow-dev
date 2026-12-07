@@ -1,0 +1,162 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #227: &quot;One neighbor test for the symbol pipeline and tiles&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #227: &quot;One neighbor test for the symbol pipeline and tiles&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/227">https://github.com/bright-fakl/carto-flow/pull/227</a></dd>
+<dt>Branch</dt><dd>feat/one-neighbor-test</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-07 15:12</dd>
+<dt>Before</dt><dd>main at 8eedddc</dd>
+<dt>After</dt><dd>feat/one-neighbor-test</dd>
+<dt>Inputs</dt><dd>US states, Europe, Africa, Asia, South America, North America, Illinois districts; US congressional districts (432) and counties (3108); Voronoi cartograms of states, Illinois districts, Europe, Massachusetts counties</dd>
+</dl>
+<p class="desc">find_adjacent_pairs is built on find_bordering_pairs, and the symbol pipeline uses the tiles neighbor test. Pair sets are unchanged for the Voronoi, contiguity and prescale callers at default settings; the pipeline loses corner-touch neighbors.</p>
+<h2>Change</h2>
+<ul><li><code>find_bordering_pairs</code> takes <code>min_length</code> (coordinate units), mutually exclusive with <code>min_length_fraction</code>. The existing signature and defaults work unchanged (<code>min_length_fraction</code> defaults to None, meaning 0.05). Geometry collections and points are handled (a small <code>_boundary</code> helper).</li><li><code>find_adjacent_pairs</code> keeps its signature and calls <code>find_bordering_pairs</code> with buffer width <code>distance_tolerance</code> (default 0.1 % of the mean sqrt(area)) and minimum length <code>max(distance_tolerance, min_shared_length)</code>.</li><li><code>compute_adjacency</code> uses the tiles test: buffer 1 % and minimum 5 % of the tile size (the diameter of the circle with the mean geometry area). A given <code>distance_tolerance</code> is the buffer width and no longer also sets the minimum length. The private <code>symbol_cartogram/adjacency._find_adjacent_pairs</code> is removed.</li><li>Plan branch taken: full replacement. Deviations from identical results are listed under Result; the fallback (restore the old function, change only <code>compute_adjacency</code>) is a small change.</li><li>Docstrings of <code>compute_adjacency</code>, <code>create_symbol_cartogram</code>, <code>create_layout</code>, <code>data_prep</code> and the pipeline explanation page state the new behavior. One CHANGELOG bullet under Changed names the Four Corners pairs, since corner touches are no longer neighbors in the symbol pipeline. The mosaic layout still calls <code>find_adjacent_pairs</code>; its pair sets are unchanged on the maps.</li></ul>
+<h2>Tests</h2>
+<ul><li>9 new tests in <code>tests/test_geo_utils_adjacency.py</code>: shared edge (length checked), corner touch (counted by the wrapper at the default tolerance, not by the <code>find_bordering_pairs</code> defaults, dropped when <code>min_shared_length</code> is set), gap below and above the tolerance, strait, tiny edge below and above the minimum, <code>min_length</code> absolute and as a fraction, exclusivity, wrapper equal to the explicit <code>find_bordering_pairs</code> call.</li><li>One existing test changed: <code>test_packing_converges_with_zero_size_symbol[grid]</code> (a 3x3 grid of unit squares) allows 3000 iterations instead of 300. The four diagonal corner pairs are no longer neighbors, and the packing then needs more than 1000 iterations (not converged at 300, 500 and 1000; converged at 3000). This is a real effect of dropping corner touches on grid-like inputs.</li></ul>
+<h2>Result</h2>
+<p><strong>Old against new <code>find_adjacent_pairs</code></strong> (pair counts; lengths are new over old):</p>
+<table>
+<tr><th>map</th><th>default old / new</th><th>minimum 5 % old / new</th><th>length ratio at default</th></tr>
+<tr><td>states</td><td>109 / 109</td><td>106 / 106</td><td>1.000 to 2.000, median 1.001</td></tr>
+<tr><td>Europe</td><td>71 / 71</td><td>71 / 71</td><td>1.000 to 1.017</td></tr>
+<tr><td>Africa</td><td>110 / 110</td><td>108 / 108</td><td>1.000 to 1.034</td></tr>
+<tr><td>Asia</td><td>77 / 77</td><td>76 / 76</td><td>1.000 to 2.001</td></tr>
+<tr><td>South America</td><td>23 / 23</td><td>23 / 23</td><td>1.000 to 1.007</td></tr>
+<tr><td>North America</td><td>12 / 12</td><td>12 / 12</td><td>1.000 to 1.006</td></tr>
+<tr><td>Illinois districts</td><td>37 / 37</td><td>36 / 36</td><td>1.000 to 1.027</td></tr>
+</table>
+<p>The pair sets are identical in all 14 comparisons. The factor 2 is a corner contact of near-minimum length. US districts: 1133 pairs each. Counties: 9078 old, 9084 new (+6 at the default tolerance, not examined).</p>
+<p><strong>Voronoi cells</strong> (30 iterations, equal weights), pair counts for <code>min_shared_length</code> of 0, 0.001, 0.01, 0.05, 0.1 and 0.3 of the mean cell sqrt(area):</p>
+<table>
+<tr><th>input</th><th>on the cells</th><th>on the input geometries</th></tr>
+<tr><td>US states</td><td>equal for all 6 settings (116, 116, 116, 113, 112, 103)</td><td>equal except 0.001: old 107, new 109 (+2)</td></tr>
+<tr><td>Illinois districts</td><td>equal except 0.1: old 37, new 38 (+1)</td><td>equal for all</td></tr>
+<tr><td>Europe</td><td>equal for all</td><td>equal for all</td></tr>
+<tr><td>Massachusetts counties</td><td>equal for all</td><td>equal for all</td></tr>
+</table>
+<p>The three differing pairs occur only with a minimum length set (the deprecated <code>adj_min_shared_length</code>): the new measure is the mean of both directions, so a pair whose border is about as long as the minimum can fall on the other side. No pair was lost. Shared lengths on cells differ by 0.956 to 1.099 (states), 0.996 to 1.013 (Illinois), 0.961 to 1.034 (Europe) and 1.001 to 1.031 (Massachusetts); the callers use only the pair sets.</p>
+<p><strong>End to end</strong>, old and new function swapped in: <code>analyze_topology</code> with no minimum and with a 5 % minimum on 4 inputs gives equal pair counts, violated adjacencies, misaligned orientations and mean orientation cosine (to 1e-16); <code>create_voronoi_cartogram(fix_topology=5)</code> gives identical cells (tolerance 1e-6) on all 4 inputs.</p>
+<p><strong>Run time</strong> of <code>find_adjacent_pairs</code>, old / new: 49 states 0.43 s / 0.10 s (first call); 432 districts 0.51 s / 0.22 s; 3108 counties 1.45 s / 0.45 s. On inputs of 13 to 47 geometries it is about 0.01 s old and 0.02 to 0.03 s new (thread pool).</p>
+<p><strong>Effect of the new <code>compute_adjacency</code></strong> (binary pair counts):</p>
+<table>
+<tr><th>map</th><th>pairs old / new</th><th>lost pairs</th><th><code>pre_scale</code> components old / new</th></tr>
+<tr><td>states</td><td>109 / 107</td><td>2 (Four Corners)</td><td>1 / 1, same membership</td></tr>
+<tr><td>Europe</td><td>71 / 71</td><td>0</td><td>4 / 4, same</td></tr>
+<tr><td>Africa</td><td>110 / 109</td><td>1</td><td>2 / 2, same</td></tr>
+<tr><td>Asia</td><td>77 / 76</td><td>1</td><td>6 / 6, same</td></tr>
+<tr><td>South America</td><td>23 / 23</td><td>0</td><td>2 / 2, same</td></tr>
+<tr><td>North America</td><td>12 / 12</td><td>0</td><td>8 / 8, same</td></tr>
+<tr><td>Illinois districts</td><td>37 / 36</td><td>1</td><td>1 / 1, same</td></tr>
+</table>
+<p>No pair is gained, and no corner touch joined two components on these maps, so <code>pre_scale</code> is unchanged.</p>
+<p><strong>Layouts</strong> (fixed default seeds; the old run twice gave identical positions):</p>
+<table>
+<tr><th>layout</th><th>states</th><th>Europe</th><th>Illinois</th></tr>
+<tr><td>packing</td><td>positions change (max shift 182619 m, mean 76503 m, ESRI:102003)</td><td>identical</td><td>not run</td></tr>
+<tr><td>centroid</td><td>identical</td><td>identical</td><td>not run</td></tr>
+<tr><td>flow_density</td><td>max shift 1.9e-9</td><td>max shift 1.4e-8</td><td>max shift 1.6e-9</td></tr>
+</table>
+<p>The <code>flow_density</code> shifts are 1e-8 or less; flow_density was not run twice on the old code to confirm that this is numerical noise. Grid and mosaic are untouched.</p>
+<div class="figure">
+<img src="states_packing_before_after.png" alt="States, packing">
+<p class="caption">packing on the US states, left <code>main</code>, right this branch. The arrangement is similar and the symbols shift slightly (the Four Corners pairs are no longer neighbors).</p>
+</div>
+<div class="figure">
+<img src="states_centroid_before_after.png" alt="States, centroid">
+<p class="caption">centroid on the US states: identical placement.</p>
+</div>
+<div class="figure">
+<img src="europe_packing_before_after.png" alt="Europe, packing">
+<p class="caption">packing on Europe: identical placement.</p>
+</div>
+<div class="figure">
+<img src="europe_centroid_before_after.png" alt="Europe, centroid">
+<p class="caption">centroid on Europe: identical placement.</p>
+</div>
+<h2>Checks</h2>
+<ul><li>ruff check and format --check on src and tests: clean. mypy on Python 3.10: no issues in 114 files.</li><li><code>pytest -k &quot;adjacency or contiguity or voronoi or prescale or pre_scale or packing or centroid or flow_density or tiles or bordering or mosaic or symbol&quot;</code>: 869 passed, 1 failed (the grid convergence test above, fixed).</li><li>CI on the final commit: all 8 checks pass (quality, tests 3.10 to 3.13, pandas3, wheel smoke test, check-docs). A local docs build failed on an unrelated import in a shared checkout.</li><li>Not checked: the whole suite locally, the 6 extra pairs on counties, Voronoi cartograms with weights or <code>group_by</code>, run time on more than 3108 geometries.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

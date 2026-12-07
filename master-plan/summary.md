@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 15:07
+date: 2026-12-07 15:12
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -74,7 +74,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | item | state | needs | links |
 |---|---|---|---|
 | PR [#205](https://github.com/bright-fakl/carto-flow/pull/205) `repair_contiguity` follows only chains that can still reach the main body (fixes #191) | open; not merged into `main`, head kept as the tag `archive/repair-contiguity-search` | decide at C7 (after C4): a trimmed version for Voronoi only if measured, otherwise close; [report](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) | |
-| PR (new) neighbor detection in one implementation (decision 8), with before/after checks of Voronoi, contiguity and the packing and centroid layouts | not started | nothing; independent of the removal | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) |
+| PR [#227](https://github.com/bright-fakl/carto-flow/pull/227) neighbor detection in one implementation (decision 8) | draft, CI green; the wrapper changes 3 borderline pairs when a minimum length is set (see the report) | your review and your answer on the fallback rule | [one-neighbor-test-pr](https://bright-fakl.github.io/carto-flow-dev/one-neighbor-test-pr/) |
 | Issue 220 save/load for Voronoi and noncontiguous | issue | not scheduled | [#220](https://github.com/bright-fakl/carto-flow/issues/220) |
 
 Open points in merged work: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you. PR 213 (compaction): thin arms and county-scale run time; doubtful behaviors listed in its PR body (`allow_split` protects every border with open water at both ends, `coast_weight` effect depends on the coast share of vertices, peninsulas are never retracted).

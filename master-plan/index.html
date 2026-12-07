@@ -81,7 +81,7 @@
 <dt>Topic</dt><dd>infra</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../tilegram-format-proposal/index.html">&quot;Tilegram document format&quot;</a> <span class="meta">(proposal)</span></dd>
-<dt>Created</dt><dd>2026-12-07 15:07</dd>
+<dt>Created</dt><dd>2026-12-07 15:12</dd>
 </dl>
 <p class="desc">Every open PR, issue, decision and report, in dependency order, with links; the single place to see what is outstanding.</p>
 <p>State on 2026-12-07. PRs 210, 213, 215, 216, 217, 219, 221 and 222 are merged into <code>main</code>. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit. State on 2026-12-07. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.</p>
@@ -130,7 +130,7 @@
 <table>
 <tr><th>item</th><th>state</th><th>needs</th><th>links</th></tr>
 <tr><td>PR <a href="https://github.com/bright-fakl/carto-flow/pull/205">#205</a> <code>repair_contiguity</code> follows only chains that can still reach the main body (fixes #191)</td><td>open; not merged into <code>main</code>, head kept as the tag <code>archive/repair-contiguity-search</code></td><td>decide at C7 (after C4): a trimmed version for Voronoi only if measured, otherwise close; <a href="https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/">report</a></td><td></td></tr>
-<tr><td>PR (new) neighbor detection in one implementation (decision 8), with before/after checks of Voronoi, contiguity and the packing and centroid layouts</td><td>not started</td><td>nothing; independent of the removal</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/">tile-options-audit</a></td></tr>
+<tr><td>PR <a href="https://github.com/bright-fakl/carto-flow/pull/227">#227</a> neighbor detection in one implementation (decision 8)</td><td>draft, CI green; the wrapper changes 3 borderline pairs when a minimum length is set (see the report)</td><td>your review and your answer on the fallback rule</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/one-neighbor-test-pr/">one-neighbor-test-pr</a></td></tr>
 <tr><td>Issue 220 save/load for Voronoi and noncontiguous</td><td>issue</td><td>not scheduled</td><td><a href="https://github.com/bright-fakl/carto-flow/issues/220">#220</a></td></tr>
 </table>
 <p>Open points in merged work: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the <code>tile_count</code> warning agreed with you. PR 213 (compaction): thin arms and county-scale run time; doubtful behaviors listed in its PR body (<code>allow_split</code> protects every border with open water at both ends, <code>coast_weight</code> effect depends on the coast share of vertices, peninsulas are never retracted).</p>
