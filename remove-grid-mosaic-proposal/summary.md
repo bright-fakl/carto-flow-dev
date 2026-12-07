@@ -4,7 +4,7 @@ description: What has to be done to remove the grid and mosaic symbol layouts so
 kind: proposal
 topic: symbol
 project: carto-flow
-date: 2026-12-05 22:15
+date: 2026-12-08 12:00
 status: open
 related: tile-parity, tile-grouped
 ---
@@ -320,3 +320,69 @@ PR 5 can be folded into PR 4. PRs 3 and 4 can be one; two keep PR 4 to deletion 
 | D11 | `CirclePacking*` aliases (`layouts/packing/__init__.py:34-44` warns they go "in the next major release") and the `"topology"` key | decided 2026-12-07: remove in 3.0.0 (PR C8). Outside this removal, but 3.0.0 is that release: remove the aliases in a small PR, or change the warning |
 | D12 | Untracked `src/carto_flow/mosaic_cartogram/`, branch of 204 (206 and 207 are archive tags) | decided 2026-12-07: tag the branch of 204 as `archive/mosaic-lattice-phase`, delete the branch; tar the untracked directory into the home directory, then delete it (done at C9) |
 | D13 | `size_normalization` in `tiles` | honor it as in grid, default `"max"`; with `tile_count` and `group_by` apply it to tile-level sizes (with `"max"` the largest tile symbol fills its tile; with `"total"` the tile symbol areas sum to the geometry area and the largest symbols can exceed their tiles). The tile does not depend on it: tile area = total area / n times `tile_scale` (default 1, an area factor; replaces `tile_size`), and symbols keep their size relative to the tile (updated 2026-12-06, master plan decision 9) |
+
+## Parity check, 2026-12-08
+
+Checked on `main` at 5bc7802 (PR 222 and PR 213 merged; tiles is on `main`). Paths are under `src/carto_flow/symbol_cartogram/`. "Run" means a script on a 12-region grid of unit squares (4 by 3; `size` a column of 1 to 16; `tile_count` of 1, 2, 3 repeated; a `group_by` column of 0, 0, 1, 1 repeated), run with `create_symbol_cartogram(..., layout=TileLayout(), show_progress=False)`; the scripts are not kept. Not run: the full test suite, mypy, `make docs-test`, real maps, large inputs, and the metrics table of section 3 (not re-checked).
+
+Result: since PR 222 the first table of "Verified defects" (symbol order, `group_index`, displacement vectors, `shared`) and the `size_normalization` gap of section 3 are closed. What PR 1 still has to do is small: progress messages, two error messages, one docstring note, tests.
+
+### Items
+
+| item | status on `main` | evidence |
+|---|---|---|
+| Symbol order, one tile per region | done | run: `source_indices` is 0..11 and `to_geodataframe()["name"]` equals the input order, also after shuffling the rows; test `test_symbols_follow_the_input_rows` (`tests/test_symbol_cartogram_tiles_options.py:139`) |
+| Symbol order with `tile_count` (D2: region, then tile) | done | run: `original_index` is non-decreasing and each region has its count of symbols (24 symbols for counts 1, 2, 3 repeated); same test; documented at `layouts/tiles/__init__.py:332-333` |
+| Symbol order with `group_by` | done | same test (`original_index` = 0..n-1) |
+| Row order of `tiles_gdf` | done | `geometry_id` follows the symbols (asserted in the same test) |
+| `group_index` with `tile_count` (the region) | done | run: `group_index` equals `original_index`; code `layouts/tiles/__init__.py:706-710`; test `test_group_index_with_tile_count_is_the_region` (`:167`) |
+| `group_index` with `group_by` | done | run: 0, 0, 1, 1, ...; test at `:172`; none without grouping, test at `:178` |
+| `to_geodataframe(level="group")` | done | run: 12 rows with `tile_count`, 2 rows with `group_by` (the page recorded a `ValueError` for `tile_count`) |
+| `get_displacement_vectors()` | done | `result.py:826-831` indexes the region origins with `source_indices`; run: vectors equal symbol position minus the centroid of the symbol's region, for one tile per region (12 by 2) and `tile_count` (24 by 2); test `test_displacement_vectors_belong_to_the_symbols` (`:156`, three inputs) |
+| `plot_displacement` | done | `visualization.py:194-199` indexes the same way. It is a function (`from carto_flow.symbol_cartogram import plot_displacement`), not a method; run: returns a `DisplacementPlotResult` for one tile per region, `tile_count`, a NaN `size` row, and NaN `size` with `tile_count`. No test calls it on a tiles result |
+| `tile_size_expansion="shared"` | done | `data_prep.py:432`; run: with `tile_count`, symbols of regions with several tiles get smaller scales; tests at `:115` and `:123` |
+| `size_normalization` `"max"` / `"total"` | done | run: same tile size and `base_size` (0.62 length units) for both; largest symbol scale (a length factor) 0.95 for `"max"` and 1.31 for `"total"`, sum of squared scales (area) 5.8 and 10.9; tests at `:64`, `:70`, `:266` |
+| `tile_scale` replaces `tile_size` | done | tests at `:82`, `:96` |
+| `compactness`, `components` with one tile per region | done | tests `:194-251` |
+| `adjacency=` with one tile per region and with `tile_count` | done | `tests/test_symbol_cartogram_tiles_adjacency.py:182-208` (a matrix with one row per region is accepted with `tile_count`; the page says "ignored with a warning" and is out of date for that case) |
+| `pre_scale` | done | run: `pre_scale=True` gives 12 symbols. No test on tiles (the page said "port the tests") |
+| `group_by`, and `tile_count` with `group_by` | done | run; `tests/test_symbol_cartogram_group_by_support.py`; both together raise "Cannot set both tile_count and group_by." |
+| Zero values in `tile_count` | done | run: counts 0, 2, 3 repeated give 20 symbols and none for the zero regions. No test on tiles (mosaic has `test_zero_count_region_gets_no_tiles_and_no_warnings`, `tests/test_symbol_cartogram_mosaic.py:583`) |
+| All-zero `tile_count` column | missing | run: `ZeroDivisionError: float division by zero`; the message "TileLayout needs at least one tile to place" (`layouts/tiles/__init__.py:322`) is not reached |
+| NaN in `size` | done | run: warning "Skipping 1 rows with null values", 11 symbols, `valid_mask` False at the NaN row; `get_displacement_vectors`, `plot_displacement`, `to_geodataframe` all give 11 rows; with `tile_count` too (23 symbols). No test on tiles |
+| NaN in `tile_count` | wrong message | run: `ValueError: Column 'n' contains negative values.` after `RuntimeWarning: invalid value encountered in cast` (`layouts/data_prep.py:425`, `counts_raw.astype(np.int32)`); the cause is the NaN. Shared by every layout |
+| Progress messages | missing | run: `show_progress=True` prints nothing for `TileLayout`, also with `pre_morph=True`. `_compute` takes `show_progress` (`layouts/tiles/__init__.py:361`) and never reads it; the default `MorphOptions(n_iter=100, show_progress=False)` (`:749`) hides the morph progress. Mosaic prints `[mosaic] ...` lines (`layouts/mosaic/__init__.py:252-320`) and passes the flag to `MorphOptions` (`:592`). Grid prints nothing |
+| `show_pool` and its three style arguments (D6) | not done, C2 | `layouts/layout_result.py:436-477,514-521` still has `show_pool`, `core_edgecolor`, `ring_edgecolor`, `pool_linewidth` |
+| `allowed_tile_indices` (D6) | not done, C2 | `layouts/tiles/__init__.py:726-727` sets `core_tile_indices` and `pool_tile_indices` to the same array (run: equal) |
+| One `TileLayoutResult` (D6) | not done, C2 | `layouts/layout_result.py:652` `TileLayoutResult(MosaicLayoutResult)`; `from_serialized` maps `"grid"` and `"mosaic"` to their own classes (`:393-396`) |
+| Decoupling from mosaic code | not done, C2 | `layouts/tiles/__init__.py:392` imports `_build_geodataframes` and `_build_transforms` from `..mosaic`; called at `:657` and `:666` |
+| Legacy load of grid and mosaic files as tiles | not done, C2 | one fixture, `tests/data/saved_cartogram.json`; no mosaic fixture. Save and load of a tiles result gives `TileLayoutResult` (run) |
+| `adjacency_mode`, `distance_tolerance` note (D8) | missing | no mention in `layouts/tiles/__init__.py`; run: `distance_tolerance=0.1` is accepted without a warning |
+| `pre_morph` default False (D9) | done | run: no morph with the default |
+| `tile_map_cartogram` on `TileLayout` (D10), preset, README | not done, C3 | outside C1 |
+| Entry "contact descent" in the explanation index | not identified | `grep -i "contact descent"` over `docs` finds nothing; `docs/explanations/index.md` lists "Grid Layout", "Mosaic Layout" (which mentions "sqrt gradient descent") and "Tile Layout". Ask the owner which entry is meant, or drop it from PR 1 |
+
+### What the page says is missing but is done
+
+- Symbol order, `group_index` with `tile_count`, `to_geodataframe(level="group")`, displacement vectors and arrows (also with `tile_count` and NaN rows), `tile_size_expansion="shared"`, `size_normalization`, all by PR 222. The first tables of "Verified defects", the "Pipeline arguments" row for `shared`, the "Result attributes" rows for symbol order and `group_ids`, and the `size_normalization` row of "Grid options" still describe them as open; PR 1 in section 5 lists them as work.
+- `adjacency=` with `tile_count` is accepted when the matrix has one row per region.
+
+### Still missing for parity
+
+1. Progress messages for `show_progress=True`. Proposal: one line per phase of `_compute` (lattice, assignment or allocation, repair), and pass `show_progress` to the default `MorphOptions` of `pre_morph`.
+2. A clear `ValueError` for an all-zero `tile_count` column and for NaN in `tile_count`. The second is in `data_prep.py` and applies to every layout.
+3. The D8 note on `TileLayout`: `adjacency_mode` and `distance_tolerance` build the adjacency used by `pre_scale` and stored on the result; the placement does not read them.
+4. Tests on tiles for what was only run here: zero counts, NaN `size` row (with and without `tile_count`), `plot_displacement` (one tile per region, `tile_count`), `pre_scale`, `to_geodataframe(level="group")`.
+
+The rest of the removal list (class fold, `allowed_tile_indices`, `show_allowed`, `LayoutData.components`, legacy load, `tile_map_cartogram`, preset) belongs to C2, C3 and C4.
+
+### Proposed scope of PR 1 (C1)
+
+- Source, about 50 lines: phase messages and the `MorphOptions` flag in `layouts/tiles/__init__.py` (`_compute`); the two error messages in `layouts/data_prep.py` and `layouts/tiles/__init__.py:322`; the D8 sentence in the `TileLayout` docstring.
+- Tests, about 120 lines, in `tests/test_symbol_cartogram_tiles_options.py` or a new `tests/test_symbol_cartogram_tiles_inputs.py`: the five items of gap 4, the two messages, and a `capsys` test that `show_progress=True` prints and `False` does not.
+- No result change: tile choice, symbol scales and order stay as on `main`, so no before/after figures. The report page (every PR gets one) states that and lists the run output of the items above.
+- About 170 changed lines in total.
+
+### Order with C2
+
+C1 first, then C2. C1 edits `_compute` (progress), the zero-count message near `layouts/tiles/__init__.py:322`, the `TileLayout` docstring, `data_prep.py` and tests. C2 edits the import at `:392`, the calls at `:657` and `:666`, the return at `:726-727`, `layouts/layout_result.py`, `layouts/mosaic/__init__.py` (moves) and the loading in `result.py`. These are different hunks; rebasing C2 over C1 should conflict at most in line numbers. C1 must not move or rename `_build_*` or the result classes, and must not add uses of `core_tile_indices`, `pool_tile_indices` or `show_pool`. C1 is small enough to merge into C2 if the owner prefers fewer PRs; the progress messages are its only new behavior.
