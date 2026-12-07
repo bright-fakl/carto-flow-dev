@@ -4,7 +4,7 @@ description: What has to be done to remove the grid and mosaic symbol layouts so
 kind: proposal
 topic: symbol
 project: carto-flow
-date: 2026-12-08 12:00
+date: 2026-12-07 23:00
 status: open
 related: tile-parity, tile-grouped
 ---

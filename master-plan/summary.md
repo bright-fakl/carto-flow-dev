@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-08 12:00
+date: 2026-12-07 23:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
