@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 14:34
+date: 2026-12-07 15:07
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -41,7 +41,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | step | content | needs |
 |---|---|---|
 | C2 | PR 2: decouple `tiles` from mosaic code, load saved grid and mosaic results as tiles | your review of [#225](https://github.com/bright-fakl/carto-flow/pull/225) (draft, CI green, [tiles-decouple-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-decouple-pr/)); merged with `main` after #223 and #224, CI to be checked |
-| C3 | PR 3: preset, README, docs and examples use `tiles` | C2 |
+| C3 | PR 3: preset, README, docs and examples use `tiles` | your review of [#226](https://github.com/bright-fakl/carto-flow/pull/226) (draft, CI green; figures in [tiles-consumers-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-consumers-pr/)); independent of #225 |
 | C4 | PR 4: first tag `archive/grid-mosaic-last` (decision 2), then remove grid and mosaic; closes #198; close #208 (implemented by the merged tiles layout) with it | C3 |
 | C5 | PR 5: migration guide for 3.0 (also notes the `to_geojson` addition and the `tile_scale` option) | C4 |
 | C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |

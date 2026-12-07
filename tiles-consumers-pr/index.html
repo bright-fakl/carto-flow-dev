@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #226: &quot;Tile map preset, README, docs and examples use the tiles layout&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #226: &quot;Tile map preset, README, docs and examples use the tiles layout&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/226">https://github.com/bright-fakl/carto-flow/pull/226</a></dd>
+<dt>Branch</dt><dd>feat/tiles-consumers</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-07 15:07</dd>
+<dt>Before</dt><dd>main at 8eedddc</dd>
+<dt>After</dt><dd>1b07461</dd>
+<dt>Inputs</dt><dd>US states (load_us_census), US congressional districts, House seats by the Hamilton method, world population (load_world)</dd>
+</dl>
+<p class="desc">tile_map_cartogram, the README, the tutorial, the how-to guides, the explanations and the gallery move from the grid and mosaic layouts to the tiles layout, so that the removal PR does not touch consumers.</p>
+<h2>Change</h2>
+<ul><li><code>tile_map_cartogram</code> keeps its name and signature (<code>gdf, spacing, rotation, show_progress</code>) and is built on <code>TileLayout(tiling=&quot;hexagon&quot;, spacing=..., rotation=...)</code> with the hexagon styling as before.</li><li>README, <code>scripts/make_readme_figure.py</code> and <code>cartogram-example.png</code>, the tutorial, the tile-count and pre-morph how-tos, the pipeline, tile layout and tiling system explanations, the reference index and three gallery examples use <code>layout=&quot;tiles&quot;</code>. The two mosaic gallery examples are renamed <code>plot_symbol_tile_count.py</code> and <code>plot_symbol_tile_groups.py</code>.</li><li>The <code>create_symbol_cartogram</code> and <code>create_layout</code> docstring examples use &quot;tiles&quot;.</li><li>The tile-count how-to section on small land masses is rewritten: tiles drops no region (177 of 177 countries at their count, 304 tiles with the floor of one tile).</li><li>Left for the removal PR: the grid and mosaic explanation pages and their entries, <code>choose-grid-or-mosaic-layout.ipynb</code> and its entries, the grid and mosaic tests, registry and exports, docstring mentions in <code>data_prep.py</code>, <code>layout_result.py</code>, <code>plot_results.py</code>, and the grid sentence on <code>default_size_normalization</code> in <code>api.py</code>.</li><li>CHANGELOG: two bullets under Changed.</li></ul>
+<h2>Tests</h2>
+<ul><li>Switched to <code>TileLayout</code> where grid was only a convenience: <code>test_integration</code>, <code>test_symbol_cartogram_coverage</code>, <code>test_symbol_plot_vocabulary</code>, <code>test_symbol_style</code>, <code>test_symbol_cartogram_baseline</code>. New test <code>test_tile_map_cartogram_uses_tiles_layout</code>.</li><li>Left for PR 4 because they test grid or mosaic themselves: <code>test_symbol_cartogram_mosaic</code>, <code>test_tiling_cartogram</code>, <code>test_tiling_lattice_options</code>, <code>test_tiling_layouts_golden</code>, <code>test_symbol_cartogram_zero_size</code>, <code>test_symbol_cartogram_group_by_support</code>, the grid and mosaic cases of <code>test_symbol_cartogram_baseline</code>, the legacy-load test.</li><li>Changed notebooks (tutorial, tile-count-maps) were executed cell by cell before and after: no errors. The changed and renamed gallery examples ran as scripts: no new warnings (the runs on <code>main</code> warn about the mosaic pre-morph polygons).</li></ul>
+<h2>Result</h2>
+<p>Left of each figure: <code>main</code> (grid or mosaic). Right: this branch (tiles). Same data and size. Tile choices differ, as expected, since the layout changes.</p>
+<div class="figure">
+<img src="preset_side_by_side.png" alt="tile_map_cartogram on the US states">
+<p class="caption"><code>tile_map_cartogram(states)</code>.</p>
+</div>
+<div class="figure">
+<img src="readme_figure_side_by_side.png" alt="README figure">
+<p class="caption"><code>cartogram-example.png</code>: the symbol panel changes with the layout; the dot density panel differs only by its random dots.</p>
+</div>
+<div class="figure">
+<img src="gal_cartogram_side_by_side.png" alt="Gallery Symbol Cartogram">
+<p class="caption">gallery &quot;Symbol Cartogram&quot; (same code as the README symbol example).</p>
+</div>
+<div class="figure">
+<img src="gal_styling_side_by_side.png" alt="Gallery Symbol Styling">
+<p class="caption">gallery &quot;Symbol Styling&quot;.</p>
+</div>
+<div class="figure">
+<img src="gal_plottiling_side_by_side.png" alt="Gallery Visualize Tiling Grid">
+<p class="caption">gallery &quot;Visualize Tiling Grid&quot;.</p>
+</div>
+<div class="figure">
+<img src="gal_tilecount_side_by_side.png" alt="Gallery tilegram with tile_count">
+<p class="caption">tilegram with <code>tile_count</code> (MosaicLayout before, TileLayout after). Some Pacific states look interleaved (a CA tile in the WA row).</p>
+</div>
+<div class="figure">
+<img src="gal_tilegroups_side_by_side.png" alt="Gallery tilegram of grouped districts">
+<p class="caption">tilegram of grouped districts (MosaicLayout before, TileLayout after).</p>
+</div>
+<div class="figure">
+<img src="howto_tile_count_seats_side_by_side.png" alt="How-to tile counts, House seats">
+<p class="caption">how-to &quot;tile count maps&quot;, House seats.</p>
+</div>
+<div class="figure">
+<img src="howto_tile_count_world_side_by_side.png" alt="How-to tile counts, world">
+<p class="caption">how-to &quot;tile count maps&quot;, world population. Before: red marks cells seeded by <code>min_one_tile_per_region</code>. After: red marks one-tile countries.</p>
+</div>
+<div class="figure">
+<img src="howto_tile_count_districts_side_by_side.png" alt="How-to tile counts, districts">
+<p class="caption">how-to &quot;tile count maps&quot;, districts.</p>
+</div>
+<div class="figure">
+<img src="tutorial_symbols_on_tiles_side_by_side.png" alt="Tutorial, symbols on tiles">
+<p class="caption">tutorial, symbols on tiles.</p>
+</div>
+<div class="figure">
+<img src="tutorial_several_tiles_side_by_side.png" alt="Tutorial, several tiles per region">
+<p class="caption">tutorial, several tiles per region.</p>
+</div>
+<p>Viewed by the agent: preset, README, tile_count and tile groups gallery, tiling plot gallery. The other seven were made by the same script and not opened.</p>
+<p>With the default <code>show_progress=True</code>, <code>TileLayout</code> prints <code>[tiles] ...</code> lines; the gallery example <code>plot_symbol_cartogram.py</code> now passes <code>show_progress=False</code>. <code>size_normalization</code> is not passed in any consumer: the tiles default <code>&quot;max&quot;</code> matches the grid default.</p>
+<h2>Checks</h2>
+<ul><li>ruff check and format --check on src, tests, scripts and docs/examples: pass.</li><li>mypy on Python 3.10: no issues in 114 files.</li><li><code>pytest -k &quot;preset or tile_map or styling or plot or baseline or tiles&quot;</code>: 468 passed.</li><li>Strict mkdocs build of the whole site: exit 0, no warning or error lines.</li><li>CI on the PR: all 8 checks pass, including check-docs.</li><li>Not verified: unchanged notebooks and examples (the docs build executed them, but their output was not reviewed).</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
