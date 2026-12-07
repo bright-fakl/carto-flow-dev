@@ -187,8 +187,8 @@ A converter writes a GeoJSON FeatureCollection with one feature per region: the 
 |---|---|
 | Name | decided 2026-12-07: format `"tilegram"`, repository `tilegram-editor` (not checked: whether the name is used elsewhere) |
 | Both lattice types in 1.0? | decided 2026-12-07: yes: periodic is what carto-flow needs, explicit keeps the editor generic at little cost |
-| Where the specification lives | with carto-flow's implementation for 3.0.0, with a JSON Schema; moved to `tilegram-editor` when that repository starts |
-| Python names | `to_tilegram`, `apply_tilegram` on `SymbolCartogram` |
-| Free tile counts in carto-flow | reject on apply: the counts come from the data |
-| Apply to a different lattice (other tile size, recomputed layout) | reject in 3.0.0; replaying edits can be added later |
-| Which layouts export | `tiles` only; grid and mosaic are to be removed |
+| Where the specification lives | decided 2026-12-07: with carto-flow's implementation for 3.0.0, with a JSON Schema; moved to `tilegram-editor` when that repository starts |
+| Python names | decided 2026-12-07: `to_tilegram`, `apply_tilegram` on `SymbolCartogram` |
+| Free tile counts in carto-flow | decided 2026-12-07: reject on apply: the counts come from the data |
+| Apply to a different lattice (other tile size, recomputed layout) | decided 2026-12-07: reject in 3.0.0; replaying edits can be added later |
+| Which layouts export | decided 2026-12-07 (follows from D1): `tiles` only; grid and mosaic are to be removed |

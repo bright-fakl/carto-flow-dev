@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 22:00
+date: 2026-12-07 23:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -14,7 +14,7 @@ State on 2026-12-07. This page lists only what is still to be done. Completed wo
 
 ## How to read this page
 
-- Sections 1 to 8 hold open items only, in the order they can be done. "Needs" says what blocks the item; "Owner" is who must act next (you or Claude). The labels C1 to C9, D1 to D3 and E keep the names that other pages refer to.
+- Sections 1 to 8 hold open items only, in the order they can be done. "Needs" says what blocks the item; "Owner" is who must act next (you or Claude). The labels C1 to C9, D2, D3 and E keep the names that other pages refer to.
 - Release target: carto-flow 3.0.0. `tiles` replaces the grid and mosaic layouts in it.
 - Section 7 lists reports that can be closed. Section 8 lists clean-up. Section 9 lists completed items, section 10 the decisions made.
 
@@ -22,7 +22,6 @@ State on 2026-12-07. This page lists only what is still to be done. Completed wo
 
 | # | decision | where | recommendation |
 |---|---|---|---|
-| 3 | Tilegram format: names, explicit lattice type, spec location, Python names, free tile counts, apply to other lattices | [tilegram-format-proposal](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/) | as in the page |
 | 8 | Neighbor test: the symbol pipeline (`compute_adjacency`) and `tiles` use two different tests. Make the pipeline use the bordering rule (one definition of neighbors for symbol cartograms)? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | yes for `compute_adjacency` only, in a separate PR; leave `find_adjacent_pairs` for Voronoi cells, contiguity repair and `prescale` |
 
 ## 2. Dependency graph
@@ -53,13 +52,12 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | C8 | D11: remove the `CirclePacking*` aliases (small PR) | independent |
 | C9 | D12 (decided): tag the head of the 204 branch as `archive/mosaic-lattice-phase`, delete that remote branch, tar the untracked `src/carto_flow/mosaic_cartogram/` into the home directory and delete it from the checkout (the branches of 206 and 207 are already gone; 206, 207 and 205 are archive tags) | Claude, after your go-ahead for the deletion |
 
-### D. Tile editing (needs decision 3)
+### D. Tile editing
 
 | step | content | needs |
 |---|---|---|
-| D1 | Settle the format decisions; add the explicit edge list, `href` and GeoJSON export to the page (done) | you |
-| D2 | #218: `to_tilegram` and `apply_tilegram` on `SymbolCartogram` (target 3.0.0) | D1 |
-| D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | D1; starts when you say so |
+| D2 | #218: `to_tilegram` and `apply_tilegram` on `SymbolCartogram` (target 3.0.0), with the JSON Schema | nothing |
+| D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | nothing; starts when you say so |
 
 ### E. Release 3.0.0
 
@@ -123,8 +121,8 @@ Status applied 2026-12-06: 19 reports closed (the isotile design pages and relea
 | exploration-overview | on-hold | keep; waits for #75 |
 | flow-convergence-synthesis | open | keep until #202 |
 | mosaic-distance-normalisation | on-hold | `no-action` when mosaic is removed (C4) |
-| remove-grid-mosaic-proposal | open | decisions D1 to D13 |
-| tilegram-format-proposal | open | decisions of section 1 |
+| remove-grid-mosaic-proposal | open | decisions D1 to D13 are made; stays open until the removal PRs are merged |
+| tilegram-format-proposal | open | decisions made; stays open until #218 is merged |
 
 Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed to `summary.md`, now `superseded` by tile-single-assignment-pr), tile-editor (new `summary.md`, `led-to` tilegram-format-proposal) and the date of surface-tension-prototype. The builder gives no warnings.
 
@@ -182,3 +180,4 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | 1 | Removal of grid and mosaic: D1 to D13 of the removal page | [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/) | decided 2026-12-07, one at a time: D1 remove in 3.0.0 without a deprecation release, D2 symbols by region, then tile, D3 large inputs do not block the removal or the release (times documented, run time improved in the optional PR C6); D5 remove `SymbolShape` and `SymbolOrientation` (nothing reads them); D6 one `TileLayoutResult` on `TiledLayoutResult` (`GridLayoutResult` and `MosaicLayoutResult` deleted), `allowed_tile_indices` replaces `core_tile_indices` and `pool_tile_indices`, `show_allowed` (one edge color) replaces `show_pool` and its three style arguments, `LayoutData.components` and `component_labels` removed; D7 keep `tile_size_expansion="shared"` supported in tiles; D8 no warning, a minimal note on `TileLayout` (the arguments only compute adjacency, as for any layout); D9 `pre_morph` stays False, listed first in the mosaic migration; D10 `tile_map_cartogram` keeps name and signature, built on `TileLayout`; D11 remove the `CirclePacking*` aliases and the `"topology"` key in 3.0.0 (PR C8); D4 and D13 are settled by decisions 10 and 9; D4 is decision 10 and D13 is decision 9; D12 archive tag `archive/mosaic-lattice-phase` for the branch of PR 204, tar copy of the untracked `src/carto_flow/mosaic_cartogram/` in the home directory, then delete both (at C9, after your confirmation of the moment) |
 | 2 | Tag for the last commit that holds grid and mosaic | [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/) | decided 2026-12-07: tag `archive/grid-mosaic-last` on the parent of the PR 4 squash commit, just before PR 4 merges (so PRs 1 to 3 and the tiles fixes are included); the speedup of #205 is kept apart as `archive/repair-contiguity-search` (decision 10), and the two tags together are the best state of grid and mosaic |
 | 5 | Tile editing in 3.0.0 | issue #218 | decided 2026-12-07: export and apply (#218: `to_tilegram`, `apply_tilegram`) ship in 3.0.0; the `tilegram-editor` repository proceeds in parallel and does not block the release |
+| 3 | Tilegram format | [tilegram-format-proposal](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/) | decided 2026-12-07, one at a time: format `"tilegram"` and repository `tilegram-editor`; periodic and explicit lattices in 1.0; specification with a JSON Schema in carto-flow for 3.0.0, moved to `tilegram-editor` when it starts; `to_tilegram` and `apply_tilegram` as methods of `SymbolCartogram`; free tile counts rejected on apply; apply to a different lattice rejected in 3.0.0; only `tiles` exports |

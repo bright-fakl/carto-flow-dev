@@ -81,16 +81,15 @@
 <dt>Topic</dt><dd>infra</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../tilegram-format-proposal/index.html">&quot;Tilegram document format&quot;</a> <span class="meta">(proposal)</span></dd>
-<dt>Created</dt><dd>2026-12-07 22:00</dd>
+<dt>Created</dt><dd>2026-12-07 23:00</dd>
 </dl>
 <p class="desc">Every open PR, issue, decision and report, in dependency order, with links; the single place to see what is outstanding.</p>
 <p>State on 2026-12-07. PRs 210, 213, 215, 216, 217, 219, 221 and 222 are merged into <code>main</code>. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit. State on 2026-12-07. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.</p>
 <h2>How to read this page</h2>
-<ul><li>Sections 1 to 8 hold open items only, in the order they can be done. &quot;Needs&quot; says what blocks the item; &quot;Owner&quot; is who must act next (you or Claude). The labels C1 to C9, D1 to D3 and E keep the names that other pages refer to.</li><li>Release target: carto-flow 3.0.0. <code>tiles</code> replaces the grid and mosaic layouts in it.</li><li>Section 7 lists reports that can be closed. Section 8 lists clean-up. Section 9 lists completed items, section 10 the decisions made.</li></ul>
+<ul><li>Sections 1 to 8 hold open items only, in the order they can be done. &quot;Needs&quot; says what blocks the item; &quot;Owner&quot; is who must act next (you or Claude). The labels C1 to C9, D2, D3 and E keep the names that other pages refer to.</li><li>Release target: carto-flow 3.0.0. <code>tiles</code> replaces the grid and mosaic layouts in it.</li><li>Section 7 lists reports that can be closed. Section 8 lists clean-up. Section 9 lists completed items, section 10 the decisions made.</li></ul>
 <h2>1. Decisions waiting for you</h2>
 <table>
 <tr><th>#</th><th>decision</th><th>where</th><th>recommendation</th></tr>
-<tr><td>3</td><td>Tilegram format: names, explicit lattice type, spec location, Python names, free tile counts, apply to other lattices</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/">tilegram-format-proposal</a></td><td>as in the page</td></tr>
 <tr><td>8</td><td>Neighbor test: the symbol pipeline (<code>compute_adjacency</code>) and <code>tiles</code> use two different tests. Make the pipeline use the bordering rule (one definition of neighbors for symbol cartograms)?</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/">tile-options-audit</a></td><td>yes for <code>compute_adjacency</code> only, in a separate PR; leave <code>find_adjacent_pairs</code> for Voronoi cells, contiguity repair and <code>prescale</code></td></tr>
 </table>
 <h2>2. Dependency graph</h2>
@@ -115,12 +114,11 @@
 <tr><td>C8</td><td>D11: remove the <code>CirclePacking*</code> aliases (small PR)</td><td>independent</td></tr>
 <tr><td>C9</td><td>D12 (decided): tag the head of the 204 branch as <code>archive/mosaic-lattice-phase</code>, delete that remote branch, tar the untracked <code>src/carto_flow/mosaic_cartogram/</code> into the home directory and delete it from the checkout (the branches of 206 and 207 are already gone; 206, 207 and 205 are archive tags)</td><td>Claude, after your go-ahead for the deletion</td></tr>
 </table>
-<h3>D. Tile editing (needs decision 3)</h3>
+<h3>D. Tile editing</h3>
 <table>
 <tr><th>step</th><th>content</th><th>needs</th></tr>
-<tr><td>D1</td><td>Settle the format decisions; add the explicit edge list, <code>href</code> and GeoJSON export to the page (done)</td><td>you</td></tr>
-<tr><td>D2</td><td>#218: <code>to_tilegram</code> and <code>apply_tilegram</code> on <code>SymbolCartogram</code> (target 3.0.0)</td><td>D1</td></tr>
-<tr><td>D3</td><td>New repository <code>tilegram-editor</code>: generic editor, notebook, web app and MCP use cases</td><td>D1; starts when you say so</td></tr>
+<tr><td>D2</td><td>#218: <code>to_tilegram</code> and <code>apply_tilegram</code> on <code>SymbolCartogram</code> (target 3.0.0), with the JSON Schema</td><td>nothing</td></tr>
+<tr><td>D3</td><td>New repository <code>tilegram-editor</code>: generic editor, notebook, web app and MCP use cases</td><td>nothing; starts when you say so</td></tr>
 </table>
 <h3>E. Release 3.0.0</h3>
 <table>
@@ -169,8 +167,8 @@
 <tr><td>exploration-overview</td><td>on-hold</td><td>keep; waits for #75</td></tr>
 <tr><td>flow-convergence-synthesis</td><td>open</td><td>keep until #202</td></tr>
 <tr><td>mosaic-distance-normalisation</td><td>on-hold</td><td><code>no-action</code> when mosaic is removed (C4)</td></tr>
-<tr><td>remove-grid-mosaic-proposal</td><td>open</td><td>decisions D1 to D13</td></tr>
-<tr><td>tilegram-format-proposal</td><td>open</td><td>decisions of section 1</td></tr>
+<tr><td>remove-grid-mosaic-proposal</td><td>open</td><td>decisions D1 to D13 are made; stays open until the removal PRs are merged</td></tr>
+<tr><td>tilegram-format-proposal</td><td>open</td><td>decisions made; stays open until #218 is merged</td></tr>
 </table>
 <p>Metadata completed 2026-12-06 for tile-design-study (its <code>proposal.md</code> renamed to <code>summary.md</code>, now <code>superseded</code> by tile-single-assignment-pr), tile-editor (new <code>summary.md</code>, <code>led-to</code> tilegram-format-proposal) and the date of surface-tension-prototype. The builder gives no warnings.</p>
 <h2>8. Clean-up</h2>
@@ -216,6 +214,7 @@
 <tr><td>1</td><td>Removal of grid and mosaic: D1 to D13 of the removal page</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/">remove-grid-mosaic-proposal</a></td><td>decided 2026-12-07, one at a time: D1 remove in 3.0.0 without a deprecation release, D2 symbols by region, then tile, D3 large inputs do not block the removal or the release (times documented, run time improved in the optional PR C6); D5 remove <code>SymbolShape</code> and <code>SymbolOrientation</code> (nothing reads them); D6 one <code>TileLayoutResult</code> on <code>TiledLayoutResult</code> (<code>GridLayoutResult</code> and <code>MosaicLayoutResult</code> deleted), <code>allowed_tile_indices</code> replaces <code>core_tile_indices</code> and <code>pool_tile_indices</code>, <code>show_allowed</code> (one edge color) replaces <code>show_pool</code> and its three style arguments, <code>LayoutData.components</code> and <code>component_labels</code> removed; D7 keep <code>tile_size_expansion=&quot;shared&quot;</code> supported in tiles; D8 no warning, a minimal note on <code>TileLayout</code> (the arguments only compute adjacency, as for any layout); D9 <code>pre_morph</code> stays False, listed first in the mosaic migration; D10 <code>tile_map_cartogram</code> keeps name and signature, built on <code>TileLayout</code>; D11 remove the <code>CirclePacking*</code> aliases and the <code>&quot;topology&quot;</code> key in 3.0.0 (PR C8); D4 and D13 are settled by decisions 10 and 9; D4 is decision 10 and D13 is decision 9; D12 archive tag <code>archive/mosaic-lattice-phase</code> for the branch of PR 204, tar copy of the untracked <code>src/carto_flow/mosaic_cartogram/</code> in the home directory, then delete both (at C9, after your confirmation of the moment)</td></tr>
 <tr><td>2</td><td>Tag for the last commit that holds grid and mosaic</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/">remove-grid-mosaic-proposal</a></td><td>decided 2026-12-07: tag <code>archive/grid-mosaic-last</code> on the parent of the PR 4 squash commit, just before PR 4 merges (so PRs 1 to 3 and the tiles fixes are included); the speedup of #205 is kept apart as <code>archive/repair-contiguity-search</code> (decision 10), and the two tags together are the best state of grid and mosaic</td></tr>
 <tr><td>5</td><td>Tile editing in 3.0.0</td><td>issue #218</td><td>decided 2026-12-07: export and apply (#218: <code>to_tilegram</code>, <code>apply_tilegram</code>) ship in 3.0.0; the <code>tilegram-editor</code> repository proceeds in parallel and does not block the release</td></tr>
+<tr><td>3</td><td>Tilegram format</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/">tilegram-format-proposal</a></td><td>decided 2026-12-07, one at a time: format <code>&quot;tilegram&quot;</code> and repository <code>tilegram-editor</code>; periodic and explicit lattices in 1.0; specification with a JSON Schema in carto-flow for 3.0.0, moved to <code>tilegram-editor</code> when it starts; <code>to_tilegram</code> and <code>apply_tilegram</code> as methods of <code>SymbolCartogram</code>; free tile counts rejected on apply; apply to a different lattice rejected in 3.0.0; only <code>tiles</code> exports</td></tr>
 </table>
 
 <a class="back" href="../index.html">&larr; back to index</a>

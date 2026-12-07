@@ -188,13 +188,13 @@ edited = cartogram.apply_tilegram(document)                    # new SymbolCarto
 <h2>Decisions</h2>
 <table>
 <tr><th>question</th><th>recommendation</th></tr>
-<tr><td>Name</td><td>format <code>&quot;tilegram&quot;</code>, repository <code>tilegram-editor</code></td></tr>
-<tr><td>Both lattice types in 1.0?</td><td>yes: periodic is what carto-flow needs, explicit keeps the editor generic at little cost</td></tr>
-<tr><td>Where the specification lives</td><td>with carto-flow&#x27;s implementation for 3.0.0, with a JSON Schema; moved to <code>tilegram-editor</code> when that repository starts</td></tr>
-<tr><td>Python names</td><td><code>to_tilegram</code>, <code>apply_tilegram</code> on <code>SymbolCartogram</code></td></tr>
-<tr><td>Free tile counts in carto-flow</td><td>reject on apply: the counts come from the data</td></tr>
-<tr><td>Apply to a different lattice (other tile size, recomputed layout)</td><td>reject in 3.0.0; replaying edits can be added later</td></tr>
-<tr><td>Which layouts export</td><td><code>tiles</code> only; grid and mosaic are to be removed</td></tr>
+<tr><td>Name</td><td>decided 2026-12-07: format <code>&quot;tilegram&quot;</code>, repository <code>tilegram-editor</code> (not checked: whether the name is used elsewhere)</td></tr>
+<tr><td>Both lattice types in 1.0?</td><td>decided 2026-12-07: yes: periodic is what carto-flow needs, explicit keeps the editor generic at little cost</td></tr>
+<tr><td>Where the specification lives</td><td>decided 2026-12-07: with carto-flow&#x27;s implementation for 3.0.0, with a JSON Schema; moved to <code>tilegram-editor</code> when that repository starts</td></tr>
+<tr><td>Python names</td><td>decided 2026-12-07: <code>to_tilegram</code>, <code>apply_tilegram</code> on <code>SymbolCartogram</code></td></tr>
+<tr><td>Free tile counts in carto-flow</td><td>decided 2026-12-07: reject on apply: the counts come from the data</td></tr>
+<tr><td>Apply to a different lattice (other tile size, recomputed layout)</td><td>decided 2026-12-07: reject in 3.0.0; replaying edits can be added later</td></tr>
+<tr><td>Which layouts export</td><td>decided 2026-12-07 (follows from D1): <code>tiles</code> only; grid and mosaic are to be removed</td></tr>
 </table>
 
 <a class="back" href="../index.html">&larr; back to index</a>
