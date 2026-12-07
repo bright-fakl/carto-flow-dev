@@ -122,3 +122,34 @@ Findings:
 - No tile-size factor reproduces a compactness setting. The best factor places at most 21 of 49 regions (states, compactness 0.25 to 0.75) within half a default tile step of the compactness run, and 3 of 49, 8 of 38, 1 of 18 and 6 of 24 at compactness 1 (factors 1.4, 0.7, 1.7, 0.85). Compactness lowers the kept pairs and raises the false contacts step by step (states 91, 90, 88, 87, 80 and 18, 24, 28, 28, 35) while the layout stays on the land; tile size at 1.2 or more keeps the pairs and spreads the layout over a larger area.
 
 Recommendation: the data do not call for a tile-size factor as a substitute for compactness, and do not call for a change of compactness. They are separate controls: `tile_size` sets the size of the drawn tiles, and changing it gives another layout rather than a tighter or looser version of the same one. The docstring of `tile_size` could say that the assignment changes with it. Compactness has a flat range on the single path (no change up to 0.5 on three of the four inputs), so its useful range there is 0.5 to 1; this does not need a code change.
+
+### Shape (correction of the comparison above)
+
+The comparison above measured tiles, displacement and contacts, not the shape of the layout. `shapes_vs_tilesize.py` (`shapes_vs_tilesize.txt`) adds, for the same runs: Polsby-Popper (4 pi area / length squared, the length includes hole boundaries) and convex hull solidity of the union of the used tiles, holes and detached pieces, and for `group_by` and `tile_count` the same per group (groups of at least 3 tiles; mean and worst).
+
+![shape against tile size and compactness](fig_shape.png)
+
+figure: fig_shape.png — Blue: `tile_size` factor (bottom axis); red: `compactness` (top axis). Rows: Polsby-Popper and solidity of the whole layout, detached pieces plus holes, mean Polsby-Popper per group. The dotted line is the union of the input geometries.
+
+Whole layout (Polsby-Popper / solidity):
+
+| input | x0.7 | x1.0 | x1.4 | x2.0 | compactness 0 | 0.5 | 0.75 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| states | 0.15 / 0.57 | 0.28 / 0.67 | 0.39 / 0.80 | 0.51 / 0.85 | 0.28 / 0.67 | 0.42 / 0.81 | 0.39 / 0.81 | 0.39 / 0.79 |
+| Europe | 0.11 / 0.36 | 0.17 / 0.53 | 0.19 / 0.64 | 0.20 / 0.67 | 0.17 / 0.53 | 0.17 / 0.53 | 0.22 / 0.59 | 0.32 / 0.61 |
+| Illinois | 0.33 / 0.73 | 0.37 / 0.81 | 0.45 / 0.80 | 0.51 / 0.81 | 0.37 / 0.81 | 0.37 / 0.81 | 0.57 / 0.89 | 0.57 / 0.89 |
+| Maryland | 0.10 / 0.44 | 0.17 / 0.62 | 0.29 / 0.65 | 0.31 / 0.75 | 0.17 / 0.62 | 0.17 / 0.62 | 0.19 / 0.64 | 0.29 / 0.65 |
+| regions (group_by) | 0.44 / 0.85 | 0.48 / 0.88 | 0.55 / 0.89 | 0.59 / 0.90 | 0.48 / 0.86 | 0.48 / 0.85 | 0.48 / 0.88 | 0.39 / 0.79 |
+| seats (tile_count) | 0.14 / 0.57 | 0.25 / 0.74 | 0.42 / 0.85 | 0.53 / 0.92 | 0.26 / 0.75 | 0.30 / 0.76 | 0.25 / 0.74 | 0.35 / 0.78 |
+
+Per group (mean / worst Polsby-Popper, then worst solidity): states by region, x1.0 0.57 / 0.53 and 0.84, x2.0 0.57 / 0.53 and 0.86, compactness 1 0.51 / 0.32 and 0.66. House seats, x1.0 0.47 / 0.27 and 0.59, x1.7 0.43 / 0.20 and 0.49, compactness 1 0.44 / 0.19 and 0.40.
+
+Findings:
+
+- A larger tile makes the whole layout rounder and more solid, in the direction of compactness: Polsby-Popper and solidity rise with the factor on all six inputs (states 0.28 to 0.51 and 0.67 to 0.85 from 1.0 to 2.0). The observation holds for shape. The tile count is fixed, so the number of tiles does not change; the tile area grows with the square of the factor, and so does the area the layout covers. The positions stay those of the input, so in tile steps they move closer together, and the layout gathers into a blob around the middle of the map. This is an explanation from the numbers, not a separate test.
+- Compactness changes shape less than tile size does when the tile count is fixed, and not at all up to 0.5 on Europe, Illinois and Maryland (the allowed set does not bind). On Illinois (0.57 / 0.89) and Europe (0.32 at compactness 1) it reaches values that no factor up to 2.0 reaches (Illinois 0.51 / 0.81, Europe 0.20 / 0.67). On the states and Maryland some factors match: states compactness 0.25 to 1 is within 0.03 of factor 1.2 to 1.4; Maryland compactness 1 equals factor 1.4 in both measures.
+- On groups the two act in different directions. With `group_by`, tile size leaves the shape of the groups about as it is (mean 0.54 to 0.57, worst 0.48 to 0.53), while compactness 1 worsens it (worst 0.32, solidity 0.66) and breaks contiguity. With `tile_count`, both lower the worst group (tile size 1.7: 0.20, compactness 1: 0.19), tile size by less.
+- No hole appears with tile size above 1 except Maryland at 1.7 and 2.0 (one); factor 0.7 gives one on the states. Detached pieces: the same as at factor 1.0 for all factors from 0.85 up (Europe 4, seats 1), more at 0.7 (seats 4).
+- The closest factor by whole-layout shape to each compactness run is within 0.03 (Polsby-Popper and solidity) for states, Maryland at 0.75 and 1, regions at 0 to 0.5 and seats at 0 to 1; it is 0.07 off for Illinois at 0.75 and 1, 0.12 for Europe at 1 and 0.06 for regions at 1.
+
+Conclusion: part of the earlier recommendation changes. Tile size does move the shape of the whole map toward rounder, so a tile factor between 1.2 and 1.4 gives states and Maryland the whole-layout shape of a compactness value of 0.25 to 1. It is still no substitute for compactness: it also enlarges the drawn tiles and the area covered by a factor of 1.4 squared or more, multiplies the displacement in map units (states 0.64 to 1.26 default steps at 1.4), moves 14 to 48 regions to other places, and does not act on the groups, where compactness is the control (and where compactness 1 is the cost). Compactness reaches rounder shapes than any factor on Illinois and Europe. No change to compactness is needed; no tile-size factor is needed as an option. A note in the `tile_size` docstring that a larger size makes a rounder, more spread-out layout would state this.
