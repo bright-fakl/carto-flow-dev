@@ -5,17 +5,18 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 12:00
+date: 2026-12-07 13:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
 State on 2026-12-07. PRs 210, 213, 215, 216, 217, 219, 221 and 222 are merged into `main`. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
+State on 2026-12-07. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
 
 ## How to read this page
 
-- Items are in the order they can be done. "Needs" says what blocks the item; "Owner" is who must act next (you or Claude).
+- Sections 1 to 8 hold open items only, in the order they can be done. "Needs" says what blocks the item; "Owner" is who must act next (you or Claude). The labels C1 to C9, D1 to D3 and E keep the names that other pages refer to.
 - Release target: carto-flow 3.0.0. `tiles` replaces the grid and mosaic layouts in it.
-- Section 7 lists reports that can be closed. Section 8 lists clean-up.
+- Section 7 lists reports that can be closed. Section 8 lists clean-up. Section 9 lists completed items, section 10 the decisions made.
 
 ## 1. Decisions waiting for you
 
@@ -24,74 +25,34 @@ State on 2026-12-07. PRs 210, 213, 215, 216, 217, 219, 221 and 222 are merged in
 | 1 | Remove grid and mosaic outright in 3.0.0 (D1), symbol order by region (D2), large inputs not blocking (D3), D4 to D13 | [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/) | as in the page; D13 is `size_normalization` honored in `tiles` |
 | 2 | Tag for the last commit that holds grid and mosaic: before the removal, or before PR 4 merges | same | tag just before PR 4 merges, so it includes the tiles fixes |
 | 3 | Tilegram format: names, explicit lattice type, spec location, Python names, free tile counts, apply to other lattices | [tilegram-format-proposal](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/) | as in the page |
-| 4 | Review and merge PRs 210, 215, 216, 217 | done 2026-12-06 | none |
 | 5 | Is the editor part of the 3.0.0 release, or only the import in carto-flow (#218)? | issue #218 | import and export in 3.0.0, the editor repository in parallel and not blocking |
-| 6 | `to_geojson` default and the check of `save`/`load` | done in #219 | none |
-| 7 | Options interface of `tiles`: `compactness` and `components` apply only with `tile_count` and `group_by` (ignored with one tile per region); same for `adjacency` (single only), `shared`, `size_normalization`. Support them for one tile per region, with which defaults? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | support both through the allocation mask (prototype, small); decide the `compactness` default per path or lower and common after measuring grouped inputs |
-| 8 | Neighbor test: the symbol pipeline (`compute_adjacency`) and `tiles` use two different tests. Make the pipeline use the bordering rule (one definition of neighbors for symbol cartograms)? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | yes for `compute_adjacency` only, in a separate PR after A5; leave `find_adjacent_pairs` for Voronoi cells, contiguity repair and `prescale` |
-| 9 | Tile size and `size_normalization` in `tiles` (replaces the tile rule of D13): the tile size does not depend on `size_normalization` | [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) | decided 2026-12-06: default tile = geometry area / n for `"max"` and `"total"`; symbols are drawn at the sizes of the pipeline relative to that tile (`"total"` can exceed the tile); `tile_scale` (area factor on the tile, default 1) replaces the `tile_size` option and scales tiles and symbols together; `TileMetrics.tile_size` stays a length; no warning for `"total"` |
+| 8 | Neighbor test: the symbol pipeline (`compute_adjacency`) and `tiles` use two different tests. Make the pipeline use the bordering rule (one definition of neighbors for symbol cartograms)? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | yes for `compute_adjacency` only, in a separate PR; leave `find_adjacent_pairs` for Voronoi cells, contiguity repair and `prescale` |
 
 ## 2. Dependency graph
 
 ```
-main
- |- 210 tiles layout  <- 215 single assignment  <- 216 adjacency  <- 217 tile size   (all merged)
- |                                                                    |
- |                        (all four merged in this order) ------------+
- |                                                                    v
+main (tiles layout, options, compaction and to_geojson are merged)
+ |
  |      removal PR 1 (tiles parity) -> PR 2 (decouple, legacy load) -> PR 3 (consumers) -> PR 4 (remove)
  |                                                                                          -> PR 5 (migration guide)
- |      tilegram decisions -> #218 export/apply (needs 210..217) -> editor repository
- |- 213 compaction (independent)       |- 219 to_geojson (independent)
+ |      tilegram decisions -> #218 export/apply -> editor repository
  |- 205 contiguity speedup (decide after removal D4)
  '- #202 flow plateau, symbol benchmarks (after PR 4), comparison run, release
 ```
 
-## 3. Work in order
+## 3. Work to do
 
-### A. Review and merge, in this order
-
-| step | item | state | needs | links |
-|---|---|---|---|---|
-| A1 | PR 210 tiles layout | merged into `main` (2026-12-06, squash `a097202`) | nothing | [#210](https://github.com/bright-fakl/carto-flow/pull/210) |
-| A2 | PR 215 seeded simulated annealing, graded direction | merged into `main` (2026-12-06, squash `a9449b5`) | nothing | [#215](https://github.com/bright-fakl/carto-flow/pull/215), [tile-single-assignment-pr](https://bright-fakl.github.io/carto-flow-dev/tile-single-assignment-pr/) |
-| A3 | PR 216 supplied adjacency | merged into `main` (2026-12-06, squash `f749fa5`) | nothing | [#216](https://github.com/bright-fakl/carto-flow/pull/216), [tile-adjacency-pr](https://bright-fakl.github.io/carto-flow-dev/tile-adjacency-pr/) |
-| A4 | PR 217 tile size and hole counts | merged into `main` (2026-12-06, squash `320d51b`) | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217), [tile-size-pr](https://bright-fakl.github.io/carto-flow-dev/tile-size-pr/) |
-| A4b | Options consistency review of the stack (decision 7): [#222](https://github.com/bright-fakl/carto-flow/pull/222) tile-level sizes (`size_normalization`, `tile_size_expansion="shared"`), symbols in input order and `group_index` with `tile_count`, `compactness` and `components` on one tile per region (per-path default: whole lattice on the single path so default results are unchanged, 0.75 with `tile_count` or `group_by`); decision 9: the tile size does not depend on `size_normalization`; `tile_scale` replaces `tile_size`, symbols follow the tile | merged into `main` (2026-12-07, squash `b4ef05a`) | nothing | decision 8 (neighbor test) and `distance_tolerance`/`adjacency_mode` stay out of it; [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) |
-| A4c | Explanation follow-up: more docstrings that say what is computed and how, and a review of the explanation pages so that non-experts can follow the algorithms; is a new PR on `main`, independent of A4b and may merge first (A4b then updates the docs for the behavior it changes); docstrings and the comments next to the code, not only the docstrings | merged into `main` (2026-12-06, squash `a83bce3`) | nothing | [#221](https://github.com/bright-fakl/carto-flow/pull/221), [tile-explanations-pr](https://bright-fakl.github.io/carto-flow-dev/tile-explanations-pr/), [symbol-cartogram-tile-layout](https://bright-fakl.github.io/carto-flow/explanations/symbol-cartogram-tile-layout/) |
-| A5 | Merge A1 to A4 into `main` (squash, each retargeted to `main`, `main` merged into the next branch with the branch side kept; the base branches are not deleted) | done 2026-12-06; `main` equals the tip of `feat/tiles-size` | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217) |
-
-Open points inside the stack: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you.
-
-### B. Independent PRs (any time)
-
-| item | state | needs | links |
-|---|---|---|---|
-| PR 219 `to_geojson` on every cartogram result | merged into `main` (2026-12-07, squash `f3bbe32`) | nothing | [#219](https://github.com/bright-fakl/carto-flow/pull/219), [report](https://bright-fakl.github.io/carto-flow-dev/cartogram-to-geojson-pr/) |
-| PR 213 `compact_coverage` (closes #212) | merged into `main` (2026-12-07, squash `5bc7802`; closes #212) | open points after merge: thin arms and county-scale run time; doubtful behaviors listed in the PR body (`allow_split` protects every border with open water at both ends, `coast_weight` effect depends on the coast share of vertices, peninsulas are never retracted) | [#213](https://github.com/bright-fakl/carto-flow/pull/213), [compaction](https://bright-fakl.github.io/carto-flow-dev/compaction/) |
-| Issue 220 save/load for Voronoi and noncontiguous | issue | not scheduled | [#220](https://github.com/bright-fakl/carto-flow/issues/220) |
-
-### B2. Closed and open PRs of the grid layout
-
-| PR | content | state |
-|---|---|---|
-| [#207](https://github.com/bright-fakl/carto-flow/pull/207) | grid assigns tiles by one energy | closed unmerged 2026-12-06; branch kept as tag `archive/grid-energy`; [report](https://bright-fakl.github.io/carto-flow-dev/grid-energy-assignment-pr/) |
-| [#206](https://github.com/bright-fakl/carto-flow/pull/206) | grid closes a one-tile gap between groups (partial fix of #198) | closed unmerged 2026-12-06; branch kept as tag `archive/grid-island-fix`; [report](https://bright-fakl.github.io/carto-flow-dev/grid-island-fix-pr/) |
-| [#205](https://github.com/bright-fakl/carto-flow/pull/205) | `repair_contiguity` follows only chains that can still reach the main body (fixes #191) | open; decide at C7: keep for Voronoi only if measured, otherwise close; [report](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) |
-
-#206 and #207 were not ready (conflicts with `main`, #206 acceptance not met, #207 a draft with a failing check and a new default) and were not confirmed improvements; both reports record the numbers of 2026-11-01 to 11-03. The tag `archive/*` points at each branch head.
-
-### C. Removing grid and mosaic (needs A5 for PR 1 on)
+### C. Removing grid and mosaic
 
 | step | content | needs |
 |---|---|---|
 | C0 | Answer decisions 1 and 2 (PRs #206 and #207 are closed, section B2) | you |
-| C1 | PR 1: tiles parity (symbol order, `group_index` with `tile_count`, displacement vectors, `shared`, `size_normalization`, progress messages) | A5 |
+| C1 | PR 1: tiles parity (symbol order, `group_index` with `tile_count`, displacement vectors, `shared`, `size_normalization`, progress messages) | nothing |
 | C2 | PR 2: decouple `tiles` from mosaic code, load saved grid and mosaic results as tiles | C1 |
 | C3 | PR 3: preset, README, docs and examples use `tiles` | C2 |
-| C4 | PR 4: tag, remove grid and mosaic; closes #198; #208 closes after A5 | C3 |
+| C4 | PR 4: tag, remove grid and mosaic; closes #198; close #208 (implemented by the merged tiles layout) with it | C3 |
 | C5 | PR 5: migration guide for 3.0 (also notes the `to_geojson` addition and the `tile_scale` option) | C4 |
-| C6 | Optional PR 6: run time on large inputs | A5; not blocking unless you decide so (decision D3) |
+| C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
 | C7 | D4: keep part of #205 for Voronoi only if measured; otherwise close #205 and #191 | C4 |
 | C8 | D11: remove the `CirclePacking*` aliases (small PR) | independent |
 | C9 | D12: delete the untracked `src/carto_flow/mosaic_cartogram/` and the remote branches of 204, 206, 207 (206 and 207 are kept as archive tags; 204 has no tag yet) | your confirmation |
@@ -101,7 +62,7 @@ Open points inside the stack: run time above about 1800 regions (3100 counties i
 | step | content | needs |
 |---|---|---|
 | D1 | Settle the format decisions; add the explicit edge list, `href` and GeoJSON export to the page (done) | you |
-| D2 | #218: `to_tilegram` and `apply_tilegram` on `SymbolCartogram` (target 3.0.0) | A5, D1 |
+| D2 | #218: `to_tilegram` and `apply_tilegram` on `SymbolCartogram` (target 3.0.0) | D1 |
 | D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | D1; starts when you say so |
 
 ### E. Release 3.0.0
@@ -118,15 +79,23 @@ Open points inside the stack: run time above about 1800 regions (3100 counties i
 
 #209 nested group cartogram; #163, #164 rectangles; #135 water landmarks; #113 other cartogram benchmarks; #92 audience and web app; #90 anisotropy; #89 sphere; #79 rubber sheet; #75 GSM solver (report exploration-overview is on hold for it); #220.
 
+### Other open PRs and issues
+
+| item | state | needs | links |
+|---|---|---|---|
+| PR [#205](https://github.com/bright-fakl/carto-flow/pull/205) `repair_contiguity` follows only chains that can still reach the main body (fixes #191) | open | decide at C7: keep for Voronoi only if measured, otherwise close; [report](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) | |
+| Issue 220 save/load for Voronoi and noncontiguous | issue | not scheduled | [#220](https://github.com/bright-fakl/carto-flow/issues/220) |
+
+Open points in merged work: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you. PR 213 (compaction): thin arms and county-scale run time; doubtful behaviors listed in its PR body (`allow_split` protects every border with open water at both ends, `coast_weight` effect depends on the coast share of vertices, peninsulas are never retracted).
+
 ## 4. Open issues, one line each
 
 | issue | state |
 |---|---|
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
 | [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2 |
-| [#212](https://github.com/bright-fakl/carto-flow/issues/212) compaction | closes with #213 |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
-| [#208](https://github.com/bright-fakl/carto-flow/issues/208) one tile algorithm | implemented by A1 to A4; close at A5 |
+| [#208](https://github.com/bright-fakl/carto-flow/issues/208) one tile algorithm | implemented by the merged tiles layout; to be closed |
 | [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0, not started |
 | [#198](https://github.com/bright-fakl/carto-flow/issues/198) grid margin tiles | closes with C4; the attempts are the archive tags of #206 and #207 |
 | [#191](https://github.com/bright-fakl/carto-flow/issues/191) repair_contiguity | decided at C7 |
@@ -158,8 +127,6 @@ Status applied 2026-12-06: 19 reports closed (the isotile design pages and relea
 | exploration-overview | on-hold | keep; waits for #75 |
 | flow-convergence-synthesis | open | keep until #202 |
 | mosaic-distance-normalisation | on-hold | `no-action` when mosaic is removed (C4) |
-| tile-layout-unification | led-to | closed 2026-12-06 after A5; successor tile-single-assignment-pr |
-| tile-explanations-pr | open (draft PR 221) | A4c, your reading review |
 | remove-grid-mosaic-proposal | open | decisions D1 to D13 |
 | tilegram-format-proposal | open | decisions of section 1 |
 
@@ -174,3 +141,44 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | Remote branches of merged PRs | not deleted |
 | Squash title of #181 (still says `validity="quadtree"`) | stale |
 | isotile GUI: staging Space `devfakl/isohedral-tiling-ui-staging`, issues #9, #4, #6 | to check |
+
+## 9. Completed
+
+### Merged PRs
+
+| step | item | state | needs | links |
+|---|---|---|---|---|
+| A1 | PR 210 tiles layout | merged into `main` (2026-12-06, squash `a097202`) | nothing | [#210](https://github.com/bright-fakl/carto-flow/pull/210) |
+| A2 | PR 215 seeded simulated annealing, graded direction | merged into `main` (2026-12-06, squash `a9449b5`) | nothing | [#215](https://github.com/bright-fakl/carto-flow/pull/215), [tile-single-assignment-pr](https://bright-fakl.github.io/carto-flow-dev/tile-single-assignment-pr/) |
+| A3 | PR 216 supplied adjacency | merged into `main` (2026-12-06, squash `f749fa5`) | nothing | [#216](https://github.com/bright-fakl/carto-flow/pull/216), [tile-adjacency-pr](https://bright-fakl.github.io/carto-flow-dev/tile-adjacency-pr/) |
+| A4 | PR 217 tile size and hole counts | merged into `main` (2026-12-06, squash `320d51b`) | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217), [tile-size-pr](https://bright-fakl.github.io/carto-flow-dev/tile-size-pr/) |
+| A4b | Options consistency review of the stack (decision 7): [#222](https://github.com/bright-fakl/carto-flow/pull/222) tile-level sizes (`size_normalization`, `tile_size_expansion="shared"`), symbols in input order and `group_index` with `tile_count`, `compactness` and `components` on one tile per region (per-path default: whole lattice on the single path so default results are unchanged, 0.75 with `tile_count` or `group_by`); decision 9: the tile size does not depend on `size_normalization`; `tile_scale` replaces `tile_size`, symbols follow the tile | merged into `main` (2026-12-07, squash `b4ef05a`) | nothing | decision 8 (neighbor test) and `distance_tolerance`/`adjacency_mode` stay out of it; [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) |
+| A4c | Explanation follow-up: more docstrings that say what is computed and how, and a review of the explanation pages so that non-experts can follow the algorithms; is a new PR on `main`, independent of A4b and may merge first (A4b then updates the docs for the behavior it changes); docstrings and the comments next to the code, not only the docstrings | merged into `main` (2026-12-06, squash `a83bce3`) | nothing | [#221](https://github.com/bright-fakl/carto-flow/pull/221), [tile-explanations-pr](https://bright-fakl.github.io/carto-flow-dev/tile-explanations-pr/), [symbol-cartogram-tile-layout](https://bright-fakl.github.io/carto-flow/explanations/symbol-cartogram-tile-layout/) |
+| A5 | Merge A1 to A4 into `main` (squash, each retargeted to `main`, `main` merged into the next branch with the branch side kept; the base branches are not deleted) | done 2026-12-06; `main` equals the tip of `feat/tiles-size` | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217) |
+| PR 219 `to_geojson` on every cartogram result | merged into `main` (2026-12-07, squash `f3bbe32`) | nothing | [#219](https://github.com/bright-fakl/carto-flow/pull/219), [report](https://bright-fakl.github.io/carto-flow-dev/cartogram-to-geojson-pr/) |
+| PR 213 `compact_coverage` (closes #212) | merged into `main` (2026-12-07, squash `5bc7802`; closes #212) | open points after merge: thin arms and county-scale run time; doubtful behaviors listed in the PR body (`allow_split` protects every border with open water at both ends, `coast_weight` effect depends on the coast share of vertices, peninsulas are never retracted) | [#213](https://github.com/bright-fakl/carto-flow/pull/213), [compaction](https://bright-fakl.github.io/carto-flow-dev/compaction/) |
+
+### Closed PRs of the grid layout
+
+| PR | content | state |
+|---|---|---|
+| [#207](https://github.com/bright-fakl/carto-flow/pull/207) | grid assigns tiles by one energy | closed unmerged 2026-12-06; branch kept as tag `archive/grid-energy`; [report](https://bright-fakl.github.io/carto-flow-dev/grid-energy-assignment-pr/) |
+| [#206](https://github.com/bright-fakl/carto-flow/pull/206) | grid closes a one-tile gap between groups (partial fix of #198) | closed unmerged 2026-12-06; branch kept as tag `archive/grid-island-fix`; [report](https://bright-fakl.github.io/carto-flow-dev/grid-island-fix-pr/) |
+
+#206 and #207 were not ready (conflicts with `main`, #206 acceptance not met, #207 a draft with a failing check and a new default) and were not confirmed improvements; both reports record the numbers of 2026-11-01 to 11-03. The tag `archive/*` points at each branch head.
+
+### Other completed items
+
+- Review and merge of PRs 210, 215, 216, 217 (decision 4), 2026-12-06.
+- `to_geojson` default and the check of `save`/`load` (decision 6), done in #219.
+- Explanation pass for the tiles layout and compaction (A4c, PR 213 documentation), 2026-12-06.
+- Reports closed 2026-12-06: see section 7 for the open ones.
+
+## 10. Decisions made
+
+| # | decision | where | recommendation |
+|---|---|---|---|
+| 4 | Review and merge PRs 210, 215, 216, 217 | done 2026-12-06 | none |
+| 6 | `to_geojson` default and the check of `save`/`load` | done in #219 | none |
+| 7 | Options interface of `tiles`: `compactness` and `components` apply only with `tile_count` and `group_by` (ignored with one tile per region); same for `adjacency` (single only), `shared`, `size_normalization`. Support them for one tile per region, with which defaults? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | support both through the allocation mask (prototype, small); decide the `compactness` default per path or lower and common after measuring grouped inputs |
+| 9 | Tile size and `size_normalization` in `tiles` (replaces the tile rule of D13): the tile size does not depend on `size_normalization` | [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) | decided 2026-12-06: default tile = geometry area / n for `"max"` and `"total"`; symbols are drawn at the sizes of the pipeline relative to that tile (`"total"` can exceed the tile); `tile_scale` (area factor on the tile, default 1) replaces the `tile_size` option and scales tiles and symbols together; `TileMetrics.tile_size` stays a length; no warning for `"total"` |
