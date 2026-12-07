@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 17:00
+date: 2026-12-07 18:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -22,7 +22,7 @@ State on 2026-12-07. This page lists only what is still to be done. Completed wo
 
 | # | decision | where | recommendation |
 |---|---|---|---|
-| 1 | Removal decisions, one at a time (decided 2026-12-07: D1 remove in 3.0.0 without a deprecation release, D2 symbols by region, then tile, D3 large inputs do not block the removal or the release (times documented, run time improved in the optional PR C6); D5 remove `SymbolShape` and `SymbolOrientation` (nothing reads them); D6 one `TileLayoutResult` on `TiledLayoutResult` (`GridLayoutResult` and `MosaicLayoutResult` deleted), `allowed_tile_indices` replaces `core_tile_indices` and `pool_tile_indices`, `show_allowed` (one edge color) replaces `show_pool` and its three style arguments, `LayoutData.components` and `component_labels` removed; D7 keep `tile_size_expansion="shared"` supported in tiles; D8 no warning, a minimal note on `TileLayout` (the arguments only compute adjacency, as for any layout); D4 and D13 are settled by decisions 10 and 9). Open: D9 to D12 | [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/) | as in the page; D13 is `size_normalization` honored in `tiles` |
+| 1 | Removal decisions, one at a time (decided 2026-12-07: D1 remove in 3.0.0 without a deprecation release, D2 symbols by region, then tile, D3 large inputs do not block the removal or the release (times documented, run time improved in the optional PR C6); D5 remove `SymbolShape` and `SymbolOrientation` (nothing reads them); D6 one `TileLayoutResult` on `TiledLayoutResult` (`GridLayoutResult` and `MosaicLayoutResult` deleted), `allowed_tile_indices` replaces `core_tile_indices` and `pool_tile_indices`, `show_allowed` (one edge color) replaces `show_pool` and its three style arguments, `LayoutData.components` and `component_labels` removed; D7 keep `tile_size_expansion="shared"` supported in tiles; D8 no warning, a minimal note on `TileLayout` (the arguments only compute adjacency, as for any layout); D9 `pre_morph` stays False, listed first in the mosaic migration; D10 `tile_map_cartogram` keeps name and signature, built on `TileLayout`; D4 and D13 are settled by decisions 10 and 9). Open: D11, D12 | [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/) | as in the page; D13 is `size_normalization` honored in `tiles` |
 | 2 | Tag for the last commit that holds grid and mosaic: before the removal, or before PR 4 merges | same | tag just before PR 4 merges, so it includes the tiles fixes; the speedup of #205 is kept apart as the tag `archive/repair-contiguity-search` (the two tags together are the best state of grid and mosaic) |
 | 3 | Tilegram format: names, explicit lattice type, spec location, Python names, free tile counts, apply to other lattices | [tilegram-format-proposal](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/) | as in the page |
 | 5 | Is the editor part of the 3.0.0 release, or only the import in carto-flow (#218)? | issue #218 | import and export in 3.0.0, the editor repository in parallel and not blocking |
