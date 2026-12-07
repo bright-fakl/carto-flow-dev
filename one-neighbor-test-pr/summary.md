@@ -1,6 +1,6 @@
 ---
 title: "One neighbor test for the symbol pipeline and tiles"
-description: find_adjacent_pairs is built on find_bordering_pairs, and the symbol pipeline uses the tiles neighbor test. Pair sets are unchanged for the Voronoi, contiguity and prescale callers at default settings; the pipeline loses corner-touch neighbors.
+description: find_adjacent_pairs is removed; find_bordering_pairs is generic (absolute buffer and min_length) and every caller uses it. The symbol pipeline and tiles share one neighbor test; the pipeline loses corner-touch neighbors.
 kind: pr
 pr: 227
 url: https://github.com/bright-fakl/carto-flow/pull/227
@@ -16,16 +16,24 @@ inputs: US states, Europe, Africa, Asia, South America, North America, Illinois 
 
 ## Change
 
-- `find_bordering_pairs` takes `min_length` (coordinate units), mutually exclusive with `min_length_fraction`. The existing signature and defaults work unchanged (`min_length_fraction` defaults to None, meaning 0.05). Geometry collections and points are handled (a small `_boundary` helper).
-- `find_adjacent_pairs` keeps its signature and calls `find_bordering_pairs` with buffer width `distance_tolerance` (default 0.1 % of the mean sqrt(area)) and minimum length `max(distance_tolerance, min_shared_length)`.
-- `compute_adjacency` uses the tiles test: buffer 1 % and minimum 5 % of the tile size (the diameter of the circle with the mean geometry area). A given `distance_tolerance` is the buffer width and no longer also sets the minimum length. The private `symbol_cartogram/adjacency._find_adjacent_pairs` is removed.
-- Plan branch taken: full replacement. Deviations from identical results are listed under Result; the fallback (restore the old function, change only `compute_adjacency`) is a small change.
-- Docstrings of `compute_adjacency`, `create_symbol_cartogram`, `create_layout`, `data_prep` and the pipeline explanation page state the new behavior. One CHANGELOG bullet under Changed names the Four Corners pairs, since corner touches are no longer neighbors in the symbol pipeline. The mosaic layout still calls `find_adjacent_pairs`; its pair sets are unchanged on the maps.
+- `find_bordering_pairs(geometries, buffer, min_length)` is generic: absolute distances in coordinate units, no tile wording. Geometry collections and points are handled. Two helpers in `geo_utils.adjacency`: `mean_region_diameter(geoms)` (diameter of the circle with the mean area) and `contact_tolerance(geoms)` (0.001 times the mean sqrt(area), the former default, stated once).
+- `find_adjacent_pairs` is removed (function, export, docs mention, tests). All 12 call sites (`geo_utils/contiguity` 3, `geo_utils/prescale`, mosaic assignment, Voronoi api, contiguity, result 3, visualization) call `find_bordering_pairs` directly with `buffer=tol` and `min_length=max(tol, min_shared_length or 0)`. There is no wrapper. The removal is a breaking change listed in the CHANGELOG.
+- `find_neighbor_pairs(geometries, distance_tolerance=None)` in `symbol_cartogram/adjacency.py` holds the symbol pipeline rule: buffer 1 % and minimum length 5 % of the mean region diameter. `compute_adjacency` and the tiles layout both use it. A given `distance_tolerance` is the absolute buffer.
+- Docstrings and the pipeline explanation page say "mean region diameter"; none mentions tiles. The CHANGELOG names the Four Corners pairs, since corner touches are no longer neighbors in the symbol pipeline.
 
 ## Tests
 
-- 9 new tests in `tests/test_geo_utils_adjacency.py`: shared edge (length checked), corner touch (counted by the wrapper at the default tolerance, not by the `find_bordering_pairs` defaults, dropped when `min_shared_length` is set), gap below and above the tolerance, strait, tiny edge below and above the minimum, `min_length` absolute and as a fraction, exclusivity, wrapper equal to the explicit `find_bordering_pairs` call.
-- One existing test changed: `test_packing_converges_with_zero_size_symbol[grid]` (a 3x3 grid of unit squares) allows 3000 iterations instead of 300. The four diagonal corner pairs are no longer neighbors, and the packing then needs more than 1000 iterations (not converged at 300, 500 and 1000; converged at 3000). This is a real effect of dropping corner touches on grid-like inputs.
+- `tests/test_geo_utils_adjacency.py` has 13 tests: shared edge and length, corner touch, gap below and above the buffer, strait, tiny edge below and above the minimum, `min_length` in coordinate units, sort order, degenerate input, geometry collections, point cells, both helpers, `find_neighbor_pairs` defaults and `distance_tolerance`. The old bordering test file is merged into it.
+- `test_packing_converges_with_zero_size_symbol[grid]` allows 3000 iterations instead of 300: the four diagonal corner pairs of the 3x3 grid are no longer neighbors, and the packing needs more than 1000 iterations.
+- Full suite 2294 passed, 2 skipped, 4 xfailed; ruff and mypy clean; CI green on 6c92671.
+
+## Check after removal (commit 6c92671)
+
+- Pair sets, old function on main against the direct call: identical on the 7 maps (default and 5 % minimum, 14 cases) and on 23 of 24 Voronoi cases; the one difference is the Illinois cells at 0.1 with one extra pair (6,14).
+- 432 districts: 1133 pairs in both. 3108 counties: 9078 old, 9084 new (+6, none lost).
+- The six extra county pairs are artifacts of the 1000 m-simplified file: the polygons do not touch (gaps 22.9 to 35 m, buffer 45 m), and the two-direction length is 53 to 70 m against a 45 m minimum. Richmond NY - Union NJ and Mercer IL - Muscatine IA lie across water; the others (Kittitas-Pierce WA, Darke-Auglaize OH, Pope-Williamson IL, Brule-Gregory SD) were not checked against geography.
+- Tiles layout: pairs and shared lengths unchanged on the 7 maps.
+- Run time, old / new: districts 0.51 s / 0.25 s, counties 1.66 s / 0.51 s.
 
 ## Result
 
