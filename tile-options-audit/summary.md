@@ -135,3 +135,17 @@ The tiles test never finds a pair that the pipeline test misses. The adjacency p
 ## Correction (2026-12-06)
 
 `distance_tolerance` and `adjacency_mode` are arguments of `create_symbol_cartogram`/`prepare_layout_data` for every layout: they build the adjacency matrix that grid, packing and centroid use for placement, that `pre_scale` uses to find connected components, and that the result stores for the adjacency plots. The tiles placement takes its neighbors from the shared border length and does not read them, but they are not without effect with `tiles`. Recommendation: document that on `TileLayout`; no warning.
+
+## One implementation of the neighbor test (2026-12-07)
+
+`find_adjacent_pairs` and `find_bordering_pairs` differ in four ways: what is buffered (each polygon against each boundary line), how the shared length is measured (one direction against the mean of both), how many parameters set the buffer and the minimum length (one tolerance for both against two), and the reference length (square root of the mean area against the diameter of the circle with the mean area).
+
+Two checks on seven maps (US states, Europe, Africa, Asia, South America, North America, Illinois districts), scripts `neighbor_min_length.py` and `neighbor_one_function.py`:
+
+- `find_adjacent_pairs` with `min_shared_length` at 2 %, 5 % and 10 % of the tile size gets within 0 to 2 pairs of `find_bordering_pairs` at 5 % (states 105 against 107, Asia 74 against 76, Europe 70 against 71, Illinois equal at 36), never exactly: its one-direction measure gives shorter lengths for the same border.
+- `find_bordering_pairs` with a minimum length of 0.1 % of the tile size gives exactly the pair sets of `find_adjacent_pairs` on all seven maps, with buffer widths of 0.1 %, 0.2 %, 0.5 % and 1 %.
+
+Not checked: Voronoi cells and the contiguity code (cells that share edges exactly, absolute minimum lengths such as `adj_min_shared_length`), and run time.
+
+Decision 8 (2026-12-07): one implementation. `find_bordering_pairs` takes the minimum length as an absolute value as well as a fraction, `find_adjacent_pairs` becomes a wrapper with its signature, `compute_adjacency` uses the tiles defaults. The PR compares Voronoi and contiguity results before and after; if they differ, `compute_adjacency` uses `find_bordering_pairs` and the wrapper stays unchanged.
+
