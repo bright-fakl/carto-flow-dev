@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #225: &quot;Tiles decoupled from mosaic code, legacy load&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #225: &quot;Tiles decoupled from mosaic code, legacy load&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/225">https://github.com/bright-fakl/carto-flow/pull/225</a></dd>
+<dt>Branch</dt><dd>feat/tiles-decouple</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-07 14:08</dd>
+<dt>Before</dt><dd>main</dd>
+<dt>After</dt><dd>feat/tiles-decouple</dd>
+<dt>Inputs</dt><dd>US census states without Alaska and Hawaii (one tile per state; and <code>tile_count</code> of about 150 tiles by population), Europe from the bundled world data (EPSG:3035, one tile per country, size pop_est); a 3x3 grid of unit squares with tile counts 4, 5, 3, 6, 4, 5, 3, 4, 6 for the mosaic fixture.</dd>
+</dl>
+<p class="desc">TileLayoutResult derives from TiledLayoutResult with allowed_tile_indices and show_allowed; the output builders move to the tiles package; saved grid and mosaic results load as tile results.</p>
+<h2>Change</h2>
+<ul><li><code>_build_geodataframes</code> and <code>_build_transforms</code> move from <code>layouts/mosaic/__init__.py</code> to <code>layouts/tiles/_output.py</code>. Mosaic imports them from there; <code>layouts/tiles</code> no longer imports anything from <code>layouts/mosaic</code>.</li><li><code>TileLayoutResult</code> derives from <code>TiledLayoutResult</code> and no longer from <code>MosaicLayoutResult</code>. It carries <code>tiles_gdf</code>, <code>regions_gdf</code>, <code>counts</code> and <code>allowed_tile_indices</code>, which replaces <code>core_tile_indices</code> and <code>pool_tile_indices</code> (equal for tiles). <code>GridLayoutResult</code> and <code>MosaicLayoutResult</code> keep their fields and <code>show_pool</code> behavior until they are deleted.</li><li><code>plot_tiling</code> of a tile result takes <code>show_allowed</code> (bool) and <code>allowed_edgecolor</code> in place of <code>show_pool</code>, <code>core_edgecolor</code>, <code>ring_edgecolor</code> and <code>pool_linewidth</code>; the line width of the allowed tiles is 1.5. The drawing code is shared with grid and mosaic results through <code>TiledLayoutResult._draw_tiling</code>, which takes the sets of marked tiles.</li><li><code>LayoutResult.from_serialized</code> and <code>SymbolCartogram.load</code> return a <code>TileLayoutResult</code> for <code>layout_type</code> &quot;grid&quot;, &quot;mosaic&quot; and &quot;tiles&quot;, with <code>layout_type</code> kept. Plot, restyle and <code>plot_tiling</code> work. Metrics, <code>tiles_gdf</code> and <code>allowed_tile_indices</code> are not stored in a file and are <code>None</code> after loading (<code>show_allowed</code> then draws nothing extra); nothing is recomputed. The file format is unchanged.</li><li>New fixture <code>tests/data/saved_cartogram_mosaic.json</code>, saved by the code before this change, so that the removal of mosaic can keep a legacy-load test.</li><li><code>TileLayout</code> appears only in the Unreleased section of the changelog, so the rename needs no deprecation. Two CHANGELOG bullets.</li></ul>
+<h2>Tests</h2>
+<ul><li>New <code>tests/test_symbol_cartogram_legacy_load.py</code> (11 tests): for the grid fixture and the mosaic fixture, the loaded result is a <code>TileLayoutResult</code> with <code>layout_type</code> kept, with tiling and assignments and without metrics and <code>tiles_gdf</code>; <code>plot</code>, <code>plot_tiling</code>, <code>show_allowed=True</code> (no marked tiles) and <code>restyle</code> work; save and load again keeps type, assignments and positions; <code>from_serialized</code> maps &quot;grid&quot; and &quot;mosaic&quot; to <code>TileLayoutResult</code>. A tile result round-trips through save and load; <code>show_allowed=True</code> draws exactly the allowed tiles with <code>allowed_edgecolor</code>; the pool fields are gone from tile results.</li><li>Updated tests: baseline round trip (grid, mosaic and tiles all load as <code>TileLayoutResult</code>), mosaic serialization test, <code>core_tile_indices</code> to <code>allowed_tile_indices</code> in the tiles options test, plot vocabulary allowlist.</li></ul>
+<h2>Result</h2>
+<p>No result changes, so there are no figures. Assignments, transform positions and scales, and symbol areas of <code>TileLayout</code>, <code>GridBasedLayout</code> and <code>MosaicLayout</code> with default options are compared with a <code>git archive</code> copy of <code>origin/main</code> on three inputs:</p>
+<table>
+<tr><th>input</th><th>TileLayout</th><th>GridBasedLayout</th><th>MosaicLayout</th></tr>
+<tr><td>US states without Alaska and Hawaii, one tile per state (49 regions)</td><td>identical</td><td>identical</td><td>assignments and scales identical; positions differ by up to 1.4e-9 (meters)</td></tr>
+<tr><td>Europe, one tile per country (39 regions)</td><td>identical</td><td>identical</td><td>assignments and scales identical; positions differ by up to 5.6e-9</td></tr>
+<tr><td>US states, <code>tile_count</code> about 150 (154 tiles)</td><td>identical</td><td>not run (grid takes no <code>tile_count</code>)</td><td>assignments and scales identical; positions differ by up to 5.6e-9</td></tr>
+</table>
+<p>Two runs of <code>origin/main</code> differ from each other by the same amount (up to 1.1e-8 meters) in the mosaic (morph, numba nondeterminism), so this is run-to-run noise, not a change.</p>
+<h2>Checks</h2>
+<ul><li><code>ruff check</code> and <code>ruff format --check</code> on <code>src</code> and <code>tests</code>: pass.</li><li>mypy on Python 3.10: no issues in 115 files.</li><li><code>pytest -k &quot;tiles or mosaic or grid or save or load or plot_tiling or plot_vocabulary or baseline or tilings&quot;</code>: 959 passed.</li><li>CI on the PR: check-docs, quality, tests-and-type-check (3.10 to 3.13), tests-pandas3, wheel-smoke-test all pass.</li><li>Not done: local <code>make docs-test</code> (the gallery step crashed with an <code>OverflowError</code> in mkdocs-gallery in a scratch environment; CI check-docs passes); the full test suite locally (CI ran it).</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

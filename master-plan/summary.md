@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 13:38
+date: 2026-12-07 14:08
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -41,7 +41,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | step | content | needs |
 |---|---|---|
 | C1 | PR 1: tiles parity, reduced by the parity check of 2026-12-08: symbol order, `group_index`, displacement vectors, `shared` and `size_normalization` are already done by PR 222. Left: progress messages for `show_progress`, clear errors for an all-zero and a NaN `tile_count`, the D8 note on `TileLayout`, tests on tiles (zero counts, NaN rows, `plot_displacement`, `pre_scale`); about 170 lines, no result change; before C2. Details: [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/#parity-check-2026-12-08) | your review of [#224](https://github.com/bright-fakl/carto-flow/pull/224) (draft, CI green), [tiles-parity-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-parity-pr/) |
-| C2 | PR 2: decouple `tiles` from mosaic code, load saved grid and mosaic results as tiles | C1 |
+| C2 | PR 2: decouple `tiles` from mosaic code, load saved grid and mosaic results as tiles | your review of [#225](https://github.com/bright-fakl/carto-flow/pull/225) (draft, CI green, [tiles-decouple-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-decouple-pr/)); rebases on #224 and #223 as they merge |
 | C3 | PR 3: preset, README, docs and examples use `tiles` | C2 |
 | C4 | PR 4: first tag `archive/grid-mosaic-last` (decision 2), then remove grid and mosaic; closes #198; close #208 (implemented by the merged tiles layout) with it | C3 |
 | C5 | PR 5: migration guide for 3.0 (also notes the `to_geojson` addition and the `tile_scale` option) | C4 |
