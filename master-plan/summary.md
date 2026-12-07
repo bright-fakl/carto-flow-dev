@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-06 17:23
+date: 2026-12-06 18:30
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -29,6 +29,7 @@ State on 2026-12-06. PRs 210, 215, 216 and 217 are merged into `main`; the other
 | 6 | `to_geojson` default and the check of `save`/`load` | done in #219 | none |
 | 7 | Options interface of `tiles`: `compactness` and `components` apply only with `tile_count` and `group_by` (ignored with one tile per region); same for `adjacency` (single only), `shared`, `size_normalization`. Support them for one tile per region, with which defaults? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | support both through the allocation mask (prototype, small); decide the `compactness` default per path or lower and common after measuring grouped inputs |
 | 8 | Neighbor test: the symbol pipeline (`compute_adjacency`) and `tiles` use two different tests. Make the pipeline use the bordering rule (one definition of neighbors for symbol cartograms)? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | yes for `compute_adjacency` only, in a separate PR after A5; leave `find_adjacent_pairs` for Voronoi cells, contiguity repair and `prescale` |
+| 9 | Tile size and `size_normalization` in `tiles` (replaces the tile rule of D13): the tile size does not depend on `size_normalization` | [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) | decided 2026-12-06: default tile = geometry area / n for `"max"` and `"total"`; symbols are drawn at the sizes of the pipeline relative to that tile (`"total"` can exceed the tile); a given `tile_size` scales tiles and symbols together; no `tile_scale` option and no warning for now |
 
 ## 2. Dependency graph
 
@@ -56,11 +57,11 @@ main
 | A2 | PR 215 seeded simulated annealing, graded direction | merged into `main` (2026-12-06, squash `a9449b5`) | nothing | [#215](https://github.com/bright-fakl/carto-flow/pull/215), [tile-single-assignment-pr](https://bright-fakl.github.io/carto-flow-dev/tile-single-assignment-pr/) |
 | A3 | PR 216 supplied adjacency | merged into `main` (2026-12-06, squash `f749fa5`) | nothing | [#216](https://github.com/bright-fakl/carto-flow/pull/216), [tile-adjacency-pr](https://bright-fakl.github.io/carto-flow-dev/tile-adjacency-pr/) |
 | A4 | PR 217 tile size and hole counts | merged into `main` (2026-12-06, squash `320d51b`) | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217), [tile-size-pr](https://bright-fakl.github.io/carto-flow-dev/tile-size-pr/) |
-| A4b | Options consistency review of the stack (decision 7): [#222](https://github.com/bright-fakl/carto-flow/pull/222) tile-level sizes (`size_normalization`, `tile_size_expansion="shared"`), symbols in input order and `group_index` with `tile_count`, `compactness` and `components` on one tile per region (per-path default: whole lattice on the single path so default results are unchanged, 0.75 with `tile_count` or `group_by`) | draft, CI green; being updated after the merge of 221 | your review, answers to the open questions in [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) | decision 8 (neighbor test) and `distance_tolerance`/`adjacency_mode` stay out of it |
+| A4b | Options consistency review of the stack (decision 7): [#222](https://github.com/bright-fakl/carto-flow/pull/222) tile-level sizes (`size_normalization`, `tile_size_expansion="shared"`), symbols in input order and `group_index` with `tile_count`, `compactness` and `components` on one tile per region (per-path default: whole lattice on the single path so default results are unchanged, 0.75 with `tile_count` or `group_by`); decision 9: the tile size does not depend on `size_normalization`, symbols follow the tile when `tile_size` is given | draft, merged with `main` after 221; the last commit (tile size rule) is pushed, CI to be checked | your review | decision 8 (neighbor test) and `distance_tolerance`/`adjacency_mode` stay out of it; no `tile_scale` option yet; [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) |
 | A4c | Explanation follow-up: more docstrings that say what is computed and how, and a review of the explanation pages so that non-experts can follow the algorithms; is a new PR on `main`, independent of A4b and may merge first (A4b then updates the docs for the behavior it changes); docstrings and the comments next to the code, not only the docstrings | merged into `main` (2026-12-06, squash `a83bce3`) | nothing | [#221](https://github.com/bright-fakl/carto-flow/pull/221), [tile-explanations-pr](https://bright-fakl.github.io/carto-flow-dev/tile-explanations-pr/), [symbol-cartogram-tile-layout](https://bright-fakl.github.io/carto-flow/explanations/symbol-cartogram-tile-layout/) |
 | A5 | Merge A1 to A4 into `main` (squash, each retargeted to `main`, `main` merged into the next branch with the branch side kept; the base branches are not deleted) | done 2026-12-06; `main` equals the tip of `feat/tiles-size` | nothing | [#217](https://github.com/bright-fakl/carto-flow/pull/217) |
 
-Open points inside the stack: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you; `tile_size_expansion="shared"` does not work yet (removal PR 1).
+Open points inside the stack: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you.
 
 ### B. Independent PRs (any time)
 
