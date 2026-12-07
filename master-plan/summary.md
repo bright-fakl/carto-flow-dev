@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 13:40
+date: 2026-12-07 13:38
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -47,7 +47,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | C5 | PR 5: migration guide for 3.0 (also notes the `to_geojson` addition and the `tile_scale` option) | C4 |
 | C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
 | C7 | D4: #205 stays out of `main` and is kept as the tag `archive/repair-contiguity-search` (decided 2026-12-07). After C4, keep the path pruning and the satellite fix for Voronoi only if measured, as a new PR without the mosaic edits and `retries`; otherwise close #205 and #191 | C4 |
-| C8 | D11: remove the `CirclePacking*` aliases (small PR) | independent |
+| C8 | D11: remove the `CirclePacking*` aliases (small PR) | your review of [#223](https://github.com/bright-fakl/carto-flow/pull/223) (draft, CI green), [remove-packing-aliases-pr](https://bright-fakl.github.io/carto-flow-dev/remove-packing-aliases-pr/) |
 | C9 | D12 (decided): tag the head of the 204 branch as `archive/mosaic-lattice-phase`, delete that remote branch, tar the untracked `src/carto_flow/mosaic_cartogram/` into the home directory and delete it from the checkout (the branches of 206 and 207 are already gone; 206, 207 and 205 are archive tags) | Claude, after your go-ahead for the deletion |
 
 ### D. Tile editing
