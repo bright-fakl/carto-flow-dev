@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 19:00
+date: 2026-12-07 20:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -22,7 +22,6 @@ State on 2026-12-07. This page lists only what is still to be done. Completed wo
 
 | # | decision | where | recommendation |
 |---|---|---|---|
-| 1 | Removal decisions, one at a time (decided 2026-12-07: D1 remove in 3.0.0 without a deprecation release, D2 symbols by region, then tile, D3 large inputs do not block the removal or the release (times documented, run time improved in the optional PR C6); D5 remove `SymbolShape` and `SymbolOrientation` (nothing reads them); D6 one `TileLayoutResult` on `TiledLayoutResult` (`GridLayoutResult` and `MosaicLayoutResult` deleted), `allowed_tile_indices` replaces `core_tile_indices` and `pool_tile_indices`, `show_allowed` (one edge color) replaces `show_pool` and its three style arguments, `LayoutData.components` and `component_labels` removed; D7 keep `tile_size_expansion="shared"` supported in tiles; D8 no warning, a minimal note on `TileLayout` (the arguments only compute adjacency, as for any layout); D9 `pre_morph` stays False, listed first in the mosaic migration; D10 `tile_map_cartogram` keeps name and signature, built on `TileLayout`; D11 remove the `CirclePacking*` aliases and the `"topology"` key in 3.0.0 (PR C8); D4 and D13 are settled by decisions 10 and 9). Open: D12 | [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/) | as in the page; D13 is `size_normalization` honored in `tiles` |
 | 2 | Tag for the last commit that holds grid and mosaic: before the removal, or before PR 4 merges | same | tag just before PR 4 merges, so it includes the tiles fixes; the speedup of #205 is kept apart as the tag `archive/repair-contiguity-search` (the two tags together are the best state of grid and mosaic) |
 | 3 | Tilegram format: names, explicit lattice type, spec location, Python names, free tile counts, apply to other lattices | [tilegram-format-proposal](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-proposal/) | as in the page |
 | 5 | Is the editor part of the 3.0.0 release, or only the import in carto-flow (#218)? | issue #218 | import and export in 3.0.0, the editor repository in parallel and not blocking |
@@ -46,7 +45,6 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 | step | content | needs |
 |---|---|---|
-| C0 | Answer decisions 1 and 2 (PRs #206 and #207 are closed, section B2) | you |
 | C1 | PR 1: tiles parity (symbol order, `group_index` with `tile_count`, displacement vectors, `shared`, `size_normalization`, progress messages) | nothing |
 | C2 | PR 2: decouple `tiles` from mosaic code, load saved grid and mosaic results as tiles | C1 |
 | C3 | PR 3: preset, README, docs and examples use `tiles` | C2 |
@@ -55,7 +53,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
 | C7 | D4: #205 stays out of `main` and is kept as the tag `archive/repair-contiguity-search` (decided 2026-12-07). After C4, keep the path pruning and the satellite fix for Voronoi only if measured, as a new PR without the mosaic edits and `retries`; otherwise close #205 and #191 | C4 |
 | C8 | D11: remove the `CirclePacking*` aliases (small PR) | independent |
-| C9 | D12: delete the untracked `src/carto_flow/mosaic_cartogram/` and the remote branches of 204, 206, 207 (206, 207 and 205 are kept as archive tags; 204 has no tag yet) | your confirmation |
+| C9 | D12 (decided): tag the head of the 204 branch as `archive/mosaic-lattice-phase`, delete that remote branch, tar the untracked `src/carto_flow/mosaic_cartogram/` into the home directory and delete it from the checkout (the branches of 206 and 207 are already gone; 206, 207 and 205 are archive tags) | Claude, after your go-ahead for the deletion |
 
 ### D. Tile editing (needs decision 3)
 
@@ -183,3 +181,4 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | 7 | Options interface of `tiles`: `compactness` and `components` apply only with `tile_count` and `group_by` (ignored with one tile per region); same for `adjacency` (single only), `shared`, `size_normalization`. Support them for one tile per region, with which defaults? | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | support both through the allocation mask (prototype, small); decide the `compactness` default per path or lower and common after measuring grouped inputs |
 | 9 | Tile size and `size_normalization` in `tiles` (replaces the tile rule of D13): the tile size does not depend on `size_normalization` | [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) | decided 2026-12-06: default tile = geometry area / n for `"max"` and `"total"`; symbols are drawn at the sizes of the pipeline relative to that tile (`"total"` can exceed the tile); `tile_scale` (area factor on the tile, default 1) replaces the `tile_size` option and scales tiles and symbols together; `TileMetrics.tile_size` stays a length; no warning for `"total"` |
 | 10 | PR 205 (`repair_contiguity` speedup): merge before the removal so that grid and mosaic are in the best state, or keep it out of `main` | [repair-contiguity-search-pr](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) | decided 2026-12-07: keep it out of `main`; the head of the branch is the tag `archive/repair-contiguity-search`; the tag for the last commit with grid and mosaic (decision 2) is set separately |
+| 1 | Removal of grid and mosaic: D1 to D13 of the removal page | [remove-grid-mosaic-proposal](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-proposal/) | decided 2026-12-07, one at a time: D1 remove in 3.0.0 without a deprecation release, D2 symbols by region, then tile, D3 large inputs do not block the removal or the release (times documented, run time improved in the optional PR C6); D5 remove `SymbolShape` and `SymbolOrientation` (nothing reads them); D6 one `TileLayoutResult` on `TiledLayoutResult` (`GridLayoutResult` and `MosaicLayoutResult` deleted), `allowed_tile_indices` replaces `core_tile_indices` and `pool_tile_indices`, `show_allowed` (one edge color) replaces `show_pool` and its three style arguments, `LayoutData.components` and `component_labels` removed; D7 keep `tile_size_expansion="shared"` supported in tiles; D8 no warning, a minimal note on `TileLayout` (the arguments only compute adjacency, as for any layout); D9 `pre_morph` stays False, listed first in the mosaic migration; D10 `tile_map_cartogram` keeps name and signature, built on `TileLayout`; D11 remove the `CirclePacking*` aliases and the `"topology"` key in 3.0.0 (PR C8); D4 and D13 are settled by decisions 10 and 9; D4 is decision 10 and D13 is decision 9; D12 archive tag `archive/mosaic-lattice-phase` for the branch of PR 204, tar copy of the untracked `src/carto_flow/mosaic_cartogram/` in the home directory, then delete both (at C9, after your confirmation of the moment) |
