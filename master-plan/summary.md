@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 15:12
+date: 2026-12-07 15:44
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -40,8 +40,6 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 | step | content | needs |
 |---|---|---|
-| C2 | PR 2: decouple `tiles` from mosaic code, load saved grid and mosaic results as tiles | your review of [#225](https://github.com/bright-fakl/carto-flow/pull/225) (draft, CI green, [tiles-decouple-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-decouple-pr/)); merged with `main` after #223 and #224, CI to be checked |
-| C3 | PR 3: preset, README, docs and examples use `tiles` | your review of [#226](https://github.com/bright-fakl/carto-flow/pull/226) (draft, CI green; figures in [tiles-consumers-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-consumers-pr/)); independent of #225 |
 | C4 | PR 4: first tag `archive/grid-mosaic-last` (decision 2), then remove grid and mosaic; closes #198; close #208 (implemented by the merged tiles layout) with it | C3 |
 | C5 | PR 5: migration guide for 3.0 (also notes the `to_geojson` addition and the `tile_scale` option) | C4 |
 | C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
@@ -150,6 +148,8 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | PR 213 `compact_coverage` (closes #212) | merged into `main` (2026-12-07, squash `5bc7802`; closes #212) | open points after merge: thin arms and county-scale run time; doubtful behaviors listed in the PR body (`allow_split` protects every border with open water at both ends, `coast_weight` effect depends on the coast share of vertices, peninsulas are never retracted) | [#213](https://github.com/bright-fakl/carto-flow/pull/213), [compaction](https://bright-fakl.github.io/carto-flow-dev/compaction/) |
 | C1 | PR [#224](https://github.com/bright-fakl/carto-flow/pull/224) tiles parity: progress messages, clear errors for an all-zero and a NaN `tile_count`, tests | merged into `main` (2026-12-07, squash `8eedddc`) | nothing | [tiles-parity-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-parity-pr/) |
 | C8 | PR [#223](https://github.com/bright-fakl/carto-flow/pull/223) remove the `CirclePacking*` aliases and the `"topology"` key | merged into `main` (2026-12-07, squash `6631772`) | nothing | [remove-packing-aliases-pr](https://bright-fakl.github.io/carto-flow-dev/remove-packing-aliases-pr/) |
+| C2 | PR [#225](https://github.com/bright-fakl/carto-flow/pull/225) tiles decoupled from mosaic code: `TileLayoutResult` on `TiledLayoutResult`, `allowed_tile_indices`, `show_allowed`, legacy load of saved grid and mosaic results | merged into `main` (2026-12-07, squash `5570283`) | nothing | [tiles-decouple-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-decouple-pr/) |
+| C3 | PR [#226](https://github.com/bright-fakl/carto-flow/pull/226) preset, README, docs and examples use `tiles` | merged into `main` (2026-12-07, squash `b211b76`) | nothing | [tiles-consumers-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-consumers-pr/) |
 
 ### Closed PRs of the grid layout
 
