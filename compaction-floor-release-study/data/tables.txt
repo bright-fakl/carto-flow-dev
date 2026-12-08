@@ -1,0 +1,386 @@
+
+######## sa: 13 regions, 23 input pairs, 257 runs
+
+==== sa strength 1 coast_weight 0
+none (q = 0) by release: lost count / gained / Brazil lost / comp / holes / t
+  rel 0.02  lost  0 gained  0                           comp 0.762 holes 2 t 2.6  lost: []
+  rel 0.05  lost  2 gained  1  Arge,Urug                comp 0.843 holes 0 t 3.1  lost: ['Arge-Braz', 'Urug-Braz']
+  rel 0.08  lost  3 gained  2  Arge,Urug,Vene           comp 0.834 holes 1 t 4.3  lost: ['Arge-Braz', 'Braz-Vene', 'Urug-Braz']
+  rel 0.12  lost  6 gained  4  Arge,Colo,Peru,Urug,Vene comp 0.841 holes 0 t 2.5  lost: ['Arge-Braz', 'Braz-Colo', 'Braz-Peru', 'Braz-Vene', 'Chil-Peru', 'Urug-Braz']
+  rel 0.2   lost  4 gained  3  Boli,Vene                comp 0.844 holes 0 t 5.3  lost: ['Arge-Boli', 'Braz-Boli', 'Braz-Vene', 'Chil-Peru']
+
+-- lin 1: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      0     0     0     0     0
+0.05      2     2     2     2     2
+0.08      3     3     3     3     2
+0.12      6     6     6     6     3
+0.2       4     3     3     3     3
+-- lin 1: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.25)               | - (0.25)               | - (0.25)               | - (0.26)               | - (0.24)              
+0.05  Arge,Urug (0.02)       | Arge,Urug (0.07)       | Arge,Urug (0.13)       | Arge,Urug (0.18)       | Arge,Urug (0.23)      
+0.08  Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.19)  | Arge,Urug,Vene (0.23)  | Arge,Urug (0.23)      
+0.12  Arge,Colo,Peru,Urug,Vene (0.26) | Arge,Colo,Peru,Urug,Vene (0.27) | Arge,Colo,Peru,Urug,Vene (0.29) | Arge,Colo,Peru,Urug,Vene (0.29) | Arge,Urug (0.24)      
+0.2   Boli,Vene (0.02)       | Vene (0.07)            | Vene (0.13)            | Vene (0.18)            | Vene (0.22)           
+-- lin 1: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.762 5e-07 y 2 2.6 | 0 0.762 5e-07 y 2 3.8 | 0 0.762 5e-07 y 2 3.6 | 0 0.756 5e-07 y 2 1.6 | 0 0.758 2e-07 y 1 1.3
+0.05  0 0.843 4e-12 y 0 3.1 | 0 0.834 2e-08 y 0 2.7 | 0 0.823 3e-08 y 0 2.4 | 0 0.813 4e-08 y 0 2.2 | 0 0.797 2e-08 y 0 2.0
+0.08  0 0.834 3e-11 y 1 4.3 | 0 0.834 3e-11 y 1 4.6 | 0 0.833 6e-08 y 1 4.1 | 0 0.823 5e-08 y 1 2.9 | 0 0.796 3e-08 y 0 2.1
+0.12  0 0.841 8e-08 y 0 2.5 | 0 0.841 6e-08 y 0 2.7 | 0 0.840 9e-08 y 0 2.6 | 0 0.836 3e-08 y 0 2.3 | 1 0.798 8e-09 y 0 2.3
+0.2   0 0.844 1e-11 y 0 5.3 | 0 0.821 2e-09 y 0 4.9 | 0 0.812 8e-08 y 0 4.9 | 0 0.803 8e-08 y 0 4.7 | 0 0.796 7e-09 y 0 7.9
+-- lin 1: redundancy: q>0 cells with lost set == none at same release 14/20, == none at some release 15/20; R2 count~release 0.56, ~q 0.02, ~both 0.59 (slopes per release step 0.98, per unit q -0.80); pairs lost only with a floor: []
+-- lin 1: smoothness along release (fixed q): flips 89 over 20 steps, IoU mean 0.565 min 0.00, non-nested 5; along q (fixed release): flips 10 over 20 steps, IoU mean 0.844 min 0.30, non-nested 3
+   flips per release step at each q: q0: [3, 2, 5, 11]; q0.25: [3, 2, 5, 9]; q0.5: [3, 2, 5, 9]; q0.75: [3, 2, 5, 9]; q1: [3, 0, 1, 7]
+   flips per q step at each release: r0.02: [0, 0, 0, 0]; r0.05: [0, 0, 0, 0]; r0.08: [0, 0, 0, 2]; r0.12: [0, 0, 0, 6]; r0.2: [2, 0, 0, 0]
+
+-- lin 2: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      0     0     0     0     0
+0.05      2     2     2     2     1
+0.08      3     3     3     3     0
+0.12      6     6     6     6     4
+0.2       4     3     3     3     3
+-- lin 2: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.25)               | - (0.25)               | - (0.25)               | - (0.26)               | - (0.19)              
+0.05  Arge,Urug (0.02)       | Arge,Urug (0.07)       | Arge,Urug (0.13)       | Arge,Urug (0.18)       | Arge (0.22)           
+0.08  Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.20)  | Arge,Urug,Vene (0.24)  | - (0.19)              
+0.12  Arge,Colo,Peru,Urug,Vene (0.26) | Arge,Colo,Peru,Urug,Vene (0.28) | Arge,Colo,Peru,Urug,Vene (0.29) | Arge,Colo,Peru,Urug,Vene (0.30) | Colo,Peru,Vene (0.25) 
+0.2   Boli,Vene (0.02)       | Vene (0.07)            | Vene (0.13)            | Vene (0.18)            | Vene (0.22)           
+-- lin 2: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.762 5e-07 y 2 2.6 | 0 0.762 5e-07 y 2 2.1 | 0 0.762 5e-07 y 2 2.5 | 0 0.753 6e-07 y 2 2.1 | 0 0.777 3e-08 y 0 2.2
+0.05  0 0.843 4e-12 y 0 3.1 | 0 0.833 3e-09 y 0 2.9 | 0 0.822 4e-09 y 0 2.7 | 0 0.809 1e-08 y 0 2.2 | 0 0.784 8e-12 y 0 2.0
+0.08  0 0.834 3e-11 y 1 4.3 | 0 0.834 3e-11 y 1 4.8 | 0 0.832 2e-08 y 1 4.0 | 0 0.820 4e-08 y 1 2.4 | 0 0.785 3e-08 y 0 4.2
+0.12  0 0.841 8e-08 y 0 2.5 | 0 0.841 3e-09 y 0 2.5 | 0 0.839 5e-10 y 0 2.1 | 0 0.834 6e-08 y 0 2.0 | 0 0.812 2e-08 y 0 6.6
+0.2   0 0.844 1e-11 y 0 5.3 | 0 0.820 3e-08 y 0 5.1 | 0 0.808 7e-08 y 0 5.3 | 0 0.798 4e-08 y 0 5.6 | 0 0.792 7e-09 y 0 2.1
+-- lin 2: redundancy: q>0 cells with lost set == none at same release 13/20, == none at some release 14/20; R2 count~release 0.54, ~q 0.04, ~both 0.58 (slopes per release step 1.02, per unit q -1.12); pairs lost only with a floor: []
+-- lin 2: smoothness along release (fixed q): flips 95 over 20 steps, IoU mean 0.570 min 0.00, non-nested 6; along q (fixed release): flips 11 over 20 steps, IoU mean 0.817 min 0.26, non-nested 4
+   flips per release step at each q: q0: [3, 2, 5, 11]; q0.25: [3, 2, 5, 9]; q0.5: [3, 2, 5, 9]; q0.75: [3, 2, 5, 9]; q1: [2, 2, 7, 6]
+   flips per q step at each release: r0.02: [0, 0, 0, 0]; r0.05: [0, 0, 0, 1]; r0.08: [0, 0, 0, 5]; r0.12: [0, 0, 0, 3]; r0.2: [2, 0, 0, 0]
+
+-- quad 8: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      0     0     0     0     3
+0.05      2     2     2     3     3
+0.08      3     3     3     3     1
+0.12      6     6     6     6     3
+0.2       4     4     3     3     3
+-- quad 8: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.25)               | - (0.25)               | - (0.25)               | - (0.24)               | Arge,Peru,Urug (0.25) 
+0.05  Arge,Urug (0.02)       | Arge,Urug (0.07)       | Arge,Urug (0.13)       | Arge,Peru,Urug (0.21)  | Arge,Urug,Vene (0.24) 
+0.08  Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.18)  | - (0.19)              
+0.12  Arge,Colo,Peru,Urug,Vene (0.26) | Arge,Colo,Peru,Urug,Vene (0.26) | Arge,Colo,Peru,Urug,Vene (0.28) | Arge,Colo,Peru,Urug,Vene (0.26) | Arge,Urug (0.22)      
+0.2   Boli,Vene (0.02)       | Boli,Vene (0.07)       | Vene (0.12)            | Vene (0.17)            | Vene (0.21)           
+-- quad 8: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.762 5e-07 y 2 2.6 | 0 0.762 5e-07 y 2 2.1 | 0 0.762 5e-07 y 2 2.1 | 0 0.764 5e-07 y 2 2.3 | 1 0.831 4e-10 y 0 3.3
+0.05  0 0.843 4e-12 y 0 3.1 | 0 0.836 6e-10 y 0 2.8 | 1 0.829 6e-11 y 0 2.8 | 1 0.842 3e-10 y 0 3.3 | 3 0.820 6e-11 y 0 4.3
+0.08  0 0.834 3e-11 y 1 4.3 | 0 0.834 3e-11 y 1 4.5 | 0 0.834 4e-11 y 1 4.5 | 1 0.830 2e-10 y 1 4.7 | 1 0.789 3e-11 y 0 6.6
+0.12  0 0.841 8e-08 y 0 2.5 | 0 0.841 8e-12 y 0 2.7 | 0 0.842 5e-08 y 0 2.8 | 0 0.840 9e-08 y 0 2.6 | 1 0.804 8e-12 y 0 2.5
+0.2   0 0.844 1e-11 y 0 5.3 | 0 0.843 6e-11 y 0 5.8 | 1 0.816 5e-08 y 0 5.6 | 1 0.808 5e-11 y 0 5.5 | 1 0.799 4e-11 y 0 3.6
+-- quad 8: redundancy: q>0 cells with lost set == none at same release 12/20, == none at some release 13/20; R2 count~release 0.46, ~q 0.00, ~both 0.46 (slopes per release step 0.86, per unit q -0.32); pairs lost only with a floor: []
+-- quad 8: smoothness along release (fixed q): flips 104 over 20 steps, IoU mean 0.455 min 0.00, non-nested 8; along q (fixed release): flips 25 over 20 steps, IoU mean 0.790 min 0.03, non-nested 4
+   flips per release step at each q: q0: [3, 2, 5, 11]; q0.25: [3, 2, 5, 11]; q0.5: [3, 2, 5, 9]; q0.75: [5, 4, 5, 9]; q1: [4, 6, 3, 7]
+   flips per q step at each release: r0.02: [0, 0, 0, 5]; r0.05: [0, 0, 2, 4]; r0.08: [0, 0, 0, 6]; r0.12: [0, 0, 0, 6]; r0.2: [0, 2, 0, 0]
+
+-- quad 32: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      0     0     0     0     2
+0.05      2     2     2     3     4
+0.08      3     3     3     3     4
+0.12      6     6     6     6     6
+0.2       4     4     3     3     3
+-- quad 32: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.25)               | - (0.25)               | - (0.25)               | - (0.24)               | Arge,Peru (0.24)      
+0.05  Arge,Urug (0.02)       | Arge,Urug (0.07)       | Arge,Urug (0.13)       | Arge,Peru,Urug (0.22)  | Arge,Colo,Peru,Urug (0.28)
+0.08  Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.17)  | Arge,Urug,Vene (0.19)  | Arge,Colo,Peru,Urug (0.28)
+0.12  Arge,Colo,Peru,Urug,Vene (0.26) | Arge,Colo,Peru,Urug,Vene (0.26) | Arge,Colo,Peru,Urug,Vene (0.25) | Arge,Colo,Peru,Urug,Vene (0.24) | Arge,Colo,Peru,Urug,Vene (0.30)
+0.2   Boli,Vene (0.02)       | Boli,Vene (0.07)       | Vene (0.13)            | Vene (0.18)            | Vene (0.22)           
+-- quad 32: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.762 5e-07 y 2 2.6 | 0 0.762 5e-07 y 2 2.1 | 0 0.762 5e-07 y 2 2.2 | 0 0.763 5e-07 y 2 2.3 | 0 0.819 7e-10 y 0 3.3
+0.05  0 0.843 4e-12 y 0 3.1 | 0 0.835 1e-10 y 0 3.2 | 0 0.828 3e-10 y 0 3.0 | 0 0.841 5e-10 y 0 2.9 | 0 0.841 6e-11 y 0 3.4
+0.08  0 0.834 3e-11 y 1 4.3 | 0 0.834 3e-11 y 1 5.4 | 0 0.834 3e-11 y 1 4.8 | 1 0.829 8e-08 y 1 4.3 | 0 0.842 5e-11 y 0 2.9
+0.12  0 0.841 8e-08 y 0 2.5 | 0 0.841 4e-12 y 0 2.6 | 0 0.840 9e-09 y 0 2.6 | 0 0.839 4e-08 y 0 2.6 | 0 0.841 2e-11 y 0 3.3
+0.2   0 0.844 1e-11 y 0 5.3 | 0 0.842 2e-10 y 0 5.6 | 0 0.815 2e-11 y 0 5.7 | 0 0.806 5e-08 y 0 5.8 | 0 0.797 9e-08 y 0 3.4
+-- quad 32: redundancy: q>0 cells with lost set == none at same release 13/20, == none at some release 13/20; R2 count~release 0.50, ~q 0.01, ~both 0.51 (slopes per release step 0.94, per unit q 0.64); pairs lost only with a floor: []
+-- quad 32: smoothness along release (fixed q): flips 103 over 20 steps, IoU mean 0.459 min 0.00, non-nested 6; along q (fixed release): flips 16 over 20 steps, IoU mean 0.804 min 0.04, non-nested 2
+   flips per release step at each q: q0: [3, 2, 5, 11]; q0.25: [3, 2, 5, 11]; q0.5: [3, 2, 5, 9]; q0.75: [5, 4, 5, 9]; q1: [3, 0, 7, 9]
+   flips per q step at each release: r0.02: [0, 0, 0, 4]; r0.05: [0, 0, 2, 2]; r0.08: [0, 0, 0, 6]; r0.12: [0, 0, 0, 0]; r0.2: [0, 2, 0, 0]
+
+==== sa strength 1 coast_weight 3
+none (q = 0) by release: lost count / gained / Brazil lost / comp / holes / t
+  rel 0.02  lost  1 gained  0                           comp 0.789 holes 0 t 2.9  lost: ['Chil-Peru']
+  rel 0.05  lost  2 gained  1  Colo                     comp 0.781 holes 2 t 4.0  lost: ['Braz-Colo', 'Chil-Peru']
+  rel 0.08  lost  3 gained  2  Boli,Colo                comp 0.822 holes 0 t 6.9  lost: ['Braz-Boli', 'Braz-Colo', 'Chil-Peru']
+  rel 0.12  lost  2 gained  1  Boli                     comp 0.812 holes 0 t 4.0  lost: ['Braz-Boli', 'Chil-Peru']
+  rel 0.2   lost  3 gained  2  Vene                     comp 0.742 holes 0 t 2.3  lost: ['Arge-Boli', 'Braz-Vene', 'Chil-Peru']
+
+-- lin 1: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      1     1     1     1     0
+0.05      2     2     2     1     1
+0.08      3     3     3     1     1
+0.12      2     2     2     1     3
+0.2       3     3     3     3     4
+-- lin 1: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.06)               | - (0.06)               | - (0.09)               | - (0.13)               | - (0.16)              
+0.05  Colo (0.18)            | Colo (0.18)            | Colo (0.16)            | - (0.15)               | - (0.19)              
+0.08  Boli,Colo (0.02)       | Boli,Colo (0.07)       | Boli,Colo (0.13)       | - (0.16)               | - (0.20)              
+0.12  Boli (0.02)            | Boli (0.06)            | Boli (0.12)            | - (0.16)               | Arge,Urug (0.23)      
+0.2   Vene (0.33)            | Vene (0.33)            | Vene (0.33)            | Vene (0.33)            | Peru,Vene (0.24)      
+-- lin 1: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.789 5e-10 y 0 2.9 | 0 0.789 5e-10 y 0 3.1 | 0 0.783 7e-08 y 0 3.0 | 0 0.779 3e-08 y 0 3.0 | 0 0.753 6e-07 y 0 2.0
+0.05  0 0.781 8e-07 y 2 4.0 | 0 0.781 8e-07 y 2 3.8 | 0 0.781 7e-07 y 0 3.5 | 0 0.773 3e-09 y 0 2.8 | 0 0.753 1e-09 y 1 2.9
+0.08  0 0.822 8e-08 y 0 6.9 | 0 0.808 5e-09 y 0 6.8 | 0 0.798 5e-08 y 0 6.4 | 0 0.767 1e-07 y 0 5.7 | 0 0.757 8e-09 y 0 12.9
+0.12  0 0.812 1e-10 y 0 4.0 | 0 0.805 3e-09 y 0 3.8 | 0 0.791 2e-08 y 0 3.5 | 0 0.766 6e-08 y 0 2.5 | 0 0.771 1e-08 y 0 2.4
+0.2   0 0.742 9e-08 y 0 2.3 | 0 0.742 9e-08 y 0 2.3 | 0 0.742 9e-08 y 0 2.4 | 0 0.741 8e-08 y 0 2.2 | 0 0.766 2e-08 y 0 2.4
+-- lin 1: redundancy: q>0 cells with lost set == none at same release 12/20, == none at some release 17/20; R2 count~release 0.54, ~q 0.05, ~both 0.59 (slopes per release step 0.52, per unit q -0.64); pairs lost only with a floor: ['Arge-Braz', 'Braz-Peru', 'Urug-Braz']
+-- lin 1: smoothness along release (fixed q): flips 53 over 20 steps, IoU mean 0.643 min 0.00, non-nested 7; along q (fixed release): flips 14 over 20 steps, IoU mean 0.829 min 0.30, non-nested 4
+   flips per release step at each q: q0: [2, 2, 2, 6]; q0.25: [2, 2, 2, 6]; q0.5: [2, 2, 2, 6]; q0.75: [0, 0, 0, 4]; q1: [1, 0, 3, 9]
+   flips per q step at each release: r0.02: [0, 0, 0, 1]; r0.05: [0, 0, 2, 0]; r0.08: [0, 0, 4, 0]; r0.12: [0, 0, 2, 3]; r0.2: [0, 0, 0, 2]
+
+-- lin 2: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      1     1     1     1     0
+0.05      2     2     2     1     3
+0.08      3     3     3     1     2
+0.12      2     2     2     1     5
+0.2       3     3     3     3     4
+-- lin 2: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.06)               | - (0.06)               | - (0.09)               | - (0.12)               | - (0.19)              
+0.05  Colo (0.18)            | Colo (0.18)            | Colo (0.20)            | - (0.19)               | Arge,Urug (0.23)      
+0.08  Boli,Colo (0.02)       | Boli,Colo (0.07)       | Boli,Colo (0.18)       | - (0.17)               | Arge (0.22)           
+0.12  Boli (0.02)            | Boli (0.06)            | Boli (0.12)            | - (0.16)               | Arge,Colo,Urug,Vene (0.28)
+0.2   Vene (0.33)            | Vene (0.33)            | Vene (0.33)            | Vene (0.33)            | Colo,Vene (0.31)      
+-- lin 2: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.789 5e-10 y 0 2.9 | 0 0.789 5e-10 y 0 3.1 | 0 0.781 5e-08 y 0 3.2 | 0 0.766 8e-08 y 0 3.1 | 0 0.734 1e-05 y 0 1.7
+0.05  0 0.781 8e-07 y 2 4.0 | 0 0.781 8e-07 y 2 3.7 | 0 0.766 2e-06 y 1 3.2 | 0 0.758 9e-08 y 0 3.5 | 0 0.763 3e-08 y 0 1.9
+0.08  0 0.822 8e-08 y 0 6.9 | 0 0.806 1e-07 y 0 6.9 | 0 0.790 1e-08 y 0 6.3 | 0 0.760 6e-08 y 0 5.7 | 0 0.765 3e-08 y 0 1.9
+0.12  0 0.812 1e-10 y 0 4.0 | 0 0.798 3e-08 y 0 3.3 | 0 0.787 9e-08 y 0 3.1 | 0 0.764 5e-08 y 0 2.6 | 0 0.793 5e-08 y 0 3.1
+0.2   0 0.742 9e-08 y 0 2.3 | 0 0.742 9e-08 y 0 2.5 | 0 0.742 9e-08 y 0 2.6 | 0 0.740 7e-08 y 0 2.5 | 0 0.746 7e-09 y 0 1.8
+-- lin 2: redundancy: q>0 cells with lost set == none at same release 12/20, == none at some release 15/20; R2 count~release 0.43, ~q 0.00, ~both 0.43 (slopes per release step 0.52, per unit q 0.16); pairs lost only with a floor: ['Arge-Braz', 'Urug-Braz']
+-- lin 2: smoothness along release (fixed q): flips 55 over 20 steps, IoU mean 0.661 min 0.01, non-nested 8; along q (fixed release): flips 23 over 20 steps, IoU mean 0.823 min 0.28, non-nested 4
+   flips per release step at each q: q0: [2, 2, 2, 6]; q0.25: [2, 2, 2, 6]; q0.5: [2, 2, 2, 6]; q0.75: [0, 0, 0, 4]; q1: [4, 1, 5, 5]
+   flips per q step at each release: r0.02: [0, 0, 0, 1]; r0.05: [0, 0, 2, 3]; r0.08: [0, 0, 4, 2]; r0.12: [0, 0, 2, 7]; r0.2: [0, 0, 0, 2]
+
+-- quad 8: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      1     1     1     1     2
+0.05      2     2     2     2     1
+0.08      3     3     3     3     1
+0.12      2     2     2     2     6
+0.2       3     3     3     3     3
+-- quad 8: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.06)               | - (0.06)               | - (0.09)               | - (0.13)               | Arge (0.19)           
+0.05  Colo (0.18)            | Colo (0.18)            | Colo (0.11)            | Colo (0.15)            | - (0.19)              
+0.08  Boli,Colo (0.02)       | Boli,Colo (0.07)       | Boli,Colo (0.13)       | Boli,Colo (0.18)       | - (0.18)              
+0.12  Boli (0.02)            | Boli (0.06)            | Boli (0.11)            | Boli (0.16)            | Boli,Colo,Peru,Vene (0.28)
+0.2   Vene (0.33)            | Vene (0.33)            | Vene (0.33)            | Vene (0.33)            | Vene (0.20)           
+-- quad 8: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.789 5e-10 y 0 2.9 | 0 0.789 5e-10 y 0 3.2 | 0 0.789 3e-10 y 0 3.1 | 1 0.789 2e-10 y 0 3.1 | 1 0.773 5e-06 y 2 3.9
+0.05  0 0.781 8e-07 y 2 4.0 | 0 0.781 8e-07 y 2 3.8 | 0 0.786 2e-09 y 0 4.2 | 0 0.788 6e-06 y 0 4.1 | 1 0.767 8e-11 y 0 4.3
+0.08  0 0.822 8e-08 y 0 6.9 | 0 0.819 6e-09 y 0 7.4 | 0 0.815 5e-08 y 0 7.2 | 1 0.806 1e-09 y 0 6.8 | 1 0.768 4e-08 y 1 3.4
+0.12  0 0.812 1e-10 y 0 4.0 | 1 0.812 6e-08 y 0 3.9 | 1 0.802 2e-11 y 0 3.8 | 1 0.796 7e-11 y 0 4.1 | 1 0.803 3e-11 y 0 6.0
+0.2   0 0.742 9e-08 y 0 2.3 | 0 0.742 9e-08 y 0 2.5 | 0 0.742 9e-08 y 0 2.2 | 0 0.743 8e-08 y 0 2.3 | 1 0.784 1e-08 y 0 4.0
+-- quad 8: redundancy: q>0 cells with lost set == none at same release 16/20, == none at some release 18/20; R2 count~release 0.36, ~q 0.01, ~both 0.38 (slopes per release step 0.46, per unit q 0.32); pairs lost only with a floor: ['Arge-Braz', 'Braz-Peru']
+-- quad 8: smoothness along release (fixed q): flips 66 over 20 steps, IoU mean 0.566 min 0.00, non-nested 10; along q (fixed release): flips 18 over 20 steps, IoU mean 0.808 min 0.09, non-nested 2
+   flips per release step at each q: q0: [2, 2, 2, 6]; q0.25: [2, 2, 2, 6]; q0.5: [2, 2, 2, 6]; q0.75: [2, 2, 2, 6]; q1: [2, 0, 10, 6]
+   flips per q step at each release: r0.02: [0, 0, 0, 2]; r0.05: [0, 0, 0, 2]; r0.08: [0, 0, 0, 4]; r0.12: [0, 0, 0, 10]; r0.2: [0, 0, 0, 0]
+
+-- quad 32: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      1     1     1     1     1
+0.05      2     2     2     1     1
+0.08      3     3     3     3     5
+0.12      2     2     2     2     1
+0.2       3     3     3     3     3
+-- quad 32: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.06)               | - (0.06)               | - (0.09)               | - (0.13)               | - (0.20)              
+0.05  Colo (0.18)            | Colo (0.18)            | Colo (0.11)            | - (0.14)               | - (0.18)              
+0.08  Boli,Colo (0.02)       | Boli,Colo (0.07)       | Boli,Colo (0.13)       | Boli,Colo (0.19)       | Arge,Colo,Urug,Vene (0.28)
+0.12  Boli (0.02)            | Boli (0.06)            | Boli (0.12)            | Boli (0.17)            | - (0.17)              
+0.2   Vene (0.33)            | Vene (0.33)            | Vene (0.33)            | Vene (0.33)            | Vene (0.31)           
+-- quad 32: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.789 5e-10 y 0 2.9 | 0 0.789 5e-10 y 0 3.5 | 0 0.789 3e-10 y 0 3.6 | 0 0.789 6e-10 y 0 3.4 | 0 0.767 5e-09 y 0 3.1
+0.05  0 0.781 8e-07 y 2 4.0 | 0 0.781 8e-07 y 2 3.7 | 0 0.785 5e-12 y 0 3.8 | 0 0.780 2e-09 y 1 3.5 | 0 0.769 3e-08 y 0 3.0
+0.08  0 0.822 8e-08 y 0 6.9 | 0 0.818 1e-09 y 0 7.4 | 0 0.812 2e-10 y 0 7.2 | 0 0.804 7e-10 y 0 7.2 | 0 0.814 4e-11 y 0 4.1
+0.12  0 0.812 1e-10 y 0 4.0 | 0 0.811 1e-10 y 0 4.4 | 0 0.801 4e-11 y 0 4.1 | 0 0.795 5e-11 y 0 4.2 | 0 0.765 5e-07 y 2 3.3
+0.2   0 0.742 9e-08 y 0 2.3 | 0 0.742 9e-08 y 0 2.2 | 0 0.742 9e-08 y 0 2.1 | 0 0.742 8e-08 y 0 2.3 | 0 0.762 6e-11 y 0 2.3
+-- quad 32: redundancy: q>0 cells with lost set == none at same release 16/20, == none at some release 19/20; R2 count~release 0.35, ~q 0.00, ~both 0.35 (slopes per release step 0.42, per unit q -0.08); pairs lost only with a floor: ['Arge-Braz', 'Urug-Braz']
+-- quad 32: smoothness along release (fixed q): flips 66 over 20 steps, IoU mean 0.582 min 0.00, non-nested 9; along q (fixed release): flips 13 over 20 steps, IoU mean 0.826 min 0.06, non-nested 3
+   flips per release step at each q: q0: [2, 2, 2, 6]; q0.25: [2, 2, 2, 6]; q0.5: [2, 2, 2, 6]; q0.75: [0, 4, 2, 6]; q1: [0, 7, 7, 4]
+   flips per q step at each release: r0.02: [0, 0, 0, 0]; r0.05: [0, 0, 2, 0]; r0.08: [0, 0, 0, 9]; r0.12: [0, 0, 0, 2]; r0.2: [0, 0, 0, 0]
+
+==== sa strength 0.6 coast_weight 30
+none (q = 0) by release: lost count / gained / Brazil lost / comp / holes / t
+  rel 0.02  lost  1 gained  0                           comp 0.712 holes 0 t 2.7  lost: ['Chil-Peru']
+  rel 0.05  lost  3 gained  1  Arge,Urug                comp 0.739 holes 0 t 3.8  lost: ['Arge-Braz', 'Chil-Peru', 'Urug-Braz']
+  rel 0.08  lost  4 gained  2  Arge,Colo,Urug           comp 0.751 holes 0 t 3.0  lost: ['Arge-Braz', 'Braz-Colo', 'Chil-Peru', 'Urug-Braz']
+  rel 0.12  lost  5 gained  3  Colo,Peru,Vene           comp 0.746 holes 0 t 6.1  lost: ['Braz-Colo', 'Braz-Peru', 'Braz-Vene', 'Chil-Boli', 'Chil-Peru']
+  rel 0.2   lost  7 gained  5  Colo,Guya,Peru,Vene      comp 0.757 holes 0 t 10.9  lost: ['Arge-Boli', 'Braz-Colo', 'Braz-Guya', 'Braz-Peru', 'Braz-Vene', 'Chil-Boli', 'Chil-Peru']
+
+-- lin 1: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      1     1     1     1     0
+0.05      3     3     3     3     3
+0.08      4     4     4     4     5
+0.12      5     5     5     4     4
+0.2       7     7     7     7     7
+-- lin 1: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.23)               | - (0.23)               | - (0.23)               | - (0.23)               | - (0.24)              
+0.05  Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.24)      
+0.08  Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug,Vene (0.27)
+0.12  Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.35)  | Colo,Peru,Vene (0.36) 
+0.2   Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41)
+-- lin 1: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.712 6e-08 y 0 2.7 | 0 0.712 6e-08 y 0 2.7 | 0 0.712 6e-08 y 0 2.7 | 0 0.712 6e-08 y 0 2.7 | 0 0.695 5e-08 y 0 2.2
+0.05  0 0.739 6e-11 y 0 3.8 | 0 0.739 6e-11 y 0 3.6 | 0 0.739 6e-11 y 0 3.6 | 0 0.739 6e-11 y 0 3.5 | 0 0.733 4e-08 y 0 3.1
+0.08  0 0.751 5e-11 y 0 3.0 | 0 0.751 5e-11 y 0 3.2 | 0 0.751 5e-11 y 0 3.3 | 0 0.751 5e-11 y 0 3.5 | 0 0.752 5e-09 y 0 3.0
+0.12  0 0.746 2e-11 y 0 6.1 | 0 0.746 2e-11 y 0 6.4 | 0 0.746 2e-11 y 0 6.3 | 0 0.729 7e-08 y 0 5.5 | 0 0.723 4e-11 y 0 12.3
+0.2   0 0.757 3e-10 y 0 10.9 | 0 0.757 3e-10 y 0 10.7 | 0 0.757 3e-10 y 0 10.4 | 0 0.752 6e-08 y 0 10.3 | 0 0.747 1e-08 y 0 12.7
+-- lin 1: redundancy: q>0 cells with lost set == none at same release 16/20, == none at some release 16/20; R2 count~release 0.93, ~q 0.00, ~both 0.93 (slopes per release step 1.40, per unit q -0.24); pairs lost only with a floor: []
+-- lin 1: smoothness along release (fixed q): flips 94 over 20 steps, IoU mean 0.831 min 0.30, non-nested 5; along q (fixed release): flips 6 over 20 steps, IoU mean 0.969 min 0.65, non-nested 2
+   flips per release step at each q: q0: [3, 2, 10, 4]; q0.25: [3, 2, 10, 4]; q0.5: [3, 2, 10, 4]; q0.75: [3, 2, 9, 5]; q1: [4, 4, 5, 5]
+   flips per q step at each release: r0.02: [0, 0, 0, 1]; r0.05: [0, 0, 0, 0]; r0.08: [0, 0, 0, 4]; r0.12: [0, 0, 1, 0]; r0.2: [0, 0, 0, 0]
+
+-- lin 2: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      1     1     1     1     0
+0.05      3     3     3     3     2
+0.08      4     4     4     4     5
+0.12      5     5     5     4     3
+0.2       7     7     7     7     7
+-- lin 2: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.23)               | - (0.23)               | - (0.23)               | - (0.23)               | - (0.24)              
+0.05  Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge (0.28)           
+0.08  Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug,Vene (0.26)
+0.12  Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.35)  | Colo,Vene (0.29)      
+0.2   Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.43)
+-- lin 2: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.712 6e-08 y 0 2.7 | 0 0.712 6e-08 y 0 2.6 | 0 0.712 6e-08 y 0 2.6 | 0 0.712 6e-08 y 0 2.7 | 0 0.696 6e-11 y 0 1.8
+0.05  0 0.739 6e-11 y 0 3.8 | 0 0.739 6e-11 y 0 3.3 | 0 0.739 6e-11 y 0 3.3 | 0 0.739 6e-11 y 0 3.1 | 0 0.706 8e-08 y 0 2.2
+0.08  0 0.751 5e-11 y 0 3.0 | 0 0.751 5e-11 y 0 3.3 | 0 0.751 5e-11 y 0 3.3 | 0 0.751 5e-11 y 0 3.3 | 0 0.749 2e-08 y 0 2.7
+0.12  0 0.746 2e-11 y 0 6.1 | 0 0.746 2e-11 y 0 6.0 | 0 0.746 2e-11 y 0 6.1 | 0 0.730 9e-09 y 0 5.3 | 0 0.719 4e-05 y 2 2.4
+0.2   0 0.757 3e-10 y 0 10.9 | 0 0.757 3e-10 y 0 10.8 | 0 0.757 3e-10 y 0 10.7 | 0 0.751 3e-10 y 0 10.0 | 0 0.732 8e-08 y 0 4.0
+-- lin 2: redundancy: q>0 cells with lost set == none at same release 15/20, == none at some release 15/20; R2 count~release 0.90, ~q 0.01, ~both 0.91 (slopes per release step 1.40, per unit q -0.56); pairs lost only with a floor: []
+-- lin 2: smoothness along release (fixed q): flips 94 over 20 steps, IoU mean 0.831 min 0.30, non-nested 5; along q (fixed release): flips 9 over 20 steps, IoU mean 0.957 min 0.56, non-nested 4
+   flips per release step at each q: q0: [3, 2, 10, 4]; q0.25: [3, 2, 10, 4]; q0.5: [3, 2, 10, 4]; q0.75: [3, 2, 9, 5]; q1: [3, 5, 3, 7]
+   flips per q step at each release: r0.02: [0, 0, 0, 1]; r0.05: [0, 0, 0, 1]; r0.08: [0, 0, 0, 4]; r0.12: [0, 0, 1, 2]; r0.2: [0, 0, 0, 0]
+
+-- quad 8: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      1     1     1     1     1
+0.05      3     3     3     3     3
+0.08      4     4     4     4     5
+0.12      5     5     5     4     4
+0.2       7     7     7     7     7
+-- quad 8: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.23)               | - (0.23)               | - (0.23)               | - (0.23)               | - (0.23)              
+0.05  Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)      
+0.08  Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug,Vene (0.26)
+0.12  Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.35)  | Colo,Peru,Vene (0.35) 
+0.2   Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.40) | Colo,Guya,Peru,Vene (0.40)
+-- quad 8: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.712 6e-08 y 0 2.7 | 0 0.712 6e-08 y 0 2.7 | 0 0.712 6e-08 y 0 2.6 | 0 0.712 6e-08 y 0 2.8 | 0 0.710 1e-07 y 0 2.8
+0.05  0 0.739 6e-11 y 0 3.8 | 0 0.739 6e-11 y 0 3.3 | 0 0.739 6e-11 y 0 3.3 | 0 0.739 6e-11 y 0 3.3 | 0 0.737 2e-10 y 0 3.3
+0.08  0 0.751 5e-11 y 0 3.0 | 0 0.751 5e-11 y 0 3.1 | 0 0.751 5e-11 y 0 3.2 | 0 0.751 5e-11 y 0 3.1 | 2 0.756 8e-12 y 0 3.9
+0.12  0 0.746 2e-11 y 0 6.1 | 0 0.746 2e-11 y 0 6.3 | 0 0.746 2e-11 y 0 5.9 | 0 0.730 7e-08 y 0 5.4 | 1 0.727 7e-08 y 0 5.7
+0.2   0 0.757 3e-10 y 0 10.9 | 0 0.757 3e-10 y 0 10.9 | 0 0.757 3e-10 y 0 10.6 | 0 0.758 1e-10 y 0 11.0 | 1 0.754 1e-10 y 0 11.6
+-- quad 8: redundancy: q>0 cells with lost set == none at same release 17/20, == none at some release 17/20; R2 count~release 0.93, ~q 0.00, ~both 0.93 (slopes per release step 1.36, per unit q -0.08); pairs lost only with a floor: []
+-- quad 8: smoothness along release (fixed q): flips 95 over 20 steps, IoU mean 0.829 min 0.30, non-nested 5; along q (fixed release): flips 3 over 20 steps, IoU mean 0.983 min 0.69, non-nested 1
+   flips per release step at each q: q0: [3, 2, 10, 4]; q0.25: [3, 2, 10, 4]; q0.5: [3, 2, 10, 4]; q0.75: [3, 2, 9, 5]; q1: [3, 4, 7, 5]
+   flips per q step at each release: r0.02: [0, 0, 0, 0]; r0.05: [0, 0, 0, 0]; r0.08: [0, 0, 0, 2]; r0.12: [0, 0, 1, 0]; r0.2: [0, 0, 0, 0]
+
+-- quad 32: total lost pairs (rows release, columns q)
+rel\q     0  0.25   0.5  0.75     1
+0.02      1     1     1     1     0
+0.05      3     3     3     3     3
+0.08      4     4     4     4     3
+0.12      5     5     5     4     5
+0.2       7     7     7     7     7
+-- quad 32: Brazil's lost pairs (Brazil coast share)
+0.02  - (0.23)               | - (0.23)               | - (0.23)               | - (0.23)               | - (0.24)              
+0.05  Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)       | Arge,Urug (0.23)      
+0.08  Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Colo,Urug (0.24)  | Arge,Urug (0.24)      
+0.12  Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.36)  | Colo,Peru,Vene (0.35)  | Colo,Peru,Vene (0.36) 
+0.2   Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.41) | Colo,Guya,Peru,Vene (0.40) | Colo,Guya,Peru,Vene (0.40)
+-- quad 32: #below 0.95 floor / comp / max area err / valid / holes / time
+0.02  0 0.712 6e-08 y 0 2.7 | 0 0.712 6e-08 y 0 2.6 | 0 0.712 6e-08 y 0 2.6 | 0 0.712 6e-08 y 0 2.4 | 0 0.700 1e-09 y 0 2.1
+0.05  0 0.739 6e-11 y 0 3.8 | 0 0.739 6e-11 y 0 3.2 | 0 0.739 6e-11 y 0 3.4 | 0 0.739 6e-11 y 0 3.1 | 0 0.733 1e-08 y 0 3.1
+0.08  0 0.751 5e-11 y 0 3.0 | 0 0.751 5e-11 y 0 2.9 | 0 0.751 5e-11 y 0 2.9 | 0 0.751 5e-11 y 0 3.1 | 0 0.735 6e-11 y 0 2.7
+0.12  0 0.746 2e-11 y 0 6.1 | 0 0.746 2e-11 y 0 5.8 | 0 0.746 2e-11 y 0 5.9 | 0 0.730 3e-08 y 0 5.5 | 0 0.745 1e-08 y 0 4.3
+0.2   0 0.757 3e-10 y 0 10.9 | 0 0.757 3e-10 y 0 10.4 | 0 0.757 3e-10 y 0 10.7 | 0 0.755 4e-12 y 0 10.5 | 0 0.755 1e-11 y 0 11.9
+-- quad 32: redundancy: q>0 cells with lost set == none at same release 17/20, == none at some release 18/20; R2 count~release 0.95, ~q 0.00, ~both 0.95 (slopes per release step 1.42, per unit q -0.40); pairs lost only with a floor: []
+-- quad 32: smoothness along release (fixed q): flips 94 over 20 steps, IoU mean 0.825 min 0.28, non-nested 5; along q (fixed release): flips 5 over 20 steps, IoU mean 0.969 min 0.58, non-nested 3
+   flips per release step at each q: q0: [3, 2, 10, 4]; q0.25: [3, 2, 10, 4]; q0.5: [3, 2, 10, 4]; q0.75: [3, 2, 9, 5]; q1: [4, 0, 10, 4]
+   flips per q step at each release: r0.02: [0, 0, 0, 1]; r0.05: [0, 0, 0, 0]; r0.08: [0, 0, 0, 2]; r0.12: [0, 0, 1, 1]; r0.2: [0, 0, 0, 0]
+
+######## us: 49 regions, 107 input pairs, 15 runs
+
+==== us strength 1 coast_weight 0
+none (q = 0) by release: lost count / gained / Brazil lost / comp / holes / t
+  rel 0.05  lost  1 gained  1                           comp 0.718 holes 3 t 8.9  lost: ['NE-MO']
+  rel 0.12  lost  2 gained  2                           comp 0.720 holes 4 t 7.3  lost: ['NE-MO', 'VA-TN']
+  rel 0.2   lost  7 gained  7                           comp 0.729 holes 2 t 7.6  lost: ['CO-OK', 'NE-MO', 'OK-MO', 'OK-NM', 'TX-AR', 'VA-KY', 'VA-TN']
+
+-- lin 1: total lost pairs (rows release, columns q)
+rel\q     0   0.5     1
+0.05      1     1     0
+0.12      2     1     2
+0.2       7     6     8
+-- lin 1: #below 0.95 floor / comp / max area err / valid / holes / time
+0.05  0 0.718 3e-06 y 3 8.9 | 0 0.719 4e-06 y 3 8.2 | 0 0.715 5e-05 y 1 6.0
+0.12  0 0.720 3e-04 y 4 7.3 | 0 0.717 4e-04 y 3 7.4 | 0 0.728 3e-06 y 1 7.2
+0.2   0 0.729 9e-05 y 2 7.6 | 0 0.727 1e-04 y 3 7.6 | 2 0.739 2e-04 y 3 7.2
+-- lin 1: redundancy: q>0 cells with lost set == none at same release 2/6, == none at some release 3/6; R2 count~release 0.83, ~q 0.00, ~both 0.83 (slopes per release step 3.17, per unit q 0.00); pairs lost only with a floor: ['OH-KY', 'WV-MD']
+-- lin 1: smoothness along release (fixed q): flips 38 over 6 steps, IoU mean 0.692 min 0.27, non-nested 0; along q (fixed release): flips 12 over 6 steps, IoU mean 0.744 min 0.20, non-nested 3
+   flips per release step at each q: q0: [2, 10]; q0.5: [0, 10]; q1: [4, 12]
+   flips per q step at each release: r0.05: [0, 2]; r0.12: [2, 2]; r0.2: [2, 4]
+
+-- quad 32: total lost pairs (rows release, columns q)
+rel\q     0   0.5     1
+0.05      1     1     0
+0.12      2     2     2
+0.2       7     6    10
+-- quad 32: #below 0.95 floor / comp / max area err / valid / holes / time
+0.05  0 0.718 3e-06 y 3 8.9 | 0 0.719 6e-06 y 3 8.8 | 0 0.720 4e-06 y 1 6.8
+0.12  0 0.720 3e-04 y 4 7.3 | 0 0.721 3e-04 y 3 7.8 | 2 0.728 6e-06 y 5 8.0
+0.2   0 0.729 9e-05 y 2 7.6 | 0 0.727 1e-04 y 3 7.4 | 1 0.744 4e-05 y 5 10.6
+-- quad 32: redundancy: q>0 cells with lost set == none at same release 3/6, == none at some release 3/6; R2 count~release 0.80, ~q 0.01, ~both 0.80 (slopes per release step 3.50, per unit q 0.67); pairs lost only with a floor: ['LA-AR', 'MS-TN', 'OH-KY', 'WV-MD']
+-- quad 32: smoothness along release (fixed q): flips 42 over 6 steps, IoU mean 0.650 min 0.08, non-nested 0; along q (fixed release): flips 12 over 6 steps, IoU mean 0.773 min 0.01, non-nested 2
+   flips per release step at each q: q0: [2, 10]; q0.5: [2, 8]; q1: [4, 16]
+   flips per q step at each release: r0.05: [0, 2]; r0.12: [0, 0]; r0.2: [2, 8]
+
+######## eu: 38 regions, 71 input pairs, 15 runs
+
+==== eu strength 1 coast_weight 0
+none (q = 0) by release: lost count / gained / Brazil lost / comp / holes / t
+  rel 0.05  lost  0 gained  0                           comp 0.786 holes 0 t 8.3  lost: []
+  rel 0.12  lost  0 gained  0                           comp 0.780 holes 1 t 2.5  lost: []
+  rel 0.2   lost  2 gained  2                           comp 0.754 holes 0 t 3.2  lost: ['Aust-Slov', 'Ukra-Hung']
+
+-- lin 1: total lost pairs (rows release, columns q)
+rel\q     0   0.5     1
+0.05      0     0     0
+0.12      0     0     0
+0.2       2     2     1
+-- lin 1: #below 0.95 floor / comp / max area err / valid / holes / time
+0.05  0 0.786 1e-08 y 0 8.3 | 0 0.786 1e-08 y 0 8.5 | 1 0.797 9e-08 y 0 6.3
+0.12  0 0.780 2e-08 y 1 2.5 | 0 0.780 2e-08 y 1 2.8 | 0 0.782 2e-08 y 0 3.0
+0.2   0 0.754 4e-08 y 0 3.2 | 0 0.754 4e-08 y 0 3.3 | 0 0.762 4e-08 y 0 3.5
+-- lin 1: redundancy: q>0 cells with lost set == none at same release 5/6, == none at some release 5/6; R2 count~release 0.67, ~q 0.03, ~both 0.70 (slopes per release step 0.83, per unit q -0.33); pairs lost only with a floor: []
+-- lin 1: smoothness along release (fixed q): flips 10 over 6 steps, IoU mean 0.736 min 0.08, non-nested 0; along q (fixed release): flips 2 over 6 steps, IoU mean 0.958 min 0.37, non-nested 1
+   flips per release step at each q: q0: [0, 4]; q0.5: [0, 4]; q1: [0, 2]
+   flips per q step at each release: r0.05: [0, 0]; r0.12: [0, 0]; r0.2: [0, 2]
+
+-- quad 32: total lost pairs (rows release, columns q)
+rel\q     0   0.5     1
+0.05      0     0     0
+0.12      0     0     0
+0.2       2     2     2
+-- quad 32: #below 0.95 floor / comp / max area err / valid / holes / time
+0.05  0 0.786 1e-08 y 0 8.3 | 0 0.786 1e-08 y 0 8.2 | 2 0.792 1e-09 y 0 8.5
+0.12  0 0.780 2e-08 y 1 2.5 | 0 0.780 2e-08 y 1 2.6 | 2 0.797 5e-08 y 0 3.6
+0.2   0 0.754 4e-08 y 0 3.2 | 0 0.754 4e-08 y 0 3.5 | 0 0.754 5e-08 y 0 3.4
+-- quad 32: redundancy: q>0 cells with lost set == none at same release 6/6, == none at some release 6/6; R2 count~release 0.75, ~q 0.00, ~both 0.75 (slopes per release step 1.00, per unit q 0.00); pairs lost only with a floor: []
+-- quad 32: smoothness along release (fixed q): flips 12 over 6 steps, IoU mean 0.708 min 0.08, non-nested 0; along q (fixed release): flips 0 over 6 steps, IoU mean 0.926 min 0.08, non-nested 0
+   flips per release step at each q: q0: [0, 4]; q0.5: [0, 4]; q1: [0, 4]
+   flips per q step at each release: r0.05: [0, 0]; r0.12: [0, 0]; r0.2: [0, 0]

@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Coast floor and release: independent controls?&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Coast floor and release: independent controls?&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../compaction-coast-floor-penalty-study/index.html">&quot;Coast floor as a penalty force&quot;</a> <span class="meta">(exploration)</span><br><a href="../compaction-coast-floor-pr/index.html">&quot;compact_coverage: coast floor&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-09 03:00</dd>
+<dt>Before</dt><dd>feat/compaction-coast-floor (PR 236) with the penalty prototype of the penalty study</dd>
+<dt>After</dt><dd>scratch prototype only (data/proto.py); the library is unchanged</dd>
+<dt>Inputs</dt><dd>equal-area South America (strength 1 coast weight 0 and 3, strength 0.6 coast weight 30; release 0.02, 0.05, 0.08, 0.12, 0.2 by q 0, 0.25, 0.5, 0.75, 1; none, lin 1, lin 2, quad 8, quad 32), US and Europe (strength 1, coast weight 0; release 0.05, 0.12, 0.2 by q 0, 0.5, 1; lin 1, quad 32). 287 runs.</dd>
+</dl>
+<p class="desc">Grid of release against the coast floor (linear hinge and quadratic spring) on equal-area South America, the US and Europe. release decides how many links are cut and which; the floor sets a minimum coast and changes topology only at q of 0.75 or more, erratically. release itself is the rough axis.</p>
+<h2>Question</h2>
+<p>Are the coast floor (variant and q) and <code>release</code> independent controls, or do they control the same thing (how many links are cut, and which)? Does the floor add anything that a larger <code>release</code> alone does not give?</p>
+<h2>Results</h2>
+<p>All runs valid; area error at most 4e-4 (US), 2e-5 on South America; run time 1.3 to 12.9 s. A penalty at q = 0 equals the run without floor.</p>
+<p><strong>Brazil&#x27;s lost neighbors and coast share</strong> (South America, strength 1, coast weight 0; <code>-</code> none lost; Arg Argentina, Bol Bolivia, Col Colombia, Per Peru, Uru Uruguay, Ven Venezuela):</p>
+<table>
+<tr><th>release</th><th>q 0</th><th>lin 1, q 0.5</th><th>lin 1, q 1</th><th>quad 32, q 0.75</th><th>quad 32, q 1</th></tr>
+<tr><td>0.02</td><td>- (.25)</td><td>- (.25)</td><td>- (.24)</td><td>- (.24)</td><td>Arg,Per (.24)</td></tr>
+<tr><td>0.05</td><td>Arg,Uru (.02)</td><td>Arg,Uru (.13)</td><td>Arg,Uru (.23)</td><td>Arg,Per,Uru (.22)</td><td>Arg,Col,Per,Uru (.28)</td></tr>
+<tr><td>0.08</td><td>Arg,Uru,Ven (.17)</td><td>Arg,Uru,Ven (.19)</td><td>Arg,Uru (.23)</td><td>Arg,Uru,Ven (.19)</td><td>Arg,Col,Per,Uru (.28)</td></tr>
+<tr><td>0.12</td><td>Arg,Col,Per,Uru,Ven (.26)</td><td>same (.29)</td><td>Arg,Uru (.24)</td><td>same (.24)</td><td>same (.30)</td></tr>
+<tr><td>0.2</td><td>Bol,Ven (.02)</td><td>Ven (.13)</td><td>Ven (.22)</td><td>Ven (.18)</td><td>Ven (.22)</td></tr>
+</table>
+<p><strong>Lost-pair count is controlled by <code>release</code>.</strong> R² of a fit on release / on q / on both:</p>
+<table>
+<tr><th>variant</th><th>cw 0</th><th>cw 3</th><th>cw 30</th></tr>
+<tr><td>lin 1</td><td>.56 / .02 / .59</td><td>.54 / .05 / .59</td><td>.93 / .00 / .93</td></tr>
+<tr><td>lin 2</td><td>.54 / .04 / .58</td><td>.43 / .00 / .43</td><td>.90 / .01 / .91</td></tr>
+<tr><td>quad 8</td><td>.46 / .00 / .46</td><td>.36 / .01 / .38</td><td>.93 / .00 / .93</td></tr>
+<tr><td>quad 32</td><td>.50 / .01 / .51</td><td>.35 / .00 / .35</td><td>.95 / .00 / .95</td></tr>
+</table>
+<p>US: .83 / .00 (lin 1), .80 / .01 (quad 32); Europe .67 / .03 and .75 / .00. The floor has no effect on topology up to q 0.5 (exception: at release 0.2 it keeps Brazil-Bolivia). At q of 0.75 or more it changes the lost set in 3 to 8 of the 20 q &gt; 0 cells per variant and setting, with the count going up and down (slope per unit q from -1.1 to +0.6).</p>
+<p><strong>Detaching Brazil.</strong> <code>release</code> alone detaches Brazil more strongly than any floor: at coast weight 0, release 0.12 cuts 5 links (coast share .26); at coast weight 30, release 0.2 cuts Col, Guy, Per, Ven (share .41, above any floor cell). But the effect is erratic: at coast weight 0 Brazil&#x27;s share by release is .25 / .02 / .17 / .26 / .02, so a larger release buries Brazil again. Brazil links the floor cuts / keeps relative to q = 0 at the same release:</p>
+<table>
+<tr><th>setting</th><th>lin 1</th><th>lin 2</th><th>quad 8</th><th>quad 32</th></tr>
+<tr><td>cw 0</td><td>0 / 8</td><td>0 / 10</td><td>5 / 9</td><td>7 / 4</td></tr>
+<tr><td>cw 3</td><td>3 / 8</td><td>8 / 8</td><td>4 / 3</td><td>3 / 4</td></tr>
+<tr><td>cw 30</td><td>1 / 0</td><td>1 / 2</td><td>1 / 0</td><td>0 / 1</td></tr>
+</table>
+<p>At coast weight 0 every Brazil link the floor cuts is also cut at q = 0 by a larger release; the hinge only keeps links. At coast weight 3 the floor cuts links that no release up to 0.2 cuts at q = 0 (Argentina, Uruguay, Peru, Colombia; examples lin 2 at release 0.12 q 1, quad 32 at 0.08 q 1, quad 8 at 0.12 q 1), only at q = 1 and in isolated cells that the next q or release value undoes.</p>
+<p><strong>Smoothness.</strong> Pair flips summed over 20 steps / mean IoU / non-nested steps:</p>
+<table>
+<tr><th>setting</th><th>variant</th><th>along release (q fixed)</th><th>along q (release fixed)</th></tr>
+<tr><td>cw 0</td><td>lin 1</td><td>89 / .57 / 5</td><td>10 / .84 / 3</td></tr>
+<tr><td>cw 0</td><td>quad 8</td><td>104 / .46 / 8</td><td>25 / .79 / 4</td></tr>
+<tr><td>cw 0</td><td>quad 32</td><td>103 / .46 / 6</td><td>16 / .80 / 2</td></tr>
+<tr><td>cw 3</td><td>lin 1</td><td>53 / .64 / 7</td><td>14 / .83 / 4</td></tr>
+<tr><td>cw 3</td><td>quad 32</td><td>66 / .58 / 9</td><td>13 / .83 / 3</td></tr>
+<tr><td>cw 30</td><td>all variants</td><td>about 94 / .83 / 5</td><td>3 to 9 flips, IoU .96 to .98</td></tr>
+</table>
+<p><code>release</code> is the rough axis: at q = 0 it flips 21, 12 and 19 pairs over 4 steps (coast weight 0 / 3 / 30) and is non-nested in 1, 2 and 1 of them. Along q almost all flips come from the step 0.75 to 1. The hinge is smoother along q than the spring at coast weight 0 (10 to 11 flips against 16 to 25).</p>
+<p><strong>Redundancy.</strong> Of the 20 q &gt; 0 cells, the same lost set as q = 0 at the same release: lin 1 14 / 12 / 16 (cw 0 / 3 / 30), lin 2 13 / 12 / 15, quad 8 12 / 16 / 17, quad 32 13 / 16 / 17 (US: 2 and 3 of 6; Europe 5 and 6 of 6). The floor&#x27;s own effect is on coast: Brazil&#x27;s minimum share over all release values rises with q (cw 0, lin 1 and quad 32: .02, .07, .13, .18, .22 at q 0 to 1); release alone gives no such minimum. At coast weight 30 Brazil is never buried (.23 in every variant).</p>
+<p><strong>Holding the floor</strong> (cells with a region below 0.95 x floor): South America lin 1 1 cell, lin 2 0, quad 32 1, quad 8 10 / 10 / 3 (cw 0 / 3 / 30); US lin 1 1, quad 32 2; Europe lin 1 1, quad 32 2. <strong>Compactness</strong> at q = 1 (South America, coast weight 0): lin 1 about .80, lin 2 .78 to .81, quad 32 .82 to .84, against .76 to .84 at q = 0.</p>
+<div class="figure">
+<img src="sa_heat_brazil.png" alt="Brazil&#x27;s lost pairs, release against q">
+<p class="caption">Brazil&#x27;s lost pairs, release against q</p>
+</div>
+<h2>Conclusions</h2>
+<ul><li><code>release</code> controls topology; the floor guarantees a minimum coast and affects topology only at q of 0.75 or more, erratically. They should stay separate parameters.</li><li>Keep the floor only as a coast guarantee, implemented as the linear hinge with the weight fixed internally (w = 1) and only q exposed. It holds the floor, never cuts a Brazil link at coast weight 0 and is smoother along q; its cost is compactness (about .80 instead of .84 at q = 1).</li><li>Do not expose the spring weight: its extra cuts at coast weight 0 duplicate a larger release and at coast weight 3 are isolated q = 1 cells; quad 8 often misses the floor.</li><li><code>release</code> itself causes most of the jumps (Brazil&#x27;s coast share across release at coast weight 0: .25 / .02 / .17 / .26 / .02). If topology stability is a goal, the work is on <code>release</code>.</li></ul>
+<h2>Limits</h2>
+<ul><li>Only South America shows burial; US and Europe change little.</li><li>The 5 x 5 grid is coarse; release steps (x1.5 to x1.7) are larger than the q steps (0.25), so per-step flip counts are not comparable between axes.</li><li>release stops at 0.2; &quot;no release at q = 0&quot; means none up to 0.2.</li><li>IoU includes drift at coast weight 0 and 3; one run per cell; weights not retuned.</li><li>Scripts and tables in data/ (proto.py, sweep5.py, analyze5.py, extra5.py, figs5.py; tables.txt, extra.txt); per-run pickles not kept.</li></ul>
+<div class="figure">
+<img src="sa_heat_total.png" alt="sa_heat_total.png">
+<p class="caption">sa_heat_total.png</p>
+</div><div class="figure">
+<img src="sa_lost_vs_release.png" alt="sa_lost_vs_release.png">
+<p class="caption">sa_lost_vs_release.png</p>
+</div><div class="figure">
+<img src="sa_maps_0.6_30.png" alt="sa_maps_0.6_30.png">
+<p class="caption">sa_maps_0.6_30.png</p>
+</div><div class="figure">
+<img src="sa_maps_1_0.png" alt="sa_maps_1_0.png">
+<p class="caption">sa_maps_1_0.png</p>
+</div><div class="figure">
+<img src="sa_maps_1_3.png" alt="sa_maps_1_3.png">
+<p class="caption">sa_maps_1_3.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

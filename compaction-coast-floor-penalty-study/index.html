@@ -81,6 +81,7 @@
 <dt>Topic</dt><dd>flow</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../compaction-coast-floor-pr/index.html">&quot;compact_coverage: coast floor&quot;</a> <span class="meta">(pr)</span><br><a href="../compaction-followup-study/index.html">&quot;Compaction follow-up study&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Referenced by</dt><dd><a href="../compaction-floor-release-study/index.html">&quot;Coast floor and release: independent controls?&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Created</dt><dd>2026-12-09 01:00</dd>
 <dt>Before</dt><dd>feat/compaction-coast-floor (PR 236, barrier)</dd>
 <dt>After</dt><dd>scratch prototype only (data/proto.py); the library is unchanged</dd>
@@ -106,7 +107,7 @@
 </table>
 <p>At coast weight 3 and 30 every floor variant stays at .12 to .26; the discount reaches .41 to .44 at q = 1 but is not monotone.</p>
 <p>Regions below 0.95 x floor at q = 1: barrier 3 / 4 / 4 (South America, coast weight 0 / 3 / 30) and 10 on the US (worst 0.67); quad 32 and lin 0 on South America and the US; Europe 2 (quad 32) and 1 (lin, Belarus at 0.90; a constant hinge can lose against border tension at a triple junction).</p>
-<p>Interior borders (South America, coast weight 0): at q = 0 all variants release Argentina-Brazil and Uruguay-Brazil. The barrier and lin release nothing further at any q; lin meets the floor by reshaping alone. quad (w 2 to 32) and combo release Brazil-Peru from q 0.6 to 0.8 (Bolivia and Colombia meet); quad 32 at q = 1 also releases Brazil-Colombia; quad 8 and combo at q = 1 release Brazil-Venezuela. No variant opens new water into Brazil.</p>
+<p>Interior borders (South America, coast weight 0). Lost Brazil pairs relative to the q = 0 run (which already loses Argentina-Brazil and Uruguay-Brazil in every variant): barrier and lin: none at any q (lin 0.5 and lin 2 at q = 1 even keep Uruguay-Brazil). quad releases at most one further Brazil link in most cells where it releases anything, and none in many: quad 2 loses Peru at q 0.8 and 1; quad 8 loses Peru at q 0.6, 0.7 and 0.9, nothing at 0.8, and Venezuela (not Peru) at q 1; quad 16 loses Peru at q 0.6 (quad 4 and 64 at 0.6: none); quad 32 loses nothing up to q 0.6, Peru at 0.8 and Peru and Colombia at q 1; combo 8 loses Peru at 0.8 and Venezuela at 1. Two links go in one cell of the quad family (quad 32, q = 1); the discount loses Colombia and Venezuela at q 0.6. No variant opens new water into Brazil.</p>
 <p>Smoothness, pair flips summed over q 0 to 1 / mean per-region IoU between neighboring q:</p>
 <table>
 <tr><th>setting</th><th>barrier</th><th>quad 8</th><th>quad 32</th><th>lin 1</th><th>lin 2</th><th>discount</th></tr>
@@ -127,7 +128,7 @@
 <p class="caption">lin w 1</p>
 </div>
 <h2>Conclusions</h2>
-<ul><li>The user&#x27;s intuition holds for the quadratic spring: with enough force Brazil&#x27;s interior borders shrink and release (Peru, then Colombia or Venezuela). Those releases are discrete topology changes, so no variant that triggers them is continuous in q or w (about 2 flips per release, switching on and off along q).</li><li>The linear hinge meets the floor (0 regions below 0.95 x floor on South America and the US) without releasing interior borders, is as smooth as the barrier, and needs no extra run time. It replaces the soft barrier with a floor that holds, but it does not &quot;detach&quot; Brazil.</li><li>The coast discount is the least smooth option (also not monotone for Brazil) and should not come back.</li></ul>
+<ul><li>The user&#x27;s intuition holds for the quadratic spring: with enough force one of Brazil&#x27;s interior borders (usually Peru, in one cell Venezuela) shrinks and releases, and in one cell (quad 32, q = 1) two (Peru and Colombia); in many parameter combinations none does. Those releases are discrete topology changes, so no variant that triggers them is continuous in q or w (about 2 flips per release, switching on and off along q).</li><li>The linear hinge meets the floor (0 regions below 0.95 x floor on South America and the US) without releasing interior borders, is as smooth as the barrier, and needs no extra run time. It replaces the soft barrier with a floor that holds, but it does not &quot;detach&quot; Brazil.</li><li>The coast discount is the least smooth option (also not monotone for Brazil) and should not come back.</li></ul>
 <h2>Limits</h2>
 <ul><li>IoU at strength 1 and coast weight 0 includes drift (no term anchors the map): about 0.8 between neighboring q is common without flips.</li><li>Only South America shows burial clearly; US and Europe are hardly affected.</li><li>Three weights per penalty plus one weight sweep on South America; the weight of lin (1 or 2) is not tuned on other maps.</li><li>Scripts and text outputs in data/ (proto.py, fdcheck.py, sweep.py, analyze.py, summary.py, continuity.py, shares.py, timing.py); the per-run pickles are not kept.</li></ul>
 <div class="figure">
