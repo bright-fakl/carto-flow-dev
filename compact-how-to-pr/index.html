@@ -1,0 +1,129 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #232: &quot;Compact-regions how-to: a stickiness sweep that shows the effect&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #232: &quot;Compact-regions how-to: a stickiness sweep that shows the effect&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/232">https://github.com/bright-fakl/carto-flow/pull/232</a></dd>
+<dt>Branch</dt><dd>docs/compact-how-to-sweep</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-08 01:00</dd>
+<dt>Before</dt><dd>main at 858c92a</dd>
+<dt>After</dt><dd>docs/compact-how-to-sweep (3cfb5ee)</dd>
+<dt>Inputs</dt><dd>South America as is and as an equal-area map (flow cartogram of a constant column); US states, Europe without Russia, Africa for the measurements. stickiness 1, 0.75, 0.5, 0.25, 0.</dd>
+</dl>
+<p class="desc">The stickiness sweep of the how-to is rebuilt on the equal-area South America with strength 0.95 and coast_weight 0, over five values; borders shorten and coast lengthens monotonically and regions visibly round off. Docs only.</p>
+<h2>Change</h2>
+<ul><li>One file, <code>docs/how-to/compact-regions.ipynb</code>. The &quot;Stickiness&quot; section moves after &quot;Equal Areas&quot; so it reuses that map. Old sweep: South America as is, default settings, three values. New sweep: equal-area South America, <code>strength=0.95</code>, <code>coast_weight=0</code>, input plus five values in one row with shared axes and scale; titles show compactness; a table prints border and coast lengths in km.</li><li>Text: stickiness is the cost of a shared border relative to coast (the same at 1, twice as much at 0). Lower values give shorter borders, regions that round off one by one and part along the coast. The default strength holds most regions in place, so the example raises it.</li><li>Outputs are stripped (repository convention). No CHANGELOG entry (docs only).</li></ul>
+<h2>Why the old sweep looked flat</h2>
+<p>A shared border costs 2 minus stickiness stretches of coast (1 at stickiness 1, 2 at 0). It changes only the border cost. The pull toward the original positions (weight 1 minus <code>strength</code>, default strength 0.3) and the coast pull (<code>coast_weight</code> 30) are unchanged, and Brazil dominates the map. Old cell, values 1, 0.5, 0.2: borders 14,408 / 13,813 / 13,551 km (-6 %), coast +4 %, compactness 0.78 / 0.80 / 0.80, no neighbor pair changes.</p>
+<div class="figure">
+<img src="before_old_sweep.png" alt="Old sweep: South America as is, default settings, stickiness 1, 0.5, 0.2">
+<p class="caption">Old sweep: South America as is, default settings, stickiness 1, 0.5, 0.2</p>
+</div>
+<div class="figure">
+<img src="after_new_sweep.png" alt="New sweep: equal-area South America, strength 0.95, coast_weight 0, stickiness 1, 0.75, 0.5, 0.25, 0">
+<p class="caption">New sweep: equal-area South America, strength 0.95, coast_weight 0, stickiness 1, 0.75, 0.5, 0.25, 0</p>
+</div>
+<h2>Result</h2>
+<p>Equal-area South America, <code>strength=0.95</code>, <code>coast_weight=0</code> (lengths in 1000 km; the input has borders 33.9, coast 34.3):</p>
+<table>
+<tr><th>stickiness</th><th>compactness</th><th>borders</th><th>coast</th><th>parted / met</th></tr>
+<tr><td>1</td><td>0.77</td><td>20.7</td><td>22.3</td><td>2 / 2</td></tr>
+<tr><td>0.75</td><td>0.77</td><td>20.3</td><td>23.1</td><td>1 / 1</td></tr>
+<tr><td>0.5</td><td>0.80</td><td>19.5</td><td>23.9</td><td>2 / 2</td></tr>
+<tr><td>0.25</td><td>0.82</td><td>17.2</td><td>27.1</td><td>4 / 3</td></tr>
+<tr><td>0</td><td>0.80</td><td>16.4</td><td>30.3</td><td>3 / 1</td></tr>
+</table>
+<p>Borders fall and coast rises monotonically (-21 % and +36 %); compactness is not monotone, so the text makes no claim about it. Adding <code>target_areas=&quot;one&quot;</code> to this map gives a reversal at 0.75 (borders 19.3 / 19.9 / 19.3 / 18.0 / 16.0); the notebook does not pass it.</p>
+<p>Real maps at <code>strength=0.95</code>, <code>coast_weight=0</code>: borders and coast lengths and compactness are strictly monotone for South America, US states, Europe without Russia and Africa (borders for example 28.3 to 23.9 for the US, 51.7 to 45.4 for Africa), with no overlaps and no holes. At default settings (strength 0.3, <code>coast_weight</code> 30) the effect is small on all of them (US borders 29.0 to 28.2, compactness 0.651 to 0.665 from 1 to 0). Equal areas are not needed for monotonicity: they make the change visible as near-circular regions, but equal-area runs are noisier in compactness and neighbor pair changes (equal-area Europe at default settings gave an outlier). Area error is at most 1e-7; each call takes 2 to 10 s independent of stickiness.</p>
+<h2>Checks</h2>
+<p>All CI checks pass, including check-docs (7 min 29 s). The notebook runs in 62 s locally (58 s before); pre-commit passes.</p>
+<p>Open points: whether to add a row at default settings for contrast (about 20 s more run time), and whether the compaction explanation page should state that the effect grows with strength.</p>
+<div class="figure">
+<img src="extra_sam_s95.png" alt="extra_sam_s95.png">
+<p class="caption">extra_sam_s95.png</p>
+</div><div class="figure">
+<img src="extra_sameq_default.png" alt="extra_sameq_default.png">
+<p class="caption">extra_sameq_default.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
