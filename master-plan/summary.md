@@ -41,8 +41,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | step | content | needs |
 |---|---|---|
 | C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
-| C7 | D4: #205 stays out of `main` and is kept as the tag `archive/repair-contiguity-search` (decided 2026-12-07). After C4, keep the path pruning and the satellite fix for Voronoi only if measured, as a new PR without the mosaic edits and `retries`; otherwise close #205 and #191 | C4 |
-| C9 | D12 (decided): tag the head of the 204 branch as `archive/mosaic-lattice-phase`, delete that remote branch, tar the untracked `src/carto_flow/mosaic_cartogram/` into the home directory and delete it from the checkout (the branches of 206 and 207 are already gone; 206, 207 and 205 are archive tags) | Claude, after your go-ahead for the deletion |
+| C7 | (measurements running, 2026-12-07) D4: #205 stays out of `main` and is kept as the tag `archive/repair-contiguity-search` (decided 2026-12-07). After C4, keep the path pruning and the satellite fix for Voronoi only if measured, as a new PR without the mosaic edits and `retries`; otherwise close #205 and #191 | C4 |
 
 ### D. Tile editing
 
@@ -150,6 +149,7 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | C3b | PR [#227](https://github.com/bright-fakl/carto-flow/pull/227) one neighbor test: `find_adjacent_pairs` removed, generic `find_bordering_pairs` (absolute buffer and min_length), `find_neighbor_pairs` for the pipeline and tiles | merged into `main` (2026-12-07, squash `713a4f8`) | nothing | [one-neighbor-test-pr](https://bright-fakl.github.io/carto-flow-dev/one-neighbor-test-pr/) |
 | C5 | PR [#228](https://github.com/bright-fakl/carto-flow/pull/228) migration guide for 3.0, one Migration menu with the 3.0 and 2.0 guides | merged into `main` (2026-12-07, squash `442f951`) | nothing | [migration-3-0-pr](https://bright-fakl.github.io/carto-flow-dev/migration-3-0-pr/) |
 | C4 | PR [#229](https://github.com/bright-fakl/carto-flow/pull/229) remove grid and mosaic; `core_tiles` renamed `allowed_tiles`; closes #198 and #208; tag `archive/grid-mosaic-last` on `713a4f8`; bugs filed as [#230](https://github.com/bright-fakl/carto-flow/issues/230) and [#231](https://github.com/bright-fakl/carto-flow/issues/231) | merged into `main` (2026-12-07, squash `858c92a`) | nothing | [remove-grid-mosaic-pr](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-pr/) |
+| C9 | D12 clean-up done 2026-12-07: tag `archive/mosaic-lattice-phase` on the head of the 204 branch (`96da6f7`), remote branch `fix-mosaic-calibration-offsets-192` deleted, untracked `src/carto_flow/mosaic_cartogram/` tarred to `~/mosaic_cartogram-untracked-2026-12-07.tar.gz` (16 entries, 73 KB) and removed from the checkout | done | nothing | |
 
 ### Closed PRs of the grid layout
 
