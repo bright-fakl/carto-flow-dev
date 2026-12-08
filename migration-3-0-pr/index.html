@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #228: &quot;Migration guide for 3.0&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #228: &quot;Migration guide for 3.0&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/228">https://github.com/bright-fakl/carto-flow/pull/228</a></dd>
+<dt>Branch</dt><dd>docs/migration-3-0</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-07 18:00</dd>
+<dt>Before</dt><dd>main at 713a4f8</dd>
+<dt>After</dt><dd>docs/migration-3-0</dd>
+<dt>Inputs</dt><dd>US states (python blocks of the page); tests/data/saved_cartogram.json and saved_cartogram_mosaic.json for loading old results.</dd>
+</dl>
+<p class="desc">A guide for moving from 2.x to 3.0, with before and after code for grid and mosaic users; docs only, no result changes.</p>
+<h2>Change</h2>
+<ul><li>New page <code>docs/migrating-to-3.0.md</code>, next to <code>migrating-to-2.0.md</code>; one nav entry in <code>mkdocs.yml</code>, one sentence each in the CHANGELOG and README. No source edits.</li><li>Sections: what changes for results (all tile indices differ, no 2.x layout can be reproduced); grid to tiles; mosaic to tiles (<code>pre_morph</code> default False first, then <code>compactness</code>, <code>components</code>, <code>tile_count</code> and <code>group_by</code> in place of <code>extra_tile_rings</code>, <code>min_overlap_frac</code>, <code>min_one_tile_per_region</code>); result class and fields; symbol order; <code>plot_tiling</code> with <code>show_allowed</code>; removal of <code>SymbolShape</code> and <code>SymbolOrientation</code>; loading saved 2.x results; neighbors and their effect on <code>pre_scale</code> and packing; <code>geo_utils</code> (<code>find_adjacent_pairs</code> to <code>find_bordering_pairs</code>); packing names and removed deprecated names; tilings; an 11-item checklist.</li><li>A 2.x <code>tile_size</code> has no conversion to <code>tile_scale</code> (a factor on the tile area); the page says to start from the default 1.</li><li>The error texts for <code>layout=&quot;grid&quot;</code> and <code>&quot;mosaic&quot;</code> and for the removed imports are the wording of the removal proposal. They need to be aligned with the wording of the removal PR once it exists.</li></ul>
+<h2>Tests</h2>
+<p>No code changed. Checks of the page:</p>
+<ul><li>The 11 python blocks that target 3.0 ran in order against main: grid to tiles, <code>tile_scale=1.5</code>, mosaic to tiles with <code>pre_morph=True</code>, <code>tile_count</code>, <code>tile_size_expansion=&quot;shared&quot;</code>, <code>group_by</code>, result fields and metrics, <code>plot_tiling(show_allowed=True)</code>, packing with <code>pre_scale</code>, <code>find_bordering_pairs</code>, loading a 2.x grid file. Three blocks marked 2.x are not run.</li><li>A saved mosaic file loads as <code>TileLayoutResult</code> with <code>layout_type</code> &quot;mosaic&quot; (checked outside the page).</li><li>On main, removed <code>TileLayout</code> options (<code>extra_tile_rings</code>, <code>tile_size</code>, <code>morph</code>, <code>origin_weight</code>) raise <code>TypeError</code>; <code>layout=&quot;topology&quot;</code> raises <code>ValueError</code>; <code>CirclePackingLayout</code> raises <code>ImportError</code>.</li></ul>
+<h2>Result</h2>
+<p>Not verifiable yet: the error texts of the removal PR; the page claims <code>layout=&quot;grid&quot;</code> and the Grid and Mosaic classes raise, while on main they still work.</p>
+<h2>Checks</h2>
+<p>Quality, tests 3.11, pandas3, wheel-smoke-test and check-docs (strict mkdocs build) pass; tests 3.10, 3.12 and 3.13 were pending.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

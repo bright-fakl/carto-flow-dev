@@ -41,7 +41,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | step | content | needs |
 |---|---|---|
 | C4 | PR 4: first tag `archive/grid-mosaic-last` (decision 2), then remove grid and mosaic; closes #198; close #208 (implemented by the merged tiles layout) with it | C3 |
-| C5 | PR 5: migration guide for 3.0 (also notes the `to_geojson` addition and the `tile_scale` option) | C4 |
+| C5 | PR 5: migration guide for 3.0, [#228](https://github.com/bright-fakl/carto-flow/pull/228) (draft, check-docs green; error texts to align with C4; `to_geojson` addition not covered yet) | C4 merged for final wording; [migration-3-0-pr](https://bright-fakl.github.io/carto-flow-dev/migration-3-0-pr/) |
 | C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
 | C7 | D4: #205 stays out of `main` and is kept as the tag `archive/repair-contiguity-search` (decided 2026-12-07). After C4, keep the path pruning and the satellite fix for Voronoi only if measured, as a new PR without the mosaic edits and `retries`; otherwise close #205 and #191 | C4 |
 | C9 | D12 (decided): tag the head of the 204 branch as `archive/mosaic-lattice-phase`, delete that remote branch, tar the untracked `src/carto_flow/mosaic_cartogram/` into the home directory and delete it from the checkout (the branches of 206 and 207 are already gone; 206, 207 and 205 are archive tags) | Claude, after your go-ahead for the deletion |
