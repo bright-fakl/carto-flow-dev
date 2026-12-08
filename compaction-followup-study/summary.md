@@ -176,6 +176,29 @@ No variant is both faster and unchanged. Even the purely numerical change (reusi
 
 figure: ZC2 speed-up variants on South America at four settings.
 
+## 5. Border cost below 1 (added 2026-12-08)
+
+ZC2 with border cost 2 - stickiness at stickiness 1.25, 1.5, 1.75 (cost 0.75, 0.5, 0.25) against stickiness 1 (cost 1), at the default, strength 1 / coast weight 30 and strength 1 / coast weight 0, on all four maps (36 runs per map set, `data/low_cost.py`, `data/low_figs.py`). All outputs are valid, area error below 1e-7. Change from cost 1 to cost 0.25 in total border length / coast length / compactness / pairs lost:
+
+| setting | South America | US | Europe | Africa |
+|---|---|---|---|---|
+| default | +11 % / +1 % / .69 to .64 / 2 to 1 | +4 % / 0 % / .64 to .61 / 0 | +7 % / -1 % / .72 to .68 / 0 | +4 % / -1 % / .71 to .67 / 2 to 1 |
+| strength 1, cw 30 | +6 % / -3 % / .77 to .74 / 4 | +6 % / -7 % / .69 to .65 / 0 | +12 % / -8 % / .76 to .74 / 0 | +4 % / -1 % / .77 to .73 / 2 |
+| strength 1, cw 0 | +17 % / -8 % / .84 to .76 / 2 to 1 | +16 % / -13 % / .72 to .62 / 1 to 0 | +16 % / -9 % / .79 to .70 / 0 | +6 % / -6 % / .83 to .77 / 2 |
+
+- Below cost 1 a shared border is cheaper than coast: regions hold on to their neighbors, borders lengthen, coast shortens, and the whole map rounds into one lump (at strength 1 and coast weight 0, South America and the US become a single disk or oval of cells). It is the mirror image of the effect above cost 1.
+- The effect is smooth in total border and coast length on every map (monotone in all cells except South America at strength 1, coast weight 30: 19.8, 20.2, 19.9, 21.0 million). It is as large as the whole range from cost 1 to 1.8 (larger at coast weight 0: border length +16 to +17 % from cost 1 to 0.25 against about -3 % to -18 % from cost 1 to 1.8 for the capped range).
+- Per-region compactness falls as regions deform to fill the lump. Topology stays stable except on South America at strength 1 (one swap of the south-eastern regions at cost 0.5, coast weight 30). Run time unchanged (South America 2 to 6 s, US 5 to 13 s, Europe 5 to 18 s).
+- Enclosed water: 1 to 4 tiny spots at strength 1, coast weight 0 on the US and Europe at cost 0.5 and lower, as at cost 1.
+
+![Border cost below 1, South America](low_cost_sa.png)
+
+figure: South America, rows: default, strength 1 / cw 30, strength 1 / cw 0; columns: cost 1, 0.75, 0.5, 0.25.
+
+![Border cost below 1, US](low_cost_us.png)
+
+figure: US states, same layout. Europe: low_cost_eu.png, Africa: low_cost_af.png.
+
 ## Recommendation
 
 - ZC2 stays the recommended design. Its run time (2 to 10 s per run alone) is not a reason to change it; the earlier 2 to 3 times overhead was mostly parallel load. Keep 5 continuation steps and the solver tolerances; consider only bit-exact speed-ups (island placement first).

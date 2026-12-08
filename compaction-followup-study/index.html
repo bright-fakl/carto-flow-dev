@@ -206,6 +206,23 @@
 <img src="zc2_speed.png" alt="ZC2 speed-up variants">
 <p class="caption">ZC2 speed-up variants</p>
 </div>
+<h2>5. Border cost below 1 (added 2026-12-08)</h2>
+<p>ZC2 with border cost 2 - stickiness at stickiness 1.25, 1.5, 1.75 (cost 0.75, 0.5, 0.25) against stickiness 1 (cost 1), at the default, strength 1 / coast weight 30 and strength 1 / coast weight 0, on all four maps (36 runs per map set, <code>data/low_cost.py</code>, <code>data/low_figs.py</code>). All outputs are valid, area error below 1e-7. Change from cost 1 to cost 0.25 in total border length / coast length / compactness / pairs lost:</p>
+<table>
+<tr><th>setting</th><th>South America</th><th>US</th><th>Europe</th><th>Africa</th></tr>
+<tr><td>default</td><td>+11 % / +1 % / .69 to .64 / 2 to 1</td><td>+4 % / 0 % / .64 to .61 / 0</td><td>+7 % / -1 % / .72 to .68 / 0</td><td>+4 % / -1 % / .71 to .67 / 2 to 1</td></tr>
+<tr><td>strength 1, cw 30</td><td>+6 % / -3 % / .77 to .74 / 4</td><td>+6 % / -7 % / .69 to .65 / 0</td><td>+12 % / -8 % / .76 to .74 / 0</td><td>+4 % / -1 % / .77 to .73 / 2</td></tr>
+<tr><td>strength 1, cw 0</td><td>+17 % / -8 % / .84 to .76 / 2 to 1</td><td>+16 % / -13 % / .72 to .62 / 1 to 0</td><td>+16 % / -9 % / .79 to .70 / 0</td><td>+6 % / -6 % / .83 to .77 / 2</td></tr>
+</table>
+<ul><li>Below cost 1 a shared border is cheaper than coast: regions hold on to their neighbors, borders lengthen, coast shortens, and the whole map rounds into one lump (at strength 1 and coast weight 0, South America and the US become a single disk or oval of cells). It is the mirror image of the effect above cost 1.</li><li>The effect is smooth in total border and coast length on every map (monotone in all cells except South America at strength 1, coast weight 30: 19.8, 20.2, 19.9, 21.0 million). It is as large as the whole range from cost 1 to 1.8 (larger at coast weight 0: border length +16 to +17 % from cost 1 to 0.25 against about -3 % to -18 % from cost 1 to 1.8 for the capped range).</li><li>Per-region compactness falls as regions deform to fill the lump. Topology stays stable except on South America at strength 1 (one swap of the south-eastern regions at cost 0.5, coast weight 30). Run time unchanged (South America 2 to 6 s, US 5 to 13 s, Europe 5 to 18 s).</li><li>Enclosed water: 1 to 4 tiny spots at strength 1, coast weight 0 on the US and Europe at cost 0.5 and lower, as at cost 1.</li></ul>
+<div class="figure">
+<img src="low_cost_sa.png" alt="Border cost below 1, South America">
+<p class="caption">Border cost below 1, South America</p>
+</div>
+<div class="figure">
+<img src="low_cost_us.png" alt="Border cost below 1, US">
+<p class="caption">Border cost below 1, US</p>
+</div>
 <h2>Recommendation</h2>
 <ul><li>ZC2 stays the recommended design. Its run time (2 to 10 s per run alone) is not a reason to change it; the earlier 2 to 3 times overhead was mostly parallel load. Keep 5 continuation steps and the solver tolerances; consider only bit-exact speed-ups (island placement first).</li><li>Keep stickiness as cost 2 - stickiness; document that its effect grows with strength.</li><li>If coastal regions should keep their coast at high strength, add a coast floor (q in [0, 1], default 0), not a coast discount.</li><li>Drop M.</li></ul>
 <h2>Open decisions</h2>
@@ -213,6 +230,12 @@
 <h2>Limits</h2>
 <ul><li>Single runs per setting; neighbor runs only for M on South America and the default of the small M sweep. The stickiness, discount and floor sweeps use neighboring parameter values as neighbors.</li><li>Timings: single process on a 16-core WSL machine with 7 GB memory; some US and South America timings ran next to another job (noted); M on the US and Africa ran 3 in parallel in the small sweep.</li><li>M: one resolution (70 pixels per square root of the mean area), one set of smoothing widths; components and coarse-to-fine untuned; the small sweep on other maps has 5 runs per map.</li><li>Coast discount and floor: South America and the US only, strength 1 only, untuned.</li><li>The Brazil analysis is one continuation path (5 steps); strength 1 on South America depends on the step count (redesign study).</li><li>Scripts: <code>data/</code> (<code>m2.py</code>, <code>m_ladder.py</code>, <code>m_islands.py</code>, <code>m_maps.py</code>, <code>m_maps_an.py</code> for question 1; <code>sweep3.py</code>, <code>stick_an.py</code> for 2; <code>brazil.py</code>, <code>exposure.py</code>, <code>exposure_an.py</code> for 3; <code>zc2.py</code>, <code>zc2_speed.py</code>, <code>prof_zc2.py</code>, <code>prof_m.py</code> for 4; <code>figs3.py</code> for figures). The result pickles are not kept; the scripts regenerate them.</li></ul>
 <div class="figure">
+<img src="low_cost_af.png" alt="low_cost_af.png">
+<p class="caption">low_cost_af.png</p>
+</div><div class="figure">
+<img src="low_cost_eu.png" alt="low_cost_eu.png">
+<p class="caption">low_cost_eu.png</p>
+</div><div class="figure">
 <img src="m_maps_eu.png" alt="m_maps_eu.png">
 <p class="caption">m_maps_eu.png</p>
 </div><div class="figure">
