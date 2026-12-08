@@ -41,7 +41,6 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | step | content | needs |
 |---|---|---|
 | C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
-| C7 | #191 and #205 closed as not planned on 2026-12-08 (mosaic caller removed; Voronoi repair already fast, see [repair-contiguity-measurements](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-measurements/)); the patch stays as the tag `archive/repair-contiguity-search`. Open: what to do with the public `geo_utils.repair_contiguity` (still used by the Voronoi pipeline) | your decision |
 
 ### D. Tile editing
 
@@ -151,6 +150,7 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | C5 | PR [#228](https://github.com/bright-fakl/carto-flow/pull/228) migration guide for 3.0, one Migration menu with the 3.0 and 2.0 guides | merged into `main` (2026-12-07, squash `442f951`) | nothing | [migration-3-0-pr](https://bright-fakl.github.io/carto-flow-dev/migration-3-0-pr/) |
 | C4 | PR [#229](https://github.com/bright-fakl/carto-flow/pull/229) remove grid and mosaic; `core_tiles` renamed `allowed_tiles`; closes #198 and #208; tag `archive/grid-mosaic-last` on `713a4f8`; bugs filed as [#230](https://github.com/bright-fakl/carto-flow/issues/230) and [#231](https://github.com/bright-fakl/carto-flow/issues/231) | merged into `main` (2026-12-07, squash `858c92a`) | nothing | [remove-grid-mosaic-pr](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-pr/) |
 | C9 | D12 clean-up done 2026-12-07: tag `archive/mosaic-lattice-phase` on the head of the 204 branch (`96da6f7`), remote branch `fix-mosaic-calibration-offsets-192` deleted, untracked `src/carto_flow/mosaic_cartogram/` tarred to `~/mosaic_cartogram-untracked-2026-12-07.tar.gz` (16 entries, 73 KB) and removed from the checkout | done | nothing | |
+| C7 | D4 measured and decided 2026-12-08: do not port the path pruning and satellite fix; #191 and #205 closed as not planned; tag `archive/repair-contiguity-search` kept; `repair_contiguity` stays exported from `geo_utils` (Voronoi uses it) | done | nothing | [repair-contiguity-measurements](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-measurements/) |
 
 ### Closed PRs of the grid layout
 

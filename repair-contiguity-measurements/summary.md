@@ -4,12 +4,14 @@ description: The two repair_contiguity changes of the archived PR 205 (path prun
 kind: exploration
 topic: voronoi
 project: carto-flow
-status: open
+status: no-action
+outcome: The patch is not ported. In the Voronoi pipeline repair already takes 0.02 to 0.8 s and the patch changes results in a few runs both ways; carto-flow#191 and #205 were closed as not planned (2026-12-08) and the patch stays as the tag archive/repair-contiguity-search. repair_contiguity stays exported from geo_utils.
 related: remove-grid-mosaic-proposal, repair-contiguity-search-pr
 date: 2026-12-08 00:10
 before: main at 858c92a
 after: scratch patch on main (prune_satellite.patch, 27 lines in geo_utils/contiguity.py)
 inputs: US states, US congressional districts (432), Illinois, Massachusetts counties, Europe, Africa, Asia, South America, North America; groupings by Census Division, by state, and k-means groups (seeds 0 to 3); square, hex and Delaunay synthetic graphs. Single runs.
+closed: 2026-12-08 00:24
 ---
 
 ## Question
@@ -74,6 +76,10 @@ figure: US states in 12 k-means groups, post-hoc repair. Main leaves one satelli
 - The patch is small, but it changes the chain order, so results are not identical where main already succeeds.
 
 Recommendation of the measurement: do not port as a Voronoi improvement. If the shared utility should not stall on hex-like inputs with many satellites, port (a) and (b) alone and replace the pre-check test.
+
+## Decision
+
+Decided 2026-12-08: do not port. carto-flow#191 (the mosaic case on hexagon lattices) and #205 are closed as not planned; the patch is kept as the tag `archive/repair-contiguity-search`. `repair_contiguity` stays a public function of `geo_utils`; the Voronoi pipeline still uses it.
 
 ## Limits
 

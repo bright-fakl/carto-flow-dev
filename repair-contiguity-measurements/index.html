@@ -79,9 +79,11 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>voronoi</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">no-action</span></dd>
+<dt>Outcome</dt><dd>The patch is not ported. In the Voronoi pipeline repair already takes 0.02 to 0.8 s and the patch changes results in a few runs both ways; carto-flow#191 and #205 were closed as not planned (2026-12-08) and the patch stays as the tag archive/repair-contiguity-search. repair_contiguity stays exported from geo_utils.</dd>
 <dt>Related</dt><dd><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../repair-contiguity-search-pr/index.html">&quot;repair_contiguity: distance-pruned chain search, satellite repair fixes and retries&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>Created</dt><dd>2026-12-08 00:10</dd>
+<dt>Closed</dt><dd>2026-12-08 00:24</dd>
 <dt>Before</dt><dd>main at 858c92a</dd>
 <dt>After</dt><dd>scratch patch on main (prune_satellite.patch, 27 lines in geo_utils/contiguity.py)</dd>
 <dt>Inputs</dt><dd>US states, US congressional districts (432), Illinois, Massachusetts counties, Europe, Africa, Asia, South America, North America; groupings by Census Division, by state, and k-means groups (seeds 0 to 3); square, hex and Delaunay synthetic graphs. Single runs.</dd>
@@ -131,6 +133,8 @@
 <h2>What this shows</h2>
 <ul><li>In the Voronoi pipeline repair already takes 0.02 to 0.8 s on main, small against the 0.3 to 18 s of the Lloyd iterations. The patch gains no useful time there.</li><li>The patch repairs one more case in the Voronoi matrix and none fewer; in the replay it leaves one extra satellite in 2 of 53 calls, both from remote islands.</li><li>The speed benefit appears on hex-like graphs with many satellites, which no measured Voronoi run reached.</li><li>The patch is small, but it changes the chain order, so results are not identical where main already succeeds.</li></ul>
 <p>Recommendation of the measurement: do not port as a Voronoi improvement. If the shared utility should not stall on hex-like inputs with many satellites, port (a) and (b) alone and replace the pre-check test.</p>
+<h2>Decision</h2>
+<p>Decided 2026-12-08: do not port. carto-flow#191 (the mosaic case on hexagon lattices) and #205 are closed as not planned; the patch is kept as the tag <code>archive/repair-contiguity-search</code>. <code>repair_contiguity</code> stays a public function of <code>geo_utils</code>; the Voronoi pipeline still uses it.</p>
 <h2>Limits</h2>
 <p>Measurement scripts and data are in <code>data/</code>. The isolated synthetic runs were stopped early on the largest hex and Delaunay sizes because main was too slow. Four jobs ran in parallel, so total run times are noisy; per-call repair times and replay times are reliable.</p>
 
