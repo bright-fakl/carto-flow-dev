@@ -40,7 +40,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 | step | content | needs |
 |---|---|---|
-| C4 | PR 4: first tag `archive/grid-mosaic-last` (decision 2), then remove grid and mosaic; closes #198; close #208 (implemented by the merged tiles layout) with it | C3 |
+| C4 | PR [#229](https://github.com/bright-fakl/carto-flow/pull/229): remove grid and mosaic (tag `archive/grid-mosaic-last` on `713a4f8` exists); closes #198; #208 closes with it | draft, CI green; your review; merge #228 first or together; decision: rename `TilingPlotResult.core_tiles` to `allowed_tiles`?; [remove-grid-mosaic-pr](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-pr/) |
 | C5 | PR 5: migration guide for 3.0, [#228](https://github.com/bright-fakl/carto-flow/pull/228) (draft, check-docs green; error texts to align with C4; `to_geojson` addition not covered yet) | C4 merged for final wording; [migration-3-0-pr](https://bright-fakl.github.io/carto-flow-dev/migration-3-0-pr/) |
 | C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
 | C7 | D4: #205 stays out of `main` and is kept as the tag `archive/repair-contiguity-search` (decided 2026-12-07). After C4, keep the path pruning and the satellite fix for Voronoi only if measured, as a new PR without the mosaic edits and `retries`; otherwise close #205 and #191 | C4 |
@@ -72,6 +72,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | item | state | needs | links |
 |---|---|---|---|
 | PR [#205](https://github.com/bright-fakl/carto-flow/pull/205) `repair_contiguity` follows only chains that can still reach the main body (fixes #191) | open; not merged into `main`, head kept as the tag `archive/repair-contiguity-search` | decide at C7 (after C4): a trimmed version for Voronoi only if measured, otherwise close; [report](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) | |
+| New issue to file: `TileLayout` with one tile per region and `pre_scale=True` raises `IndexError` in `tiles/_single.py:143` when a zero-size island collapses to a point; divide-by-zero warning in `flow_cartogram/workflow.py:205` with `pre_morph=True` and zero counts | found while porting tests in #229 | your go-ahead to file | [remove-grid-mosaic-pr](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-pr/) |
 | Issue 220 save/load for Voronoi and noncontiguous | issue | not scheduled | [#220](https://github.com/bright-fakl/carto-flow/issues/220) |
 
 Open points in merged work: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you. PR 213 (compaction): thin arms and county-scale run time; doubtful behaviors listed in its PR body (`allow_split` protects every border with open water at both ends, `coast_weight` effect depends on the coast share of vertices, peninsulas are never retracted).
