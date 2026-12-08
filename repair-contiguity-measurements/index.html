@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;repair_contiguity: path pruning and satellite fix on Voronoi inputs&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;repair_contiguity: path pruning and satellite fix on Voronoi inputs&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../remove-grid-mosaic-proposal/index.html">&quot;Removing the grid and mosaic layouts&quot;</a> <span class="meta">(proposal)</span><br><a href="../repair-contiguity-search-pr/index.html">&quot;repair_contiguity: distance-pruned chain search, satellite repair fixes and retries&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-08 00:10</dd>
+<dt>Before</dt><dd>main at 858c92a</dd>
+<dt>After</dt><dd>scratch patch on main (prune_satellite.patch, 27 lines in geo_utils/contiguity.py)</dd>
+<dt>Inputs</dt><dd>US states, US congressional districts (432), Illinois, Massachusetts counties, Europe, Africa, Asia, South America, North America; groupings by Census Division, by state, and k-means groups (seeds 0 to 3); square, hex and Delaunay synthetic graphs. Single runs.</dd>
+</dl>
+<p class="desc">The two repair_contiguity changes of the archived PR 205 (path pruning, satellite fix) measured on Voronoi cartograms, replayed pipeline calls and synthetic labelings. In the Voronoi pipeline repair is already fast on main (0.02 to 0.8 s) and the patch changes results in a few cases both ways; it pays off on hex-like graphs with many satellites.</p>
+<h2>Question</h2>
+<p>Should the Voronoi-relevant part of the archived PR 205 be ported to <code>main</code> as a small PR: (a) path pruning in the chain search, (b) the satellite fix (forbid all other satellites, not only the third and later)? <code>retries</code>, the guard on other split groups and the mosaic edits are left out.</p>
+<h2>Patch</h2>
+<p><code>prune_satellite.patch</code> (27 lines in <code>geo_utils/contiguity.py</code> only). (a) replaces the reachability pre-check in <code>_enumerate_paths</code> by a backward breadth-first distance pruning; (b) forbids <code>comps[1:]</code> minus the current satellite instead of <code>comps[2:]</code>. The existing <code>tests/test_geo_utils_contiguity_precheck.py</code> tests the pre-check that (a) removes and would have to be replaced (14 failures on the patch). 17 of 17 search tests of the archived PR, adapted to the in-place function, pass on the patch; one of them fails on <code>main</code> (defect b). The Voronoi test files pass on the patch (147 passed).</p>
+<h2>Where Voronoi uses it</h2>
+<p>Only through <code>_compose_topology_permutation</code> stage 1 (<code>VoronoiOptions(fix_topology=...)</code> online, <code>result.repair_topology(group_by)</code>) and <code>analyze_topology</code>; no <code>adjacency</code> argument, <code>max_candidate_paths</code> 20. <code>fix_topology</code> defaults to None, so repair is off by default. <code>us_counties</code> with its state grouping crashes on both versions before repair is reached (<code>GEOSException</code>), unrelated to the patch.</p>
+<h2>Result</h2>
+<p><strong>Voronoi runs, main against patch</strong> (99 pairs; full table in <code>data/voronoi_table.md</code>):</p>
+<table>
+<tr><th>subset</th><th>pairs</th><th>cells identical</th><th>patch leaves fewer satellites</th><th>patch leaves more</th></tr>
+<tr><td>all</td><td>99</td><td>65</td><td>8</td><td>0</td></tr>
+<tr><td>without pre-morph</td><td>71</td><td>60</td><td>8</td><td>0</td></tr>
+<tr><td>pre-morph</td><td>28</td><td>0</td><td>0</td><td>0</td></tr>
+</table>
+<p>Pre-morph runs are never identical (flow-morph run-to-run noise); satellite counts are equal in every pair.</p>
+<table>
+<tr><th>input</th><th>grouping</th><th>satellites before</th><th>left main / patch</th><th>repair s main / patch</th></tr>
+<tr><td>US states</td><td>post-hoc, Census Division</td><td>5</td><td>0 / 0</td><td>0.75 / 0.15</td></tr>
+<tr><td>US states</td><td>post-hoc, 12 groups, seed 0</td><td>6</td><td>1 / 0</td><td>0.62 / 0.14</td></tr>
+<tr><td>US districts</td><td>post-hoc, by state</td><td>22</td><td>1 / 1</td><td>0.17 / 0.16</td></tr>
+<tr><td>US districts</td><td>online, by state or 30 groups</td><td>-</td><td>0 / 0</td><td>0.55 to 0.62 / 0.53 to 0.57</td></tr>
+<tr><td>Europe</td><td>post-hoc, 6 groups</td><td>9 to 14</td><td>5 / 3, 5 / 5, 6 / 3</td><td>about 0.04 / 0.04</td></tr>
+<tr><td>North America</td><td>post-hoc, 3 groups</td><td>4</td><td>2 / 1</td><td>0.02 / 0.03</td></tr>
+</table>
+<p>Repair succeeds in the same runs on both versions except US states with 12 groups (seed 0), which only the patch repairs. The continents in lon/lat have remote islands that are always satellites; those rows do not discriminate.</p>
+<p><strong>Replay of 89 captured pipeline calls</strong> (same input to both versions): 53 have satellites. Identical result 37, patch leaves fewer 13, patch leaves more 2, equal count but a different result 1. Satellites left in those 53 calls: 114 on main, 95 with the patch. Largest time per call 0.052 s on main, 0.013 s with the patch; total over all calls 0.21 s against 0.13 s. The two calls where the patch leaves more are Europe online with remote islands. Where main reaches 0 satellites, two results differ because a different chain is chosen first (both end at 0), so identical output on main-succeeds inputs is not guaranteed.</p>
+<p><strong>Synthetic labelings</strong> (random compact groups with swapped labels):</p>
+<table>
+<tr><th>graph</th><th>instances</th><th>main repaired</th><th>patch repaired</th><th>patch fixes</th><th>patch worse</th><th>time main / patch (s)</th></tr>
+<tr><td>square 10x10</td><td>72</td><td>30</td><td>33</td><td>5</td><td>6</td><td>2.4 / 0.4</td></tr>
+<tr><td>square 20x25</td><td>72</td><td>0</td><td>0</td><td>0</td><td>0</td><td>12.3 / 9.6</td></tr>
+<tr><td>hex 10x10</td><td>86</td><td>64</td><td>65</td><td>7</td><td>8</td><td>46 / 0.35</td></tr>
+<tr><td>hex 15x20</td><td>18</td><td>2</td><td>2</td><td>0</td><td>0</td><td>69 / 0.23</td></tr>
+<tr><td>Delaunay 150</td><td>36</td><td>19</td><td>25</td><td>7</td><td>1</td><td>18.6 / 0.25</td></tr>
+<tr><td>Delaunay 300</td><td>12</td><td>7</td><td>8</td><td>4</td><td>3</td><td>57 / 0.44</td></tr>
+</table>
+<p>On hex and Delaunay graphs (mean degree about 6, like Voronoi cells) main needs 3 to 10 s for single calls and sometimes times out; the patch needs at most 0.08 s per call. On large square lattices the patch can be up to 8 times slower on a few instances neither version repairs. &quot;Worse&quot; means more satellite components or extra pieces after repair, which happens when the patch picks another chain.</p>
+<div class="figure">
+<img src="fig_us_states_before_after.png" alt="US states, 12 groups, seed 0, post-hoc repair: main (left) leaves one satellite cell outlined in red; the patch (right) leaves none">
+<p class="caption">US states, 12 groups, seed 0, post-hoc repair: main (left) leaves one satellite cell outlined in red; the patch (right) leaves none</p>
+</div>
+<h2>What this shows</h2>
+<ul><li>In the Voronoi pipeline repair already takes 0.02 to 0.8 s on main, small against the 0.3 to 18 s of the Lloyd iterations. The patch gains no useful time there.</li><li>The patch repairs one more case in the Voronoi matrix and none fewer; in the replay it leaves one extra satellite in 2 of 53 calls, both from remote islands.</li><li>The speed benefit appears on hex-like graphs with many satellites, which no measured Voronoi run reached.</li><li>The patch is small, but it changes the chain order, so results are not identical where main already succeeds.</li></ul>
+<p>Recommendation of the measurement: do not port as a Voronoi improvement. If the shared utility should not stall on hex-like inputs with many satellites, port (a) and (b) alone and replace the pre-check test.</p>
+<h2>Limits</h2>
+<p>Measurement scripts and data are in <code>data/</code>. The isolated synthetic runs were stopped early on the largest hex and Delaunay sizes because main was too slow. Four jobs ran in parallel, so total run times are noisy; per-call repair times and replay times are reliable.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

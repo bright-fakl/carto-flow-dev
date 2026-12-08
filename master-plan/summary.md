@@ -41,7 +41,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | step | content | needs |
 |---|---|---|
 | C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
-| C7 | (measurements running, 2026-12-07) D4: #205 stays out of `main` and is kept as the tag `archive/repair-contiguity-search` (decided 2026-12-07). After C4, keep the path pruning and the satellite fix for Voronoi only if measured, as a new PR without the mosaic edits and `retries`; otherwise close #205 and #191 | C4 |
+| C7 | D4: measured 2026-12-08 ([repair-contiguity-measurements](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-measurements/)). On Voronoi inputs repair is already fast on main (0.02 to 0.8 s) and the patch changes results in a few runs both ways; it pays off on hex-like graphs with many satellites. Recommendation: do not port for Voronoi; port only as a small robustness fix if the shared utility should not stall. #205 and #191 stay as they are until you decide | your decision |
 
 ### D. Tile editing
 
