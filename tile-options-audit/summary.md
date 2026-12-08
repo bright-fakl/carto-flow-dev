@@ -4,11 +4,13 @@ description: Which TileLayout and pipeline options apply with one tile per regio
 kind: exploration
 topic: symbol
 project: carto-flow
-related: tile-single-assignment-pr, tile-parity
+related: tile-single-assignment-pr, tile-parity, tile-options-pr, one-neighbor-test-pr
 date: 2026-12-06 14:00
 before: feat/tiles-size, bc3f5f9 (the stack of carto-flow#215 to #217)
 after: prototype patch on bc3f5f9 (not a branch, `prototype.patch`)
 inputs: US states, Europe, Africa, Asia, South America, North America (one tile per region); hexagon lattice; Asia with `tile_count` for the check of components. Numbers are counts, no figures were judged.
+status: led-to
+closed: 2026-12-07 21:03
 ---
 
 ## Pipelines
