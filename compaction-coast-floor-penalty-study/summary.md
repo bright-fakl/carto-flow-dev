@@ -44,7 +44,7 @@ At coast weight 3 and 30 every floor variant stays at .12 to .26; the discount r
 
 Regions below 0.95 x floor at q = 1: barrier 3 / 4 / 4 (South America, coast weight 0 / 3 / 30) and 10 on the US (worst 0.67); quad 32 and lin 0 on South America and the US; Europe 2 (quad 32) and 1 (lin, Belarus at 0.90; a constant hinge can lose against border tension at a triple junction).
 
-Interior borders (South America, coast weight 0): at q = 0 all variants release Argentina-Brazil and Uruguay-Brazil. The barrier and lin release nothing further at any q; lin meets the floor by reshaping alone. quad (w 2 to 32) and combo release Brazil-Peru from q 0.6 to 0.8 (Bolivia and Colombia meet); quad 32 at q = 1 also releases Brazil-Colombia; quad 8 and combo at q = 1 release Brazil-Venezuela. No variant opens new water into Brazil.
+Interior borders (South America, coast weight 0). Lost Brazil pairs relative to the q = 0 run (which already loses Argentina-Brazil and Uruguay-Brazil in every variant): barrier and lin: none at any q (lin 0.5 and lin 2 at q = 1 even keep Uruguay-Brazil). quad releases at most one further Brazil link in most cells where it releases anything, and none in many: quad 2 loses Peru at q 0.8 and 1; quad 8 loses Peru at q 0.6, 0.7 and 0.9, nothing at 0.8, and Venezuela (not Peru) at q 1; quad 16 loses Peru at q 0.6 (quad 4 and 64 at 0.6: none); quad 32 loses nothing up to q 0.6, Peru at 0.8 and Peru and Colombia at q 1; combo 8 loses Peru at 0.8 and Venezuela at 1. Two links go in one cell of the quad family (quad 32, q = 1); the discount loses Colombia and Venezuela at q 0.6. No variant opens new water into Brazil.
 
 Smoothness, pair flips summed over q 0 to 1 / mean per-region IoU between neighboring q:
 
@@ -70,7 +70,7 @@ figure: South America, linear hinge w 1; rows coast weight 0 / 3 / 30, columns q
 
 ## Conclusions
 
-- The user's intuition holds for the quadratic spring: with enough force Brazil's interior borders shrink and release (Peru, then Colombia or Venezuela). Those releases are discrete topology changes, so no variant that triggers them is continuous in q or w (about 2 flips per release, switching on and off along q).
+- The user's intuition holds for the quadratic spring: with enough force one of Brazil's interior borders (usually Peru, in one cell Venezuela) shrinks and releases, and in one cell (quad 32, q = 1) two (Peru and Colombia); in many parameter combinations none does. Those releases are discrete topology changes, so no variant that triggers them is continuous in q or w (about 2 flips per release, switching on and off along q).
 - The linear hinge meets the floor (0 regions below 0.95 x floor on South America and the US) without releasing interior borders, is as smooth as the barrier, and needs no extra run time. It replaces the soft barrier with a floor that holds, but it does not "detach" Brazil.
 - The coast discount is the least smooth option (also not monotone for Brazil) and should not come back.
 
