@@ -1,0 +1,152 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Coast floor as a penalty force&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Coast floor as a penalty force&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../compaction-coast-floor-pr/index.html">&quot;compact_coverage: coast floor&quot;</a> <span class="meta">(pr)</span><br><a href="../compaction-followup-study/index.html">&quot;Compaction follow-up study&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Created</dt><dd>2026-12-09 01:00</dd>
+<dt>Before</dt><dd>feat/compaction-coast-floor (PR 236, barrier)</dd>
+<dt>After</dt><dd>scratch prototype only (data/proto.py); the library is unchanged</dd>
+<dt>Inputs</dt><dd>equal-area South America (strength 1, coast weight 0, 3, 30), US states, Europe without Russia (strength 1 coast weight 0 and defaults). 333 runs.</dd>
+</dl>
+<p class="desc">The coast floor of PR 236 is a barrier and pulls nothing. A one-sided penalty (linear hinge or quadratic spring) on the coast shortfall meets the floor and is as smooth as the barrier; only the quadratic spring makes interior borders of Brazil shrink and release, at the cost of about 2 pair flips per release.</p>
+<h2>Question</h2>
+<p>The barrier of PR 236 prevents coast arcs from shrinking and exerts no pull, so the interior borders of a buried region do not shrink. Does a force that rewards coast (a one-sided penalty below the floor) make interior borders shrink and release, and is it smooth?</p>
+<h2>Variants</h2>
+<p>F_i is the floor of PR 236; C_i the current coast length of region i (unshared ring edges plus the fixed perimeter of unmeshed islands); s_i = max(0, (F_i - C_i) / F_i).</p>
+<ul><li>barrier: PR 236.</li><li>quad: E = strength / norm * w * sum F_i * s_i^2 / 2 (quadratic spring below the floor).</li><li>lin: E = strength / norm * w * sum F_i * s_i (linear hinge: constant pull w per unit of coast length below the floor, relative to coast tension 1).</li><li>combo: barrier plus quad. discount: the earlier coast discount (coast edges weigh 1 - q f_i).</li></ul>
+<p>Penalty variants drop the barrier and keep the barrier on releasable borders, release and continuation. Finite-difference check of the gradient (half the regions below the floor): element-wise relative error 1.3e-7 (quad) and 1.0e-8 (lin); directional derivative error falls as the square of the step.</p>
+<h2>Results</h2>
+<p>Brazil&#x27;s coast share (input 0.334; at an exactly held floor the reachable share is about 0.23 at q = 1, because the floor is defined against a disk perimeter), coast weight 0, strength 1, q = 0 (0.024) then 0.2 / 0.4 / 0.6 / 0.8 / 1:</p>
+<table>
+<tr><th>variant</th><th>0.2</th><th>0.4</th><th>0.6</th><th>0.8</th><th>1.0</th></tr>
+<tr><td>barrier</td><td>.055</td><td>.108</td><td>.156</td><td>.169</td><td>.193</td></tr>
+<tr><td>discount</td><td>.049</td><td>.124</td><td>.177</td><td>.102</td><td>.030</td></tr>
+<tr><td>quad w 8</td><td>.055</td><td>.105</td><td>.169</td><td>.186</td><td>.239</td></tr>
+<tr><td>quad w 32</td><td>.057</td><td>.108</td><td>.159</td><td>.228</td><td>.280</td></tr>
+<tr><td>lin w 1</td><td>.055</td><td>.105</td><td>.151</td><td>.195</td><td>.232</td></tr>
+<tr><td>lin w 2</td><td>.055</td><td>.104</td><td>.151</td><td>.191</td><td>.217</td></tr>
+</table>
+<p>At coast weight 3 and 30 every floor variant stays at .12 to .26; the discount reaches .41 to .44 at q = 1 but is not monotone.</p>
+<p>Regions below 0.95 x floor at q = 1: barrier 3 / 4 / 4 (South America, coast weight 0 / 3 / 30) and 10 on the US (worst 0.67); quad 32 and lin 0 on South America and the US; Europe 2 (quad 32) and 1 (lin, Belarus at 0.90; a constant hinge can lose against border tension at a triple junction).</p>
+<p>Interior borders (South America, coast weight 0): at q = 0 all variants release Argentina-Brazil and Uruguay-Brazil. The barrier and lin release nothing further at any q; lin meets the floor by reshaping alone. quad (w 2 to 32) and combo release Brazil-Peru from q 0.6 to 0.8 (Bolivia and Colombia meet); quad 32 at q = 1 also releases Brazil-Colombia; quad 8 and combo at q = 1 release Brazil-Venezuela. No variant opens new water into Brazil.</p>
+<p>Smoothness, pair flips summed over q 0 to 1 / mean per-region IoU between neighboring q:</p>
+<table>
+<tr><th>setting</th><th>barrier</th><th>quad 8</th><th>quad 32</th><th>lin 1</th><th>lin 2</th><th>discount</th></tr>
+<tr><td>South America cw 0</td><td>0 / .86</td><td>6 / .70</td><td>4 / .74</td><td>0 / .83</td><td>1 / .81</td><td>10 / .38</td></tr>
+<tr><td>South America cw 3</td><td>2 / .82</td><td>2 / .86</td><td>2 / .89</td><td>2 / .88</td><td>5 / .87</td><td>22 / .65</td></tr>
+<tr><td>South America cw 30</td><td>0 / .97</td><td>2 / .94</td><td>2 / .94</td><td>3 / .92</td><td>3 / .91</td><td>10 / .82</td></tr>
+<tr><td>US strength 1</td><td>2 / .83</td><td>2 / .87</td><td>2 / .85</td><td>4 / .84</td><td>4 / .84</td><td>7 / .70</td></tr>
+<tr><td>Europe strength 1</td><td>0 / .96</td><td>0 / .96</td><td>0 / .96</td><td>0 / .94</td><td>0 / .94</td><td>7 / .79</td></tr>
+</table>
+<p>US and Europe at the default settings change almost nothing (IoU 0.99 or more, 0 flips). Continuity along the weight (South America, coast weight 0, q 0.6): quad w = 1 to 64 gives .100, .126, .143, .169, .174, .159, .159 (the Peru release appears at w 8 and disappears at w 32, 2 flips each time); lin w = 0.25 to 3 gives .064 then .151 to .153 for w of 0.5 or more with 0 flips, because the hinge saturates into a hard floor at w of about 0.75 or more. quad 8 at finer q (0.1): the Peru release switches on at 0.6, off at 0.8, on at 0.9, Venezuela replaces it at 1.0; each switch is 2 flips.</p>
+<p>Compactness (South America, coast weight 0, q = 1; q = 0 gives .843): barrier .820, quad 32 .841, lin 1 .797, lin 2 .784. Area error at most 4e-4 in every variant; every result valid; enclosed water about as at q = 0. Run time unchanged or lower (South America 1.4 to 3.2 s, US 5.7 to 8.5 s; the hinge needs fewer iterations).</p>
+<div class="figure">
+<img src="sa_brazil_share_vs_q.png" alt="Brazil&#x27;s coast share against q">
+<p class="caption">Brazil&#x27;s coast share against q</p>
+</div>
+<div class="figure">
+<img src="sa_lin_1.png" alt="lin w 1">
+<p class="caption">lin w 1</p>
+</div>
+<h2>Conclusions</h2>
+<ul><li>The user&#x27;s intuition holds for the quadratic spring: with enough force Brazil&#x27;s interior borders shrink and release (Peru, then Colombia or Venezuela). Those releases are discrete topology changes, so no variant that triggers them is continuous in q or w (about 2 flips per release, switching on and off along q).</li><li>The linear hinge meets the floor (0 regions below 0.95 x floor on South America and the US) without releasing interior borders, is as smooth as the barrier, and needs no extra run time. It replaces the soft barrier with a floor that holds, but it does not &quot;detach&quot; Brazil.</li><li>The coast discount is the least smooth option (also not monotone for Brazil) and should not come back.</li></ul>
+<h2>Limits</h2>
+<ul><li>IoU at strength 1 and coast weight 0 includes drift (no term anchors the map): about 0.8 between neighboring q is common without flips.</li><li>Only South America shows burial clearly; US and Europe are hardly affected.</li><li>Three weights per penalty plus one weight sweep on South America; the weight of lin (1 or 2) is not tuned on other maps.</li><li>Scripts and text outputs in data/ (proto.py, fdcheck.py, sweep.py, analyze.py, summary.py, continuity.py, shares.py, timing.py); the per-run pickles are not kept.</li></ul>
+<div class="figure">
+<img src="sa_lin_0.5.png" alt="sa_lin_0.5.png">
+<p class="caption">sa_lin_0.5.png</p>
+</div><div class="figure">
+<img src="sa_quad_32.png" alt="sa_quad_32.png">
+<p class="caption">sa_quad_32.png</p>
+</div><div class="figure">
+<img src="sa_quad_8.png" alt="sa_quad_8.png">
+<p class="caption">sa_quad_8.png</p>
+</div><div class="figure">
+<img src="sa_weights_lin_q0.6.png" alt="sa_weights_lin_q0.6.png">
+<p class="caption">sa_weights_lin_q0.6.png</p>
+</div><div class="figure">
+<img src="sa_weights_quad_q0.6.png" alt="sa_weights_quad_q0.6.png">
+<p class="caption">sa_weights_quad_q0.6.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
