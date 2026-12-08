@@ -1,0 +1,172 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;compact_coverage: how predictable is each parameter&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;compact_coverage: how predictable is each parameter&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../compact-how-to-pr/index.html">&quot;Compact-regions how-to: a stickiness sweep that shows the effect&quot;</a> <span class="meta">(pr)</span><br><a href="../compaction/index.html">compact_coverage makes regions rounder at unchanged areas</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-08 02:10</dd>
+<dt>Before</dt><dd>origin/docs/compact-how-to-sweep at 59e4236 (border cost 5 - 4 * stickiness; old mapping 2 - stickiness patched in for comparison)</dd>
+<dt>After</dt><dd>scratch monkeypatches only; the library is unchanged</dd>
+<dt>Inputs</dt><dd>equal-area South America (13 regions, 23 start pairs), US states (49, 107 pairs), Europe without Russia (38, 71 pairs). Defaults strength 0.3, coast_weight 30, stickiness 1, cut_thin_arms on. 438 runs for the main sweep (stickiness 0 to 1 in 8 values, strength 0.05 to 1, coast_weight 0 to 1000, target amplitude 0 to 0.3), plus runs at neighboring values.</dd>
+</dl>
+<p class="desc">One-at-a-time sweeps of stickiness, strength, coast_weight, allow_split, cut_thin_arms and target_areas on three maps. Stickiness controls how much borders shorten and the coast lengthens, smoothly; it does not control which links are released. The thin-arm step is the main source of unpredictable topology.</p>
+<h2>Question</h2>
+<p>The effect of <code>stickiness</code> does not look predictable: some borders shrink to nothing and others do not, and with the thin-arm cut on Brazil keeps a thin arm around Paraguay. Is the effect of stickiness, and of the other main parameters, predictable?</p>
+<h2>Mechanism</h2>
+<p>Energy: (1 - strength) times the position pull to the anchors, plus strength times the shared-border and coast tension, plus <code>coast_weight</code> times the coast pull, minimized under one area constraint per polygon part. A coast edge has tension weight 1; a shared edge has <code>border_cost(stickiness) / 2</code> in each of its two rings, so a shared border counts <code>border_cost</code> times a stretch of coast (5 - 4 * stickiness, previously 2 - stickiness). Tension is divided by the circumference of disks with the target areas.</p>
+<p>Per round (up to 40): a descent (at most 600 iterations); then either the release of short borders or, if none is pending and <code>cut_thin_arms</code> is on, the thin-arm step; then a new mesh.</p>
+<ul><li>Release rule: a border is released when it is shorter than 0.05 times the square root of the smaller target area and shorter than half of its length at the start of the round. This does not depend on <code>stickiness</code> or <code>strength</code>.</li><li>Thin-arm test: chord to arc-length ratio below 0.7 at a length of 0.5 times the square root of the target area. It sees only the current shape and does not depend on stickiness, strength or coast weight. A region may be retracted at most 12 units per run; a failed attempt costs 4. A retraction needs a neighbor to receive the land.</li><li>Protected: coast borders, borders with a non-plain junction, borders whose release opens enclosed water or removes the last land link (unless <code>allow_split</code>), and borders that would undo an earlier exchange.</li><li>Discrete and order dependent: which tips exist in which round, skipping of overlapping operations within a round, the retraction budget, and the history and protection sets. Each such event reshapes the later rounds.</li></ul>
+<h2>Result</h2>
+<p>Identical re-runs give byte-identical geometry. Area error is at most 1e-7, there are no holes, and overlap is 0 (Europe&#x27;s 5e-9 is in the input) in all runs. Run time is 1 to 15 s per run.</p>
+<p><strong>Predictability, stickiness sweep</strong> (new mapping unless noted; rho is the Spearman correlation of total border length with the parameter, mono5 the share of start pairs with a monotone border length allowing 5 % slack, flips the pair-set differences against a neighbor run at stickiness + 0.02, IoU the mean per-region overlap with that neighbor):</p>
+<table>
+<tr><th>sweep</th><th>South America rho / mono5 / flips / IoU</th><th>US states rho / mono5 / flips / IoU</th><th>Europe rho / mono5 / flips / IoU</th></tr>
+<tr><td>stickiness, cut on</td><td>-0.93 / 0.52 / 12 / 0.92 (worst region 0.49)</td><td>-1.00 / 0.86 / 0 / 0.98</td><td>-1.00 / 0.77 / 0 / 0.98</td></tr>
+<tr><td>stickiness, cut off</td><td>-1.00 / 0.78 / 0 / 0.99</td><td>-1.00 / 0.79 / 0 / 0.98</td><td>-1.00 / 0.79 / 0 / 0.99</td></tr>
+<tr><td>stickiness, old mapping, cut on</td><td>-0.57 / 0.48 / 7 / 0.92</td><td>-1.00 / 0.93 / 0</td><td>-1.00 / 0.97 / 0</td></tr>
+<tr><td>strength, cut on</td><td>-0.40 / 0.22 / 17 / 0.86</td><td>-0.98 / 0.66 / 4</td><td>-0.98 / 0.56 / 0</td></tr>
+<tr><td>coast_weight, cut on</td><td>+0.14 / 0.35 / 15 / 0.93</td><td>-1.00 / 0.71 / 0 / 0.99</td><td>-0.32 / 0.69 / 0 / 0.99</td></tr>
+<tr><td>target amplitude, cut on</td><td>0.00 / 0.35 / 15 / 0.93</td><td>-0.57 / 0.81 / 1</td><td>-0.25 / 0.25 / 0</td></tr>
+</table>
+<p>Per-pair monotonicity without slack is low (0.2 to 0.6) even when the total border length is monotone: junctions slide, so single borders jitter while the total falls.</p>
+<p><strong>Stickiness, new mapping, borders / coast (km) at stickiness 1 and 0:</strong></p>
+<table>
+<tr><th>map</th><th>run</th><th>borders / coast</th><th>compactness</th><th>displacement</th><th>pairs lost / gained</th></tr>
+<tr><td>South America</td><td>1, cut on</td><td>20,736 / 25,241</td><td>0.71</td><td>0.15</td><td>5 / 3</td></tr>
+<tr><td>South America</td><td>0, cut on</td><td>12,475 / 40,329</td><td>0.72</td><td>0.18</td><td>7 / 3</td></tr>
+<tr><td>South America</td><td>1, cut off</td><td>25,522 / 25,141</td><td>0.66</td><td>0.04</td><td>0 / 0</td></tr>
+<tr><td>South America</td><td>0, cut off</td><td>19,888 / 34,012</td><td>0.67</td><td>0.12</td><td>1 / 0</td></tr>
+<tr><td>US states</td><td>1</td><td>28,995 / 23,950</td><td>0.65</td><td>0.07</td><td>0 / 0</td></tr>
+<tr><td>US states</td><td>0</td><td>24,381 / 31,830</td><td>0.67</td><td>0.16</td><td>1 (Ohio-Michigan) / 0</td></tr>
+<tr><td>Europe</td><td>1</td><td>15,641 / 28,802</td><td>0.72</td><td>0.07</td><td>0 / 0</td></tr>
+<tr><td>Europe</td><td>0</td><td>11,419 / 36,156</td><td>0.73</td><td>0.16</td><td>1 (France-Italy) / 0</td></tr>
+</table>
+<p>The new mapping changes total borders by 16 to 27 % on the US, Europe and South America with the cut off (the old mapping 3 to 6 %).</p>
+<div class="figure">
+<img src="stickiness.png" alt="Stickiness sweep, new and old mapping, cut on and off">
+<p class="caption">Stickiness sweep, new and old mapping, cut on and off</p>
+</div>
+<div class="figure">
+<img src="stickiness_pairs.png" alt="Per-pair border length against stickiness">
+<p class="caption">Per-pair border length against stickiness</p>
+</div>
+<p><strong>Which borders vanish.</strong> Not the shortest ones. On South America the short-border rule releases only Chile-Peru (179 km at the start, rank 1 by length over the square root of the smaller area), at every stickiness below 0.9. Brazil&#x27;s western links (Colombia, Venezuela, Peru) and Chile-Bolivia are released by the thin-arm step, at borders of 280 to 300 km, 4.8 to 5.3 times the release length. Ohio-Michigan (rank 8 of 107) and France-Italy (rank 15 of 71) go only at stickiness 0. They are small regions with narrow or lake-side borders, or the base of an arm; initial length over the square root of the area predicts the order only roughly.</p>
+<p><strong>The Brazil-Paraguay arm.</strong> With the cut on at stickiness 1, Brazil spends its retraction budget: its counter reaches 12 in round 6, after four failed attempts at the arm tips (4 each), so from round 7 no further retraction of Brazil is allowed and the arm stays. At stickiness 0.9, 0.75 and 0.6 the counter ends at 6, 5 and 10, the budget lasts, and the arm is shorter or gone; at 0.3 the counter reaches 15, the budget is spent again and the arm returns. With the cut off the arm is held by the coast pull and the area constraint, and no border of the arm becomes shorter than the release length. With the budget raised to 60 the arm shrinks at stickiness 1 but does not disappear. Brazil-Paraguay border length with the cut on is non-monotone (1952, 1534, 868, 829, 996, 1944, 1179, 1079 km from stickiness 1 to 0).</p>
+<div class="figure">
+<img src="brazil_paraguay_zoom.png" alt="Zoom on the Brazil-Paraguay arm">
+<p class="caption">Zoom on the Brazil-Paraguay arm</p>
+</div>
+<p><strong>Other parameters</strong> (figures <code>strength.png</code>, <code>coast_weight.png</code>, <code>target_areas.png</code>, <code>allow_split.png</code>, <code>cut_thin_arms.png</code>):</p>
+<ul><li><code>coast_weight</code>: the most predictable. Coast length is monotone on all three maps (South America 23.9 to 32.4 thousand km from 0 to 1000); compactness falls monotonically on the US and Europe. Topology on South America with the cut on flips 0 to 5 pairs.</li><li><code>strength</code>: borders are monotone on the US and Europe and on South America with the cut off. Europe is nearly unchanged at 0.1 or less (compactness 0.49) and jumps to 0.70 at 0.2; on the US, 4 pairs are cut and 4 gained by the thin-arm test at 0.1 or less.</li><li><code>cut_thin_arms</code>: predictable as a switch, not in its effect: it is the main source of chaos on South America and changes almost nothing on the US and Europe.</li><li><code>allow_split</code>: no effect in 18 comparisons (3 maps, stickiness 1, 0.5, 0); the last land link never gets short enough.</li><li><code>target_areas</code>: not monotone; South America is chaotic, Europe at amplitude 0.3 is not compacted (compactness 0.48, the input value), the US at 0.3 takes 15 s.</li></ul>
+<h2>What this shows</h2>
+<ul><li>Stickiness smoothly controls how much shared borders shorten and the coast lengthens (rho -0.93 to -1.00 in 10 of 12 cases, no flips at a step of 0.02 apart from South America with the cut on). It does not control which links are released: 0 to 1 pairs part on the US, Europe and South America with the cut off.</li><li>South America with the cut on is not predictable: a step of 0.02 flips up to 12 pairs and the worst region overlaps its neighbor run at 0.49. The cause is the thin-arm step (a budgeted, order-dependent surgery that does not see stickiness), not the border cost.</li><li>The widened range gives a clear effect on border and coast lengths without new defects on these maps.</li></ul>
+<h2>Prototype (local patch, library unchanged)</h2>
+<p>Scale the release length with the border cost, so that lower stickiness releases borders that are short for their cost: release length 0.05 times A: the cost, B: the square root of the cost, C: 1 + 0.5 (cost - 1); R: only the retraction budget raised from 12 to 60. Pairs lost from stickiness 1 to 0 (8 values); flips and IoU as above; compactness, area error (at most 8e-8) and holes are unchanged by all variants:</p>
+<table>
+<tr><th>variant</th><th>South America, cut on</th><th>South America, cut off</th><th>US, cut on</th><th>Europe, cut on</th></tr>
+<tr><td>base</td><td>5,6,6,7,7,6,7,7; 12 flips; 0.92</td><td>0,1,1,1,1,1,1,1; 0; 0.99</td><td>0 x7, 1; 0; 0.98</td><td>0 x7, 1; 0; 0.98</td></tr>
+<tr><td>A</td><td>5,6,7,6,5,6,8,9; 14; 0.93</td><td>0,1,1,2,4,3,4,5; 5; 0.95</td><td>0,0,0,0,1,1,2,2; 5; 0.98</td><td>0,0,0,0,0,2,3,3; 2; 0.97</td></tr>
+<tr><td>B</td><td>5,5,6,6,6,7,7,8; 13; 0.91</td><td>0,1,1,1,1,1,2,5; 3; 0.96</td><td>0,0,0,0,0,0,2,1; 0; 0.99</td><td>0,0,0,0,0,1,1,2; 0; 0.98</td></tr>
+<tr><td>C</td><td>5,6,6,6,6,5,5,7; 20; 0.89</td><td>0,1,1,1,1,2,4,5; 9; 0.95</td><td>0,0,0,0,0,1,2,1; 2; 0.98</td><td>0,0,0,0,0,1,2,2; 6; 0.96</td></tr>
+<tr><td>R</td><td>5,6,6,7,7,7,7,7; 10; 0.92</td><td>as base</td><td>as base</td><td>as base</td></tr>
+</table>
+<ul><li>A, B and C make release progressive on the US and Europe (0 pairs lost at stickiness 1, 2 to 3 at 0) and on South America with the cut off (0 to 5), at the price of more flips on South America (3 to 9). B is the best compromise: no flips on the US and Europe, 3 on South America with the cut off; border totals stay monotone (rho -0.98 or lower, A on South America with the cut off -0.83).</li><li>R removes the non-monotone dip in total borders on South America at stickiness 0.3 (14,118 against 16,214 km) but not the pair chaos (10 flips).</li><li>None fixes South America with the cut on: the chaos comes from the arm surgery. That would need the thin-arm test to see stickiness or border cost, or a single deterministic pass, or an explicit release parameter.</li></ul>
+<h2>Limits</h2>
+<p>Three maps, single runs per setting except the neighbor runs. Scripts and raw tables are in <code>data/</code>; the library was not changed. The Hausdorff distance of the stickiness runs on South America with the cut on exceeds 0.3 region sizes; it is below 0.05 for the other runs.</p>
+<div class="figure">
+<img src="allow_split.png" alt="allow_split.png">
+<p class="caption">allow_split.png</p>
+</div><div class="figure">
+<img src="coast_weight.png" alt="coast_weight.png">
+<p class="caption">coast_weight.png</p>
+</div><div class="figure">
+<img src="cut_thin_arms.png" alt="cut_thin_arms.png">
+<p class="caption">cut_thin_arms.png</p>
+</div><div class="figure">
+<img src="strength.png" alt="strength.png">
+<p class="caption">strength.png</p>
+</div><div class="figure">
+<img src="target_areas.png" alt="target_areas.png">
+<p class="caption">target_areas.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
