@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #236: &quot;compact_coverage: coast floor&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #236: &quot;compact_coverage: coast floor&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/236">https://github.com/bright-fakl/carto-flow/pull/236</a></dd>
+<dt>Branch</dt><dd>feat/compaction-coast-floor</dd>
+<dt>Base</dt><dd>feat/compaction-zc2</dd>
+<dt>Created</dt><dd>2026-12-08 22:00</dd>
+<dt>Before</dt><dd>feat/compaction-zc2 (PR 233)</dd>
+<dt>After</dt><dd>feat/compaction-coast-floor (draft; base to be changed to main once 233 is merged)</dd>
+<dt>Inputs</dt><dd>equal-area South America (strength 1, coast weight 0, 3, 30), US states, Europe without Russia, Africa (identity checks).</dd>
+</dl>
+<p class="desc">New coast_floor parameter (0 to 1, default 0) that keeps each region&#x27;s coast at a minimum share of a round region&#x27;s perimeter; identical to the ZC2 branch at 0 and to the prototype above 0; smooth on South America at coast weight 0, a one-time reselection at coast weight 3, a soft target above 0.4.</p>
+<h2>Change</h2>
+<ul><li>New parameter <code>coast_floor</code> q in [0, 1], default 0 (off). Region i keeps a coast of at least q * f_i * 2 sqrt(pi T_i): f_i is the share of its input perimeter that is coast, 2 sqrt(pi T_i) the perimeter of a disk of its target area T_i. The floor is split over the region&#x27;s coast arcs in proportion to their length at the start of each round and enforced by the barrier that protects borders (at most 0.9 of the arc length). Regions without input coast get no floor.</li><li>Signature: <code>compact_coverage(gdf, strength, coast_weight, adhesion, release, coast_floor, allow_split, *, target_areas)</code>.</li><li>Documented as a soft target: held within about 10 % up to q of about 0.4, up to about 45 % below the floor above that.</li><li>Explanation page, docstring, changelog and a how-to section (equal-area South America, strength 1, coast weight 0, q = 0, 0.5, 1) added.</li></ul>
+<h2>Verification</h2>
+<ul><li>q = 0: WKB-identical to PR 233 in 8 of 8 runs (four maps, default and strength 1 / coast weight 0), with the parameter omitted and with <code>coast_floor=0.0</code>.</li><li>q &gt; 0: WKB-identical to the prototype of the follow-up study in 30 of 30 runs (South America and US, strength 1, coast weight 0, 3, 30, q = 0.2 to 1).</li><li>Full suite 2,233 passed; ruff, mypy, pre-commit clean. New tests: range, inactive floor equals omitted, floor held within 10 % at q = 0.25 and 0.5 on a region with a sawtooth coast, coast share not falling with q, determinism. No small synthetic case buried a coastal region at strength 1 / coast weight 0, so the test uses a sawtooth coast.</li></ul>
+<h2>Measurements (strength 1)</h2>
+<p>Brazil&#x27;s coast share on South America (input 0.33), q = 0 / 0.2 / 0.4 / 0.6 / 0.8 / 1; flips between neighboring q values (0.2 to 1); regions below 0.95 times their floor:</p>
+<table>
+<tr><th>coast weight</th><th>Brazil&#x27;s coast share</th><th>flips</th><th>regions below 0.95 x floor</th></tr>
+<tr><td>0</td><td>0.024 / 0.055 / 0.108 / 0.156 / 0.169 / 0.193</td><td>0 / 0 / 0 / 0 / 0</td><td>0 / 0 / 0 / 2 / 3</td></tr>
+<tr><td>3</td><td>0.184 / 0.184 / 0.075 / 0.129 / 0.133 / 0.161</td><td>0 / 0 / 0 / 2 / 0</td><td>0 / 1 / 1 / 2 / 4</td></tr>
+<tr><td>30</td><td>0.166 / 0.166 / 0.166 / 0.163 / 0.190 / 0.193</td><td>0 / 0 / 0 / 0 / 0</td><td>0 / 0 / 1 / 2 / 4</td></tr>
+</table>
+<ul><li>Coast weight 0: Brazil&#x27;s share rises steadily with q, no flips, compactness 0.843 to 0.820, neighbor overlap (mean / min per-region IoU) .94/.91, .82/.61, .87/.66, .94/.89, .73/.47.</li><li>Coast weight 3: the floor reselects the arrangement once when it becomes active (q = 0.4: IoU .76/.42); Brazil&#x27;s share drops from 0.184 to 0.075 there and then rises. This is not smooth.</li><li>Coast weight 30: inactive up to q = 0.4.</li><li>At q = 1 the worst region keeps 0.68, 0.57 and 0.63 of its floor (coast weight 0 / 3 / 30).</li><li>US: identical to q = 0 at q = 0.2 (coast weight 3 and 30), active from 0.4, 0 to 2 flips per step, compactness within 0.006; at q = 1, 6 to 10 states below 0.95 x floor (worst 0.67 to 0.70). Europe: identical up to q = 0.4 (coast weight 0 and 3) and 0.6 (30), 0 to 2 flips per step; at q = 1, 2 to 6 regions below (worst 0.66 to 0.74).</li><li>Adhesion -1 / 0 / +1 at q = 0.5, coast weight 0: Brazil 0.097 to 0.120, 0.024 to 0.134, 0.045 to 0.085; South America 0 flips, US 0 / 3 / 0 flips.</li><li>At the default settings q = 0.5 changes nothing; q = 1 changes the US (IoU .99/.95) and Europe (.97/.86) slightly.</li><li>Run time q = 0 / 0.5 / 1 (s): South America strength 1 / coast weight 0 2.4 / 2.2 / 2.3; US 7.2 / 5.9 / 6.0; Europe 7.1 / 7.3 / 10.2.</li></ul>
+<div class="figure">
+<img src="coast_floor_sa.png" alt="South America">
+<p class="caption">South America</p>
+</div>
+<div class="figure">
+<img src="coast_share_sa.png" alt="Coast share per region">
+<p class="caption">Coast share per region</p>
+</div>
+<h2>Open points</h2>
+<ol><li>Stronger enforcement: raising the barrier cap from 0.9 to 1.0 of the arc length removes most of the shortfall (worst ratio 0.96 or better on South America, 0.84 or better on the US and Europe; Brazil 0.262 at q = 1), but changes Europe already at q = 0.2 where the floor is inactive at the end (IoU .74/.17 at coast weight 30). Cause: Great Britain&#x27;s coast counts toward its share but, being a closed loop, carries no part of the floor, so the whole floor lands on Northern Ireland. It would need the share to count only coast that can carry the floor. Not adopted.</li><li>A region can still lose its coast through a thin-arm cut; the floor does not prevent it.</li><li>The base of the PR has to be changed to main after PR 233 is merged.</li></ol>
+<div class="figure">
+<img src="coast_floor_us.png" alt="coast_floor_us.png">
+<p class="caption">coast_floor_us.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
