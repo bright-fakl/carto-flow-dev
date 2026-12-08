@@ -102,7 +102,7 @@
 <table>
 <tr><th>step</th><th>content</th><th>needs</th></tr>
 <tr><td>C6</td><td>Optional PR 6: run time on large inputs</td><td>nothing; not blocking unless you decide so (decision D3)</td></tr>
-<tr><td>C7</td><td>D4: measured 2026-12-08 (<a href="https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-measurements/">repair-contiguity-measurements</a>). On Voronoi inputs repair is already fast on main (0.02 to 0.8 s) and the patch changes results in a few runs both ways; it pays off on hex-like graphs with many satellites. Recommendation: do not port for Voronoi; port only as a small robustness fix if the shared utility should not stall. #205 and #191 stay as they are until you decide</td><td>your decision</td></tr>
+<tr><td>C7</td><td>#191 and #205 closed as not planned on 2026-12-08 (mosaic caller removed; Voronoi repair already fast, see <a href="https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-measurements/">repair-contiguity-measurements</a>); the patch stays as the tag <code>archive/repair-contiguity-search</code>. Open: what to do with the public <code>geo_utils.repair_contiguity</code> (still used by the Voronoi pipeline)</td><td>your decision</td></tr>
 </table>
 <h3>D. Tile editing</h3>
 <table>
