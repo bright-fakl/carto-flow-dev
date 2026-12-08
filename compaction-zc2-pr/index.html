@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #233: &quot;compact_coverage: continuous release with continuation (ZC2)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #233: &quot;compact_coverage: continuous release with continuation (ZC2)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/233">https://github.com/bright-fakl/carto-flow/pull/233</a></dd>
+<dt>Branch</dt><dd>feat/compaction-zc2</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-08 19:00</dd>
+<dt>Before</dt><dd>main at 858c92a</dd>
+<dt>After</dt><dd>feat/compaction-zc2 (draft)</dd>
+<dt>Inputs</dt><dd>equal-area South America, US states, Europe without Russia, Africa; default (strength 0.3, coast weight 30), strength 1 / coast weight 30, strength 1 / coast weight 0.</dd>
+</dl>
+<p class="desc">compact_coverage releases borders and zips collapsed arms continuously and reaches the requested parameters in five continuation steps; adds the release parameter, removes cut_thin_arms, redefines stickiness as border cost 2 - stickiness. Results are bit-identical to the prototype of the redesign study; run time on the US and Europe at strength 1 is above main.</p>
+<h2>Change</h2>
+<ul><li>New parameter <code>release</code> (0.01 to 0.2, default 0.05): length and width thresholds, relative to the square root of the area, below which borders are released and collapsed arms are zipped.</li><li><code>cut_thin_arms</code> removed (the unreleased 3.0.0 section lists <code>compact_coverage</code> under Added, so no deprecation).</li><li><code>stickiness</code> stays, with border cost 2 - stickiness, capped at 1.8: stickiness 0 to 0.2 give the same result. Its effect grows with strength: border length falls 2 to 5 % from stickiness 1 to 0 at the default and 3 to 18 % at strength 1.</li><li>The engine reaches the requested parameters in five continuation steps. Removed: chord test for tips, retraction budgets, the 120-iteration cap after a retraction, the solver&#x27;s early return on a short border, the half-of-start-length rule.</li><li>Bit-exact speed-ups: batched island placement, a two-element partition for the 95th percentile of step lengths (both asserted equal to the old code in tests).</li><li>How-to notebook, explanation page, changelog and compaction figures rebuilt. The coast floor is a follow-up PR.</li></ul>
+<h2>Verification against the prototype</h2>
+<p>All 12 runs (4 maps, 3 settings) are WKB-identical to the prototype of the redesign study before and after the speed-ups. Every output geometry is valid. Compaction tests: stickiness monotonicity at strength 1, border cost mapping and cap, <code>release</code> validation and effect, 120-degree junctions on a brick wall at strength 1 and coast weight 0 (mean deviation about 1 degree), zip of a collapsed spike. Full suite 2,227 passed.</p>
+<table>
+<tr><th>run</th><th>compactness main / new</th><th>pairs lost main / new</th></tr>
+<tr><td>South America default</td><td>.712 / .694</td><td>5 / 2</td></tr>
+<tr><td>South America s1 cw0</td><td>.782 / .843</td><td>4 / 2</td></tr>
+<tr><td>South America s1 cw30</td><td>.720 / .774</td><td>2 / 4</td></tr>
+<tr><td>US default</td><td>.651 / .644</td><td>0 / 0</td></tr>
+<tr><td>US s1 cw0</td><td>.708 / .718</td><td>0 / 1</td></tr>
+<tr><td>Europe default</td><td>.723 / .716</td><td>0 / 0</td></tr>
+<tr><td>Europe s1 cw0</td><td>.787 / .786</td><td>0 / 0</td></tr>
+<tr><td>Africa default</td><td>.760 / .706</td><td>2 / 2</td></tr>
+<tr><td>Africa s1 cw0</td><td>.850 / .827</td><td>1 / 2</td></tr>
+</table>
+<p>Area error at most 7e-5 (South America default). Enclosed water: the new US runs leave 3 tiny enclosed spots at strength 1, coast weight 0 and 1 at coast weight 30 (main leaves none; the prototype does the same).</p>
+<h2>Run time</h2>
+<p>Seconds, single runs alone in one process, 2 numba threads, minimum of 2 passes; default / strength 1 coast weight 0 / strength 1 coast weight 30.</p>
+<table>
+<tr><th>map</th><th>main</th><th>ZC2 final</th></tr>
+<tr><td>South America</td><td>2.7 / 2.4 / 2.3</td><td>1.8 / 2.4 / 3.5</td></tr>
+<tr><td>US</td><td>5.6 / 4.4 / 4.9</td><td>4.1 / 7.1 / 6.6</td></tr>
+<tr><td>Europe</td><td>5.1 / 2.1 / 7.4</td><td>3.9 / 6.8 / 12.1</td></tr>
+<tr><td>Africa</td><td>3.8 / 4.2 / 3.5</td><td>1.5 / 1.2 / 1.5</td></tr>
+</table>
+<p>The speed-ups themselves give 2 to 9 %. At strength 1 the US and Europe take up to 3 times main&#x27;s time; South America at default strength with coast weight 0 takes about 14 s (how-to sweep).</p>
+<h2>Visual check</h2>
+<p>Main (top) against the new engine (bottom) at the three settings, with compactness, pairs lost and time in each panel.</p>
+<div class="figure">
+<img src="compaction_zc2_sa.png" alt="South America">
+<p class="caption">South America</p>
+</div>
+<div class="figure">
+<img src="compaction_zc2_us.png" alt="US">
+<p class="caption">US</p>
+</div>
+<div class="figure">
+<img src="compaction_zc2_eu.png" alt="Europe">
+<p class="caption">Europe</p>
+</div>
+<div class="figure">
+<img src="compaction_zc2_af.png" alt="Africa">
+<p class="caption">Africa</p>
+</div>
+<h2>Open points</h2>
+<ol><li>The stickiness cap is implemented as <code>max(k, 0.2)</code>, which leaves stickiness 0 to 0.2 without effect. A linear rescale (cost 1 + 0.8 (1 - k)) would remove the dead range but change results below stickiness 1 relative to the study.</li><li>Cut sets are not nested in <code>release</code>: on equal-area South America at strength 0.6, release 0.05 cuts Argentina-Brazil, Chile-Peru and Uruguay-Brazil, and 0.1 cuts Brazil-Colombia, Brazil-Venezuela and Chile-Peru. The how-to says so.</li><li>Run time at strength 1 on the US and Europe is above main (see above).</li><li>Not done: full <code>mkdocs build -s</code> (the notebook executes with nbconvert and the figure script ran).</li></ol>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
