@@ -20,7 +20,7 @@ inputs: tests/data/saved_cartogram.json (grid) and saved_cartogram_mosaic.json (
 - `layout="grid"` or `"mosaic"` raises `ValueError`: "The 'grid' layout was removed in carto-flow 3.0.0; use 'tiles'. See the 3.0 migration guide." (removed-keys table in `get_layout`).
 - `GridBasedLayout`, `MosaicLayout`, `GridBasedLayoutOptions`, `MosaicLayoutOptions`, `GridMetrics`, `MosaicMetrics`, `HungarianOptions`, `SymbolShape` and `SymbolOrientation` raise `ImportError` naming the replacement (or saying there is none), from `__getattr__` in `carto_flow`, `symbol_cartogram` and `symbol_cartogram.layouts`. One shared `removed_name` helper in `layouts/base.py` also serves the `CirclePacking*` names. `hasattr` raises for these names too.
 - `layouts.grid` and `layouts.mosaic` give a plain `ModuleNotFoundError`.
-- Also removed: `GridLayoutResult`, `MosaicLayoutResult`, the base `plot_tiling`, `show_pool`, `core_edgecolor`, `ring_edgecolor`, `pool_linewidth`, `TilingPlotResult.ring_tiles`, `LayoutData.components` and `component_labels`. `TilingPlotResult.core_tiles` keeps its name and holds the allowed tiles.
+- Also removed: `GridLayoutResult`, `MosaicLayoutResult`, the base `plot_tiling`, `show_pool`, `core_edgecolor`, `ring_edgecolor`, `pool_linewidth`, `TilingPlotResult.ring_tiles`, `LayoutData.components` and `component_labels`. `TilingPlotResult.core_tiles` is renamed `allowed_tiles`.
 - Saved grid and mosaic results load as `TileLayoutResult` with `layout_type` kept.
 - Nothing was moved: tiles no longer imported from grid or mosaic after the earlier decoupling. `geo_utils` is untouched.
 
@@ -42,4 +42,4 @@ Found while porting tests, not fixed here:
 
 ## Checks
 
-All 8 CI checks pass (quality, tests 3.10 to 3.13, pandas3, wheel-smoke-test, check-docs). The error text refers to the 3.0 migration guide, which PR 228 adds, so 228 should merge with or before this PR.
+All 8 CI checks pass; merged as 858c92a after PR 228 (2026-12-07) (quality, tests 3.10 to 3.13, pandas3, wheel-smoke-test, check-docs). The error text refers to the 3.0 migration guide, which PR 228 adds, so 228 should merge with or before this PR.
