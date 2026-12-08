@@ -88,9 +88,9 @@
 <dt>After</dt><dd>feat/compaction-zc2 (draft)</dd>
 <dt>Inputs</dt><dd>equal-area South America, US states, Europe without Russia, Africa; default (strength 0.3, coast weight 30), strength 1 / coast weight 30, strength 1 / coast weight 0.</dd>
 </dl>
-<p class="desc">compact_coverage releases borders and zips collapsed arms continuously and reaches the requested parameters in five continuation steps; adds the release parameter, removes cut_thin_arms, redefines stickiness as border cost 2 - stickiness. Results are bit-identical to the prototype of the redesign study; run time on the US and Europe at strength 1 is above main.</p>
+<p class="desc">compact_coverage releases borders and zips collapsed arms continuously and reaches the requested parameters in five continuation steps; adds the release parameter, removes cut_thin_arms, replaces stickiness by the signed adhesion parameter (border cost 1 - 0.8 * adhesion). Results are bit-identical to the prototype of the redesign study; run time on the US and Europe at strength 1 is above main.</p>
 <h2>Change</h2>
-<ul><li>New parameter <code>release</code> (0.01 to 0.2, default 0.05): length and width thresholds, relative to the square root of the area, below which borders are released and collapsed arms are zipped.</li><li><code>cut_thin_arms</code> removed (the unreleased 3.0.0 section lists <code>compact_coverage</code> under Added, so no deprecation).</li><li><code>stickiness</code> stays, with border cost 2 - stickiness, capped at 1.8: stickiness 0 to 0.2 give the same result. Its effect grows with strength: border length falls 2 to 5 % from stickiness 1 to 0 at the default and 3 to 18 % at strength 1.</li><li>The engine reaches the requested parameters in five continuation steps. Removed: chord test for tips, retraction budgets, the 120-iteration cap after a retraction, the solver&#x27;s early return on a short border, the half-of-start-length rule.</li><li>Bit-exact speed-ups: batched island placement, a two-element partition for the 95th percentile of step lengths (both asserted equal to the old code in tests).</li><li>How-to notebook, explanation page, changelog and compaction figures rebuilt. The coast floor is a follow-up PR.</li></ul>
+<ul><li>New parameter <code>release</code> (0.01 to 0.2, default 0.05): length and width thresholds, relative to the square root of the area, below which borders are released and collapsed arms are zipped.</li><li><code>cut_thin_arms</code> removed (the unreleased 3.0.0 section lists <code>compact_coverage</code> under Added, so no deprecation).</li><li><code>stickiness</code> is replaced by <code>adhesion</code> in [-1, 1], default 0: a shared border costs 1 - 0.8 * adhesion stretches of coast (1.8 at -1, 1 at 0, 0.2 at +1), inside the stable range at both ends, no cap. Negative values part regions along the coast, positive values hold them together and round the map into one lump. Signature: <code>compact_coverage(gdf, strength, coast_weight, adhesion, release, allow_split, *, target_areas)</code>.</li><li>The engine reaches the requested parameters in five continuation steps. Removed: chord test for tips, retraction budgets, the 120-iteration cap after a retraction, the solver&#x27;s early return on a short border, the half-of-start-length rule.</li><li>Bit-exact speed-ups: batched island placement, a two-element partition for the 95th percentile of step lengths (both asserted equal to the old code in tests).</li><li>How-to notebook, explanation page, changelog and compaction figures rebuilt. The coast floor is a follow-up PR.</li></ul>
 <h2>Verification against the prototype</h2>
 <p>All 12 runs (4 maps, 3 settings) are WKB-identical to the prototype of the redesign study before and after the speed-ups. Every output geometry is valid. Compaction tests: stickiness monotonicity at strength 1, border cost mapping and cap, <code>release</code> validation and effect, 120-degree junctions on a brick wall at strength 1 and coast weight 0 (mean deviation about 1 degree), zip of a collapsed spike. Full suite 2,227 passed.</p>
 <table>
@@ -106,6 +106,21 @@
 <tr><td>Africa s1 cw0</td><td>.850 / .827</td><td>1 / 2</td></tr>
 </table>
 <p>Area error at most 7e-5 (South America default). Enclosed water: the new US runs leave 3 tiny enclosed spots at strength 1, coast weight 0 and 1 at coast weight 30 (main leaves none; the prototype does the same).</p>
+<h2>Adhesion</h2>
+<p>Change against adhesion 0 in total border length / coast length, at adhesion -1 / -0.5 / +0.5 / +1.</p>
+<table>
+<tr><th>map</th><th>default: borders</th><th>default: coast</th><th>strength 1, coast weight 0: borders</th><th>strength 1, coast weight 0: coast</th></tr>
+<tr><td>South America</td><td>-1.8 / -7.2 / +6.3 / +12.5 %</td><td>+2.4 / +2.9 / +0.8 / -0.8 %</td><td>-10.5 / -8.6 / +7.5 / +17.4 %</td><td>+20.5 / +8.6 / -6.1 / -8.0 %</td></tr>
+<tr><td>US</td><td>-2.3 / -1.3 / +1.7 / +4.2 %</td><td>+1.4 / +0.6 / -0.5 / -0.4 %</td><td>-12.1 / -5.6 / +7.2 / +18.1 %</td><td>+25.3 / +11.6 / -7.0 / -14.1 %</td></tr>
+<tr><td>Europe</td><td>-4.9 / -2.7 / +3.1 / +8.7 %</td><td>+2.7 / +1.2 / -0.4 / -1.4 %</td><td>-18.2 / -7.9 / +9.3 / +22.4 %</td><td>+18.6 / +6.5 / -6.4 / -11.7 %</td></tr>
+<tr><td>Africa</td><td>-2.3 / -1.1 / +1.7 / +5.0 %</td><td>+0.6 / +0.4 / 0 / -0.7 %</td><td>-6.7 / -3.3 / +3.2 / +6.9 %</td><td>+13.4 / +5.3 / -3.4 / -6.1 %</td></tr>
+</table>
+<p>Adhesion +1 on the four maps (default and strength 1 / coast weight 0): valid geometry in all 8 runs, area error at most 3.8e-6, enclosed water only slivers (largest 4e-6 of the total area, Europe at strength 1 / coast weight 0 with 7 slivers). Pairs lost +1 / 0: South America 1 / 2 and 1 / 2, US 0 / 0 and 0 / 1, Europe 0 / 0 and 2 / 0, Africa 1 / 2 and 2 / 2. Run time +1 / 0: Europe at strength 1 / coast weight 0 11.0 / 6.9 s, others within 20 % or faster.</p>
+<p>South America at the default strength is not monotonic for negative adhesion (borders -1.8 % at -1 but -7.2 % at -0.5, a different set of borders is released; the run at -1 takes 7.4 s against about 2 s). All strength 1 / coast weight 0 series are monotonic. The US at adhesion +1, strength 1, coast weight 0 rounds into one lump and squeezes the small northeastern states thin.</p>
+<div class="figure">
+<img src="compaction_adhesion_sa_us.png" alt="Adhesion -1, 0, +1 on South America and the US">
+<p class="caption">Adhesion -1, 0, +1 on South America and the US</p>
+</div>
 <h2>Run time</h2>
 <p>Seconds, single runs alone in one process, 2 numba threads, minimum of 2 passes; default / strength 1 coast weight 0 / strength 1 coast weight 30.</p>
 <table>
@@ -135,7 +150,7 @@
 <p class="caption">Africa</p>
 </div>
 <h2>Open points</h2>
-<ol><li>The stickiness cap is implemented as <code>max(k, 0.2)</code>, which leaves stickiness 0 to 0.2 without effect. A linear rescale (cost 1 + 0.8 (1 - k)) would remove the dead range but change results below stickiness 1 relative to the study.</li><li>Cut sets are not nested in <code>release</code>: on equal-area South America at strength 0.6, release 0.05 cuts Argentina-Brazil, Chile-Peru and Uruguay-Brazil, and 0.1 cuts Brazil-Colombia, Brazil-Venezuela and Chile-Peru. The how-to says so.</li><li>Run time at strength 1 on the US and Europe is above main (see above).</li><li>Not done: full <code>mkdocs build -s</code> (the notebook executes with nbconvert and the figure script ran).</li></ol>
+<ol><li>Cut sets are not nested in <code>release</code>: on equal-area South America at strength 0.6, release 0.05 cuts Argentina-Brazil, Chile-Peru and Uruguay-Brazil, and 0.1 cuts Brazil-Colombia, Brazil-Venezuela and Chile-Peru. The how-to says so.</li><li>Run time at strength 1 on the US and Europe is above main (see above).</li><li>Not done: full <code>mkdocs build -s</code> (the notebook executes with nbconvert and the figure script ran).</li></ol>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
