@@ -1,0 +1,225 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Compaction follow-up study&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Compaction follow-up study&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../compaction-redesign-study/index.html">&quot;compact_coverage redesign: continuous release instead of discrete topology steps&quot;</a> <span class="meta">(exploration)</span><br><a href="../compaction-parameter-study/index.html">&quot;compact_coverage: how predictable is each parameter&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Created</dt><dd>2026-12-08 16:00</dd>
+<dt>Before</dt><dd>ZC2 and M of the redesign study (zengine2.py with border cost 2 - stickiness, mbo.py), library vendored at 59e4236</dd>
+<dt>After</dt><dd>scratch prototypes only (data/m2.py, data/zc2.py); the library is unchanged</dd>
+<dt>Inputs</dt><dd>equal-area South America (13 regions), US states (49), Europe without Russia (38), Africa (51). About 600 runs. Timings are single runs in one process unless stated.</dd>
+</dl>
+<p class="desc">Follow-up measurements on the compaction redesign. M with separate components and speed-ups (fast on South America only, slow and lossy elsewhere); the effect of stickiness in ZC2 at other settings (clear and mostly monotone in border length at high strength, small at the default); why Brazil is buried at strength 1 and coast weight 0, with two exposure options (a coast floor works, a coast discount does not); the run time of ZC2 (the earlier numbers were inflated by parallel load; no tested speed-up leaves the result unchanged).</p>
+<h2>Questions</h2>
+<ol><li>M: keep islands and small fragments apart from the mainland; make M fast enough to compare on all maps.</li><li>ZC2: does stickiness have a meaningful, predictable effect at settings other than the default?</li><li>ZC2: why is Brazil buried at strength 1 and coast weight 0, and can an option keep coastal regions on the coast smoothly?</li><li>ZC2: how much of the run time can be removed without changing the result?</li></ol>
+<h2>Corrections to the redesign study</h2>
+<ul><li><strong>M does not cut Chile at every setting.</strong> In the 23 sweep runs of M on South America, mainland Chile is split in 7 (strength 0.1 to 0.3 at coast weight 30; coast weight 30 to 1,000 at strength 0.3) and whole in the other 16, including all runs at strength 0.45 or more and all stickiness values below 1. The Tierra del Fuego fragments (Argentina 1.3 %, Chile 7.4 % of the region) vanish in almost every run; they survive only at coast weight 300 and 1,000. The Falklands touch the mainland in 6 of 23 runs (coast weight 0, 3, 100, 300, 1,000 and strength 0.05).</li><li><strong>The run times were measured under load.</strong> The redesign study timed runs inside a pool of 6 processes. Alone, with 2 numba threads, ZC2 at the default takes 2.0 s on South America, 4.8 s on the US, 4.4 s on Europe and 1.8 s on Africa (byte-identical results), against reported medians of 10, 28, 21 and 5 s. M at the default takes 27 s alone (49 s at strength 1, coast weight 0), against the reported median of 116 s.</li></ul>
+<h2>1. M</h2>
+<h3>Separate components (1a)</h3>
+<p>Option <code>components</code> in <code>m2.py</code>: every input part is its own phase with its own pixel count (its share of the region&#x27;s target). Parts linked by shared borders form a component; each component may only occupy its own domain (pixels nearer to it than to any other component in the input), minus a one-pixel moat. Contact with another component costs two coasts, so a component gains nothing by moving next to another one. Parts that are islands by the rule of the mesh (alone in their component, not the largest part of the region, under 1 % of the region) are not phases and are added back unchanged.</p>
+<p>Equal-area South America (gap: distance from the Falklands to other land in square roots of the mean area):</p>
+<table>
+<tr><th>setting</th><th>without components</th><th>with components</th></tr>
+<tr><td>strength 0.3, cw 30</td><td>gap 0.17; fragments gone; Chile split</td><td>gap 0.14; both fragments kept; Chile split</td></tr>
+<tr><td>strength 1, cw 30</td><td>gap 0.20; fragments gone</td><td>gap 0.12; fragments kept; Chile split</td></tr>
+<tr><td>strength 1, cw 3</td><td>Falklands attached (gap 0); fragments gone</td><td>gap 0.09; fragments kept</td></tr>
+<tr><td>strength 1, cw 0</td><td>Falklands attached; fragments gone</td><td>gap 0.09; fragments kept</td></tr>
+</table>
+<p>Fragment shares are within 0.001 of the input in all 8 runs with components. Compactness drops by 0.01 to 0.03 (fragments and Falklands no longer merge into round blobs). Components do not stop M from cutting mainland Chile where it already did (a feature thinner than the smoothing width). A first version that counted other components as water drew the Falklands to the moat at coast weight 0 (one interface replaces two); tension 2 between components fixes this.</p>
+<div class="figure">
+<img src="m_islands.png" alt="M with separate components">
+<p class="caption">M with separate components</p>
+</div>
+<h3>Speed (1b)</h3>
+<p>Profile of the baseline (strength 0.3, coast weight 30, 27 s): the multiplier loop of <code>assign</code> 75 % (np.partition 10.4 s, argmin 3.4 s, about 8.5 sweeps per iteration), FFT 20 %. Each change adds to the one before; times in seconds for (strength 0.3, cw 30) / (1, 30) / (1, 3) / (1, 0); IoU is the mean per-region overlap with the baseline result (minimum in brackets where it matters).</p>
+<table>
+<tr><th>step</th><th>time</th><th>IoU with baseline</th></tr>
+<tr><td>baseline</td><td>26.8 / 39.1 / 25.1 / 49.4</td><td></td></tr>
+<tr><td>float32 FFT (scipy)</td><td>24.4 / 35.1 / 21.4 / 43.0</td><td>1.00 / 1.00 / .997 / .987 (min .97)</td></tr>
+<tr><td>water indicator as 1 minus the sum</td><td>22.2 / 30.2 / 18.2 / 33.5</td><td>same</td></tr>
+<tr><td>band near interfaces, candidate phases, compiled two-smallest loop</td><td>15.7 / 22.5 / 14.1 / 24.6</td><td>.998 / .999 / .997 / .987 (min .97)</td></tr>
+<tr><td>coarse-to-fine, width 4 pixels per grid</td><td>2.1 / 1.9 / 1.5 / 1.6</td><td>.95 / .65 / .82 / .56 (min .81 / .31 / .57 / .17)</td></tr>
+<tr><td>label-change stop at 1e-3</td><td>1.7 / 1.4 / 1.3 / 1.4</td><td>about as the previous row</td></tr>
+<tr><td>4 FFT threads</td><td>1.5 / 1.3 / 1.1 / 1.1</td><td>same</td></tr>
+<tr><td>instead: coarse-to-fine, width 8 pixels</td><td>4.6 / 4.8 / 7.7 / 6.8</td><td>.99 / .84 / .97 / .81 (min .95 / .37 / .95 / .58)</td></tr>
+</table>
+<p>The steps up to the band are nearly exact (1.6 to 2 times faster). Coarse-to-fine gives the large speed-up (13 to 30 times) but a different result at strength 1: the baseline&#x27;s own neighbor run (strength x 0.98) overlaps .994 / .991 / .985 / .930 (min .98 / .98 / .98 / .90), so the coarse result is further from the baseline than M is from itself, and the coarse scheme is less stable against the same neighbor run (.99 / .91 / - / .86, min .98 / .62 / - / .50). Quality numbers stay close to the baseline (compactness .539 / .572 / .643 / .654 against .542 / .610 / .642 / .638; lost pairs 6 / 8 / 7 / 7 against 6 / 7 / 7 / 8; mean deviation from 120 degrees 10 to 13 for both). The 8-pixel width at (1, 3) ran next to another job. Not tried: separable Gaussians (the FFT is no longer the hot spot).</p>
+<div class="figure">
+<img src="m_speed.png" alt="M speed-ups">
+<p class="caption">M speed-ups</p>
+</div>
+<h3>Other maps</h3>
+<p>The fast scheme (coarse-to-fine, band, components) reaches the 20 s goal on South America only. Run time grows with the pixel count (bounding box over mean region area: 0.2 million on South America, 0.5 on the US, 0.6 on Africa, 1.9 on Europe) times the number of phases: alone, one default run takes 85 s on the US, 55 s on Africa, 79 s on Europe; in the small sweep (US and Africa 3 runs in parallel, Europe alone) 110 to 200 s, 53 to 100 s and 52 to 102 s. Small sweep: strength 0.3, its neighbor, strength 1 at coast weight 30, 3 and 0; ZC2 at the same settings in brackets.</p>
+<ul><li>US: the District of Columbia (0.1 % of the mean area, 5 pixels) vanishes in every run (area error 1.0); lost pairs 10 to 19 (ZC2 0 to 1); deviation from 120 degrees 12 to 13 (ZC2 4 to 11).</li><li>Africa: compactness 0.55 to 0.64 (ZC2 0.71 to 0.83); lost pairs 6 to 17 (ZC2 2 to 3); area error up to 1.3 % (ZC2 below 1e-7); neighbor overlap .98 / min .89.</li><li>Europe: compactness 0.50 to 0.59 (ZC2 0.72 to 0.79); lost pairs 3 to 12 (ZC2 0); area error up to 2.6 %; deviation from 120 degrees 11 to 16 (ZC2 5 to 6); neighbor overlap .99 / min .94.</li></ul>
+<div class="figure">
+<img src="m_maps_af.png" alt="Fast M against ZC2 on Africa">
+<p class="caption">Fast M against ZC2 on Africa</p>
+</div>
+<p><strong>Conclusion on M.</strong> Components solve the island and fragment problem. Speed is reached on South America only by coarse-to-fine, which changes the result and lowers the neighbor stability at strength 1; on the other maps M stays 10 to 30 times slower than ZC2, loses a region below the grid, cuts more links and is less compact. M is not a candidate for the library.</p>
+<h2>2. ZC2 stickiness</h2>
+<p>Stickiness sweeps (0, 0.15, ..., 1; border cost 2 - stickiness) at five more settings on four maps, plus the default sweep of the redesign study. Cells: change of total border length from stickiness 1 to 0 / rank correlation of border length with stickiness / smallest per-region overlap between stickiness 0 and 1 / pair flips summed over neighboring stickiness values.</p>
+<table>
+<tr><th>setting</th><th>South America</th><th>US</th><th>Europe</th><th>Africa</th></tr>
+<tr><td>strength 0.3, cw 30 (default)</td><td>-3 % / .64 / .78 / 4</td><td>-3 % / 1.00 / .84 / 0</td><td>-6 % / 1.00 / .68 / 0</td><td>-3 % / 1.00 / .54 / 0</td></tr>
+<tr><td>strength 0.4, cw 30</td><td>-8 % / .55 / .76 / 12</td><td>-3 % / .98 / .84 / 0</td><td>-7 % / 1.00 / .59 / 0</td><td>-3 % / .98 / .47 / 0</td></tr>
+<tr><td>strength 0.8, cw 30</td><td>-15 % / .98 / .50 / 1</td><td>-4 % / 1.00 / .65 / 0</td><td>-10 % / .93 / .64 / 0</td><td>-3 % / 1.00 / .26 / 0</td></tr>
+<tr><td>strength 1, cw 30</td><td>-20 % / .98 / .23 / 5</td><td>-6 % / 1.00 / .58 / 0</td><td>-12 % / .98 / .23 / 0</td><td>-4 % / 1.00 / .28 / 0</td></tr>
+<tr><td>strength 1, cw 3</td><td>-17 % / .81 / .17 / 26</td><td>-11 % / 1.00 / .34 / 0</td><td>-9 % / .86 / .35 / 10</td><td>-5 % / .93 / .35 / 0</td></tr>
+<tr><td>strength 1, cw 0</td><td>-30 % / .90 / .02 / 19</td><td>-17 % / 1.00 / .12 / 2</td><td>-18 % / .98 / .03 / 2</td><td>-6 % / .83 / .38 / 4</td></tr>
+</table>
+<p>Coast length rises by about as much as borders fall (South America +4 % at the default, +44 % at strength 1, cw 0; US +2 % and +37 %). The water angle at coast junctions moves toward the Young angle 2 arccos((2 - k) / 2) (120, 78 and 0 degrees at stickiness 1, 0.45, 0) but stays above it because of the coast pull and the position term: median 128 / 101 / 38 degrees on South America at strength 1, cw 0; 124 / 88 / 47 on the US; 130 / 107 / 89 on South America at the default.</p>
+<p>Findings:</p>
+<ul><li>The effect scales with strength, as it must: stickiness weights only the tension, whose share of the energy is the strength. At the default it changes border length by 3 to 6 % (the &quot;very subtle&quot; look); at strength 1 by 4 to 30 %, clearly visible (regions become separate bubbles touching along short borders).</li><li>It is predictable in border length (rank correlation 0.93 to 1.00 in 18 of 24 cells, 0.55 to 0.90 in the others) and in topology on the US, Europe and Africa (0 flips in 14 of 18 cells, at most 10). South America is the exception: at strength 1 and low coast weight it flips 19 to 26 pairs along the sweep, the same metastable rearrangements the redesign study found for strength.</li><li>Africa reacts least (-3 to -6 %).</li></ul>
+<div class="figure">
+<img src="stick_s1c0.png" alt="Stickiness at strength 1, coast weight 0">
+<p class="caption">Stickiness at strength 1, coast weight 0</p>
+</div>
+<div class="figure">
+<img src="stick_s1c30.png" alt="Stickiness at strength 1, coast weight 30">
+<p class="caption">Stickiness at strength 1, coast weight 30</p>
+</div>
+<p><strong>Recommendation: keep stickiness as border cost 2 - stickiness</strong> and document that its effect grows with strength. A redefinition that makes it stronger at the default would need cost above 2, the unstable regime. Dropping it loses little at the default but removes the only control of how far regions part along the coast at high strength.</p>
+<h2>3. Brazil at strength 1 and coast weight 0</h2>
+<p><strong>Why Brazil.</strong> Snapshots after each continuation step (strength t, cw 0):</p>
+<table>
+<tr><th>t</th><th>0.2</th><th>0.4</th><th>0.6</th><th>0.8</th><th>1.0</th></tr>
+<tr><td>Brazil coast share</td><td>.28</td><td>.21</td><td>.19</td><td>.16</td><td>.02</td></tr>
+<tr><td>Brazil neighbors</td><td>8</td><td>7</td><td>7</td><td>7</td><td>7</td></tr>
+<tr><td>tension (coast + borders over disk perimeters)</td><td>.840</td><td>.790</td><td>.776</td><td>.764</td><td>.747</td></tr>
+</table>
+<p>Input coast share 0.33. Mechanism:</p>
+<ol><li>At strength s the energy is (1 - s) times the position term plus s times the tension (cw 0). At t = 0.8 the position term still has weight 0.2 and holds the north-south chain; at t = 1 it has weight 0, nothing refers to the input, and the chain contracts into a round cluster in the last step (Brazil&#x27;s share falls from 0.16 to 0.02 in that step alone).</li><li>A round cluster of 12 equal cells has about two interior cells. Bolivia is interior from the start (coast share 0). The second is Brazil because it is the hub of the input: it borders 9 of the 12 mainland regions (next largest count 5: Argentina, Bolivia, Peru) and lies at the waist between the northern group (Colombia, Venezuela, Guyana, Suriname) and the southern group. Its neighbors can close around it without new contacts; every other coastal region has at most 5 neighbors at an end of the chain.</li><li>Two early releases open the sea to Paraguay: Argentina-Brazil (Paraguay and Uruguay join), then Uruguay-Brazil (Paraguay and the sea join). Brazil&#x27;s coast then lies between Suriname and Paraguay in the concave waist of the east coast, the stretch tension shortens first.</li><li>A coast arc is never released (only region-region borders are), so Brazil keeps a 2 % sliver held by the barrier of protected arcs.</li></ol>
+<p>At coast weight 3 and 30 Brazil keeps 0.18 and 0.17 of its perimeter as coast; it is not buried there. The buried state is a local minimum of the path, not the global one: one coast-discount run (e = 0.2) ends with Brazil on the coast at tension 0.7456, below the baseline&#x27;s 0.7466; arrangements at strength 1, cw 0 differ by about 1 % in tension.</p>
+<div class="figure">
+<img src="brazil_steps.png" alt="Continuation steps">
+<p class="caption">Continuation steps</p>
+</div>
+<p><strong>Coast discount (the proposed option).</strong> Region-water tension 1 - mu_i, mu_i = e * f_i, f_i the input coast share; e from 0 to 0.6 in steps of 0.05. Not smooth: on South America at cw 0, neighboring e overlap only .20 to .61 (minimum per region 0 to .24) with 2 to 7 flips per step, and Brazil&#x27;s share jumps between 0.02 and 0.27 without a trend (0.024, 0.046, 0.067, 0.024, 0.049, 0.021, 0.118, ...). At cw 30 the trend is upward (0.17 to 0.28) with 0 to 4 flips per step. On the US: 0 flips, correlation of input and output coast share 0.93 to 0.96 at cw 0, but neighboring e overlap only .57 to .91 (minimum .23 to .73). The discount changes every junction angle of every coastal region at once, so at strength 1 it reselects the whole arrangement.</p>
+<p><strong>Coast floor (alternative; recommended if an option is wanted).</strong> Region i keeps coast of at least q * f_i * 2 sqrt(pi T_i), the share f_i of the perimeter of a disk of its target area; its coast arcs get the barrier protected borders already have. On South America at cw 0, q from 0 to 1 in steps of 0.1: Brazil&#x27;s share rises steadily (0.024, 0.029, 0.055, 0.081, 0.108, 0.134, 0.156, 0.165, 0.169, 0.180, 0.193), 0 flips over the sweep, neighboring overlap .90 to .99 (one step .73), compactness 0.843 to 0.820, tension +1.2 %. The floor is inactive while below the coast a region already has (cw 30: no change up to q = 0.4; cw 3: up to 0.2); at cw 3 it reselects the arrangement once when it becomes active (q 0.3: overlap .80, min .45). Every region meets the floor up to q = 0.6 on both maps; above that 1 to 10 regions end 5 to 43 % below it (split over arcs by current length, can ratchet down). On the US it is inactive below q = 0.4 and changes compactness by less than 0.005.</p>
+<div class="figure">
+<img src="exposure_sa.png" alt="Coast discount on South America">
+<p class="caption">Coast discount on South America</p>
+</div>
+<div class="figure">
+<img src="coast_floor_sa.png" alt="Coast floor on South America">
+<p class="caption">Coast floor on South America</p>
+</div>
+<div class="figure">
+<img src="exposure_us.png" alt="Coast discount on the US">
+<p class="caption">Coast discount on the US</p>
+</div>
+<div class="figure">
+<img src="coast_floor_us.png" alt="Coast floor on the US">
+<p class="caption">Coast floor on the US</p>
+</div>
+<h2>4. ZC2 run time</h2>
+<p>Single runs, 2 numba threads, default: 2.0 / 4.8 / 4.4 / 1.8 s (South America / US / Europe / Africa). Other settings on South America (strength 1 cw 30, strength 1 cw 0, stickiness 0): 5.0 / 3.5 / 9.4 s; US: 8.9 / 9.8 / 5.5 s (next to an M run, may be up to about 20 % slow). Repeats are byte-identical.</p>
+<p>Profile, South America default: solver 83 % (LU factorization 25 % of the total, energy 11 %, area projection 9 %, the 95th percentile of step lengths 9 %, clearance 7 %, tangent 7 %). US: solver 54 %, island placement (<code>assemble</code>, 961 trial offsets per island with shapely distances) 27 %, mesh building 10 %.</p>
+<p>Speed-up variants against the baseline over four settings (default, s1 cw30, s1 cw0, stickiness 0); mean / minimum per-region overlap with the baseline:</p>
+<table>
+<tr><th>variant</th><th>South America time</th><th>South America difference</th><th>US time</th><th>US difference</th></tr>
+<tr><td>factorization ordering reused across problems of one mesh</td><td>-6 to +17 %</td><td>.93 to 1.00 (min .88)</td><td>-3 to +16 %</td><td>.94 to .996 (min .63)</td></tr>
+<tr><td>energy tolerance 1e-2 before the last step</td><td>-0 to -23 %</td><td>identical at default and stickiness 0; s1 cw30 .87/.72, s1 cw0 .88/.75</td><td></td><td></td></tr>
+<tr><td>iteration cap 300 before the last step</td><td>-13 to +16 %</td><td>identical except s1 cw30 .67/.15, 3 flips</td><td></td><td></td></tr>
+<tr><td>movement test 0.3 before the last step</td><td>-55 to +13 %</td><td>.36 to .97, up to 4 flips</td><td>-25 to +75 %</td><td>.69 to .98, up to 3 flips</td></tr>
+<tr><td>3 continuation steps instead of 5</td><td>-3 to -68 %</td><td>.43 to .96, up to 5 flips</td><td>-31 to +4 %</td><td>.62 to .98, up to 2 flips</td></tr>
+</table>
+<p>No variant is both faster and unchanged. Even the purely numerical change (reusing the fill-reducing ordering, which only changes rounding) moves the result at strength 1, so ZC2 is sensitive at rounding level there and only bit-exact speed-ups are safe. Candidates, not implemented: vectorized island placement (27 % on the US), <code>np.percentile</code> replaced by a two-element partition (9 % on South America; must be checked for bit equality), cached coast-segment queries; together roughly 10 to 30 %.</p>
+<div class="figure">
+<img src="zc2_speed.png" alt="ZC2 speed-up variants">
+<p class="caption">ZC2 speed-up variants</p>
+</div>
+<h2>Recommendation</h2>
+<ul><li>ZC2 stays the recommended design. Its run time (2 to 10 s per run alone) is not a reason to change it; the earlier 2 to 3 times overhead was mostly parallel load. Keep 5 continuation steps and the solver tolerances; consider only bit-exact speed-ups (island placement first).</li><li>Keep stickiness as cost 2 - stickiness; document that its effect grows with strength.</li><li>If coastal regions should keep their coast at high strength, add a coast floor (q in [0, 1], default 0), not a coast discount.</li><li>Drop M.</li></ul>
+<h2>Open decisions</h2>
+<ol><li>Is a coast floor wanted in the library (one more parameter), or is burying at strength 1 and coast weight 0 acceptable as the physics of a free bubble cluster?</li><li>Keep stickiness although its effect at the default is small, or drop it to simplify the API?</li><li>Should the bit-exact speed-ups be part of the ZC2 implementation or a separate change?</li></ol>
+<h2>Limits</h2>
+<ul><li>Single runs per setting; neighbor runs only for M on South America and the default of the small M sweep. The stickiness, discount and floor sweeps use neighboring parameter values as neighbors.</li><li>Timings: single process on a 16-core WSL machine with 7 GB memory; some US and South America timings ran next to another job (noted); M on the US and Africa ran 3 in parallel in the small sweep.</li><li>M: one resolution (70 pixels per square root of the mean area), one set of smoothing widths; components and coarse-to-fine untuned; the small sweep on other maps has 5 runs per map.</li><li>Coast discount and floor: South America and the US only, strength 1 only, untuned.</li><li>The Brazil analysis is one continuation path (5 steps); strength 1 on South America depends on the step count (redesign study).</li><li>Scripts: <code>data/</code> (<code>m2.py</code>, <code>m_ladder.py</code>, <code>m_islands.py</code>, <code>m_maps.py</code>, <code>m_maps_an.py</code> for question 1; <code>sweep3.py</code>, <code>stick_an.py</code> for 2; <code>brazil.py</code>, <code>exposure.py</code>, <code>exposure_an.py</code> for 3; <code>zc2.py</code>, <code>zc2_speed.py</code>, <code>prof_zc2.py</code>, <code>prof_m.py</code> for 4; <code>figs3.py</code> for figures). The result pickles are not kept; the scripts regenerate them.</li></ul>
+<div class="figure">
+<img src="m_maps_eu.png" alt="m_maps_eu.png">
+<p class="caption">m_maps_eu.png</p>
+</div><div class="figure">
+<img src="m_maps_us.png" alt="m_maps_us.png">
+<p class="caption">m_maps_us.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
