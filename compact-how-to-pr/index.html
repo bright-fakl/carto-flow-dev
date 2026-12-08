@@ -85,37 +85,36 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-08 01:00</dd>
 <dt>Before</dt><dd>main at 858c92a</dd>
-<dt>After</dt><dd>docs/compact-how-to-sweep (3cfb5ee)</dd>
+<dt>After</dt><dd>docs/compact-how-to-sweep (f98914a)</dd>
 <dt>Inputs</dt><dd>South America as is and as an equal-area map (flow cartogram of a constant column); US states, Europe without Russia, Africa for the measurements. stickiness 1, 0.75, 0.5, 0.25, 0.</dd>
 </dl>
-<p class="desc">The stickiness sweep of the how-to is rebuilt on the equal-area South America with strength 0.95 and coast_weight 0, over five values; borders shorten and coast lengthens monotonically and regions visibly round off. Docs only.</p>
+<p class="desc">The stickiness sweep of the how-to is rebuilt on the equal-area South America at default strength and coast weight with the thin-arm cut off, over five values; borders shorten and the coast lengthens monotonically. Stickiness does not decide which neighbors part. Docs only.</p>
 <h2>Change</h2>
-<ul><li>One file, <code>docs/how-to/compact-regions.ipynb</code>. The &quot;Stickiness&quot; section moves after &quot;Equal Areas&quot; so it reuses that map. Old sweep: South America as is, default settings, three values. New sweep: equal-area South America, <code>strength=0.95</code>, <code>coast_weight=0</code>, input plus five values in one row with shared axes and scale; titles show compactness; a table prints border and coast lengths in km.</li><li>Text: stickiness is the cost of a shared border relative to coast (the same at 1, twice as much at 0). Lower values give shorter borders, regions that round off one by one and part along the coast. The default strength holds most regions in place, so the example raises it.</li><li>Outputs are stripped (repository convention). No CHANGELOG entry (docs only).</li></ul>
-<h2>Why the old sweep looked flat</h2>
-<p>A shared border costs 2 minus stickiness stretches of coast (1 at stickiness 1, 2 at 0). It changes only the border cost. The pull toward the original positions (weight 1 minus <code>strength</code>, default strength 0.3) and the coast pull (<code>coast_weight</code> 30) are unchanged, and Brazil dominates the map. Old cell, values 1, 0.5, 0.2: borders 14,408 / 13,813 / 13,551 km (-6 %), coast +4 %, compactness 0.78 / 0.80 / 0.80, no neighbor pair changes.</p>
+<ul><li><code>docs/how-to/compact-regions.ipynb</code>: the &quot;Stickiness&quot; section moves after &quot;Equal Areas&quot; and reuses that map. Old sweep: South America as is, default settings, three values (1, 0.5, 0.2). New sweep: equal-area South America, default <code>strength</code> and <code>coast_weight</code>, <code>cut_thin_arms=False</code>, input plus stickiness 1, 0.75, 0.5, 0.25, 0 in one row with shared axes and scale; it prints borders, coast, compactness and the parted pairs per value.</li><li>Text: stickiness is the cost of a shared border relative to coast (the same at 1, twice as much at 0). Lower values give shorter borders and a longer coast, and regions drift further from their shapes. Which neighbors part does not depend on stickiness (thin arms and very short borders are released at every value), so the example turns the thin-arm cut off.</li><li><code>docs/explanations/compaction.md</code>: the thin-arm sentence says the test does not depend on <code>strength</code> or <code>stickiness</code>.</li><li>Outputs are stripped; no CHANGELOG entry (docs only).</li></ul>
+<h2>Why the old sweep looked flat, and why stronger settings did not help</h2>
+<p>A shared border costs 2 minus stickiness stretches of coast. It changes only the border cost. The pull toward the original positions (default <code>strength</code> 0.3) and the coast pull (<code>coast_weight</code> 30) are unchanged, and Brazil dominates the map. Old cell: borders -6 %, coast +4 %, no neighbor pair changes. The first version of this PR used <code>strength=0.95</code> and <code>coast_weight=0</code>; it made the effect visible only by rounding every region into a blob (compactness 0.77 to 0.82), which hides the effect of stickiness.</p>
 <div class="figure">
 <img src="before_old_sweep.png" alt="Old sweep: South America as is, default settings, stickiness 1, 0.5, 0.2">
 <p class="caption">Old sweep: South America as is, default settings, stickiness 1, 0.5, 0.2</p>
 </div>
 <div class="figure">
-<img src="after_new_sweep.png" alt="New sweep: equal-area South America, strength 0.95, coast_weight 0, stickiness 1, 0.75, 0.5, 0.25, 0">
-<p class="caption">New sweep: equal-area South America, strength 0.95, coast_weight 0, stickiness 1, 0.75, 0.5, 0.25, 0</p>
+<img src="after_new_sweep.png" alt="New sweep: equal-area South America, default settings, thin-arm cut off, stickiness 1, 0.75, 0.5, 0.25, 0">
+<p class="caption">New sweep: equal-area South America, default settings, thin-arm cut off, stickiness 1, 0.75, 0.5, 0.25, 0</p>
 </div>
-<h2>Result</h2>
-<p>Equal-area South America, <code>strength=0.95</code>, <code>coast_weight=0</code> (lengths in 1000 km; the input has borders 33.9, coast 34.3):</p>
+<div class="figure">
+<img src="after_v1_strength095.png" alt="Previous version: strength 0.95, coast_weight 0">
+<p class="caption">Previous version: strength 0.95, coast_weight 0</p>
+</div>
+<h2>Result: stickiness does not break Brazil&#x27;s narrow links</h2>
+<p>Expectation: with equal areas, Brazil&#x27;s narrow connections to the western countries are released as stickiness falls. Measured on the equal-area South America (23 input pairs; input borders 33,882 km, coast 34,342 km, compactness 0.475):</p>
 <table>
-<tr><th>stickiness</th><th>compactness</th><th>borders</th><th>coast</th><th>parted / met</th></tr>
-<tr><td>1</td><td>0.77</td><td>20.7</td><td>22.3</td><td>2 / 2</td></tr>
-<tr><td>0.75</td><td>0.77</td><td>20.3</td><td>23.1</td><td>1 / 1</td></tr>
-<tr><td>0.5</td><td>0.80</td><td>19.5</td><td>23.9</td><td>2 / 2</td></tr>
-<tr><td>0.25</td><td>0.82</td><td>17.2</td><td>27.1</td><td>4 / 3</td></tr>
-<tr><td>0</td><td>0.80</td><td>16.4</td><td>30.3</td><td>3 / 1</td></tr>
+<tr><th>setting</th><th>k=1</th><th>k=0</th></tr>
+<tr><td>default, thin-arm cut off: compactness / displacement / borders / coast</td><td>0.663 / 0.043 / 25,522 / 25,132</td><td>0.682 / 0.087 / 23,484 / 26,914</td></tr>
+<tr><td>default, thin-arm cut off: pairs lost</td><td>none</td><td>Chile-Peru (from k=0.75 down)</td></tr>
+<tr><td>default, thin-arm cut on: pairs lost</td><td>Bolivia-Chile, Brazil-Colombia, Brazil-Peru, Brazil-Venezuela, Chile-Peru</td><td>the same five plus Argentina-Brazil and Brazil-Uruguay at k&lt;1</td></tr>
 </table>
-<p>Borders fall and coast rises monotonically (-21 % and +36 %); compactness is not monotone, so the text makes no claim about it. Adding <code>target_areas=&quot;one&quot;</code> to this map gives a reversal at 0.75 (borders 19.3 / 19.9 / 19.3 / 18.0 / 16.0); the notebook does not pass it.</p>
-<p>Real maps at <code>strength=0.95</code>, <code>coast_weight=0</code>: borders and coast lengths and compactness are strictly monotone for South America, US states, Europe without Russia and Africa (borders for example 28.3 to 23.9 for the US, 51.7 to 45.4 for Africa), with no overlaps and no holes. At default settings (strength 0.3, <code>coast_weight</code> 30) the effect is small on all of them (US borders 29.0 to 28.2, compactness 0.651 to 0.665 from 1 to 0). Equal areas are not needed for monotonicity: they make the change visible as near-circular regions, but equal-area runs are noisier in compactness and neighbor pair changes (equal-area Europe at default settings gave an outlier). Area error is at most 1e-7; each call takes 2 to 10 s independent of stickiness.</p>
-<h2>Checks</h2>
-<p>All CI checks pass, including check-docs (7 min 29 s). The notebook runs in 62 s locally (58 s before); pre-commit passes.</p>
-<p>Open points: whether to add a row at default settings for contrast (about 20 s more run time), and whether the compaction explanation page should state that the effect grows with strength.</p>
+<ul><li>Displacement is in units of the mean region size. All four metrics are strictly monotone with the cut off; the visual difference is subtle.</li><li>The pairs that part come from the thin-arm test and the release of very short borders. Neither depends on stickiness. With the cut off, no Brazil link parts at moderate settings.</li><li>Across <code>strength</code> 0.3 to 0.95 and <code>coast_weight</code> 0 to 30, the pair count lost never grows as stickiness falls; at weak coast weight (3 to 10) it is non-monotone. Settings with displacement below about 0.15 never break a Brazil link through stickiness; at near-extreme settings (for example 0.9 and 10) Boli-Chil and Braz-Colo part at isolated values.</li><li><code>compact_coverage</code> rejects stickiness outside 0 to 1.</li><li>With the cut on, gained pairs also appear (Bolivia-Guyana, Guyana-Peru, Peru-Venezuela) and pair breaking is chaotic.</li><li>Run time: 1 to 2 s per call with the cut off, 2 to 5 s with it on. The notebook runs in 52 s locally (58 s before). All CI checks pass, including check-docs.</li></ul>
+<p>Open points: a separate demonstration of <code>cut_thin_arms</code> True against False on this map (five Brazil pairs part with it on), which could replace the US panhandle in the Thin Arms section; and whether a stronger stickiness example (0.7 and 10) is wanted despite its larger drift.</p>
 <div class="figure">
 <img src="extra_sam_s95.png" alt="extra_sam_s95.png">
 <p class="caption">extra_sam_s95.png</p>
