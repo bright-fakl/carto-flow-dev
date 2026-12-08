@@ -4,7 +4,7 @@ description: The stickiness sweep of the how-to is rebuilt on the equal-area Sou
 kind: pr
 pr: 232
 url: https://github.com/bright-fakl/carto-flow/pull/232
-topic: compaction
+topic: flow
 project: carto-flow
 branch: docs/compact-how-to-sweep
 base: main
