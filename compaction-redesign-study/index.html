@@ -1,0 +1,187 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;compact_coverage redesign: continuous release instead of discrete topology steps&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;compact_coverage redesign: continuous release instead of discrete topology steps&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../compaction-parameter-study/index.html">&quot;compact_coverage: how predictable is each parameter&quot;</a> <span class="meta">(exploration)</span><br><a href="../compact-how-to-pr/index.html">&quot;Compact-regions how-to: a stickiness sweep that shows the effect&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-08 04:30</dd>
+<dt>Before</dt><dd>origin/docs/compact-how-to-sweep at 59e4236 (current algorithm)</dd>
+<dt>After</dt><dd>scratch prototypes only (data/zengine.py, zengine2.py, zengine_one.py, zstrict.py, mbo.py); the library is unchanged</dd>
+<dt>Inputs</dt><dd>equal-area South America (13 regions, 23 start pairs), US states (49), Europe without Russia (38), Africa (stickiness and strength sweeps). About 2,400 runs. Single runs per setting plus neighboring-value runs.</dd>
+</dl>
+<p class="desc">Why compact_coverage does not behave like a soap bubble (discrete release and thin-arm steps, frozen zero-width arms, a stability limit of the border cost), nine alternatives prototyped and measured on four maps, and a recommended design (continuous release with continuation, release parameter, border cost 2 - stickiness).</p>
+<h2>Question</h2>
+<p>Every parameter of <code>compact_coverage</code> should have a predictable, smoothly changing effect. Why does the current algorithm not give a soap-bubble-like evolution (Brazil at high strength), and which design fixes it?</p>
+<h2>Diagnosis</h2>
+<p><strong>Continuous.</strong> On a fixed mesh the descent minimizes a smooth energy under smooth area constraints, so the result changes continuously with the parameters except where two local minima swap. Total border and coast lengths are smooth (rank correlation of total border length between -0.86 and -1.00 on the US and Europe for every method).</p>
+<p><strong>Discrete in the current algorithm:</strong></p>
+<ul><li>Release timing: a border is released at the first iteration where its length crosses the threshold, mid-descent, and also depends on round history (the half-of-start-length rule).</li><li>Thin-arm step: the chord to arc-length test sees no parameter; each cut jumps the geometry by up to the arm width (0.1 to 0.3 times the square root of the area).</li><li>Budgets and history: 12 retraction units per region, a failed attempt costs 4, undo refusal, protection after a failed exchange, a 120-iteration cap after a retraction.</li><li>Batch skipping: operations in a round that touch each other are skipped in plan order.</li></ul>
+<p>A small difference in the state changes which events happen and in what order, and every event reshapes all later rounds.</p>
+<p><strong>Why Brazil is not a soap bubble.</strong> In a foam the tip of a thin arm is pulled back by a net force, so the arm retracts continuously. On the mesh, the area-preserving descent thins an arm faster than it retracts; the two walls meet, and the safety rules freeze it (vertices closer than 0.01 spacings to another feature are pinned; no pair of features may close by 0.9 of their distance). At strength 1, coast weight 0, thin-arm cut off: 98 of 1,242 vertices are pinned along two zero-width arms of Brazil; in the last 1,038 iterations every trial step raised the energy; interior junctions are 15 degrees off 120; a descent of 20,000 iterations with tolerance 1e-6 ends in the same state. The chord-based thin-arm step exists to undo this artifact with a large cut that ignores the parameters; Brazil&#x27;s leftover arm around Paraguay is the same artifact.</p>
+<div class="figure">
+<img src="t_stuck.png" alt="Brazil&#x27;s frozen zero-width arms">
+<p class="caption">Brazil&#x27;s frozen zero-width arms</p>
+</div>
+<p><strong>Stability limit of the border cost.</strong> At a junction of two regions and water, Young&#x27;s law gives a water angle of 2 arccos(cost / 2); for cost 2 or more there is no equilibrium. With cost 5 - 4 * stickiness that is stickiness 0.75 or lower, so the widened range spans two physical regimes. Evidence: in the prototype Z, pair flips on South America occur only at cost 2.8 or more (flips 0, 0, 1, 0, 6, 4, 8, 3 from stickiness 1 to 0), and the raster method M fills coastal borders with one-pixel water films at stickiness 0 (75 holes).</p>
+<p><strong>The low-strength threshold is partly the stop rule.</strong> The descent stops when 95 % of vertices moved less than 0.1 spacings over 30 steps, which stops it near the input at strength 0.1 or less. Europe at strength 0.05, 0.1, 0.2: compactness 0.493, 0.495, 0.701 with the current stop rule, 0.512, 0.548, 0.713 with strict criteria.</p>
+<p><strong>Invariants.</strong> Hard per-part areas mean an arm&#x27;s land must go to a neighbor, so a peninsula with water on both sides cannot retract. Shared vertices mean a border disappears only by a T1 exchange, never by thinning. Forbidden releases need barriers, which are themselves discontinuities. The no-crossing rule freezes collapsed arms. A region under 1 % of the mean area (the District of Columbia) is below the mesh resolution and jumps between neighbor runs in every method.</p>
+<p><strong>What each parameter should do in an ideal design:</strong></p>
+<ul><li><code>strength</code>: how far shapes move toward the bubble equilibrium; compactness and the set of cut links only grow with it.</li><li><code>coast_weight</code>: how closely the outline follows the input; the coast deviation falls monotonically as it rises.</li><li><code>stickiness</code>: the cost of a shared border relative to coast, within the stable regime; total border length falls monotonically as it falls.</li><li><code>release</code> (new): the length or width, relative to the square root of the area, below which a link is cut; a larger value cuts a superset of links and changes nothing else.</li><li><code>allow_split</code>: whether the last land link between two regions may be cut by the same rule.</li><li><code>target_areas</code>: the areas held; the result follows them continuously.</li></ul>
+<h2>Candidates</h2>
+<ul><li>Z: continuous release. No chord test, no budgets. A new parameter <code>release</code> r sets the length l_r = r times the square root of the smaller area; releasable borders get a barrier below l_r (floor l_r / 2) instead of ending the descent; a border is released if its converged length is below 1.1 l_r; an arm is zipped if its two walls are closer than (r / 2) times the square root of the area, removing only the collapsed stretch; changes apply in deterministic order and arcs are resampled after each.</li><li>Z1: Z with a single topology pass. ZB: Z with the release length scaled by the square root of the cost (the foam-style T1 threshold). ZS: Z with a converged descent. ZC: Z with continuation in 5 steps from the input to the requested parameters. Z2: Z with border cost 2 - stickiness (stays in the stable regime). ZO2: Z2 with one change per round. ZC2: ZC with cost 2 - stickiness.</li><li>M: implicit raster threshold dynamics with volume constraints (topology needs no rules); run on South America only.</li></ul>
+<h2>Results</h2>
+<p>Cells read: rank correlation of total border length / share of start pairs whose border length never rises by more than 5 % (mono5) / pairs that vanish and come back / pair flips against the neighbor run (mean, max) / worst per-region overlap with the neighbor run / median border length in square roots of the area at the last value before it vanishes (small means links thin out before they go). Equal-area South America:</p>
+<table>
+<tr><th>method</th><th>stickiness</th><th>strength</th><th>coast_weight</th><th>release</th></tr>
+<tr><td>current</td><td>-0.93 / .52 / 2 / 1.5, 5 / .49 / .21</td><td>-0.40 / .13 / 7 / 1.0, 5 / .47 / .24</td><td>+0.14 / .22 / 4 / 1.7, 5 / .48 / .38</td><td></td></tr>
+<tr><td>Z</td><td>-0.83 / .22 / 6 / 2.8, 8 / .54 / .31</td><td>-0.93 / .43 / 1 / 1.0, 4 / .44 / .15</td><td>-0.68 / .22 / 1 / 1.1, 3 / .78 / .34</td><td>-0.20 / .17 / 2 / 0.8, 2 / .82 / .29</td></tr>
+<tr><td>Z1</td><td>-1.00 / .43 / 0 / 0.1, 1 / .82 / .05</td><td>-1.00 / .43 / 0 / 0, 0 / .62 / .05</td><td>-1.00 / .48 / 0 / 0, 0 / .92</td><td>-0.08 / .30 / 0 / 0, 0 / .93 / .05</td></tr>
+<tr><td>ZS</td><td>-0.79 / .22 / 8 / 4.0, 11 / .56 / .22</td><td>-0.93 / .43 / 1 / 1.5, 8 / .42 / .12</td><td>-0.25 / .30 / 2 / 0.6, 2 / .73 / .77</td><td>-0.74 / .35 / 3 / 0.8, 4 / .75 / .27</td></tr>
+<tr><td>ZC</td><td>-0.74 / .30 / 4 / 2.2, 10 / .46 / .07</td><td>-0.98 / .43 / 1 / 0.5, 3 / .29 / .07</td><td>-0.79 / .26 / 2 / 0.6, 2 / .87 / .11</td><td>-0.55 / .35 / 1 / 0, 0 / .93 / .26</td></tr>
+<tr><td>Z2</td><td>-0.71 / .57 / 0 / 0.9, 3 / .78 / .37</td><td>as Z</td><td>as Z</td><td>as Z</td></tr>
+<tr><td>ZO2</td><td>-0.67 / .52 / 1 / 0.4, 2 / .74 / .15</td><td>-0.67 / .09 / 2 / 0.6, 3 / .53 / .26</td><td>-0.61 / .17 / 2 / 1.1, 3 / .62 / .33</td><td>-0.59 / .35 / 0 / 1.5, 9 / .56 / .23</td></tr>
+<tr><td>ZC2</td><td>-0.64 / .52 / 1 / 1.0, 3 / .81 / .37</td><td>-0.98 / .43 / 1 / 0.5, 3 / .29 / .07</td><td>-0.79 / .26 / 2 / 0.6, 2 / .87 / .11</td><td>-0.55 / .35 / 1 / 0, 0 / .93 / .26</td></tr>
+<tr><td>M</td><td>-1.00 / .78 / 0 / 0.1, 1 / .81 / .43</td><td>-0.98 / .61 / 0 / 0, 0 / .95 / .23</td><td>-0.64 / .70 / 1 / 0, 0 / .91 / .36</td><td></td></tr>
+</table>
+<p>The strength, coast weight and release sweeps run at stickiness 1, where Z2 equals Z and ZC2 equals ZC. ZB equals Z there; on the stickiness sweep it scores -0.98 / .39 / 1 / 2.4, 9 / .59 / .14.</p>
+<p>Pairs lost along the strength sweep on South America (0.05 to 1): current 3, 3, 2, 5, 7, 6, 3, 2 (not monotone); Z 1, 1, 2, 2, 1, 2, 2, 3 (not monotone); ZC2 1, 1, 1, 2, 3, 3, 4, 4 (monotone); M 2, 3, 6, 6, 7, 7, 7, 7 (monotone).</p>
+<p><strong>US, Europe, Africa.</strong> Flips are 0 or nearly 0 for every method, with these exceptions: the current algorithm on US strength (mean 0.2, max 2, thin-arm cuts at strength 0.1 or less); ZC and ZC2 on US strength (mean 0.2, max 2); Z and Z2 release on the US (12 flips at release 0.2 against 4 for ZC2); ZB on Europe stickiness (up to 11). Stickiness mono5 for current / Z2 / ZC2: US 0.83 / 0.85 / 0.99, Europe 0.72 / 0.80 / 0.96, Africa 0.85 / - / 0.99 (0 flips, 0 returns). Africa strength sweep: 0.56 for current against 0.87 for ZC2.</p>
+<p><strong>Soap-bubble check</strong> (equal-area South America, strength 1, stickiness 1; compactness / mean deviation from 120 degrees / pairs lost):</p>
+<table>
+<tr><th>method</th><th>coast_weight 30</th><th>coast_weight 3</th><th>coast_weight 0</th></tr>
+<tr><td>current</td><td>.72 / 13.8 / 2</td><td>.76 / 9.6 / 3</td><td>.78 / 5.2 / 4</td></tr>
+<tr><td>Z</td><td>.76 / 2.6 / 3</td><td>.79 / 2.0 / 2</td><td>.85 / 0.7 / 4</td></tr>
+<tr><td>ZC2</td><td>.77 / 2.1 / 4</td><td>.78 / 8.7 / 2</td><td>.84 / 2.0 / 2</td></tr>
+<tr><td>M</td><td>.61 / 11.7 / 7</td><td>.64 / 13.0 / 7</td><td>.64 / 11.7 / 8</td></tr>
+</table>
+<div class="figure">
+<img src="soap_bubble.png" alt="Soap-bubble check: input, current, ZC2, Z and M at strength 1">
+<p class="caption">Soap-bubble check: input, current, ZC2, Z and M at strength 1</p>
+</div>
+<div class="figure">
+<img src="sweep_cur_stickiness.png" alt="Current against ZC2, stickiness sweep">
+<p class="caption">Current against ZC2, stickiness sweep</p>
+</div>
+<div class="figure">
+<img src="sweep_ZC2_stickiness.png" alt="ZC2 stickiness sweep">
+<p class="caption">ZC2 stickiness sweep</p>
+</div>
+<div class="figure">
+<img src="pairs_strength_cur_ZC2.png" alt="Current against ZC2, per-pair border length against strength">
+<p class="caption">Current against ZC2, per-pair border length against strength</p>
+</div>
+<div class="figure">
+<img src="pairs_stickiness_cur_ZC2.png" alt="Per-pair border length against stickiness">
+<p class="caption">Per-pair border length against stickiness</p>
+</div>
+<p>Links thin before they vanish: median border length before vanishing 0.07 for ZC2 against 0.24 for the current algorithm. Continuation path dependence (ZC2 with 3 or 10 steps against 5): Europe 0 flips; South America at default 0 to 1; South America at strength 1 up to 5 flips, worst overlap 0.45 to 0.58. No method carries state between calls.</p>
+<p><strong>Defects and run time.</strong> All methods are deterministic (byte-identical repeats) with valid geometry. Current: area error at most 1e-7, no overlap, no holes. Z family: area error at most 2e-3 (3 % in one ZS run on the US), overlap at most 6e-5, tiny enclosed water (at most 0.2 % of a mean region) in up to 47 of 66 US runs, from zips and exchanges at the coast. M: area error 0.2 %, no overlap. Median run time (South America / US / Europe / Africa, seconds): current 4 / 9 / 9 / 23; Z 3 / 8 / 4; Z2 5 / 17 / 11; ZC2 10 / 28 / 21 / 5; ZS 23 / 38 / 57 (4 runs over 5 minutes, all at stickiness 0.32 or lower); M 116 (South America).</p>
+<p><strong>Why M is not the answer.</strong> It has the steadiest topology, but Chile and the small islands are cut at every setting (features thinner than the smoothing kernel vanish), islands merge with the mainland at low coast weight, junctions are 10 to 15 degrees off 120, smaller kernels freeze the interfaces, and it is 15 to 40 times slower.</p>
+<h2>Recommendation: ZC2</h2>
+<p>Continuous release with continuation and a bounded border cost: the only candidate that fixes the soap-bubble case and improves predictability on all four maps. Z2 is the cheaper fallback with the same soap-bubble result but somewhat worse behavior in strength on South America (flips 1.0, max 4 against 0.5, max 3, and a non-monotone cut sequence).</p>
+<p>Algorithm:</p>
+<ol><li>Build the mesh as now.</li><li>For t = 0.2, 0.4, ..., 1 use strength t * s and cost 1 + t (c - 1), and repeat until nothing is pending: descend to convergence with a barrier below l_r on releasable borders and no early stop; from the converged state release borders shorter than 1.1 l_r (T1 exchange, new border 1.5 l_r); zip collapsed arms whose walls are closer than l_r / 2; apply in order of length over threshold, skipping changes that touch each other, and resample the changed arcs.</li><li>Place islands and check areas as now.</li></ol>
+<table>
+<tr><th>parameter</th><th>range</th><th>default</th><th>effect</th></tr>
+<tr><td><code>strength</code></td><td>(0, 1]</td><td>0.3</td><td>how far shapes move toward the bubble equilibrium</td></tr>
+<tr><td><code>coast_weight</code></td><td>at least 0</td><td>30</td><td>pull of the coast to the input outline</td></tr>
+<tr><td><code>stickiness</code></td><td>[0, 1]</td><td>1</td><td>border cost 2 - stickiness; cap the cost at about 1.8</td></tr>
+<tr><td><code>release</code> (new)</td><td>0.01 to 0.2</td><td>0.05</td><td>length and width thresholds relative to the square root of the area</td></tr>
+<tr><td><code>allow_split</code>, <code>target_areas</code></td><td></td><td></td><td>as now</td></tr>
+</table>
+<p>The cap at about 1.8: cost 2 is the stability limit itself; at stickiness 0 the ZC2 border total is non-monotone (21.5 thousand km against 20.0 at 0.15) and Brazil-Paraguay jumps.</p>
+<p>API: add <code>release</code>; remove <code>cut_thin_arms</code> (collapsed arms are cut by <code>release</code>); redefine <code>stickiness</code> as cost 2 - stickiness, so regions no longer separate along the coast at low stickiness (above cost 2 that is a physical instability and cannot be smooth; the look would need its own explicit rule). Keep: mesh, energy kernels, solver, <code>exchange</code>, <code>rings_valid</code>, islands, the undo guard, protection after a failed exchange. Remove: the <code>find_tips</code> chord test, retraction budgets, the 120-iteration cap after a retraction, the solver&#x27;s early return on a short border, the half-of-start-length rule. Add: the barrier on releasable borders, a wall-distance thin-arm test, zip with water on both sides allowed, arc resampling, the continuation loop.</p>
+<p>Effort: about 3 to 5 days, around 300 changed lines mostly from <code>zengine.py</code> and <code>zengine2.py</code>, plus tests, docs, regenerated examples and a visual check page.</p>
+<p>Risks: run time 2 to 3 times the current on the US and Europe (Africa faster, 5 s against 23 s); tiny enclosed water and slivers after zips at the coast (needs an enclosed-water check after each zip and cleanup of small parts); area error up to 2e-3 after zips (needs another area pass); on large rearrangements (equal-area South America at strength 0.8 or more) the result still depends on the number of continuation steps, since topology there behaves like a metastable foam and no local method tested is path independent; strength 0.1 or less still stops near the input until the stop rule is replaced by a gradient criterion (ZS shows the benefit at 3 to 6 times the run time).</p>
+<h2>Open questions</h2>
+<ol><li>Is losing &quot;regions part along the coast at low stickiness&quot; acceptable, given that above cost 2 it is an unstable regime that cannot be made smooth, or should that look come from a separate explicit option?</li><li>Is 2 to 3 times the run time acceptable for continuation (otherwise Z2)?</li><li>Should <code>release</code> cut thin arms that already exist in the input before tension has thinned them? Currently only collapsed arms are cut, so gentle settings keep input panhandles.</li></ol>
+<h2>Limits</h2>
+<p>Four maps; one untuned prototype per idea (release slack 1.1, new border 1.5 l_r, zip width l_r / 2, walk cap 0.25 times the square root of the area, 5 continuation steps); M on South America at one resolution; <code>target_areas</code> and <code>allow_split</code> not swept again; Africa only stickiness and strength sweeps for current and ZC2. Scripts and tables are in <code>data/</code>.</p>
+<div class="figure">
+<img src="sweep_ZC2_strength.png" alt="sweep_ZC2_strength.png">
+<p class="caption">sweep_ZC2_strength.png</p>
+</div><div class="figure">
+<img src="sweep_cur_strength.png" alt="sweep_cur_strength.png">
+<p class="caption">sweep_cur_strength.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
