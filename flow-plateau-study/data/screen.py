@@ -33,6 +33,8 @@ CONFIGS = {
     "gf5_1.15": dict(ctl=make(Grow, floor=1e-5, grow=1.15, low=0.1)),
     "gf5_1.3": dict(ctl=make(Grow, floor=1e-5, grow=1.3, low=0.1)),
     "gf5_1.15l.03": dict(ctl=make(Grow, floor=1e-5, grow=1.15, low=0.03)),
+    "gf5_1.1l.3": dict(ctl=make(Grow, floor=1e-5, grow=1.1, low=0.3)),
+    "gf5_1.3l.3": dict(ctl=make(Grow, floor=1e-5, grow=1.3, low=0.3)),
     "grow": dict(ctl=make(Grow, floor=1e-3, grow=1.15, low=0.1)),
     "grow1.05": dict(ctl=make(Grow, floor=1e-3, grow=1.05, low=0.1)),
     "phys1": dict(ctl=make(Phys, s=1.0)),

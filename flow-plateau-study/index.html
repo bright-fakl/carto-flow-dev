@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>flow-plateau-study</title>
+<title>&quot;Flow plateau study&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,14 +74,100 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>flow-plateau-study</h1>
+<h1>&quot;Flow plateau study&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../flow-convergence-synthesis/index.html">Flow cartogram convergence: what is settled and what is open</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/202">https://github.com/bright-fakl/carto-flow/issues/202</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/202">#202</a></dd>
+<dt>Created</dt><dd>2026-12-09 18:00</dd>
+<dt>Before</dt><dd>main at 245a7b5 (StepController FLOOR = 0.125)</dd>
+<dt>After</dt><dd>scratch prototypes in a worktree (data/harness.py subclasses StepController); the prototype of the recommended fix is a one-constant change in stepsize.py plus tests, not pushed</dd>
+<dt>Inputs</dt><dd>US states (49 regions, contiguous) and congressional districts (432 regions, simplify 1000), grid 256 unless stated, tolerances 1e-6 and stall rule off unless stated, 2 numba threads, one run per cell (the districts ladder partly overlapped other runs, so its times are upper bounds)</dd>
 </dl>
-
-
+<p class="desc">Why the flow cartogram error plateaus near 0.1 % on the states and 0.03 % on the districts, and which fix removes it. The step floor (dt / 8) is the cause; lowering it to 1e-5 converges the states to 1e-6 in 151 iterations (0.3 s) and changes no run that does not reach the floor.</p>
+<p>Investigation only: nothing under <code>src/</code> changed on <code>main</code>. Labels: <strong>Measured</strong> by an experiment in <code>data/</code>, <strong>Inference</strong> reasoning that was not tested. The study was run by an agent; the numbers come from its scripts and JSON files in <code>data/</code>.</p>
+<h2>1. Summary and recommendation</h2>
+<p><strong>Recommendation.</strong> Lower <code>stepsize.FLOOR</code> from 0.125 to 1e-5 and keep the first-steps limit of a restart at 0.125 as a new constant <code>RESTART_FLOOR</code>. The shrink rule, its threshold, its strength and its dead band stay. The dead band (10 % of <code>log2(1 + max_tol)</code>) already stops the shrinking when the errors no longer alternate. No option and no default changes; only the docstring of <code>adaptive_dt</code> changes (&quot;down to <code>dt * 1e-5</code>&quot;).</p>
+<p>Measured:</p>
+<ul><li><strong>Cause.</strong> At the floor the error is proportional to the step. Floor 0.125 gives 0.05 to 0.17 % on the states, floor 1/64 gives 0.001 %, floor 1e-3 gives 0.0005 %, and floor 1e-5 converges to 1e-6 (the step ends at 1.9e-4 of <code>dt</code>, so the floor itself is not reached).</li><li><strong>Effect.</strong> States, tolerances 1e-6: converged after 151 iterations, 0.3 s (default: 0.049 % after 2560 iterations, 8.5 s). Grids 128 and 512: 101 and 254 iterations.</li><li><strong>No regression.</strong> At the default tolerances, 1 %/2 % and 0.1 %/1 % on states and districts, and at 0.01 %/0.1 % on districts, the runs never reach 0.125 and the result is identical (same iterations, same coordinates). Only runs that reach the floor change: states at 0.01 %/0.1 % converge after 138 iterations instead of stalling after 280.</li><li><strong>Not fixed.</strong> Districts (grid 256, recompute interval 10) end at 1.0e-3 % instead of 2.6e-2 %. Two California districts hold the error at +1.5e-5 (log2), constant for 1300 iterations, with no sign alternation. Recompute interval 6, 5 or 3, or <code>density_rasterization=&quot;center&quot;</code>, converge the same run in 178 to 274 iterations; interval 8 leaves other regions behind. The mechanism is not established.</li></ul>
+<h2>2. Questions</h2>
+<ol><li>Why does the best iterate keep improving at a constant step while the recorded error stays flat?</li><li>Is there an error floor from the density or velocity field, independent of the step?</li><li>Which fix removes the plateau over the same ladder: (a) lower floor, (b) step proportional to the error, (c) controller that grows back, (d) <code>dt=0.05</code> and <code>adaptive_dt=False</code> as baselines?</li><li>Which fix is smallest, and what does it change for runs that already converge?</li></ol>
+<h2>3. Recorded maximum against best iterate</h2>
+<p>Setup: states, grid 256, defaults, 15000 iterations, tolerances 1e-6, stall rule off; the signed log2 error of every region is recorded at every iteration (<code>data/q1_trace.py</code>).</p>
+<div class="figure">
+<img src="fig1_trace.png" alt="Max and median error per iteration and best iterate, step fraction and share of inverted regions, error cycle of the worst and a median region">
+<p class="caption">Max and median error per iteration and best iterate, step fraction and share of inverted regions, error cycle of the worst and a median region</p>
+</div>
+<p>Top: max and median error per iteration and the max of the best iterate so far (best = lowest sum of absolute errors, which is what <code>wait_for_lagging_regions</code> selects), with step fraction and share of inverted regions. Middle left: signed error of the region that sets the max (Nevada) and of a median region over 24 iterations. Middle right: slow and fast parts in windows of 100 iterations. Bottom: mean absolute error per region in iterations 8001 to 8100.</p>
+<p><strong>Measured</strong></p>
+<ul><li>Step fraction is 1.0 up to iteration 100, 0.154 at 120, 0.125 (floor) from 130 on. The share of inverted regions is 1.00 from iteration 150.</li><li>From iteration 150 every region follows a period-4 cycle, not a recompute-interval cycle. Nevada at iterations 8001 to 8008 (1e-4 in log2): -3.35, -28.66, -3.35, +21.95, repeating. A median region: +1.33, +11.33, +1.33, -8.67. The cycle repeats to 4 digits for thousands of iterations.</li><li>The cycle splits into a slow part (mean over 100 iterations, -3.35e-4 for Nevada) and a fast part. The rms of the fast part is constant at 0.8e-3 (log2) over 14000 iterations. The largest slow part falls from 1.1e-3 (iteration 200) to 8.1e-4 (1000), 5.9e-4 (4000), 3.3e-4 (8000), 0.7e-4 (14000).</li><li>The recorded maximum is slow + fast: 0.12 % at iteration 1000 and 0.17 % at 15000 (it rises slowly). The best iterate falls on the cycle phases where the fast part is near zero (-3.35 against -28.66 and +21.95), so its error is the slow part: 0.094 % at iteration 150, 0.056 % at 1000, 0.036 % at 5000, 0.016 % at 10000, 0.0027 % at 15000.</li><li>One region sets the maximum in each 100-iteration window (Nevada from iteration 2000). The same four regions (Nevada, Utah, California, Arizona) have the largest slow part in every window from 1000 to 14000. The largest region mean is 2.8 times the mean over regions.</li></ul>
+<p><strong>Inference.</strong> The maintainer&#x27;s lagging-region hypothesis explains the best iterate, which follows the slow part carried by a group of neighboring western states. The observation that all regions alternate explains the recorded maximum, which is the fast, step-limited cycle. They do not conflict because the best iterate is taken where the fast part cancels. Why the slow part decays at about 2e-4 per 1000 iterations is not analyzed; plausibly its rate is proportional to the step.</p>
+<h2>4. Is there a floor from the field?</h2>
+<p>Measured: none on the states; on the districts a different, schedule-dependent limit.</p>
+<ul><li><strong>States.</strong> A physical step (no normalization by the fastest point: step = <code>dt * cell * field speed / initial field speed</code>, which cannot cycle) converges geometrically. Max error in log2: 2.9 at iteration 100, 0.94 at 300, 0.093 at 600, 3.7e-3 at 1000, 2.1e-6 at 2000 (recompute 1: 3.4e-6 at 2000). The floor-1e-5 controller reaches the tolerance in 151 iterations. There is no plateau above 3e-5 % at grids 128, 256 and 512.</li><li><strong>Districts, floor 1e-5, 1500 iterations</strong> (<code>q2_*</code>). The max stays at 1.5e-5 (log2) from iteration 700. Regions 88 and 294 (both California, about 65 cells of target) hold it at +1.51e-5 and +1.30e-5, changing 3e-8 per 100 iterations, share of inverted regions 0, step 4.5e-5 of <code>dt</code>. The density in these regions is correct: rasterized density over target density minus 1 is -8.6e-6 and +6.0e-6, the size of the area errors, so the field sees the error.</li><li><strong>Dependence on schedule.</strong> <code>recompute_every</code> 6, 5, 3 converge to 1e-6 after 202, 185, 178 iterations; 8 ends at 0.26 % with regions 27 and 288 behind and the step at 0.009; 10 ends at 1.0e-3 %. <code>density_rasterization=&quot;center&quot;</code> at 10 converges after 274 iterations. Grid 128 ends at 0.03 %; grid 512 at 2.5 % after 2500 iterations.</li><li>A physical step without shrinking also stops at 5e-4 % on the districts (iterations 1280 to 2560).</li></ul>
+<p><strong>Inference.</strong> On the districts the remaining limit looks like a lagging group at a tiny step that does not grow back. The dependence on the recompute interval and the rasterizer suggests an interaction of the stale field with exact coverage; not investigated.</p>
+<h2>5. Candidate fixes over the same ladder</h2>
+<p>Each cell is a separate run of the given iteration cap (tolerances 1e-6, stall rule off). A run that reaches 1e-6 stops and is shown at its stop. Max area error of the returned cartogram in %.</p>
+<div class="figure">
+<img src="fig2_ladder.png" alt="Max error against iterations and time for the controllers, states and districts">
+<p class="caption">Max error against iterations and time for the controllers, states and districts</p>
+</div>
+<p>Max error against iterations run (left) and time (right), states top and districts bottom; black default, grey baselines (d), blue lower floors (a), orange proportional (b) and physical step (b&#x27;), green grow-back (c).</p>
+<div class="figure">
+<img src="fig3_floor.png" alt="Max error after 2560 iterations on the states against the step floor">
+<p class="caption">Max error after 2560 iterations on the states against the step floor</p>
+</div>
+<p>Max error after 2560 iterations on the states against the step floor; the line is 0.57 x floor; stars converged before the cap.</p>
+<p><strong>States</strong></p>
+<table>
+<tr><th>controller</th><th>160</th><th>320</th><th>640</th><th>1280</th><th>2560</th><th>time at last point</th></tr>
+<tr><td>default (floor 1/8)</td><td>0.093</td><td>0.071</td><td>0.071</td><td>0.056</td><td>0.049</td><td>8.5 s</td></tr>
+<tr><td>(d) dt=0.05</td><td>1000</td><td>380</td><td>0.0075</td><td>0.0057</td><td>0.0053</td><td>7.2 s</td></tr>
+<tr><td>(d) adaptive_dt=False</td><td>0.38</td><td>0.30</td><td>0.22</td><td>0.0061</td><td>0.0061</td><td>7.2 s</td></tr>
+<tr><td>(a) floor 1/64</td><td>0.0015</td><td>0.0013</td><td>0.0012</td><td>0.00096</td><td>0.00097</td><td>8.3 s</td></tr>
+<tr><td>(a) floor 1e-4</td><td>2.7e-5 at 151 it, converged</td><td></td><td></td><td></td><td></td><td>0.3 s</td></tr>
+<tr><td>(a) floor 1e-5</td><td>2.7e-5 at 151 it, converged</td><td></td><td></td><td></td><td></td><td>0.3 s</td></tr>
+<tr><td>(b) step = 30 x max error, lo 1e-4</td><td>6.2e-5 at 135 it, converged</td><td></td><td></td><td></td><td></td><td>0.3 s</td></tr>
+<tr><td>(b&#x27;) physical step, s = 0.1</td><td>0.030</td><td>9.6e-5 at 215 it, converged</td><td></td><td></td><td></td><td>0.3 s</td></tr>
+<tr><td>(c) grow back 1.15, floor 1e-5</td><td>7.1e-5 at 152 it, converged</td><td></td><td></td><td></td><td></td><td>0.3 s</td></tr>
+</table>
+<p><strong>Districts</strong> (times partly overlapped by other runs)</p>
+<table>
+<tr><th>controller</th><th>160</th><th>320</th><th>640</th><th>1280</th><th>2560</th><th>time at 2560</th></tr>
+<tr><td>default</td><td>1.5</td><td>0.032</td><td>0.025</td><td>0.026</td><td>0.026</td><td>18.8 s</td></tr>
+<tr><td>(d) dt=0.05</td><td>1200</td><td>650</td><td>0.026</td><td>0.018</td><td>0.014</td><td>19.1 s</td></tr>
+<tr><td>(d) adaptive_dt=False</td><td>0.54</td><td>0.44</td><td>0.27</td><td>0.27</td><td>6.3</td><td>16.0 s</td></tr>
+<tr><td>(a) floor 1/64</td><td>1.5</td><td>0.0012</td><td>0.0010</td><td>0.0011</td><td>0.0011</td><td>16.7 s</td></tr>
+<tr><td>(a) floor 1e-4</td><td>1.5</td><td>0.021</td><td>0.0011</td><td>0.0010</td><td>0.00095</td><td>8.6 s</td></tr>
+<tr><td>(a) floor 1e-5</td><td>1.5</td><td>0.021</td><td>0.0011</td><td>0.0011</td><td>0.0010</td><td>8.8 s</td></tr>
+<tr><td>(b) step = 30 x max error</td><td>0.62</td><td>0.0011</td><td>0.0011</td><td>0.00087</td><td>0.00070</td><td>18.8 s</td></tr>
+<tr><td>(b&#x27;) physical step</td><td>49</td><td>3.4</td><td>0.044</td><td>0.00050</td><td>0.00050</td><td>7.7 s</td></tr>
+<tr><td>(c) grow back 1.15, floor 1e-5</td><td>1.3</td><td>0.0011</td><td>0.0011</td><td>0.00095</td><td>0.00071</td><td>13.1 s</td></tr>
+</table>
+<p>Other settings on the states (<code>screen_*.json</code>, 2560 iterations):</p>
+<ul><li>Floors 1/512, 1/1024, 5e-4 and 1e-3 give 0.0011, 0.0005, 0.0002 and 0.0005 %. Floors 1e-5 and 1e-6 converge.</li><li>A step proportional to 100 or 300 times the error cycles (0.39 and 0.19 %), so the gain of (b) has a stability limit between 30 and 100. Capped by the old rule it stays at 0.083 %.</li><li>A physical step with s of 0.3, 0.1, 0.03 and 0.01 converges after 605, 215, 144 and 472 iterations.</li><li>Grow-back factors 1.05, 1.15, 1.3 and thresholds 0.03, 0.1, 0.3 all converge the states in 148 to 152 iterations and reach 5e-4 to 8e-4 % on districts at 2560.</li></ul>
+<p><strong>Measured.</strong> (a), (b), (b&#x27;) and (c) all remove the states plateau and take about the same time (135 to 215 iterations, 0.3 s), because the descent to the target zone takes 110 to 120 iterations in every variant. On the districts all give 5e-4 to 1.1e-3 %, 25 to 50 times better than the default. Baselines (d) improve the states tenfold but plateau at 0.005 %; <code>adaptive_dt=False</code> is erratic on the districts (6.3 % at 2560). The error at a floor is about 0.57 x floor (percent per fraction of <code>dt</code>), except at 1/64, where it is 10 times lower; not analyzed.</p>
+<h2>6. Smallest fix and its effect on runs that converge</h2>
+<p>The smallest change is the constant: <code>FLOOR = 1e-5</code>, plus <code>RESTART_FLOOR = 0.125</code>. The restart limit <code>max(score / RESTART_SCORE, FLOOR)</code> used the shrink floor; without the separate constant a restart from a converged result would take steps 12500 times smaller. The prototype touches 3 lines of <code>stepsize.py</code>, the <code>adaptive_dt</code> docstring and two tests (the shrink test runs 200 iterations to reach the floor, and the late-phase test asserts convergence instead of a halved amplitude). Why it is smallest: (a) adds no state; (b) adds a gain with a data-dependent stability limit (30 stable, 100 cycles on the states); (c) adds two parameters and did not improve the districts. The shrinking is bounded by the dead band, not by the floor: it stops when fewer than 30 % of the regions change sign by more than 10 % of the tolerance, so looser tolerances stop earlier (states at 0.01 %/0.1 % ended at 0.027 of <code>dt</code>; at 1e-6 at 1.9e-4).</p>
+<p>Effect on runs that already converge (<code>q4_regression_*.json</code>, <code>n_iter</code> 1500, default stall rule):</p>
+<table>
+<tr><th>dataset</th><th>tolerances (mean/max)</th><th>current</th><th>with the lower floor</th></tr>
+<tr><td>states</td><td>5 %/10 % (default), 1 %/2 %, 0.1 %/1 %</td><td>converged after 112, 112, 122 iterations (0.24 to 0.35 s)</td><td>identical iterations and coordinates (smallest fraction 1.0, 0.82, 0.25)</td></tr>
+<tr><td>states</td><td>0.01 %/0.1 %</td><td>stalled after 280 it, 0.033 %</td><td>converged after 138 it, 0.022 %, 0.3 s instead of 0.7 s</td></tr>
+<tr><td>states</td><td>1e-4 %/1e-4 %</td><td>stalled after 380 it, 0.070 %</td><td>converged after 151 it, 2.7e-5 %, 0.3 s instead of 1.0 s</td></tr>
+<tr><td>districts</td><td>5 %/10 %, 1 %/2 %, 0.1 %/1 %, 0.01 %/0.1 %</td><td>converged after 145, 154, 153, 160 it (0.7 to 0.8 s)</td><td>identical iterations and coordinates (smallest fraction 1.0, 1.0, 0.65, 0.20)</td></tr>
+<tr><td>districts</td><td>1e-4 %/1e-4 %</td><td>stalled after 230 it, 0.036 %, 1.4 s</td><td>floor 1e-5: stalled after 1090 it, 0.0011 %, 6.1 s; floor 1e-4: ran all 1500 it (5.5 s) at 0.0010 %</td></tr>
+</table>
+<p>On the states, grids 128, 256 and 512 (2000 iterations, tolerances 1e-6) converge after 101, 151 and 254 iterations in 0.23, 0.31 and 0.98 s instead of running all 2000 at 0.021, 0.052 and 0.037 % (4.4, 6.1 and 14.6 s). At the tightest tolerance the districts run lasts longer before stalling (1090 iterations instead of 230), because the stall rule now sees progress.</p>
+<p><strong>Options and defaults.</strong> None change. <code>adaptive_dt</code> stays default on. The grow-back and proportional variants stay prototypes.</p>
+<h2>7. Open questions</h2>
+<ol><li>Districts at recompute 10: regions 88 and 294 (California) stay at +1.5e-5 for 1300 iterations at a step of 4.5e-5 of <code>dt</code>; interval 6, 5, 3 or the <code>&quot;center&quot;</code> rasterizer converges it, interval 8 leaves other regions behind. Stale field with exact coverage, or loss of step after the shrink? Test: per-region step, or a step restart for regions above the median error.</li><li>Grid 512 on the districts did not collapse in 2500 iterations with floor 1e-5 (2.5 %); the multiresolution ladder with the new floor was not tried.</li><li>Floor 1/64 on the states is 10 times below the &quot;error = 0.57 x floor&quot; line that holds from 1/8 and from 1/512 down; reason unknown.</li><li>Counties and the multiresolution ladder were not run (3,108 regions); the shrink rule applies at every ladder level and the restart limit is unchanged.</li><li>Why the slow part decays linearly (section 3) is not analyzed; a floor much lower than the step needed for the tolerance would slow the lagging group. Not visible here: the states descent took 151 iterations.</li><li>Decision for the user: apply the one-constant fix before 3.0.0 (the issue is marked for 3.0.0). The prototype is uncommitted in the worktree <code>.claude/worktrees/agent-a65173f995d11261d</code> (<code>stepsize.py</code>, one <code>options.py</code> docstring line, <code>tests/test_flow_step_control.py</code>; 131 flow step, stall and rasterization tests pass; the wider flow test run was not finished).</li></ol>
+<h2>Files</h2>
+<p><code>data/harness.py</code> replaces <code>algorithm.StepController</code> with recording subclasses (<code>Floor</code>, <code>Prop</code>, <code>Grow</code>, <code>Phys</code>; <code>Phys</code> needs a one-line hook in <code>algorithm.py</code>, not part of the recommendation). Scripts: <code>q1_trace.py</code> (section 3), <code>q2_*.py</code> (section 4), <code>screen.py</code> and <code>q3_ladder.py</code> (section 5), <code>q4_regression.py</code> and <code>q4_grids.py</code> (section 6), <code>figures.py</code>. Run with <code>NUMBA_NUM_THREADS=2 PYTHONPATH=src python data/&lt;script&gt;.py states</code> from a carto-flow worktree. <code>figures.py</code> reads <code>/tmp/q1_states.npy</code>, which <code>q1_trace.py</code> writes. Results: the <code>*.json</code> files in <code>data/</code>.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

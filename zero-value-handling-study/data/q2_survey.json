@@ -1,0 +1,568 @@
+[
+ {
+  "case": "flow default (densified input)",
+  "family": "flow",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0009659723538211788,
+   "zero_type": "3",
+   "others_max_rel_err": 0.002655323953905775,
+   "total_area": 8.998692685983741,
+   "status": "converged",
+   "iterations": 127,
+   "max_log": 0.004045494697346511
+  },
+  "warnings": []
+ },
+ {
+  "case": "flow default (raw input)",
+  "family": "flow",
+  "outcome": "warns",
+  "measure": {
+   "zero_area": 0.0009535835730624914,
+   "zero_type": "3",
+   "others_max_rel_err": 0.02761188562592065,
+   "total_area": 8.950106076901982,
+   "status": "converged",
+   "iterations": 180,
+   "max_log": 0.0484160557643842
+  },
+  "warnings": [
+   "Input geometries contain a straight segment of length 1.0 (grid units), which exceeds 4 grid cells (0.0 each). Segments with no interior vertices cannot bend during the morph and may prevent convergence. Consider densifying the input with carto_flow.geo_utils."
+  ]
+ },
+ {
+  "case": "flow, region collapsed to a point",
+  "family": "flow",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "3",
+   "others_max_rel_err": 3.214384314276231e-11,
+   "total_area": 7.999999999880423,
+   "status": "converged",
+   "iterations": 1,
+   "max_log": 6.793666758125444e-11
+  },
+  "warnings": []
+ },
+ {
+  "case": "voronoi raster (power diagram)",
+  "family": "voronoi",
+  "outcome": "raises",
+  "error": "ValueError: all weights must be positive; zero or negative weights are not supported -- filter those rows out before calling",
+  "tb": "  File \"/home/fakl/carto-flow/.claude/worktrees/agent-aa150522c1c19f01f/src/carto_flow/voronoi_cartogram/fields/_base.py\", line 119, in __init__",
+  "warnings": []
+ },
+ {
+  "case": "voronoi raster geodesic",
+  "family": "voronoi",
+  "outcome": "raises",
+  "error": "ValueError: all weights must be positive; zero or negative weights are not supported -- filter those rows out before calling",
+  "tb": "  File \"/home/fakl/carto-flow/.claude/worktrees/agent-aa150522c1c19f01f/src/carto_flow/voronoi_cartogram/fields/_base.py\", line 119, in __init__",
+  "warnings": []
+ },
+ {
+  "case": "voronoi exact",
+  "family": "voronoi",
+  "outcome": "raises",
+  "error": "ValueError: all weights must be positive; zero or negative weights are not supported -- filter those rows out before calling",
+  "tb": "  File \"/home/fakl/carto-flow/.claude/worktrees/agent-aa150522c1c19f01f/src/carto_flow/voronoi_cartogram/fields/_base.py\", line 119, in __init__",
+  "warnings": []
+ },
+ {
+  "case": "voronoi raster, premorph flow",
+  "family": "voronoi",
+  "outcome": "raises",
+  "error": "ValueError: all weights must be positive; zero or negative weights are not supported -- filter those rows out before calling",
+  "tb": "  File \"/home/fakl/carto-flow/.claude/worktrees/agent-aa150522c1c19f01f/src/carto_flow/voronoi_cartogram/fields/_base.py\", line 119, in __init__",
+  "warnings": []
+ },
+ {
+  "case": "voronoi CVT (weights=None, control)",
+  "family": "voronoi",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.9792321337511606,
+   "zero_type": "3",
+   "others_max_rel_err": 0.1287520539049256,
+   "total_area": 9.0
+  },
+  "warnings": []
+ },
+ {
+  "case": "voronoi raster, value 1e-6 instead of 0",
+  "family": "voronoi",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 2.813242585132288e-07,
+   "zero_type": "3",
+   "others_max_rel_err": 3.126670378161833e-08,
+   "total_area": 9.0
+  },
+  "warnings": []
+ },
+ {
+  "case": "noncontiguous ref=densest multipart=group",
+  "family": "noncontiguous",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "3",
+   "others_max_rel_err": 0.0,
+   "total_area": 8.0
+  },
+  "warnings": []
+ },
+ {
+  "case": "noncontiguous ref=densest multipart=parts",
+  "family": "noncontiguous",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "3",
+   "others_max_rel_err": 0.0,
+   "total_area": 8.0
+  },
+  "warnings": []
+ },
+ {
+  "case": "noncontiguous ref=largest multipart=group",
+  "family": "noncontiguous",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "3",
+   "others_max_rel_err": 0.0,
+   "total_area": 8.0
+  },
+  "warnings": []
+ },
+ {
+  "case": "noncontiguous ref=largest multipart=parts",
+  "family": "noncontiguous",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "3",
+   "others_max_rel_err": 0.0,
+   "total_area": 8.0
+  },
+  "warnings": []
+ },
+ {
+  "case": "noncontiguous max_scale=None",
+  "family": "noncontiguous",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "3",
+   "others_max_rel_err": 0.0,
+   "total_area": 8.0
+  },
+  "warnings": []
+ },
+ {
+  "case": "split sequential fractions [.5,0,.5]",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "areas": [
+    0.5,
+    0.0,
+    0.5
+   ],
+   "empty": [
+    false,
+    true,
+    false
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "split treemap fractions [.5,0,.5]",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "areas": [
+    0.5,
+    0.0,
+    0.5
+   ],
+   "empty": [
+    false,
+    true,
+    false
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "shrink area fractions [.25,0,.75]",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "areas": [
+    0.2500325428868463,
+    0.0,
+    0.7499674571131537
+   ],
+   "empty": [
+    false,
+    true,
+    false
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "shrink shell fractions [.25,0,.75]",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "areas": [
+    0.06203612787793775,
+    0.0,
+    0.9379638721220622
+   ],
+   "empty": [
+    false,
+    true,
+    false
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "shrink isotropic fractions [.25,0,.75]",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "areas": [
+    0.2500325428868465,
+    0.0,
+    0.7499674571131535
+   ],
+   "empty": [
+    false,
+    true,
+    false
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "partition_geometries shrink norm=maximum",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0009977695342566588,
+   "empty": false,
+   "types": [
+    "Polygon"
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "partition_geometries shrink norm=sum",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0009977695342566588,
+   "empty": false,
+   "types": [
+    "Polygon"
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "partition_geometries shrink norm=None",
+  "family": "proportional",
+  "outcome": "raises",
+  "error": "ValueError: Row fractions exceed 1.0 at indices [0, 1, 2, 3, 5, 6, 7, 8] (sums: [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0]). Use normalization='row' to auto-normalize, or ensure input values sum to <= 1.0 per row.",
+  "tb": "  File \"/home/fakl/carto-flow/.claude/worktrees/agent-aa150522c1c19f01f/src/carto_flow/proportional_cartogram/partition.py\", line 385, in partition_geometries",
+  "warnings": []
+ },
+ {
+  "case": "partition_geometries split norm=maximum",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "empty": true,
+   "types": [
+    "Polygon"
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "partition_geometries split norm=sum",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "empty": true,
+   "types": [
+    "Polygon"
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "partition_geometries split norm=None",
+  "family": "proportional",
+  "outcome": "raises",
+  "error": "ValueError: Row fractions exceed 1.0 at indices [0, 1, 2, 3, 5, 6, 7, 8] (sums: [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0]). Use normalization='row' to auto-normalize, or ensure input values sum to <= 1.0 per row.",
+  "tb": "  File \"/home/fakl/carto-flow/.claude/worktrees/agent-aa150522c1c19f01f/src/carto_flow/proportional_cartogram/partition.py\", line 385, in partition_geometries",
+  "warnings": []
+ },
+ {
+  "case": "partition_geometries shrink 2 columns, one zero row",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0009977695342566588,
+   "empty": false,
+   "types": [
+    "Polygon"
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "generate_dot_density",
+  "family": "proportional",
+  "outcome": "ok",
+  "measure": {
+   "n_dots_total": 800,
+   "n_in_zero_region": 0
+  },
+  "warnings": []
+ },
+ {
+  "case": "centroid_cartogram",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 2.220446049250313e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "dorling_cartogram",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 2.220446049250313e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "demers_cartogram",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 2.220446049250313e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "geographic_cartogram",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 2.220446049250313e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "dorling_grouped_cartogram",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 2.220446049250313e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "create_symbol_cartogram layout=centroid",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 4.440892098500626e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "create_symbol_cartogram layout=packing",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 2.220446049250313e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "create_symbol_cartogram layout=flow_density",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 2.220446049250313e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "create_symbol_cartogram layout=packing, size_scale=log",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 2.220446049250313e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "create_symbol_cartogram layout=packing, size_scale=linear",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 2.220446049250313e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "create_symbol_cartogram layout=tiles, tile_count=n",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "n_rows": 32,
+   "rows_with_n_zero": 0,
+   "rows_with_n_4": 32,
+   "tile_area": [
+    0.255102
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "create_symbol_cartogram layout=tiles, size=v",
+  "family": "symbol",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0,
+   "zero_type": "Polygon",
+   "empty": false,
+   "others_area_spread": 4.440892098500626e-16
+  },
+  "warnings": []
+ },
+ {
+  "case": "voronoi workaround: zero row dropped, boundary=full union",
+  "family": "voronoi",
+  "outcome": "ok",
+  "measure": {
+   "rows": 8,
+   "union_area": 9.0,
+   "areas": [
+    1.125,
+    1.125,
+    1.125,
+    1.125,
+    1.125,
+    1.125,
+    1.125,
+    1.125
+   ]
+  },
+  "warnings": []
+ },
+ {
+  "case": "compact_coverage target_areas=v (array)",
+  "family": "compaction",
+  "outcome": "raises",
+  "error": "ValueError: invalid input: Value is missing, infinite, negative or zero in 1 row: 4. Fix or drop these rows.",
+  "tb": "  File \"/home/fakl/carto-flow/.claude/worktrees/agent-aa150522c1c19f01f/src/carto_flow/geo_utils/validity.py\", line 130, in raise_for_errors",
+  "warnings": []
+ },
+ {
+  "case": "compact_coverage target_areas='v'",
+  "family": "compaction",
+  "outcome": "raises",
+  "error": "ValueError: invalid input: Value is missing, infinite, negative or zero in 1 row: 4. Fix or drop these rows.",
+  "tb": "  File \"/home/fakl/carto-flow/.claude/worktrees/agent-aa150522c1c19f01f/src/carto_flow/geo_utils/validity.py\", line 130, in raise_for_errors",
+  "warnings": []
+ },
+ {
+  "case": "compact_coverage target_areas, 1e-3 instead of 0",
+  "family": "compaction",
+  "outcome": "warns",
+  "measure": {
+   "zero_area": 0.005092001191212573,
+   "zero_type": "3",
+   "others_max_rel_err": 0.0005749181633080136,
+   "total_area": 9.004895836906769
+  },
+  "warnings": [
+   "1 of 9 regions miss their area by more than 1% (worst: row 4, 1710.5%).",
+   "overflow encountered in multiply",
+   "target_areas changes the area of 1 of 9 regions by more than a factor of 1.5 (most: row 4, 0.00 times its area). Expect distorted shapes and changed neighbors; compact_coverage is meant for areas that are already close, for example after a flow cartogram."
+  ]
+ },
+ {
+  "case": "compact_coverage on flow output (target_areas=None)",
+  "family": "compaction",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 0.0009659723544977131,
+   "zero_type": "3",
+   "others_max_rel_err": 0.0026553239639980353,
+   "total_area": 8.998692686038032
+  },
+  "warnings": []
+ },
+ {
+  "case": "compact_coverage target_areas=None (control)",
+  "family": "compaction",
+  "outcome": "ok",
+  "measure": {
+   "zero_area": 1.0000000000279032,
+   "zero_type": "3",
+   "others_max_rel_err": 0.11111111116487249,
+   "total_area": 8.99999999968956
+  },
+  "warnings": []
+ }
+]
