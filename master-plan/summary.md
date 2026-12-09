@@ -82,7 +82,7 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
 | [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2; PR 238 open 2026-12-09 |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
-| [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0; study done 2026-12-09, report [flow-plateau-study](https://bright-fakl.github.io/carto-flow-dev/flow-plateau-study/): lower `stepsize.FLOOR` from 0.125 to 1e-5 (plus `RESTART_FLOOR`), prototype in a worktree; checked on the #123 case set 2026-12-09 (34 of 36 cases identical, one better, one slower: tight multiresolution districts 334 against 280 iterations); the capped-step alternative is slower on coarse grids and not ready; your decision to implement as a PR |
+| [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0; study done, report [flow-plateau-study](https://bright-fakl.github.io/carto-flow-dev/flow-plateau-study/): one constant `stepsize.FLOOR = 1e-5` (restart limit included); untested cases run 2026-12-09, no run that converges today stops converging; your decision to open the PR |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
 | [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks | after 3.0.0 |

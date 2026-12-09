@@ -204,6 +204,29 @@
 <p><strong>Other floors.</strong> 1/64 and 1e-3 match 1e-5 on the cases tried except the tightest one: states at 1e-6 stall at 0.001 %, where 1e-5 converges.</p>
 <p><strong>Capped step.</strong> Not stuck, but slow on coarse grids: districts grid 128 at 0.2 %/0.4 % converges after 1238 (alpha 1) and 642 (alpha 2) iterations against 210, and at default tolerances after 521 and 293 against 118. Within a 300 iteration budget the multiresolution districts runs end at 12 to 30 %. Anisotropy runs take up to 2.5 times as many iterations. Inference: for regions of a few cells the rasterized density responds weakly, so a step proportional to the field makes slow progress where a step of fixed length does not. The cap also ignores the magnitude change that anisotropy applies to the field.</p>
 <p><strong>Conclusion.</strong> The floor change is safe to ship on the evidence of this set, with one known cost (the tight multiresolution districts case, 19 % more iterations, lower error). The capped step is not ready; it would need a different rule far from the target before it could replace the controller. Recommendation for #202: lower the floor to 1e-5 with <code>RESTART_FLOOR = 0.125</code>, and state the changed multiresolution behavior in the CHANGELOG.</p>
+<h2>10. Cases left untested, and the restart limit</h2>
+<p>Scripts <code>data/q8_untested_cases.py</code> (groups <code>counties</code>, <code>quadtree</code>, <code>modulators</code>, <code>prescale</code>, <code>grid1024</code>) and <code>data/q8_restart.py</code>; results <code>data/q8_*.json</code>. Variants: current (floor and restart limit 0.125), floor 1e-5 (restart limit 0.125), single (one constant 1e-5 for both). Default settings unless stated, <code>n_iter</code> 500 to 1000.</p>
+<p><strong>Measured, floor 1e-5 against current</strong> (28 cases):</p>
+<table>
+<tr><th>group</th><th>cases</th><th>result</th></tr>
+<tr><td>counties (3,108; grid 256, 512, multiresolution; default and 1 %/2 %)</td><td>6</td><td>identical. None converges today (maximum error 856 % and more, regions far below a cell); the runs stall or end before the step is ever shrunk</td></tr>
+<tr><td>quadtree windows (<code>validity=&quot;repair-quadtree&quot;</code>)</td><td>4</td><td>3 identical (districts 0.1 %/0.2 % converges in neither); states 0.1 %/0.2 % takes 160 iterations instead of 260</td></tr>
+<tr><td>density modulators (border extension, smoothing)</td><td>8</td><td>identical (border extension on the districts stalls at 98 % in both)</td></tr>
+<tr><td><code>prescale_components</code></td><td>6</td><td>5 identical; states with Alaska and Hawaii at 0.1 %/0.2 % takes the same 73 iterations and ends at 0.17 % instead of 0.09 %</td></tr>
+<tr><td>grid 1024 (states, districts)</td><td>4</td><td>identical</td></tr>
+</table>
+<p>No run that converges today stops converging. No run takes more iterations.</p>
+<p><strong>Restart limit.</strong> The limit is <code>max(score / 10, restart floor)</code> during the first cycle of a run. The score is <code>max(mean error / tolerance, max error / tolerance)</code> on the same errors as the convergence test (including the <code>area_tol_cells</code> excusal), and a run stops as soon as both are below 1; <code>wait_for_lagging_regions</code> only changes which iterate is kept. So after the first iteration, a run that continues has a score of at least 1 and <code>score / 10</code> of at least 0.1. The restart floor of 0.125 can matter only between 0.1 and 0.125, and for the first iteration of an input that is already converged.</p>
+<p>Measured on the continuation and multiresolution cases (<code>n_iter</code> 500): floor 1e-5 and single give the same iterations except where noted.</p>
+<table>
+<tr><th>case</th><th>current</th><th>floor 1e-5</th><th>single</th></tr>
+<tr><td>multiresolution, 5 cases</td><td>71, 74, 134, 203, 280</td><td>same, last one 334</td><td>same as floor 1e-5</td></tr>
+<tr><td>continuation to a tighter tolerance, 4 cases</td><td>3, 8, 13, 15</td><td>same</td><td>same (one ends at 0.188 % instead of 0.195 %)</td></tr>
+<tr><td>states 0.1 %/0.2 % restarted at the same tolerance</td><td>3 it, 0.142 %</td><td>3 it, 0.142 %</td><td>1 it, 0.032 %</td></tr>
+<tr><td>districts, same</td><td>9 it, 0.117 %</td><td>9 it, 0.117 %</td><td>1 it, 0.189 %</td></tr>
+</table>
+<p>With the 0.125 restart floor, a restart from an already converged result takes a first step that pushes it out of tolerance, and the run needs 3 to 9 iterations to return. With one constant it stops after one small step.</p>
+<p><strong>Recommendation.</strong> Use one constant, <code>FLOOR = 1e-5</code>, for the shrink floor and the restart limit, and drop <code>RESTART_FLOOR</code>. This replaces the two-constant proposal of sections 1 and 9. The multiresolution districts run at 0.2 %/0.4 % stays the one slower case (334 iterations against 280).</p>
 <h2>Files</h2>
 <p><code>data/harness.py</code> replaces <code>algorithm.StepController</code> with recording subclasses (<code>Floor</code>, <code>Prop</code>, <code>Grow</code>, <code>Phys</code>; <code>Phys</code> needs a one-line hook in <code>algorithm.py</code>, not part of the recommendation). Scripts: <code>q1_trace.py</code> (section 3), <code>q2_*.py</code> (section 4), <code>screen.py</code> and <code>q3_ladder.py</code> (section 5), <code>q4_regression.py</code> and <code>q4_grids.py</code> (section 6), <code>figures.py</code>. Run with <code>NUMBA_NUM_THREADS=2 PYTHONPATH=src python data/&lt;script&gt;.py states</code> from a carto-flow worktree. <code>figures.py</code> reads <code>/tmp/q1_states.npy</code>, which <code>q1_trace.py</code> writes. Results: the <code>*.json</code> files in <code>data/</code>.</p>
 

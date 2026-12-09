@@ -205,6 +205,37 @@ Measured, 36 cases with a convergence target (the 5 late-phase cases are exclude
 
 **Conclusion.** The floor change is safe to ship on the evidence of this set, with one known cost (the tight multiresolution districts case, 19 % more iterations, lower error). The capped step is not ready; it would need a different rule far from the target before it could replace the controller. Recommendation for #202: lower the floor to 1e-5 with `RESTART_FLOOR = 0.125`, and state the changed multiresolution behavior in the CHANGELOG.
 
+## 10. Cases left untested, and the restart limit
+
+Scripts `data/q8_untested_cases.py` (groups `counties`, `quadtree`, `modulators`, `prescale`, `grid1024`) and `data/q8_restart.py`; results `data/q8_*.json`. Variants: current (floor and restart limit 0.125), floor 1e-5 (restart limit 0.125), single (one constant 1e-5 for both). Default settings unless stated, `n_iter` 500 to 1000.
+
+**Measured, floor 1e-5 against current** (28 cases):
+
+| group | cases | result |
+|---|---|---|
+| counties (3,108; grid 256, 512, multiresolution; default and 1 %/2 %) | 6 | identical. None converges today (maximum error 856 % and more, regions far below a cell); the runs stall or end before the step is ever shrunk |
+| quadtree windows (`validity="repair-quadtree"`) | 4 | 3 identical (districts 0.1 %/0.2 % converges in neither); states 0.1 %/0.2 % takes 160 iterations instead of 260 |
+| density modulators (border extension, smoothing) | 8 | identical (border extension on the districts stalls at 98 % in both) |
+| `prescale_components` | 6 | 5 identical; states with Alaska and Hawaii at 0.1 %/0.2 % takes the same 73 iterations and ends at 0.17 % instead of 0.09 % |
+| grid 1024 (states, districts) | 4 | identical |
+
+No run that converges today stops converging. No run takes more iterations.
+
+**Restart limit.** The limit is `max(score / 10, restart floor)` during the first cycle of a run. The score is `max(mean error / tolerance, max error / tolerance)` on the same errors as the convergence test (including the `area_tol_cells` excusal), and a run stops as soon as both are below 1; `wait_for_lagging_regions` only changes which iterate is kept. So after the first iteration, a run that continues has a score of at least 1 and `score / 10` of at least 0.1. The restart floor of 0.125 can matter only between 0.1 and 0.125, and for the first iteration of an input that is already converged.
+
+Measured on the continuation and multiresolution cases (`n_iter` 500): floor 1e-5 and single give the same iterations except where noted.
+
+| case | current | floor 1e-5 | single |
+|---|---|---|---|
+| multiresolution, 5 cases | 71, 74, 134, 203, 280 | same, last one 334 | same as floor 1e-5 |
+| continuation to a tighter tolerance, 4 cases | 3, 8, 13, 15 | same | same (one ends at 0.188 % instead of 0.195 %) |
+| states 0.1 %/0.2 % restarted at the same tolerance | 3 it, 0.142 % | 3 it, 0.142 % | 1 it, 0.032 % |
+| districts, same | 9 it, 0.117 % | 9 it, 0.117 % | 1 it, 0.189 % |
+
+With the 0.125 restart floor, a restart from an already converged result takes a first step that pushes it out of tolerance, and the run needs 3 to 9 iterations to return. With one constant it stops after one small step.
+
+**Recommendation.** Use one constant, `FLOOR = 1e-5`, for the shrink floor and the restart limit, and drop `RESTART_FLOOR`. This replaces the two-constant proposal of sections 1 and 9. The multiresolution districts run at 0.2 %/0.4 % stays the one slower case (334 iterations against 280).
+
 ## Files
 
 `data/harness.py` replaces `algorithm.StepController` with recording subclasses (`Floor`, `Prop`, `Grow`, `Phys`; `Phys` needs a one-line hook in `algorithm.py`, not part of the recommendation). Scripts: `q1_trace.py` (section 3), `q2_*.py` (section 4), `screen.py` and `q3_ladder.py` (section 5), `q4_regression.py` and `q4_grids.py` (section 6), `figures.py`. Run with `NUMBA_NUM_THREADS=2 PYTHONPATH=src python data/<script>.py states` from a carto-flow worktree. `figures.py` reads `/tmp/q1_states.npy`, which `q1_trace.py` writes. Results: the `*.json` files in `data/`.
