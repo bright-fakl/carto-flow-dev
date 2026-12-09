@@ -30,7 +30,6 @@ main (tiles layout, options, compaction and to_geojson are merged)
  |      removal PR 1 (tiles parity) -> PR 2 (decouple, legacy load) -> PR 3 (consumers) -> PR 4 (remove)
  |                                                                                          -> PR 5 (migration guide)
  |      #218 export/apply -> editor repository
- |- 205 contiguity speedup (decide after removal D4)
  '- #202 flow plateau, symbol benchmarks (after PR 4), comparison run, release
 ```
 
@@ -68,7 +67,6 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | item | state | needs | links |
 |---|---|---|---|
 | PR [#237](https://github.com/bright-fakl/carto-flow/pull/237) fixes issues [#230](https://github.com/bright-fakl/carto-flow/issues/230) and [#231](https://github.com/bright-fakl/carto-flow/issues/231) (zero-size islands in the tiles layout) | merged 2026-12-09 (squash `baabe09`), #230 and #231 closed; the flow cartogram now accepts a region collapsed to a point with value zero, `TileLayout` pre-morph is not skipped; the wording of #231 (zero tile counts) could not be reproduced on `main`, the fix covers the zero-area piece | nothing | [tiles-zero-size-fixes-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-zero-size-fixes-pr/) |
-| PR [#205](https://github.com/bright-fakl/carto-flow/pull/205) `repair_contiguity` follows only chains that can still reach the main body (fixes #191) | open; not merged into `main`, head kept as the tag `archive/repair-contiguity-search` | decide at C7 (after C4): a trimmed version for Voronoi only if measured, otherwise close; [report](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) | |
 | PR [#232](https://github.com/bright-fakl/carto-flow/pull/232) compact-regions how-to and widened stickiness range (border cost 1 to 5) | closed 2026-12-09, superseded by #233 | decision after the study: ship compaction as is (documented as experimental), as a minimal fix, or redesigned; parameter study: [compaction-parameter-study](https://bright-fakl.github.io/carto-flow-dev/compaction-parameter-study/); redesign study done on Opus 5.5 ([compaction-redesign-study](https://bright-fakl.github.io/carto-flow-dev/compaction-redesign-study/)); recommends ZC2 (continuous release with continuation, `release` parameter, border cost 2 - stickiness); follow-up study ([compaction-followup-study](https://bright-fakl.github.io/carto-flow-dev/compaction-followup-study/)): M dropped, stickiness kept, optional coast floor, ZC2 run time 2 to 10 s alone; decisions 2026-12-08: implement ZC2 (new PR, supersedes the widened range of this PR), keep stickiness (border cost 2 - stickiness), include the bit-exact speed-ups, coast floor in a follow-up PR, M dropped; implementation: PR [#233](https://github.com/bright-fakl/carto-flow/pull/233) merged 2026-12-09 after review (docs rewritten for non-experts, code commented), report [compaction-zc2-pr](https://bright-fakl.github.io/carto-flow-dev/compaction-zc2-pr/); issues [#234](https://github.com/bright-fakl/carto-flow/issues/234) (cuts not nested in `release`; measurement done) and [#235](https://github.com/bright-fakl/carto-flow/issues/235) (run time at strength 1); coast floor: PR [#236](https://github.com/bright-fakl/carto-flow/pull/236) merged 2026-12-09; the compaction study pages are closed as led-to #233/#236, report [compaction-coast-floor-pr](https://bright-fakl.github.io/carto-flow-dev/compaction-coast-floor-pr/); penalty-force study [compaction-coast-floor-penalty-study](https://bright-fakl.github.io/carto-flow-dev/compaction-coast-floor-penalty-study/): hinge meets the floor, only a quadratic spring releases interior borders (decision open); release x floor study [compaction-floor-release-study](https://bright-fakl.github.io/carto-flow-dev/compaction-floor-release-study/): independent controls, hinge adopted in #236 (decision 2026-12-09) | [compact-how-to-pr](https://bright-fakl.github.io/carto-flow-dev/compact-how-to-pr/) |
 | Issue 220 save/load for Voronoi and noncontiguous | issue | not scheduled | [#220](https://github.com/bright-fakl/carto-flow/issues/220) |
 
@@ -83,10 +81,7 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
 | [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2; started 2026-12-09 in a separate session |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
-| [#208](https://github.com/bright-fakl/carto-flow/issues/208) one tile algorithm | implemented by the merged tiles layout; to be closed |
 | [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0; study agent running 2026-12-09 (report flow-plateau-study) |
-| [#198](https://github.com/bright-fakl/carto-flow/issues/198) grid margin tiles | closes with C4; the attempts are the archive tags of #206 and #207 |
-| [#191](https://github.com/bright-fakl/carto-flow/issues/191) repair_contiguity | decided at C7 |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
 | [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks | after 3.0.0 |
@@ -94,13 +89,12 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#92](https://github.com/bright-fakl/carto-flow/issues/92), [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#89](https://github.com/bright-fakl/carto-flow/issues/89), [#79](https://github.com/bright-fakl/carto-flow/issues/79), [#75](https://github.com/bright-fakl/carto-flow/issues/75) | after 3.0.0 |
 | [#80](https://github.com/bright-fakl/carto-flow/issues/80) comparison | the run is part of the release |
 
-PR #205 is in the list of other open PRs. The isotile repository has no open PR or issue; isotile 0.1.0 is released.
+The isotile repository has no open PR or issue; isotile 0.1.0 is released.
 
 ## 5. Not verified when this page was written
 
 - Time and decisions of the remaining flow work (#202).
 - The state of the isotile GUI issues (#9, #4, #6) in the `isohedral-tiling-ui` repository.
-- Whether PR 205 still merges cleanly into `main`.
 
 ## 6. Where things live
 
