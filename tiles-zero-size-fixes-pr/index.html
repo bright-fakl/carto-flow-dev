@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #237: &quot;TileLayout: zero-size islands and pre_morph&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #237: &quot;TileLayout: zero-size islands and pre_morph&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/237">https://github.com/bright-fakl/carto-flow/pull/237</a></dd>
+<dt>Branch</dt><dd>fix/zero-size-tiles-230-231</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-09 14:00</dd>
+<dt>Before</dt><dd>main at 245a7b5</dd>
+<dt>After</dt><dd>fix/zero-size-tiles-230-231 (two commits)</dd>
+<dt>Inputs</dt><dd>a 2 x 2 grid of squares plus a disconnected fifth region with size 0, size sizing with pre_scale=True, TileLayout with pre_morph False and True.</dd>
+</dl>
+<p class="desc">Two fixes for regions that pre_scale collapses to zero area: the coast computation of the tiles layout no longer raises IndexError, and pre_morph is skipped instead of dividing by zero in the flow cartogram.</p>
+<h2>Change</h2>
+<ul><li><strong>#230, <code>IndexError</code> in <code>_outline_points</code>.</strong> <code>pre_scale</code> collapses a zero-value island to zero area. <code>_coasts</code> in <code>layouts/tiles/_single.py</code> samples the outline of every region, and a collapsed region has no outline. A region without an outline now gets coast share 0 and a zero coast direction, and keeps its tile. Reproduced with <code>size</code> sizing and <code>pre_scale=True</code> on a disconnected map; not reproduced with <code>tile_count</code>, where a zero-count region gets no tiles.</li><li><strong>#231, divide by zero with <code>pre_morph=True</code>.</strong> <code>TileLayout._working_geometries</code> passed the collapsed piece to the flow cartogram, which divides the value by the area (<code>workflow.py</code>). The layout caught the exception and reported <code>pre_morph failed</code> as a <code>UserWarning</code>. When any piece has zero area, <code>pre_morph</code> is now skipped and the unmorphed pieces are used, the same fallback as for fewer than two pieces. <code>flow_cartogram/workflow.py</code> is unchanged: a direct flow call with a zero-area geometry still divides by zero.</li><li>Zero values are treated as valid elsewhere in the library (a zero-size symbol keeps its row), so a <code>ValueError</code> was not chosen.</li></ul>
+<h2>Verification</h2>
+<ul><li>Tests that fail before and pass after (confirmed by reverting the source change): <code>test_region_without_outline_has_no_coast[collapsed0/collapsed1]</code>, <code>test_pre_scale_with_collapsed_island_assigns_every_region</code>, <code>TestCollapsedComponent::test_tiles_handles_collapsed_component[False/True]</code>. The <code>True</code> case fails before the fix with the <code>pre_morph failed (divide by zero encountered in divide)</code> warning.</li><li>Full suite: 2239 passed, 2 skipped, 4 xfailed. ruff check, ruff format and mypy are clean.</li></ul>
+<h2>Open points</h2>
+<ul><li>Issue #231 names zero or all-zero <code>tile_count</code> or sizing values. The agent could not reproduce a warning for those on <code>main</code> without a zero-area piece: an all-zero <code>size</code> returns the geometries unchanged from <code>pre_scale</code>, and an all-zero <code>tile_count</code> raises <code>ValueError</code> in <code>prepare_layout_data</code> before the layout runs. The PR fixes the cause that it could reproduce, the zero-area piece. If the issue came from a state that no longer exists on <code>main</code>, &quot;Fixes #231&quot; is accurate for the code path found, not for the wording of the issue.</li><li>A flow cartogram called directly with a zero-area geometry still divides by zero.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
