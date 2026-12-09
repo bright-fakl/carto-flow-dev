@@ -18,14 +18,22 @@ Investigation only: nothing under `src/` changed on `main`. Labels: **Measured**
 
 ## 1. Summary and recommendation
 
-**Recommendation.** Lower `stepsize.FLOOR` from 0.125 to 1e-5 and keep the first-steps limit of a restart at 0.125 as a new constant `RESTART_FLOOR`. The shrink rule, its threshold, its strength and its dead band stay. The dead band (10 % of `log2(1 + max_tol)`) already stops the shrinking when the errors no longer alternate. No option and no default changes; only the docstring of `adaptive_dt` changes ("down to `dt * 1e-5`").
+**Recommendation** (checked against the #123 case set, section 9). Lower `stepsize.FLOOR` from 0.125 to 1e-5 and keep the first-steps limit of a restart at 0.125 as a new constant `RESTART_FLOOR`. The shrink rule, its threshold, its strength and its dead band stay. The dead band (10 % of `log2(1 + max_tol)`) already stops the shrinking when the errors no longer alternate. No option and no default changes; only the docstring of `adaptive_dt` changes ("down to `dt * 1e-5`").
 
 Measured:
 
 - **Cause.** At the floor the error is proportional to the step. Floor 0.125 gives 0.05 to 0.17 % on the states, floor 1/64 gives 0.001 %, floor 1e-3 gives 0.0005 %, and floor 1e-5 converges to 1e-6 (the step ends at 1.9e-4 of `dt`, so the floor itself is not reached).
 - **Effect.** States, tolerances 1e-6: converged after 151 iterations, 0.3 s (default: 0.049 % after 2560 iterations, 8.5 s). Grids 128 and 512: 101 and 254 iterations.
-- **No regression.** At the default tolerances, 1 %/2 % and 0.1 %/1 % on states and districts, and at 0.01 %/0.1 % on districts, the runs never reach 0.125 and the result is identical (same iterations, same coordinates). Only runs that reach the floor change: states at 0.01 %/0.1 % converge after 138 iterations instead of stalling after 280.
+- **Runs that never reach the old floor are unchanged** (same iterations, same coordinates). On the wider case set of #123 (section 9), 34 of 36 converging cases are identical, one is better, and one is slower: the multiresolution districts run at 0.2 %/0.4 % needs 334 iterations instead of 280, with a lower final error (0.196 % against 0.378 %). The default budget is `n_iter=500`.
 - **Not fixed.** Districts (grid 256, recompute interval 10) end at 1.0e-3 % instead of 2.6e-2 %. Two California districts hold the error at +1.5e-5 (log2), constant for 1300 iterations, with no sign alternation. Recompute interval 6, 5 or 3, or `density_rasterization="center"`, converge the same run in 178 to 274 iterations; interval 8 leaves other regions behind. The mechanism is not established.
+
+## History of the floor
+
+- 2026-10-09: `dt / 8` first appears in an exploration brief as an example ("floor at some minimum, e.g. dt/8"); the prototypes copied it.
+- 2026-10-11: floors of 1/4, 1/8 and 1/16 were compared for the first controller, which let the step grow back. 1/8 and 1/16 gave the same iteration counts and 1/16 oscillated less near the target (median 0.07 % against 0.14 %); 1/8 was kept as the more conservative value.
+- 2026-10-11, merged in #123: the rule changed to shrink only. The floor carried over; no new comparison of floor values is recorded.
+
+The floor was not derived. It does limit the damage of a shrink that fires too early, since the step never grows back; #123 saw early firing with a more sensitive trigger and on anisotropy runs.
 
 ## 2. Questions
 
@@ -172,6 +180,30 @@ All runs end within the tolerance, but the current step overshoots further past 
 - A new run started from the stuck geometry at the same grid size converges in 24 iterations. The new run has slightly different grid bounds, so the stuck state depends on how the grid lies over the regions. (Grid 384 from the same state did not converge in 1000 iterations, ending at 5e-4 %.)
 
 **Inference.** The residual is the component of the error that the vertex motion cannot remove at this grid alignment, for regions only a few cells wide. The level (about 1e-3 %) is far below the default tolerances; no fix is proposed for it.
+
+## 9. Check on the #123 case set
+
+41 cases from the adaptive step work (#123): anisotropy at `dt` 0.4 to 0.8, states and districts at grids 128 to 512 with default and tight tolerances, multiresolution, continuation from a converged result, and late-phase runs with unreachable tolerances. Variants: current (floor 1/8), floor 1e-5, and the capped step of section 8 with alpha 1 and 2 (floor 1/8). Script and results: `data/q7_case_set.py`, `.json`; diagnostics: `data/q7_diag_*.py`. Counties, quadtree windows, density modulators, prescale and grid 1024 were not tested.
+
+Measured, 36 cases with a convergence target (the 5 late-phase cases are excluded):
+
+| variant | identical to current | not converged within the budget | iterations against current, median / worst |
+|---|---|---|---|
+| floor 1e-5 | 34 | 1 | 1.0 / 1.0 among converged cases |
+| capped step, alpha 1 | 0 | 4 | 1.6 / 7.0 among converged cases |
+| capped step, alpha 2 | 0 | 4 | 1.15 / 2.5 among converged cases |
+
+**Floor 1e-5.**
+
+- Better: districts grid 128 at 0.2 %/0.4 % (180 iterations against 210, error 0.32 % against 0.37 %).
+- Worse: multiresolution districts at 0.2 %/0.4 %. The run does not converge within the 300 iterations per level used here (3.5 %); with 1000 it converges at 334 with 0.196 % (current: 280, 0.378 %). The step fraction falls below 0.1 at iteration 244 and ends at 0.076, so the approach is slower. Floors of 1/16, 1/32, 1/64 and 1e-3 behave the same way on this case.
+- Late phase: with tolerances of 1e-6 the runs converge (151 and 110 iterations), where the current floor runs all 300 at 0.07 % and 0.11 %. The large values in the late-phase column of `q7_case_set.json` (up to 106 %) are an artifact: that metric takes the last 50 iterations, which for a run that converges early are still the descent. They are not oscillations or failures.
+
+**Other floors.** 1/64 and 1e-3 match 1e-5 on the cases tried except the tightest one: states at 1e-6 stall at 0.001 %, where 1e-5 converges.
+
+**Capped step.** Not stuck, but slow on coarse grids: districts grid 128 at 0.2 %/0.4 % converges after 1238 (alpha 1) and 642 (alpha 2) iterations against 210, and at default tolerances after 521 and 293 against 118. Within a 300 iteration budget the multiresolution districts runs end at 12 to 30 %. Anisotropy runs take up to 2.5 times as many iterations. Inference: for regions of a few cells the rasterized density responds weakly, so a step proportional to the field makes slow progress where a step of fixed length does not. The cap also ignores the magnitude change that anisotropy applies to the field.
+
+**Conclusion.** The floor change is safe to ship on the evidence of this set, with one known cost (the tight multiresolution districts case, 19 % more iterations, lower error). The capped step is not ready; it would need a different rule far from the target before it could replace the controller. Recommendation for #202: lower the floor to 1e-5 with `RESTART_FLOOR = 0.125`, and state the changed multiresolution behavior in the CHANGELOG.
 
 ## Files
 
