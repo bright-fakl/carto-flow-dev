@@ -61,7 +61,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 ### F. After 3.0.0
 
-#209 nested group cartogram; #163, #164 rectangles; #135 water landmarks; #113 other cartogram benchmarks; #92 audience and web app; #90 anisotropy; #89 sphere; #79 rubber sheet; #75 GSM solver (report exploration-overview is on hold for it); #220.
+#209 nested group cartogram; #163, #164 rectangles; #135 water landmarks; #113 other cartogram benchmarks; #92 audience and web app; #90 anisotropy; #89 sphere (investigation done: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/); recommended first steps: sphere helpers, per-region LAEA, flow on the cylindrical equal-area grid with a Laplace-Beltrami solver; awaiting your decision whether it belongs in 3.0); #79 rubber sheet; #75 GSM solver (report exploration-overview is on hold for it); #220.
 
 ### Other open PRs and issues
 

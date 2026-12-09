@@ -1,0 +1,243 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Cartograms on the sphere&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Cartograms on the sphere&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, voronoi, symbol, proportional, noncontiguous</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../exploration-overview/index.html">GSM solver evaluation: overview and conclusions</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">https://github.com/bright-fakl/carto-flow/issues/89</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Created</dt><dd>2026-12-09 15:00</dd>
+<dt>Before</dt><dd>main at 245a7b5, no sphere support (geographic input only triggers a warning)</dd>
+<dt>After</dt><dd>scratch scripts only (data/); the library is unchanged</dd>
+<dt>Inputs</dt><dd>Natural Earth world countries (175 regions for the population variable, Antarctica dropped; 177 with the synthetic variable area x 2^U(-1,1)), spherical areas on the authalic sphere R = 6371007.181 m with pyproj Geod; synthetic spherical caps for the diffusion experiment.</dd>
+</dl>
+<p class="desc">How each carto-flow cartogram can be produced for global data with spherical areas that match the targets, by an equal-area projection or by a native sphere algorithm; recommended route per cartogram, measured round-trip errors, and a first implementation plan.</p>
+<p>Investigation only: nothing under <code>src/</code> changed. Labels: <strong>[measured]</strong> by an experiment in <code>data/</code>, <strong>[lit]</strong> from the literature or documentation (source given), <strong>[inference]</strong> reasoning that was not tested.</p>
+<h2>1. Summary and recommendation</h2>
+<p><strong>Core fact [measured].</strong> On an equal-area projection, a planar cartogram that stays inside the projection domain can be mapped back to the sphere with exact areas: densify the edges in the plane, then inverse-project. Round-trip error on the world map: mean 0.001 to 0.009 %, max 0.01 to 0.22 % (Lambert cylindrical, Mollweide and Eckert IV, 25 km densification). A projection that is not equal-area gives large errors: Robinson mean 16 %, max 63 %; longitude and latitude used as plane coordinates mean 38 %, max 215 %.</p>
+<p><strong>Two failures of the plain planar route [measured].</strong></p>
+<ol><li><strong>Vertices leave the projection domain.</strong> Such a point has no inverse, so the region cannot be put back on the sphere. With the population variable 2 to 8 regions are affected (China, Russia, Mongolia and Kazakhstan on Lambert cylindrical; Fiji, Russia, China and Japan on Mollweide). A mild synthetic variable still leaves 3 regions without an inverse on every equal-area projection.</li><li><strong>The antimeridian tears.</strong> The points at longitude -180 and +180 are one point on the sphere, but they move independently in the plane. After inverse projection they are 85 to 740 km apart (median), up to 3100 km.</li></ol>
+<p><strong>Fix for both, cylindrical equal-area only [measured].</strong> Use the Lambert cylindrical equal-area rectangle exactly, without margin: periodic FFT in longitude, reflecting (DCT, Neumann) boundary at the two pole lines, polygon copies shifted by plus and minus 2 pi R for rasterization, periodic interpolation of the velocity, and each ring unwrapped so that its edges take the short way in x. Result: 0 regions without inverse, 0 vertices beyond the pole lines, and a seam that is glued by construction.</p>
+<p><strong>A native sphere solver at the price of the planar one [measured].</strong> On the same grid (its cells are equal-area on the sphere) the planar Laplacian can be replaced by the Laplace-Beltrami operator: FFT in longitude plus one tridiagonal solve in latitude per wavenumber. It needs only numpy and scipy. It ran end to end on the world population data: 0 regions without inverse, round-trip error max 0.011 %, convergence like the planar solver.</p>
+<p><strong>Recommendation, in order of value per effort</strong></p>
+<ol><li><strong>Sphere helpers (2 to 3 days).</strong> Shared helpers: project to an equal-area CRS on the authalic sphere, inverse-project with densification and antimeridian handling, spherical area and a spherical area check.</li><li><strong>Per-region local Lambert azimuthal equal-area (LAEA) (1 to 2 days on top of 1).</strong> For cartograms that act on each region alone: noncontiguous (Olson), proportional split and shrink, dot density. Areas are exact, there is no seam (also for multipart regions split at +-180), and shape distortion is low.</li><li><strong>Flow cartogram on the sphere (5 to 8 days).</strong> Cylindrical equal-area coordinates with the Laplace-Beltrami solver, geographic input, lon/lat output, spherical error metrics. This answers issue 89 without a spherical-harmonics dependency.</li><li><strong>Voronoi on an equal-area projection (documentation only).</strong> It works now when the boundary lies inside the domain; cells cannot cross the seam.</li><li><strong>Later, on demand:</strong> native spherical power diagram (3 to 5 days without coastline clipping, +5 with); spherical circle packing for the symbol layouts (4 to 6 days); HEALPix or ISEA tile layout (5 to 10 days); compaction on the sphere (5 to 8 days).</li></ol>
+<p><strong>Not worth doing [inference]</strong></p>
+<ul><li><strong>Multi-chart stitching</strong> (cube faces, icosahedral faces, azimuthal per hemisphere): every chart border is a seam that needs the same velocity on both sides, which is a sphere solver in disguise with more code than the cylindrical equal-area plus Laplace-Beltrami solver.</li><li><strong>Interrupted projections (Goode homolosine) for contiguous cartograms:</strong> every interruption is a seam into which land flows.</li><li><strong>Spherical harmonics (ducc0, healpy, pyshtools) for the flow solver:</strong> the grids are not equal-area, so the exact rasterization of the library would need replacing. healpy and ducc0 are, to the agent&#x27;s knowledge, GPL-2 (not checked); carto-flow is MIT.</li><li><strong>Mesh or finite-element methods (Lyu, Lui and Choi 2024; Sargent 2024) as the main route:</strong> heavy, and Sargent reports run times of hours.</li></ul>
+<h2>2. Cartograms against routes</h2>
+<table>
+<tr><th>Cartogram (module)</th><th>Planar equal-area projection</th><th>Per-region local LAEA</th><th>Cylindrical equal-area, periodic and reflecting</th><th>Native on the sphere</th><th>Recommended</th></tr>
+<tr><td>Flow (<code>flow_cartogram</code>)</td><td>Exact if inside the domain; 2 to 8 regions leave it, seam tears 85 to 740 km</td><td>n/a (global)</td><td>Works [measured]; 4 to 6 days</td><td>Laplace-Beltrami on the cylindrical grid [measured], +2 to 3 days; full 3D advection for pole crossing: more</td><td>Cylindrical equal-area with Laplace-Beltrami</td></tr>
+<tr><td>Noncontiguous / Olson (<code>noncontiguous_cartogram</code>)</td><td>Exact, but a multipart region split at +-180 is scaled about a centroid on the wrong side [inference]</td><td>Exact, no seam; 1 day</td><td>n/a</td><td>Scaling on the sphere has no unique definition; LAEA is the natural one</td><td>Local LAEA</td></tr>
+<tr><td>Proportional split and shrink (<code>proportional_cartogram</code>)</td><td>Exact fractions</td><td>Exact; 1 day</td><td>n/a</td><td>No gain</td><td>Local LAEA</td></tr>
+<tr><td>Dot density</td><td>Uniform on the sphere (equal-area)</td><td>Uniform</td><td>n/a</td><td>Trivial: sample uniform in sin(lat) and lon</td><td>Equal-area or LAEA</td></tr>
+<tr><td>Voronoi, CVT, power (<code>voronoi_cartogram</code>)</td><td>Exact (cells clipped to a boundary inside the domain); the seam is a hard border; <code>ElasticBoundary</code> has the flow problems</td><td>Possible for a regional map</td><td><code>ElasticBoundary</code> only</td><td>Spherical power diagram = 3D convex hull [lit]; 3 to 5 days, +5 with coastline clipping</td><td>Projection now, native later</td></tr>
+<tr><td>Symbols: centroid, packing</td><td>Symbol areas exact in the plane; inverse images are not circles; no overlap test across the seam</td><td>n/a</td><td>Could wrap x in the overlap test</td><td>Caps with great-circle overlap test; 4 to 6 days</td><td>Projection for flat maps, native for globes</td></tr>
+<tr><td>Symbols: flow layout</td><td>Same FFT solver, same seam and edge issues</td><td>n/a</td><td>As flow</td><td>Via the Laplace-Beltrami solver</td><td>Follows flow</td></tr>
+<tr><td>Symbols: tiles (<code>layouts/tiles</code>, isotile)</td><td>Tiles have equal planar and spherical area; seam and outline cut the lattice</td><td>n/a</td><td>x-periodic lattice possible for squares</td><td>Equal-area global grid (HEALPix, ISEA3H/4T); 5 to 10 days</td><td>Projection now, HEALPix later</td></tr>
+<tr><td>Compaction (<code>compaction</code>)</td><td>Areas exact; boundary length measured in the plane; seam edges would be moved [inference]</td><td>Per continent or region; 1 day</td><td>Pin seam vertices</td><td>Spherical areas and arc lengths in the mesh solver; 5 to 8 days</td><td>Local LAEA</td></tr>
+</table>
+<h2>3. The projection route</h2>
+<h3>3.1 What a planar cartogram on an equal-area projection guarantees</h3>
+<p>Let P map the sphere onto a domain D in the plane with Jacobian determinant 1, and let T be the planar cartogram map. The sphere-side result is the inverse of P applied to T applied to P.</p>
+<p><strong>Guaranteed, if T(P(regions)) lies in D [measured]:</strong></p>
+<ul><li>The spherical area of each output region equals its planar area. Round-trip error at most 0.22 % (max), 0.009 % (mean).</li><li>Regions do not overlap on the sphere when they do not overlap in the plane, because P is a bijection on the interior of D [inference].</li><li>The output can be reprojected to another equal-area projection without area change, if it is densified first [inference].</li></ul>
+<p><strong>Edges.</strong> A straight edge in the plane is not a great-circle arc. On the world data (13,157 vertices, already dense), using vertices only with geodesic edges instead of densifying changed the mean error by at most 0.04 percentage points (Mollweide 3.32 % against 3.28 %). For sparse geometries (power-diagram cells, tiles, symbol polygons), densify in the plane before inverse projection; otherwise the edge error is first order [inference].</p>
+<p><strong>Not guaranteed:</strong></p>
+<ul><li><strong>Domain [measured].</strong> The flow moves vertices beyond the outline (the pole lines of the cylindrical projection, the ellipse of Mollweide). Those points have no inverse. As a flat picture the result is still a valid equal-area cartogram, but it has no sphere-side meaning.</li><li><strong>Seam [measured].</strong> The planar algorithm sees the two copies of the antimeridian as unrelated map edges, so the map tears or overlaps along longitude +-180 when put back on the sphere. Regions on opposite map edges (Alaska and Chukotka, the two halves of Fiji) are neighbors on the sphere but not in the plane. The planar adjacency in <code>geo_utils.adjacency</code> misses them too [inference].</li><li><strong>Poles.</strong> The pole is a line in the cylindrical and Eckert IV projections and a point in Mollweide, Hammer and sinusoidal. A planar flow that moves the cylindrical pole line uncovers or overcovers the pole region; a reflecting boundary fixes it [measured]. On the cylindrical grid the rows are equally spaced in sin(lat), so at 512 x 162 cells the top row spans 81 to 90 degrees latitude; for high-latitude data an oblique or transverse cylindrical projection (<code>+proj=ob_tran</code>) would help [inference].</li><li><strong>Isotropy.</strong> The planar flow is isotropic in the plane, not on the sphere. Where the projection shears or stretches (high latitudes, edges of Mollweide), the deformation seen on the sphere is anisotropic. The Laplace-Beltrami solver on the same grid removes this [inference; shapes not measured].</li></ul>
+<h3>3.2 Projections for cartograms</h3>
+<table>
+<tr><th>Projection</th><th>Pros</th><th>Cons</th></tr>
+<tr><td>Lambert cylindrical equal-area (and Behrmann, Gall-Peters, Smyth)</td><td>Rectangle; east-west exactly periodic, so FFT in x; pole lines allow a reflecting boundary; grid cells are equal-area on the sphere, so Laplace-Beltrami works on the same grid</td><td>Strong shape distortion at high latitude (display in another equal-area projection after the run); coarse latitude resolution near the poles</td></tr>
+<tr><td>Mollweide, Hammer</td><td>Good world shapes; standard display</td><td>Curved outline: the seam pairs (x, y) with (-x, y) only on the outline, so no periodic FFT; most domain violations in the tests</td></tr>
+<tr><td>Eckert IV, Equal Earth</td><td>Pole lines, good shapes</td><td>Curved sides: same seam problem as Mollweide</td></tr>
+<tr><td>Sinusoidal</td><td>Simple formula</td><td>Strong shear at the edges; curved sides</td></tr>
+<tr><td>Goode homolosine (interrupted)</td><td>Low distortion of continents</td><td>Every interruption is a seam; bad for contiguous cartograms; fine for per-region algorithms</td></tr>
+<tr><td>LAEA per region</td><td>Exact areas, low distortion near the center; no seam for a region smaller than a hemisphere</td><td>Only for per-region algorithms or regional maps</td></tr>
+<tr><td>Azimuthal per hemisphere, cube or icosahedral faces, HEALPix projection</td><td>Low distortion per chart</td><td>Chart borders are seams; stitching needs consistent velocities, which is a sphere solver [inference]</td></tr>
+</table>
+<h3>3.3 Experiments</h3>
+<p>Data: Natural Earth world countries, longitude and latitude read on the authalic sphere. Planar runs use library defaults with <code>grid=512</code>.</p>
+<p><strong>Experiment 1: round trip [measured]</strong> (<code>data/exp1_projection_roundtrip.py</code>). Population variable, 175 regions:</p>
+<table>
+<tr><th>Projection</th><th>Library planar mean / max error</th><th>Round-trip mean / max</th><th>Sphere mean (densified / vertices only)</th><th>Vertices outside the domain</th><th>Regions without inverse</th></tr>
+<tr><td>Lambert cylindrical</td><td>2.25 / 1449 %</td><td>0.001 / 0.011 %</td><td>9.36 / 9.40 %</td><td>722</td><td>8: Kazakhstan, Uzbekistan, Russia, Norway, Mongolia, Tajikistan, Kyrgyzstan, China</td></tr>
+<tr><td>Mollweide</td><td>1.36 / 505 %</td><td>0.003 / 0.217 %</td><td>3.28 / 3.32 %</td><td>284</td><td>4: Fiji, Russia, China, Japan</td></tr>
+<tr><td>Eckert IV</td><td>2.17 / 627 %</td><td>0.002 / 0.152 %</td><td>4.67 / 4.67 %</td><td>161</td><td>2: Fiji, Russia</td></tr>
+<tr><td>Robinson (not equal-area)</td><td>2.64 / 601 %</td><td>16.0 / 63.3 %</td><td>18.6 %</td><td>113</td><td>2</td></tr>
+<tr><td>Lon/lat as plane</td><td>3.75 / 1023 %</td><td>37.9 / 214.7 %</td><td>36.9 %</td><td>15</td><td>0</td></tr>
+</table>
+<p>The library maxima (Greenland, population 56 thousand) come from planar non-convergence, not from the projection. With the synthetic variable the equal-area round-trip max is at most 0.033 %; regions without inverse: cylindrical Russia, Greenland, Antarctica; Mollweide Fiji, USA, Russia; Eckert IV Fiji, Russia, Antarctica. Robinson gives a sphere mean of 19 %, lon/lat 54 %.</p>
+<div class="figure">
+<img src="exp1_roundtrip_pop_est.png" alt="Spherical error per region, five coordinate systems, population">
+<p class="caption">Spherical error per region, five coordinate systems, population</p>
+</div>
+<div class="figure">
+<img src="exp1_roundtrip_synthetic.png" alt="The same for the synthetic variable">
+<p class="caption">The same for the synthetic variable</p>
+</div>
+<p><strong>Experiment 1b: seam [measured]</strong> (<code>data/exp1b_seam.py</code>). 81 probe pairs at longitude +-180, latitude -80 to 80, displaced through <code>displacement_coords</code>; gap is the great-circle distance between the two images:</p>
+<table>
+<tr><th>Data / projection</th><th>Median gap</th><th>Max gap</th><th>Probes without inverse</th></tr>
+<tr><td>Population / cylindrical</td><td>357 km</td><td>586 km</td><td>0</td></tr>
+<tr><td>Population / Mollweide</td><td>739 km</td><td>3103 km</td><td>65 of 81</td></tr>
+<tr><td>Population / Eckert IV</td><td>472 km</td><td>608 km</td><td>56</td></tr>
+<tr><td>Synthetic / cylindrical</td><td>85 km</td><td>185 km</td><td>0</td></tr>
+<tr><td>Synthetic / Mollweide</td><td>749 km</td><td>849 km</td><td>76</td></tr>
+<tr><td>Synthetic / Eckert IV</td><td>n/a</td><td>n/a</td><td>81</td></tr>
+</table>
+<p><strong>Experiment 2: cylindrical with periodic or sphere boundary [measured]</strong> (<code>data/exp2_cea_periodic.py</code>). Re-implements the flow step of the library (exact rasterization, Poisson potential, normalized velocity, explicit Euler, 800 steps of at most half a cell, about 0.39 degree cells). Modes: *padded* (fully periodic FFT with 50 % margin, as in the library), *periodic* (the rectangle exactly; FFT in x, DCT-II in y; polygon copies at +-2 pi R; periodic bilinear interpolation; per-ring unwrapping), *sphere* (same grid with the Laplace-Beltrami operator: finite volumes in (lon, sin lat), FFT in longitude, tridiagonal solve per wavenumber).</p>
+<table>
+<tr><th>Mode</th><th>Planar mean error after 800 steps</th><th>Sphere median</th><th>Round-trip max</th><th>Vertices beyond pole lines</th><th>Regions without inverse</th><th>Seam</th></tr>
+<tr><td>padded</td><td>6.6 %</td><td>0.16 %</td><td>0.048 %</td><td>838</td><td>7</td><td>discontinuous: v_x differs by about 0.35 of max between the two sides</td></tr>
+<tr><td>periodic</td><td>8.0 %</td><td>0.35 %</td><td>0.087 %</td><td>0</td><td>0</td><td>continuous</td></tr>
+<tr><td>sphere (Laplace-Beltrami)</td><td>6.2 %</td><td>0.25 %</td><td>0.011 %</td><td>0</td><td>0</td><td>continuous</td></tr>
+</table>
+<p>The integrator is crude, so no mode is fully converged after 800 steps; the comparison between modes is what counts. Run time is 25 to 37 s per mode in unoptimized Python.</p>
+<div class="figure">
+<img src="exp2_cea_periodic.png" alt="Padded, periodic and Laplace-Beltrami modes: result, convergence, east-west velocity across the antimeridian">
+<p class="caption">Padded, periodic and Laplace-Beltrami modes: result, convergence, east-west velocity across the antimeridian</p>
+</div>
+<div class="figure">
+<img src="exp2b_globe_views.png" alt="Input against the Laplace-Beltrami population cartogram in orthographic views">
+<p class="caption">Input against the Laplace-Beltrami population cartogram in orthographic views</p>
+</div>
+<p>Lessons: consecutive ring vertices more than half a turn apart in x must be shifted by multiples of 2 pi R, and the ring must be closed exactly again afterwards (the cumulative sum rounds). Densify in the plane, never in lon/lat: densifying in lon/lat makes an edge across +-180 follow a parallel around the globe (an early figure showed false circles around the pole).</p>
+<h2>4. The native 3D route</h2>
+<h3>4.1 Literature</h3>
+<ul><li><strong>[lit] Gastner, Seguy, More (2018).</strong> Fast flow-based algorithm for density-equalizing map projections, PNAS 115(10):E2156 to E2164, arXiv:1802.07625. Planar. Whether it treats the sphere was not checked.</li><li><strong>[lit] Gastner and Newman (2004).</strong> Diffusion cartograms, PNAS, arXiv:physics/0401102. Planar.</li><li><strong>[lit] Li and Aryana (2018).</strong> Diffusion-based cartogram on spheres, Cartography and Geographic Information Science 45(5):464 to 475. Extends diffusion to the sphere; a search abstract says the spherical formulation needs no boundary conditions and is invariant to rotation. The full text could not be read (403), so the grid and solver are not verified.</li><li><strong>[lit] Lyu, Lui, Choi (2024).</strong> Spherical density-equalizing map for genus-0 closed surfaces, SIAM J. Imaging Sciences 17(4):2110 to 2141, arXiv:2401.11795. Conformal map to the sphere, then density equalization; triangle mesh, lumped Laplace-Beltrami (from the search summary, not read in full). No code link found.</li><li><strong>[lit] Choi and Rycroft.</strong> Density-equalizing maps for simply connected open surfaces, arXiv:1704.02525. Title only.</li><li><strong>[lit] Sargent (2024).</strong> Minimum-distortion continuous cartograms by numerically optimized meshes, arXiv:2411.17129. Verified from the HTML version: sphere variant on a subdivided octahedron (15,396 triangles), area error below 0.003 in most cases, run time 1 h 37 min (sphere) to 4 h 13 min (hybrid), final display on Equal Earth; code at github.com/rsargentmath/cartogram-gradient-descent. Sargent cites Li and Aryana as the only earlier sphere method and notes that a final projection step is still needed.</li><li><strong>[lit] Hennig (PhD thesis, Sheffield 2011) and Worldmapper.</strong> Gastner-Newman on a global equal-size grid based on cylindrical equal-area. From search summaries only.</li><li><strong>[lit] Sugihara (2002).</strong> Laguerre Voronoi diagram on the sphere, J. Geometry and Graphics 6(1). The spherical power diagram is built from a 3D convex hull in O(n log n); the bisectors are great circles (abstract verified).</li><li><strong>[lit] Spherical CVT.</strong> Du, Gunzburger and Ju (2003), from memory, not checked.</li><li><strong>[lit] Tooling.</strong> <code>scipy.spatial.SphericalVoronoi</code> has <code>calculate_areas</code> but no weights (documentation verified). spherely (shapely-like API on S2) is described as early stage. pyproj Geod gives spherical or ellipsoidal polygon areas.</li><li><strong>Not found:</strong> HEALPix-based cartograms, Dorling cartograms on the globe, or tile cartograms on a sphere tiling. A deeper search might find them.</li></ul>
+<h3>4.2 Experiment 3: diffusion cartogram on the sphere [measured]</h3>
+<p><code>data/exp3_sphere_diffusion.py</code>. Gastner-Newman diffusion on a lat-lon grid: finite volumes with exact cell areas, implicit Euler with FFT in longitude and a tridiagonal solve in latitude, no pole boundary condition (face length cos(lat) is 0), velocity as a 3D tangent vector, Heun steps in 3D, renormalized to the sphere. Six spherical caps (one crosses the antimeridian, one contains the North Pole), target density 0.4 to 6; check: solid angle of the output polygons with great-circle edges.</p>
+<table>
+<tr><th>Cells</th><th>Steps</th><th>Time</th><th>A (antimeridian, 4)</th><th>B (pole, 2.5)</th><th>C (0.4)</th><th>D (3)</th><th>E (6)</th><th>F (0.5)</th><th>Land total</th></tr>
+<tr><td>90 x 180</td><td>141</td><td>1.1 s</td><td>+2.62 %</td><td>-0.28 %</td><td>-2.42 %</td><td>+0.90 %</td><td>+2.70 %</td><td>+4.32 %</td><td>+1.58 %</td></tr>
+<tr><td>180 x 360</td><td>163</td><td>2.5 s</td><td>+1.88 %</td><td>-0.26 %</td><td>-3.45 %</td><td>+0.69 %</td><td>+2.23 %</td><td>-1.07 %</td><td>+1.04 %</td></tr>
+<tr><td>360 x 720</td><td>208</td><td>15.6 s</td><td>+1.18 %</td><td>-0.20 %</td><td>-2.42 %</td><td>+0.42 %</td><td>+1.57 %</td><td>-1.10 %</td><td>+0.64 %</td></tr>
+</table>
+<p>Mass is conserved to 3e-13. At 180 x 360 the errors depend on the step size (a limit of 0.1 cell instead of 0.3 gives C +6.0 % and F +8.2 %), so they come from the singular velocity -grad(rho)/rho at density jumps in pure diffusion, not from the poles or the antimeridian. The antimeridian and pole caps have errors no larger than the others. The library&#x27;s approach (rasterize again at every step, Poisson potential) avoids that error; experiment 2 uses it with the Laplace-Beltrami operator.</p>
+<div class="figure">
+<img src="exp3_sphere_diffusion_180.png" alt="Diffusion cartogram on the sphere, 180 x 360 cells">
+<p class="caption">Diffusion cartogram on the sphere, 180 x 360 cells</p>
+</div>
+<h3>4.3 Options for a sphere solver</h3>
+<table>
+<tr><th>Option</th><th>Grid and rasterization</th><th>Solver</th><th>Pole crossing</th><th>Dependencies</th><th>Verdict</th></tr>
+<tr><td>Cylindrical grid + Laplace-Beltrami</td><td>equal-area cells; existing exact shapely rasterization in cylindrical coordinates (with +-2 pi R copies)</td><td>FFT + tridiagonal per wavenumber</td><td>Vertices cannot cross a pole; pole lines stay fixed, so Antarctica stays at the pole</td><td>numpy, scipy, shapely</td><td>Recommended [measured]</td></tr>
+<tr><td>Lat-lon grid + 3D advection (experiment 3)</td><td>needs spherical rasterization of polygons</td><td>same</td><td>Yes</td><td>spherical polygon clipping (own code or spherely)</td><td>Second step, if pole crossing matters</td></tr>
+<tr><td>Spherical harmonics (pyshtools, ducc0, healpy)</td><td>Gauss-Legendre or Driscoll-Healy grid, not equal-area</td><td>diagonal, -l(l+1)</td><td>Yes</td><td>heavier, licenses</td><td>Not worth it</td></tr>
+<tr><td>HEALPix or icosahedral mesh + finite elements</td><td>equal-area pixels, mesh rasterization</td><td>sparse Laplacian</td><td>Yes</td><td>healpy (GPL) or own mesh</td><td>High effort</td></tr>
+</table>
+<h2>5. Findings per cartogram</h2>
+<h3>Flow (<code>flow_cartogram</code>)</h3>
+<ol><li><strong>Planar assumptions</strong> (<code>velocity.py</code>, <code>algorithm.py</code>, <code>grid.py</code>, <code>density.py</code>): regular cell-centered Cartesian grid with a default margin of 0.5; exact rasterization of shapely polygons, outside filled with the mean density; Poisson solve by a fully periodic 2D FFT (pyfftw), normalized gradient; bilinear interpolation in <code>displace_coords_numba</code>; planar areas for the errors; Euclidean step sizes. The CRS only scales units; geographic input only triggers a warning.</li><li><strong>Cheapest correct route:</strong> cylindrical equal-area on the authalic sphere with periodic x and reflecting y [measured], then the Laplace-Beltrami velocity on the same grid [measured]. Steps: (a) geographic input to cylindrical equal-area; (b) grid = the rectangle exactly; (c) rasterize with +-2 pi R copies; (d) new velocity computer; (e) periodic x in the displacement kernel and clamping at the pole lines; (f) per-ring x unwrapping after each step; (g) output inverse-projected after densification as lon/lat with antimeridian handling; (h) errors on spherical areas. Features to review or disable: density and velocity modulators (border extension, boundary decay), anisotropy, quadtree windows, prescale, landmarks and divergence. Size: 4 to 6 days for the periodic mode, +2 to 3 for Laplace-Beltrami. Pole crossing in 3D is out of scope for a first version.</li><li><strong>&quot;Without changing the areas&quot;:</strong> the spherical area of each output region (edges as images of densified straight segments) equals value share times total area. Checks: Geod area against target; round-trip error below 0.1 %; the two images of each +-180 pair coincide; no vertex beyond the pole lines; total area conserved; invariance under a rotation in longitude (exact) and, for Laplace-Beltrami, approximate invariance when the pole is moved (oblique projection).</li></ol>
+<h3>Noncontiguous / Olson (<code>noncontiguous_cartogram</code>)</h3>
+<ol><li>Planar areas, <code>shapely.affinity.scale</code> about the planar centroid by sqrt(density ratio); warns for geographic input.</li><li>Per region: project to a LAEA centered on the region&#x27;s spherical centroid, scale there, inverse-project after densification. Areas are exact and there is no seam. On a global projection with <code>multipart=&quot;group&quot;</code>, Russia&#x27;s piece west of -180 would be scaled toward a centroid on the other side of the map [inference]. Scaling on the sphere has no unique definition; scaling in a centered LAEA is the natural one. Size: 1 day on top of the shared helpers.</li><li>Check: Geod area of every output equals value over reference density, with the reference density computed from spherical areas.</li></ol>
+<h3>Proportional split, shrink, partition and dot density (<code>proportional_cartogram</code>)</h3>
+<ol><li>Shrinking by buffers and root finding on planar area; splitting by lines with area fractions; dot density by rejection sampling uniform in the planar bounding box.</li><li>Per-region LAEA gives exact area fractions. In <code>shell</code> thickness mode the distance is measured in the LAEA metric, close to geodesic near the center [inference]. Dot density is already correct on any equal-area projection; on lon/lat input dots over-sample high latitudes (the counts are correct, the placement is not) [inference]. Native alternative: sample uniform in sin(lat) and lon. Size: 1 day.</li><li>Check: Geod area of each part over Geod area of the region equals the fraction; for dots, a chi-square test of counts per equal-area sub-cell.</li></ol>
+<h3>Voronoi, CVT, power (<code>voronoi_cartogram</code>)</h3>
+<ol><li>Euclidean nearest-neighbor raster labeling; exact scipy Voronoi with shapely clipping to the union boundary; power diagram with half-planes and a Newton solve on planar clipped areas; geodesic breadth-first labeling on raster pixels; <code>ElasticBoundary</code> with an FFT flow.</li><li>Projection now: with a fixed boundary inside the domain the cells stay inside, so areas are exact [inference from the round trip]. The seam is a hard border, distances are Euclidean in the projection, and <code>ElasticBoundary</code> has the flow problems. Native: the spherical power diagram is the central projection of a 3D polytope [lit, Sugihara 2002], built with <code>scipy.spatial.ConvexHull</code> on the dual points, with great-circle edges. The Newton solve carries over with shared arc length and angular distance [inference]. A whole-sphere partition is 3 to 5 days; clipping cells to coastlines needs spherical polygon intersection, +5 days.</li><li>Check: Geod or solid-angle areas of the cells (great-circle edges for native cells, densified edges for projected ones); the cells tile the boundary without overlap.</li></ol>
+<h3>Symbol cartograms (<code>symbol_cartogram</code>)</h3>
+<ol><li>Centroid and packing: Euclidean overlap tests and forces on circles and axis-aligned squares. Flow layout: <code>VelocityComputerFFTW</code> on a planar grid. Tiles: planar isotile lattice in a window around the map, assignment and annealing with planar distances, adjacency from a planar neighbor test.</li><li>Projection: a symbol of planar area A has spherical area A; the inverse image is not a cap away from the projection center, and the overlap test ignores the seam. Good for flat maps. Native packing: a cap of area A has angular radius arccos(1 - A / (2 pi R squared)); caps overlap when the great-circle distance is below the sum of radii; forces act in the tangent plane; 4 to 6 days. Native flow layout follows the flow Laplace-Beltrami solver. Native tiles need an exactly equal-area global grid: HEALPix (12 N squared cells, curved quadrilaterals) or ISEA aperture-3 or -4 grids (tools: DGGRID, dggal), from general knowledge, not verified. H3 is not equal-area [from memory], so it does not give equal tile area. The tile pipeline would need a <code>SphericalTiling</code> providing cell polygons in lon/lat, unit-vector centers and adjacency; 5 to 10 days.</li><li>Check: symbols: cap areas or Geod areas of the densified inverse images equal the targets, pairwise great-circle distance at least r_i + r_j. Tiles: equal Geod areas of all cells (HEALPix: exact), tile count proportional to value, adjacency across the antimeridian present.</li></ol>
+<h3>Compaction (<code>compaction</code>)</h3>
+<ol><li>Shared-vertex mesh; planar shoelace areas held, planar boundary length minimized, pulls toward original positions; snapping and junction detection with planar tolerances.</li><li>Projection: run on a local LAEA of the coverage (continent or country); area constraints are then exact on the sphere and length is judged in the LAEA metric. On a global equal-area projection the +-180 edge and the projection outline would appear as coast and be moved; those vertices would need pinning [inference]. Native: vertices on the unit sphere, area as the sum of signed triangle solid angles with an analytic gradient, arc lengths on the sphere; 5 to 8 days.</li><li>Check: Geod areas of the output equal the input or target areas to the solver tolerance; neighbors still share vertices.</li></ol>
+<h3>Shared: adjacency (<code>geo_utils/adjacency.py</code>)</h3>
+<p>Planar tolerances, so regions that touch across +-180 are not found [inference]. A sphere variant can test against copies shifted by +-360 degrees. Under a day, and useful for tiles, groups and prescale.</p>
+<h2>6. First implementation and open questions</h2>
+<p><strong>Step 1: <code>carto_flow.geo_utils.sphere</code> (2 to 3 days).</strong> <code>equal_area_crs(kind=..., lon_0=..., lat_0=...)</code> on the authalic sphere (or on WGS84 through the authalic latitude); <code>to_sphere(gdf, densify=25_000)</code> (densify in the plane, inverse-project, wrap longitudes, optionally split at +-180 for display); <code>spherical_area(geoms)</code>; <code>check_spherical_areas(result, targets)</code> returning per-region log2 errors. Docs: run on an equal-area projection, put back on the sphere, check, with the domain and seam caveats.</p>
+<p><strong>Step 2: per-region LAEA (1 to 2 days).</strong> An option or wrapper for the noncontiguous, partition and dot-density functions that accepts geographic input.</p>
+<p><strong>Step 3: flow on the sphere (5 to 8 days).</strong> API such as <code>MorphOptions(domain=&quot;sphere&quot;)</code> or <code>create_flow_cartogram(..., sphere=True)</code> accepting geographic input. Internals: cylindrical equal-area without margin in x, +-2 pi R copies, a <code>SphereVelocityComputer</code> (FFT plus tridiagonal, numpy and scipy only), periodic displacement, pole clamping, ring unwrapping. Output: lon/lat; spherical errors. Unsupported options raise an error at first.</p>
+<p><strong>Checks that prove the areas are right:</strong></p>
+<ol><li>Geod area against target per region, same tolerances as the planar run.</li><li>Round-trip error (spherical against planar) below 0.1 %.</li><li>Seam probes at +-180: identical images.</li><li>No vertex beyond the pole lines; regions that touch a pole line keep touching it.</li><li>Total area conserved.</li><li>Rotation tests: a shift in longitude gives an identical result; a 90 degree pole rotation through an oblique projection gives the same areas within the discretization error (Laplace-Beltrami mode only).</li><li>Visual before and after on a globe (orthographic views) and on Equal Earth.</li></ol>
+<p><strong>Open questions</strong></p>
+<ul><li><strong>Pole crossing.</strong> A vertex cannot cross a pole in cylindrical coordinates. Is that acceptable (the poles are ocean or Antarctica in practice), or is 3D advection with spherical rasterization needed? Experiment 3 shows the advection; spherical rasterization of polygons is the missing piece.</li><li><strong>Regions that contain a pole.</strong> Antarctica works because its southern edge lies on the fixed pole line. Arbitrary pole-containing polygons from other sources need normalization on input.</li><li><strong>Resolution near the poles.</strong> The top row spans 81 to 90 degrees at 162 rows. Offer an oblique projection centered on the data automatically?</li><li><strong>Ellipsoid.</strong> Map WGS84 to the authalic sphere (exact areas, sphere dynamics) or use an ellipsoidal cylindrical equal-area (exact areas, slightly non-spherical dynamics)? The study used a sphere throughout.</li><li><strong>Output format.</strong> Lon/lat polygons that cross +-180 do not plot correctly in geopandas without splitting. Keep them unwrapped, split them, or return a projected GeoDataFrame plus a converter?</li><li><strong>Library features</strong> (quadtree windows, adaptive step, landmarks with uniform correction, anisotropy): which carry over in version 1?</li><li><strong>Literature to read in full before citing:</strong> Li and Aryana (2018), Lyu, Lui and Choi (2024), and whether any HEALPix-based or globe Dorling cartogram exists.</li><li><strong>Seen in passing, not sphere issues:</strong> Greenland&#x27;s population cartogram error stays at 500 to 1450 % on all projections (planar convergence for a large region with a tiny value); the Falkland Islands are under the error floor (reported as 0 % with an area about 8 times the target).</li></ul>
+<h2>Files</h2>
+<p>Scripts in <code>data/</code> (run from a worktree root with <code>PYTHONPATH=src NUMBA_NUM_THREADS=2</code>): <code>common.py</code>, <code>exp1_projection_roundtrip.py</code> (argument <code>pop_est</code> or <code>synthetic</code>), <code>exp1b_seam.py</code>, <code>exp2_cea_periodic.py</code> (argument: steps), <code>exp2b_globe_views.py</code>, <code>exp3_sphere_diffusion.py</code> (arguments: n_lat, step limit in cells, tau_max). Results: <code>exp1_results_*.json</code>, <code>exp1b_results.json</code>, <code>exp2_results.json</code>, <code>exp2_log.txt</code>, <code>exp3_results_*.json</code>. The two parquet outputs of experiment 2 are not kept.</p>
+<h2>Sources</h2>
+<ul><li>Gastner, Seguy, More 2018: arxiv.org/abs/1802.07625</li><li>Gastner and Newman 2004: arxiv.org/abs/physics/0401102</li><li>Li and Aryana 2018, doi:10.1080/15230406.2017.1408033</li><li>Lyu, Lui, Choi 2024: arxiv.org/abs/2401.11795</li><li>Choi and Rycroft: arxiv.org/abs/1704.02525</li><li>Sargent 2024: arxiv.org/abs/2411.17129</li><li>Sugihara 2002: geodesic.mathdoc.fr/item/JGG_2002_6_1_a5</li><li>scipy SphericalVoronoi: docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.SphericalVoronoi.html</li><li>spherely: spherely.readthedocs.io</li><li>Hennig thesis: etheses.whiterose.ac.uk/1671</li></ul>
+<div class="figure">
+<img src="exp3_sphere_diffusion_360.png" alt="exp3_sphere_diffusion_360.png">
+<p class="caption">exp3_sphere_diffusion_360.png</p>
+</div><div class="figure">
+<img src="exp3_sphere_diffusion_90.png" alt="exp3_sphere_diffusion_90.png">
+<p class="caption">exp3_sphere_diffusion_90.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
