@@ -61,7 +61,7 @@ Measured: none on the states; on the districts a different, schedule-dependent l
 - **Dependence on schedule.** `recompute_every` 6, 5, 3 converge to 1e-6 after 202, 185, 178 iterations; 8 ends at 0.26 % with regions 27 and 288 behind and the step at 0.009; 10 ends at 1.0e-3 %. `density_rasterization="center"` at 10 converges after 274 iterations. Grid 128 ends at 0.03 %; grid 512 at 2.5 % after 2500 iterations.
 - A physical step without shrinking also stops at 5e-4 % on the districts (iterations 1280 to 2560).
 
-**Inference.** On the districts the remaining limit looks like a lagging group at a tiny step that does not grow back. The dependence on the recompute interval and the rasterizer suggests an interaction of the stale field with exact coverage; not investigated.
+**Inference** (revised in section 8). On the districts the remaining limit looks like a lagging group at a tiny step that does not grow back. The dependence on the recompute interval and the rasterizer suggests an interaction of the stale field with exact coverage; not investigated.
 
 ## 5. Candidate fixes over the same ladder
 
@@ -138,6 +138,40 @@ On the states, grids 128, 256 and 512 (2000 iterations, tolerances 1e-6) converg
 4. Counties and the multiresolution ladder were not run (3,108 regions); the shrink rule applies at every ladder level and the restart limit is unchanged.
 5. Why the slow part decays linearly (section 3) is not analyzed; a floor much lower than the step needed for the tolerance would slow the lagging group. Not visible here: the states descent took 151 iterations.
 6. Decision for the user: apply the one-constant fix before 3.0.0 (the issue is marked for 3.0.0). The prototype is uncommitted in the worktree `.claude/worktrees/agent-a65173f995d11261d` (`stepsize.py`, one `options.py` docstring line, `tests/test_flow_step_control.py`; 131 flow step, stall and rasterization tests pass; the wider flow test run was not finished).
+
+## 8. Follow-up: capped step, restart limit and the California districts
+
+Added after review. The scripts are `data/q5_*.py` and `data/q6_stuck_probe.py`; they need a temporary hook in `algorithm.py` that applies `dt_prime = min(dt_prime, alpha / recompute_every * vmax_initial / target_density)`, read from the environment variable `CF_ALPHA`.
+
+**Capped step.** The step moves the fastest point `dt` cells whatever the error, which is why a controller and a floor are needed. The density field gives its own time scale: with a step `tau` a density deviation shrinks by about `tau x mean density`. Capping `tau` at `alpha / (R x mean density)` (R = recompute interval) makes the step proportional to the error near the target and leaves it unchanged far from it.
+
+Measured (grid 256, tolerances 1e-6, current floor 0.125): states converge in 410, 217 and 156 iterations for alpha 0.5, 1 and 2; with `adaptive_dt=False` and alpha 1 the result is the same (217). Districts reach 6e-4 to 1.0e-3 % at 2560, and converge in 602 iterations with `recompute_every=1`.
+
+Runs that converge today change (iterations / max error of the result):
+
+| dataset, tolerances mean/max | current | alpha 1 | alpha 2 |
+|---|---|---|---|
+| states 5/10 % | 112 / 0.79 % | 120 / 7.7 % | 114 / 8.2 % |
+| states 1/2 % | 112 / 0.79 % | 130 / 1.8 % | 116 / 1.9 % |
+| states 0.1/1 % | 122 / 0.38 % | 137 / 0.88 % | 121 / 0.47 % |
+| states 0.01/0.1 % | 505 / 0.026 % | 153 / 0.098 % | 129 / 0.043 % |
+| districts 5/10 % | 145 / 9.8 % | 171 / 9.9 % | 150 / 9.4 % |
+| districts 1/2 % | 154 / 1.5 % | 212 / 2.0 % | 172 / 1.9 % |
+| districts 0.1/1 % | 153 / 0.55 % | 231 / 0.98 % | 178 / 0.97 % |
+| districts 0.01/0.1 % | 160 / 0.088 % | 297 / 0.098 % | 209 / 0.099 % |
+
+All runs end within the tolerance, but the current step overshoots further past it, so the current result is often more accurate than required.
+
+**Restart limit.** The limit of 0.125 applies only to the first iterations of a run (one recompute cycle), so it cannot cause a plateau. It does allow steps of up to 0.025 cells at the start of a refinement from a nearly converged state, which perturbs that state before the controller reacts. It was kept to leave the behavior of restarts unchanged, not because 0.125 was derived. With the capped step no restart limit is needed.
+
+**California districts** (regions 88 and 294, about 17 cells each; all districts average about 15 cells at grid 256).
+
+- Far from the target the field acts normally on both (response 1.6 times the ideal rate).
+- At the stuck state the density in their cells is correct and the field has a net flux (dA/A per unit step: -2.7e-6 for 88, +1.2e-6 for 294), but moving the vertices changes the areas by only -1.3e-9 and -1.0e-9. The field is evaluated by bilinear interpolation at the vertices, which is not the same operator as the flux through the grid cells.
+- Recomputing every step from the stuck state does not help (100 cycles change e88 by 2e-7), so the stale field is not the cause. This corrects the inference in section 4: the recompute interval only changes which state a run reaches.
+- A new run started from the stuck geometry at the same grid size converges in 24 iterations. The new run has slightly different grid bounds, so the stuck state depends on how the grid lies over the regions. (Grid 384 from the same state did not converge in 1000 iterations, ending at 5e-4 %.)
+
+**Inference.** The residual is the component of the error that the vertex motion cannot remove at this grid alignment, for regions only a few cells wide. The level (about 1e-3 %) is far below the default tolerances; no fix is proposed for it.
 
 ## Files
 
