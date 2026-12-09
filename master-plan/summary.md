@@ -45,7 +45,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 | step | content | needs |
 |---|---|---|
-| D2 | #218: `to_tilegram` and `apply_tilegram` on `SymbolCartogram` (target 3.0.0), with the JSON Schema | nothing |
+| D2 | #218: `to_tilegram` and `apply_tilegram` on `SymbolCartogram` (target 3.0.0), with the JSON Schema | PR [238](https://github.com/bright-fakl/carto-flow/pull/238) open ([report](https://bright-fakl.github.io/carto-flow-dev/tilegram-document-pr/)); needs your review and merge; open points in the report |
 | D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | nothing; starts when you say so |
 
 ### E. Release 3.0.0
@@ -79,7 +79,7 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time at strength 1 | no code change; the measurements go into a future performance page in the docs (like the flow cartogram performance page), then the issue is closed (decision 2026-12-09) |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone (decision 2026-12-09); occurs on equal-area South America only; a tie-breaking study only if it appears on other maps |
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
-| [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2; started 2026-12-09 in a separate session |
+| [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2; PR 238 open 2026-12-09 |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
 | [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0; study agent running 2026-12-09 (report flow-plateau-study) |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
