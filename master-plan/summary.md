@@ -10,7 +10,7 @@ related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
 State on 2026-12-07. PRs 210, 213, 215, 216, 217, 219, 221 and 222 are merged into `main`. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
-State on 2026-12-07. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
+State on 2026-12-09. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
 
 ## How to read this page
 
@@ -78,11 +78,13 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 
 | issue | state |
 |---|---|
+| [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time at strength 1 | no code change; the measurements go into a future performance page in the docs (like the flow cartogram performance page), then the issue is closed (decision 2026-12-09) |
+| [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone (decision 2026-12-09); occurs on equal-area South America only; a tie-breaking study only if it appears on other maps |
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
-| [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2 |
+| [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2; started 2026-12-09 in a separate session |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
 | [#208](https://github.com/bright-fakl/carto-flow/issues/208) one tile algorithm | implemented by the merged tiles layout; to be closed |
-| [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0, not started |
+| [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0; study agent running 2026-12-09 (report flow-plateau-study) |
 | [#198](https://github.com/bright-fakl/carto-flow/issues/198) grid margin tiles | closes with C4; the attempts are the archive tags of #206 and #207 |
 | [#191](https://github.com/bright-fakl/carto-flow/issues/191) repair_contiguity | decided at C7 |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
