@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>zero-value-handling-study</title>
+<title>&quot;Zero-value handling study&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,14 +74,131 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>zero-value-handling-study</h1>
+<h1>&quot;Zero-value handling study&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, voronoi, symbol, proportional, noncontiguous, compaction</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../exploration-overview/index.html">GSM solver evaluation: overview and conclusions</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://bright-fakl.github.io/carto-flow-dev/zero-value-handling-study/">https://bright-fakl.github.io/carto-flow-dev/zero-value-handling-study/</a></dd>
+<dt>Created</dt><dd>2026-12-09 21:00</dd>
+<dt>Before</dt><dd>main at baabe09 (PR 237 merged: collapsed regions with value zero accepted by the flow cartogram)</dd>
+<dt>After</dt><dd>scratch scripts only (data/); the library is unchanged; one prototype patch for partition_geometries (data/proto_partition_zero_core.patch) is not committed</dd>
+<dt>Inputs</dt><dd>3 x 3 grid of unit squares (value 4, centre 0; densified to 0.05 for the flow and compaction) and the 49 contiguous US states (carto_flow.data.load_us_census, Albers, Population, Wyoming or Texas set to 0); defaults except where stated; grid 256 for the flow; 2 numba threads</dd>
 </dl>
-
-
+<p class="desc">How every public cartogram function treats a region whose value is zero, measured on a 3 x 3 grid and the US states. The flow cartogram works as designed (the region shrinks to a speck below the error floor and the run converges), but it needs about size / (dt x cell) iterations, so a run cut by n_iter reports &quot;completed&quot; with a large error. Voronoi and compaction raise, and partition_geometries (shrink) leaves a 0.1 % polygon. One rule and a size estimate per function.</p>
+<p>Investigation only: nothing under <code>src/</code> changed. Labels: <strong>[measured]</strong> by a script in <code>data/</code> (or <code>make_figures.py</code>), <strong>[code]</strong> read from the source, <strong>[inference]</strong> reasoning that was not tested. The study was run by an agent; numbers come from its scripts and JSON files.</p>
+<h2>1. Summary and recommendation</h2>
+<p><strong>Recommended rule.</strong> A zero value is valid input for every cartogram function. The region ends with area 0 (an empty or zero-area polygon, a point) or with no symbol; the function does not warn and does not fail for it; the other regions share the available area by their values. The proportional functions, the noncontiguous cartogram and the symbol layouts already do this [measured].</p>
+<p><strong>Flow cartogram: no convergence bug [measured].</strong> The region shrinks and the run converges under defaults: 3 x 3 grid in 127 iterations (grid 256), Wyoming = 0 in 150. The final area is a speck of about <code>error_floor x mean target area</code> (0.1 %), the error is below <code>max_tol</code>, <code>converged</code> is set; the convergence flag and the stall rule behave as designed. A result of &quot;completed, max log2 error about 9.4&quot; appears only when the iteration budget ends first: Texas = 0 after 100 iterations gives max log2 error 9.38; the 3 x 3 grid after 100 iterations at grid 256 gives 5.0 (area still 3 % of the original). The cause is speed, not detection: the boundary of a zero-valued region moves at about 0.9 of the maximum speed, and the step moves the fastest point at most <code>dt</code> cells per iteration, so the number of iterations grows with the size of the region in cells (3 x 3: 37, 71, 127, 235 iterations at grids 64, 128, 256, 512).</p>
+<p><strong>What is not right [measured].</strong></p>
+<ol><li>A zero-valued region does not end at area 0 but at a speck (0.1 % of a mean target area) shaped like a thin X where its neighbors meet (<code>zero_treatments.png</code>). That fits the error floor, not the rule &quot;area 0&quot;.</li><li>Voronoi raises <code>ValueError: all weights must be positive</code> for every backend and for the premorph path, although <code>check_input(..., zero=&quot;ok&quot;)</code> lets the value through. <code>ExactBackend</code> ignores weights (it warns) and still raises.</li><li><code>compact_coverage(target_areas=...)</code> raises for a zero (<code>check_input</code> default <code>zero=&quot;error&quot;</code>). With a tiny positive target (1e-3) it warns: the region misses its target by 1710 % (area 0.0051 against 0.0003), because the mesh solver cannot shrink a region to a speck.</li><li><code>partition_geometries(method=&quot;shrink&quot;)</code> returns a polygon of 0.1 % of the area for a zero fraction when it is the core, while <code>shrink</code> and <code>split</code> return an empty polygon. Cause: a <code>max(0.001, ...)</code> clamp in <code>shrinking.py</code> [code].</li></ol>
+<p><strong>Changes, in order of value per effort</strong></p>
+<table>
+<tr><th>#</th><th>Change</th><th>Size</th><th>Needs your decision</th></tr>
+<tr><td>1</td><td>Voronoi: drop zero-weight rows before the solver, use the union of all rows as the boundary, re-insert them as zero-area cells</td><td>M, 1.5 to 2 days</td><td>Form of the zero cell: empty polygon, zero-area polygon at the generator, or Point</td></tr>
+<tr><td>2</td><td>Flow: document the iteration need of a zero region (about size / (dt x cell)) next to <code>error_floor</code>; optionally turn a final speck into a zero-area polygon</td><td>S, 0.5 day (+0.5 for the option)</td><td>Collapse the speck at the end?</td></tr>
+<tr><td>3</td><td><code>partition_geometries</code> shrink: empty core for a zero fraction (7 lines, prototype in <code>data/proto_partition_zero_core.patch</code>; the 25 tests of <code>test_proportional_cartogram.py</code> pass)</td><td>S, 0.25 day</td><td>none</td></tr>
+<tr><td>4</td><td>Compaction: accept a zero in <code>target_areas</code></td><td>S, 0.5 to 1 day</td><td>Meaning of a zero target (section 5)</td></tr>
+<tr><td>5</td><td>One parametrized test &quot;one zero value&quot; over all public cartogram functions (the table of section 3 as a test)</td><td>S, 0.5 day</td><td>none</td></tr>
+</table>
+<p>Total about 3.5 to 4.5 days. Items 3 and 5 need no decision.</p>
+<h2>2. Flow cartogram</h2>
+<h3>2.1 What happens to the zero-valued region [measured]</h3>
+<p>The region keeps its polygon, its density is 0, and the density field minus its mean drives the flow.</p>
+<ul><li><strong>Density.</strong> The minimum of the density field over its mean is 0 at every recompute while the region is at least a few cells large (<code>rho_min_over_mean</code> in <code>data/q1_flow_trace.json</code>). The velocity solver does not divide by the density, so there is no singularity.</li><li><strong>Velocity.</strong> The mean speed at the vertices of the region is 0.87 to 0.91 of the maximum on the 3 x 3 grid (minimum 0.45) and 0.26 to 0.35 on Wyoming. The step is <code>dt x cell / max speed</code>, so the boundary moves up to <code>dt</code> cells per iteration.</li><li><strong>Area.</strong> Roughly linear in the first half, exponential at the end. The log2 error of this region is the max error of the map until it is small.</li><li><strong>Error.</strong> <code>log2(max(area, eps) / max(target, eps))</code> with <code>eps = error_floor x mean target</code>: for target 0 it is <code>log2(area / eps)</code>, 9.9 at the start on the 3 x 3 grid. This is a true statement (the area is 1000 times the floor), not an artifact.</li><li><strong>Convergence flag.</strong> <code>converged = mean_error &lt; tol and max_error &lt; tol</code> becomes true when the area is below about <code>1.1 x eps</code>: 3 x 3 grid 256 ends at 0.00097 against eps 0.0011.</li><li><strong>Final status.</strong> <code>converged</code> if the floor is reached within <code>n_iter</code>, otherwise <code>completed</code> (or <code>stalled</code>). Detection works; the region needs many iterations.</li></ul>
+<div class="figure">
+<img src="zero_3x3_trace.png" alt="3 x 3: area, error and boundary speed">
+<p class="caption">3 x 3: area, error and boundary speed</p>
+</div>
+<table>
+<tr><th>Case (zero region)</th><th>grid</th><th>dt</th><th>n_iter</th><th>status</th><th>iterations</th><th>zero-region area at the end</th><th>max log2 error</th><th>others max log2</th><th>invalid regions</th></tr>
+<tr><td>3 x 3 centre</td><td>64</td><td>0.2</td><td>500</td><td>converged</td><td>37</td><td>0.0007</td><td>0.01</td><td>0.01</td><td>none</td></tr>
+<tr><td>3 x 3 centre</td><td>128</td><td>0.2</td><td>500</td><td>converged</td><td>71</td><td>0.0009</td><td>0.02</td><td>0.02</td><td>none</td></tr>
+<tr><td>3 x 3 centre</td><td>256</td><td>0.2</td><td>500</td><td>converged</td><td>127</td><td>0.0010</td><td>0.00</td><td>0.00</td><td>none</td></tr>
+<tr><td>3 x 3 centre</td><td>512</td><td>0.2</td><td>500</td><td>converged</td><td>235</td><td>0.0011</td><td>0.07</td><td>0.00</td><td>none</td></tr>
+<tr><td>3 x 3 centre</td><td>256</td><td>0.2</td><td>100</td><td><strong>completed</strong></td><td>100</td><td>0.033 (3 % of the start)</td><td><strong>5.03</strong></td><td>0.01</td><td>none</td></tr>
+<tr><td>3 x 3 centre</td><td>256</td><td>0.5</td><td>500</td><td>converged</td><td>54</td><td>0.0011</td><td>0.12</td><td>0.00</td><td>none</td></tr>
+<tr><td>Wyoming</td><td>256</td><td>0.2</td><td>500</td><td>converged</td><td>150</td><td>1.5e8 m2 (floor 1.6e8)</td><td>0.10</td><td>0.10</td><td>none</td></tr>
+<tr><td>Wyoming</td><td>256</td><td>0.2</td><td>100</td><td><strong>completed</strong></td><td>100</td><td>2.3e10 (9 % of the start)</td><td><strong>7.19</strong></td><td>1.06</td><td>none</td></tr>
+<tr><td>Wyoming</td><td>256</td><td>0.5</td><td>500</td><td>converged</td><td>69</td><td>1.3e8</td><td>0.06</td><td>0.06</td><td>none</td></tr>
+<tr><td>Texas</td><td>256</td><td>0.2</td><td>100</td><td><strong>completed</strong></td><td>100</td><td>1.1e11 (16 %)</td><td><strong>9.38</strong></td><td>1.67</td><td>none</td></tr>
+<tr><td>Texas</td><td>256</td><td>0.2</td><td>500</td><td>completed</td><td>500</td><td>4.7e8 (0.4 cell)</td><td>1.57</td><td>0.26</td><td>22, 35</td></tr>
+<tr><td>Texas</td><td>256</td><td>0.5</td><td>500</td><td>completed</td><td>500</td><td>3.7e8</td><td>1.22</td><td>0.28</td><td>16, 21, 22, 35, 40</td></tr>
+<tr><td>Texas</td><td>256</td><td>0.2</td><td>2000, stall off</td><td>converged</td><td>1119</td><td>1.7e8</td><td>0.13</td><td>0.04</td><td>21, 22, 35</td></tr>
+<tr><td>Texas</td><td>256</td><td>0.2</td><td>2000, <code>area_tol_cells=0.5</code></td><td>converged</td><td>434</td><td>5.8e8</td><td>1.86 (excused)</td><td>0.01</td><td>22, 35</td></tr>
+</table>
+<p>Grid scan of the 3 x 3 case (<code>data/q1_error_floor_scan.json</code>: zero at the centre, an edge and a corner; grids 64 to 512; raw and densified input; 24 runs per setting): with the default floor all 24 runs converge, final area 0.0007 to 0.0011. With <code>error_floor=0</code> all 24 end <code>stalled</code> at iteration 40 with infinite errors, and the zero region is still 0.01 % to 81 % of its original area. An earlier note said that a zero target disables convergence detection with infinite errors; that holds only without the floor.</p>
+<div class="figure">
+<img src="zero_states_trace.png" alt="US states: error of the zero-valued state and of the map">
+<p class="caption">US states: error of the zero-valued state and of the map</p>
+</div>
+<p>Texas is the slow case: the region falls to 16 times the floor in about 110 iterations, then the tail is slow (a region of about one cell is only weakly represented by the density, see <code>docs/explanations/flow-cartogram-algorithm.md</code> [code]) and the neighbors that rush in tangle (invalid regions 22, 35 in <code>Cartogram.invalid_regions</code>; these are neighbors, not the zero region, and were not investigated further). That is the generic behavior of a region that must lose a very large area, not a property of the floor. <code>dt</code> 0.5 halves the iterations for Wyoming and the 3 x 3 grid and doubles the tangling on Texas.</p>
+<h3>2.2 Is it a bug, and the smallest fix</h3>
+<p>Not a bug in the error, the floor, the convergence test or the stall rule. What looked like a contradiction of <code>error_floor</code> is a cut budget: with <code>n_iter=100</code> a zero region is 3 % to 16 % of its original area and the max error is 5 to 9.4. Smallest changes, none required for correctness:</p>
+<ul><li>Document the iteration need next to <code>error_floor</code> and <code>n_iter</code> ([inference] about <code>size / (dt x cell)</code>; measured 37 to 235 on the 3 x 3 grid, 150 for Wyoming, 1119 for Texas).</li><li>Optional: expose the information that a zero-target region is still above the floor (<code>Cartogram.n_unresolved</code> and the region list); a warning would break the rule &quot;no warning&quot;.</li></ul>
+<h3>2.3 Three treatments compared [measured]</h3>
+<table>
+<tr><th>Treatment</th><th>3 x 3 iterations</th><th>Wyoming iterations</th><th>Result for the map</th><th>Max area error of the other regions (Wyoming)</th></tr>
+<tr><td>a. Region keeps its polygon, the flow shrinks it (current)</td><td>127</td><td>150</td><td>Contiguous, no hole: neighbors close the gap, union area 100.03 % of the input union</td><td>7.0 % (mean 1.0 %)</td></tr>
+<tr><td>b. Region replaced by a point (collapsed, accepted since PR 237)</td><td>1</td><td>102</td><td>Hole remains: union area 96.8 % of the input (the area of Wyoming); neighbors do not grow into it</td><td>8.7 % (mean 0.45 %)</td></tr>
+<tr><td>c. Region dropped before the run</td><td>1</td><td>102</td><td>Identical to b (a point has no density)</td><td>8.7 %</td></tr>
+</table>
+<p>On the 3 x 3 grid b and c finish in one iteration because the other eight regions are already on target; the map keeps a hole of the area of the zero region. A cartogram that drops the area of a zero-valued state but keeps its outline as a hole misleads; only (a) gives a map without a hole, at the price of the iterations. The recommended rule keeps (a). Pre-shrinking the zero region at the start does not help: the freed area lies outside every region and is filled with the mean density, so nothing pulls the neighbors into it [inference from b].</p>
+<div class="figure">
+<img src="zero_treatments.png" alt="3 x 3 and Wyoming = 0: input, flow shrinks, collapsed, dropped">
+<p class="caption">3 x 3 and Wyoming = 0: input, flow shrinks, collapsed, dropped</p>
+</div>
+<p>Source: <code>make_figures.py</code>; numbers: <code>data/q1_variants.json</code>.</p>
+<h2>3. Survey of every public cartogram function [measured]</h2>
+<p>One of nine regions has value 0 (<code>data/q2_survey.py</code>, <code>data/q2_survey.json</code>). &quot;Works&quot; means a result with no warning.</p>
+<table>
+<tr><th>Function (variant)</th><th>Now</th><th>Zero region in the output</th><th>Others</th></tr>
+<tr><td><code>create_flow_cartogram</code>, defaults, densified input</td><td>works, converged in 127 iterations</td><td>polygon of area 0.00097 (0.1 % of a mean target area), thin X sliver</td><td>max area error 0.27 %</td></tr>
+<tr><td><code>create_flow_cartogram</code>, raw 3 x 3 input</td><td>warns about long segments (not zero related), works</td><td>0.00095</td><td>max error 2.8 % (no densification)</td></tr>
+<tr><td><code>create_flow_cartogram</code>, region already a point (PR 237)</td><td>works, 1 iteration</td><td>zero-area polygon, stays a point, hole stays</td><td>on target</td></tr>
+<tr><td><code>create_voronoi_cartogram</code>, RasterBackend power diagram</td><td><strong>raises</strong> <code>all weights must be positive</code></td><td>none</td><td>none</td></tr>
+<tr><td>... RasterBackend geodesic</td><td><strong>raises</strong>, same</td><td>none</td><td>none</td></tr>
+<tr><td>... ExactBackend (weights are ignored)</td><td><strong>raises</strong>, same, although the backend ignores weights</td><td>none</td><td>none</td></tr>
+<tr><td>... <code>premorph=True</code></td><td><strong>raises</strong>, same</td><td>none</td><td>none</td></tr>
+<tr><td>... CVT (<code>weights=None</code>)</td><td>works (zero not representable)</td><td>cell of 1.0 (equal cells)</td><td>n/a</td></tr>
+<tr><td>... weight 1e-6 instead of 0</td><td>works</td><td>cell of 2.8e-7</td><td>error 3e-8</td></tr>
+<tr><td>... workaround: drop the zero row, <code>boundary=union of all rows</code>, RasterBackend</td><td>works</td><td>row absent</td><td>8 cells of 1.125, union area 9.0</td></tr>
+<tr><td><code>create_noncontiguous_cartogram</code> (reference densest/largest, multipart group/parts, <code>max_scale=None</code>)</td><td>works</td><td>polygon of area 0</td><td>areas exact</td></tr>
+<tr><td><code>split</code> (sequential, treemap), fractions [.5, 0, .5]</td><td>works</td><td>empty polygon</td><td>exact</td></tr>
+<tr><td><code>shrink</code> (area, shell, isotropic), [.25, 0, .75]</td><td>works</td><td>empty polygon</td><td>within <code>tol</code></td></tr>
+<tr><td><code>partition_geometries</code> split, normalization maximum or sum</td><td>works</td><td>empty polygon</td><td>exact</td></tr>
+<tr><td><code>partition_geometries</code> shrink, normalization maximum or sum</td><td>works, <strong>inconsistent</strong></td><td>polygon of area 0.00099 (0.1 % clamp in <code>shrinking.py</code>), not empty</td><td>within <code>tol</code></td></tr>
+<tr><td><code>partition_geometries</code>, normalization None, values 4</td><td>raises (fractions above 1; not zero related)</td><td>n/a</td><td>n/a</td></tr>
+<tr><td><code>generate_dot_density</code></td><td>works</td><td>0 dots</td><td>100 each</td></tr>
+<tr><td><code>centroid</code>, <code>dorling</code>, <code>demers</code>, <code>geographic</code>, <code>dorling_grouped</code> cartograms</td><td>works</td><td>symbol of area 0 (degenerate polygon, row kept)</td><td>equal sizes</td></tr>
+<tr><td><code>create_symbol_cartogram</code> layouts <code>centroid</code>, <code>packing</code>, <code>flow_density</code>; <code>size_scale</code> sqrt, linear, log</td><td>works</td><td>symbol of area 0, row kept</td><td>equal sizes</td></tr>
+<tr><td><code>create_symbol_cartogram</code> layout <code>tiles</code>, <code>size=&quot;v&quot;</code></td><td>works</td><td>tile of area 0, row kept</td><td>equal tiles</td></tr>
+<tr><td><code>create_symbol_cartogram</code> layout <code>tiles</code>, <code>tile_count</code> 0</td><td>works</td><td>no tile, no row (32 tiles for 8 regions of 4)</td><td>4 tiles each</td></tr>
+<tr><td><code>compact_coverage(target_areas=values)</code> (array or column)</td><td><strong>raises</strong> <code>Value is missing, infinite, negative or zero in 1 row</code></td><td>none</td><td>none</td></tr>
+<tr><td>... <code>target_areas</code> with 1e-3 instead of 0</td><td><strong>warns</strong>: 1 region misses its area by 1710 %</td><td>polygon 0.0051 against target 0.0003</td><td>0.06 %</td></tr>
+<tr><td>... applied to the flow output with <code>target_areas=None</code></td><td>works, no warning</td><td>keeps its speck (0.00097)</td><td>unchanged</td></tr>
+</table>
+<p>Not run on purpose (inputs a function cannot or barely handles at scale): the all-zero map, negative values, geographic coordinates.</p>
+<p>Inconsistencies: (i) Voronoi <code>check_input(zero=&quot;ok&quot;)</code> and the solver contradict each other; (ii) <code>shrink</code> and <code>partition_geometries(shrink)</code> differ for the same fraction; (iii) flow and Voronoi are the only functions where the zero region should have area 0 and does not (flow: speck; Voronoi: raises); (iv) symbol layouts keep a row of area 0 while <code>tiles</code> with <code>tile_count</code> has no row for the region; both follow &quot;area 0 or no symbol&quot; and need no change.</p>
+<h2>4. Changes per function</h2>
+<table>
+<tr><th>Function</th><th>Change</th><th>Size</th><th>Decision</th></tr>
+<tr><td>Flow</td><td>Document the iteration need and the speck; keep <code>error_floor</code>. Optional post-step turning the speck into a zero-area polygon (last snapshot only)</td><td>S 0.5 to 1 day</td><td>Collapse the speck? It would break the vertex correspondence of the last snapshot [inference]; the speck is 0.1 % of a mean region, so leaving it and documenting it is simpler</td></tr>
+<tr><td>Voronoi</td><td>Zero-weight rows removed before the field solver; boundary = union of all rows; rows re-inserted in <code>to_geodataframe</code>, cells and history; zero-area cells not reported as degenerate. <code>ExactBackend</code>: skip the weight check (weights ignored). Test per backend and <code>premorph</code></td><td>M 1.5 to 2 days (the result object is indexed by row in several places) [inference]</td><td>Form of the zero cell</td></tr>
+<tr><td>Noncontiguous</td><td>none; add the test</td><td>0</td><td>none</td></tr>
+<tr><td>Proportional</td><td><code>partition_geometries</code> shrink: empty core for a zero fraction (prototype)</td><td>S 0.25 day</td><td>none</td></tr>
+<tr><td>Dot density</td><td>none</td><td>0</td><td>none</td></tr>
+<tr><td>Symbol (all layouts incl. tiles)</td><td>none</td><td>0</td><td>none</td></tr>
+<tr><td>Compaction</td><td>Accept zero in <code>target_areas</code> (<code>check_input(zero=&quot;ok&quot;)</code>) and handle it</td><td>S 0.5 to 1 day</td><td>Meaning of a zero target (section 5)</td></tr>
+<tr><td>Shared</td><td>One parametrized test; one docstring sentence per function (&quot;a zero value gives a region of area 0&quot;)</td><td>S 0.5 day</td><td>none</td></tr>
+</table>
+<h2>5. Open questions (need your decision)</h2>
+<ol><li><strong>Voronoi zero cell.</strong> Empty polygon, zero-area polygon at the generator, or Point? Symbol layouts return a degenerate polygon at the position, noncontiguous a zero-area polygon, <code>split</code> an empty polygon, the flow (PR 237) keeps a collapsed polygon. One convention would simplify the rule.</li><li><strong>Speck in the flow.</strong> Keep the 0.1 % speck (recommended) or collapse regions below the floor to a point at the end of the run?</li><li><strong>Compaction target of zero.</strong> Compaction moves a mesh and cannot remove a region of normal size (a 1e-3 target misses by 1710 %). Options: (a) raise with a clear message that points at the flow cartogram first; (b) accept zero only for a region whose current area is already below the error floor (the flow output) and hold that area; (c) shrink it by a flow-like step. Recommended: (b).</li><li><strong>Hint for a cut budget.</strong> Should <code>completed</code> with a zero-target region far above the floor give a hint? The rule says no warnings for zero; <code>Cartogram.n_unresolved</code> could carry it silently.</li><li><strong>Is an iteration need of 150 to over 1000 acceptable?</strong> A zero-valued state needs 150 (Wyoming) to 1119 (Texas) iterations at grid 256. A faster treatment would change the flow (for example a larger step for regions with target 0); none was found that does not tangle the neighbors (dt 0.5: 5 invalid regions on Texas against 2).</li></ol>
+<h2>6. Files</h2>
+<ul><li><code>data/q1_flow_trace.py</code>, <code>.json</code>: per-iteration area, error and boundary speed of the zero region, 3 x 3 grid and states.</li><li><code>data/q1_error_floor_scan.json</code>: the 3 x 3 grid scan with and without <code>error_floor</code> (48 runs).</li><li><code>data/q1_variants.py</code>, <code>.json</code>: treatments a, b, c.</li><li><code>data/q1_texas_long.py</code>, <code>.json</code>: Texas with 2000 iterations and with <code>area_tol_cells</code>.</li><li><code>data/q2_survey.py</code>, <code>.json</code>: the survey of section 3.</li><li><code>data/proto_partition_zero_core.patch</code>: prototype for the <code>partition_geometries</code> shrink core (also uncommitted in the agent&#x27;s worktree, <code>shrinking.py</code>).</li><li><code>make_figures.py</code>: the three figures.</li></ul>
+<p>Reproduce from a carto-flow checkout of main at baabe09: <code>PYTHONPATH=src NUMBA_NUM_THREADS=2 python data/q1_flow_trace.py</code> (about 10 minutes); the other scripts take one to five minutes each.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
