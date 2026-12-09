@@ -4,12 +4,13 @@ description: Follow-up measurements on the compaction redesign. M with separate 
 kind: exploration
 topic: flow
 project: carto-flow
-status: open
-related: compaction-redesign-study, compaction-parameter-study
+status: led-to
+related: compaction-redesign-study, compaction-parameter-study, compaction-zc2-pr, compaction-coast-floor-pr
 date: 2026-12-08 16:00
 before: ZC2 and M of the redesign study (zengine2.py with border cost 2 - stickiness, mbo.py), library vendored at 59e4236
 after: scratch prototypes only (data/m2.py, data/zc2.py); the library is unchanged
 inputs: equal-area South America (13 regions), US states (49), Europe without Russia (38), Africa (51). About 600 runs. Timings are single runs in one process unless stated.
+closed: 2026-12-09 02:20
 ---
 
 ## Questions

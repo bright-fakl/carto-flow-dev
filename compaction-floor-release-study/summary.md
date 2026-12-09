@@ -4,12 +4,13 @@ description: Grid of release against the coast floor (linear hinge and quadratic
 kind: exploration
 topic: flow
 project: carto-flow
-status: open
+status: led-to
 related: compaction-coast-floor-penalty-study, compaction-coast-floor-pr
 date: 2026-12-09 03:00
 before: feat/compaction-coast-floor (PR 236) with the penalty prototype of the penalty study
 after: scratch prototype only (data/proto.py); the library is unchanged
 inputs: equal-area South America (strength 1 coast weight 0 and 3, strength 0.6 coast weight 30; release 0.02, 0.05, 0.08, 0.12, 0.2 by q 0, 0.25, 0.5, 0.75, 1; none, lin 1, lin 2, quad 8, quad 32), US and Europe (strength 1, coast weight 0; release 0.05, 0.12, 0.2 by q 0, 0.5, 1; lin 1, quad 32). 287 runs.
+closed: 2026-12-09 02:20
 ---
 
 ## Question

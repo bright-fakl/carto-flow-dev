@@ -4,12 +4,13 @@ description: Why compact_coverage does not behave like a soap bubble (discrete r
 kind: exploration
 topic: flow
 project: carto-flow
-status: open
-related: compaction-parameter-study, compact-how-to-pr
+status: led-to
+related: compaction-parameter-study, compact-how-to-pr, compaction-zc2-pr
 date: 2026-12-08 04:30
 before: origin/docs/compact-how-to-sweep at 59e4236 (current algorithm)
 after: scratch prototypes only (data/zengine.py, zengine2.py, zengine_one.py, zstrict.py, mbo.py); the library is unchanged
 inputs: equal-area South America (13 regions, 23 start pairs), US states (49), Europe without Russia (38), Africa (stickiness and strength sweeps). About 2,400 runs. Single runs per setting plus neighboring-value runs.
+closed: 2026-12-09 02:20
 ---
 
 ## Question

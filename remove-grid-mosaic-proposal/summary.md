@@ -5,8 +5,9 @@ kind: proposal
 topic: symbol
 project: carto-flow
 date: 2026-12-07 23:00
-status: open
-related: tile-parity, tile-grouped
+status: led-to
+related: tile-parity, tile-grouped, remove-grid-mosaic-pr
+closed: 2026-12-09 02:20
 ---
 
 ## Basis

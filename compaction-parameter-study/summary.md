@@ -4,12 +4,13 @@ description: One-at-a-time sweeps of stickiness, strength, coast_weight, allow_s
 kind: exploration
 topic: flow
 project: carto-flow
-status: open
-related: compact-how-to-pr, compaction
+status: led-to
+related: compact-how-to-pr, compaction, compaction-zc2-pr
 date: 2026-12-08 02:10
 before: origin/docs/compact-how-to-sweep at 59e4236 (border cost 5 - 4 * stickiness; old mapping 2 - stickiness patched in for comparison)
 after: scratch monkeypatches only; the library is unchanged
 inputs: equal-area South America (13 regions, 23 start pairs), US states (49, 107 pairs), Europe without Russia (38, 71 pairs). Defaults strength 0.3, coast_weight 30, stickiness 1, cut_thin_arms on. 438 runs for the main sweep (stickiness 0 to 1 in 8 values, strength 0.05 to 1, coast_weight 0 to 1000, target amplitude 0 to 0.3), plus runs at neighboring values.
+closed: 2026-12-09 02:20
 ---
 
 ## Question

@@ -4,12 +4,13 @@ description: The coast floor of PR 236 is a barrier and pulls nothing. A one-sid
 kind: exploration
 topic: flow
 project: carto-flow
-status: open
+status: led-to
 related: compaction-coast-floor-pr, compaction-followup-study
 date: 2026-12-09 01:00
 before: feat/compaction-coast-floor (PR 236, barrier)
 after: scratch prototype only (data/proto.py); the library is unchanged
 inputs: equal-area South America (strength 1, coast weight 0, 3, 30), US states, Europe without Russia (strength 1 coast weight 0 and defaults). 333 runs.
+closed: 2026-12-09 02:20
 ---
 
 ## Question
