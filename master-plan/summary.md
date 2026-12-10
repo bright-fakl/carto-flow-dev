@@ -20,7 +20,7 @@ State on 2026-12-10. This page lists only what is still to be done. Completed wo
 
 ## 1. Decisions waiting for you
 
-- #89 globe views for all cartogram types: renderer, whole-earth symbols and release for the plan in [globe-visualization-proposal](https://bright-fakl.github.io/carto-flow-dev/globe-visualization-proposal/).
+- #89 globe views: review and merge PRs [252](https://github.com/bright-fakl/carto-flow/pull/252) (on 248), then [253](https://github.com/bright-fakl/carto-flow/pull/253) and [254](https://github.com/bright-fakl/carto-flow/pull/254) (both on 252).
 - #89 sphere cartograms: review and merge PRs [245](https://github.com/bright-fakl/carto-flow/pull/245), [246](https://github.com/bright-fakl/carto-flow/pull/246) and [248](https://github.com/bright-fakl/carto-flow/pull/248), in that order (stacked). The figures of 248 are in its [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/).
 
 All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.
@@ -61,6 +61,10 @@ Study: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sp
 | G1 | areas on the earth: helpers and warning | [245](https://github.com/bright-fakl/carto-flow/pull/245), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-helpers-pr/) |
 | G2 | `local_equal_area` for methods that work on each region alone (stacked on 245) | [246](https://github.com/bright-fakl/carto-flow/pull/246), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-per-region-pr/) |
 | G3 | flow cartogram on the sphere, `domain="sphere"` (stacked on 246) | [248](https://github.com/bright-fakl/carto-flow/pull/248), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/) |
+| G4 | `plot_globe` for every result (stacked on 248; 3.0.0) | [252](https://github.com/bright-fakl/carto-flow/pull/252), [report](https://bright-fakl.github.io/carto-flow-dev/plot-globe-pr/) |
+| G5 | centering on the data, how-to and tests per type (stacked on 252; 3.0.0) | [254](https://github.com/bright-fakl/carto-flow/pull/254), [report](https://bright-fakl.github.io/carto-flow-dev/globe-continent-pr/) |
+| G6 | rotatable HTML globe (stacked on 252; after 3.0.0) | [253](https://github.com/bright-fakl/carto-flow/pull/253), [report](https://bright-fakl.github.io/carto-flow-dev/globe-html-pr/) |
+| G7 | whole-earth symbols (S4), then Voronoi and compaction (S5); after 3.0.0 | not started |
 
 ### E. Release 3.0.0
 
@@ -197,3 +201,4 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | 10 | PR 205 (`repair_contiguity` speedup): merge before the removal so that grid and mosaic are in the best state, or keep it out of `main` | [repair-contiguity-search-pr](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) | decided 2026-12-07: keep it out of `main`; the head of the branch is the tag `archive/repair-contiguity-search`; the tag for the last commit with grid and mosaic (decision 2) is set separately |
 | 11 | Release of the tilegram follow-ups | issues #241, #242 | decided 2026-12-09: `from_tilegram` (#241) and tile data in save/load (#242) both ship in 3.0.0 |
 | 12 | Sphere cartograms (#89) in 3.0.0 | [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/) | decided 2026-12-10: phases 1, 2 and 3 are part of 3.0.0 |
+| 13 | Globe views for all cartogram types | [globe-visualization-proposal](https://bright-fakl.github.io/carto-flow-dev/globe-visualization-proposal/) | decided 2026-12-10: d3-geo from a CDN for the HTML globe; whole-earth symbols after S1 to S3; S1 and S3 in 3.0.0, S2, S4, S5 after |
