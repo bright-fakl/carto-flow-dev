@@ -88,7 +88,7 @@
 <h2>How to read this page</h2>
 <ul><li>Sections 1 to 8 hold open items only, in the order they can be done. &quot;Needs&quot; says what blocks the item; &quot;Owner&quot; is who must act next (you or Claude). The labels C1 to C9, D2, D3 and E keep the names that other pages refer to.</li><li>Release target: carto-flow 3.0.0. <code>tiles</code> replaces the grid and mosaic layouts in it.</li><li>Section 7 lists reports that can be closed. Section 8 lists clean-up. Section 9 lists completed items, section 10 the decisions made.</li></ul>
 <h2>1. Decisions waiting for you</h2>
-<ul><li>#89 globe views for all cartogram types: renderer, whole-earth symbols and release for the plan in <a href="https://bright-fakl.github.io/carto-flow-dev/globe-visualization-proposal/">globe-visualization-proposal</a>.</li><li>#89 sphere cartograms: review and merge PRs <a href="https://github.com/bright-fakl/carto-flow/pull/245">245</a>, <a href="https://github.com/bright-fakl/carto-flow/pull/246">246</a> and <a href="https://github.com/bright-fakl/carto-flow/pull/248">248</a>, in that order (stacked). The figures of 248 are in its <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/">report</a>.</li></ul>
+<ul><li>#89 globe views: review and merge PRs <a href="https://github.com/bright-fakl/carto-flow/pull/252">252</a> (on 248), then <a href="https://github.com/bright-fakl/carto-flow/pull/253">253</a> and <a href="https://github.com/bright-fakl/carto-flow/pull/254">254</a> (both on 252).</li><li>#89 sphere cartograms: review and merge PRs <a href="https://github.com/bright-fakl/carto-flow/pull/245">245</a>, <a href="https://github.com/bright-fakl/carto-flow/pull/246">246</a> and <a href="https://github.com/bright-fakl/carto-flow/pull/248">248</a>, in that order (stacked). The figures of 248 are in its <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/">report</a>.</li></ul>
 <p>All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.</p>
 <h2>2. Dependency graph</h2>
 <pre><code>main (tiles layout, options, compaction and to_geojson are merged)
@@ -117,6 +117,10 @@
 <tr><td>G1</td><td>areas on the earth: helpers and warning</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/245">245</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-helpers-pr/">report</a></td></tr>
 <tr><td>G2</td><td><code>local_equal_area</code> for methods that work on each region alone (stacked on 245)</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/246">246</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-per-region-pr/">report</a></td></tr>
 <tr><td>G3</td><td>flow cartogram on the sphere, <code>domain=&quot;sphere&quot;</code> (stacked on 246)</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/248">248</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/">report</a></td></tr>
+<tr><td>G4</td><td><code>plot_globe</code> for every result (stacked on 248; 3.0.0)</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/252">252</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/plot-globe-pr/">report</a></td></tr>
+<tr><td>G5</td><td>centering on the data, how-to and tests per type (stacked on 252; 3.0.0)</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/254">254</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/globe-continent-pr/">report</a></td></tr>
+<tr><td>G6</td><td>rotatable HTML globe (stacked on 252; after 3.0.0)</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/253">253</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/globe-html-pr/">report</a></td></tr>
+<tr><td>G7</td><td>whole-earth symbols (S4), then Voronoi and compaction (S5); after 3.0.0</td><td>not started</td></tr>
 </table>
 <h3>E. Release 3.0.0</h3>
 <table>
@@ -228,6 +232,7 @@
 <tr><td>10</td><td>PR 205 (<code>repair_contiguity</code> speedup): merge before the removal so that grid and mosaic are in the best state, or keep it out of <code>main</code></td><td><a href="https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/">repair-contiguity-search-pr</a></td><td>decided 2026-12-07: keep it out of <code>main</code>; the head of the branch is the tag <code>archive/repair-contiguity-search</code>; the tag for the last commit with grid and mosaic (decision 2) is set separately</td></tr>
 <tr><td>11</td><td>Release of the tilegram follow-ups</td><td>issues #241, #242</td><td>decided 2026-12-09: <code>from_tilegram</code> (#241) and tile data in save/load (#242) both ship in 3.0.0</td></tr>
 <tr><td>12</td><td>Sphere cartograms (#89) in 3.0.0</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/">sphere-cartograms-study</a></td><td>decided 2026-12-10: phases 1, 2 and 3 are part of 3.0.0</td></tr>
+<tr><td>13</td><td>Globe views for all cartogram types</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/globe-visualization-proposal/">globe-visualization-proposal</a></td><td>decided 2026-12-10: d3-geo from a CDN for the HTML globe; whole-earth symbols after S1 to S3; S1 and S3 in 3.0.0, S2, S4, S5 after</td></tr>
 </table>
 
 <a class="back" href="../index.html">&larr; back to index</a>
