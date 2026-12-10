@@ -6,7 +6,8 @@ issue: 202
 url: https://github.com/bright-fakl/carto-flow/issues/202
 topic: flow
 project: carto-flow
-status: open
+status: led-to
+closed: 2026-12-09 21:00
 related: flow-convergence-synthesis
 date: 2026-12-09 18:00
 before: main at 245a7b5 (StepController FLOOR = 0.125)
@@ -243,3 +244,7 @@ With the 0.125 restart floor, a restart from an already converged result takes a
 ## 11. Counties rerun on the recommended setup
 
 The county rows of section 10 used single grids of 256 and 512 and a ladder starting at grid 128. These setups are known to fail on counties ([exploration-county-hierarchical-prototype](../exploration-county-hierarchical-prototype/index.html)), so their errors (856 % and more) do not describe what counties reach. On the ladder `grid="auto"` the median error is 0.07 % and with `validity="repair-crossings"` and `n_iter=3000` the run converges (maximum 10 %). The step is never shrunk there either, so the conclusion on the floor is unchanged. Numbers: [flow-step-floor-pr](../flow-step-floor-pr/index.html).
+
+## Outcome
+
+The floor was lowered to `dt * 1e-5` in [bright-fakl/carto-flow#239](https://github.com/bright-fakl/carto-flow/pull/239), merged 2026-12-09; issue #202 is closed.

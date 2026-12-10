@@ -30,7 +30,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
  |      removal PR 1 (tiles parity) -> PR 2 (decouple, legacy load) -> PR 3 (consumers) -> PR 4 (remove)
  |                                                                                          -> PR 5 (migration guide)
  |      #218 export/apply -> editor repository
- '- #202 flow plateau, symbol benchmarks (after PR 4), comparison run, release
+ '- symbol benchmarks (after PR 4), comparison run, release
 ```
 
 ## 3. Work to do
@@ -52,7 +52,6 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 | item | needs |
 |---|---|
-| #202 flow maximum error plateau (decided to fix before 3.0) | PR [#239](https://github.com/bright-fakl/carto-flow/pull/239) open 2026-12-09 (step floor dt*1e-5), report [flow-step-floor-pr](https://bright-fakl.github.io/carto-flow-dev/flow-step-floor-pr/); awaiting review and merge decision |
 | Symbol benchmarks on `tiles` only (part of #113) | C4 |
 | Comparison workflow run (#75, #80) | all of the above except the migration guide; run only after the remaining 3.0.0 issues are done |
 | `migrating-to-3.0.md`, CHANGELOG review | C5 |
@@ -82,7 +81,6 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
 | [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2; PR 238 open 2026-12-09 |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
-| [#202](https://github.com/bright-fakl/carto-flow/issues/202) flow plateau | 3.0.0; PR [#239](https://github.com/bright-fakl/carto-flow/pull/239) open, report [flow-plateau-study](https://bright-fakl.github.io/carto-flow-dev/flow-plateau-study/): one constant `stepsize.FLOOR = 1e-5` (restart limit included); untested cases run 2026-12-09, no run that converges today stops converging; your decision to open the PR |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
 | [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks | after 3.0.0 |
@@ -94,7 +92,6 @@ The isotile repository has no open PR or issue; isotile 0.1.0 is released.
 
 ## 5. Not verified when this page was written
 
-- Time and decisions of the remaining flow work (#202).
 - The state of the isotile GUI issues (#9, #4, #6) in the `isohedral-tiling-ui` repository.
 
 ## 6. Where things live
@@ -108,7 +105,7 @@ Status applied 2026-12-06: 19 reports closed (the isotile design pages and relea
 | report | status | next |
 |---|---|---|
 | exploration-overview | on-hold | keep; waits for #75 |
-| flow-convergence-synthesis | open | keep until #202 |
+| flow-convergence-synthesis | open | #202 closed; can be closed |
 | mosaic-distance-normalisation | on-hold | `no-action` when mosaic is removed (C4) |
 | remove-grid-mosaic-proposal | open | decisions D1 to D13 are made; stays open until the removal PRs are merged |
 | tilegram-format-proposal | open | decisions made; stays open until #218 is merged |
@@ -149,6 +146,7 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | C4 | PR [#229](https://github.com/bright-fakl/carto-flow/pull/229) remove grid and mosaic; `core_tiles` renamed `allowed_tiles`; closes #198 and #208; tag `archive/grid-mosaic-last` on `713a4f8`; bugs filed as [#230](https://github.com/bright-fakl/carto-flow/issues/230) and [#231](https://github.com/bright-fakl/carto-flow/issues/231) | merged into `main` (2026-12-07, squash `858c92a`) | nothing | [remove-grid-mosaic-pr](https://bright-fakl.github.io/carto-flow-dev/remove-grid-mosaic-pr/) |
 | C9 | D12 clean-up done 2026-12-07: tag `archive/mosaic-lattice-phase` on the head of the 204 branch (`96da6f7`), remote branch `fix-mosaic-calibration-offsets-192` deleted, untracked `src/carto_flow/mosaic_cartogram/` tarred to `~/mosaic_cartogram-untracked-2026-12-07.tar.gz` (16 entries, 73 KB) and removed from the checkout | done | nothing | |
 | C7 | D4 measured and decided 2026-12-08: do not port the path pruning and satellite fix; #191 and #205 closed as not planned; tag `archive/repair-contiguity-search` kept; `repair_contiguity` stays exported from `geo_utils` (Voronoi uses it) | done | nothing | [repair-contiguity-measurements](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-measurements/) |
+| #202 | PR [#239](https://github.com/bright-fakl/carto-flow/pull/239) flow step floor `dt*1e-5` | merged into `main` (2026-12-09, squash `6d710ab`; closes #202) | nothing | [flow-step-floor-pr](https://bright-fakl.github.io/carto-flow-dev/flow-step-floor-pr/) |
 
 ### Closed PRs of the grid layout
 

@@ -79,12 +79,13 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>flow</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
 <dt>Related</dt><dd><a href="../flow-convergence-synthesis/index.html">Flow cartogram convergence: what is settled and what is open</a> <span class="meta">(exploration)</span></dd>
 <dt>Referenced by</dt><dd><a href="../flow-step-floor-pr/index.html">&quot;Flow cartogram: step floor lowered from dt/8 to dt*1e-5&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/202">https://github.com/bright-fakl/carto-flow/issues/202</a></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/202">#202</a></dd>
 <dt>Created</dt><dd>2026-12-09 18:00</dd>
+<dt>Closed</dt><dd>2026-12-09 21:00</dd>
 <dt>Before</dt><dd>main at 245a7b5 (StepController FLOOR = 0.125)</dd>
 <dt>After</dt><dd>scratch prototypes in a worktree (data/harness.py subclasses StepController); the prototype of the recommended fix is a one-constant change in stepsize.py plus tests, not pushed</dd>
 <dt>Inputs</dt><dd>US states (49 regions, contiguous) and congressional districts (432 regions, simplify 1000), grid 256 unless stated, tolerances 1e-6 and stall rule off unless stated, 2 numba threads, one run per cell (the districts ladder partly overlapped other runs, so its times are upper bounds)</dd>
@@ -232,6 +233,8 @@
 <p><code>data/harness.py</code> replaces <code>algorithm.StepController</code> with recording subclasses (<code>Floor</code>, <code>Prop</code>, <code>Grow</code>, <code>Phys</code>; <code>Phys</code> needs a one-line hook in <code>algorithm.py</code>, not part of the recommendation). Scripts: <code>q1_trace.py</code> (section 3), <code>q2_*.py</code> (section 4), <code>screen.py</code> and <code>q3_ladder.py</code> (section 5), <code>q4_regression.py</code> and <code>q4_grids.py</code> (section 6), <code>figures.py</code>. Run with <code>NUMBA_NUM_THREADS=2 PYTHONPATH=src python data/&lt;script&gt;.py states</code> from a carto-flow worktree. <code>figures.py</code> reads <code>/tmp/q1_states.npy</code>, which <code>q1_trace.py</code> writes. Results: the <code>*.json</code> files in <code>data/</code>.</p>
 <h2>11. Counties rerun on the recommended setup</h2>
 <p>The county rows of section 10 used single grids of 256 and 512 and a ladder starting at grid 128. These setups are known to fail on counties (<a href="../exploration-county-hierarchical-prototype/index.html">exploration-county-hierarchical-prototype</a>), so their errors (856 % and more) do not describe what counties reach. On the ladder <code>grid=&quot;auto&quot;</code> the median error is 0.07 % and with <code>validity=&quot;repair-crossings&quot;</code> and <code>n_iter=3000</code> the run converges (maximum 10 %). The step is never shrunk there either, so the conclusion on the floor is unchanged. Numbers: <a href="../flow-step-floor-pr/index.html">flow-step-floor-pr</a>.</p>
+<h2>Outcome</h2>
+<p>The floor was lowered to <code>dt * 1e-5</code> in <a href="https://github.com/bright-fakl/carto-flow/pull/239">bright-fakl/carto-flow#239</a>, merged 2026-12-09; issue #202 is closed.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
