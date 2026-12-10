@@ -88,7 +88,7 @@
 <h2>How to read this page</h2>
 <ul><li>Sections 1 to 8 hold open items only, in the order they can be done. &quot;Needs&quot; says what blocks the item; &quot;Owner&quot; is who must act next (you or Claude). The labels C1 to C9, D2, D3 and E keep the names that other pages refer to.</li><li>Release target: carto-flow 3.0.0. <code>tiles</code> replaces the grid and mosaic layouts in it.</li><li>Section 7 lists reports that can be closed. Section 8 lists clean-up. Section 9 lists completed items, section 10 the decisions made.</li></ul>
 <h2>1. Decisions waiting for you</h2>
-<p>One decision is open: Release of <a href="https://github.com/bright-fakl/carto-flow/issues/241">#241</a> (<code>from_tilegram</code>) and <a href="https://github.com/bright-fakl/carto-flow/issues/242">#242</a> (tile data in save/load): in 3.0.0 or later. Recommended: later; neither changes the API of PR 238 or the document format.</p>
+<p>No decision is waiting for you.</p>
 <p>All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.</p>
 <h2>2. Dependency graph</h2>
 <pre><code>main (tiles layout, options, compaction and to_geojson are merged)
@@ -107,6 +107,8 @@
 <table>
 <tr><th>step</th><th>content</th><th>needs</th></tr>
 <tr><td>D2</td><td>#218: <code>to_tilegram</code> and <code>apply_tilegram</code> on <code>SymbolCartogram</code> (target 3.0.0), with the JSON Schema</td><td>PR <a href="https://github.com/bright-fakl/carto-flow/pull/238">238</a> open (<a href="https://bright-fakl.github.io/carto-flow-dev/tilegram-document-pr/">report</a>); needs your review and merge; open points in the report</td></tr>
+<tr><td>D4</td><td><a href="https://github.com/bright-fakl/carto-flow/issues/241">#241</a>: <code>SymbolCartogram.from_tilegram</code>, load a document from another producer (3.0.0)</td><td>D2 merged</td></tr>
+<tr><td>D5</td><td><a href="https://github.com/bright-fakl/carto-flow/issues/242">#242</a>: save/load keeps the tile data of a tile layout (3.0.0)</td><td>D2 merged</td></tr>
 <tr><td>D3</td><td>New repository <code>tilegram-editor</code>: generic editor, notebook, web app and MCP use cases</td><td>nothing; starts when you say so</td></tr>
 </table>
 <h3>E. Release 3.0.0</h3>
@@ -134,8 +136,8 @@
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/235">#235</a> compaction run time at strength 1</td><td>no code change; the measurements go into a future performance page in the docs (like the flow cartogram performance page), then the issue is closed (decision 2026-12-09)</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/234">#234</a> compaction cuts not nested in <code>release</code></td><td>open, low priority, no milestone (decision 2026-12-09); occurs on equal-area South America only; a tie-breaking study only if it appears on other maps</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/220">#220</a> save/load Voronoi, noncontiguous</td><td>after 3.0.0</td></tr>
-<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/241">#241</a> <code>from_tilegram</code>: load a document from another producer</td><td>opened 2026-12-09; release not decided; additive, no format change</td></tr>
-<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/242">#242</a> save/load keeps the tile data of a tile layout</td><td>opened 2026-12-09; release not decided; needed to apply a document after <code>load()</code></td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/241">#241</a> <code>from_tilegram</code>: load a document from another producer</td><td>opened 2026-12-09; 3.0.0, D4 (decided 2026-12-09); additive, no format change</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/242">#242</a> save/load keeps the tile data of a tile layout</td><td>opened 2026-12-09; 3.0.0, D5 (decided 2026-12-09); needed to apply a document after <code>load()</code></td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/218">#218</a> hand-edited tile positions</td><td>3.0.0, D2; PR 238 open 2026-12-09</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/209">#209</a> nested group cartogram</td><td>after 3.0.0; update references to 198, 207</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/164">#164</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a> rectangles</td><td>your decision, later</td></tr>
@@ -216,6 +218,7 @@
 <tr><td>8</td><td>Neighbor test</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/">tile-options-audit</a></td><td>decided 2026-12-07 and merged (#227): one implementation; <code>find_adjacent_pairs</code> removed, <code>find_bordering_pairs</code> takes absolute <code>buffer</code> and <code>min_length</code>, all callers migrated, <code>compute_adjacency</code> and tiles share <code>find_neighbor_pairs</code></td></tr>
 <tr><td>9</td><td>Tile size and <code>size_normalization</code> in <code>tiles</code> (replaces the tile rule of D13): the tile size does not depend on <code>size_normalization</code></td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/">tile-options-pr</a></td><td>decided 2026-12-06: default tile = geometry area / n for <code>&quot;max&quot;</code> and <code>&quot;total&quot;</code>; symbols are drawn at the sizes of the pipeline relative to that tile (<code>&quot;total&quot;</code> can exceed the tile); <code>tile_scale</code> (area factor on the tile, default 1) replaces the <code>tile_size</code> option and scales tiles and symbols together; <code>TileMetrics.tile_size</code> stays a length; no warning for <code>&quot;total&quot;</code></td></tr>
 <tr><td>10</td><td>PR 205 (<code>repair_contiguity</code> speedup): merge before the removal so that grid and mosaic are in the best state, or keep it out of <code>main</code></td><td><a href="https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/">repair-contiguity-search-pr</a></td><td>decided 2026-12-07: keep it out of <code>main</code>; the head of the branch is the tag <code>archive/repair-contiguity-search</code>; the tag for the last commit with grid and mosaic (decision 2) is set separately</td></tr>
+<tr><td>11</td><td>Release of the tilegram follow-ups</td><td>issues #241, #242</td><td>decided 2026-12-09: <code>from_tilegram</code> (#241) and tile data in save/load (#242) both ship in 3.0.0</td></tr>
 </table>
 
 <a class="back" href="../index.html">&larr; back to index</a>

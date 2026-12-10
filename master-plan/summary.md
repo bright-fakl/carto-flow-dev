@@ -20,7 +20,7 @@ State on 2026-12-09. This page lists only what is still to be done. Completed wo
 
 ## 1. Decisions waiting for you
 
-One decision is open: Release of [#241](https://github.com/bright-fakl/carto-flow/issues/241) (`from_tilegram`) and [#242](https://github.com/bright-fakl/carto-flow/issues/242) (tile data in save/load): in 3.0.0 or later. Recommended: later; neither changes the API of PR 238 or the document format.
+No decision is waiting for you.
 
 All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.
 
@@ -48,6 +48,8 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | step | content | needs |
 |---|---|---|
 | D2 | #218: `to_tilegram` and `apply_tilegram` on `SymbolCartogram` (target 3.0.0), with the JSON Schema | PR [238](https://github.com/bright-fakl/carto-flow/pull/238) open ([report](https://bright-fakl.github.io/carto-flow-dev/tilegram-document-pr/)); needs your review and merge; open points in the report |
+| D4 | [#241](https://github.com/bright-fakl/carto-flow/issues/241): `SymbolCartogram.from_tilegram`, load a document from another producer (3.0.0) | D2 merged |
+| D5 | [#242](https://github.com/bright-fakl/carto-flow/issues/242): save/load keeps the tile data of a tile layout (3.0.0) | D2 merged |
 | D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | nothing; starts when you say so |
 
 ### E. Release 3.0.0
@@ -81,8 +83,8 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time at strength 1 | no code change; the measurements go into a future performance page in the docs (like the flow cartogram performance page), then the issue is closed (decision 2026-12-09) |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone (decision 2026-12-09); occurs on equal-area South America only; a tie-breaking study only if it appears on other maps |
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
-| [#241](https://github.com/bright-fakl/carto-flow/issues/241) `from_tilegram`: load a document from another producer | opened 2026-12-09; release not decided; additive, no format change |
-| [#242](https://github.com/bright-fakl/carto-flow/issues/242) save/load keeps the tile data of a tile layout | opened 2026-12-09; release not decided; needed to apply a document after `load()` |
+| [#241](https://github.com/bright-fakl/carto-flow/issues/241) `from_tilegram`: load a document from another producer | opened 2026-12-09; 3.0.0, D4 (decided 2026-12-09); additive, no format change |
+| [#242](https://github.com/bright-fakl/carto-flow/issues/242) save/load keeps the tile data of a tile layout | opened 2026-12-09; 3.0.0, D5 (decided 2026-12-09); needed to apply a document after `load()` |
 | [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2; PR 238 open 2026-12-09 |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
@@ -182,3 +184,4 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | 8 | Neighbor test | [tile-options-audit](https://bright-fakl.github.io/carto-flow-dev/tile-options-audit/) | decided 2026-12-07 and merged (#227): one implementation; `find_adjacent_pairs` removed, `find_bordering_pairs` takes absolute `buffer` and `min_length`, all callers migrated, `compute_adjacency` and tiles share `find_neighbor_pairs` |
 | 9 | Tile size and `size_normalization` in `tiles` (replaces the tile rule of D13): the tile size does not depend on `size_normalization` | [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) | decided 2026-12-06: default tile = geometry area / n for `"max"` and `"total"`; symbols are drawn at the sizes of the pipeline relative to that tile (`"total"` can exceed the tile); `tile_scale` (area factor on the tile, default 1) replaces the `tile_size` option and scales tiles and symbols together; `TileMetrics.tile_size` stays a length; no warning for `"total"` |
 | 10 | PR 205 (`repair_contiguity` speedup): merge before the removal so that grid and mosaic are in the best state, or keep it out of `main` | [repair-contiguity-search-pr](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) | decided 2026-12-07: keep it out of `main`; the head of the branch is the tag `archive/repair-contiguity-search`; the tag for the last commit with grid and mosaic (decision 2) is set separately |
+| 11 | Release of the tilegram follow-ups | issues #241, #242 | decided 2026-12-09: `from_tilegram` (#241) and tile data in save/load (#242) both ship in 3.0.0 |
