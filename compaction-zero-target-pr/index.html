@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #244: &quot;Compaction: zero target and point rows&quot;</title>
+<title>PR #244: &quot;Compaction: landmarks, result object, zero target&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #244: &quot;Compaction: zero target and point rows&quot;</h1>
+<h1>PR #244: &quot;Compaction: landmarks, result object, zero target&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -87,9 +87,9 @@
 <dt>Created</dt><dd>2026-12-10 12:00</dd>
 <dt>Before</dt><dd>the branch of PR 243</dd>
 <dt>After</dt><dd>feat/compaction-zero-target</dd>
-<dt>Inputs</dt><dd>US states (bundled). One state with target value 0 (Wyoming, Texas); five point rows; 2000 random points inside the states.</dd>
+<dt>Inputs</dt><dd>US states (bundled). One state with target value 0 (Wyoming, Texas); five point rows; a regular grid of landmarks and 3000 random landmarks; southern Africa from the bundled world data (Lesotho is an enclave).</dd>
 </dl>
-<p class="desc">compact_coverage accepts a target value of zero and point polygons; a zero region shrinks as far as its borders allow, a point moves with the outline around it.</p>
+<p class="desc">compact_coverage returns a result object, moves landmarks that stay inside their regions, and accepts a target value of zero and point polygons.</p>
 <h2>Figures</h2>
 <h2>Result</h2>
 <table>
@@ -99,17 +99,24 @@
 </table>
 <ul><li>The remainder consists of thin strands along former borders; it is not a point.</li><li>Texas fails. California and Montana at zero shrank to about 5 % with no miss. Shrinking Texas in steps worked but is not implemented, since compaction is meant for small area changes.</li></ul>
 <table>
-<tr><th>2000 random points</th><th>outside their region</th><th>largest distance, relative to mean region size</th></tr>
-<tr><td>default settings</td><td>10</td><td>0.016</td></tr>
-<tr><td>strength 0.8, coast_weight 0</td><td>31</td><td>0.021</td></tr>
+<tr><th>3000 random landmarks</th><th>outside their region</th><th>parts mapped through a disk / by nearest vertex</th><th>run time without / with</th></tr>
+<tr><td>US states, default</td><td>0</td><td>50 / 0</td><td>6 / 15 s</td></tr>
+<tr><td>US states, strength 0.8, coast_weight 0</td><td>0</td><td>50 / 0</td><td>9 / 16 s</td></tr>
+<tr><td>US states, strength 1, split</td><td>0</td><td>49 / 1</td><td>14 / 25 s</td></tr>
+<tr><td>US states sized by population</td><td>0</td><td>12 / 38</td><td>143 / 138 s</td></tr>
+<tr><td>Africa, default</td><td>0</td><td>51 / 0</td><td>12 / 12 s</td></tr>
 </table>
+<ul><li>A first version moved a point by the average movement of the surrounding outline. It left 15 of 1508 grid points outside at default settings, 942 when sizing by population, and 47 of 200 island points.</li><li>Positions are approximate. At strength 0.8 points crowd where a shape changes a lot (Texas panhandle, southern Africa).</li><li>Sized by population the map itself breaks down; landmark positions there are not meaningful beyond the region.</li></ul>
 <h2>Change</h2>
-<ul><li>A zero target becomes a millionth of the mean target; the region&#x27;s islands are dropped. Zero rows are left out of the factor and miss warnings.</li><li>Point rows are not meshed; they move by the mean value coordinate average of the surrounding outline&#x27;s movement.</li><li>Step components in the solver are bounded before their length is taken (overflow in the Texas case).</li></ul>
+<ul><li>A zero target becomes a millionth of the mean target; the region&#x27;s islands are dropped. Zero rows are left out of the factor and miss warnings.</li><li><code>compact_coverage</code> returns <code>CompactedCoverage</code> instead of a GeoDataFrame.</li><li><code>landmarks=</code> takes points. Landmarks and point rows go through disk maps of each region part (mean value weights, convex boundary); holes are cut to the outer border. A point still outside its region is placed just inside.</li><li>Step components in the solver are bounded before their length is taken (overflow in the Texas case).</li></ul>
 <h2>Verification</h2>
-<p>2296 passed, 2 skipped, 4 xfailed; the two removed-layout module tests fail locally only. mypy, pre-commit and deptry are clean.</p>
+<p>2309 passed, 2 skipped, 4 xfailed; the two removed-layout module tests fail locally only. mypy, pre-commit and deptry are clean.</p>
 <div class="figure">
 <img src="fig_compaction.png" alt="Wyoming and Texas with value 0 (before: ValueError), and five point rows (before: ValueError).">
 <p class="caption">Wyoming and Texas with value 0 (before: ValueError), and five point rows (before: ValueError).</p>
+</div><div class="figure">
+<img src="fig_landmarks.png" alt="A grid of landmarks before and after compaction (new argument), including an enclave map.">
+<p class="caption">A grid of landmarks before and after compaction (new argument), including an enclave map.</p>
 </div>
 <a class="back" href="../index.html">&larr; back to index</a>
 

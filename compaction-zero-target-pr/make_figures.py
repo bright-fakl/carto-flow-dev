@@ -39,7 +39,7 @@ for row, state in enumerate(["Wyoming", "Texas"]):
     t.loc[z, "v"] = 0.0
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        out = compact_coverage(t, target_areas="v")
+        out = compact_coverage(t, target_areas="v").geometries
     want = t.v / t.v.sum() * s.area.sum()
     miss = np.abs(np.delete(out.area.to_numpy() / want.to_numpy(), z) - 1) * 100
     share = out.area.iloc[z] / s.area.mean()
@@ -52,7 +52,7 @@ chosen = ["Washington", "Florida", "Maine", "Kansas", "Michigan"]
 pts = [s.geometry.iloc[int(np.flatnonzero(s[name] == c)[0])].representative_point() for c in chosen]
 extra = gpd.GeoDataFrame({"v": [0.0] * len(pts)}, geometry=[Polygon([(p.x, p.y)] * 4) for p in pts], crs=s.crs)
 t = gpd.GeoDataFrame(pd.concat([s[["v", "geometry"]], extra], ignore_index=True), crs=s.crs)
-out = compact_coverage(t, strength=0.8, coast_weight=0.0)
+out = compact_coverage(t, strength=0.8, coast_weight=0.0).geometries
 mark = range(len(s), len(t))
 draw(axes[2, 0], t, mark, "input with 5 point rows")
 draw(axes[2, 1], out, mark, "strength 0.8, coast_weight 0: the points follow")
