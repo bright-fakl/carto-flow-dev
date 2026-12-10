@@ -1,0 +1,14 @@
+# before
+hexagon: file 609 kB
+hexagon: loaded: ok, same metrics: False
+hexagon: loaded, then exported and applied: ValueError: The cartogram has no tile set: a result read back with SymbolCartogram.load() cannot be exported or 
+triangle: file 538 kB
+triangle: loaded: ValueError: Unknown symbol class: TileSymbol
+triangle: loaded, then exported and applied: ValueError: Unknown symbol class: TileSymbol
+# after
+hexagon: file 680 kB
+hexagon: loaded: ok, same metrics: True
+hexagon: loaded, then exported and applied: ok, same metrics: True
+triangle: file 604 kB
+triangle: loaded: ok, same metrics: True
+triangle: loaded, then exported and applied: ok, same metrics: True
