@@ -84,7 +84,7 @@
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/259">https://github.com/bright-fakl/carto-flow/pull/259</a></dd>
 <dt>Branch</dt><dd>feat/tilegram-format</dd>
 <dt>Base</dt><dd>feat/from-tilegram</dd>
-<dt>Created</dt><dd>2026-12-10 23:30</dd>
+<dt>Created</dt><dd>2026-12-10 23:59</dd>
 <dt>Before</dt><dd>feat/from-tilegram</dd>
 <dt>After</dt><dd>feat/tilegram-format</dd>
 <dt>Inputs</dt><dd>US states without AK and HI on a hexagon lattice; test grids and hand-written documents.</dd>
@@ -103,13 +103,13 @@
 <p class="caption">after</p>
 </div>
 <p><code>from_tilegram</code> draws full tiles, so its symbols are 10 % larger in area than the computed ones, which keep the 5 % spacing. <code>apply_tilegram</code> keeps the symbols of the cartogram. The document loses <code>constraints</code>, <code>window</code> and <code>scale</code> (32 to 28 kB).</p>
-<h2>Interpretations to check</h2>
-<p>The decisions page does not settle these; each was chosen as follows.</p>
-<ol><li><strong>Both checks count in the metrics.</strong> <code>n_split_groups</code> counts split regions plus split contiguous groups of two or more regions; <code>n_stray_tiles</code> counts each stray tile once.</li><li><strong>Outlines with many parts.</strong> A region may be in as many pieces as its outline has parts, as the page says. carto-flow writes outlines with all islands, so <code>from_tilegram</code> allows more pieces than the layout does: the layout counts only parts large enough for a tile. A state with many islands and several tiles can be split without being reported.</li><li><strong>Group outlines</strong> that are closer than 5 % of a tile width count as one part, because outlines are simplified one by one.</li><li><strong>Sizing column</strong> is <code>size</code>, else <code>tile_count</code>.</li><li><strong>A document without any assigned tile</strong> loads, since a region with no tiles is valid.</li><li><strong><code>title</code></strong> is not kept by <code>from_tilegram</code>: carto-flow does not use it.</li><li><strong>Computed <code>apply_tilegram</code></strong> still counts pieces by the layout&#x27;s rule; the <code>contiguous</code> flag of the document does not change the cartogram.</li><li>A prototile index that does not exist, dependent basis vectors and a polygon without area are rejected as values of the wrong type. A shape naming an unknown *group* is accepted: the validity table names regions only.</li></ol>
-<h2>Checks</h2>
-<ul><li>Full test suite: 2363 passed, 2 skipped, 4 xfailed.</li><li>pre-commit, mypy and deptry pass.</li><li><code>mkdocs build -s</code> passes with notebook execution switched off. With execution, <code>compact-regions.ipynb</code> fails in this environment; this PR does not touch it.</li><li>The example of the format page is loaded by a test.</li></ul>
+<h2>After the specification test</h2>
+<p>Changes decided in <a href="../tilegram-format-1-0-decisions/">tilegram-format-1-0-decisions</a> (&quot;After the specification test&quot;):</p>
+<ul><li>The format has no rule for the number of pieces. <code>from_tilegram</code> counts only land large enough for a tile, with the same function as the layout.</li><li><code>apply_tilegram</code> accepts any tile of the lattice. A tile outside the tile set adds the cells around the assigned tiles to it, up to 200,000 tiles. Assignments inside the tile set are handled as before.</li><li>A valid document that cannot be applied raises &quot;apply_tilegram cannot apply this tilegram document&quot;, not &quot;Invalid tilegram document&quot;.</li><li>Validity: a reference shape naming an unknown group is rejected; <code>producer</code> fields must be text; area and determinant have a stated tolerance of 1e-9; the schema ties the form of a tile reference to the lattice type.</li><li>Wording: adjacency, touching, holes, editing, refusing large documents and versions.</li></ul>
+<h2>Interpretations</h2>
+<ol><li><strong>Both checks count in the metrics.</strong> <code>n_split_groups</code> counts split regions plus split contiguous groups of two or more regions; <code>n_stray_tiles</code> counts each stray tile once.</li><li><strong>Pieces.</strong> Decided: only land large enough for a tile.</li><li><strong>Group outlines.</strong> Decided with 2: a group&#x27;s land is its own shapes, else those of its members, split as the layout splits it. The 5 % tolerance is gone.</li><li><strong>Sizing column</strong> is <code>size</code>, else <code>tile_count</code>.</li><li><strong>A document without any assigned tile</strong> loads.</li><li><strong><code>title</code></strong> is not kept by <code>from_tilegram</code>.</li><li><strong><code>apply_tilegram</code></strong> does not take over the <code>contiguous</code> flag of the document.</li><li><strong>Validity.</strong> Decided: unknown group in a shape is invalid.</li><li><strong><code>shapes</code> and <code>href</code>.</strong> To make text and schema agree without a new reason to reject, a reference may have either or both.</li><li><strong>Published schema.</strong> <code>docs/schema/tilegram.schema.json</code> is now a copy of the packaged file (a test compares them), not a symlink, so the link also works in the repository view.</li></ol>
 <h2>Not done</h2>
-<ul><li>The test of the specification by a fresh agent.</li><li>Nothing is merged. The stack does not contain the newest <code>main</code> (#240).</li></ul>
+<ul><li>Nothing is merged. The stack does not contain the newest <code>main</code> (#240).</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
