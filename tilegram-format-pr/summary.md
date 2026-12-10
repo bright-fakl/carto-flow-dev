@@ -8,7 +8,7 @@ topic: symbol
 project: carto-flow
 branch: feat/tilegram-format
 base: feat/from-tilegram
-date: 2026-12-10 23:30
+date: 2026-12-10 23:59
 before: feat/from-tilegram
 after: feat/tilegram-format
 related: tilegram-format-1-0-decisions, from-tilegram-pr, save-values-pr
@@ -29,27 +29,29 @@ All items of [tilegram-format-1-0-decisions](../tilegram-format-1-0-decisions/) 
 
 `from_tilegram` draws full tiles, so its symbols are 10 % larger in area than the computed ones, which keep the 5 % spacing. `apply_tilegram` keeps the symbols of the cartogram. The document loses `constraints`, `window` and `scale` (32 to 28 kB).
 
-## Interpretations to check
+## After the specification test
 
-The decisions page does not settle these; each was chosen as follows.
+Changes decided in [tilegram-format-1-0-decisions](../tilegram-format-1-0-decisions/) ("After the specification test"):
+
+- The format has no rule for the number of pieces. `from_tilegram` counts only land large enough for a tile, with the same function as the layout.
+- `apply_tilegram` accepts any tile of the lattice. A tile outside the tile set adds the cells around the assigned tiles to it, up to 200,000 tiles. Assignments inside the tile set are handled as before.
+- A valid document that cannot be applied raises "apply_tilegram cannot apply this tilegram document", not "Invalid tilegram document".
+- Validity: a reference shape naming an unknown group is rejected; `producer` fields must be text; area and determinant have a stated tolerance of 1e-9; the schema ties the form of a tile reference to the lattice type.
+- Wording: adjacency, touching, holes, editing, refusing large documents and versions.
+
+## Interpretations
 
 1. **Both checks count in the metrics.** `n_split_groups` counts split regions plus split contiguous groups of two or more regions; `n_stray_tiles` counts each stray tile once.
-2. **Outlines with many parts.** A region may be in as many pieces as its outline has parts, as the page says. carto-flow writes outlines with all islands, so `from_tilegram` allows more pieces than the layout does: the layout counts only parts large enough for a tile. A state with many islands and several tiles can be split without being reported.
-3. **Group outlines** that are closer than 5 % of a tile width count as one part, because outlines are simplified one by one.
+2. **Pieces.** Decided: only land large enough for a tile.
+3. **Group outlines.** Decided with 2: a group's land is its own shapes, else those of its members, split as the layout splits it. The 5 % tolerance is gone.
 4. **Sizing column** is `size`, else `tile_count`.
-5. **A document without any assigned tile** loads, since a region with no tiles is valid.
-6. **`title`** is not kept by `from_tilegram`: carto-flow does not use it.
-7. **Computed `apply_tilegram`** still counts pieces by the layout's rule; the `contiguous` flag of the document does not change the cartogram.
-8. A prototile index that does not exist, dependent basis vectors and a polygon without area are rejected as values of the wrong type. A shape naming an unknown *group* is accepted: the validity table names regions only.
-
-## Checks
-
-- Full test suite: 2363 passed, 2 skipped, 4 xfailed.
-- pre-commit, mypy and deptry pass.
-- `mkdocs build -s` passes with notebook execution switched off. With execution, `compact-regions.ipynb` fails in this environment; this PR does not touch it.
-- The example of the format page is loaded by a test.
+5. **A document without any assigned tile** loads.
+6. **`title`** is not kept by `from_tilegram`.
+7. **`apply_tilegram`** does not take over the `contiguous` flag of the document.
+8. **Validity.** Decided: unknown group in a shape is invalid.
+9. **`shapes` and `href`.** To make text and schema agree without a new reason to reject, a reference may have either or both.
+10. **Published schema.** `docs/schema/tilegram.schema.json` is now a copy of the packaged file (a test compares them), not a symlink, so the link also works in the repository view.
 
 ## Not done
 
-- The test of the specification by a fresh agent.
 - Nothing is merged. The stack does not contain the newest `main` (#240).
