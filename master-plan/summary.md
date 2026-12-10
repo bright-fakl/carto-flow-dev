@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-07 15:44
+date: 2026-12-10 13:00
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -20,7 +20,7 @@ State on 2026-12-10. This page lists only what is still to be done. Completed wo
 
 ## 1. Decisions waiting for you
 
-- #89 sphere cartograms: whether phase 3 (flow cartogram on the sphere, 5 to 8 days) belongs in 3.0.0. Phases 1 and 2 are PRs [245](https://github.com/bright-fakl/carto-flow/pull/245) and [246](https://github.com/bright-fakl/carto-flow/pull/246).
+- #89 sphere cartograms: review and merge PRs [245](https://github.com/bright-fakl/carto-flow/pull/245), [246](https://github.com/bright-fakl/carto-flow/pull/246) and [248](https://github.com/bright-fakl/carto-flow/pull/248), in that order (stacked). The figures of 248 are in its [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/).
 
 All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.
 
@@ -51,6 +51,16 @@ main (tiles layout, options, compaction and to_geojson are merged)
 | D5 | [#242](https://github.com/bright-fakl/carto-flow/issues/242): save/load keeps the tile data of a tile layout (3.0.0) | nothing |
 | D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | nothing; starts when you say so |
 
+### G. Sphere cartograms ([#89](https://github.com/bright-fakl/carto-flow/issues/89), 3.0.0)
+
+Study: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/). All three phases are implemented; merging needs your review (Owner: you).
+
+| step | content | PR |
+|---|---|---|
+| G1 | areas on the earth: helpers and warning | [245](https://github.com/bright-fakl/carto-flow/pull/245), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-helpers-pr/) |
+| G2 | `local_equal_area` for methods that work on each region alone (stacked on 245) | [246](https://github.com/bright-fakl/carto-flow/pull/246), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-per-region-pr/) |
+| G3 | flow cartogram on the sphere, `domain="sphere"` (stacked on 246) | [248](https://github.com/bright-fakl/carto-flow/pull/248), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/) |
+
 ### E. Release 3.0.0
 
 | item | needs |
@@ -62,7 +72,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 ### F. After 3.0.0
 
-#209 nested group cartogram; #163, #164 rectangles; #135 water landmarks; #113 other cartogram benchmarks; #92 audience and web app; #90 anisotropy; #89 sphere (investigation done: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/); recommended first steps: sphere helpers, per-region LAEA, flow on the cylindrical equal-area grid with a Laplace-Beltrami solver; phase 1 helpers in PR [245](https://github.com/bright-fakl/carto-flow/pull/245), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-helpers-pr/); phase 2 `local_equal_area` in PR [246](https://github.com/bright-fakl/carto-flow/pull/246), stacked on 245, [report](https://bright-fakl.github.io/carto-flow-dev/sphere-per-region-pr/); both await your review; awaiting your decision whether the flow solver on the sphere (phase 3) belongs in 3.0); #79 rubber sheet; #75 GSM solver (report exploration-overview is on hold for it); #220.
+#209 nested group cartogram; #163, #164 rectangles; #135 water landmarks; #113 other cartogram benchmarks; #92 audience and web app; #90 anisotropy; #79 rubber sheet; #75 GSM solver (report exploration-overview is on hold for it); #220.
 
 ### Other open PRs and issues
 
@@ -89,7 +99,8 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
 | [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks | after 3.0.0 |
 | [#113](https://github.com/bright-fakl/carto-flow/issues/113) benchmarks | symbol part after C4, rest later |
-| [#92](https://github.com/bright-fakl/carto-flow/issues/92), [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#89](https://github.com/bright-fakl/carto-flow/issues/89), [#79](https://github.com/bright-fakl/carto-flow/issues/79), [#75](https://github.com/bright-fakl/carto-flow/issues/75) | after 3.0.0 |
+| [#92](https://github.com/bright-fakl/carto-flow/issues/92), [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#79](https://github.com/bright-fakl/carto-flow/issues/79), [#75](https://github.com/bright-fakl/carto-flow/issues/75) | after 3.0.0 |
+| [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | 3.0.0, work package G (decided 2026-12-10); PRs 245, 246, 248 await review |
 | [#80](https://github.com/bright-fakl/carto-flow/issues/80) comparison | the run is part of the release |
 
 The isotile repository has no open PR or issue; isotile 0.1.0 is released.
@@ -183,3 +194,4 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | 9 | Tile size and `size_normalization` in `tiles` (replaces the tile rule of D13): the tile size does not depend on `size_normalization` | [tile-options-pr](https://bright-fakl.github.io/carto-flow-dev/tile-options-pr/) | decided 2026-12-06: default tile = geometry area / n for `"max"` and `"total"`; symbols are drawn at the sizes of the pipeline relative to that tile (`"total"` can exceed the tile); `tile_scale` (area factor on the tile, default 1) replaces the `tile_size` option and scales tiles and symbols together; `TileMetrics.tile_size` stays a length; no warning for `"total"` |
 | 10 | PR 205 (`repair_contiguity` speedup): merge before the removal so that grid and mosaic are in the best state, or keep it out of `main` | [repair-contiguity-search-pr](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-search-pr/) | decided 2026-12-07: keep it out of `main`; the head of the branch is the tag `archive/repair-contiguity-search`; the tag for the last commit with grid and mosaic (decision 2) is set separately |
 | 11 | Release of the tilegram follow-ups | issues #241, #242 | decided 2026-12-09: `from_tilegram` (#241) and tile data in save/load (#242) both ship in 3.0.0 |
+| 12 | Sphere cartograms (#89) in 3.0.0 | [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/) | decided 2026-12-10: phases 1, 2 and 3 are part of 3.0.0 |

@@ -1,0 +1,146 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #248: &quot;Flow cartogram on the sphere (sphere cartograms, phase 3)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #248: &quot;Flow cartogram on the sphere (sphere cartograms, phase 3)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../sphere-helpers-pr/index.html">&quot;Areas on the earth: equal-area helpers (sphere cartograms, phase 1)&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-per-region-pr/index.html">&quot;Areas on the earth: one projection per region (sphere cartograms, phase 2)&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-cartograms-study/index.html">&quot;Cartograms on the sphere&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/248">https://github.com/bright-fakl/carto-flow/pull/248</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Branch</dt><dd>feat/sphere-flow</dd>
+<dt>Base</dt><dd>feat/sphere-per-region</dd>
+<dt>Created</dt><dd>2026-12-10 12:00</dd>
+<dt>Before</dt><dd>planar flow cartogram on an equal-area cylindrical projection</dd>
+<dt>After</dt><dd>feat/sphere-flow @ 0c96336</dd>
+<dt>Inputs</dt><dd>Natural Earth world countries (bundled), edges densified to 2 degrees; population and a synthetic variable (area x 2^U(-1,1), seed 0).</dd>
+</dl>
+<p class="desc">MorphOptions(domain=&quot;sphere&quot;) computes the contiguous cartogram of the whole earth, with a periodic equal-area plane and a Laplace-Beltrami velocity solve.</p>
+<h2>Figures</h2>
+<h2>Comparison with the planar morph</h2>
+<p>&quot;planar&quot; is the existing morph on an equal-area cylindrical projection, &quot;sphere&quot; is domain=&quot;sphere&quot;. Same iteration limit (500) and default stop rules. &quot;mean on the earth&quot; is the geodesic area error of the longitude/latitude output, with the library&#x27;s floor for very small targets; &quot;no inverse&quot; means that vertices left the projection and <code>to_lonlat</code> fails.</p>
+<table>
+<tr><th>input</th><th>variable</th><th>domain</th><th>grid</th><th>status</th><th>iterations</th><th>seconds</th><th>mean %</th><th>median %</th><th>max %</th><th>mean on the earth %</th></tr>
+<tr><td>world</td><td>pop_est</td><td>planar</td><td>256</td><td>stalled</td><td>500</td><td>0.6</td><td>11.2</td><td>0.896</td><td>2.21e+04</td><td>no inverse</td></tr>
+<tr><td>world</td><td>pop_est</td><td>sphere</td><td>256</td><td>completed</td><td>500</td><td>1.1</td><td>3.95</td><td>0.245</td><td>1.09e+04</td><td>3.96</td></tr>
+<tr><td>world</td><td>pop_est</td><td>planar</td><td>512</td><td>completed</td><td>500</td><td>1.2</td><td>4.95</td><td>0.124</td><td>1.25e+04</td><td>no inverse</td></tr>
+<tr><td>world</td><td>pop_est</td><td>sphere</td><td>512</td><td>completed</td><td>500</td><td>1.8</td><td>3.8</td><td>0.355</td><td>7.06e+03</td><td>3.79</td></tr>
+<tr><td>world</td><td>synthetic</td><td>planar</td><td>256</td><td>stalled</td><td>180</td><td>0.5</td><td>3.9</td><td>0.407</td><td>150</td><td>no inverse</td></tr>
+<tr><td>world</td><td>synthetic</td><td>sphere</td><td>256</td><td>converged</td><td>170</td><td>0.6</td><td>2.0</td><td>1.44</td><td>9.94</td><td>2.01</td></tr>
+<tr><td>world</td><td>synthetic</td><td>planar</td><td>512</td><td>converged</td><td>135</td><td>0.4</td><td>1.39</td><td>0.593</td><td>9.82</td><td>no inverse</td></tr>
+<tr><td>world</td><td>synthetic</td><td>sphere</td><td>512</td><td>converged</td><td>69</td><td>0.3</td><td>1.79</td><td>1.49</td><td>8.38</td><td>1.83</td></tr>
+<tr><td>without Antarctica</td><td>pop_est</td><td>planar</td><td>256</td><td>stalled</td><td>390</td><td>0.4</td><td>11.3</td><td>0.71</td><td>2.85e+03</td><td>no inverse</td></tr>
+<tr><td>without Antarctica</td><td>pop_est</td><td>sphere</td><td>256</td><td>completed</td><td>500</td><td>1.0</td><td>1.58</td><td>0.323</td><td>174</td><td>1.58</td></tr>
+<tr><td>without Antarctica</td><td>pop_est</td><td>planar</td><td>512</td><td>completed</td><td>500</td><td>0.7</td><td>2.4</td><td>0.224</td><td>1.43e+03</td><td>no inverse</td></tr>
+<tr><td>without Antarctica</td><td>pop_est</td><td>sphere</td><td>512</td><td>completed</td><td>500</td><td>1.6</td><td>1.43</td><td>0.473</td><td>128</td><td>1.43</td></tr>
+<tr><td>without Antarctica</td><td>synthetic</td><td>planar</td><td>256</td><td>stalled</td><td>110</td><td>0.3</td><td>5.04</td><td>0.476</td><td>122</td><td>5.04</td></tr>
+<tr><td>without Antarctica</td><td>synthetic</td><td>sphere</td><td>256</td><td>converged</td><td>402</td><td>0.9</td><td>0.591</td><td>0.157</td><td>9.91</td><td>0.596</td></tr>
+<tr><td>without Antarctica</td><td>synthetic</td><td>planar</td><td>512</td><td>converged</td><td>350</td><td>0.6</td><td>0.77</td><td>0.382</td><td>9.84</td><td>0.78</td></tr>
+<tr><td>without Antarctica</td><td>synthetic</td><td>sphere</td><td>512</td><td>converged</td><td>85</td><td>0.3</td><td>0.989</td><td>0.749</td><td>8.7</td><td>0.995</td></tr>
+</table>
+<p>Population does not converge in either domain: many countries are smaller than a grid cell.</p>
+<h2>Acceptance checks (synthetic variable with Antarctica, grid 512)</h2>
+<ul><li>Round trip: areas of the longitude/latitude output differ from the areas in the plane by at most 0.008 %.</li><li>Antimeridian: 20 vertex pairs at longitude 180 stay within 1e-8 m of each other.</li><li>Poles: no vertex beyond a pole line; all 362 vertices on a pole line stay on it.</li><li>Total area on the earth changes by 0.2 %.</li><li>Moving the input by a whole number of grid cells in longitude moves the result by the same amount (difference 1e-7 m).</li><li>Planar mode: US states and world, one thread, differ from the base branch by at most 3e-9 m.</li></ul>
+<h2>Decisions to check</h2>
+<ul><li>One PR for phases 3a, 3b and 3c. The Laplace-Beltrami solver is the only sphere solver; the reflecting DCT solver of phase 3a was not built.</li><li>Step size: follows the largest speed on the sphere. With the planar speed, which is large near the poles, the population map with Antarctica ended at 82 % mean error instead of 3.8 %.</li><li>Plots and <code>get_geometry</code> use the equal-area plane; <code>to_geodataframe</code> returns longitude and latitude.</li><li>Not supported in sphere mode (raises): ladders of grids, <code>Dx</code>/<code>Dy</code>, <code>anisotropy</code>, <code>density_mod</code>, <code>prescale_components</code>, validity repairs, center rasterization, landmarks, displacement coordinates.</li><li>Some output regions are self-intersecting, as in the planar morph (2 to 3 for population, none for the synthetic variable); validity repair is not available in sphere mode.</li></ul>
+<div class="figure">
+<img src="fig_equal_earth.png" alt="Sphere results on Equal Earth, population above, synthetic variable below. For population, empty high-latitude land (Greenland, northern Canada) is squeezed into thin strips near the pole: please judge.">
+<p class="caption">Sphere results on Equal Earth, population above, synthetic variable below. For population, empty high-latitude land (Greenland, northern Canada) is squeezed into thin strips near the pole: please judge.</p>
+</div><div class="figure">
+<img src="fig_globes_pop_est.png" alt="Population cartogram with Antarctica on four orthographic globes, input above. The view centered on 180 shows the antimeridian, the last one the south pole.">
+<p class="caption">Population cartogram with Antarctica on four orthographic globes, input above. The view centered on 180 shows the antimeridian, the last one the south pole.</p>
+</div><div class="figure">
+<img src="fig_globes_syn.png" alt="Synthetic variable on the globes.">
+<p class="caption">Synthetic variable on the globes.</p>
+</div><div class="figure">
+<img src="fig_pop_est.png" alt="World without Antarctica by population, grid 512, in the equal-area plane. Planar moves the two sides of longitude 180 independently; sphere treats them as neighbors.">
+<p class="caption">World without Antarctica by population, grid 512, in the equal-area plane. Planar moves the two sides of longitude 180 independently; sphere treats them as neighbors.</p>
+</div><div class="figure">
+<img src="fig_pop_est_antarctica.png" alt="World with Antarctica by population.">
+<p class="caption">World with Antarctica by population.</p>
+</div><div class="figure">
+<img src="fig_syn.png" alt="Synthetic variable without Antarctica.">
+<p class="caption">Synthetic variable without Antarctica.</p>
+</div><div class="figure">
+<img src="fig_syn_antarctica.png" alt="World with Antarctica, synthetic variable.">
+<p class="caption">World with Antarctica, synthetic variable.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
