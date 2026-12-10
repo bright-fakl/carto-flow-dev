@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Plan: globe views for every cartogram type&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Plan: globe views for every cartogram type&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-cartograms-study/index.html">&quot;Cartograms on the sphere&quot;</a> <span class="meta">(exploration)</span><br><a href="../sphere-flow-pr/index.html">&quot;Flow cartogram on the sphere (sphere cartograms, phase 3)&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-per-region-pr/index.html">&quot;Areas on the earth: one projection per region (sphere cartograms, phase 2)&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Created</dt><dd>2026-12-10 15:00</dd>
+</dl>
+<p class="desc">What each cartogram type can do on a sphere today, and a staged plan so that a user can draw any result on a globe with one call. Nothing is implemented.</p>
+<h2>Goal</h2>
+<p>A user draws any carto-flow result on a globe with one call, without knowing about projections, the antimeridian or the far side of the globe:</p>
+<pre><code>plot_globe(result, column=&quot;pop_est&quot;, center=(20, 10))   # static figure
+to_globe_html(result, &quot;map.html&quot;, column=&quot;pop_est&quot;)     # rotatable globe</code></pre>
+<h2>What works today</h2>
+<p>Measured on the branch of PR 248, with the bundled world data (Antarctica removed). &quot;Converts&quot; means that <code>to_lonlat</code> returns longitude and latitude for every region.</p>
+<table>
+<tr><th>type</th><th>one continent (equal-area azimuthal)</th><th>whole earth</th></tr>
+<tr><td>flow</td><td>converts (planar)</td><td><code>domain=&quot;sphere&quot;</code> (PR 248)</td></tr>
+<tr><td>noncontiguous, partitions, dot density</td><td><code>local_equal_area=True</code> (PR 246)</td><td><code>local_equal_area=True</code></td></tr>
+<tr><td>Voronoi</td><td>converts</td><td>converts; longitude 180 is a hard border</td></tr>
+<tr><td>symbol, centroid layout</td><td>converts</td><td>fails: 7 symbols end up outside the map</td></tr>
+<tr><td>symbol, tiles</td><td>converts</td><td>fails: 7 tiles outside the map</td></tr>
+<tr><td>compaction</td><td>converts</td><td>fails: 2 regions outside the map</td></tr>
+</table>
+<p>Areas after conversion differ from the areas in the plane by less than 0.001 % on a continent (Voronoi on the whole earth: 0.07 %).</p>
+<p>So the continent case already computes correctly. What is missing there is drawing. The whole earth has real gaps for symbols and compaction.</p>
+<p>Not tested: partitions, dot density and flow on a continent (planar results, expected to convert), other symbol layouts, premorph with <code>domain=&quot;sphere&quot;</code>.</p>
+<h2>Plan</h2>
+<table>
+<tr><th>stage</th><th>content</th><th>estimate (rough)</th><th>PR</th></tr>
+<tr><td>S1</td><td><code>plot_globe</code>: one function for every result type and for GeoDataFrames. Converts to longitude and latitude, joins polygons cut at 180 (no seam lines), clips to the visible side, draws an orthographic view with ocean and graticule on matplotlib. Fills follow the existing style system.</td><td>2 to 3 days</td><td>A</td></tr>
+<tr><td>S2</td><td><code>to_globe_html</code>: a rotatable, zoomable globe in one HTML file, with values on hover; shows inline in a notebook.</td><td>2 to 3 days</td><td>B</td></tr>
+<tr><td>S3</td><td>Make the continent case short: <code>equal_area_crs(&quot;laea&quot;, data=gdf)</code> centers itself; one how-to page with an example per type; tests that every type converts and draws.</td><td>1 to 2 days</td><td>C</td></tr>
+<tr><td>S4</td><td>Whole earth for symbols: draw each symbol as a true shape around its center (equal area, not squashed near the poles), and remove overlaps with distances on the sphere, so regions across 180 are neighbors.</td><td>5 to 8 days</td><td>D</td></tr>
+<tr><td>S5</td><td>Whole earth for Voronoi (cells across 180) and compaction.</td><td>5 or more days each</td><td>later</td></tr>
+</table>
+<p>S1 to S3 make every type drawable on a globe, for a continent always and for the whole earth where the table says it converts. S4 closes the symbol gap.</p>
+<p>Each PR comes with a report page with figures for you to judge.</p>
+<h2>Not proposed</h2>
+<ul><li>Tiles on the whole earth: a sphere has no regular tiling of squares or hexagons. It needs a different grid (hexagons with 12 pentagons), which is a new layout.</li><li>A spherical power diagram and spherical compaction from scratch (deferred in the original plan).</li><li>Globe animations. They can follow S2 if wanted.</li></ul>
+<h2>Decisions for you</h2>
+<ol><li><strong>Interactive globe.</strong> Recommended: S2 with d3-geo, loaded by the HTML file from a public CDN. No new Python dependency; the file needs network access to display. Alternatives: bundle d3 into the package (works offline, adds a vendored script), an optional dependency such as plotly or pydeck, or no interactive globe.</li><li><strong>Whole earth for symbols (S4).</strong> Recommended: yes, after S1 to S3. Without it, world symbol maps stay planar.</li><li><strong>Release.</strong> Recommended: S1 and S3 in 3.0.0; S2, S4 and S5 after it. All of them only add to the API.</li></ol>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
