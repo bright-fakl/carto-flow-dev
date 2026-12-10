@@ -88,7 +88,8 @@
 <h2>How to read this page</h2>
 <ul><li>Sections 1 to 8 hold open items only, in the order they can be done. &quot;Needs&quot; says what blocks the item; &quot;Owner&quot; is who must act next (you or Claude). The labels C1 to C9, D2, D3 and E keep the names that other pages refer to.</li><li>Release target: carto-flow 3.0.0. <code>tiles</code> replaces the grid and mosaic layouts in it.</li><li>Section 7 lists reports that can be closed. Section 8 lists clean-up. Section 9 lists completed items, section 10 the decisions made.</li></ul>
 <h2>1. Decisions waiting for you</h2>
-<p>No decision is waiting for you. All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.</p>
+<p>One decision is open: Release of <a href="https://github.com/bright-fakl/carto-flow/issues/241">#241</a> (<code>from_tilegram</code>) and <a href="https://github.com/bright-fakl/carto-flow/issues/242">#242</a> (tile data in save/load): in 3.0.0 or later. Recommended: later; neither changes the API of PR 238 or the document format.</p>
+<p>All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.</p>
 <h2>2. Dependency graph</h2>
 <pre><code>main (tiles layout, options, compaction and to_geojson are merged)
  |
@@ -133,6 +134,8 @@
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/235">#235</a> compaction run time at strength 1</td><td>no code change; the measurements go into a future performance page in the docs (like the flow cartogram performance page), then the issue is closed (decision 2026-12-09)</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/234">#234</a> compaction cuts not nested in <code>release</code></td><td>open, low priority, no milestone (decision 2026-12-09); occurs on equal-area South America only; a tie-breaking study only if it appears on other maps</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/220">#220</a> save/load Voronoi, noncontiguous</td><td>after 3.0.0</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/241">#241</a> <code>from_tilegram</code>: load a document from another producer</td><td>opened 2026-12-09; release not decided; additive, no format change</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/242">#242</a> save/load keeps the tile data of a tile layout</td><td>opened 2026-12-09; release not decided; needed to apply a document after <code>load()</code></td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/218">#218</a> hand-edited tile positions</td><td>3.0.0, D2; PR 238 open 2026-12-09</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/209">#209</a> nested group cartogram</td><td>after 3.0.0; update references to 198, 207</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/164">#164</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a> rectangles</td><td>your decision, later</td></tr>

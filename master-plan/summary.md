@@ -20,7 +20,9 @@ State on 2026-12-09. This page lists only what is still to be done. Completed wo
 
 ## 1. Decisions waiting for you
 
-No decision is waiting for you. All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.
+One decision is open: Release of [#241](https://github.com/bright-fakl/carto-flow/issues/241) (`from_tilegram`) and [#242](https://github.com/bright-fakl/carto-flow/issues/242) (tile data in save/load): in 3.0.0 or later. Recommended: later; neither changes the API of PR 238 or the document format.
+
+All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.
 
 ## 2. Dependency graph
 
@@ -79,6 +81,8 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time at strength 1 | no code change; the measurements go into a future performance page in the docs (like the flow cartogram performance page), then the issue is closed (decision 2026-12-09) |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone (decision 2026-12-09); occurs on equal-area South America only; a tie-breaking study only if it appears on other maps |
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
+| [#241](https://github.com/bright-fakl/carto-flow/issues/241) `from_tilegram`: load a document from another producer | opened 2026-12-09; release not decided; additive, no format change |
+| [#242](https://github.com/bright-fakl/carto-flow/issues/242) save/load keeps the tile data of a tile layout | opened 2026-12-09; release not decided; needed to apply a document after `load()` |
 | [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2; PR 238 open 2026-12-09 |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
