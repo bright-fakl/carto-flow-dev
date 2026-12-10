@@ -41,7 +41,7 @@ Collapsing the flow's remaining speck to a point after the run was tried and dro
 
 ## Not covered
 
-Voronoi, `compact_coverage` and `tiles` with `tile_count=0` (no row for the region).
+Voronoi and `compact_coverage`. `tiles` with `tile_count=0` has no row for the region; this is intended (decided 2026-12-09).
 
 ## Verification
 

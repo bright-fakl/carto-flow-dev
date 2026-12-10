@@ -105,7 +105,7 @@
 <h2>Flow keeps its speck</h2>
 <p>Collapsing the flow&#x27;s remaining speck to a point after the run was tried and dropped. It moved neighbor vertices, it was only safe for some interior specks (a speck on the coast leaves a notch; in Kansas the collapse would make two neighbors self-intersect), and so the result was a point in some cases and a speck in others. The speck is what the algorithm produces. If a run ends before the speck is small, it can dominate the reported maximum error.</p>
 <h2>Not covered</h2>
-<p>Voronoi, <code>compact_coverage</code> and <code>tiles</code> with <code>tile_count=0</code> (no row for the region).</p>
+<p>Voronoi and <code>compact_coverage</code>. <code>tiles</code> with <code>tile_count=0</code> has no row for the region; this is intended (decided 2026-12-09).</p>
 <h2>Verification</h2>
 <p>2280 passed, 2 skipped, 4 xfailed; the two removed-layout module tests fail locally only (leftover <code>__pycache__</code> folders). New tests: <code>tests/test_zero_value_rule.py</code>.</p>
 <div class="figure">
