@@ -1,6 +1,6 @@
 ---
 title: "Plan: globe views for every cartogram type"
-description: What each cartogram type can do on a sphere today, and a staged plan so that a user can draw any result on a globe with one call. S1 to S3 are implemented in PRs 252, 254 and 253.
+description: What each cartogram type can do on a sphere today, and a staged plan so that a user can draw any result on a globe with one call. S1 to S5 are implemented in PRs 252 to 257.
 kind: proposal
 status: accepted
 issue: 89

@@ -20,7 +20,7 @@ State on 2026-12-10. This page lists only what is still to be done. Completed wo
 
 ## 1. Decisions waiting for you
 
-- #89 globe views: review and merge PRs [252](https://github.com/bright-fakl/carto-flow/pull/252) (on 248), then [253](https://github.com/bright-fakl/carto-flow/pull/253) and [254](https://github.com/bright-fakl/carto-flow/pull/254) (both on 252).
+- #89 globe views: review and merge [252](https://github.com/bright-fakl/carto-flow/pull/252) (on 248), then [253](https://github.com/bright-fakl/carto-flow/pull/253) and [254](https://github.com/bright-fakl/carto-flow/pull/254) (on 252), then [255](https://github.com/bright-fakl/carto-flow/pull/255), [256](https://github.com/bright-fakl/carto-flow/pull/256) and [257](https://github.com/bright-fakl/carto-flow/pull/257) (each on 254; 257 conflicts with 244).
 - #89 sphere cartograms: review and merge PRs [245](https://github.com/bright-fakl/carto-flow/pull/245), [246](https://github.com/bright-fakl/carto-flow/pull/246) and [248](https://github.com/bright-fakl/carto-flow/pull/248), in that order (stacked). The figures of 248 are in its [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/).
 
 All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.
@@ -64,7 +64,9 @@ Study: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sp
 | G4 | `plot_globe` for every result (stacked on 248; 3.0.0) | [252](https://github.com/bright-fakl/carto-flow/pull/252), [report](https://bright-fakl.github.io/carto-flow-dev/plot-globe-pr/) |
 | G5 | centering on the data, how-to and tests per type (stacked on 252; 3.0.0) | [254](https://github.com/bright-fakl/carto-flow/pull/254), [report](https://bright-fakl.github.io/carto-flow-dev/globe-continent-pr/) |
 | G6 | rotatable HTML globe (stacked on 252; after 3.0.0) | [253](https://github.com/bright-fakl/carto-flow/pull/253), [report](https://bright-fakl.github.io/carto-flow-dev/globe-html-pr/) |
-| G7 | whole-earth symbols (S4), then Voronoi and compaction (S5); after 3.0.0 | not started |
+| G7 | symbols of the whole earth (`layout="sphere"`) (stacked on 254; after 3.0.0) | [255](https://github.com/bright-fakl/carto-flow/pull/255), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-symbols-pr/) |
+| G8 | Voronoi cartograms on the sphere (`SphereBackend`) (stacked on 254; after 3.0.0) | [256](https://github.com/bright-fakl/carto-flow/pull/256), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-voronoi-pr/) |
+| G9 | compaction of the whole earth (`local_equal_area`) (stacked on 254; after 3.0.0) | [257](https://github.com/bright-fakl/carto-flow/pull/257), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-compaction-pr/) |
 
 ### E. Release 3.0.0
 
