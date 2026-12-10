@@ -239,3 +239,7 @@ With the 0.125 restart floor, a restart from an already converged result takes a
 ## Files
 
 `data/harness.py` replaces `algorithm.StepController` with recording subclasses (`Floor`, `Prop`, `Grow`, `Phys`; `Phys` needs a one-line hook in `algorithm.py`, not part of the recommendation). Scripts: `q1_trace.py` (section 3), `q2_*.py` (section 4), `screen.py` and `q3_ladder.py` (section 5), `q4_regression.py` and `q4_grids.py` (section 6), `figures.py`. Run with `NUMBA_NUM_THREADS=2 PYTHONPATH=src python data/<script>.py states` from a carto-flow worktree. `figures.py` reads `/tmp/q1_states.npy`, which `q1_trace.py` writes. Results: the `*.json` files in `data/`.
+
+## 11. Counties rerun on the recommended setup
+
+The county rows of section 10 used single grids of 256 and 512 and a ladder starting at grid 128. These setups are known to fail on counties ([exploration-county-hierarchical-prototype](../exploration-county-hierarchical-prototype/index.html)), so their errors (856 % and more) do not describe what counties reach. On the ladder `grid="auto"` the median error is 0.07 % and with `validity="repair-crossings"` and `n_iter=3000` the run converges (maximum 10 %). The step is never shrunk there either, so the conclusion on the floor is unchanged. Numbers: [flow-step-floor-pr](../flow-step-floor-pr/index.html).

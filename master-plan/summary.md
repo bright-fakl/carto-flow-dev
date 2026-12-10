@@ -52,7 +52,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 | item | needs |
 |---|---|
-| #202 flow maximum error plateau (decided to fix before 3.0) | not started; independent |
+| #202 flow maximum error plateau (decided to fix before 3.0) | PR [#239](https://github.com/bright-fakl/carto-flow/pull/239) open 2026-12-09 (step floor dt*1e-5), report [flow-step-floor-pr](https://bright-fakl.github.io/carto-flow-dev/flow-step-floor-pr/); awaiting review and merge decision |
 | Symbol benchmarks on `tiles` only (part of #113) | C4 |
 | Comparison workflow run (#75, #80) | all of the above except the migration guide; run only after the remaining 3.0.0 issues are done |
 | `migrating-to-3.0.md`, CHANGELOG review | C5 |
