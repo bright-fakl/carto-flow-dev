@@ -10,7 +10,7 @@ related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
 State on 2026-12-07. PRs 210, 213, 215, 216, 217, 219, 221 and 222 are merged into `main`. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
-State on 2026-12-09. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
+State on 2026-12-10. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
 
 ## How to read this page
 
@@ -31,7 +31,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
  |
  |      removal PR 1 (tiles parity) -> PR 2 (decouple, legacy load) -> PR 3 (consumers) -> PR 4 (remove)
  |                                                                                          -> PR 5 (migration guide)
- |      #218 export/apply -> editor repository
+ |      editor repository (#218 export/apply is merged)
  '- symbol benchmarks (after PR 4), comparison run, release
 ```
 
@@ -47,9 +47,8 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 | step | content | needs |
 |---|---|---|
-| D2 | #218: `to_tilegram` and `apply_tilegram` on `SymbolCartogram` (target 3.0.0), with the JSON Schema | PR [238](https://github.com/bright-fakl/carto-flow/pull/238) open ([report](https://bright-fakl.github.io/carto-flow-dev/tilegram-document-pr/)); needs your review and merge; open points in the report |
-| D4 | [#241](https://github.com/bright-fakl/carto-flow/issues/241): `SymbolCartogram.from_tilegram`, load a document from another producer (3.0.0) | D2 merged |
-| D5 | [#242](https://github.com/bright-fakl/carto-flow/issues/242): save/load keeps the tile data of a tile layout (3.0.0) | D2 merged |
+| D4 | [#241](https://github.com/bright-fakl/carto-flow/issues/241): `SymbolCartogram.from_tilegram`, load a document from another producer (3.0.0) | nothing |
+| D5 | [#242](https://github.com/bright-fakl/carto-flow/issues/242): save/load keeps the tile data of a tile layout (3.0.0) | nothing |
 | D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | nothing; starts when you say so |
 
 ### E. Release 3.0.0
@@ -85,7 +84,6 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
 | [#241](https://github.com/bright-fakl/carto-flow/issues/241) `from_tilegram`: load a document from another producer | opened 2026-12-09; 3.0.0, D4 (decided 2026-12-09); additive, no format change |
 | [#242](https://github.com/bright-fakl/carto-flow/issues/242) save/load keeps the tile data of a tile layout | opened 2026-12-09; 3.0.0, D5 (decided 2026-12-09); needed to apply a document after `load()` |
-| [#218](https://github.com/bright-fakl/carto-flow/issues/218) hand-edited tile positions | 3.0.0, D2; PR 238 open 2026-12-09 |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
@@ -114,7 +112,6 @@ Status applied 2026-12-06: 19 reports closed (the isotile design pages and relea
 | flow-convergence-synthesis | open | #202 closed; can be closed |
 | mosaic-distance-normalisation | on-hold | `no-action` when mosaic is removed (C4) |
 | remove-grid-mosaic-proposal | open | decisions D1 to D13 are made; stays open until the removal PRs are merged |
-| tilegram-format-proposal | open | decisions made; stays open until #218 is merged |
 
 Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed to `summary.md`, now `superseded` by tile-single-assignment-pr), tile-editor (new `summary.md`, `led-to` tilegram-format-proposal) and the date of surface-tension-prototype. The builder gives no warnings.
 
@@ -153,6 +150,7 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | C9 | D12 clean-up done 2026-12-07: tag `archive/mosaic-lattice-phase` on the head of the 204 branch (`96da6f7`), remote branch `fix-mosaic-calibration-offsets-192` deleted, untracked `src/carto_flow/mosaic_cartogram/` tarred to `~/mosaic_cartogram-untracked-2026-12-07.tar.gz` (16 entries, 73 KB) and removed from the checkout | done | nothing | |
 | C7 | D4 measured and decided 2026-12-08: do not port the path pruning and satellite fix; #191 and #205 closed as not planned; tag `archive/repair-contiguity-search` kept; `repair_contiguity` stays exported from `geo_utils` (Voronoi uses it) | done | nothing | [repair-contiguity-measurements](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-measurements/) |
 | #202 | PR [#239](https://github.com/bright-fakl/carto-flow/pull/239) flow step floor `dt*1e-5` | merged into `main` (2026-12-09, squash `6d710ab`; closes #202) | nothing | [flow-step-floor-pr](https://bright-fakl.github.io/carto-flow-dev/flow-step-floor-pr/) |
+| D2 | PR [#238](https://github.com/bright-fakl/carto-flow/pull/238) `to_tilegram` and `apply_tilegram` on `SymbolCartogram`, with the JSON Schema | merged into `main` (2026-12-10, squash `6ad12c0`; closes #218) | nothing | [tilegram-document-pr](https://bright-fakl.github.io/carto-flow-dev/tilegram-document-pr/) |
 
 ### Closed PRs of the grid layout
 

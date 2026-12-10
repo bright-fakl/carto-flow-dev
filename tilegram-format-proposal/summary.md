@@ -3,7 +3,8 @@ title: "Tilegram document format"
 description: Design of the JSON document that carto-flow writes and reads for hand-edited tile maps, and that a generic tilegram editor displays and changes; lattice, regions, assignment, edit list, carto-flow mapping and open decisions, with a prototype export checked on four layouts.
 kind: proposal
 topic: symbol
-status: open
+status: led-to
+closed: 2026-12-10 00:39
 project: carto-flow
 issue: 218
 related: tile-size-pr, tile-adjacency-pr, remove-grid-mosaic-proposal
