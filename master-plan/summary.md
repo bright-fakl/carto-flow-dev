@@ -47,8 +47,8 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 | step | content | needs |
 |---|---|---|
-| D4 | [#241](https://github.com/bright-fakl/carto-flow/issues/241): `SymbolCartogram.from_tilegram`, load a document from another producer (3.0.0) | nothing |
-| D5 | [#242](https://github.com/bright-fakl/carto-flow/issues/242): save/load keeps the tile data of a tile layout (3.0.0) | nothing |
+| D4 | [#241](https://github.com/bright-fakl/carto-flow/issues/241): `SymbolCartogram.from_tilegram`, load a document from another producer (3.0.0) | PR [250](https://github.com/bright-fakl/carto-flow/pull/250) open, stacked on 247 ([report](https://bright-fakl.github.io/carto-flow-dev/from-tilegram-pr/)); needs 247 merged, your review and merge |
+| D5 | [#242](https://github.com/bright-fakl/carto-flow/issues/242): save/load keeps the tile data of a tile layout (3.0.0) | PR [247](https://github.com/bright-fakl/carto-flow/pull/247) open ([report](https://bright-fakl.github.io/carto-flow-dev/tile-save-load-pr/)); needs your review and merge |
 | D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | nothing; starts when you say so |
 
 ### G. Sphere cartograms ([#89](https://github.com/bright-fakl/carto-flow/issues/89), 3.0.0)
@@ -92,8 +92,9 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time at strength 1 | no code change; the measurements go into a future performance page in the docs (like the flow cartogram performance page), then the issue is closed (decision 2026-12-09) |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone (decision 2026-12-09); occurs on equal-area South America only; a tie-breaking study only if it appears on other maps |
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
-| [#241](https://github.com/bright-fakl/carto-flow/issues/241) `from_tilegram`: load a document from another producer | opened 2026-12-09; 3.0.0, D4 (decided 2026-12-09); additive, no format change |
-| [#242](https://github.com/bright-fakl/carto-flow/issues/242) save/load keeps the tile data of a tile layout | opened 2026-12-09; 3.0.0, D5 (decided 2026-12-09); needed to apply a document after `load()` |
+| [#241](https://github.com/bright-fakl/carto-flow/issues/241) `from_tilegram`: load a document from another producer | opened 2026-12-09; 3.0.0, D4 (decided 2026-12-09); additive, no format change ; PR 250 open 2026-12-10 |
+| [#242](https://github.com/bright-fakl/carto-flow/issues/242) save/load keeps the tile data of a tile layout | opened 2026-12-09; 3.0.0, D5 (decided 2026-12-09); needed to apply a document after `load()` ; PR 247 open 2026-12-10 |
+| star import of `symbol_cartogram` (found during #241) | PR [249](https://github.com/bright-fakl/carto-flow/pull/249) open ([report](https://bright-fakl.github.io/carto-flow-dev/star-import-pr/)); needs your review and merge |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
