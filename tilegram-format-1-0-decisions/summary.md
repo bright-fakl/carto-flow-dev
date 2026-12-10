@@ -95,3 +95,23 @@ The program that opens the editor can restrict which kinds of edit are available
 ## PRs
 
 Merge #247 (no defects found). Merge #250 as it is. All changes above go into one new PR on top of #250; the user reviews and merges.
+
+## After the specification test (2026-12-10)
+
+A fresh agent wrote a reader, editor and producers from the specification and schema of PR 259 alone ([spec-test.md](spec-test.md)). The user decided the following; it replaces the pieces rule and the validity table above where they differ.
+
+**Pieces.** The format has no rule for the number of separate pieces of a region or group. Reference outlines are only a background. A program reports pieces as it sees fit; `contiguous` stays. In `from_tilegram`, carto-flow counts only land large enough to hold a tile, as the layout does.
+
+**Layout area.** `apply_tilegram` accepts any tile of the lattice and extends its tile set to cover the edited tiles. The format has no `window`. Very distant tiles may be refused for size. This replaces "rejects tiles outside its own layout window".
+
+**Wording and messages.**
+- A valid document that carto-flow cannot apply is not called invalid. The specification says a program may refuse a valid document for its own reasons.
+- Invalid: a tile paired with itself in `edges`; a reference shape naming an unknown group; a tile listed twice; an edge pair or tile reference that does not exist; `corner_neighbors` that disagree. The schema ties the tile reference form to the lattice type.
+- A hole is a group of unassigned tiles with no way out through other unassigned tiles.
+- Related regions touch when they have tiles that share an edge.
+- Neighbor lists define adjacency; readers do not derive it from the polygons.
+- Removing a region removes its assignment, relations and reference shapes. Region ids do not change. The order of lists has no meaning.
+- A reader may refuse very large documents without calling them invalid.
+- Minor versions only add optional fields; a new lattice type needs a new major version.
+- Text and schema agree on `producer`, `shapes`/`href` and `contiguous`; the schema link resolves.
+- `7.0` is a whole number. The tolerance for a zero area or dependent basis is stated.
