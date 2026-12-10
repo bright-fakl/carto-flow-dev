@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #240: &quot;shrink: empty core for a zero fraction&quot;</title>
+<title>PR #240: &quot;One rule for regions without area&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #240: &quot;shrink: empty core for a zero fraction&quot;</h1>
+<h1>PR #240: &quot;One rule for regions without area&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -87,17 +87,30 @@
 <dt>Created</dt><dd>2026-12-09 22:00</dd>
 <dt>Before</dt><dd>main at 6d710ab</dd>
 <dt>After</dt><dd>fix/partition-shrink-zero-core</dd>
-<dt>Inputs</dt><dd>a 10 x 10 square with core fraction 0.</dd>
+<dt>Inputs</dt><dd>a 10 x 10 square with core fraction 0; a 3 x 3 grid of squares with one region as a regular, point or empty geometry, with a zero or nonzero value.</dd>
 </dl>
-<p class="desc">With a zero core fraction in a sequence, shrink and partition_geometries kept a core of 0.1 % of the area. The core is now empty.</p>
+<p class="desc">A region of value zero ends as a point where the method allows it, a point polygon is valid input with value zero, and empty geometries raise. Covers flow, noncontiguous, split, shrink, partition, dot density and the symbol layouts.</p>
 <h2>Figures</h2>
-<h2>Change</h2>
-<ul><li><code>shrink</code> clamped the fraction to shrink to between 0.001 and 0.999. For a zero core this left 0.1 % of the remaining area. The shell outside the core now takes all of it, and the core is an empty polygon.</li><li><code>partition_geometries(method=&quot;shrink&quot;)</code> changes with it. <code>split</code> and a single fraction of zero already returned empty polygons.</li><li>A core fraction that is small but not zero is still subject to the clamp (not changed here).</li></ul>
+<h2>Rule</h2>
+<ul><li>A region of value zero ends as small as the method makes it, a point where possible.</li><li>A point polygon is valid input with value zero. With another value, position-based methods use its position and area-based methods raise.</li><li>An empty geometry raises.</li></ul>
+<h2>Behavior</h2>
+<table>
+<tr><th>function</th><th>regular, 0</th><th>regular, ≠0</th><th>point, 0</th><th>point, ≠0</th><th>empty</th></tr>
+<tr><td>flow</td><td>speck (about 0.1 % of a mean region)</td><td>ok</td><td>point, moved by the flow</td><td><code>ValueError</code> (as before)</td><td><code>ValueError</code> (as before)</td></tr>
+<tr><td>noncontiguous</td><td><strong>point</strong> (was empty)</td><td>ok</td><td><strong>point</strong> (was an error)</td><td><code>ValueError</code></td><td><code>ValueError</code> (as before)</td></tr>
+<tr><td><code>split</code>, <code>shrink</code>, <code>partition_geometries</code></td><td><strong>point</strong> (was empty; 0.1 % for a zero core of <code>shrink</code>)</td><td>ok</td><td><strong>point</strong></td><td><strong><code>ValueError</code></strong> in <code>partition_geometries</code> (was a warning)</td><td><strong><code>ValueError</code></strong> (was empty parts)</td></tr>
+<tr><td><code>generate_dot_density</code></td><td>no dots</td><td>ok</td><td>no dots</td><td><strong><code>ValueError</code></strong> (value was dropped silently)</td><td><strong><code>ValueError</code></strong> (value was dropped silently)</td></tr>
+<tr><td>symbol layouts</td><td>point</td><td>ok</td><td>point</td><td>symbol at that position</td><td><strong><code>ValueError</code></strong> (was a GEOS error)</td></tr>
+</table>
+<h2>Flow keeps its speck</h2>
+<p>Collapsing the flow&#x27;s remaining speck to a point after the run was tried and dropped. It moved neighbor vertices, it was only safe for some interior specks (a speck on the coast leaves a notch; in Kansas the collapse would make two neighbors self-intersect), and so the result was a point in some cases and a speck in others. The speck is what the algorithm produces. If a run ends before the speck is small, it can dominate the reported maximum error.</p>
+<h2>Not covered</h2>
+<p>Voronoi, <code>compact_coverage</code> and <code>tiles</code> with <code>tile_count=0</code> (no row for the region).</p>
 <h2>Verification</h2>
-<p>2246 passed, 2 skipped, 4 xfailed; the two removed-layout module tests fail locally only (leftover <code>__pycache__</code> folders).</p>
+<p>2280 passed, 2 skipped, 4 xfailed; the two removed-layout module tests fail locally only (leftover <code>__pycache__</code> folders). New tests: <code>tests/test_zero_value_rule.py</code>.</p>
 <div class="figure">
-<img src="fig_core.png" alt="Parts of the square before and after. Red: the core of fraction 0, which had area 0.100 and 0.040 before.">
-<p class="caption">Parts of the square before and after. Red: the core of fraction 0, which had area 0.100 and 0.040 before.</p>
+<img src="fig_core.png" alt="The core of fraction 0 in `shrink`: 0.1 % of the area before, no area after.">
+<p class="caption">The core of fraction 0 in <code>shrink</code>: 0.1 % of the area before, no area after.</p>
 </div>
 <a class="back" href="../index.html">&larr; back to index</a>
 

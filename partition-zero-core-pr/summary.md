@@ -1,6 +1,6 @@
 ---
-title: "shrink: empty core for a zero fraction"
-description: With a zero core fraction in a sequence, shrink and partition_geometries kept a core of 0.1 % of the area. The core is now empty.
+title: "One rule for regions without area"
+description: A region of value zero ends as a point where the method allows it, a point polygon is valid input with value zero, and empty geometries raise. Covers flow, noncontiguous, split, shrink, partition, dot density and the symbol layouts.
 kind: pr
 pr: 240
 url: https://github.com/bright-fakl/carto-flow/pull/240
@@ -12,19 +12,37 @@ date: 2026-12-09 22:00
 before: main at 6d710ab
 after: fix/partition-shrink-zero-core
 related: zero-value-handling-study
-inputs: a 10 x 10 square with core fraction 0.
+inputs: a 10 x 10 square with core fraction 0; a 3 x 3 grid of squares with one region as a regular, point or empty geometry, with a zero or nonzero value.
 ---
 
 ## Figures
 
-figure: fig_core.png — Parts of the square before and after. Red: the core of fraction 0, which had area 0.100 and 0.040 before.
+figure: fig_core.png — The core of fraction 0 in `shrink`: 0.1 % of the area before, no area after.
 
-## Change
+## Rule
 
-- `shrink` clamped the fraction to shrink to between 0.001 and 0.999. For a zero core this left 0.1 % of the remaining area. The shell outside the core now takes all of it, and the core is an empty polygon.
-- `partition_geometries(method="shrink")` changes with it. `split` and a single fraction of zero already returned empty polygons.
-- A core fraction that is small but not zero is still subject to the clamp (not changed here).
+- A region of value zero ends as small as the method makes it, a point where possible.
+- A point polygon is valid input with value zero. With another value, position-based methods use its position and area-based methods raise.
+- An empty geometry raises.
+
+## Behavior
+
+| function | regular, 0 | regular, ≠0 | point, 0 | point, ≠0 | empty |
+|---|---|---|---|---|---|
+| flow | speck (about 0.1 % of a mean region) | ok | point, moved by the flow | `ValueError` (as before) | `ValueError` (as before) |
+| noncontiguous | **point** (was empty) | ok | **point** (was an error) | `ValueError` | `ValueError` (as before) |
+| `split`, `shrink`, `partition_geometries` | **point** (was empty; 0.1 % for a zero core of `shrink`) | ok | **point** | **`ValueError`** in `partition_geometries` (was a warning) | **`ValueError`** (was empty parts) |
+| `generate_dot_density` | no dots | ok | no dots | **`ValueError`** (value was dropped silently) | **`ValueError`** (value was dropped silently) |
+| symbol layouts | point | ok | point | symbol at that position | **`ValueError`** (was a GEOS error) |
+
+## Flow keeps its speck
+
+Collapsing the flow's remaining speck to a point after the run was tried and dropped. It moved neighbor vertices, it was only safe for some interior specks (a speck on the coast leaves a notch; in Kansas the collapse would make two neighbors self-intersect), and so the result was a point in some cases and a speck in others. The speck is what the algorithm produces. If a run ends before the speck is small, it can dominate the reported maximum error.
+
+## Not covered
+
+Voronoi, `compact_coverage` and `tiles` with `tile_count=0` (no row for the region).
 
 ## Verification
 
-2246 passed, 2 skipped, 4 xfailed; the two removed-layout module tests fail locally only (leftover `__pycache__` folders).
+2280 passed, 2 skipped, 4 xfailed; the two removed-layout module tests fail locally only (leftover `__pycache__` folders). New tests: `tests/test_zero_value_rule.py`.
