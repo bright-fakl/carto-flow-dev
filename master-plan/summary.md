@@ -50,7 +50,8 @@ main (tiles layout, options, compaction and to_geojson are merged)
 |---|---|---|
 | D4 | [#241](https://github.com/bright-fakl/carto-flow/issues/241): `SymbolCartogram.from_tilegram`, load a document from another producer (3.0.0) | PR [250](https://github.com/bright-fakl/carto-flow/pull/250) open, stacked on 247 ([report](https://bright-fakl.github.io/carto-flow-dev/from-tilegram-pr/)); needs 247 merged, your review and merge |
 | D5 | [#242](https://github.com/bright-fakl/carto-flow/issues/242): save/load keeps the tile data of a tile layout (3.0.0) | PR [247](https://github.com/bright-fakl/carto-flow/pull/247) open ([report](https://bright-fakl.github.io/carto-flow-dev/tile-save-load-pr/)); needs your review and merge |
-| D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases | nothing; starts when you say so |
+| D6 | Tilegram format 1.0 changes after the review ([decisions](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-1-0-decisions/), 3.0.0): one PR on top of 250, and a separate `save()` fix | sent to the D2 session 2026-12-10; needs your review and merge; 247 and 250 to be merged first |
+| D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases; the host program can restrict the kinds of edit | nothing; starts when you say so |
 
 ### G. Sphere cartograms ([#89](https://github.com/bright-fakl/carto-flow/issues/89), 3.0.0)
 
@@ -204,3 +205,4 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | 11 | Release of the tilegram follow-ups | issues #241, #242 | decided 2026-12-09: `from_tilegram` (#241) and tile data in save/load (#242) both ship in 3.0.0 |
 | 12 | Sphere cartograms (#89) in 3.0.0 | [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/) | decided 2026-12-10: phases 1, 2 and 3 are part of 3.0.0 |
 | 13 | Globe views for all cartogram types | [globe-visualization-proposal](https://bright-fakl.github.io/carto-flow-dev/globe-visualization-proposal/) | decided 2026-12-10: d3-geo from a CDN for the HTML globe; whole-earth symbols after S1 to S3; S1 and S3 in 3.0.0, S2, S4, S5 after |
+| 14 | Tilegram format 1.0 | [tilegram-format-1-0-decisions](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-1-0-decisions/) | decided 2026-12-10, one at a time: format serves a full creator and editor; no constraints, edits, scale, color or window; groups with `contiguous`; GeoJSON rings; one follow-up PR on top of 250 |

@@ -1,0 +1,135 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Tilegram format 1.0: decisions&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Tilegram format 1.0: decisions&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../tilegram-format-proposal/index.html">&quot;Tilegram document format&quot;</a> <span class="meta">(proposal)</span><br><a href="../tilegram-document-pr/index.html">&quot;Tilegram document: to_tilegram and apply_tilegram&quot;</a> <span class="meta">(pr)</span><br><a href="../tile-save-load-pr/index.html">&quot;Save and load keep the tile data of a tile layout&quot;</a> <span class="meta">(pr)</span><br><a href="../from-tilegram-pr/index.html">&quot;from_tilegram: a cartogram from a tilegram document&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/218">#218</a></dd>
+<dt>Created</dt><dd>2026-12-10 22:00</dd>
+<dt>Inputs</dt><dd>review of carto-flow PRs 238, 247 and 250 (review.md in this folder); decisions made by the user one at a time on 2026-12-10.</dd>
+</dl>
+<p class="desc">Decisions after the review of tilegram export and apply; scope of the format, changes to specification and code, and what is left out.</p>
+<p>Where this page differs from tilegram-format-proposal or review.md, this page counts. The review has reproductions and line numbers for the defects (F1, G1 and so on).</p>
+<h2>Scope</h2>
+<p>The document format serves a full manual tilegram creator and editor: regions, tile counts, grouping and data can change, also for editing algorithm-made tilegrams. carto-flow does not have to support all of it. The editor does not depend on carto-flow.</p>
+<p>The format holds layout (lattice, assignment, tiles per region) and data (names, groups, <code>properties</code>). Presentation (color, symbol size and shape, labels) is chosen by whoever draws the map.</p>
+<h2>Format changes</h2>
+<p><strong>Groups.</strong> One optional <code>group</code> per region, no nesting. A group has a fixed <code>id</code>, an editable <code>name</code> and <code>contiguous</code> (default <code>true</code>; <code>false</code> means the group is only for names and properties). Each region is also checked for connectedness on its own. The number of separate pieces a region or group may have is that of its reference outlines, or 1 without outlines. There is no <code>parts</code> field. A region naming an undeclared group is invalid.</p>
+<p><strong>Removed from the format:</strong> <code>constraints</code> (including <code>tile_counts</code>), <code>edits</code>, <code>regions[].scale</code>, <code>color</code> on regions and groups, and the lattice <code>window</code>. An editor that wants to keep view settings or a history puts them in <code>ext</code>, for example <code>ext[&quot;tilegram-editor&quot;]</code>.</p>
+<p><strong><code>tiles</code></strong> is the number of tiles a region is meant to have.</p>
+<p><strong><code>id</code></strong> stays a string. There is no <code>key</code>.</p>
+<p><strong>Rings</strong> (all of them): writers follow GeoJSON (RFC 7946): first point repeated at the end, outer rings counterclockwise, holes clockwise. Readers accept any start, either direction, open or closed.</p>
+<p><strong><code>crs</code>:</strong> optional; WKT or an authority code such as <code>EPSG:5070</code>; absent or null is a plain plane. An editor writes it back unchanged. A reader that cannot parse it warns and ignores it. Coordinates are in the units of the <code>crs</code>, x east and y north; with a geographic <code>crs</code>, longitude and latitude in degrees.</p>
+<p><strong><code>center</code>:</strong> a point inside the tile, for labels and scaling; writers normally use the centroid; readers use it as given.</p>
+<p><strong>Relative <code>href</code>:</strong> relative to the document file; without a file only URLs work.</p>
+<p><strong>Versioning:</strong> an editor writes back the version it read and keeps fields and <code>ext</code> entries it does not know. A program that loads a document into its own model may drop what it does not use.</p>
+<p><strong>Validity.</strong></p>
+<table>
+<tr><th>invalid: a reader rejects it</th><th>valid: an editor reports it</th></tr>
+<tr><td>wrong <code>format</code>, unknown major version, or <code>version</code> not written as <code>&quot;major.minor&quot;</code></td><td>a region with more or fewer tiles than <code>tiles</code></td></tr>
+<tr><td>a required field missing, or a field of the wrong type</td><td>a region or group in too many pieces</td></tr>
+<tr><td>two regions or two groups with the same <code>id</code></td><td>related regions that do not touch</td></tr>
+<tr><td><code>assignment</code>, <code>relations</code> or a reference shape naming an unknown region, or a region naming an unknown group</td><td>holes or gaps in the map</td></tr>
+<tr><td>a tile holding two regions</td><td>a region with no tiles placed</td></tr>
+<tr><td>a tile reference that is not a whole number, or does not exist in an explicit lattice</td><td></td></tr>
+<tr><td>neighbor lists that disagree (A lists B, B does not list A)</td><td></td></tr>
+</table>
+<h2>carto-flow changes</h2>
+<p>Export (<code>to_tilegram</code>):</p>
+<ul><li>The <code>group_by</code> value is the group <code>id</code> and <code>name</code>.</li><li>No <code>constraints</code>, <code>scale</code>, <code>window</code> or colors. Rings as in GeoJSON.</li><li><code>properties</code> includes the sizing column by default, also when other columns are passed. <code>name</code> is written only when passed; the argument keeps its name, and the docstring says it is the column holding region names.</li><li>Takes an optional path, writes the file and still returns the dictionary.</li><li>Values: <code>pd.NA</code> as null, <code>Decimal</code> as a number, dates as ISO 8601, a missing name is left out. <code>properties=&quot;Population&quot;</code> (one string) is accepted.</li></ul>
+<p>Reading (<code>apply_tilegram</code>, <code>from_tilegram</code>):</p>
+<ul><li>Accept a dictionary or a path. Apply the validity rules.</li><li>Reject tile references that are not whole numbers.</li><li><code>apply_tilegram</code> rejects what it does not support (regions, tile counts, group membership, lattice, tiles outside its own layout window); the message names <code>from_tilegram</code>. It never changes the cartogram&#x27;s data.</li><li><code>apply_tilegram</code> compares tile outlines as shapes, with a tolerance of one thousandth of a tile.</li><li><code>from_tilegram</code> honors <code>contiguous</code> and the per-region check, draws full tiles, warns on a <code>crs</code> it cannot parse, and names the document&#x27;s <code>regions</code> (not &quot;the data&quot;) in its messages.</li><li>Neither keeps document fields carto-flow does not use.</li><li>The <code>from_tilegram</code> documentation says that the index is text and shows how to convert it.</li></ul>
+<p>No public validator.</p>
+<p>Documentation:</p>
+<ul><li>Two pages: the format specification (every field, the rules for readers and editors, one small complete example, no mention of carto-flow, so that it can move to tilegram-editor unchanged) and carto-flow&#x27;s use of it (workflow, what is exported, what is accepted, metrics).</li><li>The JSON Schema is published with the documentation site and linked there; its id stays <code>urn:tilegram:schema:1</code>.</li><li>Fix the <code>apply_tilegram</code> docstring (an explicit lattice from <code>from_tilegram</code> is not periodic), make the helpers shown on the reference page private, and rename the <code>tilegram</code> variables in the how-to notebook.</li></ul>
+<p>Test of the specification: a fresh agent writes a reader and a producer from the new specification page and the schema alone.</p>
+<h2>Separate fix</h2>
+<p><code>save()</code> fails for a datetime column and for a Timestamp or tuple index (on main). Open an issue and fix it in its own PR.</p>
+<h2>Left out</h2>
+<ul><li><code>to_tilegram(into=document)</code> to update an existing document: can come later without a format change.</li><li><code>tilegram_to_geojson</code> and <code>ext[&quot;carto-flow&quot;]</code> from the proposal.</li><li>Symbol shapes, a shared style section, several groupings.</li></ul>
+<h2>Editor requirement (for tilegram-editor)</h2>
+<p>The program that opens the editor can restrict which kinds of edit are available (for example only moving tiles). This replaces <code>constraints</code> in the document.</p>
+<h2>PRs</h2>
+<p>Merge #247 (no defects found). Merge #250 as it is. All changes above go into one new PR on top of #250; the user reviews and merges.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
