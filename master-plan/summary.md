@@ -95,7 +95,6 @@ Open points in merged work: run time above about 1800 regions (3100 counties is 
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
 | [#241](https://github.com/bright-fakl/carto-flow/issues/241) `from_tilegram`: load a document from another producer | opened 2026-12-09; 3.0.0, D4 (decided 2026-12-09); additive, no format change ; PR 250 open 2026-12-10 |
 | [#242](https://github.com/bright-fakl/carto-flow/issues/242) save/load keeps the tile data of a tile layout | opened 2026-12-09; 3.0.0, D5 (decided 2026-12-09); needed to apply a document after `load()` ; PR 247 open 2026-12-10 |
-| star import of `symbol_cartogram` (found during #241) | PR [249](https://github.com/bright-fakl/carto-flow/pull/249) open ([report](https://bright-fakl.github.io/carto-flow-dev/star-import-pr/)); needs your review and merge |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
 | [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
@@ -164,6 +163,7 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 | C7 | D4 measured and decided 2026-12-08: do not port the path pruning and satellite fix; #191 and #205 closed as not planned; tag `archive/repair-contiguity-search` kept; `repair_contiguity` stays exported from `geo_utils` (Voronoi uses it) | done | nothing | [repair-contiguity-measurements](https://bright-fakl.github.io/carto-flow-dev/repair-contiguity-measurements/) |
 | #202 | PR [#239](https://github.com/bright-fakl/carto-flow/pull/239) flow step floor `dt*1e-5` | merged into `main` (2026-12-09, squash `6d710ab`; closes #202) | nothing | [flow-step-floor-pr](https://bright-fakl.github.io/carto-flow-dev/flow-step-floor-pr/) |
 | D2 | PR [#238](https://github.com/bright-fakl/carto-flow/pull/238) `to_tilegram` and `apply_tilegram` on `SymbolCartogram`, with the JSON Schema | merged into `main` (2026-12-10, squash `6ad12c0`; closes #218) | nothing | [tilegram-document-pr](https://bright-fakl.github.io/carto-flow-dev/tilegram-document-pr/) |
+| star import | PR [#249](https://github.com/bright-fakl/carto-flow/pull/249) star import of `symbol_cartogram` | merged into `main` (2026-12-10, squash `7ca3289`) | nothing | [star-import-pr](https://bright-fakl.github.io/carto-flow-dev/star-import-pr/) |
 
 ### Closed PRs of the grid layout
 
