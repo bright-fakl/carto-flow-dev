@@ -4,7 +4,7 @@ description: compact_coverage accepts a target value of zero and point polygons;
 kind: pr
 pr: 244
 url: https://github.com/bright-fakl/carto-flow/pull/244
-topic: compaction
+topic: flow
 project: carto-flow
 branch: feat/compaction-zero-target
 base: feat/voronoi-zero-weight
