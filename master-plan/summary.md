@@ -20,7 +20,7 @@ State on 2026-12-10. This page lists only what is still to be done. Completed wo
 
 ## 1. Decisions waiting for you
 
-No decision is waiting for you.
+- #89 sphere cartograms: whether phase 3 (flow cartogram on the sphere, 5 to 8 days) belongs in 3.0.0. Phases 1 and 2 are PRs [245](https://github.com/bright-fakl/carto-flow/pull/245) and [246](https://github.com/bright-fakl/carto-flow/pull/246).
 
 All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.
 
