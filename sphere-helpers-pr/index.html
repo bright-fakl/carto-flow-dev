@@ -1,0 +1,142 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #245: &quot;Areas on the earth: equal-area helpers (sphere cartograms, phase 1)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #245: &quot;Areas on the earth: equal-area helpers (sphere cartograms, phase 1)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra, flow, noncontiguous</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../sphere-cartograms-study/index.html">&quot;Cartograms on the sphere&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/245">https://github.com/bright-fakl/carto-flow/pull/245</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Branch</dt><dd>feat/sphere-helpers</dd>
+<dt>Created</dt><dd>2026-12-10 02:00</dd>
+<dt>Before</dt><dd>main @ 6d710ab (no helpers; only longitude/latitude input gives a warning)</dd>
+<dt>After</dt><dd>feat/sphere-helpers @ f18d98b</dd>
+<dt>Inputs</dt><dd>Natural Earth world countries (bundled), Africa subset with population.</dd>
+</dl>
+<p class="desc">New helpers convert a result on an equal-area projection to longitude and latitude with unchanged areas, split at the antimeridian, and measure areas on the ellipsoid; a warning flags projections that are not equal-area.</p>
+<h2>Figures</h2>
+<h2>What changes</h2>
+<ul><li>New in <code>carto_flow.geo_utils</code>: <code>equal_area_crs</code>, <code>to_lonlat</code>, <code>geodesic_area</code>, <code>check_geodesic_areas</code>, <code>area_distortion</code>.</li><li><code>validate_geometries</code> (and the functions that call it) warns for a projected CRS when the ratio of true to planar area varies by more than 2 % between the regions.</li><li><code>create_noncontiguous_cartogram</code> gave the geographic-CRS warning twice; it now gives it once.</li><li>How-to page &quot;Cartograms for global data&quot;. No cartogram output changes.</li></ul>
+<h2>Investigation I1: output format at the antimeridian</h2>
+<p>Decision: <code>to_lonlat</code> splits at 180 by default (valid polygons, plottable, the form GeoJSON requires); <code>split=False</code> keeps each polygon in one piece with longitudes beyond 180, for globe views. The projected result stays with the caller, unchanged.</p>
+<p>The result classes, their plots and <code>save</code> keep projected coordinates, so they are not affected. <code>to_geojson(to_wgs84=True)</code> converts vertices only: for a map centered on 150 E it writes 4 parts that span more than 180 degrees of longitude (<code>to_lonlat</code>: 0). This is existing behavior and is not changed here.</p>
+<h2>Investigation I2: sphere or ellipsoid</h2>
+<p>Decision: measure on the ellipsoid of the input CRS; <code>equal_area_crs</code> returns projections on WGS 84. PROJ&#x27;s <code>cea</code>, <code>laea</code>, <code>aea</code>, <code>eqearth</code> and <code>sinu</code> are equal-area on the ellipsoid, so no separate conversion to the authalic sphere is needed. This differs from the plan&#x27;s default (authalic sphere) and from the plan&#x27;s names (<code>to_sphere</code>, <code>spherical_area</code>).</p>
+<p>For the later sphere solver this does not close a door: ellipsoidal cylindrical equal-area differs from the authalic-sphere one by a constant scale of about 0.1 % in x and y with the same area.</p>
+<p>PROJ computes <code>moll</code> and <code>eck4</code> on a sphere even for WGS 84 data.</p>
+<table>
+<tr><th>World, 177 countries, round trip through to_lonlat</th><th>mean error %</th><th>max error %</th></tr>
+<tr><td>sphere, cea</td><td>0.0007</td><td>0.009</td></tr>
+<tr><td>sphere, moll</td><td>0.0005</td><td>0.011</td></tr>
+<tr><td>sphere, eck4</td><td>0.0004</td><td>0.008</td></tr>
+<tr><td>sphere, eqearth</td><td>0.0004</td><td>0.008</td></tr>
+<tr><td>WGS 84, cea</td><td>0.0007</td><td>0.009</td></tr>
+<tr><td>WGS 84, eqearth</td><td>0.0004</td><td>0.009</td></tr>
+<tr><td>WGS 84, moll or eck4</td><td>0.40</td><td>0.67</td></tr>
+</table>
+<p>Plan acceptance (sphere; cea, moll, eck4): max 0.22 %, mean 0.009 %. Met.</p>
+<h2>Warning threshold</h2>
+<table>
+<tr><th>Input</th><th>variation of true / planar area</th></tr>
+<tr><td>US states, Albers (5070); Europe, 3035; world, cea</td><td>0.0 %</td></tr>
+<tr><td>Netherlands, 28992</td><td>0.04 %</td></tr>
+<tr><td>WGS 84 world, moll</td><td>1.3 % (no warning)</td></tr>
+<tr><td>US states, LCC (ESRI:102004)</td><td>54 %</td></tr>
+<tr><td>world, Robinson</td><td>208 %</td></tr>
+<tr><td>Europe without Russia, France, Norway, Web Mercator</td><td>456 %</td></tr>
+<tr><td>US states, Web Mercator</td><td>765 %</td></tr>
+</table>
+<h2>For you to judge</h2>
+<ul><li>The 2 % threshold of the new warning. Users who run Web Mercator data will now see a warning.</li><li>The API names, and that <code>is_equal_area(crs)</code> from the plan is replaced by <code>area_distortion(data)</code>, which measures over the extent of the data: a conformal projection of a city is not flagged.</li></ul>
+<h2>Verification</h2>
+<p>2266 passed, 2 skipped, 4 xfailed (full suite, before the last two documentation commits); mypy and pre-commit are clean.</p>
+<div class="figure">
+<img src="fig_africa.png" alt="Flow cartogram of Africa on an equal-area projection, converted back and checked on the earth. Planar errors: mean 1.36 %, max 6.56 %. Geodesic errors: mean 1.37 %, max 6.56 %.">
+<p class="caption">Flow cartogram of Africa on an equal-area projection, converted back and checked on the earth. Planar errors: mean 1.36 %, max 6.56 %. Geodesic errors: mean 1.37 %, max 6.56 %.</p>
+</div><div class="figure">
+<img src="fig_antimeridian.png" alt="A map centered on 150 E back to longitude and latitude. Left, to_crs: polygons that cross 180 become bands across the map. Right, to_lonlat: split at 180. Parts that cross the cut of the source projection (30 W, for example Greenland) are left out of both panels.">
+<p class="caption">A map centered on 150 E back to longitude and latitude. Left, to_crs: polygons that cross 180 become bands across the map. Right, to_lonlat: split at 180. Parts that cross the cut of the source projection (30 W, for example Greenland) are left out of both panels.</p>
+</div><div class="figure">
+<img src="fig_edges.png" alt="Squares of 2000 km in a polar azimuthal projection. Converting the vertices only gives an area error of up to 1.21 %; adding vertices in the plane first removes it.">
+<p class="caption">Squares of 2000 km in a polar azimuthal projection. Converting the vertices only gives an area error of up to 1.21 %; adding vertices in the plane first removes it.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
