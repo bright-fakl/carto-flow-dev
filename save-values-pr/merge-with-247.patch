@@ -1,0 +1,14 @@
+--- a/src/carto_flow/symbol_cartogram/layouts/tiles/_persist.py
++++ b/src/carto_flow/symbol_cartogram/layouts/tiles/_persist.py
+@@
++from ..._table_values import _decode_index, _encode_index
+ from ..layout_result import AlgorithmMetrics
+@@
+-            "index": [_plain(label) for label in regions.index],
++            **_encode_index(regions.index),
+@@
+-            index=saved["index"],
++            index=_decode_index(saved, len(saved["geometries"])),
+
+In result.py keep the lines of this PR for source_records and for reading records and index, and keep
+`None if g is None` of PR 250 for the source geometries.
