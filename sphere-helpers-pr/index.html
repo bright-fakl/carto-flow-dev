@@ -81,12 +81,13 @@
 <dt>Topic</dt><dd>infra, flow, noncontiguous</dd>
 <dt>Status</dt><dd><span class="status todo">needs review</span></dd>
 <dt>Related</dt><dd><a href="../sphere-cartograms-study/index.html">&quot;Cartograms on the sphere&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Referenced by</dt><dd><a href="../sphere-per-region-pr/index.html">&quot;Areas on the earth: one projection per region (sphere cartograms, phase 2)&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/245">https://github.com/bright-fakl/carto-flow/pull/245</a></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
 <dt>Branch</dt><dd>feat/sphere-helpers</dd>
 <dt>Created</dt><dd>2026-12-10 02:00</dd>
 <dt>Before</dt><dd>main @ 6d710ab (no helpers; only longitude/latitude input gives a warning)</dd>
-<dt>After</dt><dd>feat/sphere-helpers @ f18d98b</dd>
+<dt>After</dt><dd>feat/sphere-helpers @ 2ad7095</dd>
 <dt>Inputs</dt><dd>Natural Earth world countries (bundled), Africa subset with population.</dd>
 </dl>
 <p class="desc">New helpers convert a result on an equal-area projection to longitude and latitude with unchanged areas, split at the antimeridian, and measure areas on the ellipsoid; a warning flags projections that are not equal-area.</p>
@@ -125,7 +126,7 @@
 <h2>For you to judge</h2>
 <ul><li>The 2 % threshold of the new warning. Users who run Web Mercator data will now see a warning.</li><li>The API names, and that <code>is_equal_area(crs)</code> from the plan is replaced by <code>area_distortion(data)</code>, which measures over the extent of the data: a conformal projection of a city is not flagged.</li></ul>
 <h2>Verification</h2>
-<p>2266 passed, 2 skipped, 4 xfailed (full suite, before the last two documentation commits); mypy and pre-commit are clean.</p>
+<p>2299 passed, 2 skipped, 4 xfailed after the rebase onto main @ 6ad12c0; mypy, deptry and pre-commit are clean. <code>pyproj</code>, already installed through geopandas, is now listed as a dependency.</p>
 <div class="figure">
 <img src="fig_africa.png" alt="Flow cartogram of Africa on an equal-area projection, converted back and checked on the earth. Planar errors: mean 1.36 %, max 6.56 %. Geodesic errors: mean 1.37 %, max 6.56 %.">
 <p class="caption">Flow cartogram of Africa on an equal-area projection, converted back and checked on the earth. Planar errors: mean 1.36 %, max 6.56 %. Geodesic errors: mean 1.37 %, max 6.56 %.</p>

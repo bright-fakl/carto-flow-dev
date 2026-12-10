@@ -1,0 +1,145 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #246: &quot;Areas on the earth: one projection per region (sphere cartograms, phase 2)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #246: &quot;Areas on the earth: one projection per region (sphere cartograms, phase 2)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>noncontiguous, proportional</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../sphere-helpers-pr/index.html">&quot;Areas on the earth: equal-area helpers (sphere cartograms, phase 1)&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-cartograms-study/index.html">&quot;Cartograms on the sphere&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/246">https://github.com/bright-fakl/carto-flow/pull/246</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Branch</dt><dd>feat/sphere-per-region</dd>
+<dt>Base</dt><dd>feat/sphere-helpers</dd>
+<dt>Created</dt><dd>2026-12-10 03:30</dd>
+<dt>Before</dt><dd>feat/sphere-helpers</dd>
+<dt>After</dt><dd>feat/sphere-per-region @ 48621b7</dd>
+<dt>Inputs</dt><dd>Natural Earth world countries and US states (bundled).</dd>
+</dl>
+<p class="desc">local_equal_area=True on the noncontiguous cartogram, partitions and dot density processes each region in its own equal-area projection; also how longitude/latitude results can be drawn.</p>
+<h2>Figures</h2>
+<h2>Area fractions on the earth, share 0.3</h2>
+<table>
+<tr><th>Region</th><th>shrink, lon/lat</th><th>shrink, local</th><th>split, lon/lat</th><th>split, local</th></tr>
+<tr><td>Canada</td><td>0.330</td><td>0.299</td><td>0.299</td><td>0.300</td></tr>
+<tr><td>United States</td><td>0.330</td><td>0.300</td><td>0.212</td><td>0.300</td></tr>
+<tr><td>Russia</td><td>0.300</td><td>0.299</td><td>0.320</td><td>0.300</td></tr>
+<tr><td>Greenland</td><td>0.312</td><td>0.300</td><td>0.288</td><td>0.300</td></tr>
+<tr><td>Brazil</td><td>0.301</td><td>0.299</td><td>0.306</td><td>0.300</td></tr>
+<tr><td>Australia</td><td>0.302</td><td>0.300</td><td>0.301</td><td>0.300</td></tr>
+</table>
+<p>The shrink values are within its default tolerance of 1 %.</p>
+<h2>What changes</h2>
+<ul><li><code>create_noncontiguous_cartogram</code>, <code>partition_geometries</code> and <code>generate_dot_density</code> take <code>local_equal_area=False</code>. Default results are unchanged.</li><li>With True: input in longitude/latitude or any projection; output in longitude/latitude, split at 180; <code>source</code> of the noncontiguous result is the longitude/latitude input; <code>reference_density</code> is in value per square meter; <code>simplify</code> and split <code>tol</code> are in meters.</li><li>A region split at 180 is joined (to 1 m) before processing. Edges of longitude/latitude input are taken between the projected vertices.</li></ul>
+<h2>Choices for you to judge</h2>
+<ul><li>An argument on each function, named <code>local_equal_area</code>, instead of a wrapper (the three return types differ) or the plan&#x27;s name <code>sphere</code>.</li><li>A region must be smaller than a hemisphere; this is documented, not checked.</li><li><code>plot_partitions</code> colored by area still uses planar area, which for longitude/latitude output is in square degrees. Not changed.</li><li>PR 240 edits the same three functions; whichever merges second needs a conflict resolution.</li></ul>
+<h2>Rendering longitude/latitude results</h2>
+<table>
+<tr><th>View</th><th>Seam at 180</th><th>Far side</th><th>Tested</th></tr>
+<tr><td>geopandas, equal-area world map, lon_0=0</td><td>data split at 180 draws cleanly</td><td>none</td><td>yes</td></tr>
+<tr><td>geopandas, world map with another lon_0</td><td>polygons crossing lon_0+180 become bands; cut there first</td><td>none</td><td>yes</td></tr>
+<tr><td>geopandas, orthographic</td><td>split edges are invisible except as outlines</td><td>to_crs alone leaves gaps and broken shapes; clip to the visible hemisphere first</td><td>yes</td></tr>
+<tr><td>cartopy (Orthographic, EqualEarth)</td><td>handled when the data are declared as PlateCarree or Geodetic</td><td>clipped by the library</td><td>no, not installed</td></tr>
+<tr><td>plotly (geo, orthographic projection)</td><td>handled on the sphere; polygon winding must follow d3 (clockwise exterior), or a polygon fills the rest of the globe</td><td>clipped by the library; drag to rotate</td><td>no, not installed</td></tr>
+<tr><td>MapLibre globe, pydeck GlobeView</td><td>split polygons are the safe input; pydeck GlobeView is marked experimental</td><td>hidden by the 3D view</td><td>no, not installed</td></tr>
+</table>
+<p><code>to_lonlat(..., split=False)</code> keeps polygons whole with longitudes beyond 180, for tools that work on the sphere. Equal Earth is for display; areas stay equal. No rendering dependency was added.</p>
+<h2>Verification</h2>
+<p>Full suite before the type-annotation fix: 2308 passed, 2 skipped, 4 xfailed; the affected test files after it: 101 passed. mypy, deptry and pre-commit are clean.</p>
+<div class="figure">
+<img src="fig_dots.png" alt="Dot density of Russia. Sampling in longitude/latitude puts too many dots in the north; with local_equal_area the dots are uniform per area.">
+<p class="caption">Dot density of Russia. Sampling in longitude/latitude puts too many dots in the north; with local_equal_area the dots are uniform per area.</p>
+</div><div class="figure">
+<img src="fig_noncontiguous.png" alt="Noncontiguous world cartogram by population. Longitude/latitude as plane coordinates: area error on the earth mean 13.5 %, max 82 %. Equal-area cylindrical: mean 0.003 %, max 0.029 %. local_equal_area=True: mean and max 0.002 %.">
+<p class="caption">Noncontiguous world cartogram by population. Longitude/latitude as plane coordinates: area error on the earth mean 13.5 %, max 82 %. Equal-area cylindrical: mean 0.003 %, max 0.029 %. local_equal_area=True: mean and max 0.002 %.</p>
+</div><div class="figure">
+<img src="fig_partition.png" alt="partition_geometries with a share of 0.3.">
+<p class="caption">partition_geometries with a share of 0.3.</p>
+</div><div class="figure">
+<img src="fig_rendering.png" alt="The same partition result on Equal Earth maps and on an orthographic globe.">
+<p class="caption">The same partition result on Equal Earth maps and on an orthographic globe.</p>
+</div><div class="figure">
+<img src="fig_seam.png" alt="Regions at the antimeridian, scaled to a quarter of their area. Planar (cylindrical): parts move toward a center elsewhere on the map (Fiji leaves the view, Antarctica bends). With local_equal_area each region stays around its own center. The line in Antarctica is the split edge at 180, present in the input too.">
+<p class="caption">Regions at the antimeridian, scaled to a quarter of their area. Planar (cylindrical): parts move toward a center elsewhere on the map (Fiji leaves the view, Antarctica bends). With local_equal_area each region stays around its own center. The line in Antarctica is the split edge at 180, present in the input too.</p>
+</div><div class="figure">
+<img src="fig_states.png" alt="US states in Albers, noncontiguous cartogram: planar and local_equal_area look the same.">
+<p class="caption">US states in Albers, noncontiguous cartogram: planar and local_equal_area look the same.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

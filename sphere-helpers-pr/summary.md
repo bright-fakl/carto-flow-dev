@@ -10,7 +10,7 @@ project: carto-flow
 branch: feat/sphere-helpers
 date: 2026-12-10 02:00
 before: main @ 6d710ab (no helpers; only longitude/latitude input gives a warning)
-after: feat/sphere-helpers @ f18d98b
+after: feat/sphere-helpers @ 2ad7095
 related: sphere-cartograms-study
 inputs: Natural Earth world countries (bundled), Africa subset with population.
 ---
@@ -75,4 +75,4 @@ Plan acceptance (sphere; cea, moll, eck4): max 0.22 %, mean 0.009 %. Met.
 
 ## Verification
 
-2266 passed, 2 skipped, 4 xfailed (full suite, before the last two documentation commits); mypy and pre-commit are clean.
+2299 passed, 2 skipped, 4 xfailed after the rebase onto main @ 6ad12c0; mypy, deptry and pre-commit are clean. `pyproj`, already installed through geopandas, is now listed as a dependency.
