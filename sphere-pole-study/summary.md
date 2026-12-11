@@ -6,7 +6,7 @@ issue: 89
 url: https://github.com/bright-fakl/carto-flow/issues/89
 topic: flow
 project: carto-flow
-status: open
+status: accepted
 related: sphere-3-0-decisions, sphere-flow-pr, sphere-cartograms-study
 date: 2026-12-10 23:58
 before: feat/sphere-flow @ 0c96336 (PR 248), MorphOptions(domain="sphere") at grid 256

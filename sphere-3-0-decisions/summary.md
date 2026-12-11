@@ -75,3 +75,7 @@ The wrong velocity in the pole rows (about 68 %) is covered by the study; it nee
 3. The user merges the sphere PRs from #245 up, with a light review.
 4. Follow-up PRs, reviewed in full: projection argument, coordinates and plotting; public helpers and plain defects; Voronoi and large regions.
 5. The pole study runs alongside, in a separate agent or session.
+
+## Pole study result (2026-12-10)
+
+Chosen: method M2 of [sphere-pole-study](../sphere-pole-study/), a latitude-longitude grid with a finite-volume Laplace-Beltrami solve, a gradient across the pole, vertices moved on the sphere and pole closures rebuilt for each rasterization. No new dependency. It is built after the user has merged the existing sphere PRs, as one follow-up PR (estimate: about 600 lines with tests). The implementation also has to cover: why the equator control needs 115 iterations against 49; holes that wind around a pole; plots, animations, validity repair and `to_geodataframe` with rings around a pole.
