@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Packing on the sphere&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Packing on the sphere&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-symbols-pr/index.html">&quot;Symbols of the whole earth (globe views, stage S4)&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-3-0-decisions/index.html">&quot;Sphere cartograms in 3.0.0: decisions&quot;</a> <span class="meta">(proposal)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">https://github.com/bright-fakl/carto-flow/issues/89</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Before</dt><dd>feat/sphere-symbols @ 6999033 (PR 255), layout=&quot;sphere&quot;</dd>
+<dt>After</dt><dd>prototype only (scripts/); nothing in the library changed or pushed</dd>
+<dt>Inputs</dt><dd>Natural Earth world countries (177 regions, population); Africa (51) and South America (13) for the comparison with flat packing; 200, 500 and 1000 random symbols for run time.</dd>
+</dl>
+<p class="desc">Whether the packing layout can take a sphere mode instead of the separate sphere layout of PR 255. A prototype does better than that layout on neighbors and directions, with flat results unchanged. Recommendation - sphere mode for packing and centroid, no separate layout.</p>
+<h2>Question</h2>
+<p>PR 255 adds <code>SphereLayout</code>, a second, simpler placement algorithm. Can <code>PackingLayout</code> do the same work, so that the sphere is a mode of an existing layout?</p>
+<h2>How the prototype works</h2>
+<p>The packing simulator works on offsets between pairs of symbols: differences, lengths, directions and moves. In the prototype:</p>
+<ul><li>a symbol is a 3-D unit vector, and its radius is an angle;</li><li>the distance of two symbols is the arc, computed from the straight-line distance;</li><li>forces are made tangent to the sphere, and symbols are put back on the sphere after each move;</li><li>the original direction between two neighbors, used by the topology force, is carried along as the pair moves;</li><li>the global expansion step is skipped, because a sphere cannot be scaled up about a point.</li></ul>
+<p>The change to the simulator is 59 added and 12 removed lines (<code>scripts/sphere_patch.py</code>). Flat results are bit-identical for circles and squares (4 of 4 cases). Input preparation and drawing are taken from PR 255 unchanged.</p>
+<h2>World countries by population</h2>
+<div class="figure">
+<img src="sphere_packing.png" alt="World countries: PR 255 and three packing settings">
+<p class="caption">World countries: PR 255 and three packing settings</p>
+</div>
+<table>
+<tr><th></th><th>PR 255</th><th>packing, default</th><th>packing, <code>geographic</code></th><th>packing, <code>compactness=0</code></th></tr>
+<tr><td>overlapping pairs</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>neighbor pairs that touch</td><td>45 %</td><td>57 %</td><td>53 %</td><td>56 %</td></tr>
+<tr><td>change of neighbor direction, median</td><td>25°</td><td>13°</td><td>15°</td><td>12°</td></tr>
+<tr><td>change of neighbor direction, 90th percentile</td><td>76°</td><td>38°</td><td>53°</td><td>36°</td></tr>
+<tr><td>distance from the region, median</td><td>6.5°</td><td>4.8°</td><td>2.6°</td><td>5.5°</td></tr>
+<tr><td>distance from the region, largest</td><td>33°</td><td>49°</td><td>39°</td><td>34°</td></tr>
+<tr><td>run time</td><td>2.8 s</td><td>2.9 s</td><td>1.7 s</td><td>2.8 s</td></tr>
+</table>
+<p>With the default settings, <code>compactness</code> pulls every symbol toward the center of the data. Data that cover the globe have no meaningful center, and South America ends far from its place. <code>compactness=0</code> avoids this.</p>
+<h2>One continent: sphere and flat packing</h2>
+<p>Flat packing used a Lambert azimuthal equal-area projection centered on the continent. Symbol sizes are equal (ratio 1.000). Positions differ by the following number of median symbol radii:</p>
+<table>
+<tr><th></th><th>median</th><th>largest</th></tr>
+<tr><td>Africa, default</td><td>0.7</td><td>8.1</td></tr>
+<tr><td>Africa, <code>compactness=0</code></td><td>0.5</td><td>3.3</td></tr>
+<tr><td>South America, default</td><td>0.3</td><td>2.1</td></tr>
+<tr><td>South America, <code>compactness=0</code></td><td>0.4</td><td>0.7</td></tr>
+</table>
+<h2>Run time</h2>
+<p>100 iterations, random symbols covering a quarter of the sphere.</p>
+<table>
+<tr><th>symbols</th><th>flat</th><th>sphere</th></tr>
+<tr><td>200</td><td>0.8 s</td><td>1.4 s</td></tr>
+<tr><td>500</td><td>6.1 s</td><td>8.9 s</td></tr>
+<tr><td>1000</td><td>25 s</td><td>37 s</td></tr>
+</table>
+<p>The sphere runs report more pairs closer than the requested gap than the flat runs. The shortfall is below 0.01 % of a radius, and no two symbols touch.</p>
+<h2>Other layouts</h2>
+<table>
+<tr><th>layout</th><th>sphere mode</th></tr>
+<tr><td>packing</td><td>yes, as above</td></tr>
+<tr><td>centroid</td><td>feasible: its overlap removal is the same kind of pairwise code (not prototyped)</td></tr>
+<tr><td>flow density</td><td>no: it computes on a flat grid</td></tr>
+<tr><td>tiles</td><td>no: a sphere has no regular tiling</td></tr>
+</table>
+<h2>Recommendation</h2>
+<ul><li>Do not merge <code>SphereLayout</code>. Give <code>PackingLayout</code> and the centroid layout a sphere mode, selected by <code>projection=&quot;sphere&quot;</code>. Packing is the default layout of <code>create_symbol_cartogram</code>.</li><li>Reuse from PR 255: region centers, neighbors across longitude 180, symbol drawing and conversion to longitude and latitude.</li><li>On the sphere, ignore <code>compactness</code> and <code>expansion</code>, and raise for <code>shape=&quot;square&quot;</code>: axis-aligned squares have no consistent axes on a sphere.</li><li><code>group_by</code> should work, because its force is the same pairwise code. The prototype carries it, but it was not run on the sphere.</li></ul>
+<h2>Open</h2>
+<ul><li>With <code>projection=&quot;auto&quot;</code>, data covering more than 80° select the sphere. For flow density and tiles the choice is to raise, or to fall back to an equal-area projection of the whole earth.</li><li>Not tested: squares are excluded; <code>group_by</code>, <code>tile_count</code>, regions on the poles, the iteration history and <code>save()</code>/<code>load()</code> on the sphere.</li><li>Estimate: about 250 to 350 lines with tests, most of the input and drawing code taken from PR 255.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

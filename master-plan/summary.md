@@ -20,7 +20,7 @@ State on 2026-12-10. This page lists only what is still to be done. Completed wo
 
 ## 1. Decisions waiting for you
 
-- #89 globe views: 252, 253 and 254 merged 2026-12-11; open: [255](https://github.com/bright-fakl/carto-flow/pull/255) (symbols; decide first which layouts take `projection="sphere"`), [256](https://github.com/bright-fakl/carto-flow/pull/256) and [257](https://github.com/bright-fakl/carto-flow/pull/257): your review and merge.
+- #89 globe views: 252, 253 and 254 merged 2026-12-11; open: [255](https://github.com/bright-fakl/carto-flow/pull/255) (symbols; proposed to be replaced by a sphere mode of packing and centroid, [sphere-packing-study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/), your decision), [256](https://github.com/bright-fakl/carto-flow/pull/256) and [257](https://github.com/bright-fakl/carto-flow/pull/257): your review and merge.
 - #89 sphere cartograms: review and merge PRs [245](https://github.com/bright-fakl/carto-flow/pull/245), [246](https://github.com/bright-fakl/carto-flow/pull/246) and [248](https://github.com/bright-fakl/carto-flow/pull/248), in that order (stacked). The figures of 248 are in its [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/).
 
 All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.
