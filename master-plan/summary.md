@@ -84,7 +84,6 @@ Open points in merged work: run time above about 1800 regions with `tiles`; a on
 
 ## 5. Not verified
 
-- The state of the isotile GUI issues (#9, #4, #6) in the `isohedral-tiling-ui` repository.
 - CI on `main` after the merges of 2026-12-11 (queued when this page was written).
 
 ## 6. Where things live
@@ -109,7 +108,7 @@ Open on purpose:
 | Untracked directories in the carto-flow checkout: `.kilo/`, `_deferred/`, `data/`, `notebooks/`, `plans/` | yours to decide |
 | 7 worktrees besides the main checkout (6 under `.claude/worktrees`, one at `~/cf-122`) | remove finished ones after your confirmation |
 | About 80 remote and 58 local branches, most of merged PRs | not deleted |
-| isotile GUI: staging Space `devfakl/isohedral-tiling-ui-staging`, issues #9, #4, #6 | to check |
+| isotile GUI: staging Space `devfakl/isohedral-tiling-ui-staging`; issues #9 (dark mode), #6 (parameter range), #4 (edge curve presets) in `isohedral-tiling-ui` | issues open on 2026-12-11; staging Space to check |
 
 ## 9. Completed
 
