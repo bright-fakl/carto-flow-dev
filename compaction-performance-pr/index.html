@@ -89,18 +89,34 @@
 <p class="desc">A benchmark of compact_coverage and a performance page that shows it.</p>
 <h2>Figures</h2>
 <h2>Local timings, seconds</h2>
+<p>On an idle 16-core machine, mean over 3 rounds (the two largest district sets: 1 round).</p>
 <table>
 <tr><th>dataset</th><th>regions</th><th>default</th><th>strength 1, coast weight 0</th><th>strength 1, coast weight 30</th></tr>
-<tr><td>US states</td><td>49</td><td>11</td><td>20</td><td>32</td></tr>
-<tr><td>South America</td><td>13</td><td>7</td><td>10</td><td>20</td></tr>
-<tr><td>Congressional districts</td><td>432</td><td>151</td><td>not run</td><td>not run</td></tr>
+<tr><td>US states</td><td>49</td><td>3.8</td><td>6.3</td><td>6.0</td></tr>
+<tr><td>South America</td><td>13</td><td>1.1</td><td>1.6</td><td>3.8</td></tr>
 </table>
-<p>These are about twice the times of an earlier, shorter run on the same machine, so read them for the ratios between settings and not as absolute values.</p>
+<h2>Scaling with the size of the input</h2>
+<p>Added after a review comment: how the run time grows with the number of regions and vertices.</p>
+<table>
+<tr><th>input</th><th>regions</th><th>vertices</th><th>seconds</th></tr>
+<tr><td>nested sets of districts</td><td>73</td><td>13,398</td><td>5.4</td></tr>
+<tr><td></td><td>113</td><td>19,886</td><td>7.8</td></tr>
+<tr><td></td><td>209</td><td>42,799</td><td>17.5</td></tr>
+<tr><td></td><td>432</td><td>92,198</td><td>31.3</td></tr>
+<tr><td>US states simplified at 10 km</td><td>49</td><td>22,815</td><td>3.0</td></tr>
+<tr><td>5 km</td><td>49</td><td>24,630</td><td>3.0</td></tr>
+<tr><td>2 km</td><td>49</td><td>28,743</td><td>3.2</td></tr>
+<tr><td>500 m</td><td>49</td><td>50,707</td><td>4.4</td></tr>
+</table>
+<p>The run time grows about in proportion to the number of regions (5.9 times the regions takes 5.8 times as long), and more slowly than the number of vertices at a fixed number of regions (2.2 times the vertices takes 1.5 times as long). It also depends on the arrangement of the regions.</p>
 <h2>After merging</h2>
 <p>The Update Benchmarks workflow has to run. The stored results date from 2026-09-25 and hold neither compaction nor Voronoi and proportional timings.</p>
 <div class="figure">
 <img src="fig_runtime.png" alt="The figure of the page, from a local run on a 16-core machine that was busy with other work. The published page will show the timings of the benchmark workflow.">
 <p class="caption">The figure of the page, from a local run on a 16-core machine that was busy with other work. The published page will show the timings of the benchmark workflow.</p>
+</div><div class="figure">
+<img src="fig_scaling.png" alt="Run time against the number of regions (left) and vertices (right), both axes logarithmic.">
+<p class="caption">Run time against the number of regions (left) and vertices (right), both axes logarithmic.</p>
 </div>
 <a class="back" href="../index.html">&larr; back to index</a>
 
