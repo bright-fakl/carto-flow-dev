@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #270: &quot;Pre-scaling of connected components on the sphere&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #270: &quot;Pre-scaling of connected components on the sphere&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../sphere-pole-solver-pr/index.html">&quot;Sphere flow cartogram across the poles (longitude-latitude solver)&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-pole-study/index.html">&quot;Sphere flow cartogram near the poles&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/270">https://github.com/bright-fakl/carto-flow/pull/270</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Branch</dt><dd>prescale-sphere</dd>
+<dt>Base</dt><dd>sphere-pole-solver</dd>
+<dt>Created</dt><dd>2026-12-11 18:00</dd>
+<dt>Before</dt><dd>sphere-pole-solver @ 935372c</dd>
+<dt>After</dt><dd>prescale-sphere @ 903b338</dd>
+<dt>Inputs</dt><dd>T0 Natural Earth countries with |representative latitude| &lt; 30, values area x 2^U(-1,1); T1 Natural Earth countries (with Antarctica) densified to 2 degrees, pop_est; T1eq T1 turned by 90 degrees about the y axis so that Antarctica lies on the equator; T2 82 spherical Voronoi cells covering the sphere with one cell on each pole; T3 the same cells, north cap 8 x its area, south cap 1/8 of its area. All at grid 256, default options, with and without prescale_components.</dd>
+</dl>
+<p class="desc">MorphOptions(domain=&quot;sphere&quot;, prescale_components=True) shrinks each group of touching regions that has to shrink to its target area before the morph, in the equal-area projection centered on the group. Antarctica no longer ends as a filament, and the morph converges where it did not.</p>
+<h2>Figures</h2>
+<p>On the sphere, <code>prescale_components=True</code> scales every group of touching regions that has to shrink about its center to its target area before the first step, as in the plane. Antarctica and the other strong shrinkers stay compact, the world cartogram converges, and the other regions are no worse.</p>
+<h2>Method</h2>
+<ul><li><strong>Groups</strong> are regions that share a border (the planar adjacency of <code>prescale_components</code>, on the equal-area plane of the sphere), also across longitude 180: copies of the regions next to the edges of the plane are shifted by one turn.</li><li><strong>Scaling</strong> is done in the Lambert azimuthal equal-area projection centered on the group. A point at angle <code>t</code> from the center moves along its great circle to the angle <code>t&#x27;</code> with <code>sin(t&#x27;/2) = f sin(t/2)</code>. This multiplies every area on the sphere by <code>f**2</code> exactly. The center is the area-weighted centroid direction, from the exact integral of the unit vector over each region (a ring around a pole is closed through the pole).</li><li><strong>Why not per-region projections.</strong> They would scale each region about its own center and break the shared borders of a group. The azimuthal scaling needs one center per group, treats poles and longitude 180 like any other point, and shared borders stay identical because the new position of a vertex depends on the vertex only.</li><li><strong>Only groups that shrink are scaled.</strong> Scaling every group to its target area makes groups that have to grow overlap their neighbors (Taiwan 13 x its area into China, the Philippines, Japan, Sri Lanka), and the world morph stalls after 230 iterations with a maximum error of 3986 %, against 511 % without pre-scaling. The plane behaves the same way: the world in the Mollweide projection without Antarctica stalls with Taiwan at 1988 % when growing groups are scaled. A group that has to grow is therefore left as it is.</li><li><strong>Errors.</strong> A shrinking group that has no center (a ring around the earth) or that contains the antipode of its center raises a <code>ValueError</code>. Groups that cover the whole earth have the factor 1 and are not touched.</li><li><strong>Landmarks</strong> are not supported on the sphere yet; the scalings are returned with their centers, so landmarks can follow them.</li></ul>
+<h2>Results, grid 256</h2>
+<p>Error is the geodesic area of an output region against its target. Time is the minimum of 3 runs after a warm-up and includes the pre-scaling.</p>
+<table>
+<tr><th>case</th><th>prescale</th><th>status</th><th>iterations</th><th>time</th><th>error mean / max %</th><th>worst regions</th></tr>
+<tr><td>T1, 500</td><td>off</td><td>completed</td><td>500</td><td>1.3 s</td><td>4.9 / 511</td><td>Antarctica 511, Greenland 87, Djibouti 18</td></tr>
+<tr><td>T1, 500</td><td>on</td><td>converged</td><td>280</td><td>1.2 s</td><td>0.7 / 9.8</td><td>N. Cyprus 9.8, Bhutan 7.3, Djibouti 4.1</td></tr>
+<tr><td>T1, 2000</td><td>off</td><td>converged</td><td>1902</td><td>4.6 s</td><td>0.4 / 26.9</td><td>Antarctica 27, Djibouti 7.7, Somaliland 3.1</td></tr>
+<tr><td>T1, 2000</td><td>on</td><td>converged</td><td>280</td><td>1.4 s</td><td>0.7 / 9.8</td><td>N. Cyprus 9.8, Bhutan 7.3, Djibouti 4.1</td></tr>
+<tr><td>T1eq, 2000</td><td>off</td><td>completed</td><td>2000</td><td>11.7 s</td><td>2.1 / 115</td><td>Antarctica 115, Djibouti 32, Eq. Guinea 13</td></tr>
+<tr><td>T1eq, 2000</td><td>on</td><td>converged</td><td>212</td><td>1.4 s</td><td>1.5 / 9.8</td><td>N. Cyprus 9.8, Suriname 6.6, Bhutan 6.6</td></tr>
+<tr><td>T0, 500</td><td>off</td><td>converged</td><td>116</td><td>0.25 s</td><td>0.7 / 7.6</td><td>Gambia 7.6</td></tr>
+<tr><td>T0, 500</td><td>on</td><td>converged</td><td>52</td><td>0.44 s</td><td>1.2 / 8.7</td><td>Djibouti 8.7</td></tr>
+<tr><td>T2, 500</td><td>off / on</td><td>converged</td><td>46</td><td>0.11 / 0.15 s</td><td>1.9 / 9.8</td><td>identical</td></tr>
+<tr><td>T3, 500</td><td>off / on</td><td>converged</td><td>102</td><td>0.16 / 0.20 s</td><td>0.2 / 6.8</td><td>identical</td></tr>
+</table>
+<ul><li>T2 and T3 cover the earth: one group, factor 1, nothing is scaled, and the results are identical.</li><li>T0 converges in fewer iterations; its mean error is higher (1.2 against 0.7 %) because the run stops earlier, at the tolerance.</li><li>The pre-scaling costs 0.05 to 0.3 s; the world cases are 1.1 to 8 times faster because they converge.</li></ul>
+<h2>Shape of the regions that shrink most</h2>
+<p>Perimeter of the region divided by the perimeter of a spherical cap of the same area (1 is a disk). T1, 500 iterations:</p>
+<table>
+<tr><th>region</th><th>target area / area</th><th>input</th><th>off</th><th>on</th></tr>
+<tr><td>Antarctica</td><td>0.000007</td><td>2.33</td><td>40.9</td><td>2.30</td></tr>
+<tr><td>Fr. S. Antarctic Lands</td><td>0.0002</td><td>1.17</td><td>1.72</td><td>1.17</td></tr>
+<tr><td>Greenland</td><td>0.0005</td><td>1.79</td><td>11.5</td><td>1.79</td></tr>
+<tr><td>Falkland Is.</td><td>0.004</td><td>1.41</td><td>1.66</td><td>1.38</td></tr>
+<tr><td>Mongolia</td><td>0.040</td><td>1.50</td><td>3.71</td><td>3.66</td></tr>
+<tr><td>Namibia</td><td>0.058</td><td>1.56</td><td>2.62</td><td>2.56</td></tr>
+<tr><td>Australia</td><td>0.064</td><td>1.74</td><td>3.90</td><td>1.74</td></tr>
+<tr><td>Iceland</td><td>0.065</td><td>1.44</td><td>2.41</td><td>1.48</td></tr>
+</table>
+<p>Antarctica on the equator (T1eq, 2000 iterations): 45.8 without, 2.74 with pre-scaling (input 2.76). Mongolia and Namibia belong to the group that does not shrink as a whole (Eurasia, Africa and the Americas joined through French Guiana), so pre-scaling leaves them as they are. The largest perimeter ratio of any region is 9.5 with pre-scaling and 40.9 (T1, 500) or 83 (T1, 2000) without.</p>
+<h2>Planar results</h2>
+<p>The planar branch is not changed. The bundled US states (default options, <code>prescale_components=True</code>, and grid 128 with 60 iterations) give identical coordinates (maximum difference 0.0) against <code>origin/main</code>.</p>
+<h2>Checks</h2>
+<ul><li>Full test suite: 2706 passed, 2 skipped, 4 xfailed. <code>mypy src</code> and pre-commit pass.</li></ul>
+<div class="figure">
+<img src="fig_T0_n500.png" alt="T0, control without polar regions">
+<p class="caption">T0, control without polar regions</p>
+</div><div class="figure">
+<img src="fig_T1_n2000.png" alt="T1, 2000 iterations">
+<p class="caption">T1, 2000 iterations</p>
+</div><div class="figure">
+<img src="fig_T1_n500.png" alt="T1, 500 iterations: world and south pole, prescale_components off (left) and on (right)">
+<p class="caption">T1, 500 iterations: world and south pole, prescale_components off (left) and on (right)</p>
+</div><div class="figure">
+<img src="fig_T1eq_n2000.png" alt="T1 with Antarctica on the equator, 2000 iterations">
+<p class="caption">T1 with Antarctica on the equator, 2000 iterations</p>
+</div><div class="figure">
+<img src="fig_T2_n500.png" alt="T2, control: regions that cover the earth">
+<p class="caption">T2, control: regions that cover the earth</p>
+</div><div class="figure">
+<img src="fig_T3_n500.png" alt="T3, control: regions that cover the earth, caps 8 x larger and smaller">
+<p class="caption">T3, control: regions that cover the earth, caps 8 x larger and smaller</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

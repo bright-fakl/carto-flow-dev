@@ -78,6 +78,6 @@ Antarctica on the equator (T1eq, 2000 iterations): 45.8 without, 2.74 with pre-s
 
 The planar branch is not changed. The bundled US states (default options, `prescale_components=True`, and grid 128 with 60 iterations) give identical coordinates (maximum difference 0.0) against `origin/main`.
 
-## Limits
+## Checks
 
-- The full test suite was not run for this branch (the machine was too busy); a targeted run of 113 flow, prescale, landmark, sphere and Voronoi option tests passes, with mypy and pre-commit.
+- Full test suite: 2706 passed, 2 skipped, 4 xfailed. `mypy src` and pre-commit pass.
