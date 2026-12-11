@@ -1,0 +1,153 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #265: &quot;Sphere flow cartogram across the poles (longitude-latitude solver)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #265: &quot;Sphere flow cartogram across the poles (longitude-latitude solver)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../sphere-pole-study/index.html">&quot;Sphere flow cartogram near the poles&quot;</a> <span class="meta">(exploration)</span><br><a href="../sphere-3-0-decisions/index.html">&quot;Sphere cartograms in 3.0.0: decisions&quot;</a> <span class="meta">(proposal)</span><br><a href="../sphere-flow-pr/index.html">&quot;Flow cartogram on the sphere (sphere cartograms, phase 3)&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/265">https://github.com/bright-fakl/carto-flow/pull/265</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Branch</dt><dd>sphere-pole-solver</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-11 03:40</dd>
+<dt>Before</dt><dd>origin/main @ d04caec</dd>
+<dt>After</dt><dd>sphere-pole-solver @ 935372c</dd>
+<dt>Inputs</dt><dd>T0 Natural Earth countries with |representative latitude| &lt; 30, values area x 2^U(-1,1); T1 Natural Earth countries (with Antarctica) densified to 2 degrees, pop_est; T1eq T1 turned by 90 degrees about the y axis so that Antarctica lies on the equator; T2 82 spherical Voronoi cells covering the sphere with one cell on each pole, values area x 2^U(-1,1); T3 the same cells, north cap 8 x its area, south cap 1/8 of its area. All at grid 256, default options.</dd>
+</dl>
+<p class="desc">MorphOptions(domain=&quot;sphere&quot;) now solves on a longitude-latitude grid without pole error and moves vertices on the sphere, so regions on a pole (Antarctica, polar cells) leave it and reach their targets. Compare the polar regions before and after; planar results are unchanged.</p>
+<p>Method (b) of the pole study, built into the library. All errors are geodesic areas of the output regions on the sphere against <code>value share x total area</code>, with the library&#x27;s error floor (1e-3 of the mean target). &quot;Polar&quot; regions have a vertex above 66.5 degrees or a ring around a pole.</p>
+<h2>What changed</h2>
+<ul><li><strong>Grid</strong>: longitude-latitude, <code>grid</code> cells around the equator and <code>grid / 2</code> from pole to pole (256 x 128 by default), instead of the cylindrical equal-area grid (256 x 81).</li><li><strong>Solver</strong>: finite-volume Laplace-Beltrami operator, FFT in longitude and one tridiagonal system per wavenumber. The poles are points, not boundaries. The gradient next to a pole uses the cells on the opposite meridian.</li><li><strong>Vertices</strong> move on the sphere in 3-D and are put back on it, so they cross the poles. A ring that goes around a pole is closed along that pole wherever its area or coverage is needed.</li><li><strong>Planar results are unchanged.</strong> Five planar configurations on the bundled US states (default, grid 512, <code>validity=&quot;repair-crossings&quot;</code>, <code>LadderSpec</code>, <code>Dx=2</code>) give identical coordinates before and after, up to the known run-to-run noise of the parallel kernels (max 3.5e-9 m, the same as between two runs of the old code).</li></ul>
+<h2>Results, grid 256</h2>
+<table>
+<tr><th>case</th><th></th><th>status</th><th>iterations</th><th>time (min of 3)</th><th>polar mean / max %</th><th>other mean / max %</th><th>invalid</th></tr>
+<tr><td>T0</td><td>before</td><td>converged</td><td>49</td><td>0.17 s</td><td>-</td><td>1.38 / 7.5</td><td>0</td></tr>
+<tr><td>T0</td><td>after</td><td>converged</td><td>116</td><td>0.30 s</td><td>-</td><td>0.68 / 7.6</td><td>0</td></tr>
+<tr><td>T1</td><td>before</td><td>completed</td><td>500</td><td>1.11 s</td><td>1379 / 10875</td><td>0.72 / 8.3</td><td>2</td></tr>
+<tr><td>T1</td><td>after</td><td>completed</td><td>500</td><td>1.58 s</td><td>75 / 511</td><td>1.61 / 18.1</td><td>2</td></tr>
+<tr><td>T1, 2000 it.</td><td>before</td><td>stalled</td><td>780</td><td>1.7 s</td><td>937 / 7403</td><td>1.51 / 13.2</td><td>2</td></tr>
+<tr><td>T1, 2000 it.</td><td>after</td><td>converged</td><td>1902</td><td>5.5 s</td><td>3.6 / 26.9</td><td>0.25 / 7.7</td><td>10</td></tr>
+<tr><td>T2</td><td>before</td><td>converged</td><td>51</td><td>0.15 s</td><td>1.85 / 9.4</td><td>0.87 / 2.0</td><td>1</td></tr>
+<tr><td>T2</td><td>after</td><td>converged</td><td>46</td><td>0.16 s</td><td>1.82 / 9.8</td><td>1.95 / 6.3</td><td>0</td></tr>
+<tr><td>T3</td><td>before</td><td>completed</td><td>500</td><td>0.77 s</td><td>2.52 / 22.7</td><td>2.12 / 4.1</td><td>1</td></tr>
+<tr><td>T3</td><td>after</td><td>converged</td><td>102</td><td>0.24 s</td><td>0.40 / 6.8</td><td>0.14 / 0.4</td><td>0</td></tr>
+</table>
+<p>Single regions:</p>
+<table>
+<tr><th>case</th><th>region</th><th>before</th><th>after</th></tr>
+<tr><td>T1, 500 it.</td><td>Antarctica</td><td>10875 %</td><td>511 %</td></tr>
+<tr><td>T1, 500 it.</td><td>Greenland</td><td>159 %</td><td>87 %</td></tr>
+<tr><td>T1, 2000 it.</td><td>Antarctica</td><td>7403 %</td><td>26.9 %</td></tr>
+<tr><td>T1, 2000 it.</td><td>Greenland</td><td>88 %</td><td>1.6 %</td></tr>
+<tr><td>T2</td><td>north cap / south cap</td><td>2.4 / 7.5 %</td><td>2.3 / 2.6 %</td></tr>
+<tr><td>T3</td><td>north cap / south cap</td><td>5.4 / 22.7 %</td><td>0.7 / 6.8 %</td></tr>
+</table>
+<p>Time per iteration is 1.0-1.5 x that of the old solver (T1: 3.2 against 2.2 ms). The 3-D vertex move costs more than the planar one; T3 and T1 at 2000 iterations finish sooner because they converge. The machine was shared during the measurements; times are the minimum of three runs.</p>
+<h2>Antarctica on the equator (T1eq)</h2>
+<p>T1 needs about 2000 iterations because Antarctica must shrink to 1/1000 of its area, not because it lies on a pole. Turned so that Antarctica lies on the equator, both solvers behave alike: Antarctica 690 % (before) and 862 % (after) after 500 iterations, 82 % and 115 % after 2000, and in both it ends as a thin filament (compactness 635-715 x worse than the input). With the new solver, Antarctica on the pole (T1) shrinks as far as on the equator.</p>
+<h2>The control case T0: 116 against 49 iterations</h2>
+<p>This is grid alignment, not a property of the solver. The slowest region is a thin country narrower than one cell (Gambia). Over grids 240, 248, 256, 264 and 272 and half-cell shifts of the input, both solvers need 44-118 iterations: median 61.5 (after) and 71.5 (before). Grid 256 happens to be a good alignment for the old grid and a bad one for the new grid. No fix was needed; the final errors at grid 256 are lower after (0.68 % mean against 1.38 %).</p>
+<h2>Tests added</h2>
+<p>Solver against spherical harmonics of degree 1 and 3 (error below 0.5 % of the largest speed, also for vertices on a pole); the result does not depend on where the poles are (input turned on the sphere, morphed, turned back: median border shift below 0.1 cell); a polar cap reaches its target and leaves the pole; a hole around a pole; regions that meet at a pole keep a common corner; validity repair, plot, animation, save/load and a second workflow pass with rings around a pole; lunes from pole to pole raise a clear error.</p>
+<h2>Not supported</h2>
+<ul><li>A region that reaches from one pole to the other (a lune between two meridians) comes to enclose both poles once the poles move off its corners. This raises a <code>ValueError</code>. The old solver handled such input because its poles never moved.</li><li>A ring that starts or stops going around a pole gains or loses the three closure vertices, so the linear animation of snapshots across that moment raises; <code>interpolation=&quot;nearest&quot;</code> works.</li><li><code>save_internals</code> fields are on the longitude-latitude grid, with east and north speeds.</li><li>Shrinking a region by a factor of 1000 gives a filament (Antarctica in T1 and T1eq), as in the plane; long runs leave a few invalid regions (10 in T1 at 2000 iterations).</li></ul>
+<p>Figures: <code>make_figures.py</code> (its header says how to run it against both commits).</p>
+<div class="figure">
+<img src="fig_T0_n500.png" alt="T0, |lat| &lt; 30 (control): same result quality, lower mean error after.">
+<p class="caption">T0, |lat| &lt; 30 (control): same result quality, lower mean error after.</p>
+</div><div class="figure">
+<img src="fig_T1_n2000.png" alt="T1, 2000 iterations: after converges (Antarctica 27 %, Greenland 1.6 %); before stalls with Antarctica at 7400 %.">
+<p class="caption">T1, 2000 iterations: after converges (Antarctica 27 %, Greenland 1.6 %); before stalls with Antarctica at 7400 %.</p>
+</div><div class="figure">
+<img src="fig_T1_n500.png" alt="T1, 500 iterations: before, Antarctica stays on the south pole and keeps its area; after, it has left the pole and shrinks.">
+<p class="caption">T1, 500 iterations: before, Antarctica stays on the south pole and keeps its area; after, it has left the pole and shrinks.</p>
+</div><div class="figure">
+<img src="fig_T1eq_n2000.png" alt="T1eq, Antarctica on the equator, 2000 iterations: both solvers alike; Antarctica ends as a filament in both.">
+<p class="caption">T1eq, Antarctica on the equator, 2000 iterations: both solvers alike; Antarctica ends as a filament in both.</p>
+</div><div class="figure">
+<img src="fig_T2_n500.png" alt="T2, cells covering the sphere: both converge; the south cap reaches 2.6 % after against 7.5 % before.">
+<p class="caption">T2, cells covering the sphere: both converge; the south cap reaches 2.6 % after against 7.5 % before.</p>
+</div><div class="figure">
+<img src="fig_T3_n500.png" alt="T3, north cap x 8, south cap / 8: after converges in 102 iterations with all regions within 7 %; before ends at 22.7 % for the south cap after 500.">
+<p class="caption">T3, north cap x 8, south cap / 8: after converges in 102 iterations with all regions within 7 %; before ends at 22.7 % for the south cap after 500.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
