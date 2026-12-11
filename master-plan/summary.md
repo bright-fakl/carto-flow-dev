@@ -45,6 +45,8 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | G14 | sphere mode of the packing and centroid layouts ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); reuses the input and drawing code of PR [255](https://github.com/bright-fakl/carto-flow/pull/255) (closed unmerged 2026-12-11, branch kept) | PR [266](https://github.com/bright-fakl/carto-flow/pull/266) open | Claude |
 | G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | PR [265](https://github.com/bright-fakl/carto-flow/pull/265) open | Claude |
 | G16 | public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere | G13 | Claude |
+| G15b | flow sphere: landmarks (separate PR stacked on 265; decided 2026-12-11) | PR 265 | Claude, agent running |
+| G15c | flow sphere: `prescale_components` (test first, so that Antarctica does not end as a sliver; a PR only if the test succeeds; decided 2026-12-11) | PR 265 | Claude, agent running |
 | G17 | Voronoi on the sphere: 0 to 360 longitudes and `boundary="bbox"` convergence; run time is [#262](https://github.com/bright-fakl/carto-flow/issues/262) | G13 | Claude |
 
 ### D. Tile editing
