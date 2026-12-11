@@ -20,7 +20,7 @@ State on 2026-12-10. This page lists only what is still to be done. Completed wo
 
 ## 1. Decisions waiting for you
 
-- #89 globe views: 252, 253 and 254 merged 2026-12-11; open: [255](https://github.com/bright-fakl/carto-flow/pull/255) (symbols; not to be merged: decided 2026-12-11 to replace it with a sphere mode of packing and centroid, [sphere-packing-study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)), [256](https://github.com/bright-fakl/carto-flow/pull/256) and [257](https://github.com/bright-fakl/carto-flow/pull/257): your review and merge.
+- #89 globe views: 252, 253 and 254 merged 2026-12-11; open: [255](https://github.com/bright-fakl/carto-flow/pull/255) (symbols; not to be merged: decided 2026-12-11 to replace it with a sphere mode of packing and centroid, [sphere-packing-study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); 256 and 257 merged 2026-12-11.
 - PR [261](https://github.com/bright-fakl/carto-flow/pull/261) `plot_globe` layer order (a later layer draws above the borders of an earlier one): your review and merge; [report](https://bright-fakl.github.io/carto-flow-dev/globe-layer-order-pr/).
 - #89 sphere cartograms: review and merge PRs [245](https://github.com/bright-fakl/carto-flow/pull/245), [246](https://github.com/bright-fakl/carto-flow/pull/246) and [248](https://github.com/bright-fakl/carto-flow/pull/248), in that order (stacked). The figures of 248 are in its [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/).
 
@@ -56,7 +56,7 @@ main (tiles layout, options, compaction and to_geojson are merged)
 
 ### G. Sphere cartograms ([#89](https://github.com/bright-fakl/carto-flow/issues/89), 3.0.0)
 
-Study: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/). All three phases are implemented. Reviewed 2026-12-10, changes decided in [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/). Order: 243, 244 and 251 merged 2026-12-10, 245, 246, 248, 252, 253 and 254 merged 2026-12-11 (255, 256 and 257 open); the sphere session fixes the blockers (Owner: sphere session, then you); you merge these PRs; follow-up PRs and a pole study. The "after 3.0.0" marks of G7 to G9 are in question: automatic projection needs those methods for world data.
+Study: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/). All three phases are implemented. Reviewed 2026-12-10, changes decided in [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/). Order: 243, 244 and 251 merged 2026-12-10, 245, 246, 248, 252, 253 and 254 merged 2026-12-11 256 and 257 merged 2026-12-11 (255 open, not to be merged); the sphere session fixes the blockers (Owner: sphere session, then you); you merge these PRs; follow-up PRs and a pole study. The "after 3.0.0" marks of G7 to G9 are in question: automatic projection needs those methods for world data.
 
 | step | content | PR |
 |---|---|---|
