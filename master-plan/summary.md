@@ -20,6 +20,7 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 
 - Review PR [264](https://github.com/bright-fakl/carto-flow/pull/264) (compaction performance page), then say whether to run the Update Benchmarks workflow.
 - Review PR [266](https://github.com/bright-fakl/carto-flow/pull/266) (sphere mode of packing and centroid, [report](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-mode-pr/)).
+- Review PR [265](https://github.com/bright-fakl/carto-flow/pull/265) (pole solver, [report](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-solver-pr/)); decide on pole-to-pole regions, run time per iteration and the iteration count in the docs.
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
 
@@ -42,7 +43,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 |---|---|---|---|
 | G13 | `projection=` on every cartogram type with the fallback rule, results in the input CRS, equal-area plots by default | in progress since 2026-12-11 (sphere session); symbol functions after G14 | Claude |
 | G14 | sphere mode of the packing and centroid layouts ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); reuses the input and drawing code of PR [255](https://github.com/bright-fakl/carto-flow/pull/255) (closed unmerged 2026-12-11, branch kept) | PR [266](https://github.com/bright-fakl/carto-flow/pull/266) open | Claude |
-| G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | in progress since 2026-12-11 (agent) | Claude |
+| G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | PR [265](https://github.com/bright-fakl/carto-flow/pull/265) open | Claude |
 | G16 | public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere | G13 | Claude |
 | G17 | Voronoi on the sphere: 0 to 360 longitudes and `boundary="bbox"` convergence; run time is [#262](https://github.com/bright-fakl/carto-flow/issues/262) | G13 | Claude |
 
