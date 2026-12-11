@@ -88,7 +88,7 @@
 <h2>How to read this page</h2>
 <ul><li>Sections 1 to 8 hold open items only. &quot;Needs&quot; says what blocks the item; &quot;Owner&quot; is who must act next (you or Claude).</li><li>Release target: carto-flow 3.0.0.</li></ul>
 <h2>1. Waiting for you</h2>
-<ul><li>Say when the sphere follow-up work starts (section 3, G).</li><li>Say when the <code>tilegram-editor</code> repository starts (section 3, D3).</li><li>Clean-up confirmations (section 8).</li></ul>
+<ul><li>Say when the <code>tilegram-editor</code> repository starts (section 3, D3).</li><li>Clean-up confirmations (section 8).</li></ul>
 <h2>2. Order to the release</h2>
 <pre><code>sphere follow-ups (G13 to G17)
  -&gt; symbol benchmarks, small documentation items
@@ -99,9 +99,9 @@
 <p>Decisions: <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/">sphere-3-0-decisions</a>. The first set of PRs (245, 246, 248, 251 to 254, 256, 257, 261) is merged.</p>
 <table>
 <tr><th>step</th><th>content</th><th>needs</th><th>owner</th></tr>
-<tr><td>G13</td><td><code>projection=</code> on every cartogram type with the fallback rule, results in the input CRS, equal-area plots by default</td><td>your go-ahead</td><td>Claude</td></tr>
-<tr><td>G14</td><td>sphere mode of the packing and centroid layouts (<a href="https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/">study</a>); reuses the input and drawing code of PR <a href="https://github.com/bright-fakl/carto-flow/pull/255">255</a> (closed unmerged 2026-12-11, branch kept)</td><td>G13</td><td>Claude</td></tr>
-<tr><td>G15</td><td>flow solver near the poles, method M2 (<a href="https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/">study</a>), about 600 lines</td><td>G13</td><td>Claude</td></tr>
+<tr><td>G13</td><td><code>projection=</code> on every cartogram type with the fallback rule, results in the input CRS, equal-area plots by default</td><td>in progress since 2026-12-11 (sphere session); symbol functions after G14</td><td>Claude</td></tr>
+<tr><td>G14</td><td>sphere mode of the packing and centroid layouts (<a href="https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/">study</a>); reuses the input and drawing code of PR <a href="https://github.com/bright-fakl/carto-flow/pull/255">255</a> (closed unmerged 2026-12-11, branch kept)</td><td>in progress since 2026-12-11 (agent)</td><td>Claude</td></tr>
+<tr><td>G15</td><td>flow solver near the poles, method M2 (<a href="https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/">study</a>), about 600 lines</td><td>in progress since 2026-12-11 (agent)</td><td>Claude</td></tr>
 <tr><td>G16</td><td>public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere</td><td>G13</td><td>Claude</td></tr>
 <tr><td>G17</td><td>Voronoi on the sphere: 0 to 360 longitudes and <code>boundary=&quot;bbox&quot;</code> convergence; run time is <a href="https://github.com/bright-fakl/carto-flow/issues/262">#262</a></td><td>G13</td><td>Claude</td></tr>
 </table>
