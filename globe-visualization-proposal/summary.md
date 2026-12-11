@@ -2,12 +2,13 @@
 title: "Plan: globe views for every cartogram type"
 description: What each cartogram type can do on a sphere today, and a staged plan so that a user can draw any result on a globe with one call. S1 to S5 are implemented in PRs 252 to 257.
 kind: proposal
-status: accepted
+status: led-to
 issue: 89
 topic: infra
 project: carto-flow
 date: 2026-12-10 15:00
-related: sphere-cartograms-study, sphere-flow-pr, sphere-per-region-pr
+related: sphere-cartograms-study, sphere-flow-pr, sphere-per-region-pr, plot-globe-pr, globe-html-pr, globe-continent-pr
+closed: 2026-12-11 02:18
 ---
 
 ## Goal

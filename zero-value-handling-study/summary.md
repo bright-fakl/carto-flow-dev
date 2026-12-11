@@ -3,14 +3,15 @@ title: "Zero-value handling study"
 description: How every public cartogram function treats a region whose value is zero, measured on a 3 x 3 grid and the US states. The flow cartogram works as designed (the region shrinks to a speck below the error floor and the run converges), but it needs about size / (dt x cell) iterations, so a run cut by n_iter reports "completed" with a large error. Voronoi and compaction raise, and partition_geometries (shrink) leaves a 0.1 % polygon. One rule and a size estimate per function.
 kind: exploration
 url: https://bright-fakl.github.io/carto-flow-dev/zero-value-handling-study/
-topic: flow, voronoi, symbol, proportional, noncontiguous, compaction
+topic: flow, voronoi, symbol, proportional, noncontiguous
 project: carto-flow
-status: open
-related: exploration-overview
+status: led-to
+related: exploration-overview, voronoi-zero-weight-pr, compaction-zero-target-pr, partition-zero-core-pr
 date: 2026-12-09 21:00
 before: main at baabe09 (PR 237 merged: collapsed regions with value zero accepted by the flow cartogram)
 after: scratch scripts only (data/); the library is unchanged; one prototype patch for partition_geometries (data/proto_partition_zero_core.patch) is not committed
 inputs: 3 x 3 grid of unit squares (value 4, centre 0; densified to 0.05 for the flow and compaction) and the 49 contiguous US states (carto_flow.data.load_us_census, Albers, Population, Wyoming or Texas set to 0); defaults except where stated; grid 256 for the flow; 2 numba threads
+closed: 2026-12-11 02:18
 ---
 
 Investigation only: nothing under `src/` changed. Labels: **[measured]** by a script in `data/` (or `make_figures.py`), **[code]** read from the source, **[inference]** reasoning that was not tested. The study was run by an agent; numbers come from its scripts and JSON files.

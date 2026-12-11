@@ -4,10 +4,12 @@ title: Flow cartogram convergence: what is settled and what is open
 description: One page for the convergence work behind the tracking issue 109, now closed. The stall rule (including its scaling with the grid and its attention to the lagging regions), best iterate, recompute-on-rise, exact rasterization, error floor, adaptive step, presets, the resolution check of the multiresolution ladder, pre-flight validation and the validity options that keep the output polygons valid are merged; counties work with the ladder and the hierarchical morph (129) was closed as not planned. Open items are the benchmarks of the other cartograms (113) and the rubber-sheet alternative (79); the GSM solver (75) is on hold. Links to the evidence pages.
 kind: exploration
 topic: flow
-status: open
+status: no-action
 related: pr110-stall-detection, adaptive-recompute-experiment, exploration-adaptive-step, exploration-area-coverage, exploration-default-dt, exploration-overview, exact-density-coverage, error-floor, adaptive-step-control, exact-ring-orientation, output-validity, preset-review, pr128-multires-auto-resolution, exploration-multires-start, exploration-multires-stall, exploration-counties-subcell, exploration-hierarchical-morph, pr133-landmark-uniform, exploration-county-hierarchical-prototype, stall-rule-grid-scaling, segment-density-warning, county-gallery-example, validated-windows-pr, quadtree-windows-pr, stall-lagging-pr, unresolved-regions-pr
 date: 2026-10-17 12:00
 updated: 2026-10-27 14:58
+outcome: synthesis of closed work (issue 109); the open solver question is tracked in issue 75
+closed: 2026-12-11 02:18
 ---
 
 This page replaces reading the exploration pages in order. Issue 109 is closed; each open item has its own issue. Updated 2026-10-27 with the work merged since 2026-10-17. Each statement links to the page that holds the figures and tables. It contains no new measurements.

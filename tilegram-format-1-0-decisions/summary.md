@@ -3,12 +3,13 @@ title: "Tilegram format 1.0: decisions"
 description: Decisions after the review of tilegram export and apply; scope of the format, changes to specification and code, and what is left out.
 kind: proposal
 topic: symbol
-status: open
+status: led-to
 project: carto-flow
 issue: 218
-related: tilegram-format-proposal, tilegram-document-pr, tile-save-load-pr, from-tilegram-pr
+related: tilegram-format-proposal, tilegram-document-pr, tile-save-load-pr, from-tilegram-pr, tilegram-format-pr
 date: 2026-12-10 22:00
 inputs: review of carto-flow PRs 238, 247 and 250 (review.md in this folder); decisions made by the user one at a time on 2026-12-10.
+closed: 2026-12-11 02:18
 ---
 
 Where this page differs from tilegram-format-proposal or review.md, this page counts. The review has reproductions and line numbers for the defects (F1, G1 and so on).

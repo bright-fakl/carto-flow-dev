@@ -9,118 +9,84 @@ date: 2026-12-11
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
-State on 2026-12-07. PRs 210, 213, 215, 216, 217, 219, 221 and 222 are merged into `main`. Nothing is merged without an explicit decision of the owner. This page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
-State on 2026-12-10. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place whenever an item changes (a PR opened, merged or closed, a decision made, a report closed); the date above is the last edit.
+State on 2026-12-11. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place.
 
 ## How to read this page
 
-- Sections 1 to 8 hold open items only, in the order they can be done. "Needs" says what blocks the item; "Owner" is who must act next (you or Claude). The labels C1 to C9, D2, D3 and E keep the names that other pages refer to.
-- Release target: carto-flow 3.0.0. `tiles` replaces the grid and mosaic layouts in it.
-- Section 7 lists reports that can be closed. Section 8 lists clean-up. Section 9 lists completed items, section 10 the decisions made.
+- Sections 1 to 8 hold open items only. "Needs" says what blocks the item; "Owner" is who must act next (you or Claude).
+- Release target: carto-flow 3.0.0.
 
-## 1. Decisions waiting for you
+## 1. Waiting for you
 
-- #89 globe views: 252, 253 and 254 merged 2026-12-11; open: [255](https://github.com/bright-fakl/carto-flow/pull/255) (symbols; not to be merged: decided 2026-12-11 to replace it with a sphere mode of packing and centroid, [sphere-packing-study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); 256 and 257 merged 2026-12-11.
-- PR [261](https://github.com/bright-fakl/carto-flow/pull/261) `plot_globe` layer order (a later layer draws above the borders of an earlier one): your review and merge; [report](https://bright-fakl.github.io/carto-flow-dev/globe-layer-order-pr/).
-- #89 sphere cartograms: review and merge PRs [245](https://github.com/bright-fakl/carto-flow/pull/245), [246](https://github.com/bright-fakl/carto-flow/pull/246) and [248](https://github.com/bright-fakl/carto-flow/pull/248), in that order (stacked). The figures of 248 are in its [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/).
+- Say when the sphere follow-up work starts (section 3, G).
+- Say when the `tilegram-editor` repository starts (section 3, D3).
+- Clean-up confirmations (section 8).
 
-All decisions of the removal page (D1 to D13), the tilegram format, the tile editing scope, the neighbor test and the tag are made; see section 10. The deletions of C9 need your go-ahead when the time comes.
-
-## 2. Dependency graph
+## 2. Order to the release
 
 ```
-main (tiles layout, options, compaction and to_geojson are merged)
- |
- |      removal PR 1 (tiles parity) -> PR 2 (decouple, legacy load) -> PR 3 (consumers) -> PR 4 (remove)
- |                                                                                          -> PR 5 (migration guide)
- |      editor repository (#218 export/apply is merged)
- '- symbol benchmarks (after PR 4), comparison run, release
+sphere follow-ups (G13 to G17)
+ -> symbol benchmarks, small documentation items
+ -> migration guide and CHANGELOG review
+ -> comparison run -> release 3.0.0
 ```
 
 ## 3. Work to do
 
-### C. Removing grid and mosaic
+### G. Sphere cartograms ([#89](https://github.com/bright-fakl/carto-flow/issues/89), 3.0.0)
 
-| step | content | needs |
-|---|---|---|
-| C6 | Optional PR 6: run time on large inputs | nothing; not blocking unless you decide so (decision D3) |
+Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/). The first set of PRs (245, 246, 248, 251 to 254, 256, 257, 261) is merged.
+
+| step | content | needs | owner |
+|---|---|---|---|
+| G13 | `projection=` on every cartogram type with the fallback rule, results in the input CRS, equal-area plots by default | your go-ahead | Claude |
+| G14 | sphere mode of the packing and centroid layouts ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); closes PR [255](https://github.com/bright-fakl/carto-flow/pull/255) unmerged | G13 | Claude |
+| G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | G13 | Claude |
+| G16 | public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere | G13 | Claude |
+| G17 | Voronoi on the sphere: 0 to 360 longitudes and `boundary="bbox"` convergence; then an issue for run time (not yet filed) | G13 | Claude |
 
 ### D. Tile editing
 
 | step | content | needs |
 |---|---|---|
-| D4 | [#241](https://github.com/bright-fakl/carto-flow/issues/241): `SymbolCartogram.from_tilegram`, load a document from another producer (3.0.0) | PR [250](https://github.com/bright-fakl/carto-flow/pull/250) merged 2026-12-11, was stacked on 247 ([report](https://bright-fakl.github.io/carto-flow-dev/from-tilegram-pr/)) |
-| D5 | [#242](https://github.com/bright-fakl/carto-flow/issues/242): save/load keeps the tile data of a tile layout (3.0.0) | PR [247](https://github.com/bright-fakl/carto-flow/pull/247) merged 2026-12-11 ([report](https://bright-fakl.github.io/carto-flow-dev/tile-save-load-pr/)) |
-| D6 | Tilegram format 1.0 changes after the review ([decisions](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-1-0-decisions/), 3.0.0): one PR on top of 250, and a separate `save()` fix | PR [259](https://github.com/bright-fakl/carto-flow/pull/259) open, stacked on 250 ([report](https://bright-fakl.github.io/carto-flow-dev/tilegram-format-pr/)); `save()` fix for [#258](https://github.com/bright-fakl/carto-flow/issues/258): PR [260](https://github.com/bright-fakl/carto-flow/pull/260) open against `main` ([report](https://bright-fakl.github.io/carto-flow-dev/save-values-pr/); conflicts with 247); specification tested by a fresh agent 2026-12-10 and the decided changes added to 259 | 247, 250, 259 and 260 merged 2026-12-11 
 | D3 | New repository `tilegram-editor`: generic editor, notebook, web app and MCP use cases; the host program can restrict the kinds of edit | nothing; starts when you say so |
-
-### G. Sphere cartograms ([#89](https://github.com/bright-fakl/carto-flow/issues/89), 3.0.0)
-
-Study: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/). All three phases are implemented. Reviewed 2026-12-10, changes decided in [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/). Order: 243, 244 and 251 merged 2026-12-10, 245, 246, 248, 252, 253 and 254 merged 2026-12-11 256 and 257 merged 2026-12-11 (255 open, not to be merged); the sphere session fixes the blockers (Owner: sphere session, then you); you merge these PRs; follow-up PRs and a pole study. The "after 3.0.0" marks of G7 to G9 are in question: automatic projection needs those methods for world data.
-
-| step | content | PR |
-|---|---|---|
-| G1 | areas on the earth: helpers and warning | [245](https://github.com/bright-fakl/carto-flow/pull/245), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-helpers-pr/) |
-| G2 | `local_equal_area` for methods that work on each region alone (stacked on 245) | [246](https://github.com/bright-fakl/carto-flow/pull/246), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-per-region-pr/) |
-| G3 | flow cartogram on the sphere, `domain="sphere"` (stacked on 246) | [248](https://github.com/bright-fakl/carto-flow/pull/248), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/) |
-| G4 | `plot_globe` for every result (stacked on 248; 3.0.0) | [252](https://github.com/bright-fakl/carto-flow/pull/252), [report](https://bright-fakl.github.io/carto-flow-dev/plot-globe-pr/) |
-| G5 | centering on the data, how-to and tests per type (stacked on 252; 3.0.0) | [254](https://github.com/bright-fakl/carto-flow/pull/254), [report](https://bright-fakl.github.io/carto-flow-dev/globe-continent-pr/) |
-| G6 | rotatable HTML globe (stacked on 252; after 3.0.0) | [253](https://github.com/bright-fakl/carto-flow/pull/253), [report](https://bright-fakl.github.io/carto-flow-dev/globe-html-pr/) |
-| G7 | symbols of the whole earth (`layout="sphere"`) (stacked on 254; after 3.0.0) | [255](https://github.com/bright-fakl/carto-flow/pull/255), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-symbols-pr/) |
-| G8 | Voronoi cartograms on the sphere (`SphereBackend`) (stacked on 254; after 3.0.0) | [256](https://github.com/bright-fakl/carto-flow/pull/256), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-voronoi-pr/) |
-| G9 | compaction of the whole earth (`local_equal_area`) (stacked on 254; after 3.0.0) | [257](https://github.com/bright-fakl/carto-flow/pull/257), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-compaction-pr/) |
-| G10 | merge blockers of the review fixed (2026-12-10): main merged into the stack, 253/254 import clash; 2539 tests pass on the merged stack. Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/) | pushed; waiting for the user to merge |
-| G11 | main merged into the sphere stack after #243 and #244 (2026-12-11); #257 conflict resolved, `local_equal_area=True` returns `CompactedCoverage` (landmarks, zero targets and point rows rejected with this option, to cover in the follow-ups) | pushed; waiting for the user to merge |
-| G11 | pole study (decisions section 6): (a) poles moved to empty places against (b) latitude-longitude grid with vertices moved on the sphere; recommends (b), about 600 lines in one PR on 248 | [report](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/); (b) chosen 2026-12-10; build after the sphere PRs are merged (Owner: you, then sphere session) |
-| G12 | 256 and 257 up to date with main and retargeted (2026-12-11). 256: `landmarks` rejected on the sphere; fixes `plot_globe`/`to_globe_html` raising on zero-value regions (on main until 256 merges). 255 is not to be merged (decision 2026-12-11) | 256, 257 ready for review |
 
 ### E. Release 3.0.0
 
 | item | needs |
 |---|---|
-| Symbol benchmarks on `tiles` only (part of #113) | C4 |
-| Comparison workflow run (#75, #80) | all of the above except the migration guide; run only after the remaining 3.0.0 issues are done |
-| `migrating-to-3.0.md`, CHANGELOG review | C5 |
-| Release 3.0.0; closes #159 | everything above |
+| Symbol benchmarks on `tiles` only (part of [#113](https://github.com/bright-fakl/carto-flow/issues/113)) | nothing |
+| Compaction performance page, then close [#235](https://github.com/bright-fakl/carto-flow/issues/235) | nothing |
+| One sentence on non-nested link cuts in the compaction docs ([#234](https://github.com/bright-fakl/carto-flow/issues/234)) | next compaction docs change |
+| Correct the county gallery text | nothing |
+| Migration guide and CHANGELOG review against everything merged since 3.0 work began | G13 to G17 |
+| Comparison workflow run ([#75](https://github.com/bright-fakl/carto-flow/issues/75), [#80](https://github.com/bright-fakl/carto-flow/issues/80); the comparison page exists) | all other items |
+| Release 3.0.0; closes [#159](https://github.com/bright-fakl/carto-flow/issues/159) | everything above |
 
 ### F. After 3.0.0
 
-#209 nested group cartogram; #163, #164 rectangles; #135 water landmarks; #113 other cartogram benchmarks; #92 audience and web app; #90 anisotropy; #79 rubber sheet; #75 GSM solver (report exploration-overview is on hold for it); #220.
-
-### Other open PRs and issues
-
-| item | state | needs | links |
-|---|---|---|---|
-| PR [#237](https://github.com/bright-fakl/carto-flow/pull/237) fixes issues [#230](https://github.com/bright-fakl/carto-flow/issues/230) and [#231](https://github.com/bright-fakl/carto-flow/issues/231) (zero-size islands in the tiles layout) | merged 2026-12-09 (squash `baabe09`), #230 and #231 closed; the flow cartogram now accepts a region collapsed to a point with value zero, `TileLayout` pre-morph is not skipped; the wording of #231 (zero tile counts) could not be reproduced on `main`, the fix covers the zero-area piece | nothing | [tiles-zero-size-fixes-pr](https://bright-fakl.github.io/carto-flow-dev/tiles-zero-size-fixes-pr/) |
-| PR [#232](https://github.com/bright-fakl/carto-flow/pull/232) compact-regions how-to and widened stickiness range (border cost 1 to 5) | closed 2026-12-09, superseded by #233 | decision after the study: ship compaction as is (documented as experimental), as a minimal fix, or redesigned; parameter study: [compaction-parameter-study](https://bright-fakl.github.io/carto-flow-dev/compaction-parameter-study/); redesign study done on Opus 5.5 ([compaction-redesign-study](https://bright-fakl.github.io/carto-flow-dev/compaction-redesign-study/)); recommends ZC2 (continuous release with continuation, `release` parameter, border cost 2 - stickiness); follow-up study ([compaction-followup-study](https://bright-fakl.github.io/carto-flow-dev/compaction-followup-study/)): M dropped, stickiness kept, optional coast floor, ZC2 run time 2 to 10 s alone; decisions 2026-12-08: implement ZC2 (new PR, supersedes the widened range of this PR), keep stickiness (border cost 2 - stickiness), include the bit-exact speed-ups, coast floor in a follow-up PR, M dropped; implementation: PR [#233](https://github.com/bright-fakl/carto-flow/pull/233) merged 2026-12-09 after review (docs rewritten for non-experts, code commented), report [compaction-zc2-pr](https://bright-fakl.github.io/carto-flow-dev/compaction-zc2-pr/); issues [#234](https://github.com/bright-fakl/carto-flow/issues/234) (cuts not nested in `release`; measurement done) and [#235](https://github.com/bright-fakl/carto-flow/issues/235) (run time at strength 1); coast floor: PR [#236](https://github.com/bright-fakl/carto-flow/pull/236) merged 2026-12-09; the compaction study pages are closed as led-to #233/#236, report [compaction-coast-floor-pr](https://bright-fakl.github.io/carto-flow-dev/compaction-coast-floor-pr/); penalty-force study [compaction-coast-floor-penalty-study](https://bright-fakl.github.io/carto-flow-dev/compaction-coast-floor-penalty-study/): hinge meets the floor, only a quadratic spring releases interior borders (decision open); release x floor study [compaction-floor-release-study](https://bright-fakl.github.io/carto-flow-dev/compaction-floor-release-study/): independent controls, hinge adopted in #236 (decision 2026-12-09) | [compact-how-to-pr](https://bright-fakl.github.io/carto-flow-dev/compact-how-to-pr/) |
-| Issue 220 save/load for Voronoi and noncontiguous | issue | not scheduled | [#220](https://github.com/bright-fakl/carto-flow/issues/220) |
-
-Open points in merged work: run time above about 1800 regions (3100 counties is still slow, see D3 of the removal page); one-tile hole in US states (MO/KY); the `tile_count` warning agreed with you. PR 213 (compaction): thin arms and county-scale run time; doubtful behaviors listed in its PR body (`allow_split` protects every border with open water at both ends, `coast_weight` effect depends on the coast share of vertices, peninsulas are never retracted).
+[#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram; [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles; [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks; [#113](https://github.com/bright-fakl/carto-flow/issues/113) remaining benchmarks; [#92](https://github.com/bright-fakl/carto-flow/issues/92) audience and web app; [#90](https://github.com/bright-fakl/carto-flow/issues/90) anisotropy; [#79](https://github.com/bright-fakl/carto-flow/issues/79) rubber sheet; [#75](https://github.com/bright-fakl/carto-flow/issues/75) GSM solver; [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load for Voronoi and noncontiguous results.
 
 ## 4. Open issues, one line each
 
 | issue | state |
 |---|---|
-| zero-value handling (found while verifying PR 237) | PR [#240](https://github.com/bright-fakl/carto-flow/pull/240) merged 2026-12-10; (one rule for regions without area: flow, noncontiguous, proportional, symbol; Voronoi in PR [#243](https://github.com/bright-fakl/carto-flow/pull/243), merged 2026-12-10, report [voronoi-zero-weight-pr](https://bright-fakl.github.io/carto-flow-dev/voronoi-zero-weight-pr/); compaction in PR [#244](https://github.com/bright-fakl/carto-flow/pull/244), merged 2026-12-10, report [compaction-zero-target-pr](https://bright-fakl.github.io/carto-flow-dev/compaction-zero-target-pr/) (also result object and landmarks that stay in their region; Voronoi landmarks in PR [#251](https://github.com/bright-fakl/carto-flow/pull/251), merged 2026-12-10 into the branch of 244, report [voronoi-landmarks-pr](https://bright-fakl.github.io/carto-flow-dev/voronoi-landmarks-pr/)); tiles tile_count=0 keeps no row; decided 2026-12-09: flow keeps its speck, report [partition-zero-core-pr](https://bright-fakl.github.io/carto-flow-dev/partition-zero-core-pr/)); study done 2026-12-09, report [zero-value-handling-study](https://bright-fakl.github.io/carto-flow-dev/zero-value-handling-study/): the flow cartogram has no convergence bug (a cut `n_iter` gives the large error); Voronoi and compaction `target_areas` raise for zero, `partition_geometries` shrink leaves a 0.1 % core; 3.5 to 4.5 days in total; five decisions open (Voronoi zero cell form, flow speck, compaction zero target, hint for a cut budget, iteration need) |
-| [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time at strength 1 | no code change; the measurements go into a future performance page in the docs (like the flow cartogram performance page), then the issue is closed (decision 2026-12-09) |
-| [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone (decision 2026-12-09); occurs on equal-area South America only; a tie-breaking study only if it appears on other maps |
-| [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load Voronoi, noncontiguous | after 3.0.0 |
-| [#241](https://github.com/bright-fakl/carto-flow/issues/241) `from_tilegram`: load a document from another producer | opened 2026-12-09; 3.0.0, D4 (decided 2026-12-09); additive, no format change ; PR 250 open 2026-12-10 |
-| [#242](https://github.com/bright-fakl/carto-flow/issues/242) save/load keeps the tile data of a tile layout | opened 2026-12-09; 3.0.0, D5 (decided 2026-12-09); needed to apply a document after `load()` ; PR 247 open 2026-12-10 |
-| [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | after 3.0.0; update references to 198, 207 |
-| [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#163](https://github.com/bright-fakl/carto-flow/issues/163) rectangles | your decision, later |
-| [#159](https://github.com/bright-fakl/carto-flow/issues/159) tilings by isotile | closes at the release |
-| [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks | after 3.0.0 |
-| [#113](https://github.com/bright-fakl/carto-flow/issues/113) benchmarks | symbol part after C4, rest later |
-| [#92](https://github.com/bright-fakl/carto-flow/issues/92), [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#79](https://github.com/bright-fakl/carto-flow/issues/79), [#75](https://github.com/bright-fakl/carto-flow/issues/75) | after 3.0.0 |
-| [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | 3.0.0, work package G (decided 2026-12-10); PRs 245, 246, 248 await review |
-| [#80](https://github.com/bright-fakl/carto-flow/issues/80) comparison | the run is part of the release |
+| [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | 3.0.0, work package G |
+| [#159](https://github.com/bright-fakl/carto-flow/issues/159) isotile | done; closes at the release |
+| [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time | closes with the performance page |
+| [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone |
+| [#113](https://github.com/bright-fakl/carto-flow/issues/113) benchmarks | symbol part before 3.0.0, rest later |
+| [#80](https://github.com/bright-fakl/carto-flow/issues/80) comparison, [#75](https://github.com/bright-fakl/carto-flow/issues/75) fast flow solver | comparison run is part of the release |
+| [#220](https://github.com/bright-fakl/carto-flow/issues/220), [#209](https://github.com/bright-fakl/carto-flow/issues/209), [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#135](https://github.com/bright-fakl/carto-flow/issues/135), [#92](https://github.com/bright-fakl/carto-flow/issues/92), [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#79](https://github.com/bright-fakl/carto-flow/issues/79) | after 3.0.0 |
 
 The isotile repository has no open PR or issue; isotile 0.1.0 is released.
 
-## 5. Not verified when this page was written
+Open points in merged work: run time above about 1800 regions with `tiles`; a one-tile hole in US states (MO/KY); thin arms and county-scale run time of compaction; sphere compaction rejects landmarks, zero targets and point rows; a cut to a hole in the disk maps can pass on either side, which shifts landmarks next to it by up to about one triangle.
+
+## 5. Not verified
 
 - The state of the isotile GUI issues (#9, #4, #6) in the `isohedral-tiling-ui` repository.
+- CI on `main` after the merges of 2026-12-11 (queued when this page was written).
 
 ## 6. Where things live
 
@@ -128,25 +94,22 @@ Dev reports: this repository. Memory and decisions of earlier sessions are not p
 
 ## 7. Reports
 
-Status applied 2026-12-06: 19 reports closed (the isotile design pages and release readiness, the four surface-tension pages, tile-direction, tile-quality, tile-references, tile-grouped and tile-parity as `led-to`; tile-border-weight as `no-action`; tile-contacts-prototype, tile-layout-review and tile-rules-prototype, now kind `exploration`, as `superseded`). Open reports and what happens to them:
+Open on purpose:
 
 | report | status | next |
 |---|---|---|
-| exploration-overview | on-hold | keep; waits for #75 |
-| flow-convergence-synthesis | open | #202 closed; can be closed |
-| mosaic-distance-normalisation | on-hold | `no-action` when mosaic is removed (C4) |
-| remove-grid-mosaic-proposal | open | decisions D1 to D13 are made; stays open until the removal PRs are merged |
-
-Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed to `summary.md`, now `superseded` by tile-single-assignment-pr), tile-editor (new `summary.md`, `led-to` tilegram-format-proposal) and the date of surface-tension-prototype. The builder gives no warnings.
+| master-plan | open | this page |
+| sphere-3-0-decisions | open | until G13 to G17 are merged |
+| sphere-pole-study | accepted | until G15 is merged |
+| exploration-overview | on-hold | waits for [#75](https://github.com/bright-fakl/carto-flow/issues/75) |
 
 ## 8. Clean-up
 
 | item | state |
 |---|---|
-| Untracked directories in the carto-flow checkout: `.kilo/`, `_deferred/`, `data/`, `notebooks/`, `plans/`, `src/carto_flow/mosaic_cartogram/` | `mosaic_cartogram/` is superseded (C9); the others are yours to decide, none is tracked |
-| 17 agent worktrees under `.claude/worktrees` and 23 worktrees overall | remove finished ones after your confirmation |
-| Remote branches of merged PRs | not deleted |
-| Squash title of #181 (still says `validity="quadtree"`) | stale |
+| Untracked directories in the carto-flow checkout: `.kilo/`, `_deferred/`, `data/`, `notebooks/`, `plans/` | yours to decide |
+| 7 worktrees besides the main checkout (6 under `.claude/worktrees`, one at `~/cf-122`) | remove finished ones after your confirmation |
+| About 80 remote and 58 local branches, most of merged PRs | not deleted |
 | isotile GUI: staging Space `devfakl/isohedral-tiling-ui-staging`, issues #9, #4, #6 | to check |
 
 ## 9. Completed
@@ -192,6 +155,12 @@ Metadata completed 2026-12-06 for tile-design-study (its `proposal.md` renamed t
 - `to_geojson` default and the check of `save`/`load` (decision 6), done in #219.
 - Explanation pass for the tiles layout and compaction (A4c, PR 213 documentation), 2026-12-06.
 - Reports closed 2026-12-06: see section 7 for the open ones.
+
+### Merged 2026-12-10 and 2026-12-11
+
+- Zero values and point polygons: [240](https://github.com/bright-fakl/carto-flow/pull/240), [243](https://github.com/bright-fakl/carto-flow/pull/243), [244](https://github.com/bright-fakl/carto-flow/pull/244) (with Voronoi landmarks, [251](https://github.com/bright-fakl/carto-flow/pull/251)).
+- Tilegram: [247](https://github.com/bright-fakl/carto-flow/pull/247), [250](https://github.com/bright-fakl/carto-flow/pull/250), [259](https://github.com/bright-fakl/carto-flow/pull/259), [260](https://github.com/bright-fakl/carto-flow/pull/260).
+- Sphere: [245](https://github.com/bright-fakl/carto-flow/pull/245), [246](https://github.com/bright-fakl/carto-flow/pull/246), [248](https://github.com/bright-fakl/carto-flow/pull/248), [252](https://github.com/bright-fakl/carto-flow/pull/252), [253](https://github.com/bright-fakl/carto-flow/pull/253), [254](https://github.com/bright-fakl/carto-flow/pull/254), [256](https://github.com/bright-fakl/carto-flow/pull/256), [257](https://github.com/bright-fakl/carto-flow/pull/257), [261](https://github.com/bright-fakl/carto-flow/pull/261).
 
 ## 10. Decisions made
 

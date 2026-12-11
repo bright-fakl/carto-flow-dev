@@ -6,12 +6,13 @@ issue: 89
 url: https://github.com/bright-fakl/carto-flow/issues/89
 topic: flow, voronoi, symbol, proportional, noncontiguous
 project: carto-flow
-status: open
-related: exploration-overview
+status: led-to
+related: exploration-overview, sphere-3-0-decisions
 date: 2026-12-09 15:00
 before: main at 245a7b5, no sphere support (geographic input only triggers a warning)
 after: scratch scripts only (data/); the library is unchanged
 inputs: Natural Earth world countries (175 regions for the population variable, Antarctica dropped; 177 with the synthetic variable area x 2^U(-1,1)), spherical areas on the authalic sphere R = 6371007.181 m with pyproj Geod; synthetic spherical caps for the diffusion experiment.
+closed: 2026-12-11 02:18
 ---
 
 Investigation only: nothing under `src/` changed. Labels: **[measured]** by an experiment in `data/`, **[lit]** from the literature or documentation (source given), **[inference]** reasoning that was not tested.
