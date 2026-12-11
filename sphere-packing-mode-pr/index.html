@@ -88,7 +88,7 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-11 12:00</dd>
 <dt>Before</dt><dd>origin/main @ d04caec (flat computation in Equal Earth)</dd>
-<dt>After</dt><dd>feat/sphere-mode-symbol-layouts @ bab5847</dd>
+<dt>After</dt><dd>feat/sphere-mode-symbol-layouts @ 1b8a8d6</dd>
 <dt>Inputs</dt><dd>Natural Earth world countries (177 regions, population), bundled.</dd>
 </dl>
 <p class="desc">projection=&quot;sphere&quot; places symbols on the whole earth with the existing packing and centroid layouts. Flat results are unchanged.</p>
@@ -97,29 +97,52 @@
 <ul><li>the layout data is prepared in a cylindrical equal-area plane of the earth;</li><li>neighbors across longitude 180 are added;</li><li>the layout places the symbols as unit vectors with great-circle distances;</li><li>each symbol is drawn in the equal-area projection centered on it and converted to longitude and latitude.</li></ul>
 <p>Input preparation, drawing and conversion come from PR 255. Its <code>SphereLayout</code> and placement algorithm are not used.</p>
 <h2>Figures</h2>
-<h2>Behavior of options</h2>
+<h2>Compactness on the sphere</h2>
+<p>In the plane, <code>compactness</code> pulls every symbol toward the weighted centroid of the symbols. On the sphere it pulls along the great circle toward the area-weighted mean direction of the unit vectors of the symbols. The pull is a tangent vector as long as the arc, so the <code>linear</code> and <code>normalized</code> force modes use arcs. The origin and group attraction use the same arc offsets. The flat code path is unchanged.</p>
+<p>When the length of the weighted mean is below 0.1, the symbols surround the sphere and the mean has no direction. <code>compactness</code> then has no effect and a <code>UserWarning</code> says so.</p>
+<p>Africa, packing layout, distance in km of the symbols from the middle of their regions (median / largest) and the distance of the farthest symbol from the mean of all symbol centers (cloud radius):</p>
 <table>
-<tr><th>option</th><th>with <code>projection=&quot;sphere&quot;</code></th></tr>
-<tr><td><code>compactness</code>, <code>expansion</code> (<code>PackingLayout</code>)</td><td>no effect, no message (both have non-zero defaults); documented</td></tr>
+<tr><th>setting</th><th>flat median / largest / cloud</th><th>sphere median / largest / cloud</th></tr>
+<tr><td><code>compactness=0</code></td><td>416 / 2240 / 4397</td><td>621 / 2561 / 4461</td></tr>
+<tr><td>default (0.1)</td><td>408 / 2177 / 4188</td><td>567 / 2221 / 4301</td></tr>
+<tr><td><code>dorling()</code> (0.8)</td><td>1761 / 3892 / 3365</td><td>1794 / 3921 / 3438</td></tr>
+</table>
+<p>World (sphere), angle of the symbols from the weighted mean direction, median / largest: <code>compactness=0</code> 58 / 134 degrees; default 53 / 133; <code>dorling()</code> 18 / 77. <code>dorling()</code> does not converge in 500 iterations on the world: the symbols are pulled into one cap, which is crowded.</p>
+<p>For Africa the sphere result follows the flat result: the cloud shrinks in the same order and the <code>dorling()</code> result has the same shape. Individual symbols differ because distances are spherical.</p>
+<h2>Behavior of options</h2>
+<p>Every option of <code>PackingLayout</code> and <code>CentroidLayout</code> and every argument of the two functions was checked.</p>
+<table>
+<tr><th>option or argument</th><th>with <code>projection=&quot;sphere&quot;</code></th></tr>
+<tr><td><code>compactness</code> (<code>PackingLayout</code>)</td><td>pull toward the weighted mean direction; warns and has no effect if the mean has no direction</td></tr>
+<tr><td><code>expansion</code></td><td>1 (default) and 0 are accepted and nothing is scaled; other values raise <code>ValueError</code> naming <code>expansion</code> (the <code>centroid()</code> preset sets 0)</td></tr>
+<tr><td><code>save_history</code> with the centroid layout</td><td><code>ValueError</code> (that layout records no history, flat or sphere)</td></tr>
 <tr><td><code>shape=&quot;square&quot;</code>, <code>pre_scale</code>, tile and flow density layouts</td><td><code>ValueError</code></td></tr>
 <tr><td>input without a coordinate system</td><td><code>ValueError</code></td></tr>
 <tr><td>a symbol that covers more than a hemisphere</td><td><code>ValueError</code></td></tr>
-<tr><td>symbols that cannot be separated (they cover most of the sphere)</td><td><code>UserWarning</code>, status not converged</td></tr>
-<tr><td><code>distance_tolerance</code></td><td>in meters</td></tr>
+<tr><td>symbols that cannot be separated</td><td><code>UserWarning</code>, status not converged</td></tr>
+<tr><td><code>adjacency_mode</code></td><td>honored also across longitude 180</td></tr>
+<tr><td><code>distance_tolerance</code></td><td>in meters; applies across longitude 180</td></tr>
+<tr><td><code>topology_gate_distance</code></td><td>in radians (plane units in the plane)</td></tr>
+<tr><td>all other options and arguments</td><td>used</td></tr>
 </table>
-<p>With <code>compactness</code> without effect, the <code>PackingLayout.dorling()</code> preset only removes overlaps.</p>
 <h2>Checks</h2>
-<ul><li>Test suite: 2717 passed, 2 skipped, 4 xfailed. <code>mypy src</code> and pre-commit pass.</li><li>Flat results are identical to main (compared by hash) in 28 cases. Flow density differs by at most 4e-16, which is also the difference between two runs of main.</li><li>Sphere: <code>group_by</code>, <code>tile_count</code> (460 symbols), regions on both poles and across longitude 180, zero and missing values, point polygons, history, restyling, plots, <code>to_geodataframe</code>, <code>to_geojson</code>, <code>save</code>/<code>load</code>, globe views.</li><li><code>plot()</code> failed on a symbol split at longitude 180; it now draws every part.</li></ul>
+<ul><li>Test suite: 2723 passed, 2 skipped, 4 xfailed. <code>mypy src</code> and pre-commit pass.</li><li>Flat results are identical to main (compared by hash) in 20 cases. Flow density differs by at most 4e-16, which is also the difference between two runs of main.</li><li>Sphere: <code>group_by</code>, <code>tile_count</code> (460 symbols), regions on both poles and across longitude 180, zero and missing values, point polygons, history, restyling, plots, <code>to_geodataframe</code>, <code>to_geojson</code>, <code>save</code>/<code>load</code>, globe views.</li><li><code>plot()</code> failed on a symbol split at longitude 180; it now draws every part.</li></ul>
 <h2>Run time</h2>
 <p>World countries (177 symbols): packing 6 s, centroid 7 s. With <code>tile_count</code> (460 symbols): packing 37 s, centroid 55 s. Measured once, on a busy machine.</p>
 <h2>Limits</h2>
-<ul><li>Results are in longitude and latitude (WGS 84), also for input in a projection.</li><li><code>plot()</code> draws longitude and latitude as plane coordinates.</li><li>With a group force, <code>group_by</code> pulls the parts of a group together across the sphere; a group that spans the globe moves its symbols far from their regions.</li></ul>
+<ul><li>Results are in longitude and latitude (WGS 84), also for input in a projection.</li><li><code>plot()</code> draws longitude and latitude as plane coordinates.</li><li>With a group force, <code>group_by</code> pulls the parts of a group together across the sphere; a group that spans the globe moves its symbols far from their regions.</li><li><code>dorling()</code> on the whole world pulls the symbols into one crowded cap and does not converge in 500 iterations.</li></ul>
 <div class="figure">
 <img src="fig_before_after.png" alt="Packing layout. Top: flat computation in Equal Earth, as on main (2 of 177 symbols lie outside the map and are not drawn). Bottom: projection=&quot;sphere&quot;.">
 <p class="caption">Packing layout. Top: flat computation in Equal Earth, as on main (2 of 177 symbols lie outside the map and are not drawn). Bottom: projection=&quot;sphere&quot;.</p>
 </div><div class="figure">
 <img src="fig_centroid.png" alt="Centroid layout. Top: flat (1 symbol outside the map). Bottom: projection=&quot;sphere&quot;.">
 <p class="caption">Centroid layout. Top: flat (1 symbol outside the map). Bottom: projection=&quot;sphere&quot;.</p>
+</div><div class="figure">
+<img src="fig_compactness_africa.png" alt="Africa, flat in the Lambert azimuthal equal-area projection of Africa (top) and projection=&quot;sphere&quot; (bottom), `compactness=0`, default, `dorling()`. Both drawn in the same projection.">
+<p class="caption">Africa, flat in the Lambert azimuthal equal-area projection of Africa (top) and projection=&quot;sphere&quot; (bottom), <code>compactness=0</code>, default, <code>dorling()</code>. Both drawn in the same projection.</p>
+</div><div class="figure">
+<img src="fig_compactness_world.png" alt="World, sphere, `compactness=0` (top), default (middle), `dorling()` (bottom), four views.">
+<p class="caption">World, sphere, <code>compactness=0</code> (top), default (middle), <code>dorling()</code> (bottom), four views.</p>
 </div><div class="figure">
 <img src="fig_plot.png" alt="plot() of the sphere results: longitude and latitude drawn as plane coordinates.">
 <p class="caption">plot() of the sphere results: longitude and latitude drawn as plane coordinates.</p>
