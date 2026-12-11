@@ -22,6 +22,7 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 - PRs [265](https://github.com/bright-fakl/carto-flow/pull/265) and [266](https://github.com/bright-fakl/carto-flow/pull/266): review changes in progress (Claude).
 - Review PR [270](https://github.com/bright-fakl/carto-flow/pull/270) (prescale on the sphere, stacked on 265): decide whether groups that have to grow stay unscaled on the sphere.
 - Review PR [271](https://github.com/bright-fakl/carto-flow/pull/271) (landmarks on the sphere, stacked on 265): decisions on `uniform=True`, landmarks in the JSON of `Cartogram.save`, and pole emission for lines.
+- Integration item when 270 and 271 are both merged: `prescale_components=True` with landmarks on the sphere must scale the landmarks with their group (270 returns the scalings), or raise.
 - Review PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269) (`projection=`: [computation](https://bright-fakl.github.io/carto-flow-dev/projection-argument-pr/), [plots](https://bright-fakl.github.io/carto-flow-dev/projection-plots-pr/), [symbols](https://bright-fakl.github.io/carto-flow-dev/projection-symbols-pr/)). Merge order: 266 and 267, then 268, then 269.
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
@@ -80,6 +81,8 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | 3.0.0, work package G |
 | [#262](https://github.com/bright-fakl/carto-flow/issues/262) Voronoi on the sphere, run time | open, after the G17 fixes |
 | [#272](https://github.com/bright-fakl/carto-flow/issues/272) planar `prescale_components`: growing groups overlap neighbors | open; evaluate shrink-only in the plane (filed 2026-12-11) |
+| [#273](https://github.com/bright-fakl/carto-flow/issues/273) `Cartogram.save` does not store landmarks | after 3.0.0 unless the format change is wanted earlier |
+| [#274](https://github.com/bright-fakl/carto-flow/issues/274) sphere flow: linear animation across a pole raises | later PR (about 10 lines), decided 2026-12-11 |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) isotile | done; closes at the release |
 | [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time | closes with the performance page |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone |
