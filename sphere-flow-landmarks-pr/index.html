@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #271: &quot;Landmarks and displacement coordinates for the sphere flow cartogram&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #271: &quot;Landmarks and displacement coordinates for the sphere flow cartogram&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../sphere-pole-solver-pr/index.html">&quot;Sphere flow cartogram across the poles (longitude-latitude solver)&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/271">https://github.com/bright-fakl/carto-flow/pull/271</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Branch</dt><dd>sphere-flow-landmarks</dd>
+<dt>Base</dt><dd>sphere-pole-solver</dd>
+<dt>Created</dt><dd>2026-12-11 19:00</dd>
+<dt>Before</dt><dd>sphere-pole-solver @ 935372c</dd>
+<dt>After</dt><dd>sphere-flow-landmarks @ 22abf2b</dd>
+<dt>Inputs</dt><dd>Natural Earth countries with pop_est &gt; 0 (177 regions, bundled), grid 256, default options. Landmarks: 700 points uniform in the land (seed 0), a line that passes 5 degrees from the north pole, the equator from 100E to 100W across longitude 180, a polygon across longitude 180, a polygon around the south pole, a polygon in Africa, three points in the ocean.</dd>
+</dl>
+<p class="desc">MorphOptions(domain=&quot;sphere&quot;) accepts landmarks (points, lines, polygons) and displacement coordinates, carried by the same flow as the regions across the poles and longitude 180. Planar results are bit-identical.</p>
+<h2>Figures</h2>
+<h2>What changed</h2>
+<p>On the sphere, <code>landmarks=</code> (a GeoDataFrame of points, lines and polygons with a coordinate system) and <code>displacement_coords=</code> (points, grid or mesh, in longitude and latitude) are carried by the flow. Every vertex of a point or line, and every displacement coordinate, moves on the sphere with the velocity at its position, with the same step as the vertices of the regions, so a point outside every region moves with the field around it, and points pass the poles and longitude 180. A polygon is carried like a region, so a polygon around a pole stays closed along it. The new module is <code>flow_cartogram/sphere_landmarks.py</code>.</p>
+<ul><li><code>get_landmarks()</code> returns longitude and latitude: points in (-180, 180], lines cut at longitude 180 (a <code>MultiLineString</code>), polygons split at the antimeridian like the regions. <code>get_landmarks(iteration)</code> works for every snapshot.</li><li><code>get_coords()</code> returns longitude and latitude in the format and shape of the input. Points are wrapped to (-180, 180]. Grid and mesh are not wrapped: their longitudes continue from the input, so a mesh that spans longitude 180 stays connected and values can exceed +-180.</li><li>The plane has no displacement accessor; the displacement of a coordinate is the difference of the returned and the given position. On the sphere the docs name the geodesic offset in meters (or east and north components) as the meaningful difference; a difference of longitudes is not a distance.</li><li>Edges of a landmark may not span more than 180 degrees of longitude (as for regions); landmarks and coordinates may continue beyond +-180.</li><li>A vertex on a pole has the velocity of the pole and leaves it in that direction. Edges are straight in the plane, so a line that passes within a few degrees of a pole needs vertices along it.</li><li>Second passes of a workflow continue from the landmarks and coordinates of the previous pass; <code>save_workflow</code> and <code>load_workflow</code> keep them (pickle). The JSON of <code>Cartogram.save</code> stores neither, in the plane either.</li><li>Raise with a clear error: probes, <code>landmark_probes</code>, <code>prescale_coords</code> (separate PR), <code>get_landmarks(uniform=True)</code> and <code>get_coords(uniform=True)</code>. The <code>uniform</code> correction needs the area scaling of the flow along the paths and the border-distance distributions of the regions, which are planar quantities. <code>prescale_components</code> is unsupported on the sphere until its own PR merges.</li></ul>
+<h2>Checks</h2>
+<ul><li><code>tests/test_flow_sphere_landmarks.py</code> (17 tests). Landmarks: each geometry type on the world data; near both poles and on the north pole; across longitude 180; a landmark outside every region; rotated input gives rotated results (1 m; 500 m for vertices on a pole); 15 landmarks at representative points of the largest countries stay in their regions through 600 iterations (at least 85 %); second pass and save/load of a workflow; every error. Coordinates: points equal landmark points (near the poles and across 180); grid and mesh keep shape, continue across 180 and agree with the points format; rotated input; second pass and save/load; <code>uniform=True</code>, an out-of-range latitude and <code>prescale_coords</code> raise.</li><li>A landmark on a region vertex ends on that vertex of the output region to 1 m.</li><li>Planar results: bit-identical to main and to the pole solver branch with one numba thread (the planar morph has about 1e-15 relative run-to-run noise with parallel kernels, also between two runs of main).</li><li>Full suite before the coordinates change: 2712 passed, 2 skipped, 4 xfailed. After it, the flow, sphere, workflow, serialization and cartogram subset: 1429 passed, 2 skipped. <code>mypy src</code> and pre-commit pass.</li></ul>
+<div class="figure">
+<img src="fig_conformity.png" alt="Landmarks that start on vertices of Brazil end on the same vertices of the output region (largest difference 0.0009 m).">
+<p class="caption">Landmarks that start on vertices of Brazil end on the same vertices of the output region (largest difference 0.0009 m).</p>
+</div><div class="figure">
+<img src="fig_flat.png" alt="The same on the flat map (longitude and latitude, as returned by to_geodataframe and get_landmarks). The line along the equator and the polygon across longitude 180 are cut at the left and right edge; the polygon around the south pole follows Antarctica.">
+<p class="caption">The same on the flat map (longitude and latitude, as returned by to_geodataframe and get_landmarks). The line along the equator and the polygon across longitude 180 are cut at the left and right edge; the polygon around the south pole follows Antarctica.</p>
+</div><div class="figure">
+<img src="fig_globes.png" alt="Landmarks before (top) and after (bottom) on four globe views: Africa and Europe, the north pole, longitude 180 and the south pole. Red: points in the land, purple: points in the ocean, blue: lines (drawn as narrow polygons, because plot_globe draws polygons and points), green: polygons.">
+<p class="caption">Landmarks before (top) and after (bottom) on four globe views: Africa and Europe, the north pole, longitude 180 and the south pole. Red: points in the land, purple: points in the ocean, blue: lines (drawn as narrow polygons, because plot_globe draws polygons and points), green: polygons.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
