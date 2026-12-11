@@ -30,3 +30,10 @@ figure: fig_before_after.png — The world (top) and compacted with strength 0.5
 ## Update 2026-12-10: merge blockers
 
 Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).
+
+## Update 2026-12-11: main merged after PR 244
+
+`compact_coverage(..., local_equal_area=True)` returns a `CompactedCoverage`, like the planar call; take the table with
+`.to_geodataframe()`. Its `target_areas` and `area_error_pct` refer to areas on the earth in square meters. With this
+option, `landmarks`, zero target values and regions collapsed to a point raise a `ValueError`. The compacted
+geometries are computed as before, so the figure is unchanged.
