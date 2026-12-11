@@ -1,11 +1,13 @@
 # Before/after figures of the whole-earth flow cartogram (MorphOptions(domain="sphere"), grid 256) on four test cases:
 # T0 countries with |lat| < 30, T1 world countries by population (with Antarctica), T2 82 Voronoi cells covering the
 # sphere with one cell on each pole, T3 the same cells with the north cap 8 x larger and the south cap 8 x smaller, and
-# T1eq, T1 turned so that Antarctica lies on the equator. Fill: log2 of output area / target area on the earth.
+# T1eq, T1 turned so that Antarctica lies on the equator, and L, lunes between meridians -180, 0, 60 and 180 with an
+# island in the first, which comes to enclose both poles. Fill: log2 of output area / target area on the earth.
 #
 # Usage, from a carto-flow checkout (bundled data only):
 #   git checkout sphere-pole-solver;  uv run python make_figures.py run after    (writes results_after.pkl, t1eq.pkl)
 #   git checkout d04caec;             uv run python make_figures.py run before   (reads t1eq.pkl)
+#   (a third argument, e.g. "L" or "T0,L", reruns only those cases into the existing pickle)
 #   uv run python make_figures.py plot                                           (writes fig_*.png next to this file)
 # The pickles are not committed.
 
@@ -19,6 +21,7 @@ import geopandas as gpd
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import shapely
 from scipy.spatial import SphericalVoronoi
 
 warnings.simplefilter("ignore")
@@ -83,6 +86,18 @@ def load(case):
             turn = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
             turned(load("T1"), turn).to_pickle(path)
         return gpd.GeoDataFrame(pd.read_pickle(path))
+    if case == "L":
+        island = shapely.box(-100, -10, -80, 10)
+        lunes = [
+            shapely.box(-180, -90, 0, 90).difference(island),
+            shapely.box(0, -90, 60, 90),
+            shapely.box(60, -90, 180, 90),
+            island,
+        ]
+        names = ["lune -180..0", "lune 0..60", "lune 60..180", "island"]
+        values = [4.0, 1.0, 1.0, 0.05]
+        geometry = shapely.segmentize(lunes, 2)
+        return gpd.GeoDataFrame({"name_": names, "value": values}, geometry=geometry, crs="EPSG:4326")
     if case in ("T0", "T1"):
         w = load_world(max_segment_length=2.0)
         w["name_"] = w["name"]
@@ -106,12 +121,15 @@ def load(case):
     return v
 
 
-RUNS = [("T0", 500), ("T1", 500), ("T1", 2000), ("T1eq", 2000), ("T2", 500), ("T3", 500)]
+RUNS = [("T0", 500), ("T1", 500), ("T1", 2000), ("T1eq", 2000), ("T2", 500), ("T3", 500), ("L", 500)]
 
 
-def run(label):
-    out = {}
+def run(label, only=None):
+    path = os.path.join(HERE, f"results_{label}.pkl")
+    out = pickle.load(open(path, "rb")) if only and os.path.exists(path) else {}
     for case, n_iter in RUNS:
+        if only and case not in only:
+            continue
         gdf = load(case)
         opts = MorphOptions(domain="sphere", grid=256, n_iter=n_iter, show_progress=False)
         create_flow_cartogram(gdf.iloc[:3], "value", options=opts.copy_with(n_iter=2))  # compile
@@ -128,13 +146,24 @@ def run(label):
             status=res.status.value,
         )
         print(label, case, n_iter, res.status.value, res.niterations, f"{sec:.2f}s", flush=True)
-    with open(os.path.join(HERE, f"results_{label}.pkl"), "wb") as f:
+    with open(path, "wb") as f:
         pickle.dump(out, f)
 
 
-def ratio(r):
-    a_in = geodesic_area(np.asarray(r["input"], dtype=object))
-    a_out = geodesic_area(np.asarray(r["output"], dtype=object))
+def ratio(r, plane=False):
+    """Output area / target area; with *plane*, areas in the equal-area plane of the sphere (for regions around both
+    poles, which geodesic_area does not measure)."""
+    if plane:
+        from carto_flow.flow_cartogram.sphere import to_plane
+
+        def area(g):
+            return to_plane(gpd.GeoDataFrame(geometry=g, crs="EPSG:4326")).area.to_numpy()
+    else:
+
+        def area(g):
+            return geodesic_area(np.asarray(g, dtype=object))
+
+    a_in, a_out = area(r["input"]), area(r["output"])
     target = a_in.sum() * r["values"] / r["values"].sum()
     floor = 1e-3 * target.mean()
     return np.maximum(a_out, floor) / np.maximum(target, floor)
@@ -168,6 +197,7 @@ FIGURES = [
     ("T1eq", 2000, ["world", "Antarctica (on the equator)"]),
     ("T2", 500, ["north pole", "south pole"]),
     ("T3", 500, ["north pole", "south pole"]),
+    ("L", 500, ["world", "north pole", "south pole"]),
 ]
 
 
@@ -177,7 +207,7 @@ def plot():
         fig, axes = plt.subplots(len(views), 2, figsize=(12, 4.2 * len(views) + 0.6), squeeze=False)
         for col, label in enumerate(("before", "after")):
             r = runs[label][(case, n_iter)]
-            q = ratio(r)
+            q = ratio(r, plane=case == "L")
             for row, view in enumerate(views):
                 draw(r, q, axes[row, col], VIEWS[view])
                 axes[row, col].set_title(title(label, r, q) + f"\n{view}" if row == 0 else view, fontsize=9)
@@ -188,4 +218,7 @@ def plot():
 
 
 if __name__ == "__main__":
-    run(sys.argv[2]) if sys.argv[1] == "run" else plot()
+    if sys.argv[1] == "run":
+        run(sys.argv[2], sys.argv[3].split(",") if len(sys.argv) > 3 else None)
+    else:
+        plot()
