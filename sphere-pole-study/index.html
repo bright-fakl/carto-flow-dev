@@ -1,0 +1,253 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Sphere flow cartogram near the poles&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Sphere flow cartogram near the poles&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-3-0-decisions/index.html">&quot;Sphere cartograms in 3.0.0: decisions&quot;</a> <span class="meta">(proposal)</span><br><a href="../sphere-flow-pr/index.html">&quot;Flow cartogram on the sphere (sphere cartograms, phase 3)&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-cartograms-study/index.html">&quot;Cartograms on the sphere&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">https://github.com/bright-fakl/carto-flow/issues/89</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Created</dt><dd>2026-12-10 23:58</dd>
+<dt>Before</dt><dd>feat/sphere-flow @ 0c96336 (PR 248), MorphOptions(domain=&quot;sphere&quot;) at grid 256</dd>
+<dt>After</dt><dd>prototype only (scripts/); nothing in the library changed or pushed</dd>
+<dt>Inputs</dt><dd>Natural Earth world countries densified to 2 degrees (177 regions with Antarctica, population); 82 spherical Voronoi cells covering the whole sphere with one cell on each pole (seed 1, borders densified to 1.5 degrees); world countries with |latitude| &lt; 30 as control. Areas on the authalic sphere, R = 6371007.2 m.</dd>
+</dl>
+<p class="desc">Why the whole-earth flow cartogram fails at the poles, and two remedies compared on four test cases. (a) moves the method&#x27;s poles to empty places; (b) uses a latitude-longitude grid, a solver without pole error and vertex moves on the sphere. Recommendation (b).</p>
+<p>The library is unchanged. The prototype runs the library&#x27;s own morph loop through a small hook (<code>scripts/library_hook.diff</code>), with the same step rules, stop rules, best-iterate logic and default options: 500 iterations, dt 0.2, grid 256. All errors are geodesic areas of the output regions on the sphere. They are computed from the output vertices with great-circle edges and compared against <code>value share x total area</code>, with the library&#x27;s error floor (1e-3 of the mean target). Labels: <strong>[measured]</strong>, <strong>[lit]</strong> from the literature, <strong>[inference]</strong> not tested.</p>
+<h2>1. Result and recommendation</h2>
+<table>
+<tr><th>method</th><th>what it is</th><th>verdict</th></tr>
+<tr><td>M0</td><td>PR 248 as it is</td><td>Fails. A region on a pole cannot leave it: Antarctica ends at 10 800 % error, and at 7 400 % with 2 000 iterations. The velocity in the pole rows is 68 % wrong at any grid size. Results depend on where the coordinate poles are: borders move up to 2 100 km when the input is rotated.</td></tr>
+<tr><td>M0fix</td><td>M0 with the pole-row derivative fixed</td><td>Fails. For a motion over the pole, the error in the pole rows drops only to 38 %. Antarctica ends at 6 200 %.</td></tr>
+<tr><td>(a) M1</td><td>M0fix; the input is rotated so that the method&#x27;s poles lie where there is no data, and the result is rotated back</td><td>Passes for maps that leave an empty place at both ends of some axis (world map: 24 degrees from the nearest land). A map that covers the sphere has no such axis. The poles then fall inside two regions, and those regions are pinned as in M0. The CEA solver error remains, but in empty areas.</td></tr>
+<tr><td>(b) M2</td><td>Latitude-longitude grid, finite-volume Laplace-Beltrami solve, gradient across the pole, vertices moved on the sphere, rings around a pole closed again for every rasterization</td><td>Passes all criteria on the four test cases. Run time is 1.5 to 3 times that of M0 in the prototype.</td></tr>
+</table>
+<p>Recommendation: <strong>(b) M2</strong>.</p>
+<ul><li>It works for any whole-earth map, including maps without gaps.</li><li>Regions on a pole can leave it.</li><li>At grid 256 the solver error is below 0.6 % of the largest speed everywhere, the poles included (below 0.2 % for degree 5 and lower).</li><li>It needs no new dependency: numpy, scipy and numba only.</li></ul>
+<p>(a) is cheaper to add. It leaves the pole problem in place for maps that cover the sphere, and it keeps a solver that is wrong near its own poles.</p>
+<p>Spherical harmonics are not needed. The accuracy problem lies in the grid that PR 248 uses (section 2), not in a Poisson solve on a latitude-longitude grid. Section 9 estimates the work.</p>
+<h2>2. What causes the pole problem</h2>
+<ol><li><strong>Grid in sin(latitude).</strong> The CEA grid of PR 248 has rows of equal height in <code>s = sin(latitude)</code>. At grid 256 the top row spans 77.2 to 90 degrees. Near a pole, a smooth field on the sphere that varies with longitude behaves like <code>sqrt(1 - s^2)</code>, which is not smooth in <code>s</code>. As a result, the finite-volume solve and its derivative are inaccurate in the last rows at every grid size. The <code>np.pad(mode=&quot;edge&quot;)</code> derivative makes it worse. [measured, section 4]</li><li><strong>Pole lines.</strong> Each pole is a whole edge of the plane, and a vertex on that edge can only move along it. So a region that contains a pole cannot move off the pole. A region that shrinks a lot becomes a disk on the pole that cannot shrink further. [measured, T1]</li><li><strong>Coordinate dependence.</strong> Both effects happen at the poles of the coordinates, so the result depends on how the input is oriented. [measured, rotation test]</li></ol>
+<h2>3. Literature</h2>
+<ul><li>Gastner and Newman (2004, PNAS) describe the planar diffusion cartogram that carto-flow follows. [lit]</li><li>Li and Aryana (2018), &quot;Diffusion-based cartogram on spheres&quot;, Cartography and Geographic Information Science, extend Gastner-Newman to the sphere. They state that the method needs no boundary conditions and does not depend on how the input is rotated. I could not read the full text, so I do not know their discretization. [lit]</li><li>Lyu, Lui and Choi (2024), &quot;Spherical density-equalizing map for genus-0 closed surfaces&quot;, SIAM J. Imaging Sciences (arXiv 2401.11795), work on a triangle mesh on the sphere [lit]:<ul><li>cotangent Laplace-Beltrami operator and implicit diffusion steps;</li><li>vertices are moved in 3-D and put back on the sphere;</li><li>folds are removed with a Beltrami-coefficient correction, computed in stereographic projections from the north and from the south pole.</li></ul></li></ul>
+<p>The mesh has no pole problem.</p>
+<ul><li>Atmospheric models avoid the latitude-longitude pole with spectral transforms on Gaussian grids, overlapping Yin-Yang grids or cubed-sphere grids. Their pole problem is mainly the time-step limit that explicit dynamics have on the small polar cells. An elliptic solve (Poisson or Helmholtz) on a latitude-longitude grid, with an FFT in longitude and one tridiagonal system per wavenumber, is a standard direct method; FISHPACK&#x27;s solver for the surface of the sphere works this way. [lit, from memory; not rechecked for this page]</li></ul>
+<p>Conclusion for carto-flow: the flow needs one Poisson solve per recomputation and no explicit time step on the grid, so the classic pole problem does not apply. Three things matter, and M2 does all three:</p>
+<ol><li>a grid that resolves the polar caps;</li><li>a gradient that is correct across the pole;</li><li>vertices that move on the sphere, not in a plane.</li></ol>
+<p>The alternatives each have a cost:</p>
+<ul><li>Mesh methods (Lyu et al.) also do (3) and handle any orientation, but they need a mesh that follows the regions and a fold repair.</li><li>Spherical harmonics would add a dependency or a self-written Legendre transform, and they ring on the discontinuous density.</li><li>Yin-Yang and cubed-sphere grids need interpolation between patches and an iteration between them.</li></ul>
+<p>None of these was built (section 10).</p>
+<h2>4. Solver accuracy against exact solutions</h2>
+<p>The right-hand sides are spherical harmonics, written as harmonic polynomials <code>Re((a.p)^l)</code> with a complex null vector <code>a</code>. They cover degrees 1, 2, 3, 5 and 8 on tilted axes and are given as cell averages. The exact velocity is the surface gradient of <code>-Y/(l(l+1))</code>. The error is the largest vector error divided by the largest exact speed, in % [measured, <code>scripts/test_solver.py</code>].</p>
+<table>
+<tr><th>grid</th><th>degree</th><th>M0: cells above 75 deg</th><th>M0: below</th><th>M0fix: above 75 deg</th><th>M2: above 75 deg</th><th>M2: below</th><th>M2: at the pole, interpolated</th><th>M0/M0fix: vertex on a pole line</th></tr>
+<tr><td>128</td><td>1</td><td>68</td><td>8.9</td><td>39</td><td>0.03</td><td>0.03</td><td>0.08</td><td>100</td></tr>
+<tr><td>256</td><td>1</td><td>68</td><td>8.7</td><td>38</td><td>0.01</td><td>0.01</td><td>0.02</td><td>100</td></tr>
+<tr><td>512</td><td>1</td><td>68</td><td>3.7</td><td>38</td><td>0.00</td><td>0.00</td><td>0.00</td><td>100</td></tr>
+<tr><td>256</td><td>3</td><td>23</td><td>2.4</td><td>11</td><td>0.04</td><td>0.07</td><td>0.03</td><td>27</td></tr>
+<tr><td>256</td><td>5</td><td>41</td><td>4.1</td><td>25</td><td>0.17</td><td>0.17</td><td>0.17</td><td>47</td></tr>
+<tr><td>256</td><td>8</td><td>67</td><td>5.1</td><td>49</td><td>0.52</td><td>0.50</td><td>0.15</td><td>59</td></tr>
+<tr><td>512</td><td>8</td><td>63</td><td>2.1</td><td>36</td><td>0.13</td><td>0.12</td><td>0.05</td><td>59</td></tr>
+</table>
+<p>&quot;Vertex on a pole line&quot;: such a vertex cannot move, so its error is the whole exact speed at the pole. M2 converges at second order everywhere, the poles included.</p>
+<h2>5. Methods compared</h2>
+<ul><li><strong>M0</strong>: PR 248 unchanged, grid 256 x 81 cells.</li><li><strong>M0fix</strong>: the pole-row derivative is replaced by the mean of the fluxes through the two faces of a cell, with zero flux through the pole face. About 10 lines.</li><li><strong>M1, choice (a)</strong>:<ul><li>Axis choice: 6 000 candidate axes on a Fibonacci sphere. For each axis, both ends are measured by their distance to the nearest input vertex, or zero if the end lies inside a region. The axis whose worse end is farthest from the data is rotated to the poles, M0fix runs, and the result is rotated back.</li><li>Fallback: when every axis has an end inside a region, there is no free placement. The fallback takes the axis whose ends are farthest from any border, so both poles lie inside regions, and those two regions are pinned to the poles as in M0.</li><li>Clearances found: for the world countries the axis lies at 166 E, 24 N (Pacific), with its antipode in the South Atlantic, 24 degrees from land. For the control map, 51 degrees. For the whole-sphere maps, none.</li></ul></li><li><strong>M2, choice (b)</strong>:<ul><li>Grid: 256 x 128 equal-angle cells.</li><li>Density: rasterized in (longitude, latitude) with the library&#x27;s exact coverage kernel; each region&#x27;s density is its value divided by its spherical area.</li><li>Poisson equation: finite volumes, with an FFT in longitude and one tridiagonal system per wavenumber (the library&#x27;s <code>_solve_modes</code>). Face lengths are zero at the poles.</li><li>Gradient: a 3-D vector at the cell centers. For the latitude derivative of the first and last row, the neighbor across the pole is the same row at the opposite longitude.</li><li>Velocity at a vertex: bilinear interpolation of the three Cartesian components in (longitude, latitude), using the rows across the pole. At the pole itself this gives the same vector for every longitude.</li><li>Moves: a vertex moves to <code>p + dt v</code> and is then normalized back onto the sphere.</li><li>Rings: regions are stored without seam or pole edges. For each rasterization, a ring whose longitude winds once around the axis is closed along the pole on its left side. A region can therefore leave a pole, and another region can take its place.</li><li>Stop rules: they use the spherical areas of the rings.</li></ul></li></ul>
+<h2>6. Measurements</h2>
+<p>Test cases:</p>
+<ul><li>T1: world countries with Antarctica, population.</li><li>T2: 82 Voronoi cells covering the sphere, one on each pole, values <code>area x 2^U(-1,1)</code>.</li><li>T3: the same cells; the north cap must grow 8 times, the south cap must shrink 8 times, the others get <code>area x 2^U(-0.5,0.5)</code>.</li><li>T0 (control): countries with |latitude| &lt; 30, values <code>area x 2^U(-1,1)</code>.</li></ul>
+<p>Definitions:</p>
+<ul><li><strong>Area error</strong>: <code>2^|log2(area/target)| - 1</code>, in %.</li><li><strong>Polar regions</strong>: input regions that have a vertex above 66.5 degrees latitude or contain a pole. In T1 these are Canada, USA, Russia, Norway, Greenland, Sweden, Finland and Antarctica.</li><li><strong>Compactness loss</strong> (shape distortion): the Polsby-Popper compactness <code>4 pi A / P^2</code> of the largest part of the input, divided by that of the output. 1 means unchanged; above 1 means less compact; a strip has a large value.</li><li><strong>Invalid</strong>: output regions whose polygon is not valid.</li><li><strong>Overlap</strong>: the sum of region areas minus the area of their union, in % of the earth.</li><li><strong>Rotation shift</strong>: the input is rotated by Rz(40) Ry(50) Rz(10), morphed, and the result rotated back. For each region, the distance from each border vertex to the nearest border vertex of the unrotated result is taken; the per-region mean and maximum are computed. The table gives the median of the means and the largest maximum. One cell at grid 256 is 156 km.</li></ul>
+<table>
+<tr><th>case</th><th>grid</th><th>method</th><th>status</th><th>iter.</th><th>s</th><th>polar mean %</th><th>polar max %</th><th>other mean %</th><th>other max %</th><th>compactness loss polar max</th><th>others median / max</th><th>invalid</th><th>overlap %</th><th>rotation shift median / max km</th></tr>
+<tr><td>T1</td><td>256</td><td>M0</td><td>completed</td><td>500</td><td>0.7</td><td>1 370</td><td>10 800</td><td>0.74</td><td>8.3</td><td>209</td><td>1.26 / 19.0</td><td>3</td><td>4e-6</td><td>90 / 2 140</td></tr>
+<tr><td>T1</td><td>256</td><td>M0fix</td><td>completed</td><td>500</td><td>0.6</td><td>791</td><td>6 180</td><td>1.24</td><td>16.6</td><td>105</td><td>1.24 / 8.2</td><td>3</td><td>5e-7</td><td>57 / 886</td></tr>
+<tr><td>T1</td><td>256</td><td>(a) M1</td><td>completed</td><td>500</td><td>0.7</td><td>123</td><td>872</td><td>1.65</td><td>10.1</td><td>107</td><td>1.22 / 5.3</td><td>1</td><td>4e-7</td><td>9.6 / 57</td></tr>
+<tr><td>T1</td><td>256</td><td>(b) M2</td><td>completed</td><td>500</td><td>1.8</td><td>70</td><td>477</td><td>1.67</td><td>18.9</td><td>252</td><td>1.19 / 6.2</td><td>2</td><td>6e-7</td><td>31 / 252</td></tr>
+<tr><td>T1</td><td>512</td><td>M0</td><td>completed</td><td>500</td><td>1.2</td><td>892</td><td>7 030</td><td>0.96</td><td>6.8</td><td>123</td><td>1.19 / 12.9</td><td>4</td><td>9e-7</td><td>52 / 925</td></tr>
+<tr><td>T1</td><td>512</td><td>(a) M1</td><td>completed</td><td>500</td><td>1.2</td><td>115</td><td>782</td><td>1.34</td><td>6.2</td><td>250</td><td>1.19 / 8.2</td><td>3</td><td>1e-6</td><td>2.0 / 29</td></tr>
+<tr><td>T1</td><td>512</td><td>(b) M2</td><td>completed</td><td>500</td><td>2.3</td><td>68</td><td>446</td><td>1.02</td><td>4.1</td><td>478</td><td>1.18 / 9.2</td><td>2</td><td>8e-7</td><td>17 / 126</td></tr>
+<tr><td>T2</td><td>256</td><td>M0</td><td>converged</td><td>51</td><td>0.2</td><td>1.77</td><td>9.8</td><td>0.84</td><td>1.9</td><td>1.43</td><td>1.10 / 1.67</td><td>0</td><td>0</td><td>22 / 645</td></tr>
+<tr><td>T2</td><td>256</td><td>M0fix</td><td>converged</td><td>52</td><td>0.1</td><td>0.80</td><td>7.9</td><td>0.18</td><td>0.52</td><td>1.42</td><td>1.10 / 1.66</td><td>0</td><td>0</td><td>16 / 639</td></tr>
+<tr><td>T2</td><td>256</td><td>(a) M1, fallback</td><td>converged</td><td>47</td><td>0.1</td><td>2.03</td><td>9.9</td><td>1.91</td><td>5.8</td><td>1.37</td><td>1.08 / 1.58</td><td>0</td><td>0</td><td>0.8 / 93</td></tr>
+<tr><td>T2</td><td>256</td><td>(b) M2</td><td>converged</td><td>46</td><td>0.1</td><td>1.86</td><td>10.0</td><td>1.98</td><td>6.4</td><td>1.37</td><td>1.09 / 1.58</td><td>0</td><td>0</td><td>4.9 / 19</td></tr>
+<tr><td>T3</td><td>256</td><td>M0</td><td>completed</td><td>500</td><td>0.5</td><td>3.4</td><td>7.8</td><td>1.82</td><td>4.1</td><td>4.75</td><td>1.00 / 1.63</td><td>1</td><td>9e-6</td><td>93 / 973</td></tr>
+<tr><td>T3</td><td>256</td><td>M0fix</td><td>converged</td><td>411</td><td>0.3</td><td>0.85</td><td>4.8</td><td>0.70</td><td>1.1</td><td>5.53</td><td>1.00 / 1.58</td><td>1</td><td>6e-7</td><td>58 / 551</td></tr>
+<tr><td>T3</td><td>256</td><td>(a) M1, fallback</td><td>converged</td><td>103</td><td>0.1</td><td>0.72</td><td>8.3</td><td>0.31</td><td>0.76</td><td>5.04</td><td>1.01 / 1.57</td><td>0</td><td>0</td><td>0.6 / 51</td></tr>
+<tr><td>T3</td><td>256</td><td>(b) M2</td><td>converged</td><td>103</td><td>0.6</td><td>0.42</td><td>1.7</td><td>0.32</td><td>0.87</td><td>5.66</td><td>1.01 / 1.56</td><td>0</td><td>0</td><td>3.4 / 72</td></tr>
+<tr><td>T0</td><td>256</td><td>M0</td><td>converged</td><td>49</td><td>0.2</td><td>-</td><td>-</td><td>1.38</td><td>7.5</td><td>-</td><td>1.03 / 2.10</td><td>1</td><td>4e-7</td><td>20 / 158</td></tr>
+<tr><td>T0</td><td>256</td><td>M0fix</td><td>converged</td><td>44</td><td>0.1</td><td>-</td><td>-</td><td>1.21</td><td>9.0</td><td>-</td><td>1.03 / 1.89</td><td>0</td><td>5e-7</td><td>19 / 120</td></tr>
+<tr><td>T0</td><td>256</td><td>(a) M1</td><td>converged</td><td>48</td><td>0.1</td><td>-</td><td>-</td><td>1.60</td><td>8.7</td><td>-</td><td>1.02 / 2.11</td><td>1</td><td>8e-7</td><td>7.3 / 48</td></tr>
+<tr><td>T0</td><td>256</td><td>(b) M2</td><td>converged</td><td>115</td><td>0.3</td><td>-</td><td>-</td><td>1.28</td><td>10.0</td><td>-</td><td>1.03 / 2.06</td><td>0</td><td>0</td><td>23 / 106</td></tr>
+</table>
+<p>The regions on the poles:</p>
+<table>
+<tr><th>case</th><th>region</th><th>M0</th><th>M0fix</th><th>(a) M1</th><th>(b) M2</th></tr>
+<tr><td>T1</td><td>Antarctica, error % (with rotated input)</td><td>10 800 (945)</td><td>6 180 (916)</td><td>872 (831)</td><td>477 (794)</td></tr>
+<tr><td>T1</td><td>Greenland, error % (with rotated input)</td><td>161 (106)</td><td>143 (102)</td><td>115 (110)</td><td>85 (123)</td></tr>
+<tr><td>T2</td><td>north cap / south cap, error %</td><td>2.2 / 4.8</td><td>0.2 / 3.8</td><td>2.2 / 4.7</td><td>2.3 / 2.9</td></tr>
+<tr><td>T3</td><td>north cap (grows x8), error %</td><td>4.6</td><td>4.8</td><td>1.5</td><td>1.7</td></tr>
+<tr><td>T3</td><td>south cap (shrinks x8), error %</td><td>7.8</td><td>2.2</td><td>8.3</td><td>1.4</td></tr>
+<tr><td>T3</td><td>south cap still contains the pole</td><td>yes (pinned)</td><td>yes (pinned)</td><td>no</td><td>no</td></tr>
+</table>
+<p>Population does not converge in 500 iterations with any method, as in the PR 248 report. Antarctica must shrink 143 000 times (12.2 million km2 to 86 km2), and Greenland 2 000 times.</p>
+<p>To test whether the remaining error is a pole effect, I ran the same map rotated by Ry(90), which puts Antarctica on the equator; Greenland then lies near the equator too. I also allowed 2 000 iterations [measured, <code>scripts/exp_equator.py</code>]:</p>
+<table>
+<tr><th>iterations</th><th>input</th><th>method</th><th>status</th><th>iter.</th><th>s</th><th>Antarctica %</th><th>Greenland %</th><th>mean %</th></tr>
+<tr><td>500</td><td>as given</td><td>M0</td><td>completed</td><td>500</td><td>0.7</td><td>10 800</td><td>161</td><td>62.8</td></tr>
+<tr><td>500</td><td>as given</td><td>(a) M1</td><td>completed</td><td>500</td><td>0.7</td><td>872</td><td>115</td><td>7.2</td></tr>
+<tr><td>500</td><td>as given</td><td>(b) M2</td><td>completed</td><td>500</td><td>1.8</td><td>477</td><td>85</td><td>4.8</td></tr>
+<tr><td>500</td><td>Antarctica on the equator</td><td>M0</td><td>completed</td><td>500</td><td>0.7</td><td>681</td><td>90</td><td>5.7</td></tr>
+<tr><td>500</td><td>Antarctica on the equator</td><td>(a) M1</td><td>completed</td><td>500</td><td>0.7</td><td>755</td><td>96</td><td>5.5</td></tr>
+<tr><td>500</td><td>Antarctica on the equator</td><td>(b) M2</td><td>completed</td><td>500</td><td>1.8</td><td>863</td><td>119</td><td>6.3</td></tr>
+<tr><td>2000</td><td>as given</td><td>M0</td><td>stalled</td><td>780</td><td>0.9</td><td>7 360</td><td>91</td><td>43.5</td></tr>
+<tr><td>2000</td><td>as given</td><td>(a) M1</td><td>completed</td><td>2000</td><td>2.4</td><td>121</td><td>5.4</td><td>1.9</td></tr>
+<tr><td>2000</td><td>as given</td><td>(b) M2</td><td>converged</td><td>1616</td><td>5.7</td><td>9.9</td><td>3.7</td><td>1.3</td></tr>
+<tr><td>2000</td><td>Antarctica on the equator</td><td>M0</td><td>stalled</td><td>1550</td><td>1.8</td><td>150</td><td>9.0</td><td>2.1</td></tr>
+<tr><td>2000</td><td>Antarctica on the equator</td><td>(a) M1</td><td>completed</td><td>2000</td><td>2.4</td><td>99</td><td>5.0</td><td>2.2</td></tr>
+<tr><td>2000</td><td>Antarctica on the equator</td><td>(b) M2</td><td>completed</td><td>2000</td><td>7.0</td><td>99</td><td>3.9</td><td>1.0</td></tr>
+</table>
+<p>So with M1 and M2, a polar region reaches its target as well as the same region placed on the equator. M2 does even better: it is the only run that converges. With M0 a polar region does not: 7 360 % on the pole against 150 % on the equator.</p>
+<p>Shape:</p>
+<ul><li>Extreme shrinking turns a region into a filament with every method and in every position; Antarctica on the equator has a compactness loss of 114 to 352. This comes from the diffusion cartogram, not from the pole. At the pole, M0 hides it by keeping Antarctica as a disk on the pole that is 74 times too large.</li><li>Regions that do not shrink by orders of magnitude have the same compactness loss with all methods, within the range of the other regions:<ul><li>Canada 3.6 to 4.2 and Russia 3.3 to 3.6 (Norway, Sweden, Finland and the USA likewise);</li><li>T3 south cap 4.8 to 5.7;</li><li>T2 caps 1.2 to 1.4.</li></ul></li><li>The &quot;strips&quot; in the PR 248 Equal Earth figure come mostly from Equal Earth&#x27;s own stretching near its pole lines. On the globe views below, these regions are not strips.</li></ul>
+<h2>7. Figures</h2>
+<h2>8. Pass criteria</h2>
+<table>
+<tr><th>criterion</th><th>M0</th><th>M0fix</th><th>(a) M1</th><th>(b) M2</th></tr>
+<tr><td>polar regions reach targets like others</td><td>no (T1, T3 not converged)</td><td>no (T1)</td><td>yes where a free axis exists (T1, T0); T2 and T3 pass by the fallback, which pins two other regions</td><td>yes (T1 converges with 2 000 iterations; T2 and T3 polar errors like the others)</td></tr>
+<tr><td>no strips</td><td>caps stay disks; Antarctica stays a disk that is too large</td><td>same</td><td>same as M2</td><td>filaments only for 100-fold and larger shrinking, as anywhere on the sphere</td></tr>
+<tr><td>topology valid</td><td>0 to 4 invalid regions, overlap below 1e-5 %</td><td>same</td><td>same</td><td>same (0 to 2 invalid; these come from the morph and also occur in the planar method)</td></tr>
+<tr><td>run time comparable</td><td>0.1 to 0.7 s</td><td>same</td><td>same, plus 0.05 s for the axis</td><td>1.5 to 3 times M0 (0.1 to 1.8 s); prototype in Python, see section 9</td></tr>
+<tr><td>independent of the coordinate poles</td><td>no: shifts up to 2 140 km</td><td>no: up to 886 km</td><td>yes: median 0.6 to 10 km (the axis follows the data)</td><td>yes: median 3 to 31 km, max 19 to 252 km (below 2 cells; in runs that do not converge, the grid orientation changes the path)</td></tr>
+<tr><td>solver accurate at the poles</td><td>no: 68 %</td><td>no: 38 %</td><td>no, but the poles lie in empty places</td><td>yes: 0.02 to 0.5 %</td></tr>
+<tr><td>control (T0) unchanged</td><td>-</td><td>yes</td><td>yes</td><td>same errors (mean 1.28 % against 1.38 %); 115 iterations instead of 49 (not investigated)</td></tr>
+<tr><td>works for any whole-earth map</td><td>no</td><td>no</td><td>no: a map without gaps has no free axis</td><td>yes</td></tr>
+</table>
+<h2>9. Work to put M2 into the library</h2>
+<table>
+<tr><th>part</th><th>content</th><th>size</th></tr>
+<tr><td>solver</td><td><code>LatLonSolver</code> in <code>flow_cartogram/sphere.py</code>, replacing <code>SphereVelocityComputer</code>: FFT plus <code>_solve_modes</code>, gradient across the pole, 3-D velocity. <code>sphere_grid</code> returns nx x nx/2.</td><td>about 80 lines</td></tr>
+<tr><td>moves</td><td>numba kernel: bilinear lookup of the 3-D field with the rows across the poles, the move on the sphere, and the conversion back to unwrapped x and y</td><td>about 60 lines</td></tr>
+<tr><td>state</td><td>Input normalization: remove seam and pole-line vertices (rings of unit vectors). A closure rule for rings around a pole, including holes around a pole, which the prototype does not handle. Spherical ring areas in numba for the stop rules.</td><td>about 120 lines</td></tr>
+<tr><td>loop</td><td><code>algorithm.py</code>: the sphere branches for density, areas and moves; the hook in <code>scripts/library_hook.diff</code> shows where they go</td><td>about 30 lines</td></tr>
+<tr><td>output</td><td><code>from_plane</code>, plots, <code>get_geometry</code>, animations and validity checks must close rings around a pole. The decision to plot in Equal Earth by default (decisions page, section 2) makes this simpler.</td><td>about 80 lines</td></tr>
+<tr><td>tests and docs</td><td>A harmonic accuracy test that includes the poles, a cap that leaves a pole, rotation invariance, T1/T2/T3 regression and run time. Remove &quot;pole lines are fixed&quot; from the docs.</td><td>about 250 lines</td></tr>
+</table>
+<p>This is one PR on top of 248 (or one that replaces its solver), about 600 lines with tests, two to three working sessions. The prototype&#x27;s extra run time comes from Python code that runs every iteration (spherical areas, conversion to 3-D). Numba kernels should bring it close to M0, but that is not measured.</p>
+<p>For comparison, M1 in the library is the axis choice and rotation wrapper plus the derivative fix: about 150 lines with tests, one session. It would need an error or a warning for maps without a free axis.</p>
+<h2>10. Constants, dependencies, not verified</h2>
+<p>Constants of M2 (none were tuned on the test cases):</p>
+<ul><li>The grid has half as many rows as columns.</li><li>Input only: vertices within <code>1 - sin(lat) &lt; 1e-12</code> of a pole are treated as the pole, and duplicate and seam vertices within 1e-9 on the unit sphere (6 mm) are removed.</li><li>A ring whose fan area is up to 1e-9 sr below zero is treated as degenerate, with area 0. This rule fixed a real failure on a 3-vertex sliver of Mozambique.</li><li>The spherical area sum uses one fixed reference direction.</li><li>The step rules are the library&#x27;s own and unchanged: dt 0.2, recompute every 10 iterations, 500 iterations.</li></ul>
+<p>Constants of M1: 6 000 candidate axes (spacing about 2.6 degrees); clearance is measured to the nearest vertex. M0fix has none. All of these hold on all four cases.</p>
+<p>Dependencies: M2 needs none. In case a later change wants a spherical-harmonics library, I checked PyPI. None was installed or run.</p>
+<ul><li><strong>pyshtools 4.14.1</strong> (BSD-3): wheels for CPython 3.10 to 3.14 on Linux x86_64/aarch64, macOS arm64 (macOS 15 and later only, no Intel macOS) and Windows amd64.</li><li><strong>ducc0 0.42</strong> (GPL-2.0 or later): wheels for all three systems, but its license does not suit an MIT library.</li><li><strong>shtns 3.8</strong>: source distribution only; needs a compiler and FFTW; no Windows.</li></ul>
+<p>Not verified:</p>
+<ul><li>Spherical harmonics, Yin-Yang, cubed-sphere and mesh solvers were not built; their comparison comes from the literature.</li><li>The prototype does not handle holes that wind around a pole (a ring-shaped region around a pole).</li><li>An edge that passes within a fraction of a degree of a pole is rasterized as a straight line in (longitude, latitude), not as a great circle. No test targeted this case.</li><li>Coverage of the runs: one rotation of the input, one seed per synthetic case, grids 256 and 512 (512 only for T1), default options. No other whole-earth data sets were tried, for example oceans or gridded data.</li><li>The library parts that work on plane geometries (plots, animations, validity repair, <code>to_geodataframe</code>) were not tried with rings around a pole.</li><li>Why M2 needs 115 iterations on the control, where M0 needs 49.</li><li>Li and Aryana&#x27;s numerical method (full text not available to me).</li></ul>
+<h2>11. Files</h2>
+<p><code>scripts/</code> holds the prototype:</p>
+<ul><li><code>spherelib.py</code>: geometry on the sphere, the measurements, the M2 backend and the M1 axis choice;</li><li><code>cases.py</code>: the four test cases;</li><li><code>run_cases.py</code>: all methods and the rotation test;</li><li><code>test_solver.py</code>: the accuracy test of section 4;</li><li><code>exp_equator.py</code>: Antarctica on the equator and the 2 000-iteration runs;</li><li><code>make_table.py</code> and <code>figures.py</code>: tables and figures;</li><li><code>library_hook.diff</code>: the hook and the M0fix switch, for feat/sphere-flow @ 0c96336;</li><li><code>tables.md</code> and <code>solver_accuracy.json</code>: raw output.</li></ul>
+<p>To run, apply the diff to a checkout, then run <code>PYTHONPATH=src python run_cases.py T1</code>. Outputs go to <code>out/</code>.</p>
+<div class="figure">
+<img src="fig_T0.png" alt="Control, countries between 30 S and 30 N. All methods give the same picture.">
+<p class="caption">Control, countries between 30 S and 30 N. All methods give the same picture.</p>
+</div><div class="figure">
+<img src="fig_T1.png" alt="World by population, 500 iterations. Rows: input, M0, M1, M2. Columns: north pole and south pole (orthographic), world (Equal Earth). Color: log2(area / target). M0 leaves Antarctica as a red disk on the south pole; M1 and M2 shrink it to a filament off the pole.">
+<p class="caption">World by population, 500 iterations. Rows: input, M0, M1, M2. Columns: north pole and south pole (orthographic), world (Equal Earth). Color: log2(area / target). M0 leaves Antarctica as a red disk on the south pole; M1 and M2 shrink it to a filament off the pole.</p>
+</div><div class="figure">
+<img src="fig_T1long.png" alt="The same map with up to 2 000 iterations. M2 converges (Antarctica 9.9 %, Greenland 3.7 %); M0 stalls with Antarctica on the pole.">
+<p class="caption">The same map with up to 2 000 iterations. M2 converges (Antarctica 9.9 %, Greenland 3.7 %); M0 stalls with Antarctica on the pole.</p>
+</div><div class="figure">
+<img src="fig_T2.png" alt="Whole sphere, 82 cells. All methods converge, and the caps keep their shapes.">
+<p class="caption">Whole sphere, 82 cells. All methods converge, and the caps keep their shapes.</p>
+</div><div class="figure">
+<img src="fig_T3.png" alt="Whole sphere; the north cap grows 8 times and the south cap shrinks 8 times. In M0 the south cap stays on the pole and is 7.8 % too large after 500 iterations. In M1 and M2 it shrinks and moves off the pole.">
+<p class="caption">Whole sphere; the north cap grows 8 times and the south cap shrinks 8 times. In M0 the south cap stays on the pole and is 7.8 % too large after 500 iterations. In M1 and M2 it shrinks and moves off the pole.</p>
+</div><div class="figure">
+<img src="fig_rotation_T1.png" alt="Rotation test, south pole. Black is the result for the input as given; red is the result for the rotated input, rotated back. M0 differs most on and around Antarctica.">
+<p class="caption">Rotation test, south pole. Black is the result for the input as given; red is the result for the rotated input, rotated back. M0 differs most on and around Antarctica.</p>
+</div><div class="figure">
+<img src="fig_rotation_T3.png" alt="Rotation test for T3, south pole. M0&#x27;s south cap depends on where the coordinate pole is; M1 and M2 give the same borders within a fraction of a cell.">
+<p class="caption">Rotation test for T3, south pole. M0&#x27;s south cap depends on where the coordinate pole is; M1 and M2 give the same borders within a fraction of a cell.</p>
+</div><div class="figure">
+<img src="fig_solver.png" alt="Velocity error in the polar caps against grid size. Left: degree 1, where the pole itself moves. Right: degree 5 on a tilted axis. M2 (green) is 100 to 1 000 times more accurate and improves as the grid gets finer; the CEA grid does not.">
+<p class="caption">Velocity error in the polar caps against grid size. Left: degree 1, where the pole itself moves. Right: degree 5 on a tilted axis. M2 (green) is 100 to 1 000 times more accurate and improves as the grid gets finer; the CEA grid does not.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

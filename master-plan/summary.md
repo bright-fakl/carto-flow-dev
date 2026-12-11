@@ -5,7 +5,7 @@ kind: proposal
 status: open
 topic: infra
 project: carto-flow
-date: 2026-12-10 23:50
+date: 2026-12-10 23:58
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
@@ -69,6 +69,7 @@ Study: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sp
 | G8 | Voronoi cartograms on the sphere (`SphereBackend`) (stacked on 254; after 3.0.0) | [256](https://github.com/bright-fakl/carto-flow/pull/256), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-voronoi-pr/) |
 | G9 | compaction of the whole earth (`local_equal_area`) (stacked on 254; after 3.0.0) | [257](https://github.com/bright-fakl/carto-flow/pull/257), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-compaction-pr/) |
 | G10 | merge blockers of the review fixed (2026-12-10): main merged into the stack, 253/254 import clash; 2539 tests pass on the merged stack. Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/) | pushed; waiting for the user to merge |
+| G11 | pole study (decisions section 6): (a) poles moved to empty places against (b) latitude-longitude grid with vertices moved on the sphere; recommends (b), about 600 lines in one PR on 248 | [report](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/); waiting for your decision |
 
 ### E. Release 3.0.0
 
