@@ -121,6 +121,9 @@
 <h2>Symbol layouts on the sphere (2026-12-11)</h2>
 <p>Decided after the <a href="../sphere-packing-study/">packing study</a>:</p>
 <ul><li>The separate <code>SphereLayout</code> of PR 255 is not merged. The sphere is a mode of the existing layouts, selected by <code>projection=&quot;sphere&quot;</code>: packing and centroid.</li><li>Flow-density and tile layouts have no sphere mode. When <code>projection=&quot;auto&quot;</code> would select the sphere for them, they fall back to an equal-area projection of the whole earth and warn.</li><li>The input preparation, symbol drawing and conversion to longitude and latitude of PR 255 are reused. On the sphere, <code>compactness</code> and <code>expansion</code> are ignored and <code>shape=&quot;square&quot;</code> raises.</li></ul>
+<h2>Options that the sphere method does not support (2026-12-11)</h2>
+<p>One rule for all cartogram types, also for layouts without a sphere mode:</p>
+<ul><li>With <code>projection=&quot;auto&quot;</code>, when the data would select the sphere but the layout has no sphere mode or a given option is not supported there, a flat equal-area projection of the whole earth is used, with a warning that names the cause.</li><li>With an explicit <code>projection=&quot;sphere&quot;</code>, the same cases raise an error.</li><li>No option is ignored without a message.</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

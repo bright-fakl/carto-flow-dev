@@ -87,3 +87,11 @@ Decided after the [packing study](../sphere-packing-study/):
 - The separate `SphereLayout` of PR 255 is not merged. The sphere is a mode of the existing layouts, selected by `projection="sphere"`: packing and centroid.
 - Flow-density and tile layouts have no sphere mode. When `projection="auto"` would select the sphere for them, they fall back to an equal-area projection of the whole earth and warn.
 - The input preparation, symbol drawing and conversion to longitude and latitude of PR 255 are reused. On the sphere, `compactness` and `expansion` are ignored and `shape="square"` raises.
+
+## Options that the sphere method does not support (2026-12-11)
+
+One rule for all cartogram types, also for layouts without a sphere mode:
+
+- With `projection="auto"`, when the data would select the sphere but the layout has no sphere mode or a given option is not supported there, a flat equal-area projection of the whole earth is used, with a warning that names the cause.
+- With an explicit `projection="sphere"`, the same cases raise an error.
+- No option is ignored without a message.
