@@ -2,6 +2,7 @@
 title: "Packing on the sphere"
 description: Whether the packing layout can take a sphere mode instead of the separate sphere layout of PR 255. A prototype does better than that layout on neighbors and directions, with flat results unchanged. Recommendation - sphere mode for packing and centroid, no separate layout.
 kind: exploration
+date: 2026-12-11 01:42
 issue: 89
 url: https://github.com/bright-fakl/carto-flow/issues/89
 topic: symbol
