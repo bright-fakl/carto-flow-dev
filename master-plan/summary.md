@@ -18,7 +18,7 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- Review the docs PR (county example text, compaction limits).
+- Review PR [264](https://github.com/bright-fakl/carto-flow/pull/264) (compaction performance page), then say whether to run the Update Benchmarks workflow.
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
 
@@ -56,7 +56,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | item | needs |
 |---|---|
 | Symbol benchmarks on `tiles` only (part of [#113](https://github.com/bright-fakl/carto-flow/issues/113)) | nothing |
-| Compaction performance page, then close [#235](https://github.com/bright-fakl/carto-flow/issues/235) | nothing |
+| Compaction performance page, then close [#235](https://github.com/bright-fakl/carto-flow/issues/235) | PR [264](https://github.com/bright-fakl/carto-flow/pull/264) open; then the benchmark workflow run |
 | Migration guide and CHANGELOG review against everything merged since 3.0 work began | G13 to G17 |
 | Comparison workflow run ([#75](https://github.com/bright-fakl/carto-flow/issues/75), [#80](https://github.com/bright-fakl/carto-flow/issues/80); the comparison page exists) | all other items |
 | Release 3.0.0; closes [#159](https://github.com/bright-fakl/carto-flow/issues/159) | everything above |
