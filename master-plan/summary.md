@@ -78,6 +78,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 |---|---|
 | [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | 3.0.0, work package G |
 | [#262](https://github.com/bright-fakl/carto-flow/issues/262) Voronoi on the sphere, run time | open, after the G17 fixes |
+| [#272](https://github.com/bright-fakl/carto-flow/issues/272) planar `prescale_components`: growing groups overlap neighbors | open; evaluate shrink-only in the plane (filed 2026-12-11) |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) isotile | done; closes at the release |
 | [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time | closes with the performance page |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone |
