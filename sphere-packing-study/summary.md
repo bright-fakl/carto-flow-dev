@@ -11,6 +11,8 @@ related: sphere-symbols-pr, sphere-3-0-decisions
 before: feat/sphere-symbols @ 6999033 (PR 255), layout="sphere"
 after: prototype only (scripts/); nothing in the library changed or pushed
 inputs: Natural Earth world countries (177 regions, population); Africa (51) and South America (13) for the comparison with flat packing; 200, 500 and 1000 random symbols for run time.
+status: led-to
+closed: 2026-12-11 01:51
 ---
 
 ## Question

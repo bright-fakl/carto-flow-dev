@@ -79,3 +79,11 @@ The wrong velocity in the pole rows (about 68 %) is covered by the study; it nee
 ## Pole study result (2026-12-10)
 
 Chosen: method M2 of [sphere-pole-study](../sphere-pole-study/), a latitude-longitude grid with a finite-volume Laplace-Beltrami solve, a gradient across the pole, vertices moved on the sphere and pole closures rebuilt for each rasterization. No new dependency. It is built after the user has merged the existing sphere PRs, as one follow-up PR (estimate: about 600 lines with tests). The implementation also has to cover: why the equator control needs 115 iterations against 49; holes that wind around a pole; plots, animations, validity repair and `to_geodataframe` with rings around a pole.
+
+## Symbol layouts on the sphere (2026-12-11)
+
+Decided after the [packing study](../sphere-packing-study/):
+
+- The separate `SphereLayout` of PR 255 is not merged. The sphere is a mode of the existing layouts, selected by `projection="sphere"`: packing and centroid.
+- Flow-density and tile layouts have no sphere mode. When `projection="auto"` would select the sphere for them, they fall back to an equal-area projection of the whole earth and warn.
+- The input preparation, symbol drawing and conversion to longitude and latitude of PR 255 are reused. On the sphere, `compactness` and `expansion` are ignored and `shape="square"` raises.

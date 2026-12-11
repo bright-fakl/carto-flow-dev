@@ -20,7 +20,7 @@ State on 2026-12-10. This page lists only what is still to be done. Completed wo
 
 ## 1. Decisions waiting for you
 
-- #89 globe views: 252, 253 and 254 merged 2026-12-11; open: [255](https://github.com/bright-fakl/carto-flow/pull/255) (symbols; proposed to be replaced by a sphere mode of packing and centroid, [sphere-packing-study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/), your decision), [256](https://github.com/bright-fakl/carto-flow/pull/256) and [257](https://github.com/bright-fakl/carto-flow/pull/257): your review and merge.
+- #89 globe views: 252, 253 and 254 merged 2026-12-11; open: [255](https://github.com/bright-fakl/carto-flow/pull/255) (symbols; not to be merged: decided 2026-12-11 to replace it with a sphere mode of packing and centroid, [sphere-packing-study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)), [256](https://github.com/bright-fakl/carto-flow/pull/256) and [257](https://github.com/bright-fakl/carto-flow/pull/257): your review and merge.
 - PR [261](https://github.com/bright-fakl/carto-flow/pull/261) `plot_globe` layer order (a later layer draws above the borders of an earlier one): your review and merge; [report](https://bright-fakl.github.io/carto-flow-dev/globe-layer-order-pr/).
 - #89 sphere cartograms: review and merge PRs [245](https://github.com/bright-fakl/carto-flow/pull/245), [246](https://github.com/bright-fakl/carto-flow/pull/246) and [248](https://github.com/bright-fakl/carto-flow/pull/248), in that order (stacked). The figures of 248 are in its [report](https://bright-fakl.github.io/carto-flow-dev/sphere-flow-pr/).
 
