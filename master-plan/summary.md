@@ -100,7 +100,7 @@ Open on purpose:
 |---|---|---|
 | master-plan | open | this page |
 | sphere-3-0-decisions | open | until G13 to G17 are merged |
-| sphere-pole-study | accepted | until G15 is merged |
+| sphere-pole-study | open | method M2 chosen; until G15 is merged |
 | exploration-overview | on-hold | waits for [#75](https://github.com/bright-fakl/carto-flow/issues/75) |
 
 ## 8. Clean-up
