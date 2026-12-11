@@ -1,0 +1,158 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiles on the sphere with an icosahedral hexagon grid (prototype)</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>Tiles on the sphere with an icosahedral hexagon grid (prototype)</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Branch</dt><dd>proto/sphere-hex-grid</dd>
+<dt>Base</dt><dd>feat/projection-symbols</dd>
+<dt>Created</dt><dd>2026-12-11 14:00</dd>
+<dt>After</dt><dd>proto/sphere-hex-grid @ e0aaf22</dd>
+<dt>Inputs</dt><dd>world, Africa and Europe of load_world(), pop_est</dd>
+</dl>
+<p class="desc">Prototype of layout=&quot;tiles&quot; with projection=&quot;sphere&quot; on a Goldberg-polyhedron hexagon grid (12 pentagons), Lloyd-equalized, assigned with the planar Hungarian plus annealing solver; figures for the world, Africa and Europe, and an assessment of the integration.</p>
+<h2>What the prototype does</h2>
+<p>Branch <code>proto/sphere-hex-grid</code> (commit e0aaf22, on top of <code>feat/projection-symbols</code>); no pull request. <code>create_symbol_cartogram(gdf, column, layout=&quot;tiles&quot;, projection=&quot;sphere&quot;)</code> places one tile per region on an icosahedral hexagon grid and draws every tile in its own equal-area projection. With <code>projection=&quot;auto&quot;</code>, data that covers more than 80 degrees uses it too. All of it is in <code>layouts/tiles/_sphere_grid.py</code>; 3 other files change by a few lines (see &quot;Changes to existing code&quot;).</p>
+<ul><li><strong>Grid.</strong> <code>build_grid(m, n)</code> gives the dual of the geodesic subdivision of the icosahedron with edge vector (m, n): <code>10 (m^2 + m n + n^2) + 2</code> tiles, 12 pentagons and the rest hexagons. Centers are the lattice points of the 20 faces, mapped to the sphere; a tile is the spherical Voronoi cell of its center, taken from the convex hull of the centers (circumcenters are the tile corners; Delaunay edges are the adjacency). The icosahedron has a vertex on each pole, so the polar tiles are pentagons. Chiral grids (m != n, n != 0) work the same way.</li><li><strong>Equalizing.</strong> Lloyd relaxation on the sphere (area-weighted centroids, 100 iterations, vectorized over Delaunay edges). It converges for every grid tried (std of the area 0.035 to 0.054 of the mean, minimum 0.81 to 0.92 of the mean, maximum 1.02 to 1.05), 0.1 to 0.9 s for up to 1000 tiles.</li><li><strong>Grid choice.</strong> <code>TileLayoutOptions.tile_scale</code> keeps its meaning: a tile has <code>tile_scale</code> times the mean region area, so the grid needs <code>sphere area / (tile_scale * mean region area)</code> tiles, at least one per region; the smallest grid with at least that many tiles is used (at most 6000). A new option <code>resolution=(m, n)</code> sets the grid. <code>rotation</code> turns the grid about the polar axis.</li><li><strong>Drawing.</strong> Each tile is a polygon in meters in the projection centered on it, used as a per-tile symbol (<code>TileLayoutResult.tile_symbols</code>, the mechanism of tilegram import); <code>to_globe</code> converts it to longitude and latitude, split at 180 and closed along a pole. The tiles&#x27; own polygons in <code>tiles_gdf</code> and <code>regions_gdf</code> are made the same way. The union of all tile polygons in longitude and latitude fills the 360 x 180 rectangle (tested to 1 %).</li><li><strong>Assignment.</strong> The solver of the planar tile layout is reused: linear assignment, then 4 seeded annealing runs. What changed: <code>_Problem</code> gets a class flag <code>curved</code>; <code>Terms</code> gets <code>curved</code>; the kernel <code>_lost</code> handles unit vectors (directions are chords, the region direction is projected on the plane tangent at the middle of the two tiles); <code>_lattice_terms</code> returns an empty &quot;straight on&quot; table when curved; <code>assign_single</code> is split so that <code>solve_problem(problem)</code> can take a prepared problem. The sphere problem is built in <code>_sphere_grid._problem</code>: neighbor pairs from <code>data.adjacency</code> (already including pairs across longitude 180), cost = squared great-circle distance in tile steps plus the land term (share of sample points of the tile over the land mass of the region), contacts and hops from the plane geometries.</li></ul>
+<h2>Evidence (bundled world data)</h2>
+<table>
+<tr><th>input</th><th>regions</th><th>grid</th><th>tiles</th><th>neighbor pairs kept, sphere</th><th>kept, planar tiles layout</th><th>seconds sphere (planar)</th></tr>
+<tr><td>world</td><td>177</td><td>(6, 3)</td><td>632</td><td>235 / 310 (76 %)</td><td>229 / 311 (74 %), Equal Earth, 1063 tiles</td><td>5.1 (2.4)</td></tr>
+<tr><td>Africa</td><td>51</td><td>(9, 1)</td><td>912</td><td>87 / 109 (80 %)</td><td>84 / 109 (77 %), Lambert azimuthal, 173 tiles</td><td>2.8 (0.6)</td></tr>
+<tr><td>Europe</td><td>39</td><td>(9, 1)</td><td>912</td><td>62 / 78 (79 %)</td><td>56 / 78 (72 %), Lambert azimuthal, 267 tiles</td><td>2.6 (0.5)</td></tr>
+</table>
+<p>Area spread of the tiles relative to the mean, before and after Lloyd relaxation:</p>
+<table>
+<tr><th>grid</th><th>tiles</th><th>before (min / max / std)</th><th>after (min / max / std)</th></tr>
+<tr><td>(2, 0)</td><td>42</td><td>0.92 / 1.03 / 0.054</td><td>same</td></tr>
+<tr><td>(3, 2)</td><td>192</td><td>0.68 / 1.10 / 0.116</td><td>0.87 / 1.02 / 0.036</td></tr>
+<tr><td>(4, 3)</td><td>372</td><td>0.62 / 1.15 / 0.123</td><td>0.85 / 1.02 / 0.036</td></tr>
+<tr><td>(6, 3)</td><td>632</td><td>0.60 / 1.19 / 0.126</td><td>0.83 / 1.02 / 0.035</td></tr>
+<tr><td>(10, 0)</td><td>1002</td><td>0.64 / 1.18 / 0.126</td><td>0.81 / 1.03 / 0.037</td></tr>
+</table>
+<p>All grids: valence 6 on every tile except 12 of valence 5; the tile areas sum to the sphere area to 1e-9. The pair counts are against the same neighbor list (the sphere adjacency, which adds the pairs across the seam); the planar runs use their own adjacency, 109 / 78 pairs the same, 311 for the world. The numbers are one run each with the fixed seeds; they say that the layout is not worse than the planar one on these inputs, not that it is better: the sphere run has 3 to 5 times more tiles than regions (so more freedom), the planar run has the smaller window by default.</p>
+<p>Run time is seconds for the whole <code>create_symbol_cartogram</code> call after the numba cache is warm. For Europe: 0.9 s grid construction (Lloyd), 0.1 s problem, 0.4 s annealing, 0.9 s tile outlines in longitude and latitude. The first two are the same every call and can be cached or restricted to the tiles in use.</p>
+<h2>Fit with the existing classes</h2>
+<ul><li><strong><code>Layout.supports_sphere</code>.</strong> <code>TileLayout.supports_sphere = True</code>. The tile layout supports the sphere only without <code>tile_count</code>, <code>group_by</code>, <code>compactness</code>, <code>components</code>, <code>pre_morph</code>, <code>offset</code>, and with the hexagon tiling. A new hook <code>Layout.sphere_unsupported(tile_count, group_by)</code> (default: empty list) names these; <code>create_layout</code> appends them to <code>unsupported</code> for <code>resolve_projection</code>. So with <code>&quot;auto&quot;</code> and data larger than 80 degrees the layout falls back to flat Equal Earth with the existing warning (&quot;the sphere method of TileLayout does not support compactness; computing in the Equal Earth projection&quot;), and <code>&quot;sphere&quot;</code> raises with the same cause (both tested). Nothing else of the fallback rule changes.</li><li><strong><code>check_sphere_support</code>.</strong> Unchanged; it only checks the flag and <code>shape=&quot;square&quot;</code>, which the tile layout does not have.</li><li><strong><code>LayoutData</code>.</strong> Unchanged. The sphere data of <code>sphere_data</code> is enough: unit-vector positions, seam-aware adjacency, plane geometries, sizes in meters.</li><li><strong><code>LayoutResult</code> / <code>TileLayoutResult</code>.</strong> Reused with <code>projection=&quot;sphere&quot;</code>. Filled as in the planar case, except <code>tiling_result</code> (None: there is no <code>TilingResult</code> with one canonical tile and per-tile transforms) and <code>tile_symbols</code> (one polygon per tile). <code>plot_tiling</code> and the tilegram export raise because they need <code>tiling_result</code>. <code>SymbolCartogram.save</code> and <code>load</code> work (tested by hand: the result loads as <code>TileLayoutResult</code> with <code>projection=&quot;sphere&quot;</code>); the loaded result has no tile set, which is also what a file of carto-flow 2 gives. <code>metrics.neighbors_kept</code> is attached ad hoc in the prototype; a real PR needs a field on <code>TileMetrics</code>.</li><li><strong>Styling.</strong> Works unchanged: the symbols reach <code>to_globe</code> like those of the packing layout; <code>plot_globe</code> draws them. A user style with another <code>symbol</code> is fitted into the per-tile symbol by the normal fit rule.</li><li><strong>Existing test changed.</strong> <code>tests/test_symbol_sphere.py::test_arguments</code> expected &quot;tiles&quot; to raise on the sphere; it no longer does.</li></ul>
+<h2>What does not carry over</h2>
+<ul><li><strong>Isotile tilings.</strong> A sphere has no tilings by one shape under translations. A different sphere tiling would be an own grid per type (the 5 Platonic solids give a few, the geodesic hexagon grids a whole family; the 93 isohedral types do not exist on a sphere). The planar <code>Tiling</code> interface (<code>generate(bounds, tile_size)</code>, one <code>canonical_tile</code> plus per-tile transforms, <code>tile_size</code>, <code>rotation</code>/<code>offset</code> of the lattice) does not describe it; what the solver needs from a tiling is only <code>centers</code>, <code>neighbors</code>, tile polygons and a step. A <code>SphereGrid</code> with exactly these is what the prototype has.</li><li><strong>Straight-line push moves.</strong> The annealer&#x27;s push along a straight line needs a direction shared by all tiles; on a sphere there is none (holonomy at the 12 pentagons). The prototype turns the move off; the swap and the turning push remain. Effect not measured separately.</li><li><strong>Coast term and hole term.</strong> The coast direction is a planar vector; the prototype sets the coast weight to 0. The hole term works (pentagons are never counted as enclosed).</li><li><strong>Tilegram format.</strong> The document describes a planar lattice (<code>lattice.shapes</code>, centers in plane coordinates, a CRS). A sphere grid has no plane coordinates; it needs an own <code>lattice.type</code> (&quot;sphere&quot;, with <code>(m, n)</code> or an explicit list of tiles as unit vectors or longitude and latitude, plus polygons) and a version bump of the format. The editor of the tilegram would need a globe. Out of scope for a first PR; the export raises a clear error.</li><li><strong><code>tile_count</code> and <code>group_by</code>.</strong> The transport-based allocation (<code>_allocation.py</code>, <code>_assignment.py</code>) is planar in several places (convex hull, window, distances to geometries); not ported.</li><li><strong><code>pre_morph</code>.</strong> The flow morph on the sphere exists (<code>SphereBackend</code>), but the assignment would have to use the morphed positions on the sphere; not done.</li></ul>
+<h2>Open design questions</h2>
+<ol><li><strong>Count semantics.</strong> Today <code>tile_scale = 1</code> means tiles cover the input: for the world that is 632 tiles, of which 177 are used and most of the ocean is empty. Users who want &quot;every tile used&quot; (a tiling of the whole earth by regions) need <code>tile_scale</code> large or a different rule; with <code>n</code> regions and the smallest grid with <code>&gt;= n</code> tiles the layout has almost no free tiles and loses the shape of the land. Decide whether the default stays land-covering and whether a &quot;tile the whole earth&quot; mode (<code>tile_count</code> with a total) is wanted.</li><li><strong>Equal area.</strong> A spread of 0.81 to 1.03 is visible at 1000 tiles only as slightly different tile sizes; symbols are scaled by value anyway. Exact equal areas would need a capacity-constrained relaxation (iterating on the weights of a power diagram); not needed for the symbol use, needed if tiles are the data symbols.</li><li><strong>Orientation of the grid.</strong> One vertex of the icosahedron is on each pole, so the poles carry two pentagons. Pentagons are the 12 places where a region has 5 neighbors at most; for a given input a rotation of the whole icosahedron (not only about the polar axis) that puts pentagons over the ocean is better. A cheap search (minimize the land area under pentagons) would help; <code>rotation</code> only moves them along a latitude.</li><li><strong>Symbol shape.</strong> Per-tile polygons are exact but not regular: pentagons and the corners of the grid look different from hexagons. The alternative (regular hexagons rotated to the local direction) leaves gaps.</li><li><strong>Adjacency across the poles.</strong> Seam neighbors come from the existing <code>_with_seam_neighbors</code>; pairs across a pole are not looked for (the plane has no seam there); not tested.</li><li><strong>Direction term.</strong> Both directions are chords projected on a tangent plane at the middle of the two tiles; regions far apart are compared there instead of at their own position. Fine for neighbors (their centers are close), not tested for very large regions.</li><li><strong>Size limits.</strong> The assignment keeps a dense (tiles x tiles) boolean matrix and (regions x tiles) costs; the cap of 6000 tiles is arbitrary (36 MB for the first). Small inputs (a country) need a grid of tens of thousands of tiles at <code>tile_scale = 1</code>; use the planar layout there; <code>&quot;auto&quot;</code> already does (the cap of 80 degrees).</li></ol>
+<h2>Recommendation for the public API</h2>
+<p>Use <code>layout=&quot;tiles&quot;</code> with <code>projection=&quot;sphere&quot;</code> choosing the grid, as the prototype does, and keep the planar <code>tiling=</code> option for planar tilings only (any other <code>tiling</code> with the sphere is rejected, and <code>&quot;auto&quot;</code> falls back to the plane). Reasons: <code>projection=</code> is already the switch between plane and sphere for every function, the fallback rule is the one already documented, a sphere tiling has no meaning without the sphere, and <code>tiling=&quot;sphere_hexagon&quot;</code> would make a valid-looking option invalid with <code>projection=None</code> (a second place for the same constraint). Add <code>resolution=(m, n)</code> as the only new option (or a plain <code>grid_resolution</code>), meaningful only on the sphere and ignored otherwise (or an error, which is easier to explain). A second sphere grid later (for example a quadrilateralized cube) would then be a value of a new <code>sphere_grid=</code> option and not a value of <code>tiling=</code>.</p>
+<h2>Effort for a pull request</h2>
+<p>About 3 to 4 working days:</p>
+<ol><li>Promote the changes in <code>_anneal.py</code> / <code>_single.py</code> into a clean, documented form; show that the planar results are bit-identical (the existing tile tests, 252 tests with the sphere tests, pass; the added branch is not taken for planar input). Measure the effect of dropping the straight push. (0.5 day)</li><li>Grid: cache by <code>(m, n)</code>, compute outlines only for the used tiles, check the chiral grids and <code>rotation</code>, orientation search (open question 3). (1 day)</li><li>Result fields: <code>TileMetrics</code> field for kept neighbors, <code>plot_tiling</code> and the tilegram export for a sphere result (error text or a real implementation of <code>plot_tiling</code> from <code>tiles_gdf</code>), serialization test, <code>tile_count</code>/<code>group_by</code> message. (0.5 day)</li><li>Coast term on the sphere (tangent direction at the tile), if wanted. (0.5 day)</li><li>Tests, documentation (globe-views how-to, global-data page, docstrings of <code>TileLayoutOptions</code>), changelog, visual-check page. (1 day)</li></ol>
+<p>Not included: <code>tile_count</code> and <code>group_by</code> on the sphere (another 3 to 4 days: transport on the sphere, allocation without a window), a tilegram format version with sphere lattices (2 days plus the editor).</p>
+<div class="figure">
+<img src="africa_globe.png" alt="Africa: the used tiles on a globe.">
+<p class="caption">Africa: the used tiles on a globe.</p>
+</div><div class="figure">
+<img src="africa_lonlat.png" alt="Africa: planar tiles layout (Lambert azimuthal, left) and tiles on the sphere (right).">
+<p class="caption">Africa: planar tiles layout (Lambert azimuthal, left) and tiles on the sphere (right).</p>
+</div><div class="figure">
+<img src="africa_symbols_lonlat.png" alt="Africa: symbols sized by pop_est.">
+<p class="caption">Africa: symbols sized by pop_est.</p>
+</div><div class="figure">
+<img src="europe_globe.png" alt="Europe: the used tiles on a globe.">
+<p class="caption">Europe: the used tiles on a globe.</p>
+</div><div class="figure">
+<img src="europe_lonlat.png" alt="Europe: planar tiles layout (Lambert azimuthal, left) and tiles on the sphere (right).">
+<p class="caption">Europe: planar tiles layout (Lambert azimuthal, left) and tiles on the sphere (right).</p>
+</div><div class="figure">
+<img src="europe_symbols_lonlat.png" alt="Europe: symbols sized by pop_est.">
+<p class="caption">Europe: symbols sized by pop_est.</p>
+</div><div class="figure">
+<img src="grid_areas.png" alt="Grid (6, 3), 632 tiles: tile area relative to the mean, before and after Lloyd relaxation.">
+<p class="caption">Grid (6, 3), 632 tiles: tile area relative to the mean, before and after Lloyd relaxation.</p>
+</div><div class="figure">
+<img src="world_globe.png" alt="World: the used tiles on a globe, colored by region index.">
+<p class="caption">World: the used tiles on a globe, colored by region index.</p>
+</div><div class="figure">
+<img src="world_lonlat.png" alt="World: planar tiles layout (Equal Earth, left) and tiles on the sphere in longitude and latitude (right).">
+<p class="caption">World: planar tiles layout (Equal Earth, left) and tiles on the sphere in longitude and latitude (right).</p>
+</div><div class="figure">
+<img src="world_symbols_lonlat.png" alt="World: symbols sized by pop_est, one per tile, in longitude and latitude.">
+<p class="caption">World: symbols sized by pop_est, one per tile, in longitude and latitude.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
