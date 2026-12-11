@@ -21,7 +21,7 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 - Review PR [264](https://github.com/bright-fakl/carto-flow/pull/264) (compaction performance page), then say whether to run the Update Benchmarks workflow.
 - Review PR [266](https://github.com/bright-fakl/carto-flow/pull/266) (sphere mode of packing and centroid, [report](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-mode-pr/)).
 - Review PR [265](https://github.com/bright-fakl/carto-flow/pull/265) (pole solver, [report](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-solver-pr/)); decide on pole-to-pole regions, run time per iteration and the iteration count in the docs.
-- Review PR [267](https://github.com/bright-fakl/carto-flow/pull/267) (`projection=`, [report](https://bright-fakl.github.io/carto-flow-dev/projection-argument-pr/)).
+- Review PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269) (`projection=`: [computation](https://bright-fakl.github.io/carto-flow-dev/projection-argument-pr/), [plots](https://bright-fakl.github.io/carto-flow-dev/projection-plots-pr/), [symbols](https://bright-fakl.github.io/carto-flow-dev/projection-symbols-pr/)). Merge order: 266 and 267, then 268, then 269.
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
 
@@ -42,7 +42,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 
 | step | content | needs | owner |
 |---|---|---|---|
-| G13 | `projection=` on every cartogram type with the fallback rule, results in the input CRS, equal-area plots by default | PR [267](https://github.com/bright-fakl/carto-flow/pull/267) open (all types but symbols); then `plot()`/animations, then symbols on top of 266 | Claude |
+| G13 | `projection=` on every cartogram type with the fallback rule, results in the input CRS, equal-area plots by default | PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268) (on 267), [269](https://github.com/bright-fakl/carto-flow/pull/269) (on 266 and 268) open | Claude |
 | G14 | sphere mode of the packing and centroid layouts ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); reuses the input and drawing code of PR [255](https://github.com/bright-fakl/carto-flow/pull/255) (closed unmerged 2026-12-11, branch kept) | PR [266](https://github.com/bright-fakl/carto-flow/pull/266) open | Claude |
 | G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | PR [265](https://github.com/bright-fakl/carto-flow/pull/265) open | Claude |
 | G16 | public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere | G13 | Claude |
