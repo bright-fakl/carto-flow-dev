@@ -76,3 +76,7 @@ Plan acceptance (sphere; cea, moll, eck4): max 0.22 %, mean 0.009 %. Met.
 ## Verification
 
 2299 passed, 2 skipped, 4 xfailed after the rebase onto main @ 6ad12c0; mypy, deptry and pre-commit are clean. `pyproj`, already installed through geopandas, is now listed as a dependency.
+
+## Update 2026-12-10: merge blockers
+
+Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).

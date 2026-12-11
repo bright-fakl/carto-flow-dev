@@ -26,3 +26,7 @@ figure: fig_before_after.png — The world (top) and compacted with strength 0.5
 - Africa, Europe and Asia are one landmass, as are the Americas. Roundness is measured in the projection of the landmass, which distorts shapes far from its center.
 - Two landmasses separated by a narrow strait can come to overlap.
 - Conflicts with PR 244, which changes the return type of compact_coverage.
+
+## Update 2026-12-10: merge blockers
+
+Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).

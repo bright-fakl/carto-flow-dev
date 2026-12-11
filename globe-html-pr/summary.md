@@ -32,3 +32,9 @@ figure: fig_pages.png — Screenshots in headless Chromium: flow cartogram, view
 - The data is in the file. d3 7.9.0 comes from cdn.jsdelivr.net with an integrity hash; without network the page shows a message.
 - Coordinates are rounded to about 1 km. The world flow cartogram is a 1.8 MB file.
 - Not checked: touch devices, other browsers than Chromium, and the inline display in a running notebook.
+
+## Update 2026-12-10: merge blockers
+
+Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).
+
+The import that broke `import carto_flow` once PR 254 was merged is fixed.

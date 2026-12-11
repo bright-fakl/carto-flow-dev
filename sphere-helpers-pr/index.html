@@ -127,6 +127,8 @@
 <ul><li>The 2 % threshold of the new warning. Users who run Web Mercator data will now see a warning.</li><li>The API names, and that <code>is_equal_area(crs)</code> from the plan is replaced by <code>area_distortion(data)</code>, which measures over the extent of the data: a conformal projection of a city is not flagged.</li></ul>
 <h2>Verification</h2>
 <p>2299 passed, 2 skipped, 4 xfailed after the rebase onto main @ 6ad12c0; mypy, deptry and pre-commit are clean. <code>pyproj</code>, already installed through geopandas, is now listed as a dependency.</p>
+<h2>Update 2026-12-10: merge blockers</h2>
+<p>Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).</p>
 <div class="figure">
 <img src="fig_africa.png" alt="Flow cartogram of Africa on an equal-area projection, converted back and checked on the earth. Planar errors: mean 1.36 %, max 6.56 %. Geodesic errors: mean 1.37 %, max 6.56 %.">
 <p class="caption">Flow cartogram of Africa on an equal-area projection, converted back and checked on the earth. Planar errors: mean 1.36 %, max 6.56 %. Geodesic errors: mean 1.37 %, max 6.56 %.</p>

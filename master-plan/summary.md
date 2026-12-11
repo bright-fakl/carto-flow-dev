@@ -68,6 +68,7 @@ Study: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sp
 | G7 | symbols of the whole earth (`layout="sphere"`) (stacked on 254; after 3.0.0) | [255](https://github.com/bright-fakl/carto-flow/pull/255), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-symbols-pr/) |
 | G8 | Voronoi cartograms on the sphere (`SphereBackend`) (stacked on 254; after 3.0.0) | [256](https://github.com/bright-fakl/carto-flow/pull/256), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-voronoi-pr/) |
 | G9 | compaction of the whole earth (`local_equal_area`) (stacked on 254; after 3.0.0) | [257](https://github.com/bright-fakl/carto-flow/pull/257), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-compaction-pr/) |
+| G10 | merge blockers of the review fixed (2026-12-10): main merged into the stack, 253/254 import clash; 2539 tests pass on the merged stack. Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/) | pushed; waiting for the user to merge |
 
 ### E. Release 3.0.0
 

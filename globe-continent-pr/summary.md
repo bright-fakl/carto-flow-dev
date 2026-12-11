@@ -26,3 +26,7 @@ figure: fig_continents.png — Each continent projected with equal_area_crs("lae
 africa = africa.to_crs(equal_area_crs("laea", data=africa))
 plot_globe(create_symbol_cartogram(africa, "pop_est"), "pop_est")
 ```
+
+## Update 2026-12-10: merge blockers
+
+Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).

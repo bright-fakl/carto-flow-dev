@@ -95,6 +95,8 @@
 <h2>Code</h2>
 <pre><code>africa = africa.to_crs(equal_area_crs(&quot;laea&quot;, data=africa))
 plot_globe(create_symbol_cartogram(africa, &quot;pop_est&quot;), &quot;pop_est&quot;)</code></pre>
+<h2>Update 2026-12-10: merge blockers</h2>
+<p>Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).</p>
 <div class="figure">
 <img src="fig_continents.png" alt="Each continent projected with equal_area_crs(&quot;laea&quot;, data=...) and drawn with plot_globe, with its population symbols below. The center is the middle of all parts of the data, so Europe, which here includes all of Russia, is centered far to the east.">
 <p class="caption">Each continent projected with equal_area_crs(&quot;laea&quot;, data=...) and drawn with plot_globe, with its population symbols below. The center is the middle of all parts of the data, so Europe, which here includes all of Russia, is centered far to the east.</p>

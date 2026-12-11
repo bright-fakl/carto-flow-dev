@@ -28,3 +28,7 @@ figure: fig_sphere.png — The same result from six views. Circles stay round on
 - No two symbols overlap. Median distance from the country 726 km, maximum 3616 km (the large symbols push their neighbors far).
 - Placement compares all pairs of symbols, so time and memory grow with the square of their number. Not measured above a few hundred.
 - `group_by` is not supported.
+
+## Update 2026-12-10: merge blockers
+
+Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).

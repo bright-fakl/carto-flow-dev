@@ -95,6 +95,8 @@
 <h2>Figures</h2>
 <h2>Behavior</h2>
 <ul><li>Symbol areas are proportional to the values; total area is 0.6 % below that of the countries, because circles are drawn as polygons.</li><li>No two symbols overlap. Median distance from the country 726 km, maximum 3616 km (the large symbols push their neighbors far).</li><li>Placement compares all pairs of symbols, so time and memory grow with the square of their number. Not measured above a few hundred.</li><li><code>group_by</code> is not supported.</li></ul>
+<h2>Update 2026-12-10: merge blockers</h2>
+<p>Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).</p>
 <div class="figure">
 <img src="fig_before_after.png" alt="Before, the flat packing layout of the world pushes symbols off the map of the earth, and plot_globe raises an error. After, layout=&quot;sphere&quot; places them on the sphere.">
 <p class="caption">Before, the flat packing layout of the world pushes symbols off the map of the earth, and plot_globe raises an error. After, layout=&quot;sphere&quot; places them on the sphere.</p>

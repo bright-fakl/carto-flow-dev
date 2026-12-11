@@ -97,6 +97,9 @@
 <ul><li>Takes a result with <code>to_geodataframe()</code> or a GeoDataFrame; projected data is converted to longitude and latitude.</li><li>The far side is cut off. The cuts of polygons at longitude 180 and along a pole are not drawn as borders.</li><li>Fills follow the plot styles; the color scale comes from all rows, so it does not change with the view.</li><li>A second call with the same <code>ax</code> adds a layer on the same globe.</li><li>Exported as <code>carto_flow.plot_globe</code>.</li></ul>
 <h2>To judge in the figures</h2>
 <ul><li>Borders use the style&#x27;s edge color (light in the default style).</li><li>The default ocean color equals the style&#x27;s reference fill, so a layer drawn in that color would not be visible on it.</li></ul>
+<h2>Update 2026-12-10: merge blockers</h2>
+<p>Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).</p>
+<p>The central point of geometries moved from <code>globe._default_view</code> to <code>geo_utils.sphere</code>, so that PRs 253 and 254 share it.</p>
 <div class="figure">
 <img src="fig_continent_types.png" alt="Voronoi, symbols, tiles and compaction of Africa, each computed in an azimuthal equal-area projection.">
 <p class="caption">Voronoi, symbols, tiles and compaction of Africa, each computed in an azimuthal equal-area projection.</p>

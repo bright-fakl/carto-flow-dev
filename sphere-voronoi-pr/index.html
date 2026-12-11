@@ -95,6 +95,8 @@
 <h2>Figures</h2>
 <h2>Behavior</h2>
 <ul><li>Cells tile the land without gaps or overlaps.</li><li>Unweighted world: mean area error 0.07 %, maximum 0.9 %. By population: mean 0.12 %, maximum 11 %.</li><li>The population run takes about a minute, the unweighted run about 25 s.</li><li>A cell that covers a whole island has its area solved by trial steps, which is the weakest part of the method.</li><li>Not supported: group_by, premorph, history, topology repair, prescaling, boundary simplification.</li></ul>
+<h2>Update 2026-12-10: merge blockers</h2>
+<p>Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).</p>
 <div class="figure">
 <img src="fig_before_after_population.png" alt="The same comparison with cells sized by population.">
 <p class="caption">The same comparison with cells sized by population.</p>

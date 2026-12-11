@@ -96,6 +96,9 @@
 <h2>Figures</h2>
 <h2>Behavior</h2>
 <ul><li>Drag to turn, wheel to zoom, point at a region to read its values (<code>tooltip=</code> selects the columns).</li><li>The data is in the file. d3 7.9.0 comes from cdn.jsdelivr.net with an integrity hash; without network the page shows a message.</li><li>Coordinates are rounded to about 1 km. The world flow cartogram is a 1.8 MB file.</li><li>Not checked: touch devices, other browsers than Chromium, and the inline display in a running notebook.</li></ul>
+<h2>Update 2026-12-10: merge blockers</h2>
+<p>Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).</p>
+<p>The import that broke <code>import carto_flow</code> once PR 254 was merged is fixed.</p>
 <div class="figure">
 <img src="fig_pages.png" alt="Screenshots in headless Chromium: flow cartogram, view near the south pole, symbols in the dark style, dot density, and the values shown on pointing. make_figures.py makes the pages; the screenshots were taken separately.">
 <p class="caption">Screenshots in headless Chromium: flow cartogram, view near the south pole, symbols in the dark style, dot density, and the values shown on pointing. make_figures.py makes the pages; the screenshots were taken separately.</p>

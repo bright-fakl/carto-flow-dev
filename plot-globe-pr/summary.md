@@ -38,3 +38,9 @@ figure: fig_styles.png — Data fill with a log scale, categories with a legend,
 
 - Borders use the style's edge color (light in the default style).
 - The default ocean color equals the style's reference fill, so a layer drawn in that color would not be visible on it.
+
+## Update 2026-12-10: merge blockers
+
+Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).
+
+The central point of geometries moved from `globe._default_view` to `geo_utils.sphere`, so that PRs 253 and 254 share it.

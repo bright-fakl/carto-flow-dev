@@ -73,3 +73,7 @@ Population does not converge in either domain: many countries are smaller than a
 - Plots and `get_geometry` use the equal-area plane; `to_geodataframe` returns longitude and latitude.
 - Not supported in sphere mode (raises): ladders of grids, `Dx`/`Dy`, `anisotropy`, `density_mod`, `prescale_components`, validity repairs, center rasterization, landmarks, displacement coordinates.
 - Some output regions are self-intersecting, as in the planar morph (2 to 3 for population, none for the synthetic variable); validity repair is not available in sphere mode.
+
+## Update 2026-12-10: merge blockers
+
+Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).

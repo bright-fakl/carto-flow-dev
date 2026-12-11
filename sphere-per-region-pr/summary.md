@@ -72,3 +72,9 @@ figure: fig_rendering.png — The same partition result on Equal Earth maps and 
 ## Verification
 
 Full suite before the type-annotation fix: 2308 passed, 2 skipped, 4 xfailed; the affected test files after it: 101 passed. mypy, deptry and pre-commit are clean.
+
+## Update 2026-12-10: merge blockers
+
+Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).
+
+Conflicts with PR 240 are resolved. In `partition_geometries`, empty geometries are rejected first, then the regions are projected, then invalid polygons are repaired, leaving polygons collapsed to a point alone. A new test covers point polygons with `local_equal_area=True` in all three functions, also at longitude 180.

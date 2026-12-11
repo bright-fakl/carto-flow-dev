@@ -33,3 +33,7 @@ figure: fig_population.png — Sphere cells sized by population.
 - The population run takes about a minute, the unweighted run about 25 s.
 - A cell that covers a whole island has its area solved by trial steps, which is the weakest part of the method.
 - Not supported: group_by, premorph, history, topology repair, prescaling, boundary simplification.
+
+## Update 2026-12-10: merge blockers
+
+Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).
