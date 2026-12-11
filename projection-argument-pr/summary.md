@@ -38,4 +38,5 @@ figure: fig_europe.png — Europe, zoomed to the mainland (overseas territories 
 
 - plot() and animations taking projection=: a second PR.
 - Symbol functions: on top of PR 266.
+- Update: to_lonlat now winds holes against the outer ring (partition plots lost their shares), with a typing fix for Python 3.10.
 - Conflicts with PRs 265 and 266; the one merged later needs them resolved.
