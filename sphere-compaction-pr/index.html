@@ -96,6 +96,8 @@
 <ul><li>Area error on the earth: mean 0.02 %, maximum 2.2 % (Japan, whose islands come to overlap).</li><li>Africa, Europe and Asia are one landmass, as are the Americas. Roundness is measured in the projection of the landmass, which distorts shapes far from its center.</li><li>Two landmasses separated by a narrow strait can come to overlap.</li><li>Conflicts with PR 244, which changes the return type of compact_coverage.</li></ul>
 <h2>Update 2026-12-10: merge blockers</h2>
 <p>Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).</p>
+<h2>Update 2026-12-11: main merged after PR 244</h2>
+<p><code>compact_coverage(..., local_equal_area=True)</code> returns a <code>CompactedCoverage</code>, like the planar call; take the table with <code>.to_geodataframe()</code>. Its <code>target_areas</code> and <code>area_error_pct</code> refer to areas on the earth in square meters. With this option, <code>landmarks</code>, zero target values and regions collapsed to a point raise a <code>ValueError</code>. The compacted geometries are computed as before, so the figure is unchanged.</p>
 <div class="figure">
 <img src="fig_before_after.png" alt="The world (top) and compacted with strength 0.5 (bottom).">
 <p class="caption">The world (top) and compacted with strength 0.5 (bottom).</p>
