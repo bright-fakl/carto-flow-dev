@@ -43,7 +43,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | G14 | sphere mode of the packing and centroid layouts ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); closes PR [255](https://github.com/bright-fakl/carto-flow/pull/255) unmerged | G13 | Claude |
 | G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | G13 | Claude |
 | G16 | public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere | G13 | Claude |
-| G17 | Voronoi on the sphere: 0 to 360 longitudes and `boundary="bbox"` convergence; then an issue for run time (not yet filed) | G13 | Claude |
+| G17 | Voronoi on the sphere: 0 to 360 longitudes and `boundary="bbox"` convergence; run time is [#262](https://github.com/bright-fakl/carto-flow/issues/262) | G13 | Claude |
 
 ### D. Tile editing
 
@@ -72,6 +72,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | issue | state |
 |---|---|
 | [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | 3.0.0, work package G |
+| [#262](https://github.com/bright-fakl/carto-flow/issues/262) Voronoi on the sphere, run time | open, after the G17 fixes |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) isotile | done; closes at the release |
 | [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time | closes with the performance page |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone |
