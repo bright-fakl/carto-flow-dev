@@ -37,3 +37,10 @@ figure: fig_population.png — Sphere cells sized by population.
 ## Update 2026-12-10: merge blockers
 
 Main (with PR 240) is merged into the branch through the stack below it. The full test suite passes on all nine sphere branches merged together (2539 passed, 2 skipped, 4 xfailed).
+
+## Update 2026-12-11: brought up to date with main
+
+`create_voronoi_cartogram(..., backend=SphereBackend())` raises a `ValueError` for `landmarks`, which it dropped
+without a message after current main was merged. A region of weight zero is a polygon collapsed to a point, as in the
+plane. `plot_globe` and `to_globe_html` raised on such a polygon, for any zero-value result and also on main; this
+branch fixes that. Cells of regions with a weight above zero are unchanged.

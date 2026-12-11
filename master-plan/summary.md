@@ -72,6 +72,7 @@ Study: [sphere-cartograms-study](https://bright-fakl.github.io/carto-flow-dev/sp
 | G10 | merge blockers of the review fixed (2026-12-10): main merged into the stack, 253/254 import clash; 2539 tests pass on the merged stack. Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/) | pushed; waiting for the user to merge |
 | G11 | main merged into the sphere stack after #243 and #244 (2026-12-11); #257 conflict resolved, `local_equal_area=True` returns `CompactedCoverage` (landmarks, zero targets and point rows rejected with this option, to cover in the follow-ups) | pushed; waiting for the user to merge |
 | G11 | pole study (decisions section 6): (a) poles moved to empty places against (b) latitude-longitude grid with vertices moved on the sphere; recommends (b), about 600 lines in one PR on 248 | [report](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/); (b) chosen 2026-12-10; build after the sphere PRs are merged (Owner: you, then sphere session) |
+| G12 | 256 and 257 up to date with main and retargeted (2026-12-11). 256: `landmarks` rejected on the sphere; fixes `plot_globe`/`to_globe_html` raising on zero-value regions (on main until 256 merges). 255 is not to be merged (decision 2026-12-11) | 256, 257 ready for review |
 
 ### E. Release 3.0.0
 
