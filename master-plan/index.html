@@ -112,7 +112,7 @@
 <tr><td>D3</td><td>New repository <code>tilegram-editor</code>: generic editor, notebook, web app and MCP use cases; the host program can restrict the kinds of edit</td><td>nothing; starts when you say so</td></tr>
 </table>
 <h3>G. Sphere cartograms (<a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a>, 3.0.0)</h3>
-<p>Study: <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/">sphere-cartograms-study</a>. All three phases are implemented; merging needs your review (Owner: you).</p>
+<p>Study: <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/">sphere-cartograms-study</a>. All three phases are implemented. Reviewed 2026-12-10, changes decided in <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/">sphere-3-0-decisions</a>. Order: you review and merge 243, 244, 251; the sphere session fixes the blockers (Owner: sphere session, then you); you merge these PRs; follow-up PRs and a pole study. The &quot;after 3.0.0&quot; marks of G7 to G9 are in question: automatic projection needs those methods for world data.</p>
 <table>
 <tr><th>step</th><th>content</th><th>PR</th></tr>
 <tr><td>G1</td><td>areas on the earth: helpers and warning</td><td><a href="https://github.com/bright-fakl/carto-flow/pull/245">245</a>, <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-helpers-pr/">report</a></td></tr>
@@ -237,6 +237,7 @@
 <tr><td>12</td><td>Sphere cartograms (#89) in 3.0.0</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/sphere-cartograms-study/">sphere-cartograms-study</a></td><td>decided 2026-12-10: phases 1, 2 and 3 are part of 3.0.0</td></tr>
 <tr><td>13</td><td>Globe views for all cartogram types</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/globe-visualization-proposal/">globe-visualization-proposal</a></td><td>decided 2026-12-10: d3-geo from a CDN for the HTML globe; whole-earth symbols after S1 to S3; S1 and S3 in 3.0.0, S2, S4, S5 after</td></tr>
 <tr><td>14</td><td>Tilegram format 1.0</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/tilegram-format-1-0-decisions/">tilegram-format-1-0-decisions</a></td><td>decided 2026-12-10, one at a time: format serves a full creator and editor; no constraints, edits, scale, color or window; groups with <code>contiguous</code>; GeoJSON rings; one follow-up PR on top of 250</td></tr>
+<tr><td>15</td><td>Sphere cartograms after review</td><td><a href="https://bright-fakl.github.io/carto-flow-dev/sphere-3-0-decisions/">sphere-3-0-decisions</a></td><td>decided 2026-12-10, one at a time: <code>projection=&quot;auto&quot;</code> on every type, results in the input CRS, pole study before 3.0.0; review 243, 244, 251 first</td></tr>
 </table>
 
 <a class="back" href="../index.html">&larr; back to index</a>

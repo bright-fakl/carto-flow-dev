@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Sphere cartograms in 3.0.0: decisions&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Sphere cartograms in 3.0.0: decisions&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-cartograms-study/index.html">&quot;Cartograms on the sphere&quot;</a> <span class="meta">(exploration)</span><br><a href="../sphere-helpers-pr/index.html">&quot;Areas on the earth: equal-area helpers (sphere cartograms, phase 1)&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-per-region-pr/index.html">&quot;Areas on the earth: one projection per region (sphere cartograms, phase 2)&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-flow-pr/index.html">&quot;Flow cartogram on the sphere (sphere cartograms, phase 3)&quot;</a> <span class="meta">(pr)</span><br><a href="../globe-visualization-proposal/index.html">&quot;Plan: globe views for every cartogram type&quot;</a> <span class="meta">(proposal)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
+<dt>Created</dt><dd>2026-12-10 23:50</dd>
+<dt>Inputs</dt><dd>review of carto-flow PRs 245, 246, 248 and 252 to 257 (review.md in this folder); decisions made by the user one at a time on 2026-12-10.</dd>
+</dl>
+<p class="desc">Decisions after the review of the sphere PRs; automatic projection, result coordinates, public helpers, Voronoi, large regions, the poles, defects and merge order.</p>
+<p>Where this page differs from earlier pages or review.md, this page counts.</p>
+<h2>1. How a computation is projected</h2>
+<p>One argument <code>projection=</code> on every cartogram type replaces <code>MorphOptions(domain=&quot;sphere&quot;)</code>, <code>local_equal_area=True</code>, <code>layout=&quot;sphere&quot;</code> and <code>backend=SphereBackend()</code> as ways to ask for the sphere. Tuning still goes in options and backend objects.</p>
+<table>
+<tr><th>value</th><th>meaning</th></tr>
+<tr><td><code>&quot;auto&quot;</code> (default)</td><td>carto-flow decides</td></tr>
+<tr><td><code>None</code></td><td>compute on the coordinates as given</td></tr>
+<tr><td>an equal-area CRS</td><td>compute in it</td></tr>
+<tr><td><code>&quot;sphere&quot;</code></td><td>whole-earth method</td></tr>
+</table>
+<p><code>&quot;auto&quot;</code>: nothing is done if there is no CRS or the CRS is equal-area over the data (the existing check). Otherwise the smallest cap on the globe that holds the data is found; up to a radius of 80 degrees a centered equal-area projection is used, above that the sphere method. The result records what was used in <code>result.projection</code>. Equal-area input is computed exactly as before.</p>
+<p>Measured cap radii (bundled data): contiguous US 21, South America 34, Africa 40, North America 50, Asia 58, Europe with Russia and French Guiana 68, Asia and Europe 94, Africa, Europe and Asia 97, world 176 degrees. The mean of the vertices is not a usable center (it gives 86 for Europe).</p>
+<p>To test: border mismatches after reprojection, options given as distances (they are in the internal projection&#x27;s meters), and cartograms near the limit.</p>
+<h2>2. Coordinates of results</h2>
+<ul><li><code>to_geodataframe</code>, <code>to_geojson</code>, <code>get_geometry</code>: the CRS of the input.</li><li><code>plot()</code> and animations: equal-area by default (the input&#x27;s if it is equal-area, else the computation&#x27;s; Equal Earth for the whole earth).</li><li><code>plot()</code> and animations also take <code>projection=</code>: any CRS, including one that is not equal-area, without a warning; <code>None</code> draws raw coordinates. The documentation says that areas in such a view are not proportional.</li><li><code>result.projection</code> replaces the <code>domain</code> and <code>geodesic</code> flags. The plot function returns the projection of the axes.</li></ul>
+<h2>3. Public helpers</h2>
+<p>Public: <code>plot_globe</code>, <code>to_globe_html</code>, <code>equal_area_crs</code>, <code>geodesic_area</code>. Private: <code>to_lonlat</code>, <code>check_geodesic_areas</code>, <code>AreaCheck</code>, <code>area_distortion</code>, the exports of the flow sphere module, <code>Layout.input_frame</code>. <code>globe</code> and <code>globe_html</code> become one module.</p>
+<h2>4. Voronoi on the sphere</h2>
+<p>Fix before 3.0.0: 0 to 360 longitudes (mean error 32 % against 0.17 %), and the divergence of weighted <code>boundary=&quot;bbox&quot;</code> with few regions (48 % to 78 %, overlapping cells). If the second cannot be fixed, that combination raises. Open a follow-up issue to bring down the run time (65 s for the world; 427 s with <code>bbox</code>).</p>
+<h2>5. Regions larger than a hemisphere</h2>
+<p><code>geodesic_area</code> returns the correct area. Noncontiguous, partition and dot density raise an error that names the region and suggests splitting it. Test flow, symbols, Voronoi and compaction with such a region: a correct result or a clear error.</p>
+<h2>6. The poles</h2>
+<p>The sphere flow method must work well for regions around the poles. A study comes before any code change, comparing (a) placing the method&#x27;s poles where there is no land and (b) a solver without the pole problem, for example spherical harmonics or two overlapping grids.</p>
+<p>Test cases: world countries with Antarctica by population; a map of the whole sphere with a region on each pole; a region that has to grow a lot at a pole and one that has to shrink a lot. To pass: polar regions reach their targets about as well as others, shapes do not turn into strips, run time stays comparable. The user decides from a report with figures; the general solver wins if it passes at acceptable cost. The whole-earth flow cartogram holds up 3.0.0.</p>
+<p>The wrong velocity in the pole rows (about 68 %) is covered by the study; it needs its own fix only if the current solver is kept.</p>
+<h2>7. Plain defects</h2>
+<ul><li>The conversion to longitude and latitude breaks neighbors apart by rounding (Africa: invalid coverage rows 4 to 18): give shared borders identical points.</li><li>The same conversion without splitting drops a hole that surrounds a pole.</li><li>pyproj is called with 1-element arrays (NumPy deprecation).</li><li>Compaction may build <code>+rf=0</code> for a spherical datum: test, then fix.</li><li>Move the helpers that compaction, Voronoi and symbols import from the flow module to <code>geo_utils</code>.</li><li>Use one earth model: the authalic sphere, with latitudes converted.</li><li>Clearer error for <code>equal_area_crs(data=world)</code>; no CRS named <code>unknown</code>.</li><li>Each change documents its own limits; correct the outdated statements in the globe guide.</li></ul>
+<h2>8. Order</h2>
+<ol><li>The user reviews and merges #243, #244 and #251.</li><li>The sphere session fixes only the blockers in the existing PRs: the <code>_default_view</code> import that breaks 253 with 254, and the conflicts.</li><li>The user merges the sphere PRs from #245 up, with a light review.</li><li>Follow-up PRs, reviewed in full: projection argument, coordinates and plotting; public helpers and plain defects; Voronoi and large regions.</li><li>The pole study runs alongside, in a separate agent or session.</li></ol>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
