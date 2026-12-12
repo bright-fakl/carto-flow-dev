@@ -46,9 +46,11 @@ for key in ("raw_lo", "raw_up", "avg", "sum"):
 print(f"   weights lower {e['w_lo'][0]:.2f} upper {e['w_up'][0]:.2f}")
 
 def arrows(ax, P, V, scale, title, xlim, ylim):
+    """arrow length in map units = V / scale; the reference arrow under every panel has length 2 in V"""
     M.draw(ax, geoms[:2], ["#9ecae1", "#fdae6b"], lw=0.5)
-    ax.quiver(P[:, 0], P[:, 1], V[:, 0], V[:, 1], scale=scale, scale_units="xy", angles="xy", width=0.0022, color="black")
+    q = ax.quiver(P[:, 0], P[:, 1], V[:, 0], V[:, 1], scale=scale, scale_units="xy", angles="xy", width=0.0022, color="black")
     ax.set_xlim(*xlim); ax.set_ylim(*ylim); ax.set_title(title, fontsize=12)
+    ax.quiverkey(q, 0.78, 0.028, 2.0, "velocity 2", labelpos="E", coordinates="axes")
 
 def grid(xlim, ylim, nx, ny):
     X, Y = np.meshgrid(np.linspace(*xlim, nx), np.linspace(*ylim, ny))
@@ -74,6 +76,7 @@ for ax, key, title in zip(axs.ravel(), ("raw_lo", "raw_up", "loc_lo", "loc_up", 
                           ("Lower comb: scaling field", "Upper comb: scaling field", "Lower comb: field x weight", "Upper comb: field x weight",
                            "Weighted average", "Simple sum"), strict=True):
     arrows(ax, P, E[key], 14.0, title, xl, yl)
+fig.suptitle("Zoomed: arrows are drawn 3.5 times shorter per unit of velocity than on the whole combs")
 plt.tight_layout(); plt.savefig("fields_tooth.png", dpi=90, bbox_inches="tight"); plt.close()
 
 # --- what moves the vertices in the first iteration of the combined loop
@@ -98,8 +101,9 @@ normal = morph_step(values, td)
 v, w = fields(P)
 group = sum(w[k][:, None] * (np.exp(rate[k] / 50) - 1) * (P - cen[k]) for k in range(len(comps))) / sum(w)[:, None]
 fig, axs = plt.subplots(1, 3, figsize=(19, 6))
-for ax, V_, title in zip(axs, (group, within, normal), ("Combined loop: blended scaling, one iteration",
+for ax, V_, title in zip(axs, (group, within, normal), ("Combined loop: blended scaling",
                          "Combined loop: morph field within each group (zero here)", "Normal morph field (takes over in test 9)"), strict=True):
-    arrows(ax, P, V_, 0.05, title, xl, yl)
+    arrows(ax, P, 50 * V_, 4.0, title, xl, yl)
+fig.suptitle("First iteration, as velocity (movement x 50); same arrow scale as the field figure of the whole combs")
 plt.tight_layout(); plt.savefig("fields_loop.png", dpi=90, bbox_inches="tight"); plt.close()
 print("largest movement in one iteration: scaling %.3f, within-group morph %.3f, normal morph %.3f" % tuple(np.linalg.norm(x, axis=1).max() for x in (group, within, normal)))

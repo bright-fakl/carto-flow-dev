@@ -206,6 +206,9 @@ alternate, and under a continuous field they cannot pass each other. At a point 
 | Upper comb (shrinks about its center at height 5.1) | 2.2 inward | 0.9 up |
 | Weighted average (both weights 0.91) | 0.07 outward | 0.75 up |
 
+Every panel has a reference arrow of velocity 2. The whole-comb figure and the one-iteration figure use the same
+arrow scale; the zoom around one tooth draws arrows 3.5 times shorter per unit of velocity.
+
 The fields of the two combs, each times its weight, and their average and sum:
 
 ![Scaling fields of the two combs, weighted fields, average and sum](fields_combs.png)
