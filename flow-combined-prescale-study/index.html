@@ -307,6 +307,28 @@
 </div>
 <p>On the combs the two are nearly the same: across the gaps of 0.1 and 0.3 the Gaussian&#x27;s weights are close to the power law&#x27;s, and differ mainly farther out, where both are small.</p>
 <p><strong>Conclusion.</strong> Not confirmed: no clear gain in results. The Gaussian does decay far faster, so a much shorter search radius than the 30 blending distances used here should be possible, which would make it faster. That was not measured.</p>
+<h2>Test 11: wider Gaussian drop-off</h2>
+<p><strong>Hypothesis.</strong> The drop-off is too steep for the two combs&#x27; fields to cancel.</p>
+<p><strong>Test.</strong> Gaussian widths 1, 3, 6 and 12 times that of test 10, in the combined loop.</p>
+<p><strong>Result.</strong> The fields cancel more as the width grows. On the combs with full scaling, the teeth keep much more of their width, but the lower base balloons: each comb must still reach its area, and the resizing goes into the parts far from the other comb. With turning down, the width hardly matters on the combs. World map at width 3: not converged (max error over 400%).</p>
+<div class="figure">
+<img src="fields_widths.png" alt="Comb fields at four Gaussian widths">
+<p class="caption">Test 11: comb fields at four Gaussian widths.</p>
+</div>
+<div class="figure">
+<img src="widths_combs.png" alt="Combs after the combined loop at each width">
+<p class="caption">Test 11: combs after the combined loop at each width.</p>
+</div>
+<p><strong>Conclusion.</strong> Partly confirmed: wider drop-offs cancel more, but cancellation alone leaves the area to go elsewhere.</p>
+<h2>Test 12: the whole-map morph field and the scaling fields, simply combined, in one unit</h2>
+<p><strong>Hypothesis.</strong> Where the scaling fields cancel, the morph field takes over if both are added, without turning down, and the two velocities are measured on the same scale.</p>
+<p><strong>Test.</strong> The morph field uses the whole map (not only within each group). In the loop of the earlier tests its step is rescaled to a fixed fraction of a grid cell, so its size relative to the scaling fields is arbitrary. Here the solver is given log(target area / current area) per region, which equals the divergence of a scaling field (the solver&#x27;s divergence equals its input: measured ratio 1.00), and both fields take the same fraction of it in each iteration.</p>
+<p><strong>Result.</strong> All four synthetic tests and the US converge without overlap. On the combs, widths 6 and 12 give nearly the shapes of the morph field alone. Alaska is thinned (shape score 0.03 morph alone, 0.29 with scaling, 0.88 in the combined loop of test 8): with equal strength, the morph does about half of its shrinking. The world map does not converge in 700 iterations (max error 31% at best, several hundred percent in other variants).</p>
+<div class="figure">
+<img src="matched.png" alt="Morph field alone and with the scaling fields, in one unit">
+<p class="caption">Test 12: morph field alone and with the scaling fields, in one unit.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed on the combs; not usable as it is: isolated land is still thinned and the world map fails.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>
 <h2>Open points</h2>
