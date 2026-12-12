@@ -215,7 +215,7 @@
 <tr><td>Upper comb (shrinks about its center at height 5.1)</td><td>2.2 inward</td><td>0.9 up</td></tr>
 <tr><td>Weighted average (both weights 0.91)</td><td>0.07 outward</td><td>0.75 up</td></tr>
 </table>
-<p>Every panel has a reference arrow of velocity 2. The whole-comb figure and the one-iteration figure use the same arrow scale; the zoom around one tooth draws arrows 3.5 times shorter per unit of velocity.</p>
+<p>All field figures share one arrow scale, so equal velocities have equal arrow lengths, and every panel has a reference arrow of velocity 2. The crosses mark the center each comb scales about. A scaling field grows with the distance from that center: at the bottom edge, 6 units below the upper comb&#x27;s center and 3.4 below the lower one&#x27;s, the upper comb&#x27;s own field (3.6) is nearly twice the lower comb&#x27;s (1.9).</p>
 <p>The fields of the two combs, each times its weight, and their average and sum:</p>
 <div class="figure">
 <img src="fields_combs.png" alt="Scaling fields of the two combs, weighted fields, average and sum">
@@ -291,6 +291,16 @@
 <tr><td>Gaussian twice as wide, turned down</td><td>439% / 3.0%</td><td>not converged at 700</td></tr>
 </table>
 <p>The US and the synthetic tests behave much as before; the combs still need the scaling turned down. Country shapes are similar. With the wider Gaussian, turned down, Greenland loses its shape.</p>
+<p>The comb fields with both drop-offs, whole and around one tooth:</p>
+<div class="figure">
+<img src="fields_gauss.png" alt="Comb fields with the power-law and the Gaussian drop-off">
+<p class="caption">Test 10: comb fields with the power-law and the Gaussian drop-off.</p>
+</div>
+<div class="figure">
+<img src="fields_gauss_tooth.png" alt="The same around one tooth">
+<p class="caption">Test 10: the same around one tooth.</p>
+</div>
+<p>On the combs the two are nearly the same: across the gaps of 0.1 and 0.3 the Gaussian&#x27;s weights are close to the power law&#x27;s, and differ mainly farther out, where both are small.</p>
 <p><strong>Conclusion.</strong> Not confirmed: no clear gain in results. The Gaussian does decay far faster, so a much shorter search radius than the 30 blending distances used here should be possible, which would make it faster. That was not measured.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>

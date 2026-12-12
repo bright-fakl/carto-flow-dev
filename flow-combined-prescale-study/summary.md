@@ -207,8 +207,10 @@ alternate, and under a continuous field they cannot pass each other. At a point 
 | Upper comb (shrinks about its center at height 5.1) | 2.2 inward | 0.9 up |
 | Weighted average (both weights 0.91) | 0.07 outward | 0.75 up |
 
-Every panel has a reference arrow of velocity 2. The whole-comb figure and the one-iteration figure use the same
-arrow scale; the zoom around one tooth draws arrows 3.5 times shorter per unit of velocity.
+All field figures share one arrow scale, so equal velocities have equal arrow lengths, and every panel has a
+reference arrow of velocity 2. The crosses mark the center each comb scales about. A scaling field grows with the
+distance from that center: at the bottom edge, 6 units below the upper comb's center and 3.4 below the lower
+one's, the upper comb's own field (3.6) is nearly twice the lower comb's (1.9).
 
 The fields of the two combs, each times its weight, and their average and sum:
 
@@ -317,6 +319,15 @@ distance) is replaced by `exp(-(d / s)^2)`, with `s` chosen so that both fall to
 The US and the synthetic tests behave much as before; the combs still need the scaling turned down. Country shapes
 are similar. With the wider Gaussian, turned down, Greenland loses its shape.
 
+The comb fields with both drop-offs, whole and around one tooth:
+
+![Comb fields with the power-law and the Gaussian drop-off](fields_gauss.png)
+
+![The same around one tooth](fields_gauss_tooth.png)
+
+On the combs the two are nearly the same: across the gaps of 0.1 and 0.3 the Gaussian's weights are close to the
+power law's, and differ mainly farther out, where both are small.
+
 **Conclusion.** Not confirmed: no clear gain in results. The Gaussian does decay far faster, so a much shorter search
 radius than the 30 blending distances used here should be possible, which would make it faster. That was not
 measured.
@@ -352,6 +363,8 @@ figure: combs.png — Test 6: interlocking combs; top, the earlier case (gaps 0.
 figure: trace.png — Test 7: the combs under blending, step by step.
 figure: fields_combs.png — Test 7: each comb's scaling field, raw and weighted, with their average and sum.
 figure: fields_tooth.png — Test 7: the same fields around one tooth and its two gaps.
+figure: fields_gauss.png — Test 10: comb fields with the power-law and the Gaussian drop-off.
+figure: fields_gauss_tooth.png — Test 10: the same around one tooth.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

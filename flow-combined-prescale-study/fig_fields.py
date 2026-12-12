@@ -24,69 +24,83 @@ print(f"blending distance {ell:.3f}")
 for name, k in (("lower", LO), ("upper", UP)):
     print(f"{name}: center ({cen[k][0]:.2f}, {cen[k][1]:.2f}), rate {rate[k]:+.3f}, target length factor {np.exp(rate[k]):.2f}")
 
-def fields(P):
-    """raw field and weight of every group at the points P"""
+def fields(P, shape="power"):
+    """raw field and weight of every group at the points P; shape of the drop-off: "power" or "gauss" """
     pts = shapely.points(P)
     v = [rate[k] * (P - cen[k]) for k in range(len(comps))]
-    w = [(ell**2 / (shapely.distance(union[k], pts) ** 2 + ell**2)) ** 2 for k in range(len(comps))]
+    d = [shapely.distance(union[k], pts) for k in range(len(comps))]
+    if shape == "power":
+        w = [(ell**2 / (dk**2 + ell**2)) ** 2 for dk in d]
+    else:  # the Gaussian of test 10: one half at the same distance as the power law
+        w = [np.exp(-((dk / (0.773 * ell)) ** 2)) for dk in d]
     return v, w
 
-def evaluate(P):
-    v, w = fields(P)
+def evaluate(P, shape="power"):
+    v, w = fields(P, shape)
     num = sum(wk[:, None] * vk for wk, vk in zip(w, v, strict=True))
     den = sum(w)
     return dict(raw_lo=v[LO], raw_up=v[UP], loc_lo=w[LO][:, None] * v[LO], loc_up=w[UP][:, None] * v[UP],
-                avg=num / den[:, None], sum=num, w_lo=w[LO], w_up=w[UP])
+                avg=num / np.maximum(den, 1e-300)[:, None], sum=num, w_lo=w[LO], w_up=w[UP])
 
 probe = np.array([[9.05, 3.5]])
-e = evaluate(probe)
-print("at (9.05, 3.5), middle of the outermost right gap:")
-for key in ("raw_lo", "raw_up", "avg", "sum"):
-    print(f"   {key:7s} ({e[key][0, 0]:+.2f}, {e[key][0, 1]:+.2f})")
-print(f"   weights lower {e['w_lo'][0]:.2f} upper {e['w_up'][0]:.2f}")
+for shape in ("power", "gauss"):
+    e = evaluate(probe, shape)
+    print(f"{shape} at (9.05, 3.5): weights {e['w_lo'][0]:.2f} {e['w_up'][0]:.2f}, average ({e['avg'][0, 0]:+.2f}, {e['avg'][0, 1]:+.2f}), sum ({e['sum'][0, 0]:+.2f}, {e['sum'][0, 1]:+.2f})")
 
-def arrows(ax, P, V, scale, title, xlim, ylim):
-    """arrow length in map units = V / scale; the reference arrow under every panel has length 2 in V"""
+# One arrow scale for every panel of every figure, in units of velocity per inch of paper, so that equal velocities
+# have equal arrow lengths also between figures and zooms.
+PER_INCH = 9.0
+
+def arrows(ax, P, V, title, xlim, ylim):
     M.draw(ax, geoms[:2], ["#9ecae1", "#fdae6b"], lw=0.5)
-    q = ax.quiver(P[:, 0], P[:, 1], V[:, 0], V[:, 1], scale=scale, scale_units="xy", angles="xy", width=0.0022, color="black")
+    q = ax.quiver(P[:, 0], P[:, 1], V[:, 0], V[:, 1], scale=PER_INCH, scale_units="inches", units="inches", width=0.011,
+                  angles="xy", color="black")
+    for k, color in ((LO, "#08519c"), (UP, "#a63603")):
+        ax.plot(*cen[k], marker="X", ms=11, mfc=color, mec="white", zorder=5)
     ax.set_xlim(*xlim); ax.set_ylim(*ylim); ax.set_title(title, fontsize=12)
-    ax.quiverkey(q, 0.78, 0.028, 2.0, "velocity 2", labelpos="E", coordinates="axes")
+    ax.quiverkey(q, 0.8, 0.03, 2.0, "velocity 2", labelpos="E", coordinates="axes")
 
 def grid(xlim, ylim, nx, ny):
     X, Y = np.meshgrid(np.linspace(*xlim, nx), np.linspace(*ylim, ny))
     return np.column_stack([X.ravel(), Y.ravel()])
 
-# --- whole combs
-xl, yl = (-1.5, 11.5), (-1.5, 9.5)
-P = grid((-0.9, 10.9), (-0.9, 8.9), 25, 21)
-E = evaluate(P)
-fig, axs = plt.subplots(2, 3, figsize=(19, 11.5))
-for ax, key, title in zip(axs.ravel(), ("raw_lo", "raw_up", "avg", "loc_lo", "loc_up", "sum"),
-                          ("Lower comb: scaling field (grows)", "Upper comb: scaling field (shrinks)", "Weighted average (used in the prototypes)",
-                           "Lower comb: field x weight", "Upper comb: field x weight", "Simple sum of the two weighted fields"), strict=True):
-    arrows(ax, P, E[key], 4.0, title, xl, yl)
-plt.tight_layout(); plt.savefig("fields_combs.png", dpi=90, bbox_inches="tight"); plt.close()
+def save(fig, name, note):
+    fig.suptitle(note + "  Crosses: the center each comb scales about (blue lower, orange upper). One arrow scale in all figures.", fontsize=12)
+    fig.tight_layout(rect=(0, 0, 1, 0.98)); fig.savefig(name, dpi=90); plt.close(fig)
 
-# --- one tooth pair and its two gaps
-xl, yl = (6.9, 10.4), (2.6, 4.4)
-P = grid((7.0, 10.3), (2.8, 4.2), 45, 6)
-E = evaluate(P)
-fig, axs = plt.subplots(3, 2, figsize=(17, 13.5))
-for ax, key, title in zip(axs.ravel(), ("raw_lo", "raw_up", "loc_lo", "loc_up", "avg", "sum"),
-                          ("Lower comb: scaling field", "Upper comb: scaling field", "Lower comb: field x weight", "Upper comb: field x weight",
-                           "Weighted average", "Simple sum"), strict=True):
-    arrows(ax, P, E[key], 14.0, title, xl, yl)
-fig.suptitle("Zoomed: arrows are drawn 3.5 times shorter per unit of velocity than on the whole combs")
-plt.tight_layout(); plt.savefig("fields_tooth.png", dpi=90, bbox_inches="tight"); plt.close()
+WIDE = 19  # every figure has this width in inches
+PARTS = (("loc_lo", "Lower comb: field x weight"), ("loc_up", "Upper comb: field x weight"), ("avg", "Weighted average"), ("sum", "Simple sum"))
+whole = dict(xlim=(-1.8, 11.8), ylim=(-1.8, 9.8))
+P = grid((-0.9, 10.9), (-0.9, 8.9), 25, 21)
+tooth = dict(xlim=(6.9, 10.4), ylim=(2.6, 4.4))
+Q = grid((7.0, 10.3), (2.8, 4.2), 24, 6)
+
+# --- power law: whole combs, and one tooth pair with its two gaps
+for name, pts, lim, cols, rows, size, note in (
+        ("fields_combs.png", P, whole, 3, ("raw_lo", "raw_up", "avg", "loc_lo", "loc_up", "sum"), (WIDE, 11.5), "Power-law drop-off."),
+        ("fields_tooth.png", Q, tooth, 2, ("raw_lo", "raw_up", "loc_lo", "loc_up", "avg", "sum"), (WIDE, 15), "Power-law drop-off, around one tooth.")):
+    E = evaluate(pts)
+    titles = dict(PARTS, raw_lo="Lower comb: scaling field (grows)", raw_up="Upper comb: scaling field (shrinks)")
+    fig, axs = plt.subplots(6 // cols, cols, figsize=size)
+    for ax, key in zip(axs.ravel(), rows, strict=True):
+        arrows(ax, pts, E[key], titles[key], **lim)
+    save(fig, name, note)
+
+# --- the two drop-offs side by side
+for name, pts, lim, height, note in (("fields_gauss.png", P, whole, 29, "Power law (left) and Gaussian (right)."),
+                                     ("fields_gauss_tooth.png", Q, tooth, 20, "Power law (left) and Gaussian (right), around one tooth.")):
+    fig, axs = plt.subplots(len(PARTS), 2, figsize=(WIDE, height))
+    for j, (shape, label) in enumerate((("power", "power law"), ("gauss", "Gaussian"))):
+        E = evaluate(pts, shape)
+        for i, (key, title) in enumerate(PARTS):
+            arrows(axs[i, j], pts, E[key], f"{title}, {label}", **lim)
+    save(fig, name, note)
 
 # --- what moves the vertices in the first iteration of the combined loop
 opts = MorphOptions()
 g = opts.get_grid(opts._calculate_bounds_from_geometries(geoms))
 V = np.array([values[list(c)].sum() for c in comps]); A = np.array([areas[list(c)].sum() for c in comps])
 vc = VelocityComputerFFTW(g, Dx=opts.Dx, Dy=opts.Dy)
-xl, yl = (-1.5, 11.5), (-1.5, 9.5)
-P = grid((-0.9, 10.9), (-0.9, 8.9), 25, 21)
-
 def morph_step(column, mean_density):
     """movement of the points P in one iteration of the morph, for the given values and reference density"""
     vx, vy = vc.compute(compute_density_field_from_geometries(geoms, column, g, mean_density))
@@ -100,10 +114,9 @@ within = morph_step(np.array([values[i] / (V[group_of[i]] / A[group_of[i]]) for 
 normal = morph_step(values, td)
 v, w = fields(P)
 group = sum(w[k][:, None] * (np.exp(rate[k] / 50) - 1) * (P - cen[k]) for k in range(len(comps))) / sum(w)[:, None]
-fig, axs = plt.subplots(1, 3, figsize=(19, 6))
-for ax, V_, title in zip(axs, (group, within, normal), ("Combined loop: blended scaling",
+fig, axs = plt.subplots(1, 3, figsize=(WIDE, 6.3))
+for ax, V_, title in zip(axs, (group, within, normal), ("Combined loop: blended scaling (power law)",
                          "Combined loop: morph field within each group (zero here)", "Normal morph field (takes over in test 9)"), strict=True):
-    arrows(ax, P, 50 * V_, 4.0, title, xl, yl)
-fig.suptitle("First iteration, as velocity (movement x 50); same arrow scale as the field figure of the whole combs")
-plt.tight_layout(); plt.savefig("fields_loop.png", dpi=90, bbox_inches="tight"); plt.close()
+    arrows(ax, P, 50 * V_, title, **whole)  # one iteration is 1/50 of the unit time of the scaling rates
+save(fig, "fields_loop.png", "First iteration, as velocity (movement x 50).")
 print("largest movement in one iteration: scaling %.3f, within-group morph %.3f, normal morph %.3f" % tuple(np.linalg.norm(x, axis=1).max() for x in (group, within, normal)))
