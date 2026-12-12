@@ -366,13 +366,44 @@ is given log(target area / current area) per region, which equals the divergence
 divergence equals its input: measured ratio 1.00), and both fields take the same fraction of it in each iteration.
 
 **Result.** All four synthetic tests and the US converge without overlap. On the combs, widths 6 and 12 give nearly the
-shapes of the morph field alone. Alaska is thinned (shape score 0.03 morph alone, 0.29 with scaling, 0.88 in the
-combined loop of test 8): with equal strength, the morph does about half of its shrinking. The world map does not
-converge in 700 iterations (max error 31% at best, several hundred percent in other variants).
+shapes of the morph field alone.
 
 ![Morph field alone and with the scaling fields, in one unit](matched.png)
 
-**Conclusion.** Confirmed on the combs; not usable as it is: isolated land is still thinned and the world map fails.
+Alaska has to shrink to about 1.5% of its input area. It is thinned (shape score 0.03 morph alone, 0.29 with scaling,
+0.88 in the combined loop of test 8): with equal strength, the morph does about half of its shrinking.
+
+![Alaska: input outline over the three results](alaska.png)
+
+World map (flat, by population), up to 2000 iterations:
+
+| Variant | Converged | Iterations | Max error | Mean error |
+|---|---|---|---|---|
+| morph field alone (this study's step rule) | no, still improving | 2000 | 7,700% | 8.1% |
+| with averaged scaling, width x1 | yes | 1510 | 10.0% | 0.47% |
+| with averaged scaling, width x6 | no, still improving | 2000 | 198% | 1.9% |
+
+The morph alone is held back by the French Southern and Antarctic Lands (population 140), 78 times their target area at
+the end. The converged run has no overlapping pairs and 3 invalid polygons; Russia and Canada keep little of their shape
+(score 0.14 and 0.13).
+
+![World: area error per iteration](history_world.png)
+
+![World: input and the converged result](matched_world.png)
+
+For comparison, the library's morph on the same case does not converge with any of these options:
+
+| Library options | Status | Iterations | Max error |
+|---|---|---|---|
+| default | completed | 500 | 5,800% |
+| n_iter=2000 | stalled | 690 | 4,100% |
+| grid=512, n_iter=2000 | stalled | 1560 | 830% |
+| dt=0.1, n_iter=2000 | stalled | 1460 | 1,700% |
+| prescale_components | stalled | 150 | 4,900% |
+| high-quality preset | completed | 1000 | 1,800% |
+
+**Conclusion.** Confirmed on the combs, and width x1 converges on the world map, where the library's morph does not.
+Isolated land is still thinned.
 
 ## Where this stands
 
@@ -411,6 +442,9 @@ figure: fields_gauss_tooth.png — Test 10: the same around one tooth.
 figure: fields_widths.png — Test 11: comb fields at four Gaussian widths.
 figure: widths_combs.png — Test 11: combs after the combined loop at each width.
 figure: matched.png — Test 12: morph field alone and with the scaling fields, in one unit.
+figure: alaska.png — Test 12: Alaska, input outline over three results.
+figure: history_world.png — Test 12: world area error per iteration.
+figure: matched_world.png — Test 12: world, input and converged result.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

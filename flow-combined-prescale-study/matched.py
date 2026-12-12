@@ -52,6 +52,7 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
     l2m, l2x = math.log2(1 + mean_tol), math.log2(1 + max_tol)
 
     best = None
+    hist = []
     vmax0 = None
     n_group = 0
     alpha = np.ones(G)  # how much of its own scaling a group gets (1: all, 0: none, plain morph)
@@ -60,6 +61,8 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
         areas = shapely.area(cur)
         err = np.abs(np.log2(np.maximum(areas, 1e-12) / np.maximum(target, 1e-12)))[values > 0]
         score = max(err.mean() / l2m, err.max() / l2x)
+        worst = np.flatnonzero(values > 0)[err.argmax()]
+        hist.append((float(2 ** err.max() - 1) * 100, float(2 ** err.mean() - 1) * 100, int(worst), float(areas[worst] / target[worst])))
         if best is None or score < best[0]:
             best = (score, it, X[:n_land].copy(), float(2 ** err.max() - 1) * 100, float(2 ** err.mean() - 1) * 100)
         if score < 1:
@@ -141,5 +144,5 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
         X = X + inner + move
 
     out = list(shapely.from_ragged_array(gtype, best[2], offsets))
-    return out, dict(iterations=it + 1, best_iteration=best[1], converged=best[0] < 1, alpha=alpha.round(2), group_steps=n_group, max_err=best[3], mean_err=best[4],
+    return out, dict(iterations=it + 1, best_iteration=best[1], converged=best[0] < 1, alpha=alpha.round(2), group_steps=n_group, hist=hist, max_err=best[3], mean_err=best[4],
                      seconds=time.perf_counter() - t0)

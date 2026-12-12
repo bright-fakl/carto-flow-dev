@@ -323,12 +323,43 @@
 <h2>Test 12: the whole-map morph field and the scaling fields, simply combined, in one unit</h2>
 <p><strong>Hypothesis.</strong> Where the scaling fields cancel, the morph field takes over if both are added, without turning down, and the two velocities are measured on the same scale.</p>
 <p><strong>Test.</strong> The morph field uses the whole map (not only within each group). In the loop of the earlier tests its step is rescaled to a fixed fraction of a grid cell, so its size relative to the scaling fields is arbitrary. Here the solver is given log(target area / current area) per region, which equals the divergence of a scaling field (the solver&#x27;s divergence equals its input: measured ratio 1.00), and both fields take the same fraction of it in each iteration.</p>
-<p><strong>Result.</strong> All four synthetic tests and the US converge without overlap. On the combs, widths 6 and 12 give nearly the shapes of the morph field alone. Alaska is thinned (shape score 0.03 morph alone, 0.29 with scaling, 0.88 in the combined loop of test 8): with equal strength, the morph does about half of its shrinking. The world map does not converge in 700 iterations (max error 31% at best, several hundred percent in other variants).</p>
+<p><strong>Result.</strong> All four synthetic tests and the US converge without overlap. On the combs, widths 6 and 12 give nearly the shapes of the morph field alone.</p>
 <div class="figure">
 <img src="matched.png" alt="Morph field alone and with the scaling fields, in one unit">
 <p class="caption">Test 12: morph field alone and with the scaling fields, in one unit.</p>
 </div>
-<p><strong>Conclusion.</strong> Confirmed on the combs; not usable as it is: isolated land is still thinned and the world map fails.</p>
+<p>Alaska has to shrink to about 1.5% of its input area. It is thinned (shape score 0.03 morph alone, 0.29 with scaling, 0.88 in the combined loop of test 8): with equal strength, the morph does about half of its shrinking.</p>
+<div class="figure">
+<img src="alaska.png" alt="Alaska: input outline over the three results">
+<p class="caption">Test 12: Alaska, input outline over three results.</p>
+</div>
+<p>World map (flat, by population), up to 2000 iterations:</p>
+<table>
+<tr><th>Variant</th><th>Converged</th><th>Iterations</th><th>Max error</th><th>Mean error</th></tr>
+<tr><td>morph field alone (this study&#x27;s step rule)</td><td>no, still improving</td><td>2000</td><td>7,700%</td><td>8.1%</td></tr>
+<tr><td>with averaged scaling, width x1</td><td>yes</td><td>1510</td><td>10.0%</td><td>0.47%</td></tr>
+<tr><td>with averaged scaling, width x6</td><td>no, still improving</td><td>2000</td><td>198%</td><td>1.9%</td></tr>
+</table>
+<p>The morph alone is held back by the French Southern and Antarctic Lands (population 140), 78 times their target area at the end. The converged run has no overlapping pairs and 3 invalid polygons; Russia and Canada keep little of their shape (score 0.14 and 0.13).</p>
+<div class="figure">
+<img src="history_world.png" alt="World: area error per iteration">
+<p class="caption">Test 12: world area error per iteration.</p>
+</div>
+<div class="figure">
+<img src="matched_world.png" alt="World: input and the converged result">
+<p class="caption">Test 12: world, input and converged result.</p>
+</div>
+<p>For comparison, the library&#x27;s morph on the same case does not converge with any of these options:</p>
+<table>
+<tr><th>Library options</th><th>Status</th><th>Iterations</th><th>Max error</th></tr>
+<tr><td>default</td><td>completed</td><td>500</td><td>5,800%</td></tr>
+<tr><td>n_iter=2000</td><td>stalled</td><td>690</td><td>4,100%</td></tr>
+<tr><td>grid=512, n_iter=2000</td><td>stalled</td><td>1560</td><td>830%</td></tr>
+<tr><td>dt=0.1, n_iter=2000</td><td>stalled</td><td>1460</td><td>1,700%</td></tr>
+<tr><td>prescale_components</td><td>stalled</td><td>150</td><td>4,900%</td></tr>
+<tr><td>high-quality preset</td><td>completed</td><td>1000</td><td>1,800%</td></tr>
+</table>
+<p><strong>Conclusion.</strong> Confirmed on the combs, and width x1 converges on the world map, where the library&#x27;s morph does not. Isolated land is still thinned.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>
 <h2>Open points</h2>
