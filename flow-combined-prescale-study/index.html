@@ -235,6 +235,11 @@
 <img src="trace.png" alt="Blended pre-scaling of the combs, step by step">
 <p class="caption">Test 7: the combs under blending, step by step.</p>
 </div>
+<p>Averaging the two full fields, without any drop-off, cancels the two rates (+0.55 and -0.60) almost completely and leaves a nearly uniform drift upward, which would move both combs without deforming them. With a Gaussian drop-off, each field is nearly gone on the other comb, so little is left to cancel there.</p>
+<div class="figure">
+<img src="fields_simple.png" alt="Full fields, Gaussian-localized fields, and the plain average of each pair">
+<p class="caption">Test 7: full and Gaussian-localized comb fields, and the plain average of each pair.</p>
+</div>
 <p><strong>Conclusion.</strong> Rejected. The fields cancel only horizontally, and fully only at zero distance: each coast gives its own group more weight than the other. Each tooth has a narrow gap on one side and a wide one on the other, so one face is largely cancelled and the other moves freely. The free parts keep scaling until the group reaches its target area, so the area errors look good while the shapes are ruined. It fails with and without push.</p>
 <p>For interlocked combs the best a pre-scaling can do is nothing, leaving the resizing to the morph. Backing the upper comb out would keep both shapes, at the price of the arrangement.</p>
 <h2>Test 8: one combined loop without a contact check</h2>

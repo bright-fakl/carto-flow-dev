@@ -96,6 +96,16 @@ for name, pts, lim, height, note in (("fields_gauss.png", P, whole, 29, "Power l
             arrows(axs[i, j], pts, E[key], f"{title}, {label}", **lim)
     save(fig, name, note)
 
+# --- the two combs only: full fields and Gaussian-localized fields, each with their plain average (no normalization)
+E = evaluate(P, "gauss")
+lo, up, glo, gup = E["raw_lo"], E["raw_up"], E["loc_lo"], E["loc_up"]
+fig, axs = plt.subplots(2, 3, figsize=(WIDE, 12.6))
+for ax, V_, title in zip(axs.ravel(), (lo, up, (lo + up) / 2, glo, gup, (glo + gup) / 2), (
+        "Lower comb: full scaling field", "Upper comb: full scaling field", "Average of the two full fields",
+        "Lower comb: Gaussian drop-off", "Upper comb: Gaussian drop-off", "Average of the two Gaussian fields"), strict=True):
+    arrows(ax, P, V_, title, **whole)
+save(fig, "fields_simple.png", "Full fields (top) and with a Gaussian drop-off (bottom).")
+
 # --- what moves the vertices in the first iteration of the combined loop
 opts = MorphOptions()
 g = opts.get_grid(opts._calculate_bounds_from_geometries(geoms))

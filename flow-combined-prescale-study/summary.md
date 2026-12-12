@@ -228,6 +228,12 @@ only the blended scaling moves the vertices:
 
 ![Blended pre-scaling of the combs, step by step](trace.png)
 
+Averaging the two full fields, without any drop-off, cancels the two rates (+0.55 and -0.60) almost completely and
+leaves a nearly uniform drift upward, which would move both combs without deforming them. With a Gaussian drop-off,
+each field is nearly gone on the other comb, so little is left to cancel there.
+
+![Full fields, Gaussian-localized fields, and the plain average of each pair](fields_simple.png)
+
 **Conclusion.** Rejected. The fields cancel only horizontally, and fully only at zero distance: each coast gives its
 own group more weight than the other. Each tooth has a narrow gap on one side and a wide one on the other, so one
 face is largely cancelled and the other moves freely. The free parts keep scaling until the group reaches its
@@ -361,6 +367,7 @@ figure: world_push.png — Test 4: blending with and without the push, with coun
 figure: final.png — Test 5: both versions optimized; world, country shapes and combs.
 figure: combs.png — Test 6: interlocking combs; top, the earlier case (gaps 0.1 and 0.3); bottom, every gap 0.02.
 figure: trace.png — Test 7: the combs under blending, step by step.
+figure: fields_simple.png — Test 7: full and Gaussian-localized comb fields, and the plain average of each pair.
 figure: fields_combs.png — Test 7: each comb's scaling field, raw and weighted, with their average and sum.
 figure: fields_tooth.png — Test 7: the same fields around one tooth and its two gaps.
 figure: fields_gauss.png — Test 10: comb fields with the power-law and the Gaussian drop-off.
