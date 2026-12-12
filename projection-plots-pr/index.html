@@ -86,22 +86,27 @@
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
 <dt>Branch</dt><dd>feat/projection-plots</dd>
 <dt>Base</dt><dd>feat/projection-argument</dd>
-<dt>Created</dt><dd>2026-12-11 05:12</dd>
+<dt>Created</dt><dd>2026-12-12 05:30</dd>
 <dt>Before</dt><dd>drawn in the input coordinates (projection=None)</dd>
-<dt>After</dt><dd>feat/projection-plots @ 6ab034a, default view</dd>
+<dt>After</dt><dd>feat/projection-plots with main of 2026-12-12 merged, default view</dd>
 <dt>Inputs</dt><dd>Natural Earth world countries; Europe without Russia, and France without French Guiana, for the per-region methods.</dd>
 </dl>
 <p class="desc">Results are drawn in an equal-area projection by default. Compare each plot with longitude and latitude.</p>
 <h2>Figures</h2>
 <h2>What to judge</h2>
-<ul><li>Default views: Equal Earth for a result computed on the sphere, otherwise the projection of the computation.</li><li>In the whole-earth flow cartogram, a few vertices that moved past longitude 180 are drawn just outside the outline.</li></ul>
+<ul><li>Default views: Equal Earth for a result computed on the sphere, otherwise the projection of the computation.</li><li>The geometry animations keep the vertices of the regions. In Equal Earth, a region of a sphere result that has moved past longitude 180 is therefore drawn outside the outline, far outside for Antarctica (left panel of the second figure). plot() no longer does this, so the last frame of an animation differs from the plot.</li></ul>
 <h2>Behavior</h2>
-<ul><li>plot() and the geometry animations take projection=: &quot;auto&quot; (default), any coordinate system, or None for that of the input.</li><li>Plot results record the coordinate system of the axes.</li><li>Field, displacement and topology plots draw the coordinates of the computation.</li></ul>
+<ul><li>plot() and the geometry animations take projection=: &quot;auto&quot; (default), any coordinate system, or None for that of the input.</li><li>plot() of a sphere flow cartogram cuts the regions at longitude 180.</li><li>Plot results record the coordinate system of the axes.</li><li>Field, displacement and topology plots draw the coordinates of the computation.</li></ul>
+<h2>Changes made while main was merged in</h2>
+<ul><li>With main, regions of the flow cartogram on the sphere move across the poles and can lie more than a full turn from the map. The vertex-by-vertex conversion drew Antarctica far outside the outline; plot() now cuts at longitude 180.</li><li>Animations of reprojected results in another view (for example projection=None) added vertices, a different number in each frame; they now keep the vertices.</li><li>Animations of sphere results in a custom projection converted through longitude and latitude split at longitude 180, and longitudes far from 0 gave infinite coordinates; they now convert vertex by vertex.</li><li>Checked with a world flow cartogram with landmarks: plot, plot_comparison, history and keyframe animations in the default view, the input system and a polar projection. animate_workflow raises for this result with linear interpolation, because Antarctica&#x27;s ring loses its closure along the pole (the same on main); interpolation=&quot;nearest&quot; works.</li><li>get_landmarks() is in the input system; no plot draws landmarks.</li></ul>
 <h2>Fix in PR 267</h2>
 <p>to_lonlat wrote holes with the same winding as the outer ring, so plots of converted polygons filled the holes (a partition plot showed only the complement). Fixed on the branch of PR 267.</p>
 <div class="figure">
 <img src="fig_plots.png" alt="Left in longitude and latitude, right the default view.">
 <p class="caption">Left in longitude and latitude, right the default view.</p>
+</div><div class="figure">
+<img src="fig_poles.png" alt="Whole-earth flow cartogram with main merged in (regions move across the poles). Left as this branch drew it before, right as plot() draws it now.">
+<p class="caption">Whole-earth flow cartogram with main merged in (regions move across the poles). Left as this branch drew it before, right as plot() draws it now.</p>
 </div>
 <a class="back" href="../index.html">&larr; back to index</a>
 

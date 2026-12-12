@@ -41,3 +41,19 @@ for row, (name, plot) in enumerate(rows.items()):
         ax.set_axis_off()
 fig.tight_layout()
 fig.savefig(HERE / "fig_plots.png", dpi=80)
+plt.close(fig)
+
+# The whole-earth flow cartogram, in which regions have moved across the poles: before, the plot converted the plane of
+# the sphere vertex by vertex (as the animations still do); after, plot() cuts the regions at longitude 180.
+import geopandas as gpd
+
+fig, axes = plt.subplots(1, 2, figsize=(18, 5.5))
+for ax, keep, label in zip(axes, [True, False], ["before: vertex by vertex", "after: cut at longitude 180, as plot() draws"]):
+    geometries = flow._view_geometries(flow._computed_geometry(), "auto", keep_vertices=keep)
+    frame = gpd.GeoDataFrame(geometry=list(geometries), crs=8857)
+    frame.plot(ax=ax, color="#9ecae1", edgecolor="#333333", linewidth=0.3)
+    ax.set_title(f"World by population, sphere, Equal Earth, {label}", fontsize=11)
+    ax.set_axis_off()
+    ax.set_aspect("equal")
+fig.tight_layout()
+fig.savefig(HERE / "fig_poles.png", dpi=90)
