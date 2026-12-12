@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-12 12:22
+date: 2026-12-12 18:25
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -502,12 +502,54 @@ World map, 2000 iterations: no variant converged (sigma 200 and 400 km, tau 0.25
 **Conclusion.** Confirmed on the small cases. Not on the world map: a threshold on the raw difference lets the extreme
 values (very small populations) count as contested from far away.
 
+## Test 16: capped difference and a finer grid
+
+**Hypothesis.** Test 15 fails on the world map because of the extreme values and because small islands are below the
+cell size.
+
+**Test.** The field uses c x tanh(rho / c) instead of rho (c = 1 or 2, or no cap), in the neighborhood form at sigma
+200 km, tau 0.5 and 2, recomputed. Grids of 256 cells (275 km on the world map) and 1024 cells (69 km). As baselines
+without a field, on the same grids: the morph alone, scaling with the morph within groups (share 0), and test 12's
+full morph plus full scaling. 2000 iterations at most.
+
+**Result.**
+
+| World map | 256 cells | 512 cells | 1024 cells |
+| --- | --- | --- | --- |
+| Morph alone | no (7,700%) | no (3,400%) | no (2,000%) |
+| Full morph + full scaling | 1510 it | 242 it | 127 it, 18 s |
+| Scaling + morph within groups | no (29%) | 538 it | 261 it |
+| Field, six variants of cap and tau | none (35% or more) | not run | all six, 235 to 1307 it |
+
+The number is the iteration at which the largest area error falls to 10%; in parentheses the best largest error of a
+run that did not converge.
+
+| 1024 cells | Overlap | Invalid regions |
+| --- | --- | --- |
+| Full morph + full scaling | 0.000002% | 1 |
+| Scaling + morph within groups | 0.05% | 17 |
+| Field | 0.3 to 1.5% | 6 to 16 |
+
+![World map on the 1024-cell grid](grid_world.png)
+
+The cap is not needed for convergence: the uncapped field also converges at 1024 cells. It lowers the damage to
+Greenland (shape 0.33 to 0.56 at tau 2) and, on the US at sigma 600 km, to Alaska (0.17 to 0.61). The synthetic cases
+converge as before with and without it. The time per iteration is about the same at 256 and 1024 cells.
+
+**Conclusion.** The grid, not the cap or the field, decides whether the world map converges. On the fine grid the
+field gives more overlap than either of the two loops without one. Canada and Russia are thinned in every variant:
+they belong to the large group, so group scaling does not act on their shrinking relative to their neighbors.
+
 ## Where this stands
 
-- **Simplest to implement:** rigid pre-scaling with the contact check, the search limit of test 5 and the fallback
-  of test 6, then the normal morph. It is the faster option and keeps group outlines.
-- **One loop without a contact solver:** the combined loop of test 9. It handles the conflicting cases and reaches a
-  lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.
+- **World map:** the full morph plus the full scaling fields (test 12), on a 1024-cell grid (test 16), converges in
+  127 iterations with almost no overlap and no contact check. It thins isolated land that would not need to be
+  thinned, Alaska most visibly on the US map.
+- **Keeping isolated land:** scaling with the morph only within groups keeps it, converges on the fine grid, and
+  leaves more overlap and invalid regions.
+- **Setting the share from the surroundings (tests 14 to 16):** works on the combs and small cases. On the world map it
+  has not given a better result than the two loops above.
+- **Rigid pre-scaling with the contact check** (tests 1 to 6) remains the option that keeps group outlines.
 
 ## Open points
 
@@ -545,6 +587,7 @@ figure: matched_world.png — Test 12: world, input and converged result.
 figure: shares_synthetic.png — Test 14: synthetic cases.
 figure: shares_world.png — Test 14: world after 2000 iterations.
 figure: gfield_combs.png — Test 15: combs with the spatial field.
+figure: grid_world.png — Test 16: world on the 1024-cell grid, with and without the field.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

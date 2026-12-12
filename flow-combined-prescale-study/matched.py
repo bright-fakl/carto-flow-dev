@@ -11,6 +11,7 @@ from prescale_flow import _boundary_points
 
 WIDTH = 1.0
 SCALE = 1.0  # 0: morph field only
+GRID = 256  # cells along the long side of the grid
 SUM = False  # add the localized scaling fields instead of averaging them
 
 
@@ -44,7 +45,7 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
     td = values.sum() / shapely.area(geoms).sum()
     target = values / td
     At = V / td
-    opts = MorphOptions()
+    opts = MorphOptions(grid=GRID)
     grid = opts.get_grid(opts._calculate_bounds_from_geometries(list(geoms)))
     vc = VelocityComputerFFTW(grid, Dx=opts.Dx, Dy=opts.Dy)
     ell_, Dc = ell * L, cut * ell * L

@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-12 12:22</dd>
+<dt>Created</dt><dd>2026-12-12 18:25</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -411,8 +411,32 @@
 <p>World map, 2000 iterations: no variant converged (sigma 200 and 400 km, tau 0.25 to 2).</p>
 <ul><li>Normalized by land, computed once: max error about 450% in all four, from the Falkland Islands (5.5 x their target). They have little land of their own, so Argentina, 288 km away, gives them share 1, and they are smaller than a grid cell (275 km), so the morph cannot shrink them.</li><li>Whole neighborhood, recomputed: max error 64% to 12,600%. Where the required changes differ by many log units, a faint contact still passes the threshold.</li></ul>
 <p><strong>Conclusion.</strong> Confirmed on the small cases. Not on the world map: a threshold on the raw difference lets the extreme values (very small populations) count as contested from far away.</p>
+<h2>Test 16: capped difference and a finer grid</h2>
+<p><strong>Hypothesis.</strong> Test 15 fails on the world map because of the extreme values and because small islands are below the cell size.</p>
+<p><strong>Test.</strong> The field uses c x tanh(rho / c) instead of rho (c = 1 or 2, or no cap), in the neighborhood form at sigma 200 km, tau 0.5 and 2, recomputed. Grids of 256 cells (275 km on the world map) and 1024 cells (69 km). As baselines without a field, on the same grids: the morph alone, scaling with the morph within groups (share 0), and test 12&#x27;s full morph plus full scaling. 2000 iterations at most.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>World map</th><th>256 cells</th><th>512 cells</th><th>1024 cells</th></tr>
+<tr><td>Morph alone</td><td>no (7,700%)</td><td>no (3,400%)</td><td>no (2,000%)</td></tr>
+<tr><td>Full morph + full scaling</td><td>1510 it</td><td>242 it</td><td>127 it, 18 s</td></tr>
+<tr><td>Scaling + morph within groups</td><td>no (29%)</td><td>538 it</td><td>261 it</td></tr>
+<tr><td>Field, six variants of cap and tau</td><td>none (35% or more)</td><td>not run</td><td>all six, 235 to 1307 it</td></tr>
+</table>
+<p>The number is the iteration at which the largest area error falls to 10%; in parentheses the best largest error of a run that did not converge.</p>
+<table>
+<tr><th>1024 cells</th><th>Overlap</th><th>Invalid regions</th></tr>
+<tr><td>Full morph + full scaling</td><td>0.000002%</td><td>1</td></tr>
+<tr><td>Scaling + morph within groups</td><td>0.05%</td><td>17</td></tr>
+<tr><td>Field</td><td>0.3 to 1.5%</td><td>6 to 16</td></tr>
+</table>
+<div class="figure">
+<img src="grid_world.png" alt="World map on the 1024-cell grid">
+<p class="caption">Test 16: world on the 1024-cell grid, with and without the field.</p>
+</div>
+<p>The cap is not needed for convergence: the uncapped field also converges at 1024 cells. It lowers the damage to Greenland (shape 0.33 to 0.56 at tau 2) and, on the US at sigma 600 km, to Alaska (0.17 to 0.61). The synthetic cases converge as before with and without it. The time per iteration is about the same at 256 and 1024 cells.</p>
+<p><strong>Conclusion.</strong> The grid, not the cap or the field, decides whether the world map converges. On the fine grid the field gives more overlap than either of the two loops without one. Canada and Russia are thinned in every variant: they belong to the large group, so group scaling does not act on their shrinking relative to their neighbors.</p>
 <h2>Where this stands</h2>
-<ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>
+<ul><li><strong>World map:</strong> the full morph plus the full scaling fields (test 12), on a 1024-cell grid (test 16), converges in 127 iterations with almost no overlap and no contact check. It thins isolated land that would not need to be thinned, Alaska most visibly on the US map.</li><li><strong>Keeping isolated land:</strong> scaling with the morph only within groups keeps it, converges on the fine grid, and leaves more overlap and invalid regions.</li><li><strong>Setting the share from the surroundings (tests 14 to 16):</strong> works on the combs and small cases. On the world map it has not given a better result than the two loops above.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
 <ul><li>Turning down combined with the push has not been tried; it might let Greenland keep its own scaling.</li><li>At the end of the world run only 2 of 25 groups have full scaling. Only six countries were inspected.</li><li>The extra run time of test 9 has not been profiled.</li></ul>
 <h2>Limits</h2>

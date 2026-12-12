@@ -16,6 +16,8 @@ REFRESH = 0  # recompute the field every so many iterations (0: once, on the inp
 SIGMA = 1.0  # standard deviation of the field's Gaussian, in map units
 FWIDTH = None  # width of the dissimilarity field, if not that of the blending
 TAU = 1.0  # difference in log size change at which the morph takes over
+CAP = None  # bound c on the log size change that enters the field: c * tanh(change / c)
+GRID = 256  # cells along the long side of the grid
 FIXED = None  # one share everywhere, instead of the field
 SCALE = 1.0  # 0: morph field only
 SUM = False  # add the localized scaling fields instead of averaging them
@@ -51,7 +53,7 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
     td = values.sum() / shapely.area(geoms).sum()
     target = values / td
     At = V / td
-    opts = MorphOptions()
+    opts = MorphOptions(grid=GRID)
     grid = opts.get_grid(opts._calculate_bounds_from_geometries(list(geoms)))
     vc = VelocityComputerFFTW(grid, Dx=opts.Dx, Dy=opts.Dy)
     ell_, Dc = ell * L, cut * ell * L
@@ -61,15 +63,16 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
     A0 = np.bincount(group_of, weights=shapely.area(geoms), minlength=G)
     D = np.log(np.maximum(At, 1e-12 * L**2) / A0)
     Xu, ou = X[first], own[first]
+    Dfield = D if CAP is None else CAP * np.tanh(D / CAP)
     def field_of(Xu, shapes_now):
         t1 = time.perf_counter()
         raster = lambda per_region: compute_density_field_from_geometries(shapes_now, per_region * shapely.area(shapes_now), grid, 0.0)
-        m, mr, mr2 = raster(np.ones(n)), raster(D[group_of]), raster(D[group_of] ** 2)  # coverage, coverage x rho, coverage x rho^2
+        m, mr, mr2 = raster(np.ones(n)), raster(Dfield[group_of]), raster(Dfield[group_of] ** 2)  # coverage, coverage x rho, coverage x rho^2
         sigma = (SIGMA / grid.dy, SIGMA / grid.dx)
         N, A_, B_ = (gaussian_filter(q, sigma, mode="constant") for q in (m, mr, mr2))
         at = np.array([(Xu[:, 1] - grid.y_coords[0]) / grid.dy, (Xu[:, 0] - grid.x_coords[0]) / grid.dx])
         n_, a_, b_ = (map_coordinates(q, at, order=1) for q in (N, A_, B_))
-        mine = D[ou]
+        mine = Dfield[ou]
         V2 = np.where(n_ > 1e-9, b_ / np.maximum(n_, 1e-9) - 2 * mine * a_ / np.maximum(n_, 1e-9) + mine**2, 0.0)
         if not OF_LAND:  # per unit of neighborhood (water included), so that a distant neighbor fades out
             V2 = b_ - 2 * mine * a_ + mine**2 * n_
