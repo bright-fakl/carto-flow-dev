@@ -1,0 +1,233 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Flow-based pre-scaling study&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Flow-based pre-scaling study&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../pr134-prescale-landmarks/index.html">prescale_components moves the landmarks with their component; the Voronoi premorph follows VoronoiOptions.prescale_components</a> <span class="meta">(pr)</span><br><a href="../sphere-prescale-pr/index.html">&quot;Pre-scaling of connected components on the sphere&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-prescale-points-pr/index.html">&quot;Prescale with landmarks and displacement coordinates on the sphere&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
+<dt>Created</dt><dd>2026-12-12 05:15</dd>
+<dt>After</dt><dd>scratch prototype (prescale_flow.py, sphere_flow.py) on carto-flow main @ ea4db82; the library is unchanged</dd>
+<dt>Inputs</dt><dd>load_world() in Mollweide (ESRI:54009, densified to 50 km), 177 regions, 25 groups; load_us_census(contiguous_only=False) in US National Atlas Equal Area (EPSG:9311), 52 regions, 4 groups; load_world() on the sphere (to_plane, domain=&quot;sphere&quot;); four synthetic cases. MorphOptions defaults (grid 256, n_iter 500) for every morph.</dd>
+</dl>
+<p class="desc">Prototype of a pre-scaling phase in which every group of touching regions moves by a similarity (scale to its target area, plus drift) and close groups are pushed apart by a least-distance program, with points in the water carried by a field that matches every coast. World (flat and sphere) and US states with Alaska, Hawaii and Puerto Rico, against no pre-scaling and today&#x27;s prescale_components. Look at the overlaps after today&#x27;s pre-scaling (red), the offshore points, and the shape panels.</p>
+<h2>Question</h2>
+<p><code>MorphOptions(prescale_components=True)</code> scales every group of touching regions to its target area in one jump. Points outside every region stay where they are (#135), and on flat maps growing groups overlap their neighbors (#272). Can a short flow do the same scaling, keep groups apart, and carry offshore points with their coasts, without producing thin shapes?</p>
+<h2>What the prototype does</h2>
+<p>Acceptance criterion: a group with open water around it must end as a similarity copy of itself; a group near another may move or grow less, but must not be deformed or thinned.</p>
+<ol><li><strong>Groups move by similarities only.</strong> Each group g has four unknowns per step: scale rate <code>s_g</code>, rotation rate <code>omega_g</code> and translation <code>d_g</code>. Its velocity is <code>v(x) = s_g (x - c_g) + omega_g J (x - c_g) + d_g</code>. The target is pure scaling at <code>s* = ln(target scale / current scale) / (remaining time)</code> over a pre-scaling time of 1, no rotation, no translation. Each step moves the group exactly, so every group is a similarity of its input at every step. Regions that share a border are in the same group (<code>compute_connected_components</code>).</li><li><strong>Contact is avoided by a least-distance program, not by blending in the solver&#x27;s flow.</strong> The first version of the idea faded the scaling toward the solver&#x27;s velocity near other groups. The solver&#x27;s velocity is exactly what thins large low-density regions, so that version could not meet the criterion. Instead, the boundaries are sampled (all vertices plus points at spacing <code>h = witness_radius / 8</code>, finer in groups that grow, so the spacing never exceeds <code>h</code>). Every sample closer than <code>witness_radius</code> (2 % of <code>sqrt(total area)</code>) to another group gives a witness pair (a, b) with gap <code>delta</code>. The constraint is that the pair closes no faster than <code>kappa (delta - delta_min)</code>, with <code>kappa = 3</code> and <code>delta_min</code> = the larger current sample spacing of the two groups. The program finds the smallest change of <code>(s, omega, d)</code> from the target, in kinetic energy, that meets all constraints. The weights are 100 x the polar moment for scale, 10^4 x the polar moment for rotation and the area for translation, so close groups drift apart first, grow less second and spin last. The scale rate may move only toward 0: a group can grow or shrink less than its target, never the other way. It is solved exactly as a least-distance problem with NNLS (Lawson and Hanson); the largest constraint violation seen is 3e-14.</li><li><strong>Step size.</strong> There are 30 nominal steps. A step is shortened so that no witness pair closes more than half its margin <code>delta - delta_min</code>, and no sample outside the witness band closes more than half its distance to the band (37 steps on the flat world, 42 on the sphere with growth).</li><li><strong>Points in the water</strong> (landmarks, displacement coordinates, probes) move with <code>v = f u</code>. Here <code>u</code> is the inverse-distance blend of the group fields, with weight <code>d_g^-2</code>, so the nearest coast dominates. <code>f</code> fades to zero away from the groups: <code>f = F / (1 + F)</code> with <code>F = sum (R_g / d_g)^2</code>, where <code>R_g</code> is the radius of a disk of the group&#x27;s current area. On every coast <code>v</code> equals the coast&#x27;s velocity. One step applies the blended exact step maps of the groups, so a point next to a coast follows it exactly even when the coast contracts by 20 % in one step; a midpoint rule left 12 of 1926 world probes on Antarctica. Points inside a group move with its similarity.</li><li><strong>Far field: zero.</strong> Water far from every group does not move during the pre-scaling. Two alternatives were rejected. The solver&#x27;s field would make the phase a partial morph. A harmonic extension on the grid matches the coasts only to within a grid cell, so points within a cell of a coast could cross it. The inverse-distance field needs no grid, matches the coasts exactly, decays over a length tied to each group&#x27;s size, and carries over to the sphere with chord distances. It was not compared against a harmonic extension.</li><li><strong>Sphere</strong> (<code>sphere_flow.py</code>). The same construction on the unit sphere. Scaling is the azimuthal equal-area scaling of <code>sphere_prescale.py</code> (<code>sin(t&#x27;/2) = f sin(t/2)</code>, velocity <code>s (p cos t - c) / cos^2(t/2)</code>). Drift and spin are one rotation of the sphere, <code>omega x p</code>, so there are still four unknowns per group. Distances are chords. The result is written back into <code>SphereRings</code> as <code>prescale_sphere</code> does. Offshore points are not handled on the sphere, because the sphere morph has no probes.</li></ol>
+<p>After the pre-scaling, the normal morph runs with the target density of the input (<code>morph_geometries(pre_scaled, values, target_density=...)</code>). &quot;Today&#x27;s&quot; variant is <code>MorphOptions(prescale_components=True)</code>; its state after the pre-scaling is recomputed with <code>prescale_connected_components</code> and <code>scale_points</code>, as <code>morph_geometries</code> does.</p>
+<h2>Guaranteed and observed</h2>
+<ul><li><strong>Guaranteed by construction:</strong> every group is a similarity of its input after the pre-scaling, apart from rounding. In the flat cases, intersection over union after similarity alignment is 1.000 for every tracked region and group (0.998 for Japan, limited by the 0.04 degree resolution of the rotation search). A group that meets no constraint reaches its target area exactly.</li><li><strong>Guaranteed at the samples:</strong> the program is solved exactly, so at the start of a step no witness pair closes faster than <code>kappa (delta - delta_min)</code>. Two polylines whose vertices are at most <code>delta_min</code> apart along each line cannot cross while every vertex pair is at least <code>delta_min</code> apart: crossing segments would put an endpoint of each within <code>delta_min / 2</code> of the crossing.</li><li><strong>Not proved:</strong> the gap stays above <code>delta_min</code> between the start and the end of a step. The step rule bounds this only to first order; rotation and scaling are not linear over a step. A pair that starts closer than <code>delta_min</code> is outside the lemma: two squares 0.01 apart, with <code>delta_min</code> = 0.025, ended with 0.2 % of their area overlapping.</li><li><strong>Observed:</strong> no new overlap after the pre-scaling or at the end in any real input: flat world, US, sphere with growth. No offshore probe (1926 world, 2000 US) ends on land, after the pre-scaling or at the end.</li><li><strong>Points:</strong> the water field is continuous and equals the coast velocity on every coast. In continuous time a point in the water stays in the water. With discrete steps this is observed, not proved.</li></ul>
+<h2>Measurements</h2>
+<p>Overlap is the total pairwise intersection area of regions as a share of the total area (the input has 1e-8 on the world). Shape: intersection over union (IoU) against the input after the best similarity alignment; elongation is the square root of the ratio of the principal second moments (1 for a disk); &quot;inscribed&quot; is the radius of the largest inscribed circle over the radius of the equal-area disk. Thinning shows as elongation up and inscribed down. Probe ratio: distance to the probe&#x27;s own group after the pre-scaling, divided by the start distance times the group&#x27;s scale factor; 1 means the point kept its place relative to the coast.</p>
+<h3>Flat world (Mollweide)</h3>
+<table>
+<tr><th></th><th>no pre-scaling</th><th>today&#x27;s pre-scaling</th><th>flow-based</th></tr>
+<tr><td>overlap after pre-scaling</td><td>-</td><td>2.0 %, 22 pairs</td><td>1e-8 (as input)</td></tr>
+<tr><td>overlap at end</td><td>3e-6, 1 pair</td><td>64.6 %, 22 pairs</td><td>7e-9</td></tr>
+<tr><td>morph: iterations, status</td><td>500, not converged</td><td>150, stalled</td><td>500, not converged</td></tr>
+<tr><td>mean / max area error at end</td><td>8.6 % / 5842 %</td><td>15.4 % / 4901 %</td><td>1.35 % / 17.3 %</td></tr>
+<tr><td>pre-scaling time / total time</td><td>0 / 0.55 s</td><td>0.02 s / 0.51 s</td><td>14.9 s / 15.6 s</td></tr>
+<tr><td>Antarctica IoU / elongation / inscribed at end (input 10.1 / 0.34)</td><td>0.010 / 25.3 / 0.04</td><td>0.905 / 9.5 / 0.35</td><td>0.953 / 10.0 / 0.34</td></tr>
+<tr><td>Greenland at end (input 2.63 / 0.61)</td><td>0.089 / 37.2 / 0.11</td><td>0.828 / 3.1 / 0.55</td><td>0.785 / 3.4 / 0.54</td></tr>
+<tr><td>Australia at end (input 1.50 / 0.71)</td><td>0.224 / 4.1 / 0.27</td><td>0.767 / 2.1 / 0.68</td><td>0.764 / 2.1 / 0.66</td></tr>
+<tr><td>Taiwan at end (input 3.02 / 0.60)</td><td>0.647 / 1.6 / 0.77</td><td>0.568 / 1.2 / 0.92</td><td>0.819 / 2.9 / 0.63</td></tr>
+<tr><td>Japan at end (input 2.34 / 0.48)</td><td>0.461 / 2.1 / 0.50</td><td>0.326 / 1.3 / 0.85</td><td>0.475 / 3.4 / 0.47</td></tr>
+<tr><td>Russia at end (input 4.30 / 0.42)</td><td>0.276 / 8.7 / 0.31</td><td>0.262 / 12.2 / 0.25</td><td>0.142 / 11.2 / 0.22</td></tr>
+<tr><td>Canada at end (input 2.30 / 0.52)</td><td>0.202 / 5.1 / 0.20</td><td>0.116 / 6.7 / 0.16</td><td>0.150 / 5.7 / 0.16</td></tr>
+<tr><td>Alaska (part of USA) at end (input 5.15 / 0.40)</td><td>0.567 / 6.5 / 0.36</td><td>0.557 / 6.7 / 0.41</td><td>0.548 / 6.2 / 0.36</td></tr>
+<tr><td>probes 25 km offshore: on land after pre-scaling / at end</td><td>0 / 0</td><td>42 % / 42 %</td><td>0 / 0</td></tr>
+<tr><td>probes 25 km: ratio median (10th-90th percentile)</td><td>-</td><td>10.1 (0.95-60757)</td><td>1.004 (0.94-1.07)</td></tr>
+<tr><td>probes 200 km: on land / ratio median (10th-90th)</td><td>0 / -</td><td>27 % / 2.15 (0.26-7653)</td><td>0 / 1.04 (0.69-1.99)</td></tr>
+</table>
+<p>Groups the program changed (scale reached / target, drift of the center): Taiwan 1.39 / 3.63 and 576 km, Philippines 1.78 / 2.66 and 569 km, Japan 1.79 / 2.45 and 972 km. Sri Lanka, Ireland and the UK, Puerto Rico, Hispaniola, Jamaica and Cuba reach their targets and drift 160-690 km away from the main group. The largest rotation is Taiwan, 4.4 degrees; all others are below 0.4 degrees. The smallest gap reached is 0.19 of a pair&#x27;s gap when it first became a witness. The program has up to 631 witness rows.</p>
+<p>In an earlier run with a cheap rotation (weight 10 instead of 10^4), Taiwan spun instead of drifting. Every group then came closer to its target and the morph converged in 466 iterations at 9.98 % maximum error. The spin is a similarity, but rotating an island by tens of degrees is not acceptable on a map, so the expensive rotation is the one reported.</p>
+<h3>US states with Alaska, Hawaii and Puerto Rico</h3>
+<p>The four groups (contiguous states, Alaska, Hawaii, Puerto Rico) are far apart, so no constraint is active. The regions after the flow-based pre-scaling are today&#x27;s, to rounding, and so is the morph: 58 iterations, converged, 1.02 % / 5.62 % mean / max error, against 168 iterations and 9.7 % without pre-scaling. Alaska at the end: IoU 0.874 with both pre-scalings, 0.035 without (inscribed 0.63 against 0.10). Hawaii: 0.952 against 0.164.</p>
+<p>Only the offshore points differ:</p>
+<table>
+<tr><th>probes</th><th>today: on land</th><th>today: ratio median (10th-90th)</th><th>flow: on land</th><th>flow: ratio median (10th-90th)</th></tr>
+<tr><td>10 km</td><td>42 %</td><td>477 (2.3-1292)</td><td>0</td><td>1.001 (0.96-1.04)</td></tr>
+<tr><td>25 km</td><td>41 %</td><td>195 (0.8-513)</td><td>0</td><td>1.003 (0.91-1.10)</td></tr>
+<tr><td>50 km</td><td>37 %</td><td>99 (0.4-266)</td><td>0</td><td>1.013 (0.79-1.29)</td></tr>
+<tr><td>100 km</td><td>16 %</td><td>1.6 (0.11-118)</td><td>0</td><td>1.008 (0.58-1.93)</td></tr>
+</table>
+<p>Today&#x27;s pre-scaling leaves the probes where they are. Probes around Alaska end hundreds of times their offshore distance from the shrunken coast. The contiguous states (+8.5 % in length), Hawaii and Puerto Rico grow over the probes next to them. At the end the flow-based probes are at 1.01-1.02 times their scaled distance in the median. Pre-scaling time: 0.04 s today, 4.3 s flow-based. The time is in the water field (2000 points, 30 steps); with no points it is under 1 s.</p>
+<h3>World on the sphere</h3>
+<table>
+<tr><th></th><th>no pre-scaling</th><th>today (shrinks only)</th><th>flow, shrink only</th><th>flow, with growth</th></tr>
+<tr><td>overlap after pre-scaling / at end</td><td>- / 2e-8</td><td>8e-11 / 1e-8</td><td>8e-11 / 1e-8</td><td>0 / 2e-8</td></tr>
+<tr><td>morph: iterations, status</td><td>500, not converged</td><td>280, converged</td><td>280, converged</td><td>239, converged</td></tr>
+<tr><td>mean / max area error at end</td><td>2.9 % / 506 %</td><td>0.64 % / 9.77 %</td><td>0.64 % / 9.77 %</td><td>1.43 % / 9.74 %</td></tr>
+<tr><td>pre-scaling time / total time</td><td>0 / 4.6 s</td><td>0.27 s / 1.2 s</td><td>13.0 s / 26.5 s</td><td>20.4 s / 41.2 s</td></tr>
+<tr><td>Antarctica IoU at end</td><td>0.000</td><td>0.982</td><td>0.982</td><td>0.982</td></tr>
+<tr><td>Greenland</td><td>0.017</td><td>0.760</td><td>0.760</td><td>0.767</td></tr>
+<tr><td>Australia</td><td>0.264</td><td>0.776</td><td>0.776</td><td>0.762</td></tr>
+<tr><td>Japan</td><td>0.458</td><td>0.445</td><td>0.445</td><td>0.588</td></tr>
+<tr><td>Taiwan</td><td>0.707</td><td>0.702</td><td>0.702</td><td>0.828</td></tr>
+<tr><td>Russia</td><td>0.277</td><td>0.274</td><td>0.274</td><td>0.256</td></tr>
+<tr><td>Canada</td><td>0.164</td><td>0.171</td><td>0.171</td><td>0.129</td></tr>
+</table>
+<p>With shrinking only, no group comes near another; only Trinidad and Tobago moves, by 15 km. The result is today&#x27;s. With growth, the islands next to the main group drift 100-950 km. Taiwan reaches 1.20 of 3.63 and Japan 1.61 of 2.45. On the sphere, the azimuthal scaling is not a similarity of the shape far from the center. When the main group grows by 6.3 % in length, Russia and Canada end at IoU 0.955 and 0.910 against their input after the pre-scaling, with elongation 2.26 and 1.53 (input 2.22 and 1.57) and the same inscribed radius. This is a small distortion, not a thinning. Antarctica&#x27;s 0.985 after the pre-scaling is the same in today&#x27;s pre-scaling and comes from the same scaling. Shapes are measured in each region&#x27;s own azimuthal equal-area projection.</p>
+<h3>Synthetic failure cases</h3>
+<table>
+<tr><th>case</th><th>today: overlap after pre-scaling</th><th>flow: overlap after pre-scaling</th><th>flow: scale reached / target</th><th>flow then morph: max error</th></tr>
+<tr><td>island in a bay (bay to 1/4 area, island 3x)</td><td>0.9 %</td><td>0</td><td>bay 0.55 / 0.50, island 1.55 / 1.73</td><td>7.1 %</td></tr>
+<tr><td>ring shrinking to 0.3 with an island growing 3x in its hole</td><td>1.8 %</td><td>0</td><td>ring 0.62 / 0.55, island 1.42 / 1.73</td><td>7.2 %</td></tr>
+<tr><td>interlocking combs, gaps 0.1 (a third of a grid cell): one grows 3x, one shrinks to 0.3</td><td>2.9 %</td><td>0</td><td>1.01 / 1.73 and 0.96 / 0.55</td><td>4.8 %</td></tr>
+<tr><td>two squares 0.01 apart (below the sample spacing), both grow 2.5x</td><td>14 %</td><td>0.2 %</td><td>both reach the target</td><td>0.0 %</td></tr>
+</table>
+<p>Today&#x27;s overlaps are never removed by the morph. It reports convergence after one iteration with zero area error, because overlapping regions are counted at their own areas. The island in the bay drifts out of the bay. The nested island cannot leave, so the ring and the island stop short of their targets. The combs cannot move apart at all, so the pre-scaling leaves them almost unchanged, and the morph then thins the teeth of the shrinking comb. The two squares start closer than <code>delta_min</code>, outside the guarantee, and keep a thin overlap.</p>
+<h2>Where thinning still occurs</h2>
+<ul><li><strong>After the flow-based pre-scaling: nowhere in the flat cases.</strong> Every group is a similarity copy, so elongation and inscribed radius are unchanged. On the sphere, growing a group as large as Afro-Eurasia plus the Americas distorts its far ends slightly (Russia IoU 0.955, Canada 0.910), with no thinning.</li><li><strong>During the morph after it:</strong> the pre-scaling acts on groups, not on regions inside a group. Russia, Canada and the Alaska part of the USA are inside the main world group, which needs only +6 % in length, so the morph alone shrinks them and they end thin in every variant. Canada has inscribed 0.16 to 0.20 against 0.52 in the input; Russia has elongation 8.7 to 12.2 against 4.3. With the flow-based pre-scaling Russia ends thinner than without pre-scaling (IoU 0.142 against 0.276). Mexico, Asia and the islands around them are larger after the pre-scaling and press differently on Russia. No pre-scaling of groups can fix this; it needs a change to the morph.</li><li><strong>Interlocking groups</strong> (combs) are not scaled, and the morph thins them as without pre-scaling.</li><li><strong>Taiwan and Japan</strong> end more elongated than with today&#x27;s pre-scaling (2.9 against 1.2, and 3.4 against 1.3). Today&#x27;s pre-scaling grows them 3.6x and 2.5x into the continent and the morph rounds them off inside the overlap. The flow version stops them short, and the morph grows them in the space it has.</li></ul>
+<h2>Failure cases and limits</h2>
+<ul><li><strong>Narrow gaps relative to the grid cell:</strong> the pre-scaling is gridless and keeps gaps of 19 % or more of their start. Gaps in the world input are already below a grid cell (UK-France 37 km, cell about 140 km). The morph sees them as before.</li><li><strong>Islands inside bays:</strong> handled by drift (the bay case, and Sri Lanka and Ireland in the world).</li><li><strong>Nested and interlocking groups</strong> cannot separate. They scale only as far as the gap allows and leave the rest to the morph. With gaps below <code>delta_min</code> at the start the constraints are infeasible to meet exactly; there is no error, but a small overlap can remain.</li><li><strong>Drift distances are large</strong> for small growing islands: Japan 972 km, Sri Lanka 689 km, Ireland and the UK 650 km on the flat world. They move as a whole, which is the intended trade (no deformation), but they end far from their input position, as they also do in the morph.</li><li><strong>Groups that cannot reach their target</strong> (Taiwan, Philippines, Japan) leave more work for the morph. The flat world morph then does not converge within 500 iterations (17 % maximum error).</li><li><strong>Zero-value groups:</strong> the target scale is floored at 1e-6 instead of collapsing to a point.</li></ul>
+<h2>Recommendation</h2>
+<p><strong>Worth implementing.</strong> It replaces the one-jump scaling behind <code>prescale_components</code> on both domains and removes three problems: growing groups overlap their neighbors and stall the morph (#272); offshore landmarks and displacement coordinates are not moved (#135); and on the sphere groups may not grow. The regions after the pre-scaling are today&#x27;s wherever groups do not come close (all of the US, the sphere with shrinking only). Where they do come close, today&#x27;s result overlaps and the flow-based result does not. On the flat world the maximum area error at the end drops from 4901 % (stalled) to 17 %. On the sphere with growth the morph converges in 239 iterations instead of 280.</p>
+<p>What the library change would look like:</p>
+<ul><li><code>geo_utils/prescale_flow.py</code> (flat) and <code>flow_cartogram/sphere_prescale.py</code> (sphere) with one shared core: the boundary samples, the witness search, the least-distance step (NNLS) and the exact group update. About 400-500 lines with docstrings, plus tests: similarity of every group, no overlap on the synthetic cases and on the world, probes staying in the water, and today&#x27;s result where no constraint is active.</li><li><code>morph_geometries</code>: call it in place of <code>prescale_connected_components</code>. Replace <code>scale_points</code> with the water field for landmarks, probes and (with <code>prescale_coords</code>) displacement coordinates. On the sphere, lift the <code>ValueError</code> for landmarks and displacement coordinates with <code>prescale_components</code>. The area scaling of the carried points (<code>uniform=True</code>) needs the log of the area change along each path: <code>2 s</code> inside a group; for water points, the divergence of the blend would have to be integrated.</li><li>No new public option is needed. A shrink-only switch on the sphere is not needed either: with growth, no overlap appeared.</li></ul>
+<p>Size: medium. One new module of about 500 lines, about 50 changed lines in <code>algorithm.py</code>, and tests. Risks:</p>
+<ul><li><strong>Run time.</strong> The prototype takes 15 s on the flat world and 20 s on the sphere, against under 1 s for the morph and 0.02 s for today&#x27;s pre-scaling. It is unoptimized Python: one KD-tree query per group and step, and a Python loop that builds the constraint rows. Vectorizing these and querying only near groups should bring it to about a second; that is untested.</li><li><strong>Results change</strong> for every user of <code>prescale_components</code> whose groups come close (islands drift by hundreds of kilometers). The option is off by default.</li><li><strong>Parameters</strong> (<code>witness_radius</code>, <code>kappa</code>, the weights) are fixed in the prototype and were not tuned. The rotation weight decides between spinning and drifting islands.</li><li><strong>Guarantee gap:</strong> contact avoidance is proved only at the start of each step and only for pairs that start at least <code>delta_min</code> apart; it is observed otherwise.</li></ul>
+<h2>Uncertain or untested</h2>
+<ul><li>Only the inputs above. Not tested: Europe, the US counties (excluded on purpose), inputs with many close groups (Indonesia-like archipelagos as separate groups), or other grid sizes.</li><li>The comparison with a harmonic extension for the water field was not made.</li><li>The water field on the sphere is not implemented, because the sphere morph has no probes. The flat field carries over with chord distances.</li><li>The area scaling of carried points (<code>uniform=True</code>) was not prototyped.</li><li>Run times are single runs. The morph times include the numba JIT warm-up of the first run in the process.</li></ul>
+<h2>Files</h2>
+<ul><li><code>prescale_flow.py</code>: the flat prototype (<code>flow_prescale</code>).</li><li><code>sphere_flow.py</code>: the sphere prototype (<code>sphere_flow_prescale</code>).</li><li><code>make_figures.py</code>: runs every case and writes the figures and <code>measurements.json</code>. Run it from a carto-flow checkout with <code>uv run python make_figures.py</code>; the morph results are cached in <code>$PRESCALE_CACHE</code> (default <code>/tmp/flow-prescale-cache</code>), and <code>RERUN_FLOW=1</code> and <code>RERUN_SPHERE=1</code> recompute the flow-based variants.</li><li><code>sphere_case.py</code>, <code>synthetic.py</code>: the sphere case and the synthetic cases, called by <code>make_figures.py</code>.</li><li><code>measurements.json</code>: every measurement, including those not in the tables.</li></ul>
+<div class="figure">
+<img src="sphere_overview.png" alt="World on the sphere (plane of the sphere domain): input, after each pre-scaling and the end of each morph.">
+<p class="caption">World on the sphere (plane of the sphere domain): input, after each pre-scaling and the end of each morph.</p>
+</div><div class="figure">
+<img src="sphere_shapes.png" alt="Sphere: tracked regions in their own azimuthal equal-area projection, equal area, rotated to fit the input (gray).">
+<p class="caption">Sphere: tracked regions in their own azimuthal equal-area projection, equal area, rotated to fit the input (gray).</p>
+</div><div class="figure">
+<img src="synthetic_cases.png" alt="Synthetic cases: island in a bay, island in a ring, interlocking combs, two squares closer than the sample spacing. Red is overlap.">
+<p class="caption">Synthetic cases: island in a bay, island in a ring, interlocking combs, two squares closer than the sample spacing. Red is overlap.</p>
+</div><div class="figure">
+<img src="us_overview.png" alt="US states: no group comes close to another, so both pre-scalings give the same regions.">
+<p class="caption">US states: no group comes close to another, so both pre-scalings give the same regions.</p>
+</div><div class="figure">
+<img src="us_shapes.png" alt="US: tracked states and the contiguous group, equal area and rotated to fit the input (gray).">
+<p class="caption">US: tracked states and the contiguous group, equal area and rotated to fit the input (gray).</p>
+</div><div class="figure">
+<img src="us_zoom_alaska.png" alt="Alaska at input scale: today&#x27;s probes stay on the old coastline, hundreds of times their offshore distance from the shrunken state.">
+<p class="caption">Alaska at input scale: today&#x27;s probes stay on the old coastline, hundreds of times their offshore distance from the shrunken state.</p>
+</div><div class="figure">
+<img src="us_zoom_alaska_small.png" alt="Around Alaska after the flow-based pre-scaling (0.117 in length): the probes keep their place relative to the coast.">
+<p class="caption">Around Alaska after the flow-based pre-scaling (0.117 in length): the probes keep their place relative to the coast.</p>
+</div><div class="figure">
+<img src="us_zoom_hawaii.png" alt="Hawaii grows 1.5x: today&#x27;s pre-scaling covers the probes next to it, the flow version pushes them out.">
+<p class="caption">Hawaii grows 1.5x: today&#x27;s pre-scaling covers the probes next to it, the flow version pushes them out.</p>
+</div><div class="figure">
+<img src="us_zoom_puerto_rico.png" alt="Puerto Rico grows 3.2x: same as Hawaii.">
+<p class="caption">Puerto Rico grows 3.2x: same as Hawaii.</p>
+</div><div class="figure">
+<img src="world_overview.png" alt="Flat world: input, after each pre-scaling (overlaps in red) and the end of each morph.">
+<p class="caption">Flat world: input, after each pre-scaling (overlaps in red) and the end of each morph.</p>
+</div><div class="figure">
+<img src="world_shapes.png" alt="Flat world: tracked regions and the main group, equal area and rotated to fit the input (gray). The first two columns are similarity copies; the last three show what the morph does.">
+<p class="caption">Flat world: tracked regions and the main group, equal area and rotated to fit the input (gray). The first two columns are similarity copies; the last three show what the morph does.</p>
+</div><div class="figure">
+<img src="world_zoom_antarctica_small.png" alt="Around Antarctica after the flow-based pre-scaling (0.0027 in length), with its probes.">
+<p class="caption">Around Antarctica after the flow-based pre-scaling (0.0027 in length), with its probes.</p>
+</div><div class="figure">
+<img src="world_zoom_australia.png" alt="Australia and New Zealand shrink with their probes.">
+<p class="caption">Australia and New Zealand shrink with their probes.</p>
+</div><div class="figure">
+<img src="world_zoom_caribbean.png" alt="Caribbean: the islands grow 1.4-2.6x and drift apart instead of overlapping.">
+<p class="caption">Caribbean: the islands grow 1.4-2.6x and drift apart instead of overlapping.</p>
+</div><div class="figure">
+<img src="world_zoom_east_asia.png" alt="Taiwan, Japan and the Philippines: today&#x27;s pre-scaling grows them into China; the flow version moves them out and grows them less. Dots are offshore probes at 25-200 km.">
+<p class="caption">Taiwan, Japan and the Philippines: today&#x27;s pre-scaling grows them into China; the flow version moves them out and grows them less. Dots are offshore probes at 25-200 km.</p>
+</div><div class="figure">
+<img src="world_zoom_greenland.png" alt="Greenland at input scale: today&#x27;s probes stay on the old coastline.">
+<p class="caption">Greenland at input scale: today&#x27;s probes stay on the old coastline.</p>
+</div><div class="figure">
+<img src="world_zoom_greenland_small.png" alt="Around Greenland after the flow-based pre-scaling (0.022 in length): the probes follow the coast. The end panels show the same window, where Greenland no longer is.">
+<p class="caption">Around Greenland after the flow-based pre-scaling (0.022 in length): the probes follow the coast. The end panels show the same window, where Greenland no longer is.</p>
+</div><div class="figure">
+<img src="world_zoom_north_atlantic.png" alt="Ireland and the UK grow 2.1x and drift west of France; Iceland shrinks with its probes.">
+<p class="caption">Ireland and the UK grow 2.1x and drift west of France; Iceland shrinks with its probes.</p>
+</div><div class="figure">
+<img src="world_zoom_south_asia.png" alt="Sri Lanka grows 2.5x and drifts away from India.">
+<p class="caption">Sri Lanka grows 2.5x and drifts away from India.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
