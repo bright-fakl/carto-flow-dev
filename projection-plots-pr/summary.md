@@ -13,7 +13,7 @@ date: 2026-12-11 05:12
 before: drawn in the input coordinates (projection=None)
 after: feat/projection-plots @ 6ab034a, default view
 related: projection-argument-pr
-inputs: Natural Earth world countries; Europe without Russia and France for the per-region methods.
+inputs: Natural Earth world countries; Europe without Russia, and France without French Guiana, for the per-region methods.
 ---
 
 ## Figures

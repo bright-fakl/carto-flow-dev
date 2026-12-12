@@ -18,7 +18,10 @@ from carto_flow.proportional_cartogram import partition_geometries, plot_partiti
 warnings.filterwarnings("ignore")
 HERE = Path(__file__).parent
 world = load_world()
-europe = world[(world.continent == "Europe") & (world.name != "Russia") & (world.name != "France")]
+europe = world[(world.continent == "Europe") & (world.name != "Russia")].copy()
+# France without French Guiana, which would stretch the view across the Atlantic
+france = europe.name == "France"
+europe.loc[france, "geometry"] = europe[france].geometry.clip_by_rect(-10, 35, 15, 55)
 
 flow = create_flow_cartogram(world, "pop_est", options=MorphOptions(show_progress=False))
 rows = {
