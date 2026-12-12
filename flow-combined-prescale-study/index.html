@@ -375,6 +375,30 @@
 </table>
 <p>The shape scores of Antarctica (0.24), Russia (0.13 to 0.14) and Canada (0.12 to 0.14) do not depend on the width.</p>
 <p><strong>Conclusion.</strong> About 200 km works for both maps. A narrower width lets groups overlap, a wider one slows convergence. The width does not change how strongly isolated or large regions are distorted. The combs, which have no length unit, need a width of several gaps.</p>
+<h2>Test 14: split each group&#x27;s size change by how much its neighbors interact with it</h2>
+<p><strong>Hypothesis.</strong> A group with no neighbors that interact should only scale (keeps its shape); one whose neighbors&#x27; fields disagree with its own should be left to the morph.</p>
+<p><strong>Test.</strong> Built on test 12&#x27;s loop (one unit, whole-map morph, averaged Gaussian scaling). Each group has a share beta in [0, 1]: it scales by (1 - beta) of its size change and the morph delivers beta of it, besides all changes within the group. beta is a running average of r / tau, clipped to 1. r is either the relative difference between the blended field and the group&#x27;s own on its coast (&quot;fields differ&quot;), or the mean weight of other groups there (&quot;nearness&quot;). beta = 0 everywhere is option B with matched units; beta = 1 is the plain morph.</p>
+<p><strong>Result.</strong> All four synthetic tests and the US converge with every variant (53 to 80 iterations; 160 on the US). US: no group interacts, beta is 0, Alaska&#x27;s shape score is 0.84 (0.29 in test 12). Combs: with tau 0.25 the result is that of the plain morph and the far islands stay squares; with beta = 0 the teeth are crushed, with tau 1 partly.</p>
+<div class="figure">
+<img src="shares_synthetic.png" alt="Synthetic cases">
+<p class="caption">Test 14: synthetic cases.</p>
+</div>
+<p>World map (200 km), 2000 iterations, no variant converged:</p>
+<table>
+<tr><th>Variant</th><th>Max error</th><th>Regions over 10%</th><th>Mean beta</th><th>Invalid</th><th>Antarctica</th><th>Greenland</th></tr>
+<tr><td>scaling only (B)</td><td>29%</td><td>3</td><td>0</td><td>17</td><td>0.75</td><td>0.26</td></tr>
+<tr><td>fields differ, 0.25</td><td>35%</td><td>6</td><td>0.74</td><td>1</td><td>0.88</td><td>0.10</td></tr>
+<tr><td>fields differ, 0.5</td><td>17%</td><td>4</td><td>0.70</td><td>2</td><td>0.85</td><td>0.33</td></tr>
+<tr><td>fields differ, 1</td><td>17%</td><td>4</td><td>0.57</td><td>7</td><td>0.83</td><td>0.36</td></tr>
+<tr><td>nearness, 0.25</td><td>56%</td><td>5</td><td>0.63</td><td>6</td><td>0.84</td><td>0.15</td></tr>
+<tr><td>nearness, 1</td><td>97%</td><td>5</td><td>0.37</td><td>10</td><td>0.76</td><td>0.29</td></tr>
+</table>
+<p>The regions left are mostly very small ones inside the large group (Montenegro, Kosovo, Equatorial Guinea). Antarctica keeps its shape (0.24 in test 12). Greenland is contested across a narrow strait and is thinned.</p>
+<div class="figure">
+<img src="shares_world.png" alt="World after 2000 iterations">
+<p class="caption">Test 14: world after 2000 iterations.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed on the small cases and for isolated land. On the world map it gets close but does not converge, and land next to a narrow strait is still thinned.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>
 <h2>Open points</h2>
