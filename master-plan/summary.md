@@ -18,7 +18,7 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- Merged: the performance pages (264, 275) and the sphere work for packing/centroid, the pole solver, prescale and landmarks (266, 265, 270, 271, 276). PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269) (`projection=`) are being updated to the merged work (Claude); review them after that. Flow-based pre-scaling study ([#135](https://github.com/bright-fakl/carto-flow/issues/135)): prototype in progress (Claude). The benchmark workflow runs before the 3.0.0 release.
+- Merged: the performance pages (264, 275) and the sphere work for packing/centroid, the pole solver, prescale and landmarks (266, 265, 270, 271, 276). PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269) (`projection=`) are being updated to the merged work (Claude); review them after that. Flow-based pre-scaling study ([#135](https://github.com/bright-fakl/carto-flow/issues/135)): [report](https://bright-fakl.github.io/carto-flow-dev/flow-prescale-study/) ready; waiting for you to decide whether to implement it. The benchmark workflow runs before the 3.0.0 release.
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
 
