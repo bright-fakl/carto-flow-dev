@@ -43,6 +43,7 @@ overlap, and do not need an expensive solver?
 | 7 | Why does blending destroy interlocking shapes? | facing coasts get different velocities and the area must still be reached |
 | 8 | Does one combined loop work? | yes on real maps, no on the synthetic tests |
 | 9 | Does turning conflicting scaling down help? | yes; Greenland remains a problem |
+| 10 | Is a Gaussian drop-off better than the power law? | about the same at equal reach; a wider one is worse |
 
 ## Test 1: run time of pre-scaling on the US map
 
@@ -288,6 +289,37 @@ unchanged because no group is turned down.
 
 **Conclusion.** Confirmed, with one trade-off. Japan and Taiwan are much better than with full scaling. Greenland
 is turned down so far at 0.25 that the morph thins it again, and at 0.5 it keeps its bulk but is widened.
+
+## Test 10: a Gaussian drop-off
+
+**Hypothesis.** A Gaussian localizes each group's field better than the power law used so far.
+
+**Test.** In the combined loop, the weight `(l^2 / (d^2 + l^2))^2` (`d`: distance to the group's coast, `l`: blending
+distance) is replaced by `exp(-(d / s)^2)`, with `s` chosen so that both fall to one half at the same distance
+(`s = 0.77 l`), and with twice that. Full scaling, and turned down as in test 9 (0.25). `gauss.py`, `run_gauss.py`.
+
+| Weight at distance | l | 2 l | 3 l | 10 l |
+|---|---|---|---|---|
+| Power law | 0.25 | 0.04 | 0.01 | 0.0001 |
+| Gaussian, `s = 0.77 l` | 0.19 | 0.001 | 0.0000003 | 0 |
+
+**Result.**
+
+| World | Worst / mean area error | Iterations |
+|---|---|---|
+| Power law | 9% / 1.9% | 494 |
+| Gaussian | 10% / 2.3% | 508 |
+| Gaussian, twice as wide | 14% / 1.9% | not converged at 700 |
+| Power law, turned down | 10% / 0.9% | 631 |
+| Gaussian, turned down | 10% / 0.8% | 673 |
+| Gaussian twice as wide, turned down | 439% / 3.0% | not converged at 700 |
+
+The US and the synthetic tests behave much as before; the combs still need the scaling turned down. Country shapes
+are similar. With the wider Gaussian, turned down, Greenland loses its shape.
+
+**Conclusion.** Not confirmed: no clear gain in results. The Gaussian does decay far faster, so a much shorter search
+radius than the 30 blending distances used here should be possible, which would make it faster. That was not
+measured.
 
 ## Where this stands
 

@@ -28,4 +28,5 @@ run push_long.py
 run fig_combined.py
 run run_gated.py syn0,syn1,syn2,syn3,us,world "combined 0.02 tau 0.5,combined 0.02 tau 0.25"   # test 9
 run fig_gated.py
+run run_gauss.py syn0,syn1,syn2,syn3,us,world   # test 10
 ls ./*.png

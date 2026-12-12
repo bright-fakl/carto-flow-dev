@@ -103,6 +103,7 @@
 <tr><td>7</td><td>Why does blending destroy interlocking shapes?</td><td>facing coasts get different velocities and the area must still be reached</td></tr>
 <tr><td>8</td><td>Does one combined loop work?</td><td>yes on real maps, no on the synthetic tests</td></tr>
 <tr><td>9</td><td>Does turning conflicting scaling down help?</td><td>yes; Greenland remains a problem</td></tr>
+<tr><td>10</td><td>Is a Gaussian drop-off better than the power law?</td><td>about the same at equal reach; a wider one is worse</td></tr>
 </table>
 <h2>Test 1: run time of pre-scaling on the US map</h2>
 <p><strong>Hypothesis.</strong> Pre-scaling costs little compared with the morph, since only a few large groups are involved.</p>
@@ -271,6 +272,26 @@
 <p class="caption">Test 9: the combined loop with scaling turned down where it conflicts.</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed, with one trade-off. Japan and Taiwan are much better than with full scaling. Greenland is turned down so far at 0.25 that the morph thins it again, and at 0.5 it keeps its bulk but is widened.</p>
+<h2>Test 10: a Gaussian drop-off</h2>
+<p><strong>Hypothesis.</strong> A Gaussian localizes each group&#x27;s field better than the power law used so far.</p>
+<p><strong>Test.</strong> In the combined loop, the weight <code>(l^2 / (d^2 + l^2))^2</code> (<code>d</code>: distance to the group&#x27;s coast, <code>l</code>: blending distance) is replaced by <code>exp(-(d / s)^2)</code>, with <code>s</code> chosen so that both fall to one half at the same distance (<code>s = 0.77 l</code>), and with twice that. Full scaling, and turned down as in test 9 (0.25). <code>gauss.py</code>, <code>run_gauss.py</code>.</p>
+<table>
+<tr><th>Weight at distance</th><th>l</th><th>2 l</th><th>3 l</th><th>10 l</th></tr>
+<tr><td>Power law</td><td>0.25</td><td>0.04</td><td>0.01</td><td>0.0001</td></tr>
+<tr><td>Gaussian, <code>s = 0.77 l</code></td><td>0.19</td><td>0.001</td><td>0.0000003</td><td>0</td></tr>
+</table>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>World</th><th>Worst / mean area error</th><th>Iterations</th></tr>
+<tr><td>Power law</td><td>9% / 1.9%</td><td>494</td></tr>
+<tr><td>Gaussian</td><td>10% / 2.3%</td><td>508</td></tr>
+<tr><td>Gaussian, twice as wide</td><td>14% / 1.9%</td><td>not converged at 700</td></tr>
+<tr><td>Power law, turned down</td><td>10% / 0.9%</td><td>631</td></tr>
+<tr><td>Gaussian, turned down</td><td>10% / 0.8%</td><td>673</td></tr>
+<tr><td>Gaussian twice as wide, turned down</td><td>439% / 3.0%</td><td>not converged at 700</td></tr>
+</table>
+<p>The US and the synthetic tests behave much as before; the combs still need the scaling turned down. Country shapes are similar. With the wider Gaussian, turned down, Greenland loses its shape.</p>
+<p><strong>Conclusion.</strong> Not confirmed: no clear gain in results. The Gaussian does decay far faster, so a much shorter search radius than the 30 blending distances used here should be possible, which would make it faster. That was not measured.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>
 <h2>Open points</h2>
