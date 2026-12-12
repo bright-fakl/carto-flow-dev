@@ -40,7 +40,7 @@ Added after a review comment: how the run time grows with the number of regions 
 | 2 km | 49 | 28,743 | 3.2 |
 | 500 m | 49 | 50,707 | 4.4 |
 
-The run time grows about in proportion to the number of regions (5.9 times the regions takes 5.8 times as long), and more slowly than the number of vertices at a fixed number of regions (2.2 times the vertices takes 1.5 times as long). It also depends on the arrangement of the regions.
+The run time grows about in proportion to the number of regions (5.9 times the regions takes 5.8 times as long), and more slowly than the number of vertices at a fixed number of regions (2.2 times the vertices takes 1.5 times as long). It also depends on the arrangement of the regions. On larger inputs the run time grows faster than proportionally: one run on all 3,108 US counties (about 194,000 vertices) took about 8 minutes, twice what proportional growth from the districts predicts. The docs say that a map with many regions is likely slow to compute and give no numbers.
 
 figure: fig_scaling.png — Run time against the number of regions (left) and vertices (right), both axes logarithmic.
 

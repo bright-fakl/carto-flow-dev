@@ -108,7 +108,7 @@
 <tr><td>2 km</td><td>49</td><td>28,743</td><td>3.2</td></tr>
 <tr><td>500 m</td><td>49</td><td>50,707</td><td>4.4</td></tr>
 </table>
-<p>The run time grows about in proportion to the number of regions (5.9 times the regions takes 5.8 times as long), and more slowly than the number of vertices at a fixed number of regions (2.2 times the vertices takes 1.5 times as long). It also depends on the arrangement of the regions.</p>
+<p>The run time grows about in proportion to the number of regions (5.9 times the regions takes 5.8 times as long), and more slowly than the number of vertices at a fixed number of regions (2.2 times the vertices takes 1.5 times as long). It also depends on the arrangement of the regions. On larger inputs the run time grows faster than proportionally: one run on all 3,108 US counties (about 194,000 vertices) took about 8 minutes, twice what proportional growth from the districts predicts. The docs say that a map with many regions is likely slow to compute and give no numbers.</p>
 <h2>After merging</h2>
 <p>The Update Benchmarks workflow has to run. The stored results date from 2026-09-25 and hold neither compaction nor Voronoi and proportional timings.</p>
 <div class="figure">
