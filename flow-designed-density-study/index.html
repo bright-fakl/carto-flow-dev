@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Designed density in the flow morph, against blended scaling fields&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Designed density in the flow morph, against blended scaling fields&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
+<dt>Created</dt><dd>2026-12-12 07:00</dd>
+<dt>After</dt><dd>scratch prototype (designed_density.py, through MorphOptions(density_mod=...)) on carto-flow main; the library is unchanged</dd>
+<dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; three synthetic cases. MorphOptions defaults except n_iter=3000 for every variant.</dd>
+</dl>
+<p class="desc">Two ways to make the flow cartogram scale groups of regions instead of drawing them into threads. Blended scaling fields (the flow-based pre-scaling) keep shapes on real maps. A designed water density, fed to the existing solver during the morph, keeps outlines on simple test shapes but fails on the world and US maps. Look at the shape panels and at Alaska through the morph.</p>
+<h2>Question</h2>
+<p>Can the velocity field be made to scale a group of regions uniformly, either by blending the fields that produce scaling, or by choosing a density that makes the existing solver produce them?</p>
+<h2>The two approaches</h2>
+<ul><li><strong>Blended scaling fields</strong> (the prototype of <code>flow-prescale-study</code>): a pre-scaling phase before the morph. Every group of touching regions moves as one, by a scaling and a drift; points in the water take a distance-weighted blend. The normal morph runs afterwards.</li><li><strong>Designed density</strong> (new): inside the morph. The velocity potential on a body (connected land on the grid) is set to pure scaling plus drift plus an internal part with no flow through the coast, so borders inside the body still move. The water potential is solved for, and its Laplacian is the density handed to the unchanged FFT solver.</li></ul>
+<p>For the test case, a 3:1 ellipse of uniform density, the designed density makes the FFT solver shrink both axes at the same rate (0.250 and 0.251, wanted 0.25).</p>
+<p>The designed-density prototype needed three additions to work on test shapes: a strip of two water cells that moves with its body (without it the coast points near the tips mix land and water velocities and the outline breaks), diagonal links between cells that touch at a corner (without them a solve is singular), and letting the smaller of two bodies closer than six cells morph freely.</p>
+<h2>Results</h2>
+<table>
+<tr><th></th><th>normal morph</th><th>blended (pre-scaling)</th><th>designed density</th><th>both</th></tr>
+<tr><td>US: max area error / iterations</td><td>10% / 168</td><td>6% / 58</td><td>9% / 298</td><td>9% / 187</td></tr>
+<tr><td>US: invalid polygons</td><td>1</td><td>0</td><td>7</td><td>8</td></tr>
+<tr><td>World: status</td><td>stalled</td><td>converged</td><td>stalled</td><td>stalled</td></tr>
+<tr><td>World: max area error</td><td>4129%</td><td>10%</td><td>2890%</td><td>239%</td></tr>
+<tr><td>World: invalid polygons</td><td>3</td><td>0</td><td>13</td><td>14</td></tr>
+<tr><td>World: seconds</td><td>0.6</td><td>13</td><td>12</td><td>28</td></tr>
+</table>
+<ul><li><strong>Test shapes:</strong> the designed density keeps the outline of a shrinking ellipse, also when it consists of two regions, in which case only the border between them moves.</li><li><strong>Real maps:</strong> the designed density leaves spikes along detailed coasts, draws Alaska, Antarctica and Greenland into threads, and stalls on the world.</li><li><strong>Blended scaling</strong> is the only variant that converges on the world map and leaves no invalid polygon.</li></ul>
+<h2>Why the designed density fails on real maps</h2>
+<p>It acts on grid cells. A part of a coast that is narrower than a cell (the Alaska panhandle and the Aleutian peninsula as they shrink) is not seen as part of the body, moves with the water field and is stretched. Alaska&#x27;s mainland keeps its shape down to about half its area and then turns into threads; <code>alaska_progress.png</code> shows this both for Alaska with one far region and for the full US map. A body that shrinks to a few percent of its area needs a grid several times finer than the default. The blended scaling moves the polygon vertices directly and does not depend on the grid.</p>
+<h2>Why it is slower</h2>
+<p>Every step is sized by the fastest velocity anywhere on the grid, and the designed layer just offshore creates fast spots (about three times the speed on land for two close shapes). Each density update also needs a sparse solve.</p>
+<h2>Recommendation</h2>
+<p>Implement the pre-scaling with blended scaling fields, as recommended in <code>flow-prescale-study</code>. Do not pursue the designed density. Neither approach prevents thinning of a region inside a large group (Russia, Canada): the pre-scaling acts on whole groups, and the designed density distorts them in other ways.</p>
+<h2>Limits</h2>
+<ul><li>One prototype of the designed density, with fixed settings. A finer or adaptive grid and a smoothed coastal layer were not tried.</li><li>Flat maps only.</li><li>Times are single runs.</li></ul>
+<div class="figure">
+<img src="alaska_progress.png" alt="Alaska&#x27;s mainland through the morph with the designed density.">
+<p class="caption">Alaska&#x27;s mainland through the morph with the designed density.</p>
+</div><div class="figure">
+<img src="densities.png" alt="The density of the input and the designed density.">
+<p class="caption">The density of the input and the designed density.</p>
+</div><div class="figure">
+<img src="fields.png" alt="Velocity of the normal solver, of the blended scaling fields (without the contact rule) and of the designed density.">
+<p class="caption">Velocity of the normal solver, of the blended scaling fields (without the contact rule) and of the designed density.</p>
+</div><div class="figure">
+<img src="synthetic.png" alt="Test shapes: input, pre-scaling alone (a group of regions scales as one), and the four morph results.">
+<p class="caption">Test shapes: input, pre-scaling alone (a group of regions scales as one), and the four morph results.</p>
+</div><div class="figure">
+<img src="us_overview.png" alt="US states, the four variants.">
+<p class="caption">US states, the four variants.</p>
+</div><div class="figure">
+<img src="us_shapes.png" alt="US: large states, equal area and rotated to fit the input (gray).">
+<p class="caption">US: large states, equal area and rotated to fit the input (gray).</p>
+</div><div class="figure">
+<img src="world_overview.png" alt="World, the four variants.">
+<p class="caption">World, the four variants.</p>
+</div><div class="figure">
+<img src="world_shapes.png" alt="World: large regions, equal area and rotated to fit the input (gray).">
+<p class="caption">World: large regions, equal area and rotated to fit the input (gray).</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
