@@ -1,0 +1,322 @@
+---
+title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
+description: Nine tests on how to keep the flow cartogram from drawing isolated land into threads. Compares rigid group pre-scaling with a contact check against blending the groups' velocity fields, and ends with a single loop that turns a group's scaling down where it conflicts with its neighbors. Look at the interlocking combs and at Greenland, Japan and Taiwan.
+kind: exploration
+topic: flow
+project: carto-flow
+issue: 135, 272
+related: flow-prescale-study, flow-designed-density-study
+date: 2026-12-12 12:22
+after: scratch prototypes on carto-flow main; the library is unchanged
+inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
+---
+
+## Question
+
+The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching
+regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not
+overlap, and do not need an expensive solver?
+
+## Terms
+
+- **Group:** regions that touch each other, directly or through others. A group is scaled as one.
+- **Rigid pre-scaling with contact check:** each group moves as a whole (scaling and drift) before the morph. The
+  check finds coasts of different groups that are about to meet and slows or shifts those groups. This is the
+  prototype of `flow-prescale-study`.
+- **Blended velocities:** every vertex follows a weighted mix of all groups' scaling fields. The weight of a group
+  falls off with the distance to it, over the **blending distance** (a fraction of the square root of the land
+  area; 0.02 is about 240 km on the world map).
+- **Push:** a light step added to blending that looks at every fourth coast point and shifts whole groups apart
+  where they are closing in.
+- **Combined loop:** group scaling and the morph's own velocity field in one loop, without a separate pre-scaling.
+
+## Summary of the tests
+
+| Test | Question | Conclusion |
+|---|---|---|
+| 1 | What does pre-scaling cost on the US map? | seconds, against 0.2 s for the morph; nearly all avoidable |
+| 2 | Is the contact check needed for rigid groups? | yes; limiting its search distance keeps the results |
+| 3 | Can blending replace the check? | no overlaps, but close groups are squashed |
+| 4 | Does a push undo the squashing? | largely on the world map |
+| 5 | How fast can both versions get? | rigid 0.4 s (US) and 2.7 s (world), blended 1.2 s and 3.6 s |
+| 6 | Does the check always find a solution? | no; a one-line change makes it |
+| 7 | Why does blending destroy interlocking shapes? | facing coasts get different velocities and the area must still be reached |
+| 8 | Does one combined loop work? | yes on real maps, no on the synthetic tests |
+| 9 | Does turning conflicting scaling down help? | yes; Greenland remains a problem |
+
+## Test 1: run time of pre-scaling on the US map
+
+**Hypothesis.** Pre-scaling costs little compared with the morph, since only a few large groups are involved.
+
+**Test.** US states with Alaska, Hawaii and Puerto Rico, three runs each, after a warm-up run. `time_us.py`.
+
+**Result.**
+
+| | Pre-scaling | Morph | Morph iterations |
+|---|---|---|---|
+| No pre-scaling | none | about 0.6 s | 168 |
+| Today's `prescale_components` | 0.04 s | not re-timed | 58 |
+| Rigid with contact check | 3.8 s | 0.2 s | 58 |
+
+About 3.2 s of the 3.8 s is the search for the nearest other coast: 49,000 boundary points at each of 30 steps,
+with no distance limit.
+
+**Conclusion.** Rejected as built. The cost comes from the implementation, not from the method (see tests 2 and 5).
+The statement in `flow-prescale-study` that US pre-scaling takes under 1 s without test points was wrong and has
+been corrected there.
+
+## Test 2: is the contact check needed?
+
+**Hypothesis.** Rigid groups overlap without the check.
+
+**Test.** The same pre-scaling with the check switched off, and with its search limited to nearby coasts.
+`nocheck.py`, `cutoff.py`.
+
+**Result.** Overlap at the end of the morph, as a share of the land area:
+
+| | With check | Without check |
+|---|---|---|
+| US states | none | none |
+| World | none | 64.6%, 22 pairs |
+| Island in a bay | none | 0.9% |
+| Island inside a ring | none | 1.8% |
+| Interlocking combs | none | 2.9% |
+| Two squares 0.01 apart | 0.2% | 14% |
+
+On the world map, without the check the morph stalls with a worst area error of 4,900% (17% with it). Limiting the
+search distance gave identical results in every case and took the US from 3.8 s to 0.9 s.
+
+**Conclusion.** Confirmed. The protection against overlap comes from the check, not from the flow. The check does
+not need to search the whole map.
+
+## Test 3: blending the land velocities, no check
+
+**Hypothesis.** If land vertices follow the blended field, approaching coasts get similar velocities and cannot
+cross, at an acceptable cost in shape.
+
+**Test.** Blending distances 0.005, 0.02 and 0.08, no check. `run.py`, `fig_blend.py`.
+
+**Result.**
+
+| | Rigid with check | Blended 0.02 | Blended 0.08 |
+|---|---|---|---|
+| World: overlap at end | none | none | none |
+| World: worst / mean area error | 17% / 1.4% | 38% / 2.3% | 736% / 5% |
+| World: morph outcome | used all 500 iterations | stalled | stalled |
+
+At 0.005 the world and two synthetic tests had overlaps. The US result is identical to the rigid one: its groups
+are too far apart to influence each other.
+
+![World map with rigid groups and with blended velocities at two distances](world_blend.png)
+
+**Conclusion.** Partly rejected. No overlap at a suitable distance, but blending only averages velocities where
+coasts approach and never moves groups apart, so Taiwan, Japan and Greenland are badly deformed.
+
+The synthetic tests looked fine by area error and overlap, and were reported as such at the time. Their shapes had
+not been checked, and test 5 shows that the combs were destroyed.
+
+## Test 4: adding a push
+
+**Hypothesis.** A cheap push that shifts whole groups apart counters the squashing. It does not need to be exact,
+because blending already prevents overlap.
+
+**Test.** Blended with push at 0.01 and 0.02. `run_push.py`, `fig_push.py`.
+
+**Result.**
+
+| World | Worst / mean area error | Overlap |
+|---|---|---|
+| Rigid with check | 17% / 1.4% | none |
+| Blended, no push, 0.02 | 38% / 2.3% | none |
+| Blended with push, 0.01 | 14% / 1.1% | none |
+| Blended with push, 0.02 | 13% / 1.6% | none |
+
+The push takes 1.5 s on the world and 0.3 s on the US.
+
+![World map with and without the push, and country shapes](world_push.png)
+
+**Conclusion.** Confirmed for the world map: Japan and Taiwan become recognizable. Greenland stays deformed and a
+tip of Japan is stretched into a hair. A group hemmed in on several sides cannot be freed by shifting it.
+
+## Test 5: optimizing both versions
+
+**Hypothesis.** Both can be made several times faster without changing their results.
+
+**Test.** Speed-ups added one at a time. `bench.py`, `fig_optimized.py`.
+
+**Result.**
+
+| Pre-scaling time | Rigid with check | Blended with push |
+|---|---|---|
+| US, before / after | 3.8 s / 0.4 s | 10.6 s / 1.2 s |
+| World, before / after | 12.9 s / 2.7 s | 29.7 s / 3.6 s |
+| World: worst / mean area error after the morph | 17% / 1.4% | 10% / 1.6% |
+
+| Speed-up | Effect |
+|---|---|
+| Rigid: limit the search, searching farther when coasts move fast | the gain above; identical results on US and world |
+| Rigid: reuse the search trees in each group's frame | small gain; the check then failed on the two nearly touching squares |
+| Blended: ignore far groups, move shared border points once | the gain above; results change slightly |
+| Fewer steps | changed results (rigid); overlaps with coarser points (blended) |
+| Coarser coast points | check failed on the world (rigid); overlaps (blended) |
+| Multiple threads | no gain |
+
+![Optimized versions: world map, country shapes and interlocking combs](final.png)
+
+**Conclusion.** Confirmed for speed. The blended version is ruled out as a pre-scaling: it destroys the
+interlocking combs. The rigid version is faster and keeps every group's outline.
+
+## Test 6: does the contact check always find a solution?
+
+**Hypothesis.** The check can always satisfy its constraints, because standing still is allowed.
+
+**Test.** Interlocking combs with equal gaps on both sides of every tooth, from 0.1 down to 0.003. The check places
+points along each coast and requires neighboring groups to stay at least one point spacing apart (0.03 here; 0.25%
+of the square root of the land area, about 30 km on the world map). `combs.py`, `chk.py`, `fig_combs.py`.
+
+**Result.**
+
+| Gap | Current check | With the change |
+|---|---|---|
+| 0.1 | solves | solves |
+| 0.03, 0.02, 0.01 | error: constraints are infeasible | solves, no overlap |
+| 0.003 | solves (the combs count as touching and form one group) | solves |
+
+![Interlocking combs: the earlier case and a tighter one](combs.png)
+
+**Conclusion.** Rejected. A pair that starts closer than one spacing must be pushed apart, which is impossible when
+the neighbor is on both sides. Requiring only that such a pair gets no closer makes standing still a solution.
+Applied everywhere, that change raises the world's worst area error from 17% to 30%, so it should be used only when
+the strict constraints have no solution (not run in that combined form). The solver can still fail numerically in
+principle; an implementation should then hold the groups still for that step.
+
+## Test 7: why blending destroys the combs
+
+**Hypothesis.** Where the two combs' scaling fields conflict they cancel, and the result is harmless.
+
+**Test.** The combs traced step by step, with and without push, at three blending distances. `trace.py`,
+`fig_trace.py`, `fig_fields.py`.
+
+**Result.** The lower comb should grow to 1.7 times its width and the upper shrink to 0.55 times. The teeth
+alternate, and under a continuous field they cannot pass each other. At a point in the outermost right gap:
+
+| | Horizontal | Vertical |
+|---|---|---|
+| Lower comb (grows about its center at height 2.5) | 2.4 outward | 0.6 up |
+| Upper comb (shrinks about its center at height 5.1) | 2.2 inward | 0.9 up |
+| Weighted average (both weights 0.91) | 0.07 outward | 0.75 up |
+
+The fields of the two combs, each times its weight, and their average and sum:
+
+![Scaling fields of the two combs, weighted fields, average and sum](fields_combs.png)
+
+Around one tooth, across the narrow gaps (0.1) and the wide gaps (0.3), the field turns from one comb's velocity to
+the other's:
+
+![The same fields around one tooth](fields_tooth.png)
+
+Each comb is a group of one region, so in the combined loop of test 8 the morph field within a group is zero here and
+only the blended scaling moves the vertices:
+
+![What moves the vertices in one iteration, and the normal morph field](fields_loop.png)
+
+![Blended pre-scaling of the combs, step by step](trace.png)
+
+**Conclusion.** Rejected. The fields cancel only horizontally, and fully only at zero distance: each coast gives its
+own group more weight than the other. Each tooth has a narrow gap on one side and a wide one on the other, so one
+face is largely cancelled and the other moves freely. The free parts keep scaling until the group reaches its
+target area, so the area errors look good while the shapes are ruined. It fails with and without push.
+
+For interlocked combs the best a pre-scaling can do is nothing, leaving the resizing to the morph. Backing the upper
+comb out would keep both shapes, at the price of the arrangement.
+
+## Test 8: one combined loop without a contact check
+
+**Hypothesis.** The blended scaling and the morph's velocity field can run in one loop, with the morph only moving
+area between the regions of a group. Extreme thinning then disappears without a contact check.
+
+**Test.** `combined.py`, run by `run_comb.py` and `push_long.py`, drawn by `fig_combined.py`. Blending distance
+0.02, morph field recomputed every 3 iterations.
+
+**Result.**
+
+| World | Morph only | Pre-scale, then morph | Combined | Combined with push |
+|---|---|---|---|---|
+| Worst / mean area error | 5,840% / 8.6% | 9% / 1.4% | 9% / 1.9% | 10% / 3.1% |
+| Iterations to converge | not converged | 405 | 494 | 675 |
+| Time | 0.4 s | 3.8 s | 16 s | 18 s |
+| Overlap | none | none | none | none |
+
+The pre-scale column uses the optimized rigid version on input densified for this test. On the US the combined loop
+converges with the same shapes as pre-scaling then morphing, in 2.1 s against 0.7 s.
+
+![Morph only, pre-scaling then morph, and the combined loop with and without push](combined2.png)
+
+The Alaska panel of the push column is empty because the push was run on the world only.
+
+**Conclusion.** Partly confirmed. Antarctica, Greenland, Australia and Alaska are no longer drawn into threads.
+Without push, neighbors squash each other. Russia is thin in every version because it is part of the large group.
+The four synthetic tests do not converge (mean area error 3-7%) and the combs are ruined. With the morph's usual
+recomputation every 10 iterations the world did not converge.
+
+## Test 9: turning conflicting scaling down
+
+**Hypothesis.** If a group's scaling is turned down where it conflicts with its neighbors', and the regular morph
+takes over that group's size, the conflicting cases behave like the plain morph.
+
+**Test.** For each group, the share of its own scaling is reduced by how far the blended field differs from its own
+field. The morph's reference density moves from the group's mean to the map's mean by the same share. Two strengths:
+a group is turned off completely at a relative difference of 0.25 or 0.5. `gated.py`, `run_gated.py`,
+`fig_gated.py`.
+
+**Result.**
+
+| World | Worst / mean area error | Iterations | Time |
+|---|---|---|---|
+| Pre-scale, then morph | 9% / 1.4% | 405 | 3.8 s |
+| Combined, full scaling | 9% / 1.9% | 494 | 16 s |
+| Combined, turned down (0.25) | 10% / 0.9% | 631 | 84 s |
+| Combined, turned down (0.5) | 13% / 0.9% | not converged at 700 | 75 s |
+
+All four synthetic tests converge without overlap, and the combs come out as with the plain morph. The US is
+unchanged because no group is turned down.
+
+![Combined loop with scaling turned down at two strengths](gated.png)
+
+**Conclusion.** Confirmed, with one trade-off. Japan and Taiwan are much better than with full scaling. Greenland
+is turned down so far at 0.25 that the morph thins it again, and at 0.5 it keeps its bulk but is widened.
+
+## Where this stands
+
+- **Simplest to implement:** rigid pre-scaling with the contact check, the search limit of test 5 and the fallback
+  of test 6, then the normal morph. It is the faster option and keeps group outlines.
+- **One loop without a contact solver:** the combined loop of test 9. It handles the conflicting cases and reaches a
+  lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.
+
+## Open points
+
+- Turning down combined with the push has not been tried; it might let Greenland keep its own scaling.
+- At the end of the world run only 2 of 25 groups have full scaling. Only six countries were inspected.
+- The extra run time of test 9 has not been profiled.
+
+## Limits
+
+- Prototypes with few settings tried. The combined loop has a simpler step-size control than the library's morph.
+- Flat maps only; landmarks and the sphere were not tested in tests 3 to 9.
+- Times are single runs on one machine.
+
+## Reproducing
+
+`sh reproduce.sh` runs every script in the order of the tests (about 20 minutes). It needs the sibling directory
+`flow-prescale-study` and a carto-flow checkout.
+
+figure: world_blend.png — Test 3: rigid groups with check, and blended velocities at two distances.
+figure: world_push.png — Test 4: blending with and without the push, with country shapes.
+figure: final.png — Test 5: both versions optimized; world, country shapes and combs.
+figure: combs.png — Test 6: interlocking combs; top, the earlier case (gaps 0.1 and 0.3); bottom, every gap 0.02.
+figure: trace.png — Test 7: the combs under blending, step by step.
+figure: fields_combs.png — Test 7: each comb's scaling field, raw and weighted, with their average and sum.
+figure: fields_tooth.png — Test 7: the same fields around one tooth and its two gaps.
+figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
+figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
+figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

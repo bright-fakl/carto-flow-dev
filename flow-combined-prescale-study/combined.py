@@ -1,0 +1,137 @@
+"""One loop: blended group scaling fields plus the morph's velocity field, normalized per group. No contact check."""
+import math, time
+import numpy as np, shapely
+from scipy.spatial import cKDTree
+from carto_flow.flow_cartogram import MorphOptions
+from carto_flow.flow_cartogram.density import compute_density_field_from_geometries
+from carto_flow.flow_cartogram.velocity import VelocityComputerFFTW
+from carto_flow.flow_cartogram.displacement import displace_coords_numba, max_velocity_magnitude
+from prescale_flow import _boundary_points
+
+
+def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=False, internal=True,
+                   n_iter=500, ramp=50, mean_tol=0.05, max_tol=0.10, spacing=0.0025, every=10, step=None):
+    t0 = time.perf_counter()
+    values = np.asarray(values, float)
+    geoms = np.array(geometries, dtype=object)
+    L = math.sqrt(shapely.area(geoms).sum())
+    geoms = shapely.orient_polygons(shapely.segmentize(geoms, spacing * L))
+    geoms = np.array([g if g.geom_type == "MultiPolygon" else shapely.multipolygons([g]) for g in geoms], dtype=object)
+    gtype, coords, offsets = shapely.to_ragged_array(list(geoms))
+    n_land = len(coords)
+    counts = shapely.get_num_coordinates(geoms)
+    G, n = len(groups), len(geoms)
+    group_of = np.empty(n, int)
+    for k, idx in enumerate(groups):
+        group_of[list(idx)] = k
+    owner = np.repeat(group_of, counts)
+    bpts = [_boundary_points([geoms[i] for i in idx], spacing * L) for idx in groups]
+    X = np.concatenate([coords, *bpts])
+    own = np.concatenate([owner, *[np.full(len(b), k) for k, b in enumerate(bpts)]])
+    bsl, o = [], n_land
+    for b in bpts:
+        bsl.append(slice(o, o + len(b)))
+        o += len(b)
+    # one entry per distinct point of a group, so that shared borders stay shared
+    _, first, back = np.unique(np.column_stack([X.round(6), own]), axis=0, return_index=True, return_inverse=True)
+
+    V = np.bincount(group_of, weights=values, minlength=G)
+    td = values.sum() / shapely.area(geoms).sum()
+    target = values / td
+    At = V / td
+    opts = MorphOptions()
+    grid = opts.get_grid(opts._calculate_bounds_from_geometries(list(geoms)))
+    vc = VelocityComputerFFTW(grid, Dx=opts.Dx, Dy=opts.Dy)
+    ell_, Dc = ell * L, cut * ell * L
+    wc = (ell_**2 / (Dc**2 + ell_**2)) ** (p / 2)
+    l2m, l2x = math.log2(1 + mean_tol), math.log2(1 + max_tol)
+
+    best = None
+    vmax0 = None
+    n_group = 0
+    for it in range(n_iter):
+        cur = shapely.from_ragged_array(gtype, X[:n_land], offsets)
+        areas = shapely.area(cur)
+        err = np.abs(np.log2(np.maximum(areas, 1e-12) / np.maximum(target, 1e-12)))[values > 0]
+        score = max(err.mean() / l2m, err.max() / l2x)
+        if best is None or score < best[0]:
+            best = (score, it, X[:n_land].copy(), float(2 ** err.max() - 1) * 100, float(2 ** err.mean() - 1) * 100)
+        if score < 1:
+            break
+        A = np.bincount(group_of, weights=areas, minlength=G)
+
+        # --- morph field: area moves between the regions of a group; the group mean is the reference density
+        inner = np.zeros_like(X)
+        if internal:
+            if it % every == 0:
+                dens = V / np.maximum(A, 1e-12)
+                mod = np.where(V[group_of] > 0, values / np.maximum(dens[group_of], 1e-300), areas)
+                rho = compute_density_field_from_geometries(list(cur), mod, grid, 1.0)
+                vx, vy = vc.compute(rho)
+                vmax = max_velocity_magnitude(vx, vy)
+                if vmax > 1e-12:
+                    vx, vy = vx / vmax, vy / vmax
+                vmax0 = vmax0 or max(vmax, 1e-12)
+                vx *= vmax / vmax0
+                vy *= vmax / vmax0
+            mv = float(np.sqrt(vx**2 + vy**2).max())
+            if mv > 1e-8:
+                dt = (step or opts.dt) * min(grid.dx, grid.dy) / mv
+                inner = displace_coords_numba(X, grid.x_coords, grid.y_coords, vx, vy, dt, grid.dx, grid.dy) - X
+
+        # --- group field: blend of the groups' scalings
+        lf = 0.5 * np.log(np.maximum(At, 1e-12 * L**2) / np.maximum(A, 1e-12))
+        lf = lf / (ramp - it) if it < ramp - 10 else 0.1 * lf
+        move = np.zeros_like(X)
+        if it < ramp or np.abs(lf).max() > 5e-3:
+            n_group += 1
+            e = np.exp(lf)
+            cen = shapely.get_coordinates(shapely.centroid(cur))
+            c = np.column_stack([np.bincount(group_of, weights=areas * cen[:, j], minlength=G) for j in (0, 1)]) / A[:, None]
+            drift = np.zeros((G, 2))
+            if push:
+                S = [X[bsl[k]][::4] for k in range(G)]
+                P = np.concatenate(S)
+                po = np.concatenate([np.full(len(q), k) for k, q in enumerate(S)])
+                rows = {}
+                for b in range(G):
+                    other = np.flatnonzero(po != b)
+                    d, j = cKDTree(S[b]).query(P[other], distance_upper_bound=0.04 * L)
+                    hit = np.isfinite(d)
+                    for a in np.unique(po[other][hit]):
+                        sel = hit & (po[other] == a)
+                        q, g = P[other[sel]], np.maximum(d[sel], 1e-12)
+                        r = S[b][j[sel]]
+                        nrm = (r - q) / g[:, None]
+                        closing = lf[a] * ((q - c[a]) * nrm).sum(1) - lf[b] * ((r - c[b]) * nrm).sum(1)
+                        rows[a, b] = (nrm, closing - (3.0 / ramp) * np.maximum(g - ell_, 0))
+                for _ in range(10):
+                    for (a, b), (nrm, ex) in rows.items():
+                        v = ex + nrm @ (drift[a] - drift[b])
+                        i = int(np.argmax(v))
+                        if v[i] > 0:
+                            wa = A[b] / (A[a] + A[b])
+                            drift[a] -= v[i] * wa * nrm[i]
+                            drift[b] += v[i] * (1 - wa) * nrm[i]
+            Xu, ou = X[first], own[first]
+            num = np.zeros_like(Xu)
+            den = np.zeros(len(Xu))
+            for k in range(G):
+                coast = X[bsl[k]]
+                mine = ou == k
+                other = np.flatnonzero(~mine)
+                lo, hi = coast.min(0) - Dc, coast.max(0) + Dc
+                other = other[((Xu[other] >= lo) & (Xu[other] <= hi)).all(1)]
+                w = mine.astype(float)
+                if len(other):
+                    d = cKDTree(coast).query(Xu[other], distance_upper_bound=Dc)[0]
+                    w[other] = np.maximum((ell_**2 / (d**2 + ell_**2)) ** (p / 2) - wc, 0) / (1 - wc)
+                i = np.flatnonzero(w)
+                num[i] += w[i, None] * ((e[k] - 1) * (Xu[i] - c[k]) + drift[k])
+                den[i] += w[i]
+            move = (num / den[:, None])[back]
+        X = X + inner + move
+
+    out = list(shapely.from_ragged_array(gtype, best[2], offsets))
+    return out, dict(iterations=it + 1, best_iteration=best[1], converged=best[0] < 1, group_steps=n_group, max_err=best[3], mean_err=best[4],
+                     seconds=time.perf_counter() - t0)

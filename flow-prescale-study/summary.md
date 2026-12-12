@@ -146,8 +146,9 @@ Only the offshore points differ:
 Today's pre-scaling leaves the probes where they are. Probes around Alaska end hundreds of times their offshore
 distance from the shrunken coast. The contiguous states (+8.5 % in length), Hawaii and Puerto Rico grow over the
 probes next to them. At the end the flow-based probes are at 1.01-1.02 times their scaled distance in the median.
-Pre-scaling time: 0.04 s today, 4.3 s flow-based. The time is in the water field (2000 points, 30 steps); with
-no points it is under 1 s.
+Pre-scaling time: 0.04 s today, 4.3 s flow-based, of which about 0.5 s is for the 2000 test points. The rest is the
+search for the nearest other coast, which has no distance limit in this prototype (see
+`flow-combined-prescale-study`).
 
 ### World on the sphere
 

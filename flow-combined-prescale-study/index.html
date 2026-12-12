@@ -1,0 +1,285 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Scaling groups of regions: contact check, blended velocities, and one combined loop&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Scaling groups of regions: contact check, blended velocities, and one combined loop&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
+<dt>Created</dt><dd>2026-12-12 12:22</dd>
+<dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
+<dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
+</dl>
+<p class="desc">Nine tests on how to keep the flow cartogram from drawing isolated land into threads. Compares rigid group pre-scaling with a contact check against blending the groups&#x27; velocity fields, and ends with a single loop that turns a group&#x27;s scaling down where it conflicts with its neighbors. Look at the interlocking combs and at Greenland, Japan and Taiwan.</p>
+<h2>Question</h2>
+<p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
+<h2>Terms</h2>
+<ul><li><strong>Group:</strong> regions that touch each other, directly or through others. A group is scaled as one.</li><li><strong>Rigid pre-scaling with contact check:</strong> each group moves as a whole (scaling and drift) before the morph. The check finds coasts of different groups that are about to meet and slows or shifts those groups. This is the prototype of <code>flow-prescale-study</code>.</li><li><strong>Blended velocities:</strong> every vertex follows a weighted mix of all groups&#x27; scaling fields. The weight of a group falls off with the distance to it, over the <strong>blending distance</strong> (a fraction of the square root of the land area; 0.02 is about 240 km on the world map).</li><li><strong>Push:</strong> a light step added to blending that looks at every fourth coast point and shifts whole groups apart where they are closing in.</li><li><strong>Combined loop:</strong> group scaling and the morph&#x27;s own velocity field in one loop, without a separate pre-scaling.</li></ul>
+<h2>Summary of the tests</h2>
+<table>
+<tr><th>Test</th><th>Question</th><th>Conclusion</th></tr>
+<tr><td>1</td><td>What does pre-scaling cost on the US map?</td><td>seconds, against 0.2 s for the morph; nearly all avoidable</td></tr>
+<tr><td>2</td><td>Is the contact check needed for rigid groups?</td><td>yes; limiting its search distance keeps the results</td></tr>
+<tr><td>3</td><td>Can blending replace the check?</td><td>no overlaps, but close groups are squashed</td></tr>
+<tr><td>4</td><td>Does a push undo the squashing?</td><td>largely on the world map</td></tr>
+<tr><td>5</td><td>How fast can both versions get?</td><td>rigid 0.4 s (US) and 2.7 s (world), blended 1.2 s and 3.6 s</td></tr>
+<tr><td>6</td><td>Does the check always find a solution?</td><td>no; a one-line change makes it</td></tr>
+<tr><td>7</td><td>Why does blending destroy interlocking shapes?</td><td>facing coasts get different velocities and the area must still be reached</td></tr>
+<tr><td>8</td><td>Does one combined loop work?</td><td>yes on real maps, no on the synthetic tests</td></tr>
+<tr><td>9</td><td>Does turning conflicting scaling down help?</td><td>yes; Greenland remains a problem</td></tr>
+</table>
+<h2>Test 1: run time of pre-scaling on the US map</h2>
+<p><strong>Hypothesis.</strong> Pre-scaling costs little compared with the morph, since only a few large groups are involved.</p>
+<p><strong>Test.</strong> US states with Alaska, Hawaii and Puerto Rico, three runs each, after a warm-up run. <code>time_us.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th></th><th>Pre-scaling</th><th>Morph</th><th>Morph iterations</th></tr>
+<tr><td>No pre-scaling</td><td>none</td><td>about 0.6 s</td><td>168</td></tr>
+<tr><td>Today&#x27;s <code>prescale_components</code></td><td>0.04 s</td><td>not re-timed</td><td>58</td></tr>
+<tr><td>Rigid with contact check</td><td>3.8 s</td><td>0.2 s</td><td>58</td></tr>
+</table>
+<p>About 3.2 s of the 3.8 s is the search for the nearest other coast: 49,000 boundary points at each of 30 steps, with no distance limit.</p>
+<p><strong>Conclusion.</strong> Rejected as built. The cost comes from the implementation, not from the method (see tests 2 and 5). The statement in <code>flow-prescale-study</code> that US pre-scaling takes under 1 s without test points was wrong and has been corrected there.</p>
+<h2>Test 2: is the contact check needed?</h2>
+<p><strong>Hypothesis.</strong> Rigid groups overlap without the check.</p>
+<p><strong>Test.</strong> The same pre-scaling with the check switched off, and with its search limited to nearby coasts. <code>nocheck.py</code>, <code>cutoff.py</code>.</p>
+<p><strong>Result.</strong> Overlap at the end of the morph, as a share of the land area:</p>
+<table>
+<tr><th></th><th>With check</th><th>Without check</th></tr>
+<tr><td>US states</td><td>none</td><td>none</td></tr>
+<tr><td>World</td><td>none</td><td>64.6%, 22 pairs</td></tr>
+<tr><td>Island in a bay</td><td>none</td><td>0.9%</td></tr>
+<tr><td>Island inside a ring</td><td>none</td><td>1.8%</td></tr>
+<tr><td>Interlocking combs</td><td>none</td><td>2.9%</td></tr>
+<tr><td>Two squares 0.01 apart</td><td>0.2%</td><td>14%</td></tr>
+</table>
+<p>On the world map, without the check the morph stalls with a worst area error of 4,900% (17% with it). Limiting the search distance gave identical results in every case and took the US from 3.8 s to 0.9 s.</p>
+<p><strong>Conclusion.</strong> Confirmed. The protection against overlap comes from the check, not from the flow. The check does not need to search the whole map.</p>
+<h2>Test 3: blending the land velocities, no check</h2>
+<p><strong>Hypothesis.</strong> If land vertices follow the blended field, approaching coasts get similar velocities and cannot cross, at an acceptable cost in shape.</p>
+<p><strong>Test.</strong> Blending distances 0.005, 0.02 and 0.08, no check. <code>run.py</code>, <code>fig_blend.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th></th><th>Rigid with check</th><th>Blended 0.02</th><th>Blended 0.08</th></tr>
+<tr><td>World: overlap at end</td><td>none</td><td>none</td><td>none</td></tr>
+<tr><td>World: worst / mean area error</td><td>17% / 1.4%</td><td>38% / 2.3%</td><td>736% / 5%</td></tr>
+<tr><td>World: morph outcome</td><td>used all 500 iterations</td><td>stalled</td><td>stalled</td></tr>
+</table>
+<p>At 0.005 the world and two synthetic tests had overlaps. The US result is identical to the rigid one: its groups are too far apart to influence each other.</p>
+<div class="figure">
+<img src="world_blend.png" alt="World map with rigid groups and with blended velocities at two distances">
+<p class="caption">Test 3: rigid groups with check, and blended velocities at two distances.</p>
+</div>
+<p><strong>Conclusion.</strong> Partly rejected. No overlap at a suitable distance, but blending only averages velocities where coasts approach and never moves groups apart, so Taiwan, Japan and Greenland are badly deformed.</p>
+<p>The synthetic tests looked fine by area error and overlap, and were reported as such at the time. Their shapes had not been checked, and test 5 shows that the combs were destroyed.</p>
+<h2>Test 4: adding a push</h2>
+<p><strong>Hypothesis.</strong> A cheap push that shifts whole groups apart counters the squashing. It does not need to be exact, because blending already prevents overlap.</p>
+<p><strong>Test.</strong> Blended with push at 0.01 and 0.02. <code>run_push.py</code>, <code>fig_push.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>World</th><th>Worst / mean area error</th><th>Overlap</th></tr>
+<tr><td>Rigid with check</td><td>17% / 1.4%</td><td>none</td></tr>
+<tr><td>Blended, no push, 0.02</td><td>38% / 2.3%</td><td>none</td></tr>
+<tr><td>Blended with push, 0.01</td><td>14% / 1.1%</td><td>none</td></tr>
+<tr><td>Blended with push, 0.02</td><td>13% / 1.6%</td><td>none</td></tr>
+</table>
+<p>The push takes 1.5 s on the world and 0.3 s on the US.</p>
+<div class="figure">
+<img src="world_push.png" alt="World map with and without the push, and country shapes">
+<p class="caption">Test 4: blending with and without the push, with country shapes.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed for the world map: Japan and Taiwan become recognizable. Greenland stays deformed and a tip of Japan is stretched into a hair. A group hemmed in on several sides cannot be freed by shifting it.</p>
+<h2>Test 5: optimizing both versions</h2>
+<p><strong>Hypothesis.</strong> Both can be made several times faster without changing their results.</p>
+<p><strong>Test.</strong> Speed-ups added one at a time. <code>bench.py</code>, <code>fig_optimized.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>Pre-scaling time</th><th>Rigid with check</th><th>Blended with push</th></tr>
+<tr><td>US, before / after</td><td>3.8 s / 0.4 s</td><td>10.6 s / 1.2 s</td></tr>
+<tr><td>World, before / after</td><td>12.9 s / 2.7 s</td><td>29.7 s / 3.6 s</td></tr>
+<tr><td>World: worst / mean area error after the morph</td><td>17% / 1.4%</td><td>10% / 1.6%</td></tr>
+</table>
+<table>
+<tr><th>Speed-up</th><th>Effect</th></tr>
+<tr><td>Rigid: limit the search, searching farther when coasts move fast</td><td>the gain above; identical results on US and world</td></tr>
+<tr><td>Rigid: reuse the search trees in each group&#x27;s frame</td><td>small gain; the check then failed on the two nearly touching squares</td></tr>
+<tr><td>Blended: ignore far groups, move shared border points once</td><td>the gain above; results change slightly</td></tr>
+<tr><td>Fewer steps</td><td>changed results (rigid); overlaps with coarser points (blended)</td></tr>
+<tr><td>Coarser coast points</td><td>check failed on the world (rigid); overlaps (blended)</td></tr>
+<tr><td>Multiple threads</td><td>no gain</td></tr>
+</table>
+<div class="figure">
+<img src="final.png" alt="Optimized versions: world map, country shapes and interlocking combs">
+<p class="caption">Test 5: both versions optimized; world, country shapes and combs.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed for speed. The blended version is ruled out as a pre-scaling: it destroys the interlocking combs. The rigid version is faster and keeps every group&#x27;s outline.</p>
+<h2>Test 6: does the contact check always find a solution?</h2>
+<p><strong>Hypothesis.</strong> The check can always satisfy its constraints, because standing still is allowed.</p>
+<p><strong>Test.</strong> Interlocking combs with equal gaps on both sides of every tooth, from 0.1 down to 0.003. The check places points along each coast and requires neighboring groups to stay at least one point spacing apart (0.03 here; 0.25% of the square root of the land area, about 30 km on the world map). <code>combs.py</code>, <code>chk.py</code>, <code>fig_combs.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>Gap</th><th>Current check</th><th>With the change</th></tr>
+<tr><td>0.1</td><td>solves</td><td>solves</td></tr>
+<tr><td>0.03, 0.02, 0.01</td><td>error: constraints are infeasible</td><td>solves, no overlap</td></tr>
+<tr><td>0.003</td><td>solves (the combs count as touching and form one group)</td><td>solves</td></tr>
+</table>
+<div class="figure">
+<img src="combs.png" alt="Interlocking combs: the earlier case and a tighter one">
+<p class="caption">Test 6: interlocking combs; top, the earlier case (gaps 0.1 and 0.3); bottom, every gap 0.02.</p>
+</div>
+<p><strong>Conclusion.</strong> Rejected. A pair that starts closer than one spacing must be pushed apart, which is impossible when the neighbor is on both sides. Requiring only that such a pair gets no closer makes standing still a solution. Applied everywhere, that change raises the world&#x27;s worst area error from 17% to 30%, so it should be used only when the strict constraints have no solution (not run in that combined form). The solver can still fail numerically in principle; an implementation should then hold the groups still for that step.</p>
+<h2>Test 7: why blending destroys the combs</h2>
+<p><strong>Hypothesis.</strong> Where the two combs&#x27; scaling fields conflict they cancel, and the result is harmless.</p>
+<p><strong>Test.</strong> The combs traced step by step, with and without push, at three blending distances. <code>trace.py</code>, <code>fig_trace.py</code>, <code>fig_fields.py</code>.</p>
+<p><strong>Result.</strong> The lower comb should grow to 1.7 times its width and the upper shrink to 0.55 times. The teeth alternate, and under a continuous field they cannot pass each other. At a point in the outermost right gap:</p>
+<table>
+<tr><th></th><th>Horizontal</th><th>Vertical</th></tr>
+<tr><td>Lower comb (grows about its center at height 2.5)</td><td>2.4 outward</td><td>0.6 up</td></tr>
+<tr><td>Upper comb (shrinks about its center at height 5.1)</td><td>2.2 inward</td><td>0.9 up</td></tr>
+<tr><td>Weighted average (both weights 0.91)</td><td>0.07 outward</td><td>0.75 up</td></tr>
+</table>
+<p>The fields of the two combs, each times its weight, and their average and sum:</p>
+<div class="figure">
+<img src="fields_combs.png" alt="Scaling fields of the two combs, weighted fields, average and sum">
+<p class="caption">Test 7: each comb&#x27;s scaling field, raw and weighted, with their average and sum.</p>
+</div>
+<p>Around one tooth, across the narrow gaps (0.1) and the wide gaps (0.3), the field turns from one comb&#x27;s velocity to the other&#x27;s:</p>
+<div class="figure">
+<img src="fields_tooth.png" alt="The same fields around one tooth">
+<p class="caption">Test 7: the same fields around one tooth and its two gaps.</p>
+</div>
+<p>Each comb is a group of one region, so in the combined loop of test 8 the morph field within a group is zero here and only the blended scaling moves the vertices:</p>
+<div class="figure">
+<img src="fields_loop.png" alt="What moves the vertices in one iteration, and the normal morph field">
+<p class="caption">Test 7: one iteration of the combined loop on the combs, and the normal morph field.</p>
+</div>
+<div class="figure">
+<img src="trace.png" alt="Blended pre-scaling of the combs, step by step">
+<p class="caption">Test 7: the combs under blending, step by step.</p>
+</div>
+<p><strong>Conclusion.</strong> Rejected. The fields cancel only horizontally, and fully only at zero distance: each coast gives its own group more weight than the other. Each tooth has a narrow gap on one side and a wide one on the other, so one face is largely cancelled and the other moves freely. The free parts keep scaling until the group reaches its target area, so the area errors look good while the shapes are ruined. It fails with and without push.</p>
+<p>For interlocked combs the best a pre-scaling can do is nothing, leaving the resizing to the morph. Backing the upper comb out would keep both shapes, at the price of the arrangement.</p>
+<h2>Test 8: one combined loop without a contact check</h2>
+<p><strong>Hypothesis.</strong> The blended scaling and the morph&#x27;s velocity field can run in one loop, with the morph only moving area between the regions of a group. Extreme thinning then disappears without a contact check.</p>
+<p><strong>Test.</strong> <code>combined.py</code>, run by <code>run_comb.py</code> and <code>push_long.py</code>, drawn by <code>fig_combined.py</code>. Blending distance 0.02, morph field recomputed every 3 iterations.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>World</th><th>Morph only</th><th>Pre-scale, then morph</th><th>Combined</th><th>Combined with push</th></tr>
+<tr><td>Worst / mean area error</td><td>5,840% / 8.6%</td><td>9% / 1.4%</td><td>9% / 1.9%</td><td>10% / 3.1%</td></tr>
+<tr><td>Iterations to converge</td><td>not converged</td><td>405</td><td>494</td><td>675</td></tr>
+<tr><td>Time</td><td>0.4 s</td><td>3.8 s</td><td>16 s</td><td>18 s</td></tr>
+<tr><td>Overlap</td><td>none</td><td>none</td><td>none</td><td>none</td></tr>
+</table>
+<p>The pre-scale column uses the optimized rigid version on input densified for this test. On the US the combined loop converges with the same shapes as pre-scaling then morphing, in 2.1 s against 0.7 s.</p>
+<div class="figure">
+<img src="combined2.png" alt="Morph only, pre-scaling then morph, and the combined loop with and without push">
+<p class="caption">Test 8: morph only, pre-scaling then morph, and the combined loop.</p>
+</div>
+<p>The Alaska panel of the push column is empty because the push was run on the world only.</p>
+<p><strong>Conclusion.</strong> Partly confirmed. Antarctica, Greenland, Australia and Alaska are no longer drawn into threads. Without push, neighbors squash each other. Russia is thin in every version because it is part of the large group. The four synthetic tests do not converge (mean area error 3-7%) and the combs are ruined. With the morph&#x27;s usual recomputation every 10 iterations the world did not converge.</p>
+<h2>Test 9: turning conflicting scaling down</h2>
+<p><strong>Hypothesis.</strong> If a group&#x27;s scaling is turned down where it conflicts with its neighbors&#x27;, and the regular morph takes over that group&#x27;s size, the conflicting cases behave like the plain morph.</p>
+<p><strong>Test.</strong> For each group, the share of its own scaling is reduced by how far the blended field differs from its own field. The morph&#x27;s reference density moves from the group&#x27;s mean to the map&#x27;s mean by the same share. Two strengths: a group is turned off completely at a relative difference of 0.25 or 0.5. <code>gated.py</code>, <code>run_gated.py</code>, <code>fig_gated.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>World</th><th>Worst / mean area error</th><th>Iterations</th><th>Time</th></tr>
+<tr><td>Pre-scale, then morph</td><td>9% / 1.4%</td><td>405</td><td>3.8 s</td></tr>
+<tr><td>Combined, full scaling</td><td>9% / 1.9%</td><td>494</td><td>16 s</td></tr>
+<tr><td>Combined, turned down (0.25)</td><td>10% / 0.9%</td><td>631</td><td>84 s</td></tr>
+<tr><td>Combined, turned down (0.5)</td><td>13% / 0.9%</td><td>not converged at 700</td><td>75 s</td></tr>
+</table>
+<p>All four synthetic tests converge without overlap, and the combs come out as with the plain morph. The US is unchanged because no group is turned down.</p>
+<div class="figure">
+<img src="gated.png" alt="Combined loop with scaling turned down at two strengths">
+<p class="caption">Test 9: the combined loop with scaling turned down where it conflicts.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed, with one trade-off. Japan and Taiwan are much better than with full scaling. Greenland is turned down so far at 0.25 that the morph thins it again, and at 0.5 it keeps its bulk but is widened.</p>
+<h2>Where this stands</h2>
+<ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>
+<h2>Open points</h2>
+<ul><li>Turning down combined with the push has not been tried; it might let Greenland keep its own scaling.</li><li>At the end of the world run only 2 of 25 groups have full scaling. Only six countries were inspected.</li><li>The extra run time of test 9 has not been profiled.</li></ul>
+<h2>Limits</h2>
+<ul><li>Prototypes with few settings tried. The combined loop has a simpler step-size control than the library&#x27;s morph.</li><li>Flat maps only; landmarks and the sphere were not tested in tests 3 to 9.</li><li>Times are single runs on one machine.</li></ul>
+<h2>Reproducing</h2>
+<p><code>sh reproduce.sh</code> runs every script in the order of the tests (about 20 minutes). It needs the sibling directory <code>flow-prescale-study</code> and a carto-flow checkout.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
