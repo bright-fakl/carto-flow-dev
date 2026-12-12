@@ -18,7 +18,7 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- Merged: the performance pages (264, 275) and the sphere work for packing/centroid, the pole solver, prescale and landmarks (266, 265, 270, 271, 276). PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269) (`projection=`) are being updated to the merged work (Claude); review them after that. Flow-based pre-scaling study ([#135](https://github.com/bright-fakl/carto-flow/issues/135)): [report](https://bright-fakl.github.io/carto-flow-dev/flow-prescale-study/) ready; waiting for you to decide whether to implement it. The benchmark workflow runs before the 3.0.0 release.
+- Merged: the performance pages (264, 275) and the sphere work for packing/centroid, the pole solver, prescale and landmarks (266, 265, 270, 271, 276). PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269) (`projection=`) are up to date with the merged work and pass CI; waiting for your review, with two open points (world results in the Equal Earth fallback can fail to export; the `expansion` warning on world data). Order: 267, 268, 269. Flow-based pre-scaling study ([#135](https://github.com/bright-fakl/carto-flow/issues/135)): [report](https://bright-fakl.github.io/carto-flow-dev/flow-prescale-study/) ready; waiting for you to decide whether to implement it. The benchmark workflow runs before the 3.0.0 release.
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
 
@@ -39,7 +39,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 
 | step | content | needs | owner |
 |---|---|---|---|
-| G13 | `projection=` on every cartogram type with the fallback rule, results in the input CRS, equal-area plots by default | PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268) (on 267), [269](https://github.com/bright-fakl/carto-flow/pull/269) (on 266 and 268) open | Claude |
+| G13 | `projection=` on every cartogram type with the fallback rule, results in the input CRS, equal-area plots by default | PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268) (on 267), [269](https://github.com/bright-fakl/carto-flow/pull/269) (on `main`) open, up to date | you: review |
 | G14 | sphere mode of the packing and centroid layouts ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); reuses the input and drawing code of PR [255](https://github.com/bright-fakl/carto-flow/pull/255) (closed unmerged 2026-12-11, branch kept) | merged: PR [266](https://github.com/bright-fakl/carto-flow/pull/266) | done |
 | G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | merged: PR [265](https://github.com/bright-fakl/carto-flow/pull/265) | done |
 | G16 | public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere | G13 | Claude |
