@@ -442,7 +442,8 @@ disagree with its own should be left to the morph.
 **Test.** Built on test 12's loop (one unit, whole-map morph, averaged Gaussian scaling). Each group has a share beta in
 [0, 1]: it scales by (1 - beta) of its size change and the morph delivers beta of it, besides all changes within the
 group. beta is a running average of r / tau, clipped to 1. r is either the relative difference between the blended field
-and the group's own on its coast ("fields differ"), or the mean weight of other groups there ("nearness"). beta = 0
+and the group's own, taken over all its vertices, interior borders included ("fields differ"), or the mean weight
+of other groups at those vertices ("nearness"). beta = 0
 everywhere is option B with matched units; beta = 1 is the plain morph.
 
 **Result.** All four synthetic tests and the US converge with every variant (53 to 80 iterations; 160 on the US). US: no
