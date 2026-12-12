@@ -309,7 +309,7 @@
 <p><strong>Conclusion.</strong> Not confirmed: no clear gain in results. The Gaussian does decay far faster, so a much shorter search radius than the 30 blending distances used here should be possible, which would make it faster. That was not measured.</p>
 <h2>Test 11: wider Gaussian drop-off</h2>
 <p><strong>Hypothesis.</strong> The drop-off is too steep for the two combs&#x27; fields to cancel.</p>
-<p><strong>Test.</strong> Gaussian widths 1, 3, 6 and 12 times that of test 10, in the combined loop.</p>
+<p><strong>Test.</strong> Gaussian widths 1, 3, 6 and 12 times that of test 10, in the combined loop. The weight is exp(-(d/s)^2) at distance d from a group&#x27;s coast. Width x1 is s = 0.0155 times the square root of the total land area: 188 km on the world map, 47 km on the US, 0.18 on the combs (gaps 0.1 to 0.3).</p>
 <p><strong>Result.</strong> The fields cancel more as the width grows. On the combs with full scaling, the teeth keep much more of their width, but the lower base balloons: each comb must still reach its area, and the resizing goes into the parts far from the other comb. With turning down, the width hardly matters on the combs. World map at width 3: not converged (max error over 400%).</p>
 <div class="figure">
 <img src="fields_widths.png" alt="Comb fields at four Gaussian widths">
@@ -359,6 +359,7 @@
 <tr><td>prescale_components</td><td>stalled</td><td>150</td><td>4,900%</td></tr>
 <tr><td>high-quality preset</td><td>completed</td><td>1000</td><td>1,800%</td></tr>
 </table>
+<p><code>prescale_components</code> with the other options (grid 512, dt 0.1, 2000 iterations, high-quality preset) also stalls, after 150 to 390 iterations with a max error of 4,200% to 5,800%. Its pre-scaled groups overlap (64.6% of the area, test 1), which the morph does not resolve.</p>
 <p><strong>Conclusion.</strong> Confirmed on the combs, and width x1 converges on the world map, where the library&#x27;s morph does not. Isolated land is still thinned.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>

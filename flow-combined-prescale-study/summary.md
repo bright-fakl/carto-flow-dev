@@ -343,6 +343,8 @@ measured.
 **Hypothesis.** The drop-off is too steep for the two combs' fields to cancel.
 
 **Test.** Gaussian widths 1, 3, 6 and 12 times that of test 10, in the combined loop.
+The weight is exp(-(d/s)^2) at distance d from a group's coast. Width x1 is s = 0.0155 times the square root of the
+total land area: 188 km on the world map, 47 km on the US, 0.18 on the combs (gaps 0.1 to 0.3).
 
 **Result.** The fields cancel more as the width grows. On the combs with full scaling, the teeth keep much more of their
 width, but the lower base balloons: each comb must still reach its area, and the resizing goes into the parts far from
@@ -401,6 +403,10 @@ For comparison, the library's morph on the same case does not converge with any 
 | dt=0.1, n_iter=2000 | stalled | 1460 | 1,700% |
 | prescale_components | stalled | 150 | 4,900% |
 | high-quality preset | completed | 1000 | 1,800% |
+
+`prescale_components` with the other options (grid 512, dt 0.1, 2000 iterations, high-quality preset) also stalls, after
+150 to 390 iterations with a max error of 4,200% to 5,800%. Its pre-scaled groups overlap (64.6% of the area, test 1),
+which the morph does not resolve.
 
 **Conclusion.** Confirmed on the combs, and width x1 converges on the world map, where the library's morph does not.
 Isolated land is still thinned.
