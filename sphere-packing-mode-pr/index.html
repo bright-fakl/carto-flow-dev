@@ -114,7 +114,16 @@
 <tr><td>South America</td><td>dorling()</td><td>0.63</td><td>0.81</td><td>47 / 27%</td></tr>
 <tr><td>South America</td><td>centroid</td><td>0.01</td><td>0.02</td><td>83 / 83%</td></tr>
 </table>
-<p>Except for the centroid layout on US states, the sphere result is as close to the flat result as two flat projections are to each other. The cause of that exception is not known.</p>
+<p>Except for the centroid layout on US states, the sphere result is as close to the flat result as two flat projections are to each other.</p>
+<p>That exception comes from the flat layout itself. The centroids of Maryland and the District of Columbia are 26 km apart, and the whole arrangement depends on how the two symbols separate.</p>
+<table>
+<tr><th>test (flat centroid layout, US states)</th><th>change of the result, median / largest</th></tr>
+<tr><td>every start moved at random by 100 m</td><td>0.00 / 0.00</td></tr>
+<tr><td>every start moved at random by 1 km (3 seeds)</td><td>0.14 to 0.17 / 0.85</td></tr>
+<tr><td>only Maryland moved by 1 km</td><td>0.14</td></tr>
+<tr><td>any one other state but DC moved by 1 km</td><td>below 0.04 (New Jersey, West Virginia and 45 more: below 0.01)</td></tr>
+</table>
+<p>Without the District of Columbia, sphere against flat is 0.031 and flat against flat (second projection) 0.031. The sphere solver itself matches the flat one: on the flat problem shrunk to a small patch of the sphere the results are the same. At the size of the US the curvature differs enough to separate the pair differently.</p>
 <h2>Start points, compactness and expansion</h2>
 <p>A symbol starts at the centroid of its region, taken in the equal-area projection centered on the region.</p>
 <p><code>compactness</code> pulls along the great circle toward the area-weighted mean direction of the symbols. <code>expansion</code> multiplies the arc of every symbol from that direction. Without a mean direction (symbols surround the sphere), <code>compactness</code> has no effect; without a hemisphere that holds all symbols, <code>expansion</code> has none. Both warn. Flat results are unchanged.</p>

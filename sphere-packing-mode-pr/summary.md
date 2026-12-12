@@ -57,7 +57,21 @@ in the first flat result that also touch in the other result.
 | South America | centroid | 0.01 | 0.02 | 83 / 83% |
 
 Except for the centroid layout on US states, the sphere result is as close to the flat result as two flat projections
-are to each other. The cause of that exception is not known.
+are to each other.
+
+That exception comes from the flat layout itself. The centroids of Maryland and the District of Columbia are 26 km
+apart, and the whole arrangement depends on how the two symbols separate.
+
+| test (flat centroid layout, US states) | change of the result, median / largest |
+|---|---|
+| every start moved at random by 100 m | 0.00 / 0.00 |
+| every start moved at random by 1 km (3 seeds) | 0.14 to 0.17 / 0.85 |
+| only Maryland moved by 1 km | 0.14 |
+| any one other state but DC moved by 1 km | below 0.04 (New Jersey, West Virginia and 45 more: below 0.01) |
+
+Without the District of Columbia, sphere against flat is 0.031 and flat against flat (second projection) 0.031. The
+sphere solver itself matches the flat one: on the flat problem shrunk to a small patch of the sphere the results are the
+same. At the size of the US the curvature differs enough to separate the pair differently.
 
 figure: fig_compare_1.png — Africa: flat, sphere, and both outlines.
 figure: fig_compare_0.png — US states.
