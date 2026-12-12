@@ -65,3 +65,35 @@ for continent in ["Africa", "Europe"]:
     fig.tight_layout()
     fig.savefig(HERE / f"fig_{continent.lower()}.png", dpi=90)
     plt.close(fig)
+
+# The whole earth with landmarks and pre-scaling, which the flow cartogram supports on the sphere: before, the
+# calculation such a call used to fall back to (Equal Earth); after, the default (the sphere).
+cities = gpd.GeoDataFrame(
+    geometry=gpd.points_from_xy([-74.0, -0.1, 31.2, 77.2, 116.4, 151.2], [40.7, 51.5, 30.0, 28.6, 39.9, -33.9]),
+    crs="EPSG:4326",
+)
+options = MorphOptions(show_progress=False, prescale_components=True)
+fig, axes = plt.subplots(1, 2, figsize=(18, 5.5))
+for ax, (label, projection) in zip(axes, [("before: Equal Earth", "EPSG:8857"), ("after: the sphere", "auto")]):
+    result = create_flow_cartogram(world, "pop_est", landmarks=cities, options=options, projection=projection)
+    if projection == "auto":
+        out = result.to_geodataframe()
+        drawn = out.to_crs("EPSG:8857")
+        area = geodesic_area(out)
+        marks = gpd.GeoSeries(result.get_landmarks(), crs=out.crs).to_crs("EPSG:8857")
+    else:
+        # some vertices lie outside the outline of Equal Earth, so the result has no longitude and latitude
+        drawn = gpd.GeoDataFrame(geometry=list(result._computed_geometry()), crs="EPSG:8857")
+        area = drawn.area.to_numpy()
+        marks = gpd.GeoSeries(result._computed_landmarks(), crs="EPSG:8857")
+    share = world["pop_est"].to_numpy() / world["pop_est"].sum()
+    e = np.abs(area / area.sum() / share - 1) * 100
+    drawn.plot(ax=ax, color="#9ecae1", edgecolor="#333333", linewidth=0.3)
+    marks.plot(ax=ax, color="#d62728", markersize=25, zorder=3)
+    ax.set_title(f"World, landmarks and pre-scaling, {label}\nmedian error {np.median(e):.1f} %", fontsize=11)
+    ax.set_axis_off()
+    print("World", label, result.projection if isinstance(result.projection, str) else result.projection.name,
+          round(float(np.median(e)), 2), round(float(e.max()), 1))
+fig.tight_layout()
+fig.savefig(HERE / "fig_world.png", dpi=90)
+plt.close(fig)

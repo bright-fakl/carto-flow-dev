@@ -86,25 +86,32 @@
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a></dd>
 <dt>Branch</dt><dd>feat/projection-argument</dd>
 <dt>Base</dt><dd>main</dd>
-<dt>Created</dt><dd>2026-12-11 04:53</dd>
+<dt>Created</dt><dd>2026-12-12 05:30</dd>
 <dt>Before</dt><dd>longitude and latitude computed as given (projection=None)</dd>
-<dt>After</dt><dd>feat/projection-argument @ 096ddac, default projection=&quot;auto&quot;</dd>
-<dt>Inputs</dt><dd>Natural Earth countries of Africa and of Europe without Russia, longitude and latitude, values pop_est.</dd>
+<dt>After</dt><dd>feat/projection-argument with main of 2026-12-12 merged, default projection=&quot;auto&quot;</dd>
+<dt>Inputs</dt><dd>Natural Earth countries of Africa, of Europe without Russia and of the world, longitude and latitude, values pop_est.</dd>
 </dl>
 <p class="desc">Data that is not equal-area is now projected, or computed on the sphere, before the cartogram. Compare areas and shapes before and after.</p>
 <h2>Figures</h2>
 <h2>What to judge</h2>
 <ul><li>Longitude and latitude input now gives areas that are those on the earth. The gain is large in Europe (high latitudes) and small in Africa.</li><li>Shapes of the cartograms change as well: the computation runs in a projection centered on the data.</li><li>Voronoi errors stay large for very small countries; that is a property of the method.</li></ul>
 <h2>Behavior</h2>
-<ul><li>&quot;auto&quot;: data without a CRS or in an equal-area projection is computed as given; other data within a cap of 80 degrees is projected around its center; larger data uses the sphere, or Equal Earth with a warning where the sphere method lacks an argument.</li><li>Results are in the CRS of the input; result.projection records what was used.</li><li>Distances in options are meters when the data was projected.</li><li>Added vertices on shared borders and the parts of regions split at longitude 180 are snapped, so that projected neighbors keep matching borders (checked on Africa, South America and Europe).</li></ul>
+<ul><li>&quot;auto&quot;: data without a CRS or in an equal-area projection is computed as given; other data within a cap of 80 degrees is projected around its center; larger data uses the sphere, or Equal Earth with a warning where the sphere method lacks an argument or option.</li><li>Results, landmarks and displacement coordinates are in the CRS of the input; result.projection records what was used.</li><li>Distances in options are meters when the data was projected.</li><li>Added vertices on shared borders and the parts of regions split at longitude 180 are snapped, so that projected neighbors keep matching borders (checked on Africa, South America and Europe).</li></ul>
+<h2>What main changed, and what follows from it</h2>
+<ul><li>On the sphere the flow cartogram now supports landmarks, displacement coordinates and prescale_components (with prescale_coords), so these no longer lead to Equal Earth. The symbol functions on the sphere are taken up in PR 269.</li><li>It still lacks: a ladder of grids or a Grid object, a grid margin or squareness, an odd number of grid cells around the equator, Dx/Dy, anisotropy, density_mod, validity repairs, density_rasterization=&quot;center&quot; and landmark_probes. With &quot;auto&quot; each of these leads to Equal Earth with a warning; with &quot;sphere&quot; it raises.</li><li>get_landmarks(uniform=True) and get_coords(uniform=True) raise on the sphere; they are calls on a finished result and cannot select the projection.</li><li>A CartogramWorkflow that computes on the sphere raises for a later option or ladder that the sphere lacks, and says how to get it.</li><li>compare_results converts a frame to the coordinates of the computation (before, it compared longitude and latitude with projected coordinates).</li><li>Fixed: world data in an equal-area projection failed when a tiny region part collapsed on the grid that joins the parts split at longitude 180 (the fix was on the branch of PR 269).</li></ul>
+<h2>Needs a decision: the Equal Earth fallback of a world flow cartogram cannot be exported</h2>
+<p>A contiguous cartogram of the whole earth computed in a flat projection moves some vertices outside the outline of the map. They have no longitude and latitude, so to_geodataframe, get_geometry and to_geojson raise a ValueError. Measured with pop_est and Dx=1.5, grid=&quot;auto&quot;, validity=&quot;repair-crossings&quot; or grid_margin=0.5, with and without Antarctica: every run raised, for 2 to 4 rows. plot() of this branch still draws the computed coordinates. This affects &quot;auto&quot; for world data with any option the sphere lacks. Choices: raise at creation time instead of falling back, move the outside vertices onto the outline with a warning, or keep it and document it.</p>
 <h2>Not in this PR</h2>
-<ul><li>plot() and animations taking projection=: a second PR.</li><li>Symbol functions: on top of PR 266.</li><li>Update: to_lonlat now winds holes against the outer ring (partition plots lost their shares), with a typing fix for Python 3.10.</li><li>Conflicts with PRs 265 and 266; the one merged later needs them resolved.</li></ul>
+<ul><li>plot() and animations taking projection=: PR 268.</li><li>Symbol functions: PR 269.</li></ul>
 <div class="figure">
 <img src="fig_africa.png" alt="Africa. Top as given, bottom with the default. All maps are drawn in one equal-area projection; errors are of areas on the earth.">
 <p class="caption">Africa. Top as given, bottom with the default. All maps are drawn in one equal-area projection; errors are of areas on the earth.</p>
 </div><div class="figure">
 <img src="fig_europe.png" alt="Europe, zoomed to the mainland (overseas territories fall outside the panels).">
 <p class="caption">Europe, zoomed to the mainland (overseas territories fall outside the panels).</p>
+</div><div class="figure">
+<img src="fig_world.png" alt="The whole earth with six city landmarks and prescale_components. Left in Equal Earth, which such a call fell back to before main was merged in; right the default, now on the sphere.">
+<p class="caption">The whole earth with six city landmarks and prescale_components. Left in Equal Earth, which such a call fell back to before main was merged in; right the default, now on the sphere.</p>
 </div>
 <a class="back" href="../index.html">&larr; back to index</a>
 
