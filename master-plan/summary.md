@@ -18,7 +18,7 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- Review PR [275](https://github.com/bright-fakl/carto-flow/pull/275) (performance pages per cartogram type); PR 264 (compaction performance page) is merged; the benchmark workflow runs before the 3.0.0 release.
+- PRs 264 and 275 (performance pages) are merged; the benchmark workflow runs before the 3.0.0 release. PR [266](https://github.com/bright-fakl/carto-flow/pull/266): decide whether to add the two fixes that bring the sphere layouts close to the flat ones ([comparison](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-mode-pr/)).
 - PRs [265](https://github.com/bright-fakl/carto-flow/pull/265) and [266](https://github.com/bright-fakl/carto-flow/pull/266): review changes in progress (Claude).
 - Review PR [270](https://github.com/bright-fakl/carto-flow/pull/270) (prescale on the sphere, stacked on 265): decide whether groups that have to grow stay unscaled on the sphere.
 - Review PR [271](https://github.com/bright-fakl/carto-flow/pull/271) (landmarks on the sphere, stacked on 265): displacement coordinates are being added (decided 2026-12-11); `uniform=True` stays unsupported; landmarks in the JSON are [#273](https://github.com/bright-fakl/carto-flow/issues/273).
@@ -65,7 +65,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | Symbol benchmarks on `tiles` only (part of [#113](https://github.com/bright-fakl/carto-flow/issues/113)) | nothing |
 | Compaction performance page, then close [#235](https://github.com/bright-fakl/carto-flow/issues/235) | PR [264](https://github.com/bright-fakl/carto-flow/pull/264) merged; then the benchmark workflow run |
 | Migration guide and CHANGELOG review against everything merged since 3.0 work began | G13 to G17 |
-| Performance pages follow-up ([#113](https://github.com/bright-fakl/carto-flow/issues/113)): PR [275](https://github.com/bright-fakl/carto-flow/pull/275) (one page per type, symbol, noncontiguous, dot density; [report](https://bright-fakl.github.io/carto-flow-dev/performance-pages-pr/)); sphere benchmarks still to do | sphere work merged (sphere part only) |
+| Performance pages follow-up ([#113](https://github.com/bright-fakl/carto-flow/issues/113)): PR [275](https://github.com/bright-fakl/carto-flow/pull/275) (merged; one page per type, symbol, noncontiguous, dot density; [report](https://bright-fakl.github.io/carto-flow-dev/performance-pages-pr/)); sphere benchmarks still to do | sphere work merged (sphere part only) |
 | Run the Update Benchmarks workflow (fills the Voronoi, proportional and compaction pages) | the follow-up above |
 | Comparison workflow run ([#75](https://github.com/bright-fakl/carto-flow/issues/75), [#80](https://github.com/bright-fakl/carto-flow/issues/80); the comparison page exists) | all other items |
 | Release 3.0.0; closes [#159](https://github.com/bright-fakl/carto-flow/issues/159) | everything above |

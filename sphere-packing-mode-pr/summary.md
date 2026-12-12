@@ -63,6 +63,48 @@ figure: fig_compactness_world.png — World, sphere, `compactness=0` (top), defa
 For Africa the sphere result follows the flat result: the cloud shrinks in the same order and the `dorling()`
 result has the same shape. Individual symbols differ because distances are spherical.
 
+## Comparison with the flat layouts
+
+Flat and sphere layouts on three regions that an equal-area projection barely distorts, drawn in the same projection.
+Differences there come from the algorithm, not from the shape of the earth. The control is the flat layout computed in
+a second equal-area projection.
+
+Distances are in median symbol diameters (median over symbols). "Touching" is the share of pairs of touching symbols
+in the first flat result that also touch in the other result.
+
+| region | layout | PR: sphere vs flat | prototype: sphere vs flat | control: flat vs flat | touching: PR / prototype / control |
+|---|---|---|---|---|---|
+| US states | packing, compactness=0 | 0.20 | 0.12 | 0.16 | 53 / 75 / 70% |
+| US states | packing, default | 0.43 | 0.22 | 0.32 | 44 / 66 / 63% |
+| US states | dorling() | 1.07 | 0.87 | 1.09 | 10 / 21 / 21% |
+| US states | centroid | 0.29 | 0.25 | 0.01 | 34 / 46 / 93% |
+| Africa | packing, compactness=0 | 0.40 | 0.20 | 0.14 | 53 / 64 / 58% |
+| Africa | packing, default | 0.37 | 0.13 | 0.26 | 49 / 65 / 55% |
+| Africa | dorling() | 1.40 | 1.23 | 1.30 | 8 / 14 / 7% |
+| Africa | centroid | 0.31 | 0.03 | 0.12 | 56 / 94 / 62% |
+| South America | packing, compactness=0 | 0.19 | 0.04 | 0.04 | 64 / 83 / 82% |
+| South America | packing, default | 0.23 | 0.03 | 0.04 | 57 / 77 / 67% |
+| South America | dorling() | 0.62 | 0.54 | 0.81 | 69 / 57 / 27% |
+| South America | centroid | 0.16 | 0.01 | 0.02 | 58 / 83 / 83% |
+
+Two differences between the PR and the flat algorithm explain most of the gap:
+
+- The sphere path skips the global expansion that scales the symbols outward before overlaps are pushed apart.
+  `expansion=1` is accepted and has no effect. The prototype scales the arcs from the weighted mean direction.
+- A symbol starts at an area-weighted mean of points on the surface of the region parts, not at the centroid of the
+  region. The prototype takes the centroid in an equal-area projection centered on the region.
+
+The centroid layout on US states stays different with the prototype; the cause is not found. The `dorling()` layout
+differs as much between two flat projections as between flat and sphere. The prototype is not in the PR and its tests
+have not been run.
+
+figure: fig_compare_1.png — Africa, PR as it is: flat, sphere, and both outlines.
+figure: fig_compare_fix_1.png — Africa, with the prototype.
+figure: fig_compare_0.png — US states, PR as it is.
+figure: fig_compare_fix_0.png — US states, with the prototype.
+figure: fig_compare_2.png — South America, PR as it is.
+figure: fig_compare_fix_2.png — South America, with the prototype.
+
 ## Behavior of options
 
 Every option of `PackingLayout` and `CentroidLayout` and every argument of the two functions was checked.

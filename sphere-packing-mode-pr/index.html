@@ -109,6 +109,27 @@
 </table>
 <p>World (sphere), angle of the symbols from the weighted mean direction, median / largest: <code>compactness=0</code> 58 / 134 degrees; default 53 / 133; <code>dorling()</code> 18 / 77. <code>dorling()</code> does not converge in 500 iterations on the world: the symbols are pulled into one cap, which is crowded.</p>
 <p>For Africa the sphere result follows the flat result: the cloud shrinks in the same order and the <code>dorling()</code> result has the same shape. Individual symbols differ because distances are spherical.</p>
+<h2>Comparison with the flat layouts</h2>
+<p>Flat and sphere layouts on three regions that an equal-area projection barely distorts, drawn in the same projection. Differences there come from the algorithm, not from the shape of the earth. The control is the flat layout computed in a second equal-area projection.</p>
+<p>Distances are in median symbol diameters (median over symbols). &quot;Touching&quot; is the share of pairs of touching symbols in the first flat result that also touch in the other result.</p>
+<table>
+<tr><th>region</th><th>layout</th><th>PR: sphere vs flat</th><th>prototype: sphere vs flat</th><th>control: flat vs flat</th><th>touching: PR / prototype / control</th></tr>
+<tr><td>US states</td><td>packing, compactness=0</td><td>0.20</td><td>0.12</td><td>0.16</td><td>53 / 75 / 70%</td></tr>
+<tr><td>US states</td><td>packing, default</td><td>0.43</td><td>0.22</td><td>0.32</td><td>44 / 66 / 63%</td></tr>
+<tr><td>US states</td><td>dorling()</td><td>1.07</td><td>0.87</td><td>1.09</td><td>10 / 21 / 21%</td></tr>
+<tr><td>US states</td><td>centroid</td><td>0.29</td><td>0.25</td><td>0.01</td><td>34 / 46 / 93%</td></tr>
+<tr><td>Africa</td><td>packing, compactness=0</td><td>0.40</td><td>0.20</td><td>0.14</td><td>53 / 64 / 58%</td></tr>
+<tr><td>Africa</td><td>packing, default</td><td>0.37</td><td>0.13</td><td>0.26</td><td>49 / 65 / 55%</td></tr>
+<tr><td>Africa</td><td>dorling()</td><td>1.40</td><td>1.23</td><td>1.30</td><td>8 / 14 / 7%</td></tr>
+<tr><td>Africa</td><td>centroid</td><td>0.31</td><td>0.03</td><td>0.12</td><td>56 / 94 / 62%</td></tr>
+<tr><td>South America</td><td>packing, compactness=0</td><td>0.19</td><td>0.04</td><td>0.04</td><td>64 / 83 / 82%</td></tr>
+<tr><td>South America</td><td>packing, default</td><td>0.23</td><td>0.03</td><td>0.04</td><td>57 / 77 / 67%</td></tr>
+<tr><td>South America</td><td>dorling()</td><td>0.62</td><td>0.54</td><td>0.81</td><td>69 / 57 / 27%</td></tr>
+<tr><td>South America</td><td>centroid</td><td>0.16</td><td>0.01</td><td>0.02</td><td>58 / 83 / 83%</td></tr>
+</table>
+<p>Two differences between the PR and the flat algorithm explain most of the gap:</p>
+<ul><li>The sphere path skips the global expansion that scales the symbols outward before overlaps are pushed apart. <code>expansion=1</code> is accepted and has no effect. The prototype scales the arcs from the weighted mean direction.</li><li>A symbol starts at an area-weighted mean of points on the surface of the region parts, not at the centroid of the region. The prototype takes the centroid in an equal-area projection centered on the region.</li></ul>
+<p>The centroid layout on US states stays different with the prototype; the cause is not found. The <code>dorling()</code> layout differs as much between two flat projections as between flat and sphere. The prototype is not in the PR and its tests have not been run.</p>
 <h2>Behavior of options</h2>
 <p>Every option of <code>PackingLayout</code> and <code>CentroidLayout</code> and every argument of the two functions was checked.</p>
 <table>
@@ -143,6 +164,24 @@
 </div><div class="figure">
 <img src="fig_compactness_world.png" alt="World, sphere, `compactness=0` (top), default (middle), `dorling()` (bottom), four views.">
 <p class="caption">World, sphere, <code>compactness=0</code> (top), default (middle), <code>dorling()</code> (bottom), four views.</p>
+</div><div class="figure">
+<img src="fig_compare_0.png" alt="US states, PR as it is.">
+<p class="caption">US states, PR as it is.</p>
+</div><div class="figure">
+<img src="fig_compare_1.png" alt="Africa, PR as it is: flat, sphere, and both outlines.">
+<p class="caption">Africa, PR as it is: flat, sphere, and both outlines.</p>
+</div><div class="figure">
+<img src="fig_compare_2.png" alt="South America, PR as it is.">
+<p class="caption">South America, PR as it is.</p>
+</div><div class="figure">
+<img src="fig_compare_fix_0.png" alt="US states, with the prototype.">
+<p class="caption">US states, with the prototype.</p>
+</div><div class="figure">
+<img src="fig_compare_fix_1.png" alt="Africa, with the prototype.">
+<p class="caption">Africa, with the prototype.</p>
+</div><div class="figure">
+<img src="fig_compare_fix_2.png" alt="South America, with the prototype.">
+<p class="caption">South America, with the prototype.</p>
 </div><div class="figure">
 <img src="fig_plot.png" alt="plot() of the sphere results: longitude and latitude drawn as plane coordinates.">
 <p class="caption">plot() of the sphere results: longitude and latitude drawn as plane coordinates.</p>
