@@ -105,6 +105,26 @@ figure: fig_compare_fix_0.png — US states, with the prototype.
 figure: fig_compare_2.png — South America, PR as it is.
 figure: fig_compare_fix_2.png — South America, with the prototype.
 
+### Start points and the expansion center on the world
+
+A sphere symbol currently starts at a point on the surface of its region (parts weighted by size), not at the centroid.
+Distance to the centroid: US states median 24 km, largest 144 km (Idaho); world countries median 36 km, Antarctica
+929 km, Russia 752 km.
+
+Expansion on world countries (177 symbols), distance of the placed symbols from their start in degrees:
+
+| layout | no expansion, median / 90th | one global center | one center per overlap cluster |
+|---|---|---|---|
+| packing, compactness=0 | 5.5 / 18.3 | 5.3 / 17.8 | 20.0 / 35.0 |
+| packing, default | 5.8 / 31.9 | 6.2 / 39.7 | 14.5 / 43.8 |
+| centroid | 2.1 / 7.4 | 2.4 / 6.9 | 2.2 / 7.7 |
+
+The global center (area-weighted mean, in Central Asia) moves symbols by up to 80 degrees in the expansion step. The
+later steps bring most of them back. Expansion gives no benefit on world data. Centers per cluster end farther from
+the starts and are also farther from the flat result on Africa.
+
+figure: fig_world_expansion.png — Packing, default, on the world: no expansion, global center, center per cluster.
+
 ## Behavior of options
 
 Every option of `PackingLayout` and `CentroidLayout` and every argument of the two functions was checked.

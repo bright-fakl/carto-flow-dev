@@ -130,6 +130,16 @@
 <p>Two differences between the PR and the flat algorithm explain most of the gap:</p>
 <ul><li>The sphere path skips the global expansion that scales the symbols outward before overlaps are pushed apart. <code>expansion=1</code> is accepted and has no effect. The prototype scales the arcs from the weighted mean direction.</li><li>A symbol starts at an area-weighted mean of points on the surface of the region parts, not at the centroid of the region. The prototype takes the centroid in an equal-area projection centered on the region.</li></ul>
 <p>The centroid layout on US states stays different with the prototype; the cause is not found. The <code>dorling()</code> layout differs as much between two flat projections as between flat and sphere. The prototype is not in the PR and its tests have not been run.</p>
+<h3>Start points and the expansion center on the world</h3>
+<p>A sphere symbol currently starts at a point on the surface of its region (parts weighted by size), not at the centroid. Distance to the centroid: US states median 24 km, largest 144 km (Idaho); world countries median 36 km, Antarctica 929 km, Russia 752 km.</p>
+<p>Expansion on world countries (177 symbols), distance of the placed symbols from their start in degrees:</p>
+<table>
+<tr><th>layout</th><th>no expansion, median / 90th</th><th>one global center</th><th>one center per overlap cluster</th></tr>
+<tr><td>packing, compactness=0</td><td>5.5 / 18.3</td><td>5.3 / 17.8</td><td>20.0 / 35.0</td></tr>
+<tr><td>packing, default</td><td>5.8 / 31.9</td><td>6.2 / 39.7</td><td>14.5 / 43.8</td></tr>
+<tr><td>centroid</td><td>2.1 / 7.4</td><td>2.4 / 6.9</td><td>2.2 / 7.7</td></tr>
+</table>
+<p>The global center (area-weighted mean, in Central Asia) moves symbols by up to 80 degrees in the expansion step. The later steps bring most of them back. Expansion gives no benefit on world data. Centers per cluster end farther from the starts and are also farther from the flat result on Africa.</p>
 <h2>Behavior of options</h2>
 <p>Every option of <code>PackingLayout</code> and <code>CentroidLayout</code> and every argument of the two functions was checked.</p>
 <table>
@@ -185,6 +195,9 @@
 </div><div class="figure">
 <img src="fig_plot.png" alt="plot() of the sphere results: longitude and latitude drawn as plane coordinates.">
 <p class="caption">plot() of the sphere results: longitude and latitude drawn as plane coordinates.</p>
+</div><div class="figure">
+<img src="fig_world_expansion.png" alt="Packing, default, on the world: no expansion, global center, center per cluster.">
+<p class="caption">Packing, default, on the world: no expansion, global center, center per cluster.</p>
 </div>
 <a class="back" href="../index.html">&larr; back to index</a>
 
