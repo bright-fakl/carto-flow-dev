@@ -88,7 +88,7 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-11 12:00</dd>
 <dt>Before</dt><dd>origin/main @ d04caec (flat computation in Equal Earth)</dd>
-<dt>After</dt><dd>feat/sphere-mode-symbol-layouts @ 1b8a8d6</dd>
+<dt>After</dt><dd>feat/sphere-mode-symbol-layouts @ dd692d7</dd>
 <dt>Inputs</dt><dd>Natural Earth world countries (177 regions, population), bundled.</dd>
 </dl>
 <p class="desc">projection=&quot;sphere&quot; places symbols on the whole earth with the existing packing and centroid layouts. Flat results are unchanged.</p>
@@ -97,55 +97,34 @@
 <ul><li>the layout data is prepared in a cylindrical equal-area plane of the earth;</li><li>neighbors across longitude 180 are added;</li><li>the layout places the symbols as unit vectors with great-circle distances;</li><li>each symbol is drawn in the equal-area projection centered on it and converted to longitude and latitude.</li></ul>
 <p>Input preparation, drawing and conversion come from PR 255. Its <code>SphereLayout</code> and placement algorithm are not used.</p>
 <h2>Figures</h2>
-<h2>Compactness on the sphere</h2>
-<p>In the plane, <code>compactness</code> pulls every symbol toward the weighted centroid of the symbols. On the sphere it pulls along the great circle toward the area-weighted mean direction of the unit vectors of the symbols. The pull is a tangent vector as long as the arc, so the <code>linear</code> and <code>normalized</code> force modes use arcs. The origin and group attraction use the same arc offsets. The flat code path is unchanged.</p>
-<p>When the length of the weighted mean is below 0.1, the symbols surround the sphere and the mean has no direction. <code>compactness</code> then has no effect and a <code>UserWarning</code> says so.</p>
-<p>Africa, packing layout, distance in km of the symbols from the middle of their regions (median / largest) and the distance of the farthest symbol from the mean of all symbol centers (cloud radius):</p>
-<table>
-<tr><th>setting</th><th>flat median / largest / cloud</th><th>sphere median / largest / cloud</th></tr>
-<tr><td><code>compactness=0</code></td><td>416 / 2240 / 4397</td><td>621 / 2561 / 4461</td></tr>
-<tr><td>default (0.1)</td><td>408 / 2177 / 4188</td><td>567 / 2221 / 4301</td></tr>
-<tr><td><code>dorling()</code> (0.8)</td><td>1761 / 3892 / 3365</td><td>1794 / 3921 / 3438</td></tr>
-</table>
-<p>World (sphere), angle of the symbols from the weighted mean direction, median / largest: <code>compactness=0</code> 58 / 134 degrees; default 53 / 133; <code>dorling()</code> 18 / 77. <code>dorling()</code> does not converge in 500 iterations on the world: the symbols are pulled into one cap, which is crowded.</p>
-<p>For Africa the sphere result follows the flat result: the cloud shrinks in the same order and the <code>dorling()</code> result has the same shape. Individual symbols differ because distances are spherical.</p>
 <h2>Comparison with the flat layouts</h2>
-<p>Flat and sphere layouts on three regions that an equal-area projection barely distorts, drawn in the same projection. Differences there come from the algorithm, not from the shape of the earth. The control is the flat layout computed in a second equal-area projection.</p>
-<p>Distances are in median symbol diameters (median over symbols). &quot;Touching&quot; is the share of pairs of touching symbols in the first flat result that also touch in the other result.</p>
+<p>Flat and sphere layouts on three regions that an equal-area projection barely distorts, drawn in the same projection, so that differences come from the algorithm. The control is the flat layout in a second equal-area projection. Distances are in median symbol diameters (median over symbols). &quot;Touching&quot; is the share of pairs of touching symbols in the first flat result that also touch in the other result.</p>
 <table>
-<tr><th>region</th><th>layout</th><th>PR: sphere vs flat</th><th>prototype: sphere vs flat</th><th>control: flat vs flat</th><th>touching: PR / prototype / control</th></tr>
-<tr><td>US states</td><td>packing, compactness=0</td><td>0.20</td><td>0.12</td><td>0.16</td><td>53 / 75 / 70%</td></tr>
-<tr><td>US states</td><td>packing, default</td><td>0.43</td><td>0.22</td><td>0.32</td><td>44 / 66 / 63%</td></tr>
-<tr><td>US states</td><td>dorling()</td><td>1.07</td><td>0.87</td><td>1.09</td><td>10 / 21 / 21%</td></tr>
-<tr><td>US states</td><td>centroid</td><td>0.29</td><td>0.25</td><td>0.01</td><td>34 / 46 / 93%</td></tr>
-<tr><td>Africa</td><td>packing, compactness=0</td><td>0.40</td><td>0.20</td><td>0.14</td><td>53 / 64 / 58%</td></tr>
-<tr><td>Africa</td><td>packing, default</td><td>0.37</td><td>0.13</td><td>0.26</td><td>49 / 65 / 55%</td></tr>
-<tr><td>Africa</td><td>dorling()</td><td>1.40</td><td>1.23</td><td>1.30</td><td>8 / 14 / 7%</td></tr>
-<tr><td>Africa</td><td>centroid</td><td>0.31</td><td>0.03</td><td>0.12</td><td>56 / 94 / 62%</td></tr>
-<tr><td>South America</td><td>packing, compactness=0</td><td>0.19</td><td>0.04</td><td>0.04</td><td>64 / 83 / 82%</td></tr>
-<tr><td>South America</td><td>packing, default</td><td>0.23</td><td>0.03</td><td>0.04</td><td>57 / 77 / 67%</td></tr>
-<tr><td>South America</td><td>dorling()</td><td>0.62</td><td>0.54</td><td>0.81</td><td>69 / 57 / 27%</td></tr>
-<tr><td>South America</td><td>centroid</td><td>0.16</td><td>0.01</td><td>0.02</td><td>58 / 83 / 83%</td></tr>
+<tr><th>region</th><th>layout</th><th>sphere vs flat</th><th>control: flat vs flat</th><th>touching: sphere / control</th></tr>
+<tr><td>US states</td><td>packing, compactness=0</td><td>0.12</td><td>0.16</td><td>75 / 70%</td></tr>
+<tr><td>US states</td><td>packing, default</td><td>0.22</td><td>0.32</td><td>66 / 63%</td></tr>
+<tr><td>US states</td><td>dorling()</td><td>0.87</td><td>1.09</td><td>20 / 21%</td></tr>
+<tr><td>US states</td><td>centroid</td><td>0.25</td><td>0.01</td><td>46 / 93%</td></tr>
+<tr><td>Africa</td><td>packing, compactness=0</td><td>0.20</td><td>0.14</td><td>64 / 58%</td></tr>
+<tr><td>Africa</td><td>packing, default</td><td>0.13</td><td>0.26</td><td>65 / 55%</td></tr>
+<tr><td>Africa</td><td>dorling()</td><td>1.00</td><td>1.30</td><td>18 / 7%</td></tr>
+<tr><td>Africa</td><td>centroid</td><td>0.03</td><td>0.12</td><td>94 / 62%</td></tr>
+<tr><td>South America</td><td>packing, compactness=0</td><td>0.04</td><td>0.04</td><td>83 / 82%</td></tr>
+<tr><td>South America</td><td>packing, default</td><td>0.03</td><td>0.04</td><td>77 / 67%</td></tr>
+<tr><td>South America</td><td>dorling()</td><td>0.63</td><td>0.81</td><td>47 / 27%</td></tr>
+<tr><td>South America</td><td>centroid</td><td>0.01</td><td>0.02</td><td>83 / 83%</td></tr>
 </table>
-<p>Two differences between the PR and the flat algorithm explain most of the gap:</p>
-<ul><li>The sphere path skips the global expansion that scales the symbols outward before overlaps are pushed apart. <code>expansion=1</code> is accepted and has no effect. The prototype scales the arcs from the weighted mean direction.</li><li>A symbol starts at an area-weighted mean of points on the surface of the region parts, not at the centroid of the region. The prototype takes the centroid in an equal-area projection centered on the region.</li></ul>
-<p>The centroid layout on US states stays different with the prototype; the cause is not found. The <code>dorling()</code> layout differs as much between two flat projections as between flat and sphere. The prototype is not in the PR and its tests have not been run.</p>
-<h3>Start points and the expansion center on the world</h3>
-<p>A sphere symbol currently starts at a point on the surface of its region (parts weighted by size), not at the centroid. Distance to the centroid: US states median 24 km, largest 144 km (Idaho); world countries median 36 km, Antarctica 929 km, Russia 752 km.</p>
-<p>Expansion on world countries (177 symbols), distance of the placed symbols from their start in degrees:</p>
-<table>
-<tr><th>layout</th><th>no expansion, median / 90th</th><th>one global center</th><th>one center per overlap cluster</th></tr>
-<tr><td>packing, compactness=0</td><td>5.5 / 18.3</td><td>5.3 / 17.8</td><td>20.0 / 35.0</td></tr>
-<tr><td>packing, default</td><td>5.8 / 31.9</td><td>6.2 / 39.7</td><td>14.5 / 43.8</td></tr>
-<tr><td>centroid</td><td>2.1 / 7.4</td><td>2.4 / 6.9</td><td>2.2 / 7.7</td></tr>
-</table>
-<p>The global center (area-weighted mean, in Central Asia) moves symbols by up to 80 degrees in the expansion step. The later steps bring most of them back. Expansion gives no benefit on world data. Centers per cluster end farther from the starts and are also farther from the flat result on Africa.</p>
+<p>Except for the centroid layout on US states, the sphere result is as close to the flat result as two flat projections are to each other. The cause of that exception is not known.</p>
+<h2>Start points, compactness and expansion</h2>
+<p>A symbol starts at the centroid of its region, taken in the equal-area projection centered on the region.</p>
+<p><code>compactness</code> pulls along the great circle toward the area-weighted mean direction of the symbols. <code>expansion</code> multiplies the arc of every symbol from that direction. Without a mean direction (symbols surround the sphere), <code>compactness</code> has no effect; without a hemisphere that holds all symbols, <code>expansion</code> has none. Both warn. Flat results are unchanged.</p>
+<p>On the world (177 symbols) the expansion is skipped. A global center was tried there: it moves symbols by up to 80 degrees in that step, most of them return, and nothing improves. One center per cluster of overlapping symbols ended farther from the starts (packing, compactness=0: median 20 degrees against 5.5) and was not used.</p>
 <h2>Behavior of options</h2>
 <p>Every option of <code>PackingLayout</code> and <code>CentroidLayout</code> and every argument of the two functions was checked.</p>
 <table>
 <tr><th>option or argument</th><th>with <code>projection=&quot;sphere&quot;</code></th></tr>
 <tr><td><code>compactness</code> (<code>PackingLayout</code>)</td><td>pull toward the weighted mean direction; warns and has no effect if the mean has no direction</td></tr>
-<tr><td><code>expansion</code></td><td>1 (default) and 0 are accepted and nothing is scaled; other values raise <code>ValueError</code> naming <code>expansion</code> (the <code>centroid()</code> preset sets 0)</td></tr>
+<tr><td><code>expansion</code></td><td>scales the arcs from the mean direction; warns and has no effect if the symbols do not lie within a hemisphere</td></tr>
 <tr><td><code>save_history</code> with the centroid layout</td><td><code>ValueError</code> (that layout records no history, flat or sphere)</td></tr>
 <tr><td><code>shape=&quot;square&quot;</code>, <code>pre_scale</code>, tile and flow density layouts</td><td><code>ValueError</code></td></tr>
 <tr><td>input without a coordinate system</td><td><code>ValueError</code></td></tr>
@@ -157,7 +136,7 @@
 <tr><td>all other options and arguments</td><td>used</td></tr>
 </table>
 <h2>Checks</h2>
-<ul><li>Test suite: 2723 passed, 2 skipped, 4 xfailed. <code>mypy src</code> and pre-commit pass.</li><li>Flat results are identical to main (compared by hash) in 20 cases. Flow density differs by at most 4e-16, which is also the difference between two runs of main.</li><li>Sphere: <code>group_by</code>, <code>tile_count</code> (460 symbols), regions on both poles and across longitude 180, zero and missing values, point polygons, history, restyling, plots, <code>to_geodataframe</code>, <code>to_geojson</code>, <code>save</code>/<code>load</code>, globe views.</li><li><code>plot()</code> failed on a symbol split at longitude 180; it now draws every part.</li></ul>
+<ul><li>Test suite: 2728 passed, 2 skipped, 4 xfailed. <code>mypy src</code> and pre-commit pass.</li><li>Flat results are identical to main (compared by hash) in 20 cases, and unchanged by the last commit in 10 cases. Flow density differs by at most 4e-16, which is also the difference between two runs of main.</li><li>Sphere: <code>group_by</code>, <code>tile_count</code> (460 symbols), regions on both poles and across longitude 180, zero and missing values, point polygons, history, restyling, plots, <code>to_geodataframe</code>, <code>to_geojson</code>, <code>save</code>/<code>load</code>, globe views.</li><li><code>plot()</code> failed on a symbol split at longitude 180; it now draws every part.</li></ul>
 <h2>Run time</h2>
 <p>World countries (177 symbols): packing 6 s, centroid 7 s. With <code>tile_count</code> (460 symbols): packing 37 s, centroid 55 s. Measured once, on a busy machine.</p>
 <h2>Limits</h2>
@@ -169,35 +148,17 @@
 <img src="fig_centroid.png" alt="Centroid layout. Top: flat (1 symbol outside the map). Bottom: projection=&quot;sphere&quot;.">
 <p class="caption">Centroid layout. Top: flat (1 symbol outside the map). Bottom: projection=&quot;sphere&quot;.</p>
 </div><div class="figure">
-<img src="fig_compactness_africa.png" alt="Africa, flat in the Lambert azimuthal equal-area projection of Africa (top) and projection=&quot;sphere&quot; (bottom), `compactness=0`, default, `dorling()`. Both drawn in the same projection.">
-<p class="caption">Africa, flat in the Lambert azimuthal equal-area projection of Africa (top) and projection=&quot;sphere&quot; (bottom), <code>compactness=0</code>, default, <code>dorling()</code>. Both drawn in the same projection.</p>
+<img src="fig_compare_0.png" alt="US states.">
+<p class="caption">US states.</p>
 </div><div class="figure">
-<img src="fig_compactness_world.png" alt="World, sphere, `compactness=0` (top), default (middle), `dorling()` (bottom), four views.">
-<p class="caption">World, sphere, <code>compactness=0</code> (top), default (middle), <code>dorling()</code> (bottom), four views.</p>
+<img src="fig_compare_1.png" alt="Africa: flat, sphere, and both outlines.">
+<p class="caption">Africa: flat, sphere, and both outlines.</p>
 </div><div class="figure">
-<img src="fig_compare_0.png" alt="US states, PR as it is.">
-<p class="caption">US states, PR as it is.</p>
-</div><div class="figure">
-<img src="fig_compare_1.png" alt="Africa, PR as it is: flat, sphere, and both outlines.">
-<p class="caption">Africa, PR as it is: flat, sphere, and both outlines.</p>
-</div><div class="figure">
-<img src="fig_compare_2.png" alt="South America, PR as it is.">
-<p class="caption">South America, PR as it is.</p>
-</div><div class="figure">
-<img src="fig_compare_fix_0.png" alt="US states, with the prototype.">
-<p class="caption">US states, with the prototype.</p>
-</div><div class="figure">
-<img src="fig_compare_fix_1.png" alt="Africa, with the prototype.">
-<p class="caption">Africa, with the prototype.</p>
-</div><div class="figure">
-<img src="fig_compare_fix_2.png" alt="South America, with the prototype.">
-<p class="caption">South America, with the prototype.</p>
+<img src="fig_compare_2.png" alt="South America.">
+<p class="caption">South America.</p>
 </div><div class="figure">
 <img src="fig_plot.png" alt="plot() of the sphere results: longitude and latitude drawn as plane coordinates.">
 <p class="caption">plot() of the sphere results: longitude and latitude drawn as plane coordinates.</p>
-</div><div class="figure">
-<img src="fig_world_expansion.png" alt="Packing, default, on the world: no expansion, global center, center per cluster.">
-<p class="caption">Packing, default, on the world: no expansion, global center, center per cluster.</p>
 </div>
 <a class="back" href="../index.html">&larr; back to index</a>
 

@@ -18,7 +18,7 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- PRs 264 and 275 (performance pages) are merged; the benchmark workflow runs before the 3.0.0 release. PR [266](https://github.com/bright-fakl/carto-flow/pull/266): decide whether to add the two fixes that bring the sphere layouts close to the flat ones ([comparison](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-mode-pr/)).
+- PRs 264 and 275 (performance pages) are merged; the benchmark workflow runs before the 3.0.0 release. Review PR [266](https://github.com/bright-fakl/carto-flow/pull/266) (sphere layouts now close to the flat ones, [report](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-mode-pr/)). PR [269](https://github.com/bright-fakl/carto-flow/pull/269) needs this update before its review.
 - PRs [265](https://github.com/bright-fakl/carto-flow/pull/265) and [266](https://github.com/bright-fakl/carto-flow/pull/266): review changes in progress (Claude).
 - Review PR [270](https://github.com/bright-fakl/carto-flow/pull/270) (prescale on the sphere, stacked on 265): decide whether groups that have to grow stay unscaled on the sphere.
 - Review PR [271](https://github.com/bright-fakl/carto-flow/pull/271) (landmarks on the sphere, stacked on 265): displacement coordinates are being added (decided 2026-12-11); `uniform=True` stays unsupported; landmarks in the JSON are [#273](https://github.com/bright-fakl/carto-flow/issues/273).
