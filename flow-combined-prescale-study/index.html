@@ -361,6 +361,20 @@
 </table>
 <p><code>prescale_components</code> with the other options (grid 512, dt 0.1, 2000 iterations, high-quality preset) also stalls, after 150 to 390 iterations with a max error of 4,200% to 5,800%. Its pre-scaled groups overlap (64.6% of the area, test 1), which the morph does not resolve.</p>
 <p><strong>Conclusion.</strong> Confirmed on the combs, and width x1 converges on the world map, where the library&#x27;s morph does not. Isolated land is still thinned.</p>
+<h2>Test 13: the drop-off width as a distance</h2>
+<p><strong>Hypothesis.</strong> One width in km serves maps of different size.</p>
+<p><strong>Test.</strong> Test 12&#x27;s loop (both fields in one unit, averaged scaling), widths of 25 to 400 km on the US and the world, up to 2000 iterations.</p>
+<p><strong>Result.</strong> On the US the width has no effect: 154 iterations and an Alaska shape score of 0.28 to 0.29 at every width.</p>
+<table>
+<tr><th>World, width</th><th>Converged</th><th>Iterations</th><th>Max error</th><th>Overlapping area</th><th>Invalid polygons</th></tr>
+<tr><td>25 km</td><td>yes</td><td>1733</td><td>10.0%</td><td>2%</td><td>18</td></tr>
+<tr><td>50 km</td><td>yes</td><td>1461</td><td>10.0%</td><td>0.7%</td><td>16</td></tr>
+<tr><td>100 km</td><td>yes</td><td>1482</td><td>10.0%</td><td>0.02%</td><td>11</td></tr>
+<tr><td>200 km</td><td>yes</td><td>1510</td><td>10.0%</td><td>none</td><td>3</td></tr>
+<tr><td>400 km</td><td>no</td><td>2000</td><td>17.7%</td><td>none</td><td>1</td></tr>
+</table>
+<p>The shape scores of Antarctica (0.24), Russia (0.13 to 0.14) and Canada (0.12 to 0.14) do not depend on the width.</p>
+<p><strong>Conclusion.</strong> About 200 km works for both maps. A narrower width lets groups overlap, a wider one slows convergence. The width does not change how strongly isolated or large regions are distorted. The combs, which have no length unit, need a width of several gaps.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>
 <h2>Open points</h2>

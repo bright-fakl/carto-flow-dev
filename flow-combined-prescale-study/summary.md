@@ -411,6 +411,29 @@ which the morph does not resolve.
 **Conclusion.** Confirmed on the combs, and width x1 converges on the world map, where the library's morph does not.
 Isolated land is still thinned.
 
+## Test 13: the drop-off width as a distance
+
+**Hypothesis.** One width in km serves maps of different size.
+
+**Test.** Test 12's loop (both fields in one unit, averaged scaling), widths of 25 to 400 km on the US and the world, up
+to 2000 iterations.
+
+**Result.** On the US the width has no effect: 154 iterations and an Alaska shape score of 0.28 to 0.29 at every width.
+
+| World, width | Converged | Iterations | Max error | Overlapping area | Invalid polygons |
+|---|---|---|---|---|---|
+| 25 km | yes | 1733 | 10.0% | 2% | 18 |
+| 50 km | yes | 1461 | 10.0% | 0.7% | 16 |
+| 100 km | yes | 1482 | 10.0% | 0.02% | 11 |
+| 200 km | yes | 1510 | 10.0% | none | 3 |
+| 400 km | no | 2000 | 17.7% | none | 1 |
+
+The shape scores of Antarctica (0.24), Russia (0.13 to 0.14) and Canada (0.12 to 0.14) do not depend on the width.
+
+**Conclusion.** About 200 km works for both maps. A narrower width lets groups overlap, a wider one slows convergence.
+The width does not change how strongly isolated or large regions are distorted. The combs, which have no length unit,
+need a width of several gaps.
+
 ## Where this stands
 
 - **Simplest to implement:** rigid pre-scaling with the contact check, the search limit of test 5 and the fallback
