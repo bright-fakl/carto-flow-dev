@@ -77,7 +77,7 @@ Q = grid((7.0, 10.3), (2.8, 4.2), 24, 6)
 
 # --- power law: whole combs, and one tooth pair with its two gaps
 for name, pts, lim, cols, rows, size, note in (
-        ("fields_combs.png", P, whole, 3, ("raw_lo", "raw_up", "avg", "loc_lo", "loc_up", "sum"), (WIDE, 11.5), "Power-law drop-off."),
+        ("fields_combs.png", P, whole, 3, ("raw_lo", "raw_up", "avg", "loc_lo", "loc_up", "sum"), (WIDE, 12.6), "Power-law drop-off."),
         ("fields_tooth.png", Q, tooth, 2, ("raw_lo", "raw_up", "loc_lo", "loc_up", "avg", "sum"), (WIDE, 15), "Power-law drop-off, around one tooth.")):
     E = evaluate(pts)
     titles = dict(PARTS, raw_lo="Lower comb: scaling field (grows)", raw_up="Upper comb: scaling field (shrinks)")
