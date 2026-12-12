@@ -18,11 +18,7 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- PRs 264 and 275 (performance pages) are merged; the benchmark workflow runs before the 3.0.0 release. Review PR [266](https://github.com/bright-fakl/carto-flow/pull/266) (sphere layouts now close to the flat ones, [report](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-mode-pr/)). PR [269](https://github.com/bright-fakl/carto-flow/pull/269) needs this update before its review.
-- PRs [265](https://github.com/bright-fakl/carto-flow/pull/265) and [266](https://github.com/bright-fakl/carto-flow/pull/266): review changes in progress (Claude).
-- Review PR [270](https://github.com/bright-fakl/carto-flow/pull/270) (prescale on the sphere, stacked on 265): decide whether groups that have to grow stay unscaled on the sphere.
-- Review PR [271](https://github.com/bright-fakl/carto-flow/pull/271) (landmarks on the sphere, stacked on 265): displacement coordinates are being added (decided 2026-12-11); `uniform=True` stays unsupported; landmarks in the JSON are [#273](https://github.com/bright-fakl/carto-flow/issues/273).
-- Integration item when 270 and 271 are both merged: `prescale_components=True` with landmarks on the sphere must scale the landmarks with their group (270 returns the scalings), or raise.
+- Merged: the performance pages (264, 275) and the sphere work for packing/centroid, the pole solver, prescale and landmarks (266, 265, 270, 271). Review PR [276](https://github.com/bright-fakl/carto-flow/pull/276) (prescale with landmarks and coordinates on the sphere, [report](https://bright-fakl.github.io/carto-flow-dev/sphere-prescale-points-pr/)), then the `projection=` PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269), which need an update to the merged work first. The benchmark workflow runs before the 3.0.0 release.
 - Review PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269) (`projection=`: [computation](https://bright-fakl.github.io/carto-flow-dev/projection-argument-pr/), [plots](https://bright-fakl.github.io/carto-flow-dev/projection-plots-pr/), [symbols](https://bright-fakl.github.io/carto-flow-dev/projection-symbols-pr/)). Merge order: 266 and 267, then 268, then 269.
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
@@ -45,11 +41,11 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | step | content | needs | owner |
 |---|---|---|---|
 | G13 | `projection=` on every cartogram type with the fallback rule, results in the input CRS, equal-area plots by default | PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268) (on 267), [269](https://github.com/bright-fakl/carto-flow/pull/269) (on 266 and 268) open | Claude |
-| G14 | sphere mode of the packing and centroid layouts ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); reuses the input and drawing code of PR [255](https://github.com/bright-fakl/carto-flow/pull/255) (closed unmerged 2026-12-11, branch kept) | PR [266](https://github.com/bright-fakl/carto-flow/pull/266) open | Claude |
-| G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | PR [265](https://github.com/bright-fakl/carto-flow/pull/265) open | Claude |
+| G14 | sphere mode of the packing and centroid layouts ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); reuses the input and drawing code of PR [255](https://github.com/bright-fakl/carto-flow/pull/255) (closed unmerged 2026-12-11, branch kept) | merged: PR [266](https://github.com/bright-fakl/carto-flow/pull/266) | done |
+| G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | merged: PR [265](https://github.com/bright-fakl/carto-flow/pull/265) | done |
 | G16 | public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere | G13 | Claude |
-| G15b | flow sphere: landmarks (separate PR stacked on 265; decided 2026-12-11) | PR 265 | Claude, agent running |
-| G15c | flow sphere: `prescale_components` (test succeeded 2026-12-11): PR [270](https://github.com/bright-fakl/carto-flow/pull/270), [report](https://bright-fakl.github.io/carto-flow-dev/sphere-prescale-pr/), stacked on 265 | PR 265 | you (review) |
+| G15b | flow sphere: landmarks (separate PR stacked on 265; decided 2026-12-11) | merged: PR [271](https://github.com/bright-fakl/carto-flow/pull/271) | done |
+| G15c | flow sphere: `prescale_components`: PR [270](https://github.com/bright-fakl/carto-flow/pull/270); with landmarks and displacement coordinates: PR [276](https://github.com/bright-fakl/carto-flow/pull/276) | 270 merged; 276 open | user (review 276) |
 | G17 | Voronoi on the sphere: 0 to 360 longitudes and `boundary="bbox"` convergence; run time is [#262](https://github.com/bright-fakl/carto-flow/issues/262) | G13 | Claude |
 
 ### D. Tile editing
