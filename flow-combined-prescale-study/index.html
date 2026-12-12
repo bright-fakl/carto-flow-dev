@@ -399,6 +399,18 @@
 <p class="caption">Test 14: world after 2000 iterations.</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed on the small cases and for isolated land. On the world map it gets close but does not converge, and land next to a narrow strait is still thinned.</p>
+<h2>Test 15: the share from a spatial field of the groups&#x27; required size change</h2>
+<p><strong>Hypothesis.</strong> A fixed spatial field, weighted by distance, of how different the neighbors&#x27; required changes are is a simpler and cheaper way to set test 14&#x27;s share.</p>
+<p><strong>Test.</strong> <code>rho</code> is each group&#x27;s log(target area / input area). Three Gaussian filters of land coverage, coverage x rho and coverage x rho^2 give the weighted mean squared difference to the surrounding land (water excluded); the share is its root over a threshold tau, clipped to 1. Because <code>rho</code> is per group, differences within a group do not count. Computed once on the input, or again every 10 iterations on the current shapes. Normalized by the land within reach, or by the whole neighborhood (water included).</p>
+<p><strong>Result.</strong> 5 to 15 ms per evaluation. All synthetic cases and the US converge. The equal squares and far islands get share 0. Combs: the teeth survive at every width and match the plain morph from sigma 1 up. US: at sigma 200 km nothing is shared (Alaska 0.82 to 0.84); at 600 km the filter reaches Alaska and it is thinned (0.15 to 0.25).</p>
+<div class="figure">
+<img src="gfield_combs.png" alt="Combs with the field, computed once">
+<p class="caption">Test 15: combs with the spatial field.</p>
+</div>
+<p>Recomputing matters where contacts form during the run (island in a bay, sigma 0.5: share at the end 0.01 once, 0.32 recomputed) and costs under 0.5 s in total on the US.</p>
+<p>World map, 2000 iterations: no variant converged (sigma 200 and 400 km, tau 0.25 to 2).</p>
+<ul><li>Normalized by land, computed once: max error about 450% in all four, from the Falkland Islands (5.5 x their target). They have little land of their own, so Argentina, 288 km away, gives them share 1, and they are smaller than a grid cell (275 km), so the morph cannot shrink them.</li><li>Whole neighborhood, recomputed: max error 64% to 12,600%. Where the required changes differ by many log units, a faint contact still passes the threshold.</li></ul>
+<p><strong>Conclusion.</strong> Confirmed on the small cases. Not on the world map: a threshold on the raw difference lets the extreme values (very small populations) count as contested from far away.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Simplest to implement:</strong> rigid pre-scaling with the contact check, the search limit of test 5 and the fallback of test 6, then the normal morph. It is the faster option and keeps group outlines.</li><li><strong>One loop without a contact solver:</strong> the combined loop of test 9. It handles the conflicting cases and reaches a lower mean area error, but is about 20 times slower as prototyped and Greenland is still distorted.</li></ul>
 <h2>Open points</h2>
