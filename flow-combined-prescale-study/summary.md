@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-12 18:25
+date: 2026-12-12 19:15
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -540,15 +540,50 @@ converge as before with and without it. The time per iteration is about the same
 field gives more overlap than either of the two loops without one. Canada and Russia are thinned in every variant:
 they belong to the large group, so group scaling does not act on their shrinking relative to their neighbors.
 
+## Test 17: scaling strength and pushing groups apart
+
+**Hypothesis.** The scaling fields close the sea gaps (Japan and Taiwan end up against Asia); less scaling, or a push
+where two groups' scalings approach each other, keeps them open.
+
+**Test.** World map, 1024 cells. A (full morph plus full scaling) with the scaling fields at 0.1 to 1 times their
+strength; B (scaling with the morph within groups) with 0.25 to 1 of each group's size change delivered by scaling and
+the rest by the morph. Both with the push apart of test 4: where the scalings of two groups within about 480 km would
+close the gap between them below about 240 km, both groups are translated apart, the smaller one more. Sea gaps are
+measured between the 21 pairs of groups that are neighbors across water (less than 500 km in the input).
+
+**Result.** The morph alone does keep the gaps, so the scaling closes them: the large group's factor of 1.06 about its
+distant centroid moves Japan's side of Asia by about 700 km.
+
+| 1024 cells | Iterations | Gap to Japan (input 62) | Gap to Taiwan (input 191) | Invalid | Japan | Antarctica | Greenland |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A at 0.25 | 223 | 53 km | 90 km | 1 | 0.59 | 0.03 | 0.07 |
+| A at 1 | 127 | 27 km | 42 km | 1 | 0.46 | 0.12 | 0.31 |
+| A at 1, push | 126 | 71 km | 83 km | 1 | 0.60 | 0.12 | 0.22 |
+| B at 0.5 | 149 | 27 km | 35 km | 0 | 0.47 | 0.13 | 0.31 |
+| B at 1 | 261 | 0 km | 0 km | 17 | 0.13 | 0.81 | 0.50 |
+| B at 1, push | 135 | 74 km | 241 km | 1 | 0.53 | 0.83 | 0.73 |
+
+The last three columns are shape scores (1 is unchanged). All of these runs converge. Less strength keeps the gaps
+better and protects isolated land less.
+
+![World map with and without the push apart](push_world.png)
+
+On the synthetic cases and the US the push changes little: B still crushes the combs, and Alaska's score is unchanged
+(0.29 in A, 0.85 in B).
+
+![Synthetic cases with and without the push apart](push_small.png)
+
+**Conclusion.** Confirmed on the world map. B with the push is the best world result so far: converged, almost no
+overlap, gaps open and isolated land kept. The push counters only the scaling, not the morph, and does not help where
+groups interlock. Canada and Russia are unchanged.
+
 ## Where this stands
 
-- **World map:** the full morph plus the full scaling fields (test 12), on a 1024-cell grid (test 16), converges in
-  127 iterations with almost no overlap and no contact check. It thins isolated land that would not need to be
-  thinned, Alaska most visibly on the US map.
-- **Keeping isolated land:** scaling with the morph only within groups keeps it, converges on the fine grid, and
-  leaves more overlap and invalid regions.
-- **Setting the share from the surroundings (tests 14 to 16):** works on the combs and small cases. On the world map it
-  has not given a better result than the two loops above.
+- **World map:** scaling with the morph within groups, plus pushing groups apart (test 17), on a 1024-cell grid,
+  converges in 135 iterations with almost no overlap, keeps sea gaps and isolated land, and needs no contact solver.
+- **Interlocking groups:** the combs are crushed by that loop. The full morph plus full scaling fields (test 12) with a
+  wider blend handles them better, at the cost of thinning isolated land.
+- **Canada and Russia** are thinned in every variant.
 - **Rigid pre-scaling with the contact check** (tests 1 to 6) remains the option that keeps group outlines.
 
 ## Open points
@@ -588,6 +623,8 @@ figure: shares_synthetic.png — Test 14: synthetic cases.
 figure: shares_world.png — Test 14: world after 2000 iterations.
 figure: gfield_combs.png — Test 15: combs with the spatial field.
 figure: grid_world.png — Test 16: world on the 1024-cell grid, with and without the field.
+figure: push_world.png — Test 17: world with and without the push apart.
+figure: push_small.png — Test 17: synthetic cases with and without the push apart.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

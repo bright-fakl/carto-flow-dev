@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-12 18:25</dd>
+<dt>Created</dt><dd>2026-12-12 19:15</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -435,8 +435,32 @@
 </div>
 <p>The cap is not needed for convergence: the uncapped field also converges at 1024 cells. It lowers the damage to Greenland (shape 0.33 to 0.56 at tau 2) and, on the US at sigma 600 km, to Alaska (0.17 to 0.61). The synthetic cases converge as before with and without it. The time per iteration is about the same at 256 and 1024 cells.</p>
 <p><strong>Conclusion.</strong> The grid, not the cap or the field, decides whether the world map converges. On the fine grid the field gives more overlap than either of the two loops without one. Canada and Russia are thinned in every variant: they belong to the large group, so group scaling does not act on their shrinking relative to their neighbors.</p>
+<h2>Test 17: scaling strength and pushing groups apart</h2>
+<p><strong>Hypothesis.</strong> The scaling fields close the sea gaps (Japan and Taiwan end up against Asia); less scaling, or a push where two groups&#x27; scalings approach each other, keeps them open.</p>
+<p><strong>Test.</strong> World map, 1024 cells. A (full morph plus full scaling) with the scaling fields at 0.1 to 1 times their strength; B (scaling with the morph within groups) with 0.25 to 1 of each group&#x27;s size change delivered by scaling and the rest by the morph. Both with the push apart of test 4: where the scalings of two groups within about 480 km would close the gap between them below about 240 km, both groups are translated apart, the smaller one more. Sea gaps are measured between the 21 pairs of groups that are neighbors across water (less than 500 km in the input).</p>
+<p><strong>Result.</strong> The morph alone does keep the gaps, so the scaling closes them: the large group&#x27;s factor of 1.06 about its distant centroid moves Japan&#x27;s side of Asia by about 700 km.</p>
+<table>
+<tr><th>1024 cells</th><th>Iterations</th><th>Gap to Japan (input 62)</th><th>Gap to Taiwan (input 191)</th><th>Invalid</th><th>Japan</th><th>Antarctica</th><th>Greenland</th></tr>
+<tr><td>A at 0.25</td><td>223</td><td>53 km</td><td>90 km</td><td>1</td><td>0.59</td><td>0.03</td><td>0.07</td></tr>
+<tr><td>A at 1</td><td>127</td><td>27 km</td><td>42 km</td><td>1</td><td>0.46</td><td>0.12</td><td>0.31</td></tr>
+<tr><td>A at 1, push</td><td>126</td><td>71 km</td><td>83 km</td><td>1</td><td>0.60</td><td>0.12</td><td>0.22</td></tr>
+<tr><td>B at 0.5</td><td>149</td><td>27 km</td><td>35 km</td><td>0</td><td>0.47</td><td>0.13</td><td>0.31</td></tr>
+<tr><td>B at 1</td><td>261</td><td>0 km</td><td>0 km</td><td>17</td><td>0.13</td><td>0.81</td><td>0.50</td></tr>
+<tr><td>B at 1, push</td><td>135</td><td>74 km</td><td>241 km</td><td>1</td><td>0.53</td><td>0.83</td><td>0.73</td></tr>
+</table>
+<p>The last three columns are shape scores (1 is unchanged). All of these runs converge. Less strength keeps the gaps better and protects isolated land less.</p>
+<div class="figure">
+<img src="push_world.png" alt="World map with and without the push apart">
+<p class="caption">Test 17: world with and without the push apart.</p>
+</div>
+<p>On the synthetic cases and the US the push changes little: B still crushes the combs, and Alaska&#x27;s score is unchanged (0.29 in A, 0.85 in B).</p>
+<div class="figure">
+<img src="push_small.png" alt="Synthetic cases with and without the push apart">
+<p class="caption">Test 17: synthetic cases with and without the push apart.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed on the world map. B with the push is the best world result so far: converged, almost no overlap, gaps open and isolated land kept. The push counters only the scaling, not the morph, and does not help where groups interlock. Canada and Russia are unchanged.</p>
 <h2>Where this stands</h2>
-<ul><li><strong>World map:</strong> the full morph plus the full scaling fields (test 12), on a 1024-cell grid (test 16), converges in 127 iterations with almost no overlap and no contact check. It thins isolated land that would not need to be thinned, Alaska most visibly on the US map.</li><li><strong>Keeping isolated land:</strong> scaling with the morph only within groups keeps it, converges on the fine grid, and leaves more overlap and invalid regions.</li><li><strong>Setting the share from the surroundings (tests 14 to 16):</strong> works on the combs and small cases. On the world map it has not given a better result than the two loops above.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
+<ul><li><strong>World map:</strong> scaling with the morph within groups, plus pushing groups apart (test 17), on a 1024-cell grid, converges in 135 iterations with almost no overlap, keeps sea gaps and isolated land, and needs no contact solver.</li><li><strong>Interlocking groups:</strong> the combs are crushed by that loop. The full morph plus full scaling fields (test 12) with a wider blend handles them better, at the cost of thinning isolated land.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
 <ul><li>Turning down combined with the push has not been tried; it might let Greenland keep its own scaling.</li><li>At the end of the world run only 2 of 25 groups have full scaling. Only six countries were inspected.</li><li>The extra run time of test 9 has not been profiled.</li></ul>
 <h2>Limits</h2>
