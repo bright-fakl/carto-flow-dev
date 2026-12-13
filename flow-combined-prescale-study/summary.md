@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), and the thread across the Bering Strait (test 68). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1880,4 +1880,20 @@ scores 0.00 to 0.63 depending on grid and method. The fit takes 1.3 to 2.5 times
 **Conclusion.** Confirmed: with a width of at least 1.5 cells the failures at 256 cells are gone for both methods. The fit is
 at least as good as push and riding along on the test shapes apart from the island string. Interlocking combs stay poor with
 every method, the plain morph included.
+
+## Test 68: the thread from Russia's eastern cape to Alaska
+
+**Observation.** On the world map the single fit draws a hairline from Russia's cape to Alaska; push and riding along do not.
+
+**Test.** Three guesses at the cause, world at 512 cells: the fit holding the Bering Strait in both directions, the blend
+reaching across the strait onto the cape, and St. Lawrence Island. Resisting closing only, disconnecting the two continents,
+and blending on water only all leave the thread. Removing St. Lawrence Island from the input removes it (`run_bering.py`).
+
+![Bering Strait](bering_island.png)
+
+**Conclusion.** The thread is St. Lawrence Island, a US island 80 km from Russia's cape, drawn out into a line together with
+a strand of the cape. The prototype joins small parts of a region to the region's largest polygon whatever the distance, so
+the island moves with the Americas while the blend gives it much of Russia's motion. Why push and riding along do not stretch
+it was not checked. The thinness of eastern Siberia itself appears with both methods: Russia shrinks, and scaling acts on
+whole landmasses.
 

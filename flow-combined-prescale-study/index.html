@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), and the thread across the Bering Strait (test 68). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1276,6 +1276,14 @@
 <p class="caption">Maps, width floor</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed: with a width of at least 1.5 cells the failures at 256 cells are gone for both methods. The fit is at least as good as push and riding along on the test shapes apart from the island string. Interlocking combs stay poor with every method, the plain morph included.</p>
+<h2>Test 68: the thread from Russia&#x27;s eastern cape to Alaska</h2>
+<p><strong>Observation.</strong> On the world map the single fit draws a hairline from Russia&#x27;s cape to Alaska; push and riding along do not.</p>
+<p><strong>Test.</strong> Three guesses at the cause, world at 512 cells: the fit holding the Bering Strait in both directions, the blend reaching across the strait onto the cape, and St. Lawrence Island. Resisting closing only, disconnecting the two continents, and blending on water only all leave the thread. Removing St. Lawrence Island from the input removes it (<code>run_bering.py</code>).</p>
+<div class="figure">
+<img src="bering_island.png" alt="Bering Strait">
+<p class="caption">Bering Strait</p>
+</div>
+<p><strong>Conclusion.</strong> The thread is St. Lawrence Island, a US island 80 km from Russia&#x27;s cape, drawn out into a line together with a strand of the cape. The prototype joins small parts of a region to the region&#x27;s largest polygon whatever the distance, so the island moves with the Americas while the blend gives it much of Russia&#x27;s motion. Why push and riding along do not stretch it was not checked. The thinness of eastern Siberia itself appears with both methods: Russia shrinks, and scaling acts on whole landmasses.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>
