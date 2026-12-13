@@ -18,14 +18,14 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- Merged: the performance pages (264, 275) and the sphere work for packing/centroid, the pole solver, prescale and landmarks (266, 265, 270, 271, 276). PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269) (`projection=`) are up to date with the merged work and pass CI; waiting for your review, with two open points (world results in the Equal Earth fallback can fail to export; the `expansion` warning on world data). Order: 267, 268, 269. Flow-based pre-scaling study ([#135](https://github.com/bright-fakl/carto-flow/issues/135)): [report](https://bright-fakl.github.io/carto-flow-dev/flow-prescale-study/) ready; a second [study](https://bright-fakl.github.io/carto-flow-dev/flow-designed-density-study/) rules out the designed-density variant. A third [report](https://bright-fakl.github.io/carto-flow-dev/flow-combined-prescale-study/) tests the contact check against blended velocities and a combined single loop, in thirty-seven tests (groups of polygons, landmasses riding along); the starting point also works inside the library's morph loop, flat and on the sphere. Found: groups join Europe and the Americas through French Guiana. Starting point: blended group scaling, a push apart and the morph within groups; interlocking shapes and thin Canada and Russia are known limits. Library plan proposed (plan.md in the study), for after 3.0.0. Waiting for your choice of what to implement. The benchmark workflow runs before the 3.0.0 release.
+- Merged: the performance pages (264, 275) and the sphere work for packing/centroid, the pole solver, prescale and landmarks (266, 265, 270, 271, 276). PRs [267](https://github.com/bright-fakl/carto-flow/pull/267), [268](https://github.com/bright-fakl/carto-flow/pull/268), [269](https://github.com/bright-fakl/carto-flow/pull/269) (`projection=`) are up to date with the merged work and pass CI; waiting for your review, with two open points (world results in the Equal Earth fallback can fail to export; the `expansion` warning on world data). Order: 267, 268, 269. Component scaling in the flow cartogram (in 3.0.0, plane and sphere, decided 2026-12-13): the [study](https://bright-fakl.github.io/carto-flow-dev/flow-combined-prescale-study/) now holds 48 tests and an evaluation (evaluation.md) with a sequence of 19 pull requests. Waiting for your decisions: remove only the delivered share, the grid requirement (the world map needs 384 cells or more), the cut-off, growth on the sphere, the polygon rule for `"prescale"`. The benchmark workflow runs before the 3.0.0 release.
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
 
 ## 2. Order to the release
 
 ```
-sphere follow-ups (G13 to G17)
+sphere follow-ups (G13 to G17), component scaling (H)
  -> symbol benchmarks, small documentation items
  -> migration guide and CHANGELOG review
  -> comparison run -> release 3.0.0
@@ -65,9 +65,13 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | Comparison workflow run ([#75](https://github.com/bright-fakl/carto-flow/issues/75), [#80](https://github.com/bright-fakl/carto-flow/issues/80); the comparison page exists) | all other items |
 | Release 3.0.0; closes [#159](https://github.com/bright-fakl/carto-flow/issues/159) | everything above |
 
+### H. Component scaling in the flow cartogram (3.0.0)
+
+Pull requests 1 to 19 of the evaluation in the [study](https://bright-fakl.github.io/carto-flow-dev/flow-combined-prescale-study/); none started. Needs your decisions on the evaluation. Owner: you, then Claude.
+
 ### F. After 3.0.0
 
-[#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram; [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles; [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks; [#113](https://github.com/bright-fakl/carto-flow/issues/113) remaining benchmarks; [#92](https://github.com/bright-fakl/carto-flow/issues/92) audience and web app; [#90](https://github.com/bright-fakl/carto-flow/issues/90) anisotropy; [#79](https://github.com/bright-fakl/carto-flow/issues/79) rubber sheet; [#75](https://github.com/bright-fakl/carto-flow/issues/75) GSM solver; [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load for Voronoi and noncontiguous results.
+[#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram; [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles; [#113](https://github.com/bright-fakl/carto-flow/issues/113) remaining benchmarks; [#92](https://github.com/bright-fakl/carto-flow/issues/92) audience and web app; [#90](https://github.com/bright-fakl/carto-flow/issues/90) anisotropy; [#79](https://github.com/bright-fakl/carto-flow/issues/79) rubber sheet; [#75](https://github.com/bright-fakl/carto-flow/issues/75) GSM solver; [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load for Voronoi and noncontiguous results.
 
 ## 4. Open issues, one line each
 
@@ -75,7 +79,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 |---|---|
 | [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | 3.0.0, work package G |
 | [#262](https://github.com/bright-fakl/carto-flow/issues/262) Voronoi on the sphere, run time | open, after the G17 fixes |
-| [#272](https://github.com/bright-fakl/carto-flow/issues/272) planar `prescale_components`: growing groups overlap neighbors | open; evaluate shrink-only in the plane (filed 2026-12-11) |
+| [#272](https://github.com/bright-fakl/carto-flow/issues/272) planar `prescale_components`: growing groups overlap neighbors | open; covered by the overlap warning in component scaling (H, pull request 6) |
 | [#273](https://github.com/bright-fakl/carto-flow/issues/273) `Cartogram.save` does not store landmarks | after 3.0.0 unless the format change is wanted earlier |
 | [#274](https://github.com/bright-fakl/carto-flow/issues/274) sphere flow: linear animation across a pole raises | later PR (about 10 lines), decided 2026-12-11 |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) isotile | done; closes at the release |

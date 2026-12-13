@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Nine tests on how to keep the flow cartogram from drawing isolated land into threads. Compares rigid group pre-scaling with a contact check against blending the groups' velocity fields, and ends with a single loop that turns a group's scaling down where it conflicts with its neighbors. Look at the interlocking combs and at Greenland, Japan and Taiwan.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -8,7 +8,7 @@ issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
 date: 2026-12-13 14:00
 after: scratch prototypes on carto-flow main; the library is unchanged
-inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
+inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.
 ---
 
 ## Question
@@ -1048,22 +1048,202 @@ Shape scores, 1 is unchanged. Extents are relative to the input.
 nothing: Canada in North America and the contiguous states of the US come out the same at every strength and as in the
 library's result. The scaling only acts on a landmass's total size, so thinning inside a landmass is the morph's.
 
+## Test 39: components from polygons with island linking
+
+**Hypothesis.** The planned rule splits only along real landmass boundaries, for a wide range of cut-offs.
+
+**Test.** `gcomp.components`: polygons that share a border are one landmass; a region's other polygons join its nearest
+anchored polygon (one that shares a border with another region, or its largest) chain by chain while the gap is below the
+cut-off; a leftover smaller than the blend width squared stays with the largest polygon. Linking never merges two
+landmasses. World, US states, US counties. `run_components.py`.
+
+**Result.**
+
+| Components | World | US states | US counties |
+| --- | --- | --- | --- |
+| Whole regions (today) | 25 | 4 | |
+| Polygons, contact only | 54 | 5 | |
+| Planned rule, cut-off 100 / 250 / 500 / 1000 km | 39 / 33 / 33 / 32 | 5 at all four | 38 at 47 km, 32 at 250 km |
+| Cut-off 0.04 x sqrt(total land area) | 33 (486 km) | 5 (122 km) | 35 (122 km) |
+
+![World and US components: today, contact only and the planned rule](components.png)
+
+The five Hawaiian counties are five components: linking works within one region only.
+
+**Conclusion.** Confirmed on the world and US maps. Without the restriction "never merges two landmasses", Indonesia would
+link Asia (through Borneo) to Papua New Guinea (through New Guinea).
+
+## Test 40: blend width from the region size, and grids of 256, 512 and 1024 cells
+
+**Hypothesis.** A width of 0.44 x sqrt(median region area) works as well as the total-area width, and the design holds at
+the library's default grid of 256 cells.
+
+**Test.** `gcomp.py`, the planned design: the input is not densified, coasts are sampled at a sixth of the width, zero
+values are floored at `error_floor`, riding along reaches 10.6 widths. `run_comp.py`.
+
+**Result.** The width is 190 km on the world map (188 before) and 165 km on the US (47 before). On the US both widths give
+the same shapes; at 256 cells the narrow one leaves 7 invalid regions, the wide one none. All US runs converge.
+
+| World map | 256 cells | 512 cells | 1024 cells |
+| --- | --- | --- | --- |
+| Library | stalled, 4130%, 3 invalid | stalled, 831%, 23 invalid | not converged, 379%, 5 invalid |
+| Flow | stalled, 406%, 11 invalid | converged (530), 5 invalid | converged (871), 1 invalid |
+
+Percentages are the largest area error. A cell is about 280 km at 256, so the blend width is narrower than a cell.
+At 384 cells flow converges (633 iterations).
+
+**Conclusion.** The width rule holds on these two maps. The default grid does not work for the world map.
+
+## Test 41: what fails on the coarse grid, and how much of the share to remove
+
+**Hypothesis.** With the whole component share removed from the solver input, a size change that the blended field does
+not deliver is never corrected.
+
+**Test.** World map at 256 cells: other widths, no riding along, a bound on a component's log size change; then less of
+the share removed (strength below 1, a fixed fraction, a dead band) and "delivered share": the mean divergence of the
+blended field over each component's land is measured, and only that part of the share is removed.
+
+**Result.** At 256 cells: width 300 km 19%, width 500 km 90%, no riding along 34%, bounded change 300 to 5360%, strength
+0.5 to 0.9 11 to 22%, removing 0.5 to 0.9 of the share 14 to 20%, delivered share 23%. None converges. With the delivered
+share 512 and 1024 cells converge (537 and 835 iterations, 3 and 1 invalid). The US is unchanged.
+
+| World, shape score (full share / delivered share) | 512 cells | 1024 cells |
+| --- | --- | --- |
+| Antarctica | 0.82 / 0.88 | 0.82 / 0.87 |
+| Greenland | 0.63 / 0.46 | 0.77 / 0.52 |
+| Australia | 0.93 / 0.93 | 0.94 / 0.95 |
+| Japan | 0.62 / 0.68 | 0.74 / 0.73 |
+
+![World map at three grids: library, full share and delivered share](p1_world.png)
+
+![US at three grids](p1_us.png)
+
+At 256 cells flow draws long thin threads on the world map, with either share.
+
+**Conclusion.** Confirmed: the open loop is the cause. The grid must still resolve the blend (about one cell per width or
+finer). The delivered share costs part of Greenland's shape.
+
+## Test 42: ladders of grids
+
+**Test.** The flow mode on each level with the components of the input, stopping at the first converged level.
+`run_ladder.py`.
+
+**Result.** Ladders 256, 512 and 128, 256, 512 stall (22 to 5180%): a coarse level that fails leaves damage that the finer
+levels do not repair. Ladders starting at 384 or 512 converge on their first level.
+
+**Conclusion.** Refuted: "flow on every level" needs levels that resolve the blend.
+
+## Test 43: synthetic cases with polygon components and riding along
+
+**Test.** The earlier synthetic cases and an island string of one region off a mainland, at 256 and 1024 cells.
+`run_synth.py`.
+
+**Result.** All converge without overlap. On the interlocking combs the planned design is far worse than the library: the
+region-size width (2.6 units against gaps of 0.1) draws a long spike from one comb, the total-area width tears it open.
+
+![Synthetic cases with both widths](comp_synthetic_1024.png)
+
+Switching off riding along and the push changes nothing: the cause is the blend with the full share removed. A comb is a
+component of one region, so its solver input is zero and only the scaling can change its area.
+
+![The same without riding along and without the push](comp_parts_1024.png)
+
+With strength 0.5, or with the delivered share, the combs with the region-size width come out as in the library. With the
+total-area width the delivered share does not mend them.
+
+![Strength 1 and 0.5](comp_share_1024.png)
+
+![Full share and delivered share](comp_delivered_1024.png)
+
+**Conclusion.** The delivered share with the region-size width passes every synthetic case.
+
+## Test 44: zero values and tiny regions
+
+**Test.** One zero-value region, a component of zero values, a component at 1e-6 of its area, a tiny separate region.
+
+**Result.** The log input of test 31 (zero source for a zero value) does not converge with one zero-value region at 1024
+cells (185%). With the target floored at `error_floor` x the mean target, all four converge.
+
+![Degenerate inputs](comp_degenerate_1024.png)
+
+**Conclusion.** The floor is required.
+
+## Test 45: the sphere at 256 and 512 cells
+
+**Test.** The sphere prototype of tests 34 to 36 (full share, earlier grouping) at 256 and 512 cells around the equator.
+
+**Result.** Flow converges at both (511 and 465 iterations; 8 and 0 invalid). The library converges at 256 (1044) and not
+at 512 (20.7%). Japan's shape score is 0.26 at 256 and 0.53 at 512. The delivered share has not been run on the sphere.
+
+![Sphere at 256 and 512 cells](p1_sphere.png)
+
+**Conclusion.** The sphere is less sensitive to the grid; its cells at 256 are about 156 km.
+
+## Test 46: US counties
+
+**Test.** 3221 counties and county equivalents with Alaska, Hawaii and Puerto Rico, delivered share, up to 2000
+iterations.
+
+**Result.**
+
+| 1024 cells | Status | Counties over 10% | Median error | Invalid | Time |
+| --- | --- | --- | --- | --- | --- |
+| Library | stalled (660) | 763 | 0.7% | 350 | 11 s |
+| Flow, width 17.6 km (region size) | stalled (1430) | 1046 | 2.9% | 170 | 134 s |
+| Flow, width 47 km (total area) | stalled (290) | 3029 | 148% | 0 | 28 s |
+
+At 512 cells flow stalls after 310 iterations.
+
+![Counties: input, library and flow](p1_counties.png)
+
+**Conclusion.** Neither converges. Flow keeps Alaska from becoming threads but is not an improvement overall. The
+region-size width is far better than the total-area one.
+
+## Test 47: today's pre-scaling with the polygon rule, and its overlap
+
+**Test.** Flat pre-scaling with components from whole regions and from polygons, then the library's morph at 512 cells.
+`run_prescale.py`.
+
+**Result.** World: overlap after pre-scaling 2.0% and 3.8%; both stall (4190% and 3080%); Argentina 0.48 and 0.79. US: no
+overlap, the same results. The overlap check takes 0.05 s. The 64.6% quoted in test 12 is the overlap at the end of the
+morph; after pre-scaling it is 2.0%.
+
+![Pre-scaling with both rules](p1_prescale.png)
+
+**Conclusion.** The polygon rule keeps South America and does not make `prescale` converge on the world map.
+
+## Test 48: second pass, density modifiers, run time
+
+**Result.**
+
+- After a first pass, components computed from the output join no regions that were apart (33 before, 32 and 33 after).
+- `DensitySmooth` rescales by a ratio of means. On the log input this is harmless unless the mean is near zero. Feeding
+  the solver `target_density x (1 + source)` gives the same velocity field (the constant is removed by the solver) and lets
+  modifiers and saved internals see values around the target density. Not run in a morph.
+- The solver input is divided by `area_scale` before the solve; the scaling field must be in the same unit.
+
+| Run time, one run at a time | Library | Flow (delivered share) |
+| --- | --- | --- |
+| US, 256 cells | 0.8 s | 4.1 s |
+| World, 512 cells | 2.4 s (stalled) | 7.1 s |
+| World, 1024 cells | 7.7 s (not converged) | 16.4 s |
+
 ## Where this stands
 
-The plan for the library change, a proposal, is in [plan.md](plan.md).
+The evaluation of the plan for the library change, with the proposed pull requests and the open decisions, is in
+[evaluation.md](evaluation.md); the plan it evaluates is [plan.md](plan.md).
 
-**Starting point:** (test 31 shows it in the library's loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
-whose coasts would collide are pushed apart, and the morph moves area only between the regions of a landmass, on a
-1024-cell grid (tests 17, 24, 30). It converges on the US and world maps, keeps sea gaps and isolated land, and keeps
-separate shapes apart without distorting them. It needs no special solver.
+**Starting point:** components from polygons with island linking (test 39); each component scales as one shape; the
+fields are blended with a width of 0.44 x the typical region size (test 40); colliding components are pushed apart and
+smaller ones ride along; only the delivered part of a component's size change is removed from the solver input (tests 41,
+43); targets are floored (test 44).
 
 **Known limits**
 
-- Groups must be taken from polygons, not regions, or a country with land on two continents joins them (tests 33
-  and 37). The US and synthetic cases have not been run that way.
-- Interlocking shapes are crushed. A blend of width x4 keeps them (test 21) but does not converge on the world map
-  (test 30).
+- The grid must resolve the blend width: the world map needs 384 cells or more, not the default 256 (tests 40, 42).
+- US counties converge neither with this mode nor without (test 46).
 - Canada and Russia are drawn thin. A coast field per country improves them, with more invalid regions (test 28).
+- Islands that are separate regions (Hawaii by county) are scaled separately (test 39).
 
 **Set aside:** the stiffness-weighted solve (tests 22, 23, 25), factors per region (test 29), the distance field for
 the mix (tests 14 to 16) and least-squares translations (tests 18, 20), which give a clean world map but pull
@@ -1127,6 +1307,17 @@ figure: africa.png — Test 34: southern Africa with the two scaling fields on t
 figure: follow.png — Test 36: nearby landmasses riding along.
 figure: flat_follow.png — Test 37: polygon groups and riding along on the flat world map.
 figure: half_world.png — Test 38: scaling strength 0.5 on the world map.
+figure: components.png — Test 39: components today, by contact and by the planned rule.
+figure: p1_world.png — Test 41: world at 256, 512 and 1024 cells, library against flow with full and delivered share.
+figure: p1_us.png — Test 41: the same for the US.
+figure: comp_synthetic_1024.png — Test 43: synthetic cases with both blend widths.
+figure: comp_parts_1024.png — Test 43: without riding along and without the push.
+figure: comp_share_1024.png — Test 43: strength 1 and 0.5.
+figure: comp_delivered_1024.png — Test 43: full and delivered share.
+figure: comp_degenerate_1024.png — Test 44: zero values and tiny regions.
+figure: p1_sphere.png — Test 45: sphere at 256 and 512 cells.
+figure: p1_counties.png — Test 46: US counties.
+figure: p1_prescale.png — Test 47: pre-scaling with components from regions and from polygons.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.
