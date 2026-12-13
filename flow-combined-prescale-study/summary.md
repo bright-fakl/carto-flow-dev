@@ -1440,3 +1440,32 @@ Russia, countries with overseas parts, Hawaii in the US) get circles that cover 
 **Conclusion.** Partly confirmed: it works where regions have room, and not on the world map. Circles per polygon or per
 group of nearby polygons, which would avoid the very large circles, are not tested.
 
+## Test 54: circle outlines with limits on extent and size
+
+**Hypothesis.** One circle per cluster of nearby polygons, with the filled water kept near the land, avoids the harm of
+the very large circles of test 53.
+
+**Test.** Each region's polygons are linked when the gap is below 0.04 x sqrt(total land area) and each cluster gets the
+smallest circle around it. Filled water stays within reach x sqrt(cluster area) of the cluster's coast; reach: none, 1.0,
+0.5, 0.25, and 0.1 on the world. `run_circles_limits.py`, `run_circles_converge.py`.
+
+**Result.** US, all converge (library mean error 1.50%, Alaska 0.03): no reach limit 0.28% and 0.73; reach 1.0 0.16% and
+0.69; 0.5 0.17% and 0.50; 0.25 0.25% and 0.42. World with the stall rule: all stall, max error 1930% (circle per region),
+780% (per cluster), 260, 130 and 30% at reach 1.0, 0.5, 0.25. World without the stall rule, up to 3000 iterations:
+
+| Grid | Today | Reach 0.25 | Reach 0.1 |
+| --- | --- | --- | --- |
+| 512 | not converged, max 660%, 25 invalid | not converged, max 740%, 4 invalid | converged after 1639, 7 invalid |
+| 1024 | not converged, max 208%, 9 invalid | converged after 715, 5 invalid | converged after 480, 4 invalid |
+
+Canada 0.11 (today) and 0.27; Japan 0.53 and 0.59 at reach 0.1. Threads at the Arctic islands and Antarctica remain.
+
+![Limits, world](circles_limits_world.png)
+
+![Limits, US](circles_limits_us.png)
+
+![World without the stall rule](circles_converge.png)
+
+**Conclusion.** Confirmed: with limits the world map converges. One reach does not suit both maps: the crowded world wants
+a small one, Alaska a large one.
+
