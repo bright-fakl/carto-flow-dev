@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-12 21:00</dd>
+<dt>Created</dt><dd>2026-12-12 21:25</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -496,8 +496,17 @@
 <p class="caption">Test 20: world with least-squares translations.</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed. Least squares within groups with the floor is the best world result so far. Without the floor, separating costs almost nothing and islands drift far away. Gaps can still end wider than the input: the floor only limits closing, and the cost of translating applies per step, not to the total movement.</p>
+<h2>Test 21: blended scaling on the combs at several widths</h2>
+<p><strong>Hypothesis.</strong> Where the scaling fields of two interlocking groups cancel (at the teeth), the size change happens where they do not (at the base), if the blend is wide enough to cover the interlock.</p>
+<p><strong>Test.</strong> Both combs, blend widths 0.5 to 8 times the world&#x27;s relative width, with scaling only (B; each comb is one region, so there is no morph) and with morph plus scaling (A).</p>
+<p><strong>Result.</strong> With scaling only and width 2 to 8 (gap 0.02) or 4 to 8 (gap 0.1), the teeth stay nearly straight and interlocked and the growth goes to the base. The gap left is 0.012 to 0.013 of 0.02 and 0.053 to 0.061 of 0.1, without overlap. At width 1 and below the teeth are crushed or bent. With the morph added, the teeth are bent more, since the morph acts on them.</p>
+<div class="figure">
+<img src="cancel.png" alt="Combs at several blend widths">
+<p class="caption">Test 21: combs at several blend widths.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed. This corrects tests 17 and 19: B does not crush the combs when the blend is wide enough, and the current fields can put the change at the base. Not yet run at these widths on the US or the world map.</p>
 <h2>Where this stands</h2>
-<ul><li><strong>World map:</strong> scaling each group, a least-squares translation per group with the input gap as a floor, and the morph within groups (test 20), converges in about 150 iterations without overlap, touching neighbors or invalid regions, and keeps isolated land. No blending and no contact solver.</li><li><strong>Interlocking groups:</strong> translations pull them apart (test 18). Keeping them interlocked with their channels needs a solve that penalizes deformation (test 19).</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
+<ul><li><strong>World map:</strong> scaling each group, a least-squares translation per group with the input gap as a floor, and the morph within groups (test 20), converges in about 150 iterations without overlap, touching neighbors or invalid regions, and keeps isolated land. No blending and no contact solver.</li><li><strong>Interlocking groups:</strong> least-squares translations pull them apart (test 18). Blended scaling with a wide blend keeps them interlocked and puts the change at the base (test 21); it is not yet tested at that width on the US or world map.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
 <ul><li>Turning down combined with the push has not been tried; it might let Greenland keep its own scaling.</li><li>At the end of the world run only 2 of 25 groups have full scaling. Only six countries were inspected.</li><li>The extra run time of test 9 has not been profiled.</li></ul>
 <h2>Limits</h2>

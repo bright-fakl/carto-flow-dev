@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-12 21:00
+date: 2026-12-12 21:25
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -646,13 +646,31 @@ All have almost no overlap. With the scaling solved for and no floor the run did
 separating costs almost nothing and islands drift far away. Gaps can still end wider than the input: the floor only
 limits closing, and the cost of translating applies per step, not to the total movement.
 
+## Test 21: blended scaling on the combs at several widths
+
+**Hypothesis.** Where the scaling fields of two interlocking groups cancel (at the teeth), the size change happens where
+they do not (at the base), if the blend is wide enough to cover the interlock.
+
+**Test.** Both combs, blend widths 0.5 to 8 times the world's relative width, with scaling only (B; each comb is one
+region, so there is no morph) and with morph plus scaling (A).
+
+**Result.** With scaling only and width 2 to 8 (gap 0.02) or 4 to 8 (gap 0.1), the teeth stay nearly straight and
+interlocked and the growth goes to the base. The gap left is 0.012 to 0.013 of 0.02 and 0.053 to 0.061 of 0.1, without
+overlap. At width 1 and below the teeth are crushed or bent. With the morph added, the teeth are bent more, since the
+morph acts on them.
+
+![Combs at several blend widths](cancel.png)
+
+**Conclusion.** Confirmed. This corrects tests 17 and 19: B does not crush the combs when the blend is wide enough, and
+the current fields can put the change at the base. Not yet run at these widths on the US or the world map.
+
 ## Where this stands
 
 - **World map:** scaling each group, a least-squares translation per group with the input gap as a floor, and the morph
   within groups (test 20), converges in about 150 iterations without overlap, touching neighbors or invalid regions,
   and keeps isolated land. No blending and no contact solver.
-- **Interlocking groups:** translations pull them apart (test 18). Keeping them interlocked with their channels needs a
-  solve that penalizes deformation (test 19).
+- **Interlocking groups:** least-squares translations pull them apart (test 18). Blended scaling with a wide blend keeps
+  them interlocked and puts the change at the base (test 21); it is not yet tested at that width on the US or world map.
 - **Canada and Russia** are thinned in every variant.
 - **Rigid pre-scaling with the contact check** (tests 1 to 6) remains the option that keeps group outlines.
 
@@ -698,6 +716,7 @@ figure: push_small.png — Test 17: synthetic cases with and without the push ap
 figure: ls_small.png — Test 18: blended fields against least-squares translations.
 figure: room.png — Test 19: uneven source on squares and combs.
 figure: ls_world.png — Test 20: world with least-squares translations.
+figure: cancel.png — Test 21: combs at several blend widths.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.
