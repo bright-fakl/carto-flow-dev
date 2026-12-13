@@ -1340,3 +1340,16 @@ in the US stays at 0.01 to 0.03. No world run converges, as without the outline.
 change size much against the sea around it, which is what draws Alaska into threads. Not tried together with component
 scaling.
 
+The outline around Alaska (US map, grid cell 39 km). Blue: cells the rasterizer counts as Alaska; orange: water filled
+for Alaska. Alaska has to shrink 72 times in area. At the start the filled footprint is 1.03, 1.14 and 1.29 times the
+land for r = 50, 150 and 400 km. By the last density recompute no cell is at least half covered by Alaska, so there is no
+outline left. `run_outline_ak.py`.
+
+![Alaska outline](outline_ak.png)
+
+Three densities for the filled footprint: the value over the real land area (as above), the value over the filled area,
+and the region's excess over the mean density spread over the filled area. Alaska's shape score is 0.01 to 0.03 with all
+three at all radii; every run converges.
+
+![Density scalings](outline_scale.png)
+

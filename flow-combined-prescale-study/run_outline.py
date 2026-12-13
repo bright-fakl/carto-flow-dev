@@ -17,7 +17,9 @@ RADII = {"world": (0, 100e3, 300e3, 1000e3), "us": (0, 50e3, 150e3, 400e3)}
 original = algorithm.compute_density_field_from_geometries
 
 
-def closed_field(radius):
+def closed_field(radius, scale="land", record=None):
+    """scale: "land" gives filled cells the region's density over its real area; "footprint" its value over the filled
+    area; "excess" keeps the region's total excess over the mean density, spread over the filled area."""
     def field(geoms, values, grid, target, **kwargs):
         rho, mask = original(geoms, values, grid, target, **kwargs)
         land = mask >= 0
@@ -28,7 +30,16 @@ def closed_field(radius):
         fill = closed & (~land | binary_dilation(~land))
         nearest = distance_transform_edt(~land, sampling=spacing, return_distances=False, return_indices=True)
         density = np.asarray(values, float) / shapely.area(np.asarray(geoms, dtype=object))
-        rho[fill] = density[mask[nearest[0][fill], nearest[1][fill]]]
+        owner = np.where(land, mask, mask[nearest[0], nearest[1]])
+        n = len(density)
+        ratio = np.bincount(mask[land], minlength=n) / np.maximum(np.bincount(owner[closed], minlength=n), 1)
+        if scale == "footprint":
+            density = density * ratio
+        elif scale == "excess":
+            density = target + (density - target) * ratio
+        rho[fill] = density[owner[fill]]
+        if record is not None:
+            record.append((list(geoms), land.copy(), (closed & ~land), owner.copy(), grid, ratio))
         return rho, mask
 
     return field
