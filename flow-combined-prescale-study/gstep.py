@@ -11,14 +11,16 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
+import gfast
 from carto_flow.flow_cartogram import MorphOptions, algorithm
 from carto_flow.flow_cartogram.density import compute_density_field_from_geometries as raster
 from carto_flow.flow_cartogram.velocity import VelocityComputerFFTW
 
 ELL, CUT, SPACING = 0.02, 30, 0.0025
+METHOD, CHECK = "cut", False
 
 
-def morph(geometries, values, groups, source="ratio", **options):
+def morph(geometries, values, groups, source="log", **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     L = math.sqrt(shapely.area(geoms).sum())
@@ -56,9 +58,12 @@ def morph(geometries, values, groups, source="ratio", **options):
 
     def scaling_field():
         cur, areas, A, rate, grid = (state[k] for k in ("cur", "areas", "A", "rate", "grid"))
+        t0 = time.perf_counter()
         X = [shapely.get_coordinates(cur[list(idx)]) for idx in groups]
         cen = shapely.get_coordinates(shapely.centroid(cur))
         c = np.column_stack([np.bincount(group_of, weights=areas * cen[:, j], minlength=G) for j in (0, 1)]) / A[:, None]
+        gfast.TIMES['coordinates and centers'] += time.perf_counter() - t0
+        t0 = time.perf_counter()
         # push: rigid drift for groups whose scalings would close the water between them
         drift = np.zeros((G, 2))
         S = [x[::4] for x in X]
@@ -66,7 +71,8 @@ def morph(geometries, values, groups, source="ratio", **options):
         po = np.concatenate([np.full(len(q), k) for k, q in enumerate(S)])
         rows = {}
         for b in range(G):
-            other = np.flatnonzero(po != b)
+            near = ((P >= S[b].min(0) - 0.04 * L) & (P <= S[b].max(0) + 0.04 * L)).all(1)  # no other point can be in reach
+            other = np.flatnonzero((po != b) & near)
             d, j = cKDTree(S[b]).query(P[other], distance_upper_bound=0.04 * L)
             hit = np.isfinite(d)
             for a in np.unique(po[other][hit]):
@@ -84,19 +90,15 @@ def morph(geometries, values, groups, source="ratio", **options):
                     wa = A[b] / (A[a] + A[b])
                     drift[a] -= v[i] * wa * nrm[i]
                     drift[b] += v[i] * (1 - wa) * nrm[i]
-        nodes = np.column_stack([grid.X.ravel(), grid.Y.ravel()])
-        total, weight = np.zeros_like(nodes), np.zeros(len(nodes))
-        for k, idx in enumerate(groups):
-            lo, hi = X[k].min(0) - cut, X[k].max(0) + cut
-            i = np.flatnonzero(((nodes >= lo) & (nodes <= hi)).all(1))
-            d = cKDTree(X[k]).query(nodes[i], distance_upper_bound=cut, workers=4)[0]
-            w = np.exp(-((d / width) ** 2))
-            land = raster(cur[list(idx)], areas[list(idx)], grid, 0.0).ravel()
-            w[land[i] > 0.5] = 1
-            total[i] += w[:, None] * (rate[k] * (nodes[i] - c[k]) + drift[k])
-            weight[i] += w
-        field = total / np.maximum(weight, 0.5)[:, None]
-        return field[:, 0].reshape(grid.X.shape), field[:, 1].reshape(grid.X.shape)
+        gfast.TIMES['push'] += time.perf_counter() - t0
+        args = (cur, areas, groups, X, rate, c, drift, grid, cut, width)
+        out = gfast.field(METHOD, *args)
+        if METHOD != "ref" and CHECK and "diff" not in state:  # against the reference, on the first field
+            ref = gfast.field("ref", *args)
+            size = max(np.abs(ref[0]).max(), np.abs(ref[1]).max())
+            state["diff"] = max(np.abs(out[0] - ref[0]).max(), np.abs(out[1] - ref[1]).max()) / size
+            print(f"{METHOD}: largest difference from ref {state['diff']:.2e} of the largest velocity", flush=True)
+        return out
 
     solve, library_density = VelocityComputerFFTW.compute, algorithm.compute_density_field_from_geometries
 

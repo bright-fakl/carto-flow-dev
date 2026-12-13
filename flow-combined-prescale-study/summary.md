@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 02:30
+date: 2026-12-13 03:10
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -859,9 +859,43 @@ optimized.
 **Conclusion.** Confirmed. The mode needs no step rule of its own. Removing the share is what keeps isolated land, and the
 ratio form is enough: it is the library's own density, taken relative to the group's.
 
+## Test 32: Taiwan's surroundings, and a faster scaling field
+
+**Test.** (a) Test 31's results around Taiwan: its shape and the distance to its neighbors. (b) Where the time of the
+scaling field goes, and the same field computed with less work: the drop-off cut at five widths, one pair of
+rasterizations for all groups' land instead of one per group, and two filters that skip points out of reach.
+
+**Result.** (a) The ratio form draws Taiwan thin against China and puts Japan far away. The other two keep it in open
+water.
+
+| | Input | Input unchanged | Share removed, ratio | Share removed, log |
+| --- | --- | --- | --- | --- |
+| Gap to China | 191 km | 76 km | 107 km | 266 km |
+| Gap to Japan | 817 km | 492 km | 1737 km | 493 km |
+| Width over length | 0.31 | 0.35 | 0.17 | 0.35 |
+
+![East Asia in the input and test 31's results](taiwan.png)
+
+(b) The faster field differs from the earlier one by at most 1 part in 10,000, and every result of test 31 is unchanged.
+A grid distance transform instead of the nearest-point search was off by 35% and was dropped. Runs one at a time:
+
+| World map | Run | Of which scaling field |
+| --- | --- | --- |
+| Library as it is (2000 iterations, not converged) | 8.5 s | |
+| Input unchanged | 9.4 s | 6.0 s |
+| Share removed, log | 12.9 s | 8.4 s |
+
+Over the first 30 iterations the field took 3.1 s before and 0.4 s with the first two changes. On the US the runs take
+6 to 8 s.
+
+**Conclusion.** The log form replaces the ratio form of test 31: it keeps isolated land about as well and places Taiwan
+better. It takes more iterations (849 against 655). A region that must grow fourfold asks for +3 in the ratio form and
+one that must shrink fourfold for -0.75; the logarithm treats both alike, which is the likely reason. Not tried: reusing
+the library's rasterization, a coarser grid for the scaling field.
+
 ## Where this stands
 
-**Starting point:** (test 31 shows it in the library's loop, with the ratio form of the solver input) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
+**Starting point:** (test 31 shows it in the library's loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
 whose coasts would collide are pushed apart, and the morph moves area only between the regions of a landmass, on a
 1024-cell grid (tests 17, 24, 30). It converges on the US and world maps, keeps sea gaps and isolated land, and keeps
 separate shapes apart without distorting them. It needs no special solver.
@@ -871,7 +905,6 @@ separate shapes apart without distorting them. It needs no special solver.
 - Interlocking shapes are crushed. A blend of width x4 keeps them (test 21) but does not converge on the world map
   (test 30).
 - Canada and Russia are drawn thin. A coast field per country improves them, with more invalid regions (test 28).
-- The scaling field is slow to compute on large maps.
 
 **Set aside:** the stiffness-weighted solve (tests 22, 23, 25), factors per region (test 29), the distance field for
 the mix (tests 14 to 16) and least-squares translations (tests 18, 20), which give a clean world map but pull
@@ -929,6 +962,7 @@ figure: region_islands.png — Test 28: island treatments for the coast field.
 figure: rates.png — Test 29: region factors about the group center.
 figure: x4.png — Test 30: US and world at blend width x1 and x4.
 figure: gstep.png — Test 31: the library's loop with the three solver inputs.
+figure: taiwan.png — Test 32: East Asia with the three solver inputs.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.
