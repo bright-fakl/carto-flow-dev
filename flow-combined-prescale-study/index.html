@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), and the isotropy of sphere mode (test 62). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), and its speed against flat maps (test 63). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1124,6 +1124,27 @@
 </div>
 <p>The seam at latitude 78 is the circle split where it grows over the pole.</p>
 <p><strong>Conclusion.</strong> Confirmed, and small: the stretching grows with latitude and shrinks with the size of the region in cells. Not tested: larger area changes, and shape measures other than north-south against east-west.</p>
+<h2>Test 63: is a corrected flat flow faster than sphere mode</h2>
+<p><strong>Hypothesis.</strong> Flat maps are enough faster than sphere mode that correcting their distortion is worth the work.</p>
+<p><strong>Test.</strong> Wall time including the output polygons, best of two, 16 cores, <code>carto-flow</code> main, no stall rule, at most 3000 iterations. World: 177 countries (<code>run_speed.py</code>). Country: contiguous US states, population (<code>run_speed_us.py</code>). The weighted Mercator flow is the prototype of test 61, whose hooks are not optimized.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>World</th><th>Converges</th><th>Iterations</th><th>Time</th><th>Per iteration</th><th>Max error</th></tr>
+<tr><td>Flat equal-area, 512</td><td>no</td><td>3000</td><td>3.4 s</td><td>1.1 ms</td><td>961%</td></tr>
+<tr><td>Flat equal-area, 1024</td><td>no</td><td>3000</td><td>8.8 s</td><td>3.0 ms</td><td>348%</td></tr>
+<tr><td>Flat Mercator weighted, 512</td><td>yes</td><td>1799</td><td>4.6 s</td><td>2.5 ms</td><td>9.8%</td></tr>
+<tr><td>Sphere, 256</td><td>yes</td><td>2320</td><td>5.9 s</td><td>2.5 ms</td><td>9.5%</td></tr>
+<tr><td>Sphere, 512</td><td>yes</td><td>1462</td><td>4.4 s</td><td>3.0 ms</td><td>9.9%</td></tr>
+</table>
+<table>
+<tr><th>Contiguous US</th><th>Iterations</th><th>Time</th><th>Max error</th></tr>
+<tr><td>Flat, 256</td><td>112</td><td>0.3 s</td><td>0.8%</td></tr>
+<tr><td>Flat, 512</td><td>214</td><td>0.6 s</td><td>9.2%</td></tr>
+<tr><td>Sphere, 512</td><td>59</td><td>0.7 s</td><td>9.0%</td></tr>
+<tr><td>Sphere, 1024</td><td>101</td><td>1.1 s</td><td>6.4%</td></tr>
+</table>
+<p>A flat grid of n cells (margin included) has about the resolution on land of a sphere grid of n/2 cells on the world, and of about 3n on the US.</p>
+<p><strong>Conclusion.</strong> Refuted for the world, where sphere mode converges in a similar time and the flat flow does not. For one country the flat flow is 2 to 4 times faster, under a second here, and the projection&#x27;s distortion is small there. Not measured: inputs with many more vertices, such as counties.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>

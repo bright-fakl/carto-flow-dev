@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), and the isotropy of sphere mode (test 62). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), and its speed against flat maps (test 63). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1673,4 +1673,36 @@ The seam at latitude 78 is the circle split where it grows over the pole.
 
 **Conclusion.** Confirmed, and small: the stretching grows with latitude and shrinks with the size of the region in
 cells. Not tested: larger area changes, and shape measures other than north-south against east-west.
+
+## Test 63: is a corrected flat flow faster than sphere mode
+
+**Hypothesis.** Flat maps are enough faster than sphere mode that correcting their distortion is worth the work.
+
+**Test.** Wall time including the output polygons, best of two, 16 cores, `carto-flow` main, no stall rule, at most 3000
+iterations. World: 177 countries (`run_speed.py`). Country: contiguous US states, population (`run_speed_us.py`). The
+weighted Mercator flow is the prototype of test 61, whose hooks are not optimized.
+
+**Result.**
+
+| World | Converges | Iterations | Time | Per iteration | Max error |
+| --- | --- | --- | --- | --- | --- |
+| Flat equal-area, 512 | no | 3000 | 3.4 s | 1.1 ms | 961% |
+| Flat equal-area, 1024 | no | 3000 | 8.8 s | 3.0 ms | 348% |
+| Flat Mercator weighted, 512 | yes | 1799 | 4.6 s | 2.5 ms | 9.8% |
+| Sphere, 256 | yes | 2320 | 5.9 s | 2.5 ms | 9.5% |
+| Sphere, 512 | yes | 1462 | 4.4 s | 3.0 ms | 9.9% |
+
+| Contiguous US | Iterations | Time | Max error |
+| --- | --- | --- | --- |
+| Flat, 256 | 112 | 0.3 s | 0.8% |
+| Flat, 512 | 214 | 0.6 s | 9.2% |
+| Sphere, 512 | 59 | 0.7 s | 9.0% |
+| Sphere, 1024 | 101 | 1.1 s | 6.4% |
+
+A flat grid of n cells (margin included) has about the resolution on land of a sphere grid of n/2 cells on the world, and
+of about 3n on the US.
+
+**Conclusion.** Refuted for the world, where sphere mode converges in a similar time and the flat flow does not. For one
+country the flat flow is 2 to 4 times faster, under a second here, and the projection's distortion is small there. Not
+measured: inputs with many more vertices, such as counties.
 
