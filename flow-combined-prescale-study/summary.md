@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 03:10
+date: 2026-12-13 04:00
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -893,6 +893,37 @@ better. It takes more iterations (849 against 655). A region that must grow four
 one that must shrink fourfold for -0.75; the logarithm treats both alike, which is the likely reason. Not tried: reusing
 the library's rasterization, a coarser grid for the scaling field.
 
+## Test 33: on the sphere
+
+**Test.** The library's sphere morph on the main branch, unchanged, with the density and the solver replaced from
+outside as in test 31. Each group scales about its center along great circles (velocity `2 r tan(t/2)`, `t` the angle
+from the center), which grows all its area at the rate `2 r`; the push is a rotation; distances are great-circle
+distances. World map, 1024 cells around the equator.
+
+**A finding about the groups.** Europe and the Americas are one group only because French Guiana is part of France. This
+holds for every world run of this study, flat or spherical, and for `prescale_components` of the library. The runs
+were therefore also made with groups of polygons. A polygon smaller than the blend width squared stays with the largest
+polygon of its region: with every small island a group of its own, islands shrank to zero area and the run stopped.
+
+**Result.**
+
+| Variant | Converged | Iterations | Antarctica | Greenland | Australia | Japan | Run |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Library sphere morph as it is | yes | 994 | 0.00 | 0.00 | 0.30 | 0.44 | 7 s |
+| Grouped by country, input unchanged | yes | 595 | 0.11 | 0.23 | 0.58 | 0.58 | 47 s |
+| Grouped by country, log | no | 2000 | 0.98 | 0.38 | 0.90 | 0.60 | 149 s |
+| Grouped by polygon, input unchanged | yes | 627 | 0.04 | 0.17 | 0.60 | 0.58 | 78 s |
+| Grouped by polygon, log | yes | 895 | 0.34 | 0.55 | 0.91 | 0.48 | 112 s |
+
+Shape scores, 1 is unchanged, each region judged in an equal-area projection centered on it. Grouping by polygon lowers
+the largest angle of the large group from its center from 130 to 77 degrees.
+
+![World on the sphere](sphere.png)
+
+**Conclusion.** The design carries over to the sphere. The log form converges there only with groups of polygons, and
+then keeps South America, Australia and Greenland better than the library; Canada and Russia stay thin, and Japan moves
+east across longitude 180. The scaling field is not optimized for the sphere and takes most of the run time.
+
 ## Where this stands
 
 **Starting point:** (test 31 shows it in the library's loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
@@ -902,6 +933,8 @@ separate shapes apart without distorting them. It needs no special solver.
 
 **Known limits**
 
+- Groups are taken from regions, so a country with land on two continents joins them (test 33). Grouping by polygon
+  is tried only on the sphere.
 - Interlocking shapes are crushed. A blend of width x4 keeps them (test 21) but does not converge on the world map
   (test 30).
 - Canada and Russia are drawn thin. A coast field per country improves them, with more invalid regions (test 28).
@@ -963,6 +996,7 @@ figure: rates.png — Test 29: region factors about the group center.
 figure: x4.png — Test 30: US and world at blend width x1 and x4.
 figure: gstep.png — Test 31: the library's loop with the three solver inputs.
 figure: taiwan.png — Test 32: East Asia with the three solver inputs.
+figure: sphere.png — Test 33: the component flow on the sphere.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.
