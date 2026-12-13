@@ -67,7 +67,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 
 ### H. Component scaling in the flow cartogram (3.0.0)
 
-Pull requests 1 to 19 of the evaluation in the [study](https://bright-fakl.github.io/carto-flow-dev/flow-combined-prescale-study/); none started. Needs your decisions on the evaluation. Owner: you, then Claude.
+Design updated 2026-12-13: landmass scaling, one least-squares fit of the landmass motions, blend on the grid. Plan (17 pull requests) in [plan.md](https://github.com/bright-fakl/carto-flow-dev/blob/main/flow-combined-prescale-study/plan.md), evidence in the [study](https://bright-fakl.github.io/carto-flow-dev/flow-combined-prescale-study/). Next: five prototype checks (fit on the plane, reach default, delivered share, island rule, counties), then pull request 1. None started. Owner: Claude when you say so.
 
 ### F. After 3.0.0
 

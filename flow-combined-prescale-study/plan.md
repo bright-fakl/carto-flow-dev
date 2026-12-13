@@ -1,134 +1,139 @@
 # Plan: component scaling in the flow cartogram
 
-Status: proposal. Nothing in the library has changed. Evidence: tests 17 to 38 of [summary.md](summary.md).
+Status: design agreed up to the open decisions below. Nothing in the library has changed. Evidence:
+[summary.md](summary.md). The earlier [evaluation](evaluation.md) (tests 39 to 48) predates the fit; where the two differ,
+this page holds.
 
 ## What it does
 
-An opt-in mode of the flow morph. Separate landmasses grow and shrink as whole shapes, and the morph moves area only
-between the regions within a landmass.
+An opt-in mode of the flow morph. Separate landmasses grow and shrink as whole shapes, and the flow moves area only between
+the regions within a landmass.
+
+## Algorithm
+
+**Once**
 
 1. **Components** are landmasses, taken from polygons (see below).
-2. **Solver input:** `log(target area / area)` per region, minus the share of its component (tests 31, 32).
-3. **Scaling:** each component's growth about its center, blended by distance. On the sphere with even stretching
-   (test 34).
-4. **Push:** components whose scalings would close the water between them are moved apart.
-5. **Riding along:** a smaller component is shifted by what a larger one does at its facing coast (test 36).
-6. The sum of 3 to 5 is added on the grid to the solver's field. The library then normalizes, steps and tests
-   convergence as it does today.
+2. **Blend width:** 0.773 x 0.02 x sqrt(total land area), and at least 1.5 grid cells (test 67).
 
-## User surface
+**Each iteration**
 
-One field chooses between the two ways of scaling components, which exclude each other:
+3. **Rates:** each component's target area against its current area.
+4. **Solver input:** `log(target / area)` per region minus its component's share. The flow solver runs on it as today.
+5. **Scaling:** each component grows about its center. On the sphere with even stretching; the factor that corrects area
+   growth for angular size is averaged over the component's area (test 71).
+6. **Fit:** one rigid motion per component, all from one linear least-squares problem (test 66). It replaces the push and
+   riding along of the earlier design.
+7. **Blend** of 5 and 6 on the grid: a component counts fully on its own land and fades with distance elsewhere.
+8. The blended field is added to the flow field. The library normalizes, steps and tests convergence as today.
 
-```python
-component_scaling: "none" | "prescale" | "flow" | None = None
-component_strength: float = 1.0                  # flow: the share of a component's size change that the scaling does
-component_blend_width: float | None = None       # flow: map units; None: from the typical region size
-component_follow_reach: float | None = None      # flow: riding along; 0: off; None: from the blend width
-```
+### The fit
 
-`component_scaling` replaces `prescale_components`. `None` means unset, so that a Voronoi pre-morph can fill it in, as
-today. 3.0.0 is a major release, so the field can be replaced there with `"none"` and `"prescale"`; `"flow"` can follow
-in 3.1.
+- Between facing coast points of two components, the water should stretch at the area-weighted mean rate of the two:
+  `v_b(p) - v_a(q) = rate x (p - q)`.
+- The misfit counts per unit of gap, fades with `exp(-(gap / reach)^2)`, and weighs small components less against large
+  ones. Each component is also held in place, as strongly as a coast one reach away would hold it, and does not spin about
+  its center.
+- **Coast points only, each weighted by the coast length it stands for** (test 70).
 
-**Callers of the flow morph**
+## Requirements
 
-| Caller | Change |
+| Requirement | State |
 | --- | --- |
-| Voronoi pre-morph | `VoronoiOptions.prescale_components` fills `"prescale"` when the field is unset; after a `"flow"` pre-morph, skip Voronoi's own pre-scaling |
-| Ladder of grids | `"prescale"` runs on the first level only, as today; `"flow"` runs on every level with the components of the input. Its rates come from the area still missing, so it fades out by itself once the components have their size |
-| Tiles layout pre-morph | passes `MorphOptions` through; none |
-| `VoronoiOptions.prescale_components`, `pre_scale` of the symbol layouts | scale without a morph; unchanged |
-
-**Modifiers** (none tried): a velocity modifier applies to the morph's field before the scaling is added, keeping the
-field's magnitude. A density modifier applies to the solver input; `DensitySmooth` rescales by a ratio of means, which
-fails for an input with mean near zero, and needs an additive correction. Equal `Dx` and `Dy` only rescale the morph's
-field; unequal ones make its growth differ from the input by direction, which the loop corrects.
+| Results do not depend on how finely the input is digitized | Mostly met on the sphere (tests 70, 71). Extra vertices on half the world still move region centers by a median 18 km, 147 km at most (vertex weighting: 104 km); untraced. Plain sphere mode: 0 km. |
+| Every length derives from the blend width, the reach or the grid | Coast sampling and the reach do not yet. |
+| Zero-value regions and vanishing polygons give finite results | Targets must be floored like `error_floor` (test 44). A component collapsing to nothing needs the ridge term of the prototype. |
+| A single component runs the plain morph, bit-identical | Not tried. |
+| With the option off, results are bit-identical to today's | By construction; to be tested. |
 
 ## Components from polygons
 
-Regions are never split in the output. Each polygon belongs to a component:
+Regions are never split in the output.
 
 1. A polygon that touches another region belongs to that neighbor's landmass.
-2. The other polygons of a region are linked when the gap between two of them is below a cut-off, so that a string of
-   islands holds together link by link. A linked set that holds the region's largest polygon, or reaches another
-   landmass through rule 1, belongs there; any other set is a component of its own.
-3. A separate landmass smaller than the blend width squared also stays with the largest polygon.
+2. The other polygons of a region are linked when the gap between two of them is below 0.04 x sqrt(total land area). A
+   linked set that holds the region's largest polygon, or reaches another landmass through rule 1, belongs there; any other
+   set is a component of its own. Linking never merges two landmasses.
+3. A separate piece smaller than the blend width squared stays with the largest polygon of its region **only if its nearest
+   neighboring land belongs to the same region**; otherwise it is a component of its own. Not tested: it addresses the thread
+   St. Lawrence Island draws across the Bering Strait (test 68). The sphere prototype attaches such a piece to the largest
+   polygon at any distance.
 
-This is done automatically, without an option or a warning; the result shows the components. The rule tried in tests 33
-to 38 (every polygon larger than the blend width squared) is rejected: it splits Canada into 10 components and Alaska
-into 12, which scales islands separately. The new rule splits 6 countries of the world map, each along a real landmass
-boundary (France and French Guiana, Northern Ireland with Ireland, Tierra del Fuego with Chile). It has not been run in a
-morph. The cut-off is a multiple of the blend width. On the world map, by the gaps between a country's own polygons, a
-cut-off of 500 km separates Svalbard, Alaska and French Guiana (the last two also by rule 1), and 1000 km only French
-Guiana. A set that separates close by still rides along.
+## User surface
 
-## Overlap warning, and growth on the sphere
+```python
+component_scaling: "none" | "prescale" | "flow" | None = None
+component_strength: float = 1.0                  # flow, 0 to 1
+component_blend_width: float | None = None       # flow, map units; None: the rule above
+component_reach: float | None = None             # flow, map units: how far components affect each other
+```
 
-Flat pre-scaling grows and shrinks components and can make them overlap (64.6% of the area on the world map, test 1).
-The sphere pre-scaling only shrinks, which does not rule overlap out: a shrinking component can move onto one that lies
-inside its bend. So both measure the overlap between components after pre-scaling and warn. With the warning, the
-sphere can grow components too, as the plane does. A point cannot pass the point opposite the center, so a growth that
-would take it there raises an error.
+`component_scaling` replaces `prescale_components`. `None` means unset, so that a Voronoi pre-morph can fill in
+`"prescale"`; after a `"flow"` pre-morph, Voronoi's own pre-scaling is skipped. Grid, cut-off and coast sampling are not
+options. The result exposes the component of every polygon. Removing the two new modules and their hooks removes the
+feature.
 
-## Code
+## Before implementation (prototype only)
 
-| Where | Change |
-| --- | --- |
-| `flow_cartogram/component_flow.py` (new) | components, solver input, blended field, push, riding along (plane) |
-| `flow_cartogram/sphere_component_flow.py` (new) | the same with great circles and rotations |
-| `flow_cartogram/algorithm.py` | pass the new values to the existing rasterizer; add the field right after `velocity_computer.compute`, before normalization |
-| `flow_cartogram/options.py` | the fields, validation |
-| `flow_cartogram/serialization.py` | save and load the fields |
+1. **The fit on the plane.** It has run on the sphere only; the flat prototype still has push and riding along.
+2. **Reach.** 2000 km was used throughout. A default for planar maps of any extent is needed.
+3. **Delivered share.** Removing only the part of the share that the blended field delivers was needed on the plane (tests
+   41, 43). It is not in the sphere prototype; check whether the fit and the width floor make it unnecessary.
+4. **The island rule** (rule 3 above).
+5. **Counties and an archipelago**, not run with the fit or the width floor.
 
-Removing the two modules and the two hooks removes the feature.
+## Pull requests
 
-## Steps
+Each leaves `main` releasable. `"flow"` is not accepted by the options until PR 9.
 
-**0. Settle what the prototype has not (no library code).** Each result gets a report page.
+| # | Pull request | Kind |
+| --- | --- | --- |
+| 1 | Move component detection out of `prescale.py` into `geo_utils/components.py` | neutral |
+| 2 | `component_scaling="none"/"prescale"` replaces `prescale_components` | API break |
+| 3 | Polygon component detection with island linking and the island rule, not yet used | neutral |
+| 4 | Pre-scaling and its point moves accept polygon groups | neutral |
+| 5 | `"prescale"` uses polygon components | behavior |
+| 6 | Warn when pre-scaling makes components overlap (#272) | warning |
+| 7 | Split the input and velocity steps of the loop into functions | neutral |
+| 8 | Flat scaling field, fit and solver input as `component_flow.py`, not yet used | neutral |
+| 9 | Enable `"flow"` on the plane: share, floor, strength, width, one-component fallback | behavior |
+| 10 | Expose the components on the result | addition |
+| 11 | `"flow"` in ladders of grids, starting at the first grid that resolves the blend | behavior |
+| 12 | Velocity and density modifiers with `"flow"` | behavior |
+| 13 | Restructure the sphere scaling helpers for reuse | neutral |
+| 14 | Sphere scaling field and fit, not yet used | neutral |
+| 15 | Enable `"flow"` on the sphere | behavior |
+| 16 | Speed | neutral within a tolerance |
+| 17 | Explanation page, how-to and gallery figure | docs |
 
-- **Blend width.** The prototype takes it from the total land area, which grows with the number of continents. The
-  proposed rule, 0.44 times the typical region size, leaves the world at 188 km and moves the US from 47 to 165 km. Not
-  run.
-- **Grid.** All runs used 1024 cells; the library's default is 256. Run 256 and 512.
-- **Other inputs.** The synthetic cases (island in a bay, nested rings, combs, close squares) have not been run with
-  polygon components and riding along. Add US counties and an archipelago.
-- **The component rule** above.
-- **Degenerate input.** A component whose values are all zero, and a polygon that shrinks to nothing, must not produce
-  infinite rates.
+## Speed
 
-Stop here if the grid or the width rule does not hold.
+Sphere prototype, seconds per run, unoptimized:
 
-**1. Plane (first pull request).** The module, the options, the hooks, tests, an explanation page and before/after
-figures. Tests:
+| | US, 512 | World, 512 | World, 256 |
+| --- | --- | --- | --- |
+| Plain sphere mode | 1 | 4 | 6 |
+| With component scaling | 23 | 56 to 62 | 48 |
 
-- with the option off, results are bit-identical to today's;
-- US and world converge, with no more invalid polygons than today;
-- France and French Guiana fall in different components;
-- zero values and tiny polygons give finite results;
-- landmarks and displacement coordinates move with the regions.
-
-**2. Sphere (second pull request).** The same on `domain="sphere"`.
-
-**3. Speed (third pull request).** Plane world: about 20 s against 9 s today. Sphere world: about 100 s against 7 s,
-almost all in the scaling field. To try: the plane's two filters on the sphere, a coarser grid for the field, compiled
-loops.
-
-**4. Workflow.** A second `morph()` pass and ladders of grids. Components are computed from the geometry each call
-receives, so landmasses that touch after one pass would merge in the next. The workflow would pass the components of the
-input along.
+Nearly all of it is the scaling and fit. To try, none measured: fit on coast points sampled at equal distances; recompute
+the fit and blend distances every few iterations; compiled loops.
 
 ## Known limits, to be documented
 
-- Thinning inside a landmass is unchanged: Canada looks as it does today.
-- Interlocking shapes are crushed (tests 21, 30).
-- Southern Africa is drawn narrower than today, and Antarctica breaks into pieces; neither is traced.
-- The flat world map ends with one invalid polygon.
-- The result differs from today's even for a single landmass, because the input is a logarithm.
+- Thinning inside a landmass stays: Canada and Russia are drawn thin.
+- Interlocking shapes are crushed, with or without component scaling.
+- The result depends on the grid through the minimum blend width.
 
-## Decisions needed
+## Considered and left out
 
-1. One `component_scaling` field in place of `prescale_components`, in 3.0.0.
-2. `"flow"` in 3.1, so that it does not hold up 3.0.0.
-3. The overlap warning, growth on the sphere and the polygon rule for `"prescale"` as their own pull request before
-   3.0.0.
+- **Scaling per region on top of the component scaling** (test 69): Russia 0.23 to 0.28, some regions worse, invalid
+  geometry up.
+- **Applying scaling to vertices instead of the grid:** the grid field keeps neighboring coasts from crossing.
+- **A density instead of a velocity field** (tests 49 to 65): a density cannot express the rigid motions.
+- **Growth on the sphere in `"prescale"`:** `"flow"` covers growth.
+
+## Open decisions
+
+1. Delivered share (after step 3 above).
+2. Default for the reach (after step 2 above).
+3. Speed needed before `"flow"` is released.
