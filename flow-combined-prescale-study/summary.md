@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 10:00
+date: 2026-12-13 11:00
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -949,6 +949,26 @@ It converges in 856 iterations with no invalid polygon; 2 of 20 pairs of neighbo
 
 **Conclusion.** The field with even stretching is the better default on the sphere. The uneven total growth it causes is
 corrected by the loop. Greenland keeps less of its shape with it; the reason is not traced.
+
+## Test 35: why Madagascar moves north against Africa
+
+**Test.** Test 34's run (groups of polygons, log, even stretching), adding up at every step how far each cause carries
+Madagascar, Mozambique and South Africa.
+
+**Result.** In km east and north.
+
+| | Own scaling | Push | Morph | Total | Library as it is |
+| --- | --- | --- | --- | --- | --- |
+| South Africa | -1342, -2517 | -109, -166 | -253, 1175 | -1704, -1508 | -799, -347 |
+| Mozambique | -1008, -2478 | -131, -147 | -786, 858 | -1925, -1767 | -1017, -769 |
+| Madagascar | -2, -7 | 13, -7 | -1024, 579 | -1013, 565 | -864, -909 |
+
+The scaling fields of other groups do not reach Madagascar.
+
+**Conclusion.** Confirmed: it is the center. Afro-Eurasia grows about a center at latitude 38, which carries southern
+Africa about 2,500 km south. Madagascar is a group of its own, scales about its own center and is not carried along; the
+morph alone moves it. A uniform scaling about another center has the same shapes and only another position, so this is a
+matter of where landmasses end up relative to each other.
 
 ## Where this stands
 

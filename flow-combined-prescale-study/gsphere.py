@@ -20,7 +20,7 @@ from carto_flow.flow_cartogram.sphere_rings import SphereRings, _ring_areas, _un
 ELL, SPACING = 0.02, 0.0025
 
 
-def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, **options):
+def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -154,6 +154,8 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
             mine = np.flatnonzero(vertex_region == r)
             label[at] = vertex_group[mine[cKDTree(p[mine]).query(nodes[at])[1]]]
         total, weight = np.zeros_like(nodes), np.zeros(len(nodes))
+        k_of = [int(group_of[np.flatnonzero(unit_region == r)[0]]) for r in watch]  # group of each watched region
+        parts = [[np.zeros_like(nodes), np.zeros_like(nodes)] for _ in watch]  # its own scaling, its own push
         reach = chord(5 * width)
         for k in range(G):
             own = label == k
@@ -165,22 +167,53 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
             i = np.concatenate([i[hit], np.flatnonzero(own)])
             w = np.concatenate([np.exp(-((arc / width) ** 2)), np.ones(own.sum())])
             total[i] += w[:, None] * (scaling(k, nodes[i]) + R * np.cross(omega[k], nodes[i]))
+            for m in np.flatnonzero(np.array(k_of) == k) if watch else ():
+                parts[m][0][i] = w[:, None] * scaling(k, nodes[i])
+                parts[m][1][i] = w[:, None] * R * np.cross(omega[k], nodes[i])
             weight[i] += w
         v = total / np.maximum(weight, 0.5)[:, None]
         lo, la = lo.ravel(), la.ravel()
-        east = -np.sin(lo) * v[:, 0] + np.cos(lo) * v[:, 1]
-        north = -np.sin(la) * (np.cos(lo) * v[:, 0] + np.sin(lo) * v[:, 1]) + np.cos(la) * v[:, 2]
-        return east.reshape(ny, nx), north.reshape(ny, nx)
+        def split(u):
+            east = -np.sin(lo) * u[:, 0] + np.cos(lo) * u[:, 1]
+            north = -np.sin(la) * (np.cos(lo) * u[:, 0] + np.sin(lo) * u[:, 1]) + np.cos(la) * u[:, 2]
+            return east.reshape(ny, nx), north.reshape(ny, nx)
+
+        den = np.maximum(weight, 0.5)[:, None]
+        state["components"] = [dict(own=split(a / den), push=split(b / den), other=split((total - a - b) / den)) for a, b in parts]
+        return split(v)
 
     def compute(self, rho):
         east, north = solve(self, rho)
         t = time.perf_counter()
         se, sn = scaling_field()
+        for comp in state["components"]:
+            comp["morph"] = (east.copy(), north.copy())
         seconds[0] += time.perf_counter() - t
         east += se
         north += sn
         return east, north
 
+    displace0 = SphereRings.displace
+    moved = info.setdefault("moved", {r: {} for r in watch})
+
+    def displace(self, ve, vn, trig, dt):  # add up, per component, how far the watched regions are carried
+        ring_of_vertex = np.repeat(np.arange(len(self.ring_off) - 1), np.diff(self.ring_off))
+        ny, nx = ve.shape
+        if state.get("components"):  # the library rescales the field before the move: the same factor for every part
+            raw = sum(state["components"][0][name][0] for name in ("own", "push", "other", "morph"))
+            factor = np.vdot(ve, raw) / np.vdot(raw, raw)
+        else:
+            factor = 0.0
+        for r, comp in zip(watch, state.get("components", ()), strict=False):
+            q = self.coords[self.ring_geom[ring_of_vertex] == r]
+            col = np.round((q[:, 0] / R + np.pi) * nx / (2 * np.pi) - 0.5).astype(int) % nx
+            row = np.clip(np.round((np.arcsin(np.clip(q[:, 1] / R, -1, 1)) + np.pi / 2) * ny / np.pi - 0.5).astype(int), 0, ny - 1)
+            for name, (e, north) in comp.items():
+                moved[r][name] = moved[r].get(name, 0) + factor * dt * np.array([e[row, col].mean(), north[row, col].mean()])
+        displace0(self, ve, vn, trig, dt)
+
+    if watch:
+        SphereRings.displace = displace
     if source != "off":
         SphereRings.density, SphereVelocityComputer.compute = density, compute
     try:
@@ -189,5 +222,6 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
         total = time.perf_counter() - t
     finally:
         SphereRings.density, SphereVelocityComputer.compute = density0, solve
+        SphereRings.displace = displace0
     info.update(seconds=total, field_seconds=seconds[0])
     return cart, list(geoms), info
