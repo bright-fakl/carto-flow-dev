@@ -1,12 +1,12 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 14:00
+date: 2026-12-13 16:00
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.
 ---
@@ -1522,4 +1522,98 @@ and the whole compensation falls on the few free cells.
 ![Domain and ring, US](screen_us.png)
 
 **Conclusion.** (a) Refuted. (b) Confirmed where the ring is open water, not on the world map as built.
+
+## Test 57: a circle only where it can be cancelled and where it helps
+
+**Hypothesis.** Circles limited to (1) clusters whose compensating ring is mostly open water and (2) clusters that must
+change size by a factor of 2 or more and fill less than half of their circle keep the gain for isolated regions and drop
+the harm of the other circles.
+
+**Test.** Every other cluster gets a rim of reach 0.1 and no ring. A cluster also needs an area of at least 4 x 4 cells.
+The choice is made once, on the input. Island groups of one region are linked into one cluster when their gap is small
+against their size. A third limit, added after the first two failed on the world map: a ring must stay clear of accepted
+circles and lie inside the grid, taking clusters in the order of need. `run_gate.py`.
+
+**Result.**
+
+| US, 512 cells | Today | Rim only | Limits 1 and 2 | With clear rings |
+| --- | --- | --- | --- | --- |
+| Mean area error | 1.50% | 0.39% | 0.24% | 0.26% |
+| Alaska, Florida | 0.03, 0.57 | 0.29, 0.63 | 0.72, 0.71 | 0.73, 0.71 |
+| Contiguous states | 0.72 | 0.72 | 0.72 | 0.72 |
+| Circles | 0 | 0 | 4 | 3 |
+
+| World | Today | Rim only | Limits 1 and 2 | With clear rings |
+| --- | --- | --- | --- | --- |
+| Converges at 512 | no | yes | no | no (max 736%) |
+| Converges at 1024 | no | yes | no (max 33%) | yes |
+| Canada, Japan at 1024 | 0.11, 0.53 | 0.27, 0.59 | 0.43, 0.31 | 0.28, 0.30 |
+| Circles at 1024 | 0 | 0 | 20 | 8 |
+
+Linking island groups matters for Alaska: 0.42 without it, 0.73 with it. The synthetic shapes converge in every variant.
+
+![Limits, US](gate_us_512.png)
+
+![Limits, world at 1024](gate_world_1024.png)
+
+![Limits, world at 512](gate_world_512.png)
+
+![Limits, synthetic shapes](gate_synthetic_512.png)
+
+**Conclusion.** Confirmed on the US, where 3 circles give nearly the result of circle and ring on every cluster. Refuted
+on the world map: the two limits do not converge, the third converges at one of two grids, and neither is clearly better
+than the rim alone.
+
+## Test 58: how much of the north-south stretching comes from Antarctica's circle
+
+**Hypothesis.** Antarctica is drawn several times wider than it is on the globe, so its circle is very large and pushes
+the rest of the world north and south.
+
+**Test.** World at 512 cells without the stall rule, circle per cluster with and without a ring, with and without
+Antarctica's circle. Measure: north-south spread of the land over its east-west spread, Antarctica left out.
+`run_antarctica.py`.
+
+**Result.** Input 0.54, today 0.50. Circles 0.91, without Antarctica's circle 0.68. Circles with ring 0.59, without it
+0.55. The runs without the circle do not converge (max error 377% and 1376%), so their numbers are indicative.
+
+![With and without Antarctica's circle](antarctica.png)
+
+**Conclusion.** Confirmed: that circle accounts for most of the stretching. Today's solver does not stretch the map.
+
+## Test 59: a uniform anisotropic velocity field
+
+**Hypothesis.** Weighting the two directions of the solver differently counters the stretching.
+
+**Test.** Input stretched north-south by s, morphed, squeezed back, which keeps every area target. "Shapes" is the
+area-weighted median change of the height/width ratio of the largest polygons (1 = unchanged). World at 512 cells without
+the stall rule. `run_aniso.py`.
+
+**Result.**
+
+| | s = 1 | s = 1.5 | s = 2 |
+| --- | --- | --- | --- |
+| Today: layout, shapes, max error | 0.50, 1.10, 660% | 0.47, 0.95, 233% | 0.46, 0.84, 154% |
+| Rim only: layout, shapes, max error | 0.55, 1.15, 10% | 0.52, 0.95, 6% | 0.49, 0.84, 9% |
+| Rim only: Canada, Australia | 0.28, 0.31 | 0.44, 0.45 | 0.44, 0.46 |
+| Circles: layout, shapes, max error | 0.91, 1.81, 9% | 0.74, 1.23, 6% | 0.64, 1.04, 103% |
+
+![Uniform anisotropy](aniso.png)
+
+**Conclusion.** A factor of 1.5 reduces the stretching of the circles and improves the rim-only result (Canada,
+Australia, mean error 0.43% to 0.15%). It does not remove the stretching of the circles. One map and one grid; the
+projection's distortion varies over the map (test 60), so a single factor cannot correct it.
+
+## Test 60: the projection's local distortion on the world map
+
+**Test.** Axis ratio of the image of a small circle on the globe in Equal Earth, at longitudes 0, 90 and 150.
+
+| Latitude | Axis ratio | Long axis |
+| --- | --- | --- |
+| 0 | 1.34 | north-south |
+| 40 | 1.01 to 2.01 | north-south at 0, tilted toward the edge |
+| 60 | 1.68 to 2.86 | about east-west |
+| 75 | 4.6 to 5.3 | east-west |
+
+**Conclusion.** The distortion changes in size and direction with position. Correcting it needs a position-dependent
+anisotropy, which is the same as solving the flow on the globe; sphere mode does that. Not run on these cases.
 
