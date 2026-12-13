@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 01:35
+date: 2026-12-13 02:30
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -831,9 +831,37 @@ and outlines cross. A field with a prescribed divergence and no such term is wha
 **Conclusion.** Refuted: one width does not serve both. The width stays at x1, and interlocking shapes such as the combs
 are a known limit of this candidate.
 
+## Test 31: inside the library's morph loop
+
+**Hypothesis.** The scaling and push, put on the grid and added to the solver's field before the library normalizes it,
+work with the library's own step size, recompute schedule and stall detection.
+
+**Test.** `morph_geometries` with its defaults, 1024 cells and up to 2000 iterations, the input segmentized as in the
+earlier tests. The density and the solver are replaced from outside; the library's code is unchanged. Three solver
+inputs: unchanged (target over area, minus 1), and with each group's share removed, as a ratio or as a logarithm. US and
+world maps.
+
+**Result.** All three converge on both maps.
+
+| | US: iterations / Alaska | World: iterations | Antarctica | Greenland | Japan | Invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| Library as it is | 232 / 0.03 | not converged, max error 377% | 0.00 | 0.00 | 0.53 | 3 |
+| Input unchanged | 393 / 0.32 | 606 | 0.17 | 0.25 | 0.57 | 1 |
+| Share removed, ratio | 519 / 0.89 | 655 | 0.95 | 0.65 | 0.45 | 1 |
+| Share removed, log | 550 / 0.85 | 849 | 0.84 | 0.67 | 0.51 | 1 |
+
+Shape scores, 1 is unchanged. Each of the three scaling runs has one touching pair of neighbors across water, out of 21,
+and no overlap to speak of. On the world map the scaling field takes 72 to 96 of the 77 to 102 seconds; it is not
+optimized.
+
+![The library's loop with the three solver inputs](gstep.png)
+
+**Conclusion.** Confirmed. The mode needs no step rule of its own. Removing the share is what keeps isolated land, and the
+ratio form is enough: it is the library's own density, taken relative to the group's.
+
 ## Where this stands
 
-**Starting point:** each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
+**Starting point:** (test 31 shows it in the library's loop, with the ratio form of the solver input) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
 whose coasts would collide are pushed apart, and the morph moves area only between the regions of a landmass, on a
 1024-cell grid (tests 17, 24, 30). It converges on the US and world maps, keeps sea gaps and isolated land, and keeps
 separate shapes apart without distorting them. It needs no special solver.
@@ -843,7 +871,7 @@ separate shapes apart without distorting them. It needs no special solver.
 - Interlocking shapes are crushed. A blend of width x4 keeps them (test 21) but does not converge on the world map
   (test 30).
 - Canada and Russia are drawn thin. A coast field per country improves them, with more invalid regions (test 28).
-- The prototype steps differently from the library's morph.
+- The scaling field is slow to compute on large maps.
 
 **Set aside:** the stiffness-weighted solve (tests 22, 23, 25), factors per region (test 29), the distance field for
 the mix (tests 14 to 16) and least-squares translations (tests 18, 20), which give a clean world map but pull
@@ -900,6 +928,7 @@ figure: region.png — Test 27: coast scaling fields for Canada and Russia.
 figure: region_islands.png — Test 28: island treatments for the coast field.
 figure: rates.png — Test 29: region factors about the group center.
 figure: x4.png — Test 30: US and world at blend width x1 and x4.
+figure: gstep.png — Test 31: the library's loop with the three solver inputs.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.
