@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-13 12:00</dd>
+<dt>Created</dt><dd>2026-12-13 12:40</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -713,10 +713,26 @@
 <p class="caption">Test 36: nearby landmasses riding along.</p>
 </div>
 <p><strong>Conclusion.</strong> Riding along with a reach of 2000 km is adopted for the sphere. It moves landmasses relative to each other and does not reduce how far a large group&#x27;s far parts travel. The reach is a new setting, tried on this map only.</p>
+<h2>Test 37: groups of polygons and riding along on the flat world map</h2>
+<p><strong>Test.</strong> Test 32&#x27;s flat world run (log), with groups of polygons as in test 33, without and with riding along (reach 2000 km).</p>
+<p><strong>Result.</strong> All converge, each with 1 invalid polygon.</p>
+<table>
+<tr><th>Shape score</th><th>Canada</th><th>Greenland</th><th>Argentina</th><th>Australia</th><th>South Africa</th><th>Antarctica</th></tr>
+<tr><td>Library as it is (not converged)</td><td>0.11</td><td>0.00</td><td>0.52</td><td>0.32</td><td>0.67</td><td>0.00</td></tr>
+<tr><td>Grouped by country</td><td>0.09</td><td>0.67</td><td>0.40</td><td>0.88</td><td>0.72</td><td>0.84</td></tr>
+<tr><td>Grouped by polygon</td><td>0.22</td><td>0.57</td><td>0.75</td><td>0.94</td><td>0.69</td><td>0.34</td></tr>
+<tr><td>Grouped by polygon, riding along</td><td>0.23</td><td>0.70</td><td>0.75</td><td>0.95</td><td>0.69</td><td>0.28</td></tr>
+</table>
+<p>Madagascar&#x27;s movement differs from Mozambique&#x27;s by 973 km east and 1959 km north without riding along, and by 385 and 302 km with it (library: 69 and -89 km). The runs take 13 s grouped by country, 18 s by polygon and 22 s with riding along.</p>
+<div class="figure">
+<img src="flat_follow.png" alt="The flat world map by grouping, and southern Africa">
+<p class="caption">Test 37: polygon groups and riding along on the flat world map.</p>
+</div>
+<p><strong>Conclusion.</strong> Both carry over to the flat map. South America is no longer stretched, and Canada, Argentina and Australia improve. Southern Africa is drawn narrower than in the library&#x27;s result although its score is about the same; the cause is not traced. Antarctica loses shape when its polygons form separate groups.</p>
 <h2>Where this stands</h2>
 <p><strong>Starting point:</strong> (test 31 shows it in the library&#x27;s loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses whose coasts would collide are pushed apart, and the morph moves area only between the regions of a landmass, on a 1024-cell grid (tests 17, 24, 30). It converges on the US and world maps, keeps sea gaps and isolated land, and keeps separate shapes apart without distorting them. It needs no special solver.</p>
 <p><strong>Known limits</strong></p>
-<ul><li>Groups are taken from regions, so a country with land on two continents joins them (test 33). Grouping by polygon is tried only on the sphere.</li><li>Interlocking shapes are crushed. A blend of width x4 keeps them (test 21) but does not converge on the world map (test 30).</li><li>Canada and Russia are drawn thin. A coast field per country improves them, with more invalid regions (test 28).</li></ul>
+<ul><li>Groups must be taken from polygons, not regions, or a country with land on two continents joins them (tests 33 and 37). The US and synthetic cases have not been run that way.</li><li>Interlocking shapes are crushed. A blend of width x4 keeps them (test 21) but does not converge on the world map (test 30).</li><li>Canada and Russia are drawn thin. A coast field per country improves them, with more invalid regions (test 28).</li></ul>
 <p><strong>Set aside:</strong> the stiffness-weighted solve (tests 22, 23, 25), factors per region (test 29), the distance field for the mix (tests 14 to 16) and least-squares translations (tests 18, 20), which give a clean world map but pull interlocking shapes apart.</p>
 <h2>Open points</h2>
 <ul><li>Turning down combined with the push has not been tried; it might let Greenland keep its own scaling.</li><li>At the end of the world run only 2 of 25 groups have full scaling. Only six countries were inspected.</li><li>The extra run time of test 9 has not been profiled.</li></ul>

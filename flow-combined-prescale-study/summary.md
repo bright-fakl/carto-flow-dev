@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 12:00
+date: 2026-12-13 12:40
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -997,6 +997,30 @@ Madagascar goes from 0.86 to 0.84. One polygon is invalid (none before); the run
 **Conclusion.** Riding along with a reach of 2000 km is adopted for the sphere. It moves landmasses relative to each
 other and does not reduce how far a large group's far parts travel. The reach is a new setting, tried on this map only.
 
+## Test 37: groups of polygons and riding along on the flat world map
+
+**Test.** Test 32's flat world run (log), with groups of polygons as in test 33, without and with riding along (reach
+2000 km).
+
+**Result.** All converge, each with 1 invalid polygon.
+
+| Shape score | Canada | Greenland | Argentina | Australia | South Africa | Antarctica |
+| --- | --- | --- | --- | --- | --- | --- |
+| Library as it is (not converged) | 0.11 | 0.00 | 0.52 | 0.32 | 0.67 | 0.00 |
+| Grouped by country | 0.09 | 0.67 | 0.40 | 0.88 | 0.72 | 0.84 |
+| Grouped by polygon | 0.22 | 0.57 | 0.75 | 0.94 | 0.69 | 0.34 |
+| Grouped by polygon, riding along | 0.23 | 0.70 | 0.75 | 0.95 | 0.69 | 0.28 |
+
+Madagascar's movement differs from Mozambique's by 973 km east and 1959 km north without riding along, and by 385 and
+302 km with it (library: 69 and -89 km). The runs take 13 s grouped by country, 18 s by polygon and 22 s with riding
+along.
+
+![The flat world map by grouping, and southern Africa](flat_follow.png)
+
+**Conclusion.** Both carry over to the flat map. South America is no longer stretched, and Canada, Argentina and
+Australia improve. Southern Africa is drawn narrower than in the library's result although its score is about the same;
+the cause is not traced. Antarctica loses shape when its polygons form separate groups.
+
 ## Where this stands
 
 **Starting point:** (test 31 shows it in the library's loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
@@ -1006,8 +1030,8 @@ separate shapes apart without distorting them. It needs no special solver.
 
 **Known limits**
 
-- Groups are taken from regions, so a country with land on two continents joins them (test 33). Grouping by polygon
-  is tried only on the sphere.
+- Groups must be taken from polygons, not regions, or a country with land on two continents joins them (tests 33
+  and 37). The US and synthetic cases have not been run that way.
 - Interlocking shapes are crushed. A blend of width x4 keeps them (test 21) but does not converge on the world map
   (test 30).
 - Canada and Russia are drawn thin. A coast field per country improves them, with more invalid regions (test 28).
@@ -1072,6 +1096,7 @@ figure: taiwan.png — Test 32: East Asia with the three solver inputs.
 figure: sphere.png — Test 33: the component flow on the sphere.
 figure: africa.png — Test 34: southern Africa with the two scaling fields on the sphere.
 figure: follow.png — Test 36: nearby landmasses riding along.
+figure: flat_follow.png — Test 37: polygon groups and riding along on the flat world map.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

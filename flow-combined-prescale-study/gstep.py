@@ -15,55 +15,111 @@ import gfast
 from carto_flow.flow_cartogram import MorphOptions, algorithm
 from carto_flow.flow_cartogram.density import compute_density_field_from_geometries as raster
 from carto_flow.flow_cartogram.velocity import VelocityComputerFFTW
+from carto_flow.geo_utils.prescale import compute_connected_components
 
 ELL, CUT, SPACING = 0.02, 30, 0.0025
 METHOD, CHECK = "cut", False
 
 
-def morph(geometries, values, groups, source="log", **options):
+def morph(geometries, values, groups, source="log", by_polygon=False, follow=None, **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     L = math.sqrt(shapely.area(geoms).sum())
     geoms = shapely.segmentize(geoms, SPACING * L)
     opts = MorphOptions(show_progress=False, **options)
-    n, G = len(geoms), len(groups)
-    group_of = np.empty(n, int)
+    n = len(geoms)
+    ell, cut, width = ELL * L, CUT * ELL * L, 0.773 * ELL * L
+
+    def split(cur):  # the units that are grouped and scaled, and the region of each
+        if by_polygon:
+            return shapely.get_parts(cur, return_index=True)
+        return cur, np.arange(n)
+
+    units, unit_region = split(geoms)
+    if by_polygon:  # groups of polygons; one smaller than the blend width squared stays with its region's largest
+        _, groups = compute_connected_components(list(units))
+        parent = np.arange(len(units))
+
+        def find(i):
+            while parent[i] != i:
+                i = parent[i]
+            return i
+
+        for idx in groups:
+            for i in idx[1:]:
+                parent[find(i)] = find(idx[0])
+        size = shapely.area(units)
+        for r in range(n):
+            mine = np.flatnonzero(unit_region == r)
+            for i in mine[size[mine] < width**2]:
+                parent[find(i)] = find(mine[np.argmax(size[mine])])
+        roots = np.array([find(i) for i in range(len(units))])
+        groups = [list(np.flatnonzero(roots == k)) for k in np.unique(roots)]
+    G = len(groups)
+    group_of = np.empty(len(units), int)
     for k, idx in enumerate(groups):
         group_of[list(idx)] = k
     td = values.sum() / shapely.area(geoms).sum()
     target = values / td
-    At = np.bincount(group_of, weights=target, minlength=G)
-    ell, cut, width = ELL * L, CUT * ELL * L, 0.773 * ELL * L
     state = {}
     seconds = [0.0]
 
     def density(current, _values, grid, *args, **kwargs):
         cur = np.array(current, dtype=object)
         areas = shapely.area(cur)
-        A = np.bincount(group_of, weights=areas, minlength=G)
+        part = shapely.area(split(cur)[0])
+        fraction = part / np.maximum(areas, 1e-12)[unit_region]
+        A = np.bincount(group_of, weights=part, minlength=G)
+        At = np.bincount(group_of, weights=fraction * target[unit_region], minlength=G)
         ratio = target / np.maximum(areas, 1e-12)
         group_ratio = np.maximum(At, 1e-12 * L**2) / A
         if source == "full":  # the input unchanged: the library's density over the mean density
             src = ratio - 1
             rate = 0.5 * (group_ratio - 1)
         elif source == "ratio":
-            src = ratio / group_ratio[group_of] - 1
+            src = ratio / np.bincount(unit_region, weights=fraction * group_ratio[group_of], minlength=n) - 1
             rate = 0.5 * (group_ratio - 1)
         else:
-            src = np.where(values > 0, np.log(np.maximum(ratio, 1e-12)) - np.log(group_ratio)[group_of], 0.0)
+            share = np.bincount(unit_region, weights=fraction * np.log(group_ratio)[group_of], minlength=n)
+            src = np.where(values > 0, np.log(np.maximum(ratio, 1e-12)) - share, 0.0)
             rate = 0.5 * np.log(group_ratio)
         rho, mask = raster(cur, src * areas, grid, 0.0, return_geometry_mask=True)
         state.update(cur=cur, areas=areas, A=A, rate=rate, grid=grid)
         return rho, mask
 
     def scaling_field():
-        cur, areas, A, rate, grid = (state[k] for k in ("cur", "areas", "A", "rate", "grid"))
+        cur, A, rate, grid = (state[k] for k in ("cur", "A", "rate", "grid"))
+        cur = split(cur)[0]
+        areas = shapely.area(cur)
         t0 = time.perf_counter()
         X = [shapely.get_coordinates(cur[list(idx)]) for idx in groups]
         cen = shapely.get_coordinates(shapely.centroid(cur))
         c = np.column_stack([np.bincount(group_of, weights=areas * cen[:, j], minlength=G) for j in (0, 1)]) / A[:, None]
         gfast.TIMES['coordinates and centers'] += time.perf_counter() - t0
         t0 = time.perf_counter()
+        # follow: a smaller group is also shifted by what a larger group does at its facing coast, weighted by the mean
+        # over the group's own coast of exp(-(distance / follow)^2)
+        lead = np.zeros((G, 2))
+        if follow:
+            S = [x[::4] for x in X]
+            trees = [cKDTree(x) for x in S]
+            low, high = np.array([x.min(0) for x in S]), np.array([x.max(0) for x in S])
+            order = np.argsort(-A)
+            for pos, k in enumerate(order):  # larger groups first, so that a follower of a follower is shifted too
+                total_w, shift = 0.0, np.zeros(2)
+                for j in order[:pos]:
+                    if np.linalg.norm(np.maximum(0, np.maximum(low[j] - high[k], low[k] - high[j]))) > 3 * follow:
+                        continue
+                    d, at = trees[j].query(S[k])
+                    w = np.exp(-((d / follow) ** 2))
+                    weight = w.mean()
+                    if weight < 1e-3:
+                        continue
+                    v = rate[j] * (S[j][at] - c[j]) + lead[j]
+                    shift += weight * (w[:, None] * v).sum(0) / w.sum()
+                    total_w += weight
+                lead[k] = shift / max(total_w, 1.0)
+
         # push: rigid drift for groups whose scalings would close the water between them
         drift = np.zeros((G, 2))
         S = [x[::4] for x in X]
@@ -80,7 +136,7 @@ def morph(geometries, values, groups, source="log", **options):
                 q, gap = P[other[sel]], np.maximum(d[sel], 1e-12)
                 r = S[b][j[sel]]
                 nrm = (r - q) / gap[:, None]
-                closing = rate[a] * ((q - c[a]) * nrm).sum(1) - rate[b] * ((r - c[b]) * nrm).sum(1)
+                closing = ((rate[a] * (q - c[a]) + lead[a]) * nrm).sum(1) - ((rate[b] * (r - c[b]) + lead[b]) * nrm).sum(1)
                 rows[a, b] = (nrm, closing - 3.0 * np.maximum(gap - ell, 0))
         for _ in range(10):
             for (a, b), (nrm, ex) in rows.items():
@@ -91,7 +147,7 @@ def morph(geometries, values, groups, source="log", **options):
                     drift[a] -= v[i] * wa * nrm[i]
                     drift[b] += v[i] * (1 - wa) * nrm[i]
         gfast.TIMES['push'] += time.perf_counter() - t0
-        args = (cur, areas, groups, X, rate, c, drift, grid, cut, width)
+        args = (cur, areas, groups, X, rate, c, drift + lead, grid, cut, width)
         out = gfast.field(METHOD, *args)
         if METHOD != "ref" and CHECK and "diff" not in state:  # against the reference, on the first field
             ref = gfast.field("ref", *args)
@@ -119,4 +175,4 @@ def morph(geometries, values, groups, source="log", **options):
         total = time.perf_counter() - t
     finally:
         algorithm.compute_density_field_from_geometries, VelocityComputerFFTW.compute = library_density, solve
-    return cart, dict(seconds=total, field_seconds=seconds[0])
+    return cart, dict(seconds=total, field_seconds=seconds[0], groups=len(groups))
