@@ -1418,3 +1418,25 @@ All converge.
 **Conclusion.** Confirmed. With a disk the field on Alaska is close to a scaling, and Alaska keeps its shape. Smoothing
 does not help here. Alaska is far from all other land; a map with landmasses close together is not tested.
 
+## Test 53: circles as the outline of every region
+
+**Hypothesis.** With a circle around every region, cut where it covers other land, the morph keeps shapes better.
+
+**Test.** For the density field only: the smallest circle around each region (or each landmass), land unchanged, the
+smaller circle where two share water, value over the land area. US at 512 cells, world at 1024, synthetic shapes at 512.
+`run_circles.py`.
+
+**Result.** US (circle per region): converges, mean error 0.26% (library 1.50%), Alaska 0.68 (0.03), Florida 0.70 (0.57),
+contiguous states 0.71 (0.72). Synthetic shapes: all converge; the island string and the lone squares keep their shapes
+better than the library, the combs and the nested shapes come out about as the library draws them. World: stalls (max
+error 1930%, 8 invalid; library 379% and 5). Canada 0.40 (0.11) and Greenland 0.19 (0.00), but Japan 0.28 (0.53), and
+the continents are drawn stretched north to south. Circles per landmass do no better. Regions that reach far (Antarctica,
+Russia, countries with overseas parts, Hawaii in the US) get circles that cover a large part of the map.
+
+![Circles, maps](circles_maps.png)
+
+![Circles, synthetic shapes](circles_synthetic.png)
+
+**Conclusion.** Partly confirmed: it works where regions have room, and not on the world map. Circles per polygon or per
+group of nearby polygons, which would avoid the very large circles, are not tested.
+
