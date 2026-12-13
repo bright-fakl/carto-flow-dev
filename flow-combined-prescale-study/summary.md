@@ -1500,3 +1500,26 @@ at 0.25 and 660% at 1). The synthetic shapes converge with q = 0.5 and 1 and loo
 harm of a large outline there is its pull, which room between landmasses does not limit. A small fixed reach is the
 robust variant; it does little for isolated landmasses.
 
+## Test 56: domain proportions, and a compensating ring around each circle
+
+**Hypothesis.** (a) Large outlines stretch the world north to south because the periodic domain of the solver is wide and
+flat. (b) Taking each circle's extra density out again in a ring around it keeps the field inside the circle (Gauss's
+law) and removes most of its pull on other land.
+
+**Test.** Circle per cluster, no reach limit, at 512 cells without the stall rule, on the default domain and on a square
+one. Ring: the extra density of the filled water is subtracted from the water between radius R and sqrt(2) R.
+`run_screen.py`.
+
+**Result.** (a) The square domain changes little: South America's height over width is 1.77 and 1.68 (input 1.71, today
+2.39), and the maps look alike. The map as a whole is taller than today's on both domains. (b) US: the ring improves
+everything, Alaska 0.73 to 0.77, Florida 0.67 to 0.72, contiguous states 0.71 to 0.72 (today's value), and the West
+Coast is no longer drawn toward Alaska. World: Australia 0.25 to 0.54, but holes open in the water, countries are
+pinched, and there are more invalid regions (12 and 20 against 10 and 16). There the rings are largely covered by land,
+and the whole compensation falls on the few free cells.
+
+![Domain and ring, world](screen_world.png)
+
+![Domain and ring, US](screen_us.png)
+
+**Conclusion.** (a) Refuted. (b) Confirmed where the ring is open water, not on the world map as built.
+
