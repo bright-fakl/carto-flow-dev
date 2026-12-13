@@ -20,7 +20,23 @@ from carto_flow.flow_cartogram.sphere_rings import SphereRings, _ring_areas, _un
 ELL, SPACING = 0.02, 0.0025
 
 
-def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, strength=1.0, **options):
+def divergence(east, north):
+    """Divergence of a field at the cell centers of the sphere grid, by fluxes through the cell faces."""
+    ny, nx = east.shape
+    dlon, dlat = 2 * np.pi / nx, np.pi / ny
+    lat = -np.pi / 2 + (np.arange(ny) + 0.5) * dlat
+    faces = np.cos(-np.pi / 2 + np.arange(ny + 1) * dlat)
+    faces[[0, -1]] = 0.0
+    up = np.zeros((ny + 1, nx))
+    up[1:-1] = 0.5 * (north[1:] + north[:-1])
+    right = 0.5 * (east + np.roll(east, -1, axis=1))
+    area = dlon * (np.sin(lat + dlat / 2) - np.sin(lat - dlat / 2))
+    flux = (right - np.roll(right, 1, axis=1)) * dlat + (faces[1:, None] * up[1:] - faces[:-1, None] * up[:-1]) * dlon
+    return flux / area[:, None] / R
+
+
+def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, strength=1.0, push=True, project=False,
+          capture=False, **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -156,7 +172,7 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
                 ga -= (ga @ c[a])[:, None] * c[a]  # no spin about the group's center
                 gb -= (gb @ c[b])[:, None] * c[b]
                 rows[a, b] = (ga, gb, closing - 3.0 * np.maximum(gap - ell, 0))
-        for _ in range(10):
+        for _ in range(10 if push else 0):
             for (a, b), (ga, gb, ex) in rows.items():
                 v = ex + ga @ omega[a] - gb @ omega[b]
                 i = int(np.argmax(v))
@@ -212,6 +228,10 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
         east, north = solve(self, rho)
         t = time.perf_counter()
         se, sn = scaling_field()
+        if capture and "first_field" not in info:
+            info["first_field"] = (se.copy(), sn.copy(), state["mask"].copy())
+        if project:  # only the part a density can carry: the field of the scaling field's divergence
+            se, sn = solve(self, divergence(se, sn))
         for comp in state["components"]:
             comp["morph"] = (east.copy(), north.copy())
         seconds[0] += time.perf_counter() - t

@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), and outlines against the scaling field in sphere mode (test 64). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), and what a density cannot carry of that field (test 65). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1759,7 +1759,51 @@ riding along; the delivered share has not been run on the sphere). No stall rule
 
 ![US, 256](spheroutline_us_256.png)
 
+**Correction (test 65).** These variants scale each region's clusters at the region's own rate. The scaling field scales
+each whole landmass at one rate, so none of them, "equivalent" included, was its density form. Test 65 uses the true one.
+
 **Conclusion.** Refuted: Greenland fails on the world map at both grids. The density form carries only the divergence of
 the blended field, not the rigid motions, and what it adds on a neighbor's land changes what the solver asks of that
 neighbor. The density variants are faster than the scaling field and need no push.
+
+
+
+## Test 65: the part of the scaling field a density cannot carry
+
+**Hypothesis.** The scaling field and its density form (its divergence) differ mainly by the push.
+
+**Test.** On the sphere, the scaling field at the start is split into the velocity the solver gives back for its divergence
+and the rest, with and without push and riding along. Then the morph is run with only the first part, without the push, and
+without push and riding along. A check: a solver field sent through the divergence and the solver returns unchanged.
+`run_fields.py`.
+
+**Result.** Root mean square of the part a density cannot carry, relative to the field:
+
+| | World, on land | World, everywhere | US, on land | US, everywhere |
+| --- | --- | --- | --- | --- |
+| Scaling field as used | 0.30 | 0.43 | 0.45 | 0.65 |
+| Without push and riding along | 0.26 | 0.39 | 0.39 | 0.62 |
+
+| Morph at 512 cells | Greenland | Australia | US Alaska | US Florida |
+| --- | --- | --- | --- | --- |
+| Scaling field | 0.46 | 0.91 | 0.69 | 0.65 |
+| Only what its density carries | 0.20 | 0.53 | 0.23 | 0.51 |
+| Without the push | 0.56 | 0.84 | 0.54 | 0.65 |
+| Without push and riding along | fails | fails | 0.04 | 0.63 |
+
+"Fails": a hole comes to enclose both poles. Overlap is 0.0% in every run that finished, with and without the push. Gaps
+and narrow straits were not measured.
+
+![Fields, world](fields_density_world_512.png)
+
+![Fields, US](fields_density_us_512.png)
+
+![Morphs, world](fieldmorph_world_512.png)
+
+![Morphs, US](fieldmorph_us_512.png)
+
+**Conclusion.** Refuted. Removing the push changes the difference little. It comes mainly from the fade-out of the scaling
+around land that is not round: a density says only how much area each cell must gain or lose, and the solver moves it with
+the field that has no rotation, which for elongated land is not a uniform scaling. That part carries much of the shape
+keeping. The push matters little here; riding along matters.
 

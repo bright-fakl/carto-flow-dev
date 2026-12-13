@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), and outlines against the scaling field in sphere mode (test 64). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), and what a density cannot carry of that field (test 65). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1185,10 +1185,48 @@
 <img src="spheroutline_us_256.png" alt="US, 256">
 <p class="caption">US, 256</p>
 </div>
+<p><strong>Correction (test 65).</strong> These variants scale each region&#x27;s clusters at the region&#x27;s own rate. The scaling field scales each whole landmass at one rate, so none of them, &quot;equivalent&quot; included, was its density form. Test 65 uses the true one.</p>
 <p><strong>Conclusion.</strong> Refuted: Greenland fails on the world map at both grids. The density form carries only the divergence of the blended field, not the rigid motions, and what it adds on a neighbor&#x27;s land changes what the solver asks of that neighbor. The density variants are faster than the scaling field and need no push.</p>
+<h2>Test 65: the part of the scaling field a density cannot carry</h2>
+<p><strong>Hypothesis.</strong> The scaling field and its density form (its divergence) differ mainly by the push.</p>
+<p><strong>Test.</strong> On the sphere, the scaling field at the start is split into the velocity the solver gives back for its divergence and the rest, with and without push and riding along. Then the morph is run with only the first part, without the push, and without push and riding along. A check: a solver field sent through the divergence and the solver returns unchanged. <code>run_fields.py</code>.</p>
+<p><strong>Result.</strong> Root mean square of the part a density cannot carry, relative to the field:</p>
+<table>
+<tr><th></th><th>World, on land</th><th>World, everywhere</th><th>US, on land</th><th>US, everywhere</th></tr>
+<tr><td>Scaling field as used</td><td>0.30</td><td>0.43</td><td>0.45</td><td>0.65</td></tr>
+<tr><td>Without push and riding along</td><td>0.26</td><td>0.39</td><td>0.39</td><td>0.62</td></tr>
+</table>
+<table>
+<tr><th>Morph at 512 cells</th><th>Greenland</th><th>Australia</th><th>US Alaska</th><th>US Florida</th></tr>
+<tr><td>Scaling field</td><td>0.46</td><td>0.91</td><td>0.69</td><td>0.65</td></tr>
+<tr><td>Only what its density carries</td><td>0.20</td><td>0.53</td><td>0.23</td><td>0.51</td></tr>
+<tr><td>Without the push</td><td>0.56</td><td>0.84</td><td>0.54</td><td>0.65</td></tr>
+<tr><td>Without push and riding along</td><td>fails</td><td>fails</td><td>0.04</td><td>0.63</td></tr>
+</table>
+<p>&quot;Fails&quot;: a hole comes to enclose both poles. Overlap is 0.0% in every run that finished, with and without the push. Gaps and narrow straits were not measured.</p>
+<div class="figure">
+<img src="fields_density_world_512.png" alt="Fields, world">
+<p class="caption">Fields, world</p>
+</div>
+<div class="figure">
+<img src="fields_density_us_512.png" alt="Fields, US">
+<p class="caption">Fields, US</p>
+</div>
+<div class="figure">
+<img src="fieldmorph_world_512.png" alt="Morphs, world">
+<p class="caption">Morphs, world</p>
+</div>
+<div class="figure">
+<img src="fieldmorph_us_512.png" alt="Morphs, US">
+<p class="caption">Morphs, US</p>
+</div>
+<p><strong>Conclusion.</strong> Refuted. Removing the push changes the difference little. It comes mainly from the fade-out of the scaling around land that is not round: a density says only how much area each cell must gain or lose, and the solver moves it with the field that has no rotation, which for elongated land is not a uniform scaling. That part carries much of the shape keeping. The push matters little here; riding along matters.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>
+</div><div class="figure">
+<img src="fieldmorph_world_256.png" alt="fieldmorph_world_256.png">
+<p class="caption">fieldmorph_world_256.png</p>
 </div><div class="figure">
 <img src="room_synthetic_512.png" alt="room_synthetic_512.png">
 <p class="caption">room_synthetic_512.png</p>
