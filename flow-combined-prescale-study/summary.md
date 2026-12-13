@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 00:05
+date: 2026-12-13 00:35
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -772,6 +772,29 @@ About the country center the far islands are dragged inward and tangle. The 500 
 **Conclusion.** Confirmed with each island about its own center: Canada keeps a recognizable mainland instead of a
 thread. Greenland is damaged, presumably because Canada's field reaches it, and more regions are invalid.
 
+## Test 28: the coast field without separate island scaling
+
+**Test.** Test 27's fields, not applied to other landmasses, with two other treatments of the region's islands: the field
+acts on the mainland only and the islands are left to the morph, or each island is shifted with the nearest mainland
+coast, without scaling of its own.
+
+**Result.**
+
+| Variant | Canada mainland | Russia mainland | Greenland | Invalid | Gap to Japan (input 62) |
+| --- | --- | --- | --- | --- | --- |
+| No region field | 0.10 | 0.14 | 0.73 | 1 | 74 km |
+| Mainland only, 500 km | 0.21 | 0.25 | 0.72 | 8 | 88 km |
+| Mainland only, 1500 km | 0.21 | 0.19 | 0.72 | 4 | 81 km |
+| Islands follow the coast, 500 km | 0.45 | 0.25 | 0.79 | 8 | 452 km |
+| Islands follow the coast, 1500 km | 0.26 | 0.19 | 0.77 | 5 | 497 km |
+
+All converge. A long thin arc of Canada's northern islands is there in every variant, also without a region field.
+
+![Canada and Russia with the island treatments](region_islands.png)
+
+**Conclusion.** Islands that follow the coast, at 500 km, give the best Canada and stay together, and keeping the field
+off other landmasses keeps Greenland. It leaves more invalid regions and moves Japan much farther out.
+
 ## Where this stands
 
 - **Candidate:** blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24).
@@ -831,6 +854,7 @@ figure: elastic_blend.png — Test 23: stiff solve with the blend's strain.
 figure: push_width.png — Test 24: push apart with wide blends.
 figure: elastic_land.png — Test 25: stiffer land next to another group.
 figure: region.png — Test 27: coast scaling fields for Canada and Russia.
+figure: region_islands.png — Test 28: island treatments for the coast field.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

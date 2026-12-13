@@ -21,6 +21,7 @@ GRID = 256  # cells along the long side of the grid
 REGIONS = ()  # regions that also get a scaling field of their own
 REGION_D = 1e6  # distance from the region's land borders at which its field has full strength
 PER_PART = False  # scale each polygon of the region about its own center
+ISLANDS = None  # "morph": the field acts on the mainland only; "follow": an island moves with the nearest mainland coast
 GRIDFIELD = False  # evaluate the blended scaling (and push) on the grid, to be added to the morph's field
 FIXED = None  # one share everywhere, instead of the field
 SCALE = 1.0  # 0: morph field only
@@ -226,7 +227,25 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
                 center = shapely.get_coordinates(shapely.centroid(parts))[part_of[mine][near]]
             else:
                 center = shapely.get_coordinates(shapely.centroid(cur[r]))[0]
-            move = move + (w * (e_r - 1))[:, None] * (X - center)
+            step = (w * (e_r - 1))[:, None] * (X - center)
+            if ISLANDS:
+                main = int(np.argmax(shapely.area(parts)))
+                on_main = mine[part_of[mine] == main]
+                d_main, at_main = cKDTree(X[on_main]).query(X)
+                d_main[on_main] = 0
+                w_main = np.clip(d_land / REGION_D, 0, 1) * np.exp(-((d_main / (0.773 * ell_ * WIDTH)) ** 2))
+                center = shapely.get_coordinates(shapely.centroid(parts[main]))[0]
+                step = (w_main * (e_r - 1))[:, None] * (X - center)
+                island = np.where((d_reg < 1e3) & (part_of[mine][near] != main), part_of[mine][near], -1)  # its own points
+                for p_ in np.unique(island[island >= 0]):
+                    at = island == p_
+                    if ISLANDS == "morph":
+                        step[at] = 0
+                    else:
+                        q = on_main[cKDTree(X[on_main]).query(X[at].mean(0))[1]]
+                        step[at] = step[q]
+            step[own != group_of[r]] = 0  # not on other landmasses
+            move = move + step
         X = X + inner + move
 
     out = list(shapely.from_ragged_array(gtype, best[2], offsets))

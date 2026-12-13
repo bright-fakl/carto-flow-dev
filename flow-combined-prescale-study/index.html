@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-13 00:05</dd>
+<dt>Created</dt><dd>2026-12-13 00:35</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -567,6 +567,23 @@
 <p class="caption">Test 27: coast scaling fields for Canada and Russia.</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed with each island about its own center: Canada keeps a recognizable mainland instead of a thread. Greenland is damaged, presumably because Canada&#x27;s field reaches it, and more regions are invalid.</p>
+<h2>Test 28: the coast field without separate island scaling</h2>
+<p><strong>Test.</strong> Test 27&#x27;s fields, not applied to other landmasses, with two other treatments of the region&#x27;s islands: the field acts on the mainland only and the islands are left to the morph, or each island is shifted with the nearest mainland coast, without scaling of its own.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>Variant</th><th>Canada mainland</th><th>Russia mainland</th><th>Greenland</th><th>Invalid</th><th>Gap to Japan (input 62)</th></tr>
+<tr><td>No region field</td><td>0.10</td><td>0.14</td><td>0.73</td><td>1</td><td>74 km</td></tr>
+<tr><td>Mainland only, 500 km</td><td>0.21</td><td>0.25</td><td>0.72</td><td>8</td><td>88 km</td></tr>
+<tr><td>Mainland only, 1500 km</td><td>0.21</td><td>0.19</td><td>0.72</td><td>4</td><td>81 km</td></tr>
+<tr><td>Islands follow the coast, 500 km</td><td>0.45</td><td>0.25</td><td>0.79</td><td>8</td><td>452 km</td></tr>
+<tr><td>Islands follow the coast, 1500 km</td><td>0.26</td><td>0.19</td><td>0.77</td><td>5</td><td>497 km</td></tr>
+</table>
+<p>All converge. A long thin arc of Canada&#x27;s northern islands is there in every variant, also without a region field.</p>
+<div class="figure">
+<img src="region_islands.png" alt="Canada and Russia with the island treatments">
+<p class="caption">Test 28: island treatments for the coast field.</p>
+</div>
+<p><strong>Conclusion.</strong> Islands that follow the coast, at 500 km, give the best Canada and stay together, and keeping the field off other landmasses keeps Greenland. It leaves more invalid regions and moves Japan much farther out.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Candidate:</strong> blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24). It keeps separate groups&#x27; shapes and interlocking groups&#x27; teeth, without a grid solve or contact solver.</li><li><strong>World map:</strong> at width x1 it converges and keeps sea gaps and isolated land (test 17). Widths x4 and above are not yet run there or on the US.</li><li><strong>Least-squares translations</strong> (test 20) give the cleanest world result but pull interlocking groups apart (test 18).</li><li><strong>Stiffness-weighted solve</strong> (tests 22, 23): keeps separate shapes, does not solve interlocking, and is slow.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
