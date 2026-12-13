@@ -1334,7 +1334,12 @@
 <tr><td>Factor over area</td><td>32 km</td><td>4 km</td></tr>
 <tr><td>Plain sphere mode</td><td>0 km</td><td>0 km</td></tr>
 </table>
-<p><strong>Conclusion.</strong> The factor no longer depends on the vertices. A smaller dependence remains in the scaling and fit (up to 63 km at 512 cells) and was not traced; plain sphere mode has none. The world map was not run.</p>
+<p><strong>Conclusion.</strong> The factor no longer depends on the vertices. A smaller dependence remains in the scaling and fit (up to 63 km at 512 cells) and was not traced; plain sphere mode has none.</p>
+<p>World map at 512 cells with the new factor: converges, no invalid geometry, no overlap, 56 s. Against the old factor, region centers move a median of 37 km (largest 161 km) and no shape score changes by more than 0.05. The extra vertices now move centers a median of 18 km, 147 km at most (old factor: 14 km, 32 km), so the fix did not reduce the remaining dependence here.</p>
+<div class="figure">
+<img src="latest_world_512.png" alt="World, before and after the factor fix">
+<p class="caption">World, before and after the factor fix</p>
+</div>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>

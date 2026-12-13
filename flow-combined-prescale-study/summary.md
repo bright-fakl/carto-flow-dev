@@ -1983,5 +1983,12 @@ the extra vertices:
 | Plain sphere mode | 0 km | 0 km |
 
 **Conclusion.** The factor no longer depends on the vertices. A smaller dependence remains in the scaling and fit (up to
-63 km at 512 cells) and was not traced; plain sphere mode has none. The world map was not run.
+63 km at 512 cells) and was not traced; plain sphere mode has none.
+
+World map at 512 cells with the new factor: converges, no invalid geometry, no overlap, 56 s. Against the old factor, region
+centers move a median of 37 km (largest 161 km) and no shape score changes by more than 0.05. The extra vertices now move
+centers a median of 18 km, 147 km at most (old factor: 14 km, 32 km), so the fix did not reduce the remaining dependence
+here.
+
+![World, before and after the factor fix](latest_world_512.png)
 
