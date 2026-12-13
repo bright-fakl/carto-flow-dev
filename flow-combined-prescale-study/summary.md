@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 13:30
+date: 2026-12-13 14:00
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -1049,6 +1049,8 @@ nothing: Canada in North America and the contiguous states of the US come out th
 library's result. The scaling only acts on a landmass's total size, so thinning inside a landmass is the morph's.
 
 ## Where this stands
+
+The plan for the library change, a proposal, is in [plan.md](plan.md).
 
 **Starting point:** (test 31 shows it in the library's loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
 whose coasts would collide are pushed apart, and the morph moves area only between the regions of a landmass, on a
