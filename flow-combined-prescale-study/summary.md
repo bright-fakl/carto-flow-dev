@@ -1321,3 +1321,22 @@ figure: p1_prescale.png — Test 47: pre-scaling with components from regions an
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.
+
+## Test 49: density field from the closed outline of the land
+
+**Hypothesis.** A velocity field from a simpler outline (water gaps narrower than 2r filled with the density of the
+nearest region), moving the input's vertices, avoids the thinning of intricate coasts and island groups.
+
+**Test.** The library's morph with only the density field changed. World at 512 and 1024 cells with r = 100, 300 and
+1000 km; US at 512 cells with r = 50, 150 and 400 km; 2000 iterations. `run_outline.py`, `fig_outline.py`.
+
+**Result.** Canada's shape score rises from 0.11 to 0.28 (r = 300 km, 1024 cells) and its Arctic islands stay closer
+together; Greenland rises from 0.00 to 0.14 at r = 1000 km, where Japan falls from 0.53 to 0.44. Threads remain. Alaska
+in the US stays at 0.01 to 0.03. No world run converges, as without the outline.
+
+![Outline density](outline.png)
+
+**Conclusion.** Partly refuted. The outline softens thinning at intricate coasts but does not help a landmass that has to
+change size much against the sea around it, which is what draws Alaska into threads. Not tried together with component
+scaling.
+

@@ -886,6 +886,15 @@
 <ul><li>Prototypes with few settings tried. The combined loop has a simpler step-size control than the library&#x27;s morph.</li><li>Flat maps only; landmarks and the sphere were not tested in tests 3 to 9.</li><li>Times are single runs on one machine.</li></ul>
 <h2>Reproducing</h2>
 <p><code>sh reproduce.sh</code> runs every script in the order of the tests (about 20 minutes). It needs the sibling directory <code>flow-prescale-study</code> and a carto-flow checkout.</p>
+<h2>Test 49: density field from the closed outline of the land</h2>
+<p><strong>Hypothesis.</strong> A velocity field from a simpler outline (water gaps narrower than 2r filled with the density of the nearest region), moving the input&#x27;s vertices, avoids the thinning of intricate coasts and island groups.</p>
+<p><strong>Test.</strong> The library&#x27;s morph with only the density field changed. World at 512 and 1024 cells with r = 100, 300 and 1000 km; US at 512 cells with r = 50, 150 and 400 km; 2000 iterations. <code>run_outline.py</code>, <code>fig_outline.py</code>.</p>
+<p><strong>Result.</strong> Canada&#x27;s shape score rises from 0.11 to 0.28 (r = 300 km, 1024 cells) and its Arctic islands stay closer together; Greenland rises from 0.00 to 0.14 at r = 1000 km, where Japan falls from 0.53 to 0.44. Threads remain. Alaska in the US stays at 0.01 to 0.03. No world run converges, as without the outline.</p>
+<div class="figure">
+<img src="outline.png" alt="Outline density">
+<p class="caption">Outline density</p>
+</div>
+<p><strong>Conclusion.</strong> Partly refuted. The outline softens thinning at intricate coasts but does not help a landmass that has to change size much against the sea around it, which is what draws Alaska into threads. Not tried together with component scaling.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
