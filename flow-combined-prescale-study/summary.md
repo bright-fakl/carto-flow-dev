@@ -1469,3 +1469,34 @@ Canada 0.11 (today) and 0.27; Japan 0.53 and 0.59 at reach 0.1. Threads at the A
 **Conclusion.** Confirmed: with limits the world map converges. One reach does not suit both maps: the crowded world wants
 a small one, Alaska a large one.
 
+## Test 55: circle reach that depends on the room around it, against scaling
+
+**Hypothesis.** A circle that may fill water only where its own landmass is much closer than any other gives isolated
+landmasses a large outline and crowded ones a small one.
+
+**Test.** A water cell of a cluster's circle is filled if its distance to the cluster's coast is at most q times its
+distance to any other landmass (connected land cells), or within 0.1 x sqrt(cluster area) of the coast. q = 0.25, 0.5
+and 1. Against today's morph, the fixed reach 0.1 of test 54 and the scaling prototype. US at 512, world at 512 and 1024
+without the stall rule (3000 iterations), synthetic shapes at 512. `run_room.py`, `fig_room.py`.
+
+**Result.**
+
+| | Today | Reach 0.1 | Room q=0.5 | Scaling |
+| --- | --- | --- | --- | --- |
+| US: Alaska shape score | 0.03 | 0.29 | 0.69 | 0.85 |
+| US: contiguous states | 0.72 | 0.72 | 0.71 | 0.66 |
+| World 1024: converges | no | yes | yes | yes |
+| World 1024: mean error | 1.74% | 0.21% | 0.08% | 1.23% |
+| World 1024: Canada, Greenland | 0.11, 0.00 | 0.27, 0.06 | 0.34, 0.02 | 0.20, 0.52 |
+| World 1024: Japan, Australia | 0.53, 0.31 | 0.59, 0.31 | 0.35, 0.20 | 0.58, 0.94 |
+| World 1024: time | 12 s (3000 it) | 5 s | 28 s | 16 s |
+
+q = 0.5 draws the world stretched north to south. All three q converge at 512; at 1024 only q = 0.5 does (max error 145%
+at 0.25 and 660% at 1). The synthetic shapes converge with q = 0.5 and 1 and look about as today.
+
+![Room-dependent reach against scaling](room_compare.png)
+
+**Conclusion.** Refuted on the world map: the room rule keeps Alaska but distorts the layout and is sensitive to q. The
+harm of a large outline there is its pull, which room between landmasses does not limit. A small fixed reach is the
+robust variant; it does little for isolated landmasses.
+

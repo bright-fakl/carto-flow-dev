@@ -984,7 +984,39 @@
 <p class="caption">World without the stall rule</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed: with limits the world map converges. One reach does not suit both maps: the crowded world wants a small one, Alaska a large one.</p>
-
+<h2>Test 55: circle reach that depends on the room around it, against scaling</h2>
+<p><strong>Hypothesis.</strong> A circle that may fill water only where its own landmass is much closer than any other gives isolated landmasses a large outline and crowded ones a small one.</p>
+<p><strong>Test.</strong> A water cell of a cluster&#x27;s circle is filled if its distance to the cluster&#x27;s coast is at most q times its distance to any other landmass (connected land cells), or within 0.1 x sqrt(cluster area) of the coast. q = 0.25, 0.5 and 1. Against today&#x27;s morph, the fixed reach 0.1 of test 54 and the scaling prototype. US at 512, world at 512 and 1024 without the stall rule (3000 iterations), synthetic shapes at 512. <code>run_room.py</code>, <code>fig_room.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th></th><th>Today</th><th>Reach 0.1</th><th>Room q=0.5</th><th>Scaling</th></tr>
+<tr><td>US: Alaska shape score</td><td>0.03</td><td>0.29</td><td>0.69</td><td>0.85</td></tr>
+<tr><td>US: contiguous states</td><td>0.72</td><td>0.72</td><td>0.71</td><td>0.66</td></tr>
+<tr><td>World 1024: converges</td><td>no</td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>World 1024: mean error</td><td>1.74%</td><td>0.21%</td><td>0.08%</td><td>1.23%</td></tr>
+<tr><td>World 1024: Canada, Greenland</td><td>0.11, 0.00</td><td>0.27, 0.06</td><td>0.34, 0.02</td><td>0.20, 0.52</td></tr>
+<tr><td>World 1024: Japan, Australia</td><td>0.53, 0.31</td><td>0.59, 0.31</td><td>0.35, 0.20</td><td>0.58, 0.94</td></tr>
+<tr><td>World 1024: time</td><td>12 s (3000 it)</td><td>5 s</td><td>28 s</td><td>16 s</td></tr>
+</table>
+<p>q = 0.5 draws the world stretched north to south. All three q converge at 512; at 1024 only q = 0.5 does (max error 145% at 0.25 and 660% at 1). The synthetic shapes converge with q = 0.5 and 1 and look about as today.</p>
+<div class="figure">
+<img src="room_compare.png" alt="Room-dependent reach against scaling">
+<p class="caption">Room-dependent reach against scaling</p>
+</div>
+<p><strong>Conclusion.</strong> Refuted on the world map: the room rule keeps Alaska but distorts the layout and is sensitive to q. The harm of a large outline there is its pull, which room between landmasses does not limit. A small fixed reach is the robust variant; it does little for isolated landmasses.</p>
+<div class="figure">
+<img src="room_synthetic_512.png" alt="room_synthetic_512.png">
+<p class="caption">room_synthetic_512.png</p>
+</div><div class="figure">
+<img src="room_us_512.png" alt="room_us_512.png">
+<p class="caption">room_us_512.png</p>
+</div><div class="figure">
+<img src="room_world_1024.png" alt="room_world_1024.png">
+<p class="caption">room_world_1024.png</p>
+</div><div class="figure">
+<img src="room_world_512.png" alt="room_world_512.png">
+<p class="caption">room_world_512.png</p>
+</div>
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>
