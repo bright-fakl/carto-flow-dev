@@ -7,8 +7,7 @@ Status: proposal. Nothing in the library has changed. Evidence: tests 17 to 38 o
 An opt-in mode of the flow morph. Separate landmasses grow and shrink as whole shapes, and the morph moves area only
 between the regions within a landmass.
 
-1. **Components** are touching polygons (not regions, test 37). A polygon narrower than the blend width stays with the
-   largest polygon of its region.
+1. **Components** are landmasses, taken from polygons (see below).
 2. **Solver input:** `log(target area / area)` per region, minus the share of its component (tests 31, 32).
 3. **Scaling:** each component's growth about its center, blended by distance. On the sphere with even stretching
    (test 34).
@@ -19,15 +18,52 @@ between the regions within a landmass.
 
 ## User surface
 
+One field chooses between the two ways of scaling components, which exclude each other:
+
 ```python
-component_scaling: float = 0.0          # 0: off. 1: the scaling does all of a component's size change (test 38)
-component_blend_width: float | None = None   # map units; None: from the typical region size
+component_scaling: "none" | "prescale" | "flow" | None = None
+component_strength: float = 1.0                  # flow: the share of a component's size change that the scaling does
+component_blend_width: float | None = None       # flow: map units; None: from the typical region size
+component_follow_reach: float | None = None      # flow: riding along; 0: off; None: from the blend width
 ```
 
-The push threshold and the reach of riding along are fixed multiples of the blend width. They are not options.
+`component_scaling` replaces `prescale_components`. `None` means unset, so that a Voronoi pre-morph can fill it in, as
+today. 3.0.0 is a major release, so the field can be replaced there with `"none"` and `"prescale"`; `"flow"` can follow
+in 3.1.
 
-Combinations that raise an error at first: `prescale_components`, `anisotropy`, `density_mod`, `Dx`/`Dy` other than 1,
-and the validity repairs.
+**Callers of the flow morph**
+
+| Caller | Change |
+| --- | --- |
+| Voronoi pre-morph | `VoronoiOptions.prescale_components` fills `"prescale"` when the field is unset; after a `"flow"` pre-morph, skip Voronoi's own pre-scaling |
+| Ladder of grids | `"prescale"` runs on the first level only, as today; `"flow"` runs on every level with the components of the input |
+| Tiles layout pre-morph | passes `MorphOptions` through; none |
+| `VoronoiOptions.prescale_components`, `pre_scale` of the symbol layouts | scale without a morph; unchanged |
+
+**Modifiers** (none tried): a velocity modifier applies to the morph's field before the scaling is added, keeping the
+field's magnitude. A density modifier applies to the solver input; `DensitySmooth` rescales by a ratio of means, which
+fails for an input with mean near zero, and needs an additive correction. Equal `Dx` and `Dy` only rescale the morph's
+field; unequal ones make its growth differ from the input by direction, which the loop corrects.
+
+## Components from polygons
+
+Regions are never split in the output. Each polygon belongs to a component:
+
+1. A polygon that touches another region belongs to that neighbor's landmass.
+2. A polygon that touches nothing stays with the largest polygon of its region.
+3. A separate landmass smaller than the blend width squared also stays with the largest polygon.
+
+This is done automatically, without an option or a warning; the result shows the components. The rule tried in tests 33
+to 38 (every polygon larger than the blend width squared) is rejected: it splits Canada into 10 components and Alaska
+into 12, which scales islands separately. The new rule splits 6 countries of the world map, each along a real landmass
+boundary (France and French Guiana, Northern Ireland with Ireland, Tierra del Fuego with Chile). It has not been run in a
+morph. A far overseas part that touches nothing is scaled with its region's mainland.
+
+## Warning for `prescale`
+
+Flat pre-scaling grows and shrinks components and can make them overlap (64.6% of the area on the world map, test 1). On
+the sphere only shrinking components are scaled, but a shrinking component can still move onto one that lies inside its
+bend. So: measure the overlap between components after pre-scaling and warn. This is independent of the rest.
 
 ## Code
 
@@ -36,8 +72,8 @@ and the validity repairs.
 | `flow_cartogram/component_flow.py` (new) | components, solver input, blended field, push, riding along (plane) |
 | `flow_cartogram/sphere_component_flow.py` (new) | the same with great circles and rotations |
 | `flow_cartogram/algorithm.py` | pass the new values to the existing rasterizer; add the field right after `velocity_computer.compute`, before normalization |
-| `flow_cartogram/options.py` | the two fields, validation |
-| `flow_cartogram/serialization.py` | save and load the two fields |
+| `flow_cartogram/options.py` | the fields, validation |
+| `flow_cartogram/serialization.py` | save and load the fields |
 
 Removing the two modules and the two hooks removes the feature.
 
@@ -51,6 +87,7 @@ Removing the two modules and the two hooks removes the feature.
 - **Grid.** All runs used 1024 cells; the library's default is 256. Run 256 and 512.
 - **Other inputs.** The synthetic cases (island in a bay, nested rings, combs, close squares) have not been run with
   polygon components and riding along. Add US counties and an archipelago.
+- **The component rule** above.
 - **Degenerate input.** A component whose values are all zero, and a polygon that shrinks to nothing, must not produce
   infinite rates.
 
@@ -83,13 +120,8 @@ input along.
 - The flat world map ends with one invalid polygon.
 - The result differs from today's even for a single landmass, because the input is a logarithm.
 
-## Separate from this
-
-`prescale_components` also takes components from regions, so it scales Europe and the Americas as one. It can be fixed
-on its own.
-
 ## Decisions needed
 
-1. The names `component_scaling` and `component_blend_width`.
-2. Release in 3.1, so that it does not hold up 3.0.0.
-3. Whether to fix `prescale_components` now.
+1. One `component_scaling` field in place of `prescale_components`, in 3.0.0.
+2. `"flow"` in 3.1, so that it does not hold up 3.0.0.
+3. The overlap warning and the polygon rule for `"prescale"` as their own pull request before 3.0.0.
