@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), and its speed against flat maps (test 63). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), and outlines against the scaling field in sphere mode (test 64). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1145,6 +1145,47 @@
 </table>
 <p>A flat grid of n cells (margin included) has about the resolution on land of a sphere grid of n/2 cells on the world, and of about 3n on the US.</p>
 <p><strong>Conclusion.</strong> Refuted for the world, where sphere mode converges in a similar time and the flat flow does not. For one country the flat flow is 2 to 4 times faster, under a second here, and the projection&#x27;s distortion is small there. Not measured: inputs with many more vertices, such as counties.</p>
+<h2>Test 64: outlines in the density field against the scaling velocity field, in sphere mode</h2>
+<p><strong>Hypothesis.</strong> The divergence of the blended scaling field, added to the density, does the work of the scaling field: for a field w v (window times uniform scaling with divergence S) the source is S w + v . grad w, an outline and a compensating rim. It needs no push and is cheaper.</p>
+<p><strong>Pass criteria, set before the run.</strong> Converges at 256 and 512 cells; Alaska and Greenland kept at least as well as by the scaling field; at most 1.5 times the time of plain sphere mode.</p>
+<p><strong>Test.</strong> World (population) and US states with Alaska. S is the region&#x27;s rho - rho0, on clusters of its polygons of at least 100 000 km2. Variants: spherical caps; caps with an equal-area compensating ring; the blend around the land&#x27;s own shape, with the scaling field&#x27;s width or half the square root of the cluster area, linear or log input, on water only or also on other regions&#x27; land. The scaling field is the sphere prototype of tests 34 to 36 (full share, with push and riding along; the delivered share has not been run on the sphere). No stall rule, 3000 iterations at most. <code>run_sphere_outline.py</code>, <code>fig_sphere_outline.py</code>. Scores compare each shape in a projection centered on it.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>World, 512</th><th>Converges</th><th>Time</th><th>Greenland</th><th>Australia</th><th>Canada</th><th>Antarctica</th></tr>
+<tr><td>Plain</td><td>yes</td><td>4.4 s</td><td>0.00</td><td>0.27</td><td>0.14</td><td>0.00</td></tr>
+<tr><td>Scaling field</td><td>yes</td><td>24.3 s</td><td>0.46</td><td>0.91</td><td>0.24</td><td>0.46</td></tr>
+<tr><td>Caps</td><td>yes</td><td>3.1 s</td><td>0.05</td><td>0.57</td><td>0.48</td><td>0.49</td></tr>
+<tr><td>Caps with ring</td><td>yes</td><td>3.0 s</td><td>0.20</td><td>0.56</td><td>0.35</td><td>0.68</td></tr>
+<tr><td>Blend, scaling width</td><td>yes</td><td>6.8 s</td><td>0.24</td><td>0.47</td><td>0.47</td><td>0.03</td></tr>
+<tr><td>Blend, wide</td><td>yes</td><td>17.1 s</td><td>0.11</td><td>0.45</td><td>0.47</td><td>0.01</td></tr>
+</table>
+<table>
+<tr><th>US, 512</th><th>Converges</th><th>Time</th><th>Alaska</th><th>Florida</th><th>California</th></tr>
+<tr><td>Plain</td><td>yes</td><td>1.0 s</td><td>0.03</td><td>0.55</td><td>0.55</td></tr>
+<tr><td>Scaling field</td><td>yes</td><td>8.9 s</td><td>0.69</td><td>0.65</td><td>0.52</td></tr>
+<tr><td>Caps</td><td>yes</td><td>2.6 s</td><td>0.67</td><td>0.58</td><td>0.75</td></tr>
+<tr><td>Caps with ring</td><td>yes</td><td>2.3 s</td><td>0.81</td><td>0.72</td><td>0.71</td></tr>
+<tr><td>Blend, scaling width</td><td>yes</td><td>2.0 s</td><td>0.37</td><td>0.57</td><td>0.52</td></tr>
+<tr><td>Blend, wide</td><td>yes</td><td>2.7 s</td><td>0.45</td><td>0.63</td><td>0.57</td></tr>
+</table>
+<ul><li>At 256 cells on the world Greenland is 0.54 with the scaling field and at most 0.13 with any density variant. Plain sphere takes 7.8 s, the ring variant 2.2 s, the scaling field 19.7 s.</li><li>Caps without a ring fail at 256 (a hole comes to enclose both poles). The scaling field fails the same way on the US at 256.</li><li>Caps with a ring on the US draw the northwestern states into a long tail toward Alaska; the scores above do not show it.</li><li>The blend added on other regions&#x27; land as well fails or does not converge on the world (equivalent of the scaling field: max error 6450%, overlap 9 to 29%), and is no better on the US.</li><li>Overlap of the other variants is at most 0.01%, without any push.</li></ul>
+<div class="figure">
+<img src="spheroutline_world_512.png" alt="World, 512">
+<p class="caption">World, 512</p>
+</div>
+<div class="figure">
+<img src="spheroutline_us_512.png" alt="US, 512">
+<p class="caption">US, 512</p>
+</div>
+<div class="figure">
+<img src="spheroutline_world_256.png" alt="World, 256">
+<p class="caption">World, 256</p>
+</div>
+<div class="figure">
+<img src="spheroutline_us_256.png" alt="US, 256">
+<p class="caption">US, 256</p>
+</div>
+<p><strong>Conclusion.</strong> Refuted: Greenland fails on the world map at both grids. The density form carries only the divergence of the blended field, not the rigid motions, and what it adds on a neighbor&#x27;s land changes what the solver asks of that neighbor. The density variants are faster than the scaling field and need no push.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>
