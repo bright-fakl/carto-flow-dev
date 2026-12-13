@@ -905,6 +905,19 @@
 <img src="outline_scale.png" alt="Density scalings">
 <p class="caption">Density scalings</p>
 </div>
+<h2>Test 50: convex hulls as the outline</h2>
+<p><strong>Hypothesis.</strong> The closed outline of test 49 follows Alaska&#x27;s arms and leaves them as they are; each region&#x27;s convex hull is a simpler outline.</p>
+<p><strong>Test.</strong> Water inside a region&#x27;s convex hull gets that region&#x27;s density; other regions&#x27; land is not touched, and where hulls share water the smaller hull wins. The hulls follow the current geometry. US at 512 cells, world at 1024, the same three densities as above. <code>run_hull.py</code>.</p>
+<p><strong>Result.</strong> US, value over the land area: converges, mean error 0.24% (library 1.50%), Alaska&#x27;s shape score 0.49 (library 0.03), Florida 0.71 (0.57). Alaska&#x27;s mainland stays compact; the Aleutians and the panhandle remain long thin arms. World: Canada 0.28 (0.11), mean error 1.24% (2.09%), stalls after 590 iterations. With the value over the hull area, or the excess spread over the hull, both maps stall (US mean error 26% and 6.6%).</p>
+<div class="figure">
+<img src="outline_hull.png" alt="Convex hulls">
+<p class="caption">Convex hulls</p>
+</div>
+<div class="figure">
+<img src="outline_hull_ak.png" alt="Alaska&#x27;s hull during the morph">
+<p class="caption">Alaska&#x27;s hull during the morph</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed for Alaska&#x27;s mainland and partly for coasts elsewhere. The arms stay, and the world does not converge. Only the value over the real land area keeps the targets right. Not tried with component scaling.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
