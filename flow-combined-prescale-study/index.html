@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), and a flow in a conformal projection (test 61). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1087,8 +1087,30 @@
 <tr><td>60</td><td>1.68 to 2.86</td><td>about east-west</td></tr>
 <tr><td>75</td><td>4.6 to 5.3</td><td>east-west</td></tr>
 </table>
+<p>The world case of this study is loaded in Mollweide, not Equal Earth. Its axis ratios are 1.23 at the equator, 1.0 to 2.7 at 40, 1.4 to 4.7 at 60 and 2.2 to 8.4 at 75 degrees.</p>
 <p><strong>Conclusion.</strong> The distortion changes in size and direction with position. Correcting it needs a position-dependent anisotropy, which is the same as solving the flow on the globe; sphere mode does that. Not run on these cases.</p>
+<h2>Test 61: flow in a conformal projection with area weights</h2>
+<p><strong>Hypothesis.</strong> In a conformal projection, flow on the globe needs only a position-dependent weight w (globe area per map area): the Poisson source becomes w (rho - rho0) and the velocity is divided by w. The result projected to an equal-area map then has the target areas.</p>
+<p><strong>Test.</strong> World in Mercator, w = cos(latitude)^2, clipped at 85 degrees, result inverse-projected and drawn in Equal Earth. Baseline: the same input in Equal Earth without weights. Both are the library&#x27;s flat loop, the weighted one patched at three points (areas, density, velocity). No outlines, no stall rule, 3000 iterations at most. Not compared with sphere mode. <code>run_conformal.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th></th><th>Equal-area, 512</th><th>Mercator, 512</th><th>Equal-area, 1024</th><th>Mercator, 1024</th></tr>
+<tr><td>Converges</td><td>no</td><td>yes (1799 it)</td><td>no</td><td>yes (1949 it)</td></tr>
+<tr><td>Mean error</td><td>2.17%</td><td>0.48%</td><td>1.72%</td><td>0.40%</td></tr>
+<tr><td>Max error</td><td>960%</td><td>7.8%</td><td>348%</td><td>3.0%</td></tr>
+<tr><td>Invalid regions</td><td>19</td><td>2</td><td>8</td><td>2</td></tr>
+<tr><td>Canada, Japan</td><td>0.15, 0.53</td><td>0.12, 0.43</td><td>0.14, 0.49</td><td>0.10, 0.44</td></tr>
+</table>
+<p>Errors are measured on the final Equal Earth polygons.</p>
 <div class="figure">
+<img src="conformal_512.png" alt="Conformal with weights against equal-area">
+<p class="caption">Conformal with weights against equal-area</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed for the areas, and the world converges without outlines. The shapes of the regions that collapse (Canada, Greenland, Antarctica) do not improve. Why it converges is not tested; a likely cause is that Mercator draws the thin polar land several times larger on the grid, which in turn gives the tropics fewer cells.</p>
+<div class="figure">
+<img src="conformal_1024.png" alt="conformal_1024.png">
+<p class="caption">conformal_1024.png</p>
+</div><div class="figure">
 <img src="room_synthetic_512.png" alt="room_synthetic_512.png">
 <p class="caption">room_synthetic_512.png</p>
 </div><div class="figure">

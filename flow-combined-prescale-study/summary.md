@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), and a flow in a conformal projection (test 61). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1614,6 +1614,38 @@ projection's distortion varies over the map (test 60), so a single factor cannot
 | 60 | 1.68 to 2.86 | about east-west |
 | 75 | 4.6 to 5.3 | east-west |
 
+The world case of this study is loaded in Mollweide, not Equal Earth. Its axis ratios are 1.23 at the equator, 1.0 to
+2.7 at 40, 1.4 to 4.7 at 60 and 2.2 to 8.4 at 75 degrees.
+
 **Conclusion.** The distortion changes in size and direction with position. Correcting it needs a position-dependent
 anisotropy, which is the same as solving the flow on the globe; sphere mode does that. Not run on these cases.
+
+## Test 61: flow in a conformal projection with area weights
+
+**Hypothesis.** In a conformal projection, flow on the globe needs only a position-dependent weight w (globe area per map
+area): the Poisson source becomes w (rho - rho0) and the velocity is divided by w. The result projected to an equal-area
+map then has the target areas.
+
+**Test.** World in Mercator, w = cos(latitude)^2, clipped at 85 degrees, result inverse-projected and drawn in Equal
+Earth. Baseline: the same input in Equal Earth without weights. Both are the library's flat loop, the weighted one patched
+at three points (areas, density, velocity). No outlines, no stall rule, 3000 iterations at most. Not compared with sphere
+mode. `run_conformal.py`.
+
+**Result.**
+
+| | Equal-area, 512 | Mercator, 512 | Equal-area, 1024 | Mercator, 1024 |
+| --- | --- | --- | --- | --- |
+| Converges | no | yes (1799 it) | no | yes (1949 it) |
+| Mean error | 2.17% | 0.48% | 1.72% | 0.40% |
+| Max error | 960% | 7.8% | 348% | 3.0% |
+| Invalid regions | 19 | 2 | 8 | 2 |
+| Canada, Japan | 0.15, 0.53 | 0.12, 0.43 | 0.14, 0.49 | 0.10, 0.44 |
+
+Errors are measured on the final Equal Earth polygons.
+
+![Conformal with weights against equal-area](conformal_512.png)
+
+**Conclusion.** Confirmed for the areas, and the world converges without outlines. The shapes of the regions that
+collapse (Canada, Greenland, Antarctica) do not improve. Why it converges is not tested; a likely cause is that Mercator
+draws the thin polar land several times larger on the grid, which in turn gives the tropics fewer cells.
 
