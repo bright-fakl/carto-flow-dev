@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), the fit weighted by coast length (test 70), and the growth factor averaged over area (test 71). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), the fit weighted by coast length (test 70), the growth factor averaged over area (test 71), and the fit on flat maps (test 72). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1340,12 +1340,49 @@
 <img src="latest_world_512.png" alt="World, before and after the factor fix">
 <p class="caption">World, before and after the factor fix</p>
 </div>
+<h2>Test 72: the fit on flat maps</h2>
+<p><strong>Hypothesis.</strong> On a flat map the single fit is at least as good as push and riding along, and the reach can be a fraction of the map&#x27;s extent.</p>
+<p><strong>Test.</strong> In the flat prototype (<code>gcomp.py</code>, <code>motion=&quot;fit&quot;</code>) each landmass gets one shift, from coast points at equal distances along its coast. Blend width from the total land area, at least 1.5 cells. Reach 0.163 and 0.65 times the square root of the total land area (2000 km on the world and on the US respectively). World (Mollweide), US and the test shapes, <code>run_flatfit.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>Map, cells</th><th>Variant</th><th>Status, largest area error</th><th>Mean shape</th><th>Time</th></tr>
+<tr><td>US, 512</td><td>plain</td><td>converged</td><td>0.665</td><td>1 s</td></tr>
+<tr><td>US, 512</td><td>push and riding along</td><td>converged</td><td>0.686</td><td>6 s</td></tr>
+<tr><td>US, 512</td><td>fit 0.163 / 0.65</td><td>converged</td><td>0.686 / 0.684</td><td>8 s</td></tr>
+<tr><td>World, 512</td><td>plain</td><td>stalled, 831%</td><td>0.593</td><td>3 s</td></tr>
+<tr><td>World, 512</td><td>push and riding along</td><td>converged</td><td>0.628</td><td>7 s</td></tr>
+<tr><td>World, 512</td><td>fit 0.163 / 0.65</td><td>converged</td><td>0.624 / 0.621</td><td>12 / 22 s</td></tr>
+<tr><td>World, 256</td><td>plain</td><td>stalled, 4130%</td><td>0.568</td><td>1 s</td></tr>
+<tr><td>World, 256</td><td>push and riding along</td><td>stalled, 34%</td><td>0.578</td><td>15 s</td></tr>
+<tr><td>World, 256</td><td>fit 0.163 / 0.65</td><td>stalled, 13% / 15%</td><td>0.602 / 0.610</td><td>30 / 34 s</td></tr>
+</table>
+<p>At 256 cells the US converges with every variant. World at 512, push against fit 0.163: Greenland 0.65 and 0.76, Australia 0.94 and 0.86, Antarctica 0.81 and 0.40 (fit 0.65: 0.69). Alaska (US, 256) is 0.72 with push and 0.88 with the fit. No variant overlaps. The test shapes and degenerate inputs converge with every variant and look alike with push and fit; their shapes were judged by eye. Adding vertices on half of the world moves region centers by a median 6 km at 256 cells and 11 km at 512 (largest 47 km); the US has no edge to add to.</p>
+<div class="figure">
+<img src="flatfit_world_512.png" alt="World, 512 cells">
+<p class="caption">World, 512 cells</p>
+</div>
+<div class="figure">
+<img src="flatfit_world_256.png" alt="World, 256 cells">
+<p class="caption">World, 256 cells</p>
+</div>
+<div class="figure">
+<img src="flatfit_us_512.png" alt="US, 512 cells">
+<p class="caption">US, 512 cells</p>
+</div>
+<div class="figure">
+<img src="flatfit_shapes_512.png" alt="Test shapes and degenerate inputs">
+<p class="caption">Test shapes and degenerate inputs</p>
+</div>
+<p><strong>Conclusion.</strong> Mostly confirmed. The fit matches push and riding along on flat maps, better on some shapes and worse on others (Antarctica, Australia). The two reaches differ little; 0.163 is faster. The world map at 256 cells converges with no variant.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>
 </div><div class="figure">
 <img src="fieldmorph_world_256.png" alt="fieldmorph_world_256.png">
 <p class="caption">fieldmorph_world_256.png</p>
+</div><div class="figure">
+<img src="flatfit_us_256.png" alt="flatfit_us_256.png">
+<p class="caption">flatfit_us_256.png</p>
 </div><div class="figure">
 <img src="motion_synth_512.png" alt="motion_synth_512.png">
 <p class="caption">motion_synth_512.png</p>

@@ -112,6 +112,67 @@ def sample(part, spacing):
     return np.concatenate(out) if out else shapely.get_coordinates(part)
 
 
+def coast_points(parts, group_of, G, spacing):
+    """Points at equal distances along each component's coast: the ring edges that no other polygon shares."""
+    rings, part_of = shapely.get_rings(parts, return_index=True)
+    xy, ring_of = shapely.get_coordinates(rings, return_index=True)
+    i = np.flatnonzero(ring_of[:-1] == ring_of[1:])
+    key = np.unique(np.round(xy, 3), axis=0, return_inverse=True)[1].ravel()
+    ends = np.sort(np.column_stack([key[i], key[i + 1]]), axis=1)
+    _, at, times = np.unique(ends, axis=0, return_inverse=True, return_counts=True)
+    i = i[times[at.ravel()] == 1]
+    group = group_of[part_of[ring_of[i]]]
+    out = []
+    for k in range(G):
+        e = i[group == k]
+        a, b = xy[e], xy[e + 1]
+        length = np.hypot(*(b - a).T)
+        total = length.sum()
+        if not total > 0:
+            out.append(shapely.get_coordinates(parts[group_of == k]))
+            continue
+        n = max(int(math.ceil(total / spacing)), 8)
+        t = (np.arange(n) + 0.5) * total / n
+        end = np.cumsum(length)
+        j = np.minimum(np.searchsorted(end, t), len(end) - 1)
+        frac = 1 - (end[j] - t) / np.maximum(length[j], 1e-300)
+        out.append(a[j] + (b[j] - a[j]) * frac[:, None])
+    return out
+
+
+def fit_shifts(points, c, A, rate, reach, width):
+    """One shift per component: between facing coast points q (component a) and p (component b) the water should stretch
+    at the area-weighted rate of the two. Misfit per unit of gap, fading with the gap; each component is also held in
+    place as strongly as a coast one reach away would hold it."""
+    G = len(points)
+    trees = [cKDTree(x) for x in points]
+    low, high = np.array([x.min(0) for x in points]), np.array([x.max(0) for x in points])
+    N, rhs = np.zeros((G, G)), np.zeros((G, 2))
+    for a in range(G):
+        for b in range(G):
+            if a == b or np.linalg.norm(np.maximum(0, np.maximum(low[a] - high[b], low[b] - high[a]))) > 3 * reach:
+                continue
+            gap, j = trees[b].query(points[a], distance_upper_bound=3 * reach)
+            hit = np.isfinite(gap)
+            if not hit.any():
+                continue
+            q, p, gap = points[a][hit], points[b][j[hit]], gap[hit]
+            w = np.exp(-((gap / reach) ** 2)) / (gap + width) ** 2 / len(points[a])
+            w *= A[a] * A[b] / (A[a] + A[b])
+            rho = (A[a] * rate[a] + A[b] * rate[b]) / (A[a] + A[b])
+            e = rate[b] * (p - c[b]) - rate[a] * (q - c[a]) - rho * (p - q)
+            W, we = w.sum(), (w[:, None] * e).sum(0)
+            N[a, a] += W
+            N[b, b] += W
+            N[a, b] -= W
+            N[b, a] -= W
+            rhs[b] -= we
+            rhs[a] += we
+    N[np.diag_indices(G)] += A * math.exp(-1) / (reach + width) ** 2
+    N[np.diag_indices(G)] += 1e-9 * max(np.trace(N) / G, 1e-300)
+    return np.linalg.solve(N, rhs)
+
+
 def morph(
     geometries,
     values,
@@ -128,6 +189,9 @@ def morph(
     dead=0.0,
     push=True,
     delivered=False,
+    motion="addons",
+    fit_reach=0.163,
+    floor_cells=0.0,
     **options,
 ):
     """``reach`` in blend widths (0: no riding along); ``cutoff`` in map units (None: 2.66 blend widths)."""
@@ -149,6 +213,7 @@ def morph(
     if floor:
         target = np.maximum(target, opts.error_floor * target.mean())
     state, seconds = {}, [0.0]
+    base_width = width
     info = dict(width=width, cutoff=cutoff, groups=G)
 
     def density(current, _values, grid, *args, **kwargs):
@@ -156,14 +221,15 @@ def morph(
         areas = shapely.area(cur)
         part = shapely.area(shapely.get_parts(cur))
         fraction = part / np.maximum(areas, 1e-300)[unit_region]
-        A = np.maximum(np.bincount(group_of, weights=part, minlength=G), 1e-12 * width**2)
+        A = np.maximum(np.bincount(group_of, weights=part, minlength=G), 1e-12 * base_width**2)
         At = np.bincount(group_of, weights=fraction * target[unit_region], minlength=G)
         change = np.log(np.maximum(At, 1e-12 * width**2) / A)
         if clip:
             change = np.clip(change, -clip, clip)
         # the part of the size change that is taken out of the morph's input: all of it, unless remove or dead say less
         taken = remove * np.sign(change) * np.maximum(np.abs(change) - dead, 0)
-        state.update(cur=cur, A=A, rate=0.5 * strength * change, grid=grid)
+        state.update(cur=cur, A=A, rate=0.5 * strength * change, grid=grid, width=max(width, floor_cells * max(grid.dx, grid.dy)))
+        info["width"] = state["width"]
         if delivered:  # only what the blended field delivers: its mean divergence over each component's land
             sx, sy = scaling_field()
             state["field"] = sx, sy
@@ -188,7 +254,8 @@ def morph(
         return rho, mask
 
     def scaling_field():
-        cur, A, rate, grid = (state[k] for k in ("cur", "A", "rate", "grid"))
+        cur, A, rate, grid, width = (state[k] for k in ("cur", "A", "rate", "grid", "width"))
+        ell, spacing = width / 0.773, width / 6
         cur = shapely.get_parts(cur)
         areas = shapely.area(cur)
         samples = [sample(p, spacing) for p in cur]
@@ -197,7 +264,7 @@ def morph(
         c = np.column_stack([np.bincount(group_of, weights=areas * cen[:, j], minlength=G) for j in (0, 1)]) / A[:, None]
         S = [x[::4] for x in X]
         lead = np.zeros((G, 2))
-        if reach:
+        if reach and motion == "addons":
             follow = reach * width
             trees = [cKDTree(x) for x in S]
             low, high = np.array([x.min(0) for x in S]), np.array([x.max(0) for x in S])
@@ -233,7 +300,7 @@ def morph(
                 nrm = (r - q) / gap[:, None]
                 closing = ((rate[a] * (q - c[a]) + lead[a]) * nrm).sum(1) - ((rate[b] * (r - c[b]) + lead[b]) * nrm).sum(1)
                 rows[a, b] = (nrm, closing - 3.0 * np.maximum(gap - ell, 0))
-        for _ in range(10 if push else 0):
+        for _ in range(10 if push and motion == "addons" else 0):
             for (a, b), (nrm, ex) in rows.items():
                 v = ex + nrm @ (drift[a] - drift[b])
                 i = int(np.argmax(v))
@@ -241,6 +308,8 @@ def morph(
                     wa = A[b] / (A[a] + A[b])
                     drift[a] -= v[i] * wa * nrm[i]
                     drift[b] += v[i] * (1 - wa) * nrm[i]
+        if motion == "fit":
+            drift = fit_shifts(coast_points(cur, group_of, G, spacing), c, A, rate, fit_reach * math.sqrt(A.sum()), width)
         return gfast.field("cut", cur, areas, groups, X, rate, c, drift + lead, grid, None, width)
 
     solve, library_density = VelocityComputerFFTW.compute, algorithm.compute_density_field_from_geometries

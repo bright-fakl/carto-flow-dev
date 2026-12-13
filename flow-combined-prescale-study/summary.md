@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), the fit weighted by coast length (test 70), and the growth factor averaged over area (test 71). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), the fit weighted by coast length (test 70), the growth factor averaged over area (test 71), and the fit on flat maps (test 72). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1991,4 +1991,46 @@ centers a median of 18 km, 147 km at most (old factor: 14 km, 32 km), so the fix
 here.
 
 ![World, before and after the factor fix](latest_world_512.png)
+
+## Test 72: the fit on flat maps
+
+**Hypothesis.** On a flat map the single fit is at least as good as push and riding along, and the reach can be a fraction of
+the map's extent.
+
+**Test.** In the flat prototype (`gcomp.py`, `motion="fit"`) each landmass gets one shift, from coast points at equal
+distances along its coast. Blend width from the total land area, at least 1.5 cells. Reach 0.163 and 0.65 times the square
+root of the total land area (2000 km on the world and on the US respectively). World (Mollweide), US and the test shapes,
+`run_flatfit.py`.
+
+**Result.**
+
+| Map, cells | Variant | Status, largest area error | Mean shape | Time |
+| --- | --- | --- | --- | --- |
+| US, 512 | plain | converged | 0.665 | 1 s |
+| US, 512 | push and riding along | converged | 0.686 | 6 s |
+| US, 512 | fit 0.163 / 0.65 | converged | 0.686 / 0.684 | 8 s |
+| World, 512 | plain | stalled, 831% | 0.593 | 3 s |
+| World, 512 | push and riding along | converged | 0.628 | 7 s |
+| World, 512 | fit 0.163 / 0.65 | converged | 0.624 / 0.621 | 12 / 22 s |
+| World, 256 | plain | stalled, 4130% | 0.568 | 1 s |
+| World, 256 | push and riding along | stalled, 34% | 0.578 | 15 s |
+| World, 256 | fit 0.163 / 0.65 | stalled, 13% / 15% | 0.602 / 0.610 | 30 / 34 s |
+
+At 256 cells the US converges with every variant. World at 512, push against fit 0.163: Greenland 0.65 and 0.76, Australia
+0.94 and 0.86, Antarctica 0.81 and 0.40 (fit 0.65: 0.69). Alaska (US, 256) is 0.72 with push and 0.88 with the fit. No
+variant overlaps. The test shapes and degenerate inputs converge with every variant and look alike with push and fit; their
+shapes were judged by eye. Adding vertices on half of the world moves region centers by a median 6 km at 256 cells and 11 km
+at 512 (largest 47 km); the US has no edge to add to.
+
+![World, 512 cells](flatfit_world_512.png)
+
+![World, 256 cells](flatfit_world_256.png)
+
+![US, 512 cells](flatfit_us_512.png)
+
+![Test shapes and degenerate inputs](flatfit_shapes_512.png)
+
+**Conclusion.** Mostly confirmed. The fit matches push and riding along on flat maps, better on some shapes and worse on
+others (Antarctica, Australia). The two reaches differ little; 0.163 is faster. The world map at 256 cells converges with no
+variant.
 

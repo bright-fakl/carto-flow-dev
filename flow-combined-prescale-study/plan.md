@@ -55,7 +55,7 @@ Regions are never split in the output.
    linked set that holds the region's largest polygon, or reaches another landmass through rule 1, belongs there; any other
    set is a component of its own. Linking never merges two landmasses.
 3. A separate piece smaller than the blend width squared stays with the largest polygon of its region **only if its nearest
-   neighboring land belongs to the same region**; otherwise it is a component of its own. Not tested: it addresses the thread
+   neighboring land belongs to the same region**; otherwise it is a component of its own. **Deferred**, not tested: it addresses the thread
    St. Lawrence Island draws across the Bering Strait (test 68). The sphere prototype attaches such a piece to the largest
    polygon at any distance.
 
@@ -75,11 +75,13 @@ feature.
 
 ## Before implementation (prototype only)
 
-1. **The fit on the plane.** It has run on the sphere only; the flat prototype still has push and riding along.
-2. **Reach.** 2000 km was used throughout. A default for planar maps of any extent is needed.
+1. **The fit on the plane: done** (test 72). It matches push and riding along. On the plane each component gets one shift,
+   not a rotation.
+2. **Reach: proposed default 0.163 x sqrt(total land area)** (test 72; 0.65 gives much the same and is slower).
 3. **Delivered share.** Removing only the part of the share that the blended field delivers was needed on the plane (tests
-   41, 43). It is not in the sphere prototype; check whether the fit and the width floor make it unnecessary.
-4. **The island rule** (rule 3 above).
+   41, 43). It is not in the sphere prototype. With the fit and the width floor the whole share converges at 512 cells on the plane;
+   the world at 256 cells stalls (test 72). Check whether the delivered share changes that.
+4. **The island rule** (rule 3 above): deferred.
 5. **Counties and an archipelago**, not run with the fit or the width floor.
 
 ## Pull requests
