@@ -36,7 +36,7 @@ def divergence(east, north):
 
 
 def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, strength=1.0, push=True, project=False,
-          capture=False, motion="addons", fit_reach=2000e3, **options):
+          capture=False, motion="addons", fit_reach=2000e3, width_rule="total", **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -79,8 +79,17 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
     def unit_areas(view):
         return np.bincount(view.ring_geom, _ring_areas(view.coords[:, 0], view.coords[:, 1], view.ring_off, view.exterior)[0], minlength=len(units))
     ell, width = ELL * L, 0.773 * ELL * L
+    if width_rule == "region":  # the planned design: from the typical region size, and at least one and a half cells
+        cell = 2 * math.pi * R / options.get("grid", 1024)
+        width = max(0.44 * math.sqrt(np.median(SphereRings(list(geoms)).compute_areas())), 1.5 * cell)
+        ell = width / 0.773
+    elif width_rule == "floor":  # the total-area width, but at least one and a half cells
+        width = max(width, 1.5 * 2 * math.pi * R / options.get("grid", 1024))
+        ell = width / 0.773
+    width_km = width / 1000
     chord = lambda arc: 2 * math.sin(min(arc / R, math.pi) / 2)  # on the unit sphere
     state, seconds, info = {}, [0.0], dict(groups=sorted((len(g) for g in groups), reverse=True), group_of=group_of, unit_region=unit_region)
+    info["width_km"] = width_km
 
     solve, density0 = SphereVelocityComputer.compute, SphereRings.density
 

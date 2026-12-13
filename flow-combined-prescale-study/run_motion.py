@@ -38,7 +38,10 @@ if __name__ == "__main__":
         results = pickle.load(open(f"motion_{which}_{grid}.pkl", "rb"))
     except FileNotFoundError:
         results = {}
-    for label in sys.argv[3:] or VARIANTS:
+    for label, kw in list(VARIANTS.items()):  # the same motions with the blend width of the planned design
+        VARIANTS[label + ", region width"] = dict(kw, width_rule="region")
+        VARIANTS[label + ", width floor"] = dict(kw, width_rule="floor")
+    for label in sys.argv[3:] or list(VARIANTS)[:4]:
         try:
             cart, inp, info = scaling_run(geometries, values, grid, **VARIANTS[label])
         except Exception as e:

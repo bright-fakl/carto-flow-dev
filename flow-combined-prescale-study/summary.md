@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1843,4 +1843,41 @@ world and fail on the US at 256.
 
 **Conclusion.** Confirmed at 512 cells: one rule replaces the two and keeps shapes at least as well. Not settled: the reach,
 the failures at 256 cells, the speed (unoptimized Python), and interlocking shapes, which were not run.
+
+## Test 67: the test shapes, and the 256-cell failures
+
+**Hypothesis.** The failures at 256 cells come from a blend narrower than a grid cell, not from the fit.
+
+**Test.** The prototype's width, 0.773 x 0.02 x sqrt(total area), is 47 km on the US (a cell is 156 km at 256 cells, 78 km
+at 512), 33 to 42 km on the test shapes, and 188 km on the world. Three widths compared on the flat test shapes moved onto
+the globe (`run_motion_synth.py`) and on both maps: the prototype's, one from the typical region size, and the prototype's
+but at least 1.5 cells.
+
+| Width | Test shapes, 512 cells | Maps at 256 cells |
+| --- | --- | --- |
+| From total area | Run; island string thins to slivers, two invalid regions on the combs | US fails for both methods |
+| From region size (0.17 to 0.56 Mm) | Nested and island-in-a-bay lose their shape (lowest 0.14 and 0.27) | All converge |
+| From total area, at least 1.5 cells | All converge, island string intact, no invalid region except one in the string | All converge |
+
+With the floor, fit at 2000 km reach against push and riding along, lowest shape score per case (1 = unchanged):
+
+| Case | Push and riding along | Fit |
+| --- | --- | --- |
+| Island in a bay | 0.61 | 0.72 |
+| Nested | 0.54 | 0.57 |
+| Interlocking combs | 0.19 | 0.23 |
+| Two squares 0.01 apart | 0.97 | 0.98 |
+| Island string | 0.64 | 0.58 |
+
+Maps with the floor: every run converges with no overlap. The fit keeps Greenland and the US Alaska better than push and
+riding along at both grids, and Japan at 256; it is worse on Antarctica at 256 (0.37 against 0.52). Alaska on the world map
+scores 0.00 to 0.63 depending on grid and method. The fit takes 1.3 to 2.5 times as long (unoptimized).
+
+![Test shapes, width floor](motion_synth_512_floor.png)
+
+![Maps, width floor](motion_floor_maps.png)
+
+**Conclusion.** Confirmed: with a width of at least 1.5 cells the failures at 256 cells are gone for both methods. The fit is
+at least as good as push and riding along on the test shapes apart from the island string. Interlocking combs stay poor with
+every method, the plain morph included.
 
