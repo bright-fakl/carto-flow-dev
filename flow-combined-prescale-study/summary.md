@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 01:10
+date: 2026-12-13 01:35
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -813,16 +813,41 @@ the morph did not finish within 25 minutes.
 `2(e - 1) + (x - c) . grad e`. The second term grows with the distance from the center, so borders are thrown far out
 and outlines cross. A field with a prescribed divergence and no such term is what the morph solves for.
 
+## Test 30: blend width x4 on the US and world maps
+
+**Test.** Test 17's B with push at width x4, the width the combs need, on the US and world maps, 2000 iterations.
+
+**Result.**
+
+| | x1 | x4 |
+| --- | --- | --- |
+| US | converges in 74, Alaska 0.85 | the same |
+| World | converges in 135, 1 invalid | not converged, max error 423%, 6 invalid |
+| World, neighbors across water touching | 1 of 21 | 2 of 21 |
+| World, Japan / Canada shape | 0.53 / 0.09 | 0.15 / 0.01 |
+
+![US and world at blend width x1 and x4](x4.png)
+
+**Conclusion.** Refuted: one width does not serve both. The width stays at x1, and interlocking shapes such as the combs
+are a known limit of this candidate.
+
 ## Where this stands
 
-- **Candidate:** blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24).
-  It keeps separate groups' shapes and interlocking groups' teeth, without a grid solve or contact solver.
-- **World map:** at width x1 it converges and keeps sea gaps and isolated land (test 17). Widths x4 and above are not
-  yet run there or on the US.
-- **Least-squares translations** (test 20) give the cleanest world result but pull interlocking groups apart (test 18).
-- **Stiffness-weighted solve** (tests 22, 23): keeps separate shapes, does not solve interlocking, and is slow.
-- **Canada and Russia** are thinned in every variant.
-- **Rigid pre-scaling with the contact check** (tests 1 to 6) remains the option that keeps group outlines.
+**Starting point:** each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
+whose coasts would collide are pushed apart, and the morph moves area only between the regions of a landmass, on a
+1024-cell grid (tests 17, 24, 30). It converges on the US and world maps, keeps sea gaps and isolated land, and keeps
+separate shapes apart without distorting them. It needs no special solver.
+
+**Known limits**
+
+- Interlocking shapes are crushed. A blend of width x4 keeps them (test 21) but does not converge on the world map
+  (test 30).
+- Canada and Russia are drawn thin. A coast field per country improves them, with more invalid regions (test 28).
+- The prototype steps differently from the library's morph.
+
+**Set aside:** the stiffness-weighted solve (tests 22, 23, 25), factors per region (test 29), the distance field for
+the mix (tests 14 to 16) and least-squares translations (tests 18, 20), which give a clean world map but pull
+interlocking shapes apart.
 
 ## Open points
 
@@ -874,6 +899,7 @@ figure: elastic_land.png — Test 25: stiffer land next to another group.
 figure: region.png — Test 27: coast scaling fields for Canada and Russia.
 figure: region_islands.png — Test 28: island treatments for the coast field.
 figure: rates.png — Test 29: region factors about the group center.
+figure: x4.png — Test 30: US and world at blend width x1 and x4.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.
