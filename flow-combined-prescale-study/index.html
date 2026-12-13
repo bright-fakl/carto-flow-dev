@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-13 04:00</dd>
+<dt>Created</dt><dd>2026-12-13 10:00</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -665,6 +665,26 @@
 <p class="caption">Test 33: the component flow on the sphere.</p>
 </div>
 <p><strong>Conclusion.</strong> The design carries over to the sphere. The log form converges there only with groups of polygons, and then keeps South America, Australia and Greenland better than the library; Canada and Russia stay thin, and Japan moves east across longitude 180. The scaling field is not optimized for the sphere and takes most of the run time.</p>
+<h2>Test 34: the pointed tip of southern Africa on the sphere</h2>
+<p><strong>Hypothesis.</strong> Test 33&#x27;s scaling field grows areas evenly but stretches a shape unevenly far from the center: at the angle <code>t</code> it stretches away from the center <code>1 / cos t</code> times as much as across it. South Africa lies 62 to 77 degrees from the center of its group, a factor of up to 4.6.</p>
+<p><strong>Test.</strong> The same run (groups of polygons, log) with the velocity <code>R r sin(t)</code>, which stretches equally in all directions but grows areas less far from the center; it is scaled so that the group&#x27;s total area grows at about the same rate.</p>
+<p><strong>Result.</strong> Confirmed: the point is gone.</p>
+<div class="figure">
+<img src="africa.png" alt="Southern Africa">
+<p class="caption">Test 34: southern Africa with the two scaling fields on the sphere.</p>
+</div>
+<table>
+<tr><th>Shape score</th><th>South Africa</th><th>Argentina</th><th>India</th><th>Greenland</th><th>Japan</th><th>Canada</th></tr>
+<tr><td>Library as it is</td><td>0.66</td><td>0.48</td><td>0.63</td><td>0.00</td><td>0.44</td><td>0.12</td></tr>
+<tr><td>Even area growth (test 33)</td><td>0.58</td><td>0.73</td><td>0.68</td><td>0.55</td><td>0.48</td><td>0.21</td></tr>
+<tr><td>Even stretching</td><td>0.73</td><td>0.64</td><td>0.68</td><td>0.36</td><td>0.57</td><td>0.24</td></tr>
+</table>
+<p>It converges in 856 iterations with no invalid polygon; 2 of 20 pairs of neighbors across water touch (1 before).</p>
+<div class="figure">
+<img src="sphere_keep.png" alt="The world with both fields">
+<p class="caption">The world with both fields</p>
+</div>
+<p><strong>Conclusion.</strong> The field with even stretching is the better default on the sphere. The uneven total growth it causes is corrected by the loop. Greenland keeps less of its shape with it; the reason is not traced.</p>
 <h2>Where this stands</h2>
 <p><strong>Starting point:</strong> (test 31 shows it in the library&#x27;s loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses whose coasts would collide are pushed apart, and the morph moves area only between the regions of a landmass, on a 1024-cell grid (tests 17, 24, 30). It converges on the US and world maps, keeps sea gaps and isolated land, and keeps separate shapes apart without distorting them. It needs no special solver.</p>
 <p><strong>Known limits</strong></p>

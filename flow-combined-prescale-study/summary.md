@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 04:00
+date: 2026-12-13 10:00
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -924,6 +924,32 @@ the largest angle of the large group from its center from 130 to 77 degrees.
 then keeps South America, Australia and Greenland better than the library; Canada and Russia stay thin, and Japan moves
 east across longitude 180. The scaling field is not optimized for the sphere and takes most of the run time.
 
+## Test 34: the pointed tip of southern Africa on the sphere
+
+**Hypothesis.** Test 33's scaling field grows areas evenly but stretches a shape unevenly far from the center: at the
+angle `t` it stretches away from the center `1 / cos t` times as much as across it. South Africa lies 62 to 77 degrees
+from the center of its group, a factor of up to 4.6.
+
+**Test.** The same run (groups of polygons, log) with the velocity `R r sin(t)`, which stretches equally in all directions
+but grows areas less far from the center; it is scaled so that the group's total area grows at about the same rate.
+
+**Result.** Confirmed: the point is gone.
+
+![Southern Africa](africa.png)
+
+| Shape score | South Africa | Argentina | India | Greenland | Japan | Canada |
+| --- | --- | --- | --- | --- | --- | --- |
+| Library as it is | 0.66 | 0.48 | 0.63 | 0.00 | 0.44 | 0.12 |
+| Even area growth (test 33) | 0.58 | 0.73 | 0.68 | 0.55 | 0.48 | 0.21 |
+| Even stretching | 0.73 | 0.64 | 0.68 | 0.36 | 0.57 | 0.24 |
+
+It converges in 856 iterations with no invalid polygon; 2 of 20 pairs of neighbors across water touch (1 before).
+
+![The world with both fields](sphere_keep.png)
+
+**Conclusion.** The field with even stretching is the better default on the sphere. The uneven total growth it causes is
+corrected by the loop. Greenland keeps less of its shape with it; the reason is not traced.
+
 ## Where this stands
 
 **Starting point:** (test 31 shows it in the library's loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
@@ -997,6 +1023,7 @@ figure: x4.png — Test 30: US and world at blend width x1 and x4.
 figure: gstep.png — Test 31: the library's loop with the three solver inputs.
 figure: taiwan.png — Test 32: East Asia with the three solver inputs.
 figure: sphere.png — Test 33: the component flow on the sphere.
+figure: africa.png — Test 34: southern Africa with the two scaling fields on the sphere.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

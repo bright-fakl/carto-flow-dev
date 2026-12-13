@@ -20,7 +20,7 @@ from carto_flow.flow_cartogram.sphere_rings import SphereRings, _ring_areas, _un
 ELL, SPACING = 0.02, 0.0025
 
 
-def morph(geometries, values, source="log", by_polygon=False, **options):
+def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -99,8 +99,13 @@ def morph(geometries, values, source="log", by_polygon=False, **options):
         if "angle" not in info:
             info["angle"] = [round(float(np.degrees(np.arccos(np.clip(X[k] @ c[k], -1, 1).min())))) for k in range(G) if len(groups[k]) == max(info["groups"])]
 
+        spread = [2 / max(np.mean(X[k] @ c[k]), 0.5) for k in range(G)]  # so the group's area grows at about 2 r
+        info.setdefault("centers", c)
+
         def scaling(k, q):  # the velocity of group k's own scaling at the unit vectors q
             cos = q @ c[k]
+            if shape_keeping:  # R r sin(t): stretches equally in all directions, areas grow less far from the center
+                return R * rate[k] * spread[k] * (cos[:, None] * q - c[k])
             return 2 * R * rate[k] * (cos[:, None] * q - c[k]) / np.maximum(1 + cos, 0.02)[:, None]
 
         # push: a rotation for groups whose scalings would close the water between them
