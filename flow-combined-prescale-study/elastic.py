@@ -65,13 +65,13 @@ def blended(cur, groups, areas, target, at_u, at_v, L, width):
     return np.concatenate(out)
 
 
-def morph(geometries, values, groups, *, cells=256, k_water=1e-3, k_channel=0.0, channel=0.3, solver="direct", room=None, rot=0.0, blend=None,
+def morph(geometries, values, groups, *, cells=256, k_water=1e-3, k_channel=0.0, channel=0.3, solver="direct", land_stiff=1.0, stiff_reach=1.2, room=None, rot=0.0, blend=None,
           n_iter=600, ramp=50, every=3, margin=0.25):
     """``k_water``: stiffness of open water relative to land (1: the same everywhere). ``k_channel``: stiffness of water
     between two groups closer than ``channel`` map units (0: as open water). ``room``: land closer than this to another
     group wants little or no change, and the rest of the region takes its share (None: uniform over the region).
     ``blend``: width factor of the blended scaling fields; land then wants the strain of that blend instead of its
-    region's uniform growth."""
+    region's uniform growth. ``land_stiff``: stiffness of land next to another group, falling to 1 at ``stiff_reach``."""
     t0 = time.perf_counter()
     geoms = np.array(geometries, dtype=object)
     L = math.sqrt(shapely.area(geoms).sum())
@@ -130,10 +130,19 @@ def morph(geometries, values, groups, *, cells=256, k_water=1e-3, k_channel=0.0,
                 d = np.stack([cKDTree(_boundary_points([cur[i] for i in idx], 0.0025 * L)).query(corners)[0] for idx in groups])
                 two = np.partition(d, 1, axis=0)[:2].sum(0).reshape(grid.X.shape)  # width of the water at this cell
                 k_w = k_water + (k_channel - k_water) * np.exp(-((two / channel) ** 2))
-            k = cover + (1 - cover) * k_w
+            kl = np.ones(grid.X.shape)  # stiffness of the land
+            if land_stiff != 1 and len(groups) > 1:
+                coasts = [_boundary_points([cur[i] for i in idx], 0.0025 * L) for idx in groups]
+                trees = [cKDTree(c) for c in coasts]
+                dist = np.stack([t.query(corners)[0] for t in trees])  # to each group's outline
+                inside = np.stack([compute_density_field_from_geometries([cur[i] for i in idx], shapely.area(cur[list(idx)]), grid, 0.0).ravel() for idx in groups])
+                dist[inside.argmax(0), np.arange(len(corners))] = np.where(inside.max(0) > 0, np.inf, dist[inside.argmax(0), np.arange(len(corners))])
+                near = np.clip(dist.min(0) / stiff_reach, 0, 1).reshape(grid.X.shape)  # to the nearest other group
+                kl = 1 + (land_stiff - 1) * (1 - near**2)
+            k = cover * kl + (1 - cover) * k_w
             k_corner = 0.25 * (k[1:, 1:] + k[:-1, 1:] + k[1:, :-1] + k[:-1, :-1])
             W = np.concatenate([k.ravel(), k.ravel(), 0.5 * k_corner.ravel()])
-            wanted = np.concatenate([(want * cover).ravel() / np.maximum(k.ravel(), 1e-12)] * 2 + [np.zeros(k_corner.size)])
+            wanted = np.concatenate([(want * cover * kl).ravel() / np.maximum(k.ravel(), 1e-12)] * 2 + [np.zeros(k_corner.size)])
             # only land wants to grow: k * wanted = cover * want
             if blend is not None:
                 v_b = blended(cur, groups, shapely.area(cur), target, at_u, at_v, L, blend)

@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-12 22:55
+date: 2026-12-12 23:20
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -720,6 +720,20 @@ base takes the change.
 **Conclusion.** Confirmed. The push removes the closing that rigid movement can resolve, and the wide blend handles the
 rest. It needs no grid solve. Not yet run at these widths on the US or the world map.
 
+## Test 25: stiffer land next to another group
+
+**Test.** Test 22's solve (soft water, rotation penalty), with land next to another group 10 or 100 times stiffer than
+other land, with uniform growth, or with that land asking for no change and the rest of the region taking its share.
+
+**Result.** Stiffness alone changes almost nothing: the stiff land follows the same uniform growth. Asking for no change
+there moves the growth of the combs to the base, teeth interlocked, with a gap of 0.063 of 0.1 at best. The close
+squares are then pinched at their facing edges (shape 0.83 to 0.88), though they could have moved apart.
+
+![Squares and combs with stiffer land next to another group](elastic_land.png)
+
+**Conclusion.** Partly confirmed for the combs, refuted for the squares. Being close to another group does not tell
+whether that land is boxed in. Test 24 does better on both.
+
 ## Where this stands
 
 - **Candidate:** blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24).
@@ -777,6 +791,7 @@ figure: cancel.png — Test 21: combs at several blend widths.
 figure: elastic_rot.png — Test 22: stiffness-weighted solve.
 figure: elastic_blend.png — Test 23: stiff solve with the blend's strain.
 figure: push_width.png — Test 24: push apart with wide blends.
+figure: elastic_land.png — Test 25: stiffer land next to another group.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

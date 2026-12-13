@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-12 22:55</dd>
+<dt>Created</dt><dd>2026-12-12 23:20</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -538,6 +538,14 @@
 <p class="caption">Test 24: push apart with wide blends.</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed. The push removes the closing that rigid movement can resolve, and the wide blend handles the rest. It needs no grid solve. Not yet run at these widths on the US or the world map.</p>
+<h2>Test 25: stiffer land next to another group</h2>
+<p><strong>Test.</strong> Test 22&#x27;s solve (soft water, rotation penalty), with land next to another group 10 or 100 times stiffer than other land, with uniform growth, or with that land asking for no change and the rest of the region taking its share.</p>
+<p><strong>Result.</strong> Stiffness alone changes almost nothing: the stiff land follows the same uniform growth. Asking for no change there moves the growth of the combs to the base, teeth interlocked, with a gap of 0.063 of 0.1 at best. The close squares are then pinched at their facing edges (shape 0.83 to 0.88), though they could have moved apart.</p>
+<div class="figure">
+<img src="elastic_land.png" alt="Squares and combs with stiffer land next to another group">
+<p class="caption">Test 25: stiffer land next to another group.</p>
+</div>
+<p><strong>Conclusion.</strong> Partly confirmed for the combs, refuted for the squares. Being close to another group does not tell whether that land is boxed in. Test 24 does better on both.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Candidate:</strong> blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24). It keeps separate groups&#x27; shapes and interlocking groups&#x27; teeth, without a grid solve or contact solver.</li><li><strong>World map:</strong> at width x1 it converges and keeps sea gaps and isolated land (test 17). Widths x4 and above are not yet run there or on the US.</li><li><strong>Least-squares translations</strong> (test 20) give the cleanest world result but pull interlocking groups apart (test 18).</li><li><strong>Stiffness-weighted solve</strong> (tests 22, 23): keeps separate shapes, does not solve interlocking, and is slow.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
