@@ -1374,3 +1374,23 @@ area, or the excess spread over the hull, both maps stall (US mean error 26% and
 **Conclusion.** Confirmed for Alaska's mainland and partly for coasts elsewhere. The arms stay, and the world does not
 converge. Only the value over the real land area keeps the targets right. Not tried with component scaling.
 
+## Test 51: a buffer around Alaska's hull
+
+**Hypothesis.** A hull with room around the island arms shortens them.
+
+**Test.** US at 512 cells with every region's hull filled and Alaska's hull buffered by 150, 300 and 600 km, or by 10, 25,
+50 and 100% of the square root of its area. Value over the land area. Length: the diagonal of Alaska's bounding box over
+the square root of its area (3.1 before the morph). `run_hull_buffer.py`.
+
+**Result.** All converge. With a larger buffer Alaska's arms are shorter (length 11.7 without buffer, 6.1 at 300 km, 3.7 at
+100%) and its shape score higher (0.49, 0.53, 0.60). The buffered area is filled with Alaska's very low density and
+shrinks as a whole, so it draws the Pacific Northwest toward Alaska into a long point; the contiguous states' score falls
+from 0.72 to 0.66 at 100%. Spreading the excess over the buffered area instead stalls (mean error 6.6 to 6.8%) and gives
+about the same shapes.
+
+![Buffers, Alaska](outline_buffer_ak.png)
+
+![Buffers, US](outline_buffer.png)
+
+**Conclusion.** Confirmed for Alaska, at the cost of the neighbors.
+
