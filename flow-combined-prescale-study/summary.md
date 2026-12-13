@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-12 22:20
+date: 2026-12-12 22:55
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -687,13 +687,47 @@ boxed-in land asking for no change; and a penalty on rotation. 256 cells.
 **Conclusion.** Confirmed for separate groups. Refuted for interlocking ones: every part of a region asks for the same
 growth and the misfit is shared by teeth and base. Blended scaling with a wide blend (test 21) does better on the combs.
 
+## Test 23: the stiff solve wanting the strain of the blended fields
+
+**Test.** Test 22's solve, where land wants the strain of the blended scaling fields (widths x1, x4, x8) instead of its
+region's uniform growth.
+
+**Result.** It reproduces the blend alone: the combs keep their teeth at x4 and x8, and the close squares are stretched
+(shape 0.78).
+
+![Blend alone against the stiff solve with the blend's strain](elastic_blend.png)
+
+**Conclusion.** Refuted. Where the blend cancels, the demand that would have moved the squares apart is gone as well.
+
+## Test 24: the push apart with a wide blend
+
+**Test.** Test 17's loop (blended scaling, morph within groups, push apart) on the squares and combs at widths x1, x4
+and x8, with and without the push.
+
+**Result.**
+
+| | x1 | x1, push | x4 | x4, push |
+| --- | --- | --- | --- | --- |
+| Close squares, shape | 0.78 | 1.0 | 0.78 | 1.0 |
+| Combs | crushed | crushed | teeth kept | teeth kept |
+| Gap on combs (input 0.1 / 0.02) | 0.009 / 0.000 | 0.003 / 0.000 | 0.053 / 0.012 | 0.050 / 0.012 |
+
+No overlap at x4 and x8. The shape scores of the combs stay low (0.2 to 0.4) because one comb triples in area and its
+base takes the change.
+
+![Squares and combs with and without the push apart](push_width.png)
+
+**Conclusion.** Confirmed. The push removes the closing that rigid movement can resolve, and the wide blend handles the
+rest. It needs no grid solve. Not yet run at these widths on the US or the world map.
+
 ## Where this stands
 
-- **World map:** scaling each group, a least-squares translation per group with the input gap as a floor, and the morph
-  within groups (test 20), converges in about 150 iterations without overlap, touching neighbors or invalid regions,
-  and keeps isolated land. No blending and no contact solver.
-- **Interlocking groups:** least-squares translations pull them apart (test 18). Blended scaling with a wide blend keeps
-  them interlocked and puts the change at the base (test 21); it is not yet tested at that width on the US or world map.
+- **Candidate:** blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24).
+  It keeps separate groups' shapes and interlocking groups' teeth, without a grid solve or contact solver.
+- **World map:** at width x1 it converges and keeps sea gaps and isolated land (test 17). Widths x4 and above are not
+  yet run there or on the US.
+- **Least-squares translations** (test 20) give the cleanest world result but pull interlocking groups apart (test 18).
+- **Stiffness-weighted solve** (tests 22, 23): keeps separate shapes, does not solve interlocking, and is slow.
 - **Canada and Russia** are thinned in every variant.
 - **Rigid pre-scaling with the contact check** (tests 1 to 6) remains the option that keeps group outlines.
 
@@ -741,6 +775,8 @@ figure: room.png — Test 19: uneven source on squares and combs.
 figure: ls_world.png — Test 20: world with least-squares translations.
 figure: cancel.png — Test 21: combs at several blend widths.
 figure: elastic_rot.png — Test 22: stiffness-weighted solve.
+figure: elastic_blend.png — Test 23: stiff solve with the blend's strain.
+figure: push_width.png — Test 24: push apart with wide blends.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

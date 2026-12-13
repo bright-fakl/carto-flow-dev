@@ -45,11 +45,33 @@ def operators(nx, ny, dx, dy):
     return E, nu
 
 
-def morph(geometries, values, groups, *, cells=256, k_water=1e-3, k_channel=0.0, channel=0.3, solver="direct", room=None, rot=0.0,
+def blended(cur, groups, areas, target, at_u, at_v, L, width):
+    """The groups' scaling fields, averaged with Gaussian weights of the distance to each group, at the velocity nodes."""
+    sigma = 0.773 * 0.02 * width * L
+    outlines = [shapely.union_all(shapely.make_valid(cur[list(idx)])) for idx in groups]
+    centers = shapely.get_coordinates(shapely.centroid(outlines))
+    rates = [0.5 * math.log(target[list(idx)].sum() / areas[list(idx)].sum()) for idx in groups]
+    trees = [cKDTree(_boundary_points([g], 0.0025 * L)) for g in outlines]
+    out = []
+    for axis, points in enumerate((at_u, at_v)):
+        d2 = np.empty((len(groups), len(points)))
+        for i, (g, tree) in enumerate(zip(outlines, trees, strict=True)):
+            shapely.prepare(g)
+            d2[i] = tree.query(points)[0] ** 2
+            d2[i, shapely.contains_xy(g, points[:, 0], points[:, 1])] = 0
+        w = np.exp(-(d2 - d2.min(0)) / sigma**2)
+        v = np.array([r * (points[:, axis] - c[axis]) for r, c in zip(rates, centers, strict=True)])
+        out.append((w * v).sum(0) / w.sum(0))
+    return np.concatenate(out)
+
+
+def morph(geometries, values, groups, *, cells=256, k_water=1e-3, k_channel=0.0, channel=0.3, solver="direct", room=None, rot=0.0, blend=None,
           n_iter=600, ramp=50, every=3, margin=0.25):
     """``k_water``: stiffness of open water relative to land (1: the same everywhere). ``k_channel``: stiffness of water
     between two groups closer than ``channel`` map units (0: as open water). ``room``: land closer than this to another
-    group wants little or no change, and the rest of the region takes its share (None: uniform over the region)."""
+    group wants little or no change, and the rest of the region takes its share (None: uniform over the region).
+    ``blend``: width factor of the blended scaling fields; land then wants the strain of that blend instead of its
+    region's uniform growth."""
     t0 = time.perf_counter()
     geoms = np.array(geometries, dtype=object)
     L = math.sqrt(shapely.area(geoms).sum())
@@ -71,6 +93,8 @@ def morph(geometries, values, groups, *, cells=256, k_water=1e-3, k_channel=0.0,
         E = sp.vstack([E, shear @ sp.diags(sign)]).tocsr()
     corners = np.column_stack([grid.X.ravel(), grid.Y.ravel()])
     x0, y0 = grid.x_coords[0], grid.y_coords[0]  # center of the first cell
+    at_u = np.column_stack([np.tile(x0 - dx / 2 + dx * np.arange(nx + 1), ny), np.repeat(grid.y_coords, nx + 1)])
+    at_v = np.column_stack([np.tile(grid.x_coords, ny + 1), np.repeat(y0 - dy / 2 + dy * np.arange(ny + 1), nx)])
 
     best = None
     n_solves, solve_seconds, v = 0, 0.0, None
@@ -111,9 +135,15 @@ def morph(geometries, values, groups, *, cells=256, k_water=1e-3, k_channel=0.0,
             W = np.concatenate([k.ravel(), k.ravel(), 0.5 * k_corner.ravel()])
             wanted = np.concatenate([(want * cover).ravel() / np.maximum(k.ravel(), 1e-12)] * 2 + [np.zeros(k_corner.size)])
             # only land wants to grow: k * wanted = cover * want
+            if blend is not None:
+                v_b = blended(cur, groups, shapely.area(cur), target, at_u, at_v, L, blend)
+                cover_corner = 0.25 * (cover[1:, 1:] + cover[:-1, 1:] + cover[1:, :-1] + cover[:-1, :-1])
+                on_land = np.concatenate([(cover / k).ravel(), (cover / k).ravel(), (cover_corner / k_corner).ravel()])
+                wanted = on_land * (E[: on_land.size] @ v_b)
             if rot:
                 W = np.concatenate([W, 0.5 * rot * k_corner.ravel()])
-                wanted = np.concatenate([wanted, np.zeros(k_corner.size)])
+                turn = np.zeros(k_corner.size) if blend is None else (cover_corner / k_corner).ravel() * (E[on_land.size :] @ v_b)
+                wanted = np.concatenate([wanted, turn])
             K = (E.T @ sp.diags(W) @ E + 1e-8 / (dx * dy) * sp.eye(E.shape[1])).tocsc()
             rhs = E.T @ (W * wanted)
             if solver == "direct":

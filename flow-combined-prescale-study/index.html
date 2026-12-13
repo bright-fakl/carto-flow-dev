@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-12 22:20</dd>
+<dt>Created</dt><dd>2026-12-12 22:55</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -515,8 +515,31 @@
 <p class="caption">Test 22: stiffness-weighted solve.</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed for separate groups. Refuted for interlocking ones: every part of a region asks for the same growth and the misfit is shared by teeth and base. Blended scaling with a wide blend (test 21) does better on the combs.</p>
+<h2>Test 23: the stiff solve wanting the strain of the blended fields</h2>
+<p><strong>Test.</strong> Test 22&#x27;s solve, where land wants the strain of the blended scaling fields (widths x1, x4, x8) instead of its region&#x27;s uniform growth.</p>
+<p><strong>Result.</strong> It reproduces the blend alone: the combs keep their teeth at x4 and x8, and the close squares are stretched (shape 0.78).</p>
+<div class="figure">
+<img src="elastic_blend.png" alt="Blend alone against the stiff solve with the blend&#x27;s strain">
+<p class="caption">Test 23: stiff solve with the blend&#x27;s strain.</p>
+</div>
+<p><strong>Conclusion.</strong> Refuted. Where the blend cancels, the demand that would have moved the squares apart is gone as well.</p>
+<h2>Test 24: the push apart with a wide blend</h2>
+<p><strong>Test.</strong> Test 17&#x27;s loop (blended scaling, morph within groups, push apart) on the squares and combs at widths x1, x4 and x8, with and without the push.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th></th><th>x1</th><th>x1, push</th><th>x4</th><th>x4, push</th></tr>
+<tr><td>Close squares, shape</td><td>0.78</td><td>1.0</td><td>0.78</td><td>1.0</td></tr>
+<tr><td>Combs</td><td>crushed</td><td>crushed</td><td>teeth kept</td><td>teeth kept</td></tr>
+<tr><td>Gap on combs (input 0.1 / 0.02)</td><td>0.009 / 0.000</td><td>0.003 / 0.000</td><td>0.053 / 0.012</td><td>0.050 / 0.012</td></tr>
+</table>
+<p>No overlap at x4 and x8. The shape scores of the combs stay low (0.2 to 0.4) because one comb triples in area and its base takes the change.</p>
+<div class="figure">
+<img src="push_width.png" alt="Squares and combs with and without the push apart">
+<p class="caption">Test 24: push apart with wide blends.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed. The push removes the closing that rigid movement can resolve, and the wide blend handles the rest. It needs no grid solve. Not yet run at these widths on the US or the world map.</p>
 <h2>Where this stands</h2>
-<ul><li><strong>World map:</strong> scaling each group, a least-squares translation per group with the input gap as a floor, and the morph within groups (test 20), converges in about 150 iterations without overlap, touching neighbors or invalid regions, and keeps isolated land. No blending and no contact solver.</li><li><strong>Interlocking groups:</strong> least-squares translations pull them apart (test 18). Blended scaling with a wide blend keeps them interlocked and puts the change at the base (test 21); it is not yet tested at that width on the US or world map.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
+<ul><li><strong>Candidate:</strong> blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24). It keeps separate groups&#x27; shapes and interlocking groups&#x27; teeth, without a grid solve or contact solver.</li><li><strong>World map:</strong> at width x1 it converges and keeps sea gaps and isolated land (test 17). Widths x4 and above are not yet run there or on the US.</li><li><strong>Least-squares translations</strong> (test 20) give the cleanest world result but pull interlocking groups apart (test 18).</li><li><strong>Stiffness-weighted solve</strong> (tests 22, 23): keeps separate shapes, does not solve interlocking, and is slow.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
 <ul><li>Turning down combined with the push has not been tried; it might let Greenland keep its own scaling.</li><li>At the end of the world run only 2 of 25 groups have full scaling. Only six countries were inspected.</li><li>The extra run time of test 9 has not been profiled.</li></ul>
 <h2>Limits</h2>
