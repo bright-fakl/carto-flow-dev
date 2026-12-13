@@ -36,7 +36,7 @@ def divergence(east, north):
 
 
 def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, strength=1.0, push=True, project=False,
-          capture=False, motion="addons", fit_reach=2000e3, width_rule="total", country=0.0, weighting="vertex", **options):
+          capture=False, motion="addons", fit_reach=2000e3, width_rule="total", country=0.0, weighting="vertex", spread_rule="area", **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -125,7 +125,14 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
         if "angle" not in info:
             info["angle"] = [round(float(np.degrees(np.arccos(np.clip(X[k] @ c[k], -1, 1).min())))) for k in range(G) if len(groups[k]) == max(info["groups"])]
 
-        spread = [2 / max(np.mean(X[k] @ c[k]), 0.5) for k in range(G)]  # so the group's area grows at about 2 r
+        # So the group's area grows at about 2 r: the scaling's area growth at angle t from the center is 2 r cos t, and
+        # the mean of cos t over the group's area is the integral of the unit vector over it, along c, per its area.
+        if spread_rule == "area":
+            steradians = unit_areas(view) / R**2
+            spread = [2 / max(vectors[idx].sum(0) @ c[k] / max(steradians[idx].sum(), 1e-12), 0.5) for k, idx in enumerate(groups)]
+        else:
+            spread = [2 / max(np.mean(X[k] @ c[k]), 0.5) for k in range(G)]
+        info.setdefault("spread", np.array(spread))
         info.setdefault("centers", c)
 
         def scaling(k, q):  # the velocity of group k's own scaling at the unit vectors q
@@ -153,7 +160,7 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
             border = [cKDTree(p[shared & (vr == r)]) if (shared & (vr == r)).any() else None for r in range(n)]
             spread_u = np.ones(len(units))
             for u in np.unique(anchor):
-                spread_u[u] = 2 / max(np.mean(p[vertex_unit == u] @ centers[u]), 0.5)
+                spread_u[u] = 2 / max(vectors[u] @ centers[u] / max(ua[u] / R**2, 1e-12), 0.5)
             own_vertices = [np.flatnonzero(vertex_group == k) for k in range(G)]
             own_tree = [cKDTree(p[v]) for v in own_vertices]
             landmass_scaling = scaling

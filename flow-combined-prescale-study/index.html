@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), and the fit weighted by coast length (test 70). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), the fit weighted by coast length (test 70), and the growth factor averaged over area (test 71). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1323,6 +1323,18 @@
 <p class="caption">Vertex weighting and coast-length weighting</p>
 </div>
 <p><strong>Conclusion.</strong> Coast-length weighting removes most of the dependence on the number of vertices at 512 cells and part of it at 256. What remains at 256 was not traced; one other place counts vertices, the factor that corrects each landmass&#x27;s area growth for its angular size.</p>
+<h2>Test 71: the growth factor averaged over area</h2>
+<p><strong>Problem.</strong> Each landmass&#x27;s scaling is multiplied by a factor that corrects its area growth for its angular size. The factor averaged over vertices, so it depended on how finely the input is digitized (test 70).</p>
+<p><strong>Change.</strong> The mean is over the landmass&#x27;s area (<code>spread_rule=&quot;area&quot;</code>, now the default).</p>
+<p><strong>Test.</strong> US, coast-length weighting, with and without vertices added every 2 km west of 100 W (50,088 to 81,986), <code>run_spread.py</code>.</p>
+<p><strong>Result.</strong> The factor of the largest landmass is 2.061 over vertices and 2.042 over area, and over area it is identical with and without the extra vertices. Shapes, overlap and invalid geometries are unchanged. Movement of region centers caused by the extra vertices:</p>
+<table>
+<tr><th>Run</th><th>Median, 512 cells</th><th>Median, 256 cells</th></tr>
+<tr><td>Factor over vertices</td><td>25 km</td><td>13 km</td></tr>
+<tr><td>Factor over area</td><td>32 km</td><td>4 km</td></tr>
+<tr><td>Plain sphere mode</td><td>0 km</td><td>0 km</td></tr>
+</table>
+<p><strong>Conclusion.</strong> The factor no longer depends on the vertices. A smaller dependence remains in the scaling and fit (up to 63 km at 512 cells) and was not traced; plain sphere mode has none. The world map was not run.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>

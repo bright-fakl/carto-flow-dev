@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), and the fit weighted by coast length (test 70). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), the fit weighted by coast length (test 70), and the growth factor averaged over area (test 71). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1961,4 +1961,27 @@ coast vertices are used in place of every fourth.
 **Conclusion.** Coast-length weighting removes most of the dependence on the number of vertices at 512 cells and part of it
 at 256. What remains at 256 was not traced; one other place counts vertices, the factor that corrects each landmass's area
 growth for its angular size.
+
+## Test 71: the growth factor averaged over area
+
+**Problem.** Each landmass's scaling is multiplied by a factor that corrects its area growth for its angular size. The factor
+averaged over vertices, so it depended on how finely the input is digitized (test 70).
+
+**Change.** The mean is over the landmass's area (`spread_rule="area"`, now the default).
+
+**Test.** US, coast-length weighting, with and without vertices added every 2 km west of 100 W (50,088 to 81,986),
+`run_spread.py`.
+
+**Result.** The factor of the largest landmass is 2.061 over vertices and 2.042 over area, and over area it is identical with
+and without the extra vertices. Shapes, overlap and invalid geometries are unchanged. Movement of region centers caused by
+the extra vertices:
+
+| Run | Median, 512 cells | Median, 256 cells |
+| --- | --- | --- |
+| Factor over vertices | 25 km | 13 km |
+| Factor over area | 32 km | 4 km |
+| Plain sphere mode | 0 km | 0 km |
+
+**Conclusion.** The factor no longer depends on the vertices. A smaller dependence remains in the scaling and fit (up to
+63 km at 512 cells) and was not traced; plain sphere mode has none. The world map was not run.
 
