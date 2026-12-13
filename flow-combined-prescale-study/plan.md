@@ -36,7 +36,7 @@ in 3.1.
 | Caller | Change |
 | --- | --- |
 | Voronoi pre-morph | `VoronoiOptions.prescale_components` fills `"prescale"` when the field is unset; after a `"flow"` pre-morph, skip Voronoi's own pre-scaling |
-| Ladder of grids | `"prescale"` runs on the first level only, as today; `"flow"` runs on every level with the components of the input |
+| Ladder of grids | `"prescale"` runs on the first level only, as today; `"flow"` runs on every level with the components of the input. Its rates come from the area still missing, so it fades out by itself once the components have their size |
 | Tiles layout pre-morph | passes `MorphOptions` through; none |
 | `VoronoiOptions.prescale_components`, `pre_scale` of the symbol layouts | scale without a morph; unchanged |
 
@@ -50,20 +50,26 @@ field; unequal ones make its growth differ from the input by direction, which th
 Regions are never split in the output. Each polygon belongs to a component:
 
 1. A polygon that touches another region belongs to that neighbor's landmass.
-2. A polygon that touches nothing stays with the largest polygon of its region.
+2. The other polygons of a region are linked when the gap between two of them is below a cut-off, so that a string of
+   islands holds together link by link. A linked set that holds the region's largest polygon, or reaches another
+   landmass through rule 1, belongs there; any other set is a component of its own.
 3. A separate landmass smaller than the blend width squared also stays with the largest polygon.
 
 This is done automatically, without an option or a warning; the result shows the components. The rule tried in tests 33
 to 38 (every polygon larger than the blend width squared) is rejected: it splits Canada into 10 components and Alaska
 into 12, which scales islands separately. The new rule splits 6 countries of the world map, each along a real landmass
 boundary (France and French Guiana, Northern Ireland with Ireland, Tierra del Fuego with Chile). It has not been run in a
-morph. A far overseas part that touches nothing is scaled with its region's mainland.
+morph. The cut-off is a multiple of the blend width. On the world map, by the gaps between a country's own polygons, a
+cut-off of 500 km separates Svalbard, Alaska and French Guiana (the last two also by rule 1), and 1000 km only French
+Guiana. A set that separates close by still rides along.
 
-## Warning for `prescale`
+## Overlap warning, and growth on the sphere
 
-Flat pre-scaling grows and shrinks components and can make them overlap (64.6% of the area on the world map, test 1). On
-the sphere only shrinking components are scaled, but a shrinking component can still move onto one that lies inside its
-bend. So: measure the overlap between components after pre-scaling and warn. This is independent of the rest.
+Flat pre-scaling grows and shrinks components and can make them overlap (64.6% of the area on the world map, test 1).
+The sphere pre-scaling only shrinks, which does not rule overlap out: a shrinking component can move onto one that lies
+inside its bend. So both measure the overlap between components after pre-scaling and warn. With the warning, the
+sphere can grow components too, as the plane does. A point cannot pass the point opposite the center, so a growth that
+would take it there raises an error.
 
 ## Code
 
@@ -124,4 +130,5 @@ input along.
 
 1. One `component_scaling` field in place of `prescale_components`, in 3.0.0.
 2. `"flow"` in 3.1, so that it does not hold up 3.0.0.
-3. The overlap warning and the polygon rule for `"prescale"` as their own pull request before 3.0.0.
+3. The overlap warning, growth on the sphere and the polygon rule for `"prescale"` as their own pull request before
+   3.0.0.
