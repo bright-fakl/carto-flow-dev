@@ -18,6 +18,7 @@ FWIDTH = None  # width of the dissimilarity field, if not that of the blending
 TAU = 1.0  # difference in log size change at which the morph takes over
 CAP = None  # bound c on the log size change that enters the field: c * tanh(change / c)
 GRID = 256  # cells along the long side of the grid
+GRIDFIELD = False  # evaluate the blended scaling (and push) on the grid, to be added to the morph's field
 FIXED = None  # one share everywhere, instead of the field
 SCALE = 1.0  # 0: morph field only
 SUM = False  # add the localized scaling fields instead of averaging them
@@ -80,6 +81,7 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
         return share, time.perf_counter() - t1
 
     share, field_seconds = field_of(Xu, list(geoms))
+    grid_seconds = 0.0
     nv = np.bincount(back[:n_land], minlength=len(Xu))  # to average the share over each region's vertices
     region = np.repeat(np.arange(n), counts)
     share_r = np.bincount(region, weights=share[back[:n_land]], minlength=n) / counts
@@ -173,6 +175,24 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
                 own_field[mine] = (e[k] - 1) * (Xu[mine] - c[k]) + drift[k]
                 den[i] += w[i]
             move = ((1 - share)[:, None] * num / den[:, None])[back]
+            if GRIDFIELD:  # the same weighted average as a function of position, then interpolated at the points
+                t1 = time.perf_counter()
+                nodes = np.column_stack([grid.X.ravel(), grid.Y.ravel()])
+                total, weight = np.zeros_like(nodes), np.zeros(len(nodes))
+                for k, idx in enumerate(groups):
+                    coast = X[bsl[k]]
+                    lo, hi = coast.min(0) - Dc, coast.max(0) + Dc
+                    i = np.flatnonzero(((nodes >= lo) & (nodes <= hi)).all(1))
+                    d = cKDTree(coast).query(nodes[i], distance_upper_bound=Dc)[0]
+                    w = np.exp(-(d / (0.773 * ell_ * WIDTH)) ** 2)
+                    land = compute_density_field_from_geometries([cur[j] for j in idx], areas[list(idx)], grid, 0.0).ravel()
+                    w[land[i] > 0.5] = 1
+                    total[i] += w[:, None] * ((e[k] - 1) * (nodes[i] - c[k]) + drift[k])
+                    weight[i] += w
+                field = total / np.maximum(weight, 0.5)[:, None]
+                at = [(X[:, 1] - grid.y_coords[0]) / grid.dy, (X[:, 0] - grid.x_coords[0]) / grid.dx]
+                move = np.column_stack([map_coordinates(field[:, j].reshape(grid.X.shape), at, order=1, mode="nearest") for j in (0, 1)])
+                grid_seconds += time.perf_counter() - t1
             if tau is not None:
                 diff = ((free / den[:, None] - own_field) ** 2).sum(1)
                 mag = (own_field**2).sum(1)
@@ -181,5 +201,5 @@ def combined_morph(geometries, values, groups, *, ell=0.01, cut=30, p=4.0, push=
         X = X + inner + move
 
     out = list(shapely.from_ragged_array(gtype, best[2], offsets))
-    return out, dict(iterations=it + 1, best_iteration=best[1], converged=best[0] < 1, alpha=alpha.round(2), group_steps=n_group, hist=hist, share=share_r, field_seconds=field_seconds, max_err=best[3], mean_err=best[4],
+    return out, dict(iterations=it + 1, best_iteration=best[1], converged=best[0] < 1, alpha=alpha.round(2), group_steps=n_group, hist=hist, share=share_r, field_seconds=field_seconds, grid_seconds=grid_seconds, max_err=best[3], mean_err=best[4],
                      seconds=time.perf_counter() - t0)

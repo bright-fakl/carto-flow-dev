@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-12 23:20
+date: 2026-12-13 00:05
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -734,6 +734,44 @@ squares are then pinched at their facing edges (shape 0.83 to 0.88), though they
 **Conclusion.** Partly confirmed for the combs, refuted for the squares. Being close to another group does not tell
 whether that land is boxed in. Test 24 does better on both.
 
+## Test 26: the blended scaling and push as a field on the grid
+
+**Test.** The weighted average of the groups' scalings, including the push, is evaluated at the grid cells and
+interpolated at the points, instead of being computed at each point. Squares and combs at widths x1 and x4, US and world
+at x1.
+
+**Result.** The same results: the world map converges in 135 iterations either way with the same shapes and gaps, and
+the squares and combs at x4 agree. At x1 on the combs, whose gaps are narrower than a cell, one or two regions become
+invalid. The prototype's grid version is slower (240 s against 35 s on the world map), almost all of it in unoptimized
+distance queries.
+
+**Conclusion.** Confirmed. The candidate can be one field added to the morph's, which also moves water and other layers.
+
+## Test 27: a coast scaling field for Canada and Russia
+
+**Hypothesis.** A region's own scaling, strong on its coast and fading to nothing at its land borders, keeps the shape of
+the parts far from neighbors.
+
+**Test.** Test 17's B with push on the world map, plus a scaling field for Canada and for Russia, at full strength 500 or
+1500 km from the land borders, about the country's center or each polygon about its own.
+
+**Result.** Shape scores of the mainland (largest polygon):
+
+| Variant | Canada | Russia | US | Greenland (whole) | Invalid |
+| --- | --- | --- | --- | --- | --- |
+| No region field | 0.10 | 0.14 | 0.74 | 0.73 | 1 |
+| 500 km, each island about its own center | 0.38 | 0.25 | 0.76 | 0.26 | 9 |
+| 1500 km, each island about its own center | 0.34 | 0.20 | 0.75 | 0.20 | 5 |
+| 1500 km, about the country center | 0.13 | 0.20 | 0.72 | 0.37 | 6 |
+
+About the country center the far islands are dragged inward and tangle. The 500 km run of that kind did not finish in
+10 minutes.
+
+![Canada and Russia without and with their own coast field](region.png)
+
+**Conclusion.** Confirmed with each island about its own center: Canada keeps a recognizable mainland instead of a
+thread. Greenland is damaged, presumably because Canada's field reaches it, and more regions are invalid.
+
 ## Where this stands
 
 - **Candidate:** blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24).
@@ -792,6 +830,7 @@ figure: elastic_rot.png — Test 22: stiffness-weighted solve.
 figure: elastic_blend.png — Test 23: stiff solve with the blend's strain.
 figure: push_width.png — Test 24: push apart with wide blends.
 figure: elastic_land.png — Test 25: stiffer land next to another group.
+figure: region.png — Test 27: coast scaling fields for Canada and Russia.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.
