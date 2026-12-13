@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-12 21:25
+date: 2026-12-12 22:20
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -664,6 +664,29 @@ morph acts on them.
 **Conclusion.** Confirmed. This corrects tests 17 and 19: B does not crush the combs when the blend is wide enough, and
 the current fields can put the change at the base. Not yet run at these widths on the US or the world map.
 
+## Test 22: one velocity field from a stiffness-weighted fit of the strain
+
+**Hypothesis.** A single field on the grid whose land is stiff and wants uniform growth, and whose water is soft, moves
+groups apart without a separate push, since only the gradients of the scaling are prescribed.
+
+**Test.** Each iteration solves for `v` minimizing `sum k |strain(v) - wanted|^2` on a staggered grid (sparse direct
+solve). Variants: the same stiffness everywhere; water 100 or 10,000 times softer than land; stiff narrow channels;
+boxed-in land asking for no change; and a penalty on rotation. 256 cells.
+
+**Result.**
+
+- The same stiffness everywhere is the morph (squares' shape 0.82), which the morph's FFT solves in milliseconds.
+- Squares, soft water: each stays square (1.0) and they move apart by themselves.
+- Combs, soft water: the pair curls, one growing and one shrinking, since bending costs little strain. The rotation
+  penalty stops it, and the result then looks like the morph: the teeth of one comb widen, the other's become thin.
+- A solve takes about 1 s at 256 cells; with the rotation penalty at full weight the two velocity components decouple and
+  it takes 0.4 to 0.55 s. An earlier run at 512 cells took 6 to 12 s per solve. Not measured at 1024.
+
+![Stiffness-weighted solve on squares and combs](elastic_rot.png)
+
+**Conclusion.** Confirmed for separate groups. Refuted for interlocking ones: every part of a region asks for the same
+growth and the misfit is shared by teeth and base. Blended scaling with a wide blend (test 21) does better on the combs.
+
 ## Where this stands
 
 - **World map:** scaling each group, a least-squares translation per group with the input gap as a floor, and the morph
@@ -717,6 +740,7 @@ figure: ls_small.png — Test 18: blended fields against least-squares translati
 figure: room.png — Test 19: uneven source on squares and combs.
 figure: ls_world.png — Test 20: world with least-squares translations.
 figure: cancel.png — Test 21: combs at several blend widths.
+figure: elastic_rot.png — Test 22: stiffness-weighted solve.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

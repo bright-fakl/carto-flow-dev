@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-12 21:25</dd>
+<dt>Created</dt><dd>2026-12-12 22:20</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -505,6 +505,16 @@
 <p class="caption">Test 21: combs at several blend widths.</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed. This corrects tests 17 and 19: B does not crush the combs when the blend is wide enough, and the current fields can put the change at the base. Not yet run at these widths on the US or the world map.</p>
+<h2>Test 22: one velocity field from a stiffness-weighted fit of the strain</h2>
+<p><strong>Hypothesis.</strong> A single field on the grid whose land is stiff and wants uniform growth, and whose water is soft, moves groups apart without a separate push, since only the gradients of the scaling are prescribed.</p>
+<p><strong>Test.</strong> Each iteration solves for <code>v</code> minimizing <code>sum k |strain(v) - wanted|^2</code> on a staggered grid (sparse direct solve). Variants: the same stiffness everywhere; water 100 or 10,000 times softer than land; stiff narrow channels; boxed-in land asking for no change; and a penalty on rotation. 256 cells.</p>
+<p><strong>Result.</strong></p>
+<ul><li>The same stiffness everywhere is the morph (squares&#x27; shape 0.82), which the morph&#x27;s FFT solves in milliseconds.</li><li>Squares, soft water: each stays square (1.0) and they move apart by themselves.</li><li>Combs, soft water: the pair curls, one growing and one shrinking, since bending costs little strain. The rotation penalty stops it, and the result then looks like the morph: the teeth of one comb widen, the other&#x27;s become thin.</li><li>A solve takes about 1 s at 256 cells; with the rotation penalty at full weight the two velocity components decouple and it takes 0.4 to 0.55 s. An earlier run at 512 cells took 6 to 12 s per solve. Not measured at 1024.</li></ul>
+<div class="figure">
+<img src="elastic_rot.png" alt="Stiffness-weighted solve on squares and combs">
+<p class="caption">Test 22: stiffness-weighted solve.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed for separate groups. Refuted for interlocking ones: every part of a region asks for the same growth and the misfit is shared by teeth and base. Blended scaling with a wide blend (test 21) does better on the combs.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>World map:</strong> scaling each group, a least-squares translation per group with the input gap as a floor, and the morph within groups (test 20), converges in about 150 iterations without overlap, touching neighbors or invalid regions, and keeps isolated land. No blending and no contact solver.</li><li><strong>Interlocking groups:</strong> least-squares translations pull them apart (test 18). Blended scaling with a wide blend keeps them interlocked and puts the change at the base (test 21); it is not yet tested at that width on the US or world map.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
