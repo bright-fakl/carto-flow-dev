@@ -931,6 +931,23 @@
 <p class="caption">Buffers, US</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed for Alaska, at the cost of the neighbors.</p>
+<h2>Test 52: what velocity field an outline gives, and a disk as the outline</h2>
+<p><strong>Hypothesis.</strong> The field of a large outline approaches a scaling of the landmass. A uniform region gives an even contraction only if it is a disk; an elongated one contracts more across than along.</p>
+<p><strong>Test.</strong> A linear field is fitted to the initial velocity on Alaska&#x27;s land; a scaling has no residual and contracts evenly along both axes. US at 512 cells with Alaska&#x27;s outline: none, its convex hull, the hull plus 600 km, the smallest disk around it, and the disk with the density smoothed by 100 km. The other states keep their hulls. <code>run_hull_field.py</code>.</p>
+<table>
+<tr><th>Alaska&#x27;s outline</th><th>Contraction, ratio of the two axes (1: even)</th><th>Non-linear part of the field</th><th>Alaska&#x27;s shape score</th><th>Arm length (3.1 before)</th><th>Contiguous states&#x27; score</th></tr>
+<tr><td>none</td><td>0.78</td><td>41%</td><td>0.03</td><td>20.0</td><td>0.72</td></tr>
+<tr><td>hull</td><td>0.70</td><td>16%</td><td>0.49</td><td>11.7</td><td>0.72</td></tr>
+<tr><td>hull + 600 km</td><td>0.74</td><td>7%</td><td>0.56</td><td>4.6</td><td>0.69</td></tr>
+<tr><td>disk</td><td>0.91</td><td>1%</td><td>0.87</td><td>3.1</td><td>0.71</td></tr>
+<tr><td>disk, smoothed</td><td>0.91</td><td>1%</td><td>0.81</td><td>3.2</td><td>0.71</td></tr>
+</table>
+<p>All converge.</p>
+<div class="figure">
+<img src="outline_disk.png" alt="Disk outline">
+<p class="caption">Disk outline</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed. With a disk the field on Alaska is close to a scaling, and Alaska keeps its shape. Smoothing does not help here. Alaska is far from all other land; a map with landmasses close together is not tested.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
