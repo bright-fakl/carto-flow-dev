@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-12 19:15
+date: 2026-12-12 20:05
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -577,6 +577,35 @@ On the synthetic cases and the US the push changes little: B still crushes the c
 overlap, gaps open and isolated land kept. The push counters only the scaling, not the morph, and does not help where
 groups interlock. Canada and Russia are unchanged.
 
+## Test 18: least-squares translations instead of blending
+
+**Hypothesis.** A weighted average of two scaling fields pushes too little and deforms the facing coasts. Giving each
+group a rigid translation, chosen for all groups together so that the sea between them does not close, separates them
+without deforming them.
+
+**Test.** Each group moves by `v(x) = s (x - c) + t`, plus the morph. No blending. For pairs of points on facing
+outlines, the change of the gap (including the morph's) is penalized only where the gap closes; a point inside the other
+group is pushed out. The translations are the weighted least-squares solution, with a small cost per unit area for
+translating. "Full": the morph delivers every region's whole change. "Within": the morph delivers only what scaling does
+not. "Free scaling": `s` is also solved for, between none and the target, and the morph takes the rest.
+
+**Result.** On two squares of width 2, 0.5 apart, both growing 1.5 times, the solve gives the hand-calculated
+translations (0.5 to hold the gap, 0.625 to grow it with the squares).
+
+![Two close squares and the combs, blended fields against least squares](ls_small.png)
+
+- Close squares (0.01 apart): no overlap, the gap stays 0.01.
+- Combs, full and within: the two combs are pulled out of each other. No overlap; in "within" each comb keeps its exact
+  shape.
+- Combs, free scaling: they stay interlocked, the scaling is handed to the morph, and the result looks like a plain
+  morph. They touch, with 0.03% overlap at gap 0.02.
+
+Three details were needed: penalize only closing (penalizing every change averaged in side points and pushed too
+little), measure the gap to the outline and not to its sample points, and bound `s` inside the solve.
+
+**Conclusion.** Confirmed on the squares and combs. Not yet run on closed interlocks (island in a bay, nested rings),
+where nothing can be pulled out, on the US or on the world map.
+
 ## Where this stands
 
 - **World map:** scaling with the morph within groups, plus pushing groups apart (test 17), on a 1024-cell grid,
@@ -625,6 +654,7 @@ figure: gfield_combs.png — Test 15: combs with the spatial field.
 figure: grid_world.png — Test 16: world on the 1024-cell grid, with and without the field.
 figure: push_world.png — Test 17: world with and without the push apart.
 figure: push_small.png — Test 17: synthetic cases with and without the push apart.
+figure: ls_small.png — Test 18: blended fields against least-squares translations.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

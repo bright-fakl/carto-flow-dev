@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-12 19:15</dd>
+<dt>Created</dt><dd>2026-12-12 20:05</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -459,6 +459,17 @@
 <p class="caption">Test 17: synthetic cases with and without the push apart.</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed on the world map. B with the push is the best world result so far: converged, almost no overlap, gaps open and isolated land kept. The push counters only the scaling, not the morph, and does not help where groups interlock. Canada and Russia are unchanged.</p>
+<h2>Test 18: least-squares translations instead of blending</h2>
+<p><strong>Hypothesis.</strong> A weighted average of two scaling fields pushes too little and deforms the facing coasts. Giving each group a rigid translation, chosen for all groups together so that the sea between them does not close, separates them without deforming them.</p>
+<p><strong>Test.</strong> Each group moves by <code>v(x) = s (x - c) + t</code>, plus the morph. No blending. For pairs of points on facing outlines, the change of the gap (including the morph&#x27;s) is penalized only where the gap closes; a point inside the other group is pushed out. The translations are the weighted least-squares solution, with a small cost per unit area for translating. &quot;Full&quot;: the morph delivers every region&#x27;s whole change. &quot;Within&quot;: the morph delivers only what scaling does not. &quot;Free scaling&quot;: <code>s</code> is also solved for, between none and the target, and the morph takes the rest.</p>
+<p><strong>Result.</strong> On two squares of width 2, 0.5 apart, both growing 1.5 times, the solve gives the hand-calculated translations (0.5 to hold the gap, 0.625 to grow it with the squares).</p>
+<div class="figure">
+<img src="ls_small.png" alt="Two close squares and the combs, blended fields against least squares">
+<p class="caption">Test 18: blended fields against least-squares translations.</p>
+</div>
+<ul><li>Close squares (0.01 apart): no overlap, the gap stays 0.01.</li><li>Combs, full and within: the two combs are pulled out of each other. No overlap; in &quot;within&quot; each comb keeps its exact shape.</li><li>Combs, free scaling: they stay interlocked, the scaling is handed to the morph, and the result looks like a plain morph. They touch, with 0.03% overlap at gap 0.02.</li></ul>
+<p>Three details were needed: penalize only closing (penalizing every change averaged in side points and pushed too little), measure the gap to the outline and not to its sample points, and bound <code>s</code> inside the solve.</p>
+<p><strong>Conclusion.</strong> Confirmed on the squares and combs. Not yet run on closed interlocks (island in a bay, nested rings), where nothing can be pulled out, on the US or on the world map.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>World map:</strong> scaling with the morph within groups, plus pushing groups apart (test 17), on a 1024-cell grid, converges in 135 iterations with almost no overlap, keeps sea gaps and isolated land, and needs no contact solver.</li><li><strong>Interlocking groups:</strong> the combs are crushed by that loop. The full morph plus full scaling fields (test 12) with a wider blend handles them better, at the cost of thinning isolated land.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
