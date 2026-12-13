@@ -20,7 +20,7 @@ from carto_flow.flow_cartogram.sphere_rings import SphereRings, _ring_areas, _un
 ELL, SPACING = 0.02, 0.0025
 
 
-def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, **options):
+def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, strength=1.0, **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -80,8 +80,8 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
             src, rate = ratio - 1, 0.5 * (group_ratio - 1)
         else:
             share = np.bincount(unit_region, weights=fraction * np.log(group_ratio)[group_of], minlength=n)
-            src = np.where(values > 0, np.log(np.maximum(ratio, 1e-12)) - share, 0.0)
-            rate = 0.5 * np.log(group_ratio)
+            src = np.where(values > 0, np.log(np.maximum(ratio, 1e-12)) - strength * share, 0.0)
+            rate = 0.5 * strength * np.log(group_ratio)
         rho, mask = density0(self, src * areas, 0.0, grid)
         state.update(rings=self, areas=areas, A=A, rate=rate, mask=mask, grid=grid)
         return rho, mask

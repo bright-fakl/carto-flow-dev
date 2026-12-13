@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-13 12:40</dd>
+<dt>Created</dt><dd>2026-12-13 13:30</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -729,6 +729,28 @@
 <p class="caption">Test 37: polygon groups and riding along on the flat world map.</p>
 </div>
 <p><strong>Conclusion.</strong> Both carry over to the flat map. South America is no longer stretched, and Canada, Argentina and Australia improve. Southern Africa is drawn narrower than in the library&#x27;s result although its score is about the same; the cause is not traced. Antarctica loses shape when its polygons form separate groups.</p>
+<h2>Test 38: scaling strength 0.5, North America and the US</h2>
+<p><strong>Test.</strong> The strength is the share of each group&#x27;s size change that the scaling does; the morph does the rest (test 17&#x27;s control, now with the log input, groups of polygons and riding along, reach 10.6 blend widths). World map flat and on the sphere at 1 and 0.5; North America alone and the US at 0 (the library), 0.5 and 1.</p>
+<p><strong>Result.</strong> All runs converge.</p>
+<table>
+<tr><th></th><th>Library</th><th>Strength 0.5</th><th>Strength 1</th></tr>
+<tr><td>Americas on the flat world map, north-south / east-west extent</td><td>0.84 / 0.69</td><td>0.73 / 0.72</td><td>0.61 / 0.60</td></tr>
+<tr><td>World: Australia / Greenland / Argentina</td><td>0.32 / 0.00 / 0.52</td><td>0.61 / 0.32 / 0.63</td><td>0.95 / 0.69 / 0.75</td></tr>
+<tr><td>North America: Greenland / Cuba</td><td>0.00 / 0.39</td><td>0.22 / 0.56</td><td>0.81 / 0.83</td></tr>
+<tr><td>North America: Canada / USA / Mexico</td><td>0.26 / 0.74 / 0.58</td><td>0.24 / 0.75 / 0.59</td><td>0.23 / 0.76 / 0.60</td></tr>
+<tr><td>US: Alaska / Hawaii</td><td>0.00 / 0.86</td><td>0.36 / 0.92</td><td>0.78 / 0.97</td></tr>
+<tr><td>US: Texas / California / Michigan</td><td>0.69 / 0.55 / 0.77</td><td>0.69 / 0.54 / 0.77</td><td>0.69 / 0.53 / 0.76</td></tr>
+</table>
+<p>Shape scores, 1 is unchanged. Extents are relative to the input.</p>
+<div class="figure">
+<img src="half_world.png" alt="World flat and on the sphere">
+<p class="caption">Test 38: scaling strength 0.5 on the world map.</p>
+</div>
+<div class="figure">
+<img src="half_regions.png" alt="North America and the US">
+<p class="caption">North America and the US</p>
+</div>
+<p><strong>Conclusion.</strong> Strength 0.5 trades shape for extent roughly half way. Within one landmass the strength changes next to nothing: Canada in North America and the contiguous states of the US come out the same at every strength and as in the library&#x27;s result. The scaling only acts on a landmass&#x27;s total size, so thinning inside a landmass is the morph&#x27;s.</p>
 <h2>Where this stands</h2>
 <p><strong>Starting point:</strong> (test 31 shows it in the library&#x27;s loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses whose coasts would collide are pushed apart, and the morph moves area only between the regions of a landmass, on a 1024-cell grid (tests 17, 24, 30). It converges on the US and world maps, keeps sea gaps and isolated land, and keeps separate shapes apart without distorting them. It needs no special solver.</p>
 <p><strong>Known limits</strong></p>

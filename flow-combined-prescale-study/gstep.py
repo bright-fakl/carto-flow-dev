@@ -21,7 +21,7 @@ ELL, CUT, SPACING = 0.02, 30, 0.0025
 METHOD, CHECK = "cut", False
 
 
-def morph(geometries, values, groups, source="log", by_polygon=False, follow=None, **options):
+def morph(geometries, values, groups, source="log", by_polygon=False, follow=None, strength=1.0, **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     L = math.sqrt(shapely.area(geoms).sum())
@@ -81,8 +81,8 @@ def morph(geometries, values, groups, source="log", by_polygon=False, follow=Non
             rate = 0.5 * (group_ratio - 1)
         else:
             share = np.bincount(unit_region, weights=fraction * np.log(group_ratio)[group_of], minlength=n)
-            src = np.where(values > 0, np.log(np.maximum(ratio, 1e-12)) - share, 0.0)
-            rate = 0.5 * np.log(group_ratio)
+            src = np.where(values > 0, np.log(np.maximum(ratio, 1e-12)) - strength * share, 0.0)
+            rate = 0.5 * strength * np.log(group_ratio)
         rho, mask = raster(cur, src * areas, grid, 0.0, return_geometry_mask=True)
         state.update(cur=cur, areas=areas, A=A, rate=rate, grid=grid)
         return rho, mask

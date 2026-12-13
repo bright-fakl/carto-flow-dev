@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 12:40
+date: 2026-12-13 13:30
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -1021,6 +1021,33 @@ along.
 Australia improve. Southern Africa is drawn narrower than in the library's result although its score is about the same;
 the cause is not traced. Antarctica loses shape when its polygons form separate groups.
 
+## Test 38: scaling strength 0.5, North America and the US
+
+**Test.** The strength is the share of each group's size change that the scaling does; the morph does the rest (test
+17's control, now with the log input, groups of polygons and riding along, reach 10.6 blend widths). World map flat and on
+the sphere at 1 and 0.5; North America alone and the US at 0 (the library), 0.5 and 1.
+
+**Result.** All runs converge.
+
+| | Library | Strength 0.5 | Strength 1 |
+| --- | --- | --- | --- |
+| Americas on the flat world map, north-south / east-west extent | 0.84 / 0.69 | 0.73 / 0.72 | 0.61 / 0.60 |
+| World: Australia / Greenland / Argentina | 0.32 / 0.00 / 0.52 | 0.61 / 0.32 / 0.63 | 0.95 / 0.69 / 0.75 |
+| North America: Greenland / Cuba | 0.00 / 0.39 | 0.22 / 0.56 | 0.81 / 0.83 |
+| North America: Canada / USA / Mexico | 0.26 / 0.74 / 0.58 | 0.24 / 0.75 / 0.59 | 0.23 / 0.76 / 0.60 |
+| US: Alaska / Hawaii | 0.00 / 0.86 | 0.36 / 0.92 | 0.78 / 0.97 |
+| US: Texas / California / Michigan | 0.69 / 0.55 / 0.77 | 0.69 / 0.54 / 0.77 | 0.69 / 0.53 / 0.76 |
+
+Shape scores, 1 is unchanged. Extents are relative to the input.
+
+![World flat and on the sphere](half_world.png)
+
+![North America and the US](half_regions.png)
+
+**Conclusion.** Strength 0.5 trades shape for extent roughly half way. Within one landmass the strength changes next to
+nothing: Canada in North America and the contiguous states of the US come out the same at every strength and as in the
+library's result. The scaling only acts on a landmass's total size, so thinning inside a landmass is the morph's.
+
 ## Where this stands
 
 **Starting point:** (test 31 shows it in the library's loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
@@ -1097,6 +1124,7 @@ figure: sphere.png — Test 33: the component flow on the sphere.
 figure: africa.png — Test 34: southern Africa with the two scaling fields on the sphere.
 figure: follow.png — Test 36: nearby landmasses riding along.
 figure: flat_follow.png — Test 37: polygon groups and riding along on the flat world map.
+figure: half_world.png — Test 38: scaling strength 0.5 on the world map.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

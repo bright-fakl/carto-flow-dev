@@ -10,13 +10,14 @@ from carto_flow.flow_cartogram.sphere_rings import _unit
 
 source = sys.argv[1]
 by_polygon = "poly" in sys.argv[2:]
+strength = next((float(a[8:]) for a in sys.argv[2:] if a.startswith("strength")), 1.0)
 keep = "keep" in sys.argv[2:]
 follow = next((float(a[6:]) * 1e3 for a in sys.argv[2:] if a.startswith("follow")), None)  # followNNNN: reach in km
 df = load_world()
 names = list(df["name"].values)
 plane = to_plane(df)
 cart, inp, info = gsphere.morph(list(plane.geometry.values), df["pop_est"].values.astype(float), source=source, grid=1024,
-                                n_iter=2000, by_polygon=by_polygon, shape_keeping=keep, follow=follow)
+                                n_iter=2000, strength=strength, by_polygon=by_polygon, shape_keeping=keep, follow=follow)
 out = list(cart.get_geometry())
 before, after = from_plane(inp), from_plane(out)
 
@@ -54,4 +55,4 @@ print(f"{source:5s} {str(cart.status).split('.')[-1]} it {cart.last.iteration} m
       f"invalid {sum(not x.is_valid for x in out)} touching {sum(d1[p] < 30 for p in near)}/{len(near)} " + " ".join(f"{k} gap {v:.0f} km (input {d0[tuple(sorted((big, next(i for i, idx in enumerate(groups) if names.index(k) in idx))))]:.0f})" for k, v in gap.items()))
 print(f"{source:5s} shapes {shape}")
 print(f"{source:5s} seconds {info['seconds']:.0f}, scaling field {info['field_seconds']:.0f}; groups {len(info['groups'])}, largest {info['groups'][0]} regions, farthest point {info.get('angle')} degrees from its center", flush=True)
-pickle.dump((list(before), list(after)), open(f"sphere_{source}{'_poly' if by_polygon else ''}{'_keep' if keep else ''}{f'_follow{follow / 1e3:.0f}' if follow else ''}.pkl", "wb"))
+pickle.dump((list(before), list(after)), open(f"sphere_{source}{'_poly' if by_polygon else ''}{'_keep' if keep else ''}{f'_follow{follow / 1e3:.0f}' if follow else ''}{f'_strength{strength:g}' if strength != 1 else ''}.pkl", "wb"))
