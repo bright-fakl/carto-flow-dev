@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), and what a density cannot carry of that field (test 65). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1221,12 +1221,45 @@
 <p class="caption">Morphs, US</p>
 </div>
 <p><strong>Conclusion.</strong> Refuted. Removing the push changes the difference little. It comes mainly from the fade-out of the scaling around land that is not round: a density says only how much area each cell must gain or lose, and the solver moves it with the field that has no rotation, which for elongated land is not a uniform scaling. That part carries much of the shape keeping. The push matters little here; riding along matters.</p>
+<h2>Test 66: one fit of the landmasses&#x27; motions in place of push and riding along</h2>
+<p><strong>Hypothesis.</strong> Push and riding along are both choices of how each landmass moves rigidly while it scales. One rule can make that choice: the water between facing coasts stretches no more than the land around it.</p>
+<p><strong>Test.</strong> Each landmass scales about its center and gets one rigid rotation of the sphere. All rotations come from one linear least-squares problem (3 unknowns per landmass): between facing coast points the relative velocity should equal the area-weighted rate of the two landmasses times their separation, counted per unit of gap, small landmasses following large ones. Each landmass is also held in place as strongly as a coast one reach away would hold it. One length, the reach. Replaces the push and riding along of the sphere prototype; scaling and blend unchanged. <code>run_motion.py</code>.</p>
+<p><strong>Result, 512 cells.</strong></p>
+<table>
+<tr><th>World</th><th>Alaska</th><th>Greenland</th><th>Australia</th><th>Japan</th><th>Antarctica</th><th>Time</th><th>Gaps closed</th></tr>
+<tr><td>Push and riding along</td><td>0.18</td><td>0.46</td><td>0.91</td><td>0.53</td><td>0.46</td><td>24 s</td><td>2 of 20</td></tr>
+<tr><td>Fit, reach 2000 km</td><td>0.63</td><td>0.65</td><td>0.90</td><td>0.55</td><td>0.85</td><td>37 s</td><td>2 of 20</td></tr>
+<tr><td>Fit, reach 500 km</td><td>0.01</td><td>0.65</td><td>0.80</td><td>0.50</td><td>0.94</td><td>24 s</td><td>2 of 20</td></tr>
+</table>
+<table>
+<tr><th>US</th><th>Alaska</th><th>Hawaii</th><th>Florida</th><th>Time</th></tr>
+<tr><td>Push and riding along</td><td>0.69</td><td>0.37</td><td>0.65</td><td>8 s</td></tr>
+<tr><td>Fit, reach 2000 km</td><td>0.75</td><td>0.27</td><td>0.66</td><td>16 s</td></tr>
+<tr><td>Fit, reach 500 km</td><td>0.84</td><td>0.53</td><td>0.64</td><td>11 s</td></tr>
+<tr><td>Neither</td><td>0.04</td><td>0.54</td><td>0.63</td><td>8 s</td></tr>
+</table>
+<p>All converge, with no overlap. At 256 cells: with reach 2000 km the fit fails on the world and the US (a hole comes to enclose both poles); with 500 km it converges on the world (20 s) and not on the US. Push and riding along converge on the world and fail on the US at 256.</p>
+<div class="figure">
+<img src="motion_world_512.png" alt="One fit, world">
+<p class="caption">One fit, world</p>
+</div>
+<div class="figure">
+<img src="motion_us_512.png" alt="One fit, US">
+<p class="caption">One fit, US</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed at 512 cells: one rule replaces the two and keeps shapes at least as well. Not settled: the reach, the failures at 256 cells, the speed (unoptimized Python), and interlocking shapes, which were not run.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>
 </div><div class="figure">
 <img src="fieldmorph_world_256.png" alt="fieldmorph_world_256.png">
 <p class="caption">fieldmorph_world_256.png</p>
+</div><div class="figure">
+<img src="motion_us_256.png" alt="motion_us_256.png">
+<p class="caption">motion_us_256.png</p>
+</div><div class="figure">
+<img src="motion_world_256.png" alt="motion_world_256.png">
+<p class="caption">motion_world_256.png</p>
 </div><div class="figure">
 <img src="room_synthetic_512.png" alt="room_synthetic_512.png">
 <p class="caption">room_synthetic_512.png</p>

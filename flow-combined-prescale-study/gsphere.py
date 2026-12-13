@@ -36,7 +36,7 @@ def divergence(east, north):
 
 
 def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, strength=1.0, push=True, project=False,
-          capture=False, **options):
+          capture=False, motion="addons", fit_reach=2000e3, **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -127,7 +127,7 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
         # follow: a smaller group is also carried, rigidly, by what a larger group does at its facing coast. The weight
         # is the mean over the group's own coast of exp(-(distance / follow)^2), so one near point does not drag it.
         lead = np.zeros((G, 3))
-        if follow:
+        if follow and motion == "addons":
             S = [x[::4] for x in X]
             trees = [cKDTree(x) for x in S]
             low, high = np.array([x.min(0) for x in S]), np.array([x.max(0) for x in S])
@@ -149,6 +149,51 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
                 lead[k] = turn / max(total_w, 1.0)
                 lead[k] -= (lead[k] @ c[k]) * c[k]
             info["followed"] = lead
+
+        def fit_motions(X, c, A, rate, scaling, G):
+            # One least-squares fit instead of push and riding along. Every group scales about its center and may also
+            # move rigidly (a rotation of the sphere). Between facing coast points q (group a) and p (group b) the water
+            # should stretch as the surroundings do: v_b(p) - v_a(q) = R rho (p - q), rho the area-weighted rate of the two.
+            # The misfit counts per unit of gap (a strain), and less for coasts far apart.
+            S = [x[::4] for x in X]
+            trees = [cKDTree(x) for x in S]
+            N, g0 = np.zeros((3 * G, 3 * G)), width
+            rhs = np.zeros(3 * G)
+            low, high = np.array([x.min(0) for x in S]), np.array([x.max(0) for x in S])
+
+            def cross(u):  # matrices M with M w = w x u
+                M_ = np.zeros((len(u), 3, 3))
+                M_[:, 0, 1], M_[:, 0, 2], M_[:, 1, 2] = u[:, 2], -u[:, 1], u[:, 0]
+                M_[:, 1, 0], M_[:, 2, 0], M_[:, 2, 1] = -u[:, 2], u[:, 1], -u[:, 0]
+                return M_
+
+            for a in range(G):
+                for b in range(G):
+                    if a == b or np.linalg.norm(np.maximum(0, np.maximum(low[a] - high[b], low[b] - high[a]))) > chord(3 * fit_reach):
+                        continue
+                    d, j = trees[b].query(S[a], distance_upper_bound=chord(3 * fit_reach))
+                    hit = np.isfinite(d)
+                    if not hit.any():
+                        continue
+                    q, p_, gap = S[a][hit], S[b][j[hit]], 2 * R * np.arcsin(np.clip(d[hit] / 2, 0, 1))
+                    w = np.exp(-((gap / fit_reach) ** 2)) / (gap + g0) ** 2 / len(S[a])
+                    w *= A[a] * A[b] / (A[a] + A[b])  # small groups follow large ones
+                    rho_ab = (A[a] * rate[a] + A[b] * rate[b]) / (A[a] + A[b])
+                    e = scaling(b, p_) - scaling(a, q) - R * rho_ab * (p_ - q)
+                    Ja, Jb = -R * cross(q), R * cross(p_)
+                    for J1, i1 in ((Ja, a), (Jb, b)):
+                        rhs[3 * i1 : 3 * i1 + 3] -= np.einsum("n,nij,ni->j", w, J1, e)
+                        for J2, i2 in ((Ja, a), (Jb, b)):
+                            N[3 * i1 : 3 * i1 + 3, 3 * i2 : 3 * i2 + 3] += np.einsum("n,nij,nik->jk", w, J1, J2)
+            # Every group is also held in place, as strongly as a coast one reach away would hold it: coupling to
+            # neighbors much farther than that fades out. No spin about the group's center.
+            for k in range(G):
+                J = R * cross(S[k])
+                hold = A[k] * math.exp(-1) / (fit_reach + g0) ** 2 * np.einsum("nij,nik->jk", J, J) / len(S[k])
+                block = slice(3 * k, 3 * k + 3)
+                N[block, block] += hold + 10 * max(np.trace(N[block, block]), np.trace(hold)) * np.outer(c[k], c[k])
+            N += 1e-9 * max(np.trace(N) / (3 * G), 1e-30) * np.eye(3 * G)  # a landmass collapsed to nothing has no equations
+            return np.linalg.solve(N, rhs).reshape(G, 3)
 
         # push: a rotation for groups whose scalings would close the water between them
         omega = np.zeros((G, 3))
@@ -172,7 +217,10 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
                 ga -= (ga @ c[a])[:, None] * c[a]  # no spin about the group's center
                 gb -= (gb @ c[b])[:, None] * c[b]
                 rows[a, b] = (ga, gb, closing - 3.0 * np.maximum(gap - ell, 0))
-        for _ in range(10 if push else 0):
+        if motion == "fit":
+            rows, omega = {}, fit_motions(X, c, A, rate * np.asarray(spread), scaling, G)
+            info.setdefault("fit", (omega.copy(), np.asarray(A), c.copy()))
+        for _ in range(10 if push and motion == "addons" else 0):
             for (a, b), (ga, gb, ex) in rows.items():
                 v = ex + ga @ omega[a] - gb @ omega[b]
                 i = int(np.argmax(v))

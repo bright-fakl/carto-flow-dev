@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), and what a density cannot carry of that field (test 65). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1806,4 +1806,41 @@ and narrow straits were not measured.
 around land that is not round: a density says only how much area each cell must gain or lose, and the solver moves it with
 the field that has no rotation, which for elongated land is not a uniform scaling. That part carries much of the shape
 keeping. The push matters little here; riding along matters.
+
+## Test 66: one fit of the landmasses' motions in place of push and riding along
+
+**Hypothesis.** Push and riding along are both choices of how each landmass moves rigidly while it scales. One rule can make
+that choice: the water between facing coasts stretches no more than the land around it.
+
+**Test.** Each landmass scales about its center and gets one rigid rotation of the sphere. All rotations come from one
+linear least-squares problem (3 unknowns per landmass): between facing coast points the relative velocity should equal the
+area-weighted rate of the two landmasses times their separation, counted per unit of gap, small landmasses following large
+ones. Each landmass is also held in place as strongly as a coast one reach away would hold it. One length, the reach.
+Replaces the push and riding along of the sphere prototype; scaling and blend unchanged. `run_motion.py`.
+
+**Result, 512 cells.**
+
+| World | Alaska | Greenland | Australia | Japan | Antarctica | Time | Gaps closed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Push and riding along | 0.18 | 0.46 | 0.91 | 0.53 | 0.46 | 24 s | 2 of 20 |
+| Fit, reach 2000 km | 0.63 | 0.65 | 0.90 | 0.55 | 0.85 | 37 s | 2 of 20 |
+| Fit, reach 500 km | 0.01 | 0.65 | 0.80 | 0.50 | 0.94 | 24 s | 2 of 20 |
+
+| US | Alaska | Hawaii | Florida | Time |
+| --- | --- | --- | --- | --- |
+| Push and riding along | 0.69 | 0.37 | 0.65 | 8 s |
+| Fit, reach 2000 km | 0.75 | 0.27 | 0.66 | 16 s |
+| Fit, reach 500 km | 0.84 | 0.53 | 0.64 | 11 s |
+| Neither | 0.04 | 0.54 | 0.63 | 8 s |
+
+All converge, with no overlap. At 256 cells: with reach 2000 km the fit fails on the world and the US (a hole comes to
+enclose both poles); with 500 km it converges on the world (20 s) and not on the US. Push and riding along converge on the
+world and fail on the US at 256.
+
+![One fit, world](motion_world_512.png)
+
+![One fit, US](motion_us_512.png)
+
+**Conclusion.** Confirmed at 512 cells: one rule replaces the two and keeps shapes at least as well. Not settled: the reach,
+the failures at 256 cells, the speed (unoptimized Python), and interlocking shapes, which were not run.
 
