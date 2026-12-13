@@ -36,7 +36,7 @@ def divergence(east, north):
 
 
 def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, strength=1.0, push=True, project=False,
-          capture=False, motion="addons", fit_reach=2000e3, width_rule="total", country=0.0, **options):
+          capture=False, motion="addons", fit_reach=2000e3, width_rule="total", country=0.0, weighting="vertex", **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -198,12 +198,11 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
                 lead[k] -= (lead[k] @ c[k]) * c[k]
             info["followed"] = lead
 
-        def fit_motions(X, c, A, rate, scaling, G):
+        def fit_motions(S, share_of, c, A, rate, scaling, G):
             # One least-squares fit instead of push and riding along. Every group scales about its center and may also
             # move rigidly (a rotation of the sphere). Between facing coast points q (group a) and p (group b) the water
             # should stretch as the surroundings do: v_b(p) - v_a(q) = R rho (p - q), rho the area-weighted rate of the two.
             # The misfit counts per unit of gap (a strain), and less for coasts far apart.
-            S = [x[::4] for x in X]
             trees = [cKDTree(x) for x in S]
             N, g0 = np.zeros((3 * G, 3 * G)), width
             rhs = np.zeros(3 * G)
@@ -224,7 +223,7 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
                     if not hit.any():
                         continue
                     q, p_, gap = S[a][hit], S[b][j[hit]], 2 * R * np.arcsin(np.clip(d[hit] / 2, 0, 1))
-                    w = np.exp(-((gap / fit_reach) ** 2)) / (gap + g0) ** 2 / len(S[a])
+                    w = np.exp(-((gap / fit_reach) ** 2)) / (gap + g0) ** 2 * share_of[a][hit]
                     w *= A[a] * A[b] / (A[a] + A[b])  # small groups follow large ones
                     rho_ab = (A[a] * rate[a] + A[b] * rate[b]) / (A[a] + A[b])
                     e = scaling(b, p_) - scaling(a, q) - R * rho_ab * (p_ - q)
@@ -237,7 +236,7 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
             # neighbors much farther than that fades out. No spin about the group's center.
             for k in range(G):
                 J = R * cross(S[k])
-                hold = A[k] * math.exp(-1) / (fit_reach + g0) ** 2 * np.einsum("nij,nik->jk", J, J) / len(S[k])
+                hold = A[k] * math.exp(-1) / (fit_reach + g0) ** 2 * np.einsum("n,nij,nik->jk", share_of[k], J, J)
                 block = slice(3 * k, 3 * k + 3)
                 N[block, block] += hold + 10 * max(np.trace(N[block, block]), np.trace(hold)) * np.outer(c[k], c[k])
             N += 1e-9 * max(np.trace(N) / (3 * G), 1e-30) * np.eye(3 * G)  # a landmass collapsed to nothing has no equations
@@ -266,7 +265,28 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
                 gb -= (gb @ c[b])[:, None] * c[b]
                 rows[a, b] = (ga, gb, closing - 3.0 * np.maximum(gap - ell, 0))
         if motion == "fit":
-            rows, omega = {}, fit_motions(X, c, A, rate * np.asarray(spread), scaling, G)
+            if weighting == "coast":  # coast vertices only, each standing for the coast length next to it
+                if "coast_edge" not in state:
+                    first = np.ones(len(rings.coords) - 1, bool)
+                    first[rings.ring_off[1:-1] - 1] = False  # no edge from one ring to the next
+                    i = np.flatnonzero(first)
+                    key = np.unique(np.round(rings.coords, 0), axis=0, return_inverse=True)[1].ravel()
+                    ends = np.sort(np.column_stack([key[i], key[i + 1]]), axis=1)
+                    _, at, times = np.unique(ends, axis=0, return_inverse=True, return_counts=True)
+                    state["coast_edge"] = i[times[at.ravel()] == 1]
+                i = state["coast_edge"]
+                length = np.zeros(len(p))
+                half = R * np.arccos(np.clip(np.einsum("ij,ij->i", p[i], p[i + 1]), -1, 1)) / 2
+                np.add.at(length, i, half)
+                np.add.at(length, i + 1, half)
+                points = [p[(vertex_group == k) & (length > 0)] for k in range(G)]
+                lengths = [length[(vertex_group == k) & (length > 0)] for k in range(G)]
+                points = [x if len(x) else X[k] for k, x in enumerate(points)]
+                share_of = [l / l.sum() if len(l) else np.full(len(X[k]), 1 / len(X[k])) for k, l in enumerate(lengths)]
+            else:
+                points = [x[::4] for x in X]
+                share_of = [np.full(len(x), 1 / len(x)) for x in points]
+            rows, omega = {}, fit_motions(points, share_of, c, A, rate * np.asarray(spread), scaling, G)
             info.setdefault("fit", (omega.copy(), np.asarray(A), c.copy()))
         for _ in range(10 if push and motion == "addons" else 0):
             for (a, b), (ga, gb, ex) in rows.items():

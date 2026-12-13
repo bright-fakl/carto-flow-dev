@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), and a scaling per region on top of the fit (test 69). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), and the fit weighted by coast length (test 70). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1306,6 +1306,23 @@
 <p class="caption">Fit with and without a scaling per region</p>
 </div>
 <p><strong>Conclusion.</strong> Partly confirmed. The cape pulls back and Canada, Russia and the US improve. The criterion on invalid geometry fails on the world map, some regions get worse (India, Japan, Florida), and the unoptimized code takes up to six times as long. A thin line remains near 80 degrees north; it was not traced.</p>
+<h2>Test 70: the fit weighted by coast length</h2>
+<p><strong>Problem.</strong> The fit counts every fourth vertex of a landmass equally, borders between its own regions included. A detailed coastline therefore weighs more than a smooth one of the same length, and inland vertices dilute the coast.</p>
+<p><strong>Test.</strong> <code>weighting=&quot;coast&quot;</code>: coast vertices only, each weighted by the coast length next to it. Compared with the vertex weighting on both maps and the test shapes. A second input adds vertices every 10 km on one side of a meridian without changing any shape (world: 38,605 to 73,167 vertices), <code>run_weighting.py</code>. The US map already has no edge longer than 10 km, so it says nothing about the extra vertices.</p>
+<p><strong>Result.</strong> Movement of region centers caused by the extra vertices, world map:</p>
+<table>
+<tr><th>Grid</th><th>Weighting</th><th>Median</th><th>90th percentile</th><th>Largest</th></tr>
+<tr><td>512</td><td>per vertex</td><td>108 km</td><td>233 km</td><td>251 km</td></tr>
+<tr><td>512</td><td>by coast length</td><td>14 km</td><td>21 km</td><td>32 km</td></tr>
+<tr><td>256</td><td>per vertex</td><td>121 km</td><td>239 km</td><td>605 km</td></tr>
+<tr><td>256</td><td>by coast length</td><td>79 km</td><td>119 km</td><td>137 km</td></tr>
+</table>
+<p>Changing the weighting moves region centers by a median of 175 km on the world map at 512 cells (232 at 256) and 15 km on the US (6 at 256). Shapes stay the same: mean score within 0.001, at most 4 regions differ by more than 0.05. Test shapes are nearly unchanged. Invalid geometries on the US at 512 cells go from 1 to 3. Runs take 1.4 to 1.8 times as long, since all coast vertices are used in place of every fourth.</p>
+<div class="figure">
+<img src="weighting.png" alt="Vertex weighting and coast-length weighting">
+<p class="caption">Vertex weighting and coast-length weighting</p>
+</div>
+<p><strong>Conclusion.</strong> Coast-length weighting removes most of the dependence on the number of vertices at 512 cells and part of it at 256. What remains at 256 was not traced; one other place counts vertices, the factor that corrects each landmass&#x27;s area growth for its angular size.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>
@@ -1315,6 +1332,9 @@
 </div><div class="figure">
 <img src="motion_synth_512.png" alt="motion_synth_512.png">
 <p class="caption">motion_synth_512.png</p>
+</div><div class="figure">
+<img src="motion_synth_512_coast.png" alt="motion_synth_512_coast.png">
+<p class="caption">motion_synth_512_coast.png</p>
 </div><div class="figure">
 <img src="motion_synth_512_country.png" alt="motion_synth_512_country.png">
 <p class="caption">motion_synth_512_country.png</p>

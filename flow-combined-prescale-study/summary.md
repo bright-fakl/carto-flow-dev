@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), and a scaling per region on top of the fit (test 69). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), a scaling per region on top of the fit (test 69), and the fit weighted by coast length (test 70). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1931,4 +1931,34 @@ to 0.67). The thread across the Bering Strait is gone.
 **Conclusion.** Partly confirmed. The cape pulls back and Canada, Russia and the US improve. The criterion on invalid
 geometry fails on the world map, some regions get worse (India, Japan, Florida), and the unoptimized code takes up to six
 times as long. A thin line remains near 80 degrees north; it was not traced.
+
+## Test 70: the fit weighted by coast length
+
+**Problem.** The fit counts every fourth vertex of a landmass equally, borders between its own regions included. A detailed
+coastline therefore weighs more than a smooth one of the same length, and inland vertices dilute the coast.
+
+**Test.** `weighting="coast"`: coast vertices only, each weighted by the coast length next to it. Compared with the vertex
+weighting on both maps and the test shapes. A second input adds vertices every 10 km on one side of a meridian without
+changing any shape (world: 38,605 to 73,167 vertices), `run_weighting.py`. The US map already has no edge longer than 10 km,
+so it says nothing about the extra vertices.
+
+**Result.** Movement of region centers caused by the extra vertices, world map:
+
+| Grid | Weighting | Median | 90th percentile | Largest |
+| --- | --- | --- | --- | --- |
+| 512 | per vertex | 108 km | 233 km | 251 km |
+| 512 | by coast length | 14 km | 21 km | 32 km |
+| 256 | per vertex | 121 km | 239 km | 605 km |
+| 256 | by coast length | 79 km | 119 km | 137 km |
+
+Changing the weighting moves region centers by a median of 175 km on the world map at 512 cells (232 at 256) and 15 km on the
+US (6 at 256). Shapes stay the same: mean score within 0.001, at most 4 regions differ by more than 0.05. Test shapes are
+nearly unchanged. Invalid geometries on the US at 512 cells go from 1 to 3. Runs take 1.4 to 1.8 times as long, since all
+coast vertices are used in place of every fourth.
+
+![Vertex weighting and coast-length weighting](weighting.png)
+
+**Conclusion.** Coast-length weighting removes most of the dependence on the number of vertices at 512 cells and part of it
+at 256. What remains at 256 was not traced; one other place counts vertices, the factor that corrects each landmass's area
+growth for its angular size.
 
