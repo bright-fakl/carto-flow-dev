@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), and the thread across the Bering Strait (test 68). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses' motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), and a scaling per region on top of the fit (test 69). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1896,4 +1896,39 @@ a strand of the cape. The prototype joins small parts of a region to the region'
 the island moves with the Americas while the blend gives it much of Russia's motion. Why push and riding along do not stretch
 it was not checked. The thinness of eastern Siberia itself appears with both methods: Russia shrinks, and scaling acts on
 whole landmasses.
+
+## Test 69: a scaling per region on top of the fit
+
+**Hypothesis.** A region that scales about its own center, on top of its landmass's scaling, pulls tips and islands toward
+its mainland. Success: Russia's eastern cape pulls back, Canada and Russia improve, and overlap and invalid geometry do not
+rise.
+
+**Test.** Every region scales about its own center at its own rate less its landmass's, fading to nothing over 500 km toward
+the borders it shares with other regions (`country=500e3`). Small polygons go with the region's largest polygon in the same
+landmass, others scale about their own center. The fit is unchanged (one rotation per landmass) and sees this field as part
+of how each coast moves. Sphere mode, width floor, `run_country.py`. Flat versions of the idea: tests 27 to 29.
+
+**Result.** Shape of each region's largest polygon (1 = unchanged).
+
+| World, 512 cells | Fit | Fit + region scaling |
+| --- | --- | --- |
+| Russia | 0.23 | 0.28 |
+| Canada | 0.27 | 0.37 |
+| United States | 0.73 | 0.80 |
+| India | 0.69 | 0.61 |
+| Japan | 0.66 | 0.59 |
+| Russia's reach east of 180 degrees | 31 degrees | 0 degrees |
+| Regions better / worse by 0.05 (of 177) | | 33 / 14 |
+| Invalid geometries, overlap | 0, 0.00% | 3, 0.04% |
+| Time | 38 s | 229 s |
+
+At 256 cells: 49 better and 18 worse, one invalid geometry, cape from 31 to 10 degrees. US (52 regions): 4 to 7 better, 2
+worse (Florida 0.70 to 0.60 at 256), no new invalid geometry. Test shapes: unchanged, except the island string (lowest 0.58
+to 0.67). The thread across the Bering Strait is gone.
+
+![Fit with and without a scaling per region](country_scaling.png)
+
+**Conclusion.** Partly confirmed. The cape pulls back and Canada, Russia and the US improve. The criterion on invalid
+geometry fails on the world map, some regions get worse (India, Japan, Florida), and the unoptimized code takes up to six
+times as long. A thin line remains near 80 degrees north; it was not traced.
 

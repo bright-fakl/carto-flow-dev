@@ -19,8 +19,8 @@ from run_sphere_outline import local
 from run_synth import synthetic
 
 warnings.simplefilter("ignore")
-VARIANTS = {"plain": dict(source="off"), "push and riding along": {}, "fit 2000 km": dict(motion="fit"),
-            "fit 500 km": dict(motion="fit", fit_reach=500e3)}
+VARIANTS = {"plain": dict(source="off"), "push and riding along": {}, "fit": dict(motion="fit"),
+            "fit + country scaling": dict(motion="fit", country=500e3)}
 grid = int(sys.argv[1])
 EXTRA = dict(a.split("=") for a in sys.argv[2:])  # e.g. width_rule=region
 cases = synthetic()
@@ -61,4 +61,4 @@ for row, (title, flat, values) in enumerate(cases):
                         print(f"      region {i}: valid {part.is_valid} holes {len(part.interiors)} area {part.area:.3g} {shapely.is_valid_reason(part)[:60]}")
         print(f"{title:22s} {name:22s} {status:10s} max {err.max_error_pct:.3g}% {line} {info['seconds']:.0f} s", flush=True)
         draw(axes[row, col], after, f"{name}: {status}\n{line}")
-    fig.savefig(f"motion_synth_{grid}{'_' + EXTRA['width_rule'] if EXTRA else ''}.png", dpi=65)
+    fig.savefig(f"motion_synth_{grid}{'_country' if 'fit + country scaling' in VARIANTS else ''}.png", dpi=65)

@@ -36,7 +36,7 @@ def divergence(east, north):
 
 
 def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, strength=1.0, push=True, project=False,
-          capture=False, motion="addons", fit_reach=2000e3, width_rule="total", **options):
+          capture=False, motion="addons", fit_reach=2000e3, width_rule="total", country=0.0, **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -108,7 +108,8 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
             src = np.where(values > 0, np.log(np.maximum(ratio, 1e-12)) - strength * share, 0.0)
             rate = 0.5 * strength * np.log(group_ratio)
         rho, mask = density0(self, src * areas, 0.0, grid)
-        state.update(rings=self, areas=areas, A=A, rate=rate, mask=mask, grid=grid)
+        state.update(rings=self, areas=areas, A=A, rate=rate, mask=mask, grid=grid,
+                     wanted=np.where(values > 0, 0.5 * strength * np.log(np.maximum(ratio, 1e-12)), 0.0))
         return rho, mask
 
     def scaling_field():
@@ -132,6 +133,44 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
             if shape_keeping:  # R r sin(t): stretches equally in all directions, areas grow less far from the center
                 return R * rate[k] * spread[k] * (cos[:, None] * q - c[k])
             return 2 * R * rate[k] * (cos[:, None] * q - c[k]) / np.maximum(1 + cos, 0.02)[:, None]
+
+        if country:
+            # Each region also scales about its own center, at its own rate less its landmass's, fading to nothing over
+            # `country` toward the borders it shares with other regions. Small polygons go with the region's largest one.
+            ua = unit_areas(view)
+            vertex_unit = view.ring_geom[ring_of_vertex]
+            anchor = np.arange(len(units))
+            for r in range(n):
+                for k in range(G):
+                    mine = np.flatnonzero((unit_region == r) & (group_of == k))
+                    if len(mine):
+                        anchor[mine[ua[mine] < (0.773 * ELL * L) ** 2]] = mine[np.argmax(ua[mine])]
+            centers = vectors / np.maximum(np.linalg.norm(vectors, axis=1), 1e-300)[:, None]
+            _, same = np.unique(np.round(rings.coords, 0), axis=0, return_inverse=True)
+            vr = unit_region[vertex_unit]
+            pairs_ = np.unique(np.column_stack([same.ravel(), vr]), axis=0)
+            shared = (np.bincount(pairs_[:, 0]) > 1)[same.ravel()]
+            border = [cKDTree(p[shared & (vr == r)]) if (shared & (vr == r)).any() else None for r in range(n)]
+            spread_u = np.ones(len(units))
+            for u in np.unique(anchor):
+                spread_u[u] = 2 / max(np.mean(p[vertex_unit == u] @ centers[u]), 0.5)
+            own_vertices = [np.flatnonzero(vertex_group == k) for k in range(G)]
+            own_tree = [cKDTree(p[v]) for v in own_vertices]
+            landmass_scaling = scaling
+
+            def scaling(k, q):
+                out = landmass_scaling(k, q)
+                u = vertex_unit[own_vertices[k][own_tree[k].query(q, workers=4)[1]]]
+                r, a_ = unit_region[u], anchor[u]
+                fade = np.ones(len(q))
+                for i in np.unique(r):
+                    if border[i] is not None:
+                        at = r == i
+                        d = 2 * R * np.arcsin(np.clip(border[i].query(q[at])[0] / 2, 0, 1))
+                        fade[at] = 1 - np.exp(-((d / country) ** 2))
+                e = (state["wanted"][r] - rate[k]) * spread_u[a_] * fade
+                cos = np.einsum("ij,ij->i", q, centers[a_])
+                return out + R * e[:, None] * (cos[:, None] * q - centers[a_])
 
         # follow: a smaller group is also carried, rigidly, by what a larger group does at its facing coast. The weight
         # is the mean over the group's own coast of exp(-(distance / follow)^2), so one near point does not drag it.

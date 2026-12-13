@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), and the thread across the Bering Strait (test 68). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), the isotropy of sphere mode (test 62), its speed against flat maps (test 63), outlines against the scaling field in sphere mode (test 64), what a density cannot carry of that field (test 65), and one fit of the landmasses&#x27; motions in place of push and riding along (test 66), and the fit on the test shapes with a blend width the grid can resolve (test 67), the thread across the Bering Strait (test 68), and a scaling per region on top of the fit (test 69). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1284,6 +1284,28 @@
 <p class="caption">Bering Strait</p>
 </div>
 <p><strong>Conclusion.</strong> The thread is St. Lawrence Island, a US island 80 km from Russia&#x27;s cape, drawn out into a line together with a strand of the cape. The prototype joins small parts of a region to the region&#x27;s largest polygon whatever the distance, so the island moves with the Americas while the blend gives it much of Russia&#x27;s motion. Why push and riding along do not stretch it was not checked. The thinness of eastern Siberia itself appears with both methods: Russia shrinks, and scaling acts on whole landmasses.</p>
+<h2>Test 69: a scaling per region on top of the fit</h2>
+<p><strong>Hypothesis.</strong> A region that scales about its own center, on top of its landmass&#x27;s scaling, pulls tips and islands toward its mainland. Success: Russia&#x27;s eastern cape pulls back, Canada and Russia improve, and overlap and invalid geometry do not rise.</p>
+<p><strong>Test.</strong> Every region scales about its own center at its own rate less its landmass&#x27;s, fading to nothing over 500 km toward the borders it shares with other regions (<code>country=500e3</code>). Small polygons go with the region&#x27;s largest polygon in the same landmass, others scale about their own center. The fit is unchanged (one rotation per landmass) and sees this field as part of how each coast moves. Sphere mode, width floor, <code>run_country.py</code>. Flat versions of the idea: tests 27 to 29.</p>
+<p><strong>Result.</strong> Shape of each region&#x27;s largest polygon (1 = unchanged).</p>
+<table>
+<tr><th>World, 512 cells</th><th>Fit</th><th>Fit + region scaling</th></tr>
+<tr><td>Russia</td><td>0.23</td><td>0.28</td></tr>
+<tr><td>Canada</td><td>0.27</td><td>0.37</td></tr>
+<tr><td>United States</td><td>0.73</td><td>0.80</td></tr>
+<tr><td>India</td><td>0.69</td><td>0.61</td></tr>
+<tr><td>Japan</td><td>0.66</td><td>0.59</td></tr>
+<tr><td>Russia&#x27;s reach east of 180 degrees</td><td>31 degrees</td><td>0 degrees</td></tr>
+<tr><td>Regions better / worse by 0.05 (of 177)</td><td></td><td>33 / 14</td></tr>
+<tr><td>Invalid geometries, overlap</td><td>0, 0.00%</td><td>3, 0.04%</td></tr>
+<tr><td>Time</td><td>38 s</td><td>229 s</td></tr>
+</table>
+<p>At 256 cells: 49 better and 18 worse, one invalid geometry, cape from 31 to 10 degrees. US (52 regions): 4 to 7 better, 2 worse (Florida 0.70 to 0.60 at 256), no new invalid geometry. Test shapes: unchanged, except the island string (lowest 0.58 to 0.67). The thread across the Bering Strait is gone.</p>
+<div class="figure">
+<img src="country_scaling.png" alt="Fit with and without a scaling per region">
+<p class="caption">Fit with and without a scaling per region</p>
+</div>
+<p><strong>Conclusion.</strong> Partly confirmed. The cape pulls back and Canada, Russia and the US improve. The criterion on invalid geometry fails on the world map, some regions get worse (India, Japan, Florida), and the unoptimized code takes up to six times as long. A thin line remains near 80 degrees north; it was not traced.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>
@@ -1293,6 +1315,9 @@
 </div><div class="figure">
 <img src="motion_synth_512.png" alt="motion_synth_512.png">
 <p class="caption">motion_synth_512.png</p>
+</div><div class="figure">
+<img src="motion_synth_512_country.png" alt="motion_synth_512_country.png">
+<p class="caption">motion_synth_512_country.png</p>
 </div><div class="figure">
 <img src="motion_synth_512_wide.png" alt="motion_synth_512_wide.png">
 <p class="caption">motion_synth_512_wide.png</p>
