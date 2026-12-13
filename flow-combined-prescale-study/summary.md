@@ -1,6 +1,6 @@
 ---
 title: "Scaling groups of regions: contact check, blended velocities, and one combined loop"
-description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), and a flow in a conformal projection (test 61). Look at the world map at three grids and at the interlocking combs.
+description: Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), and the isotropy of sphere mode (test 62). Look at the world map at three grids and at the interlocking combs.
 kind: exploration
 topic: flow
 project: carto-flow
@@ -1648,4 +1648,29 @@ Errors are measured on the final Equal Earth polygons.
 **Conclusion.** Confirmed for the areas, and the world converges without outlines. The shapes of the regions that
 collapse (Canada, Greenland, Antarctica) do not improve. Why it converges is not tested; a likely cause is that Mercator
 draws the thin polar land several times larger on the grid, which in turn gives the tropics fewer cells.
+
+## Test 62: is the flow in sphere mode isotropic
+
+**Hypothesis.** Sphere mode rasterizes on a longitude-latitude grid. Its cells get narrower east-west toward the poles (at
+60 degrees half as wide as high, at 80 degrees about a sixth), so the discretized flow could depend on direction.
+
+**Test.** Two equal circles on the globe, antipodal, one growing to 1.8 times its area and one shrinking to a fifth, so
+that the field around either is rotationally symmetric in the continuum. North-south over east-west spread of each result
+in an equal-area projection centered on it (1 = no stretching). `carto-flow` main. `run_sphere_iso.py`.
+
+**Result.** Grown circles: 0.996 to 1.001 everywhere. Shrunk circles become taller than wide toward the poles:
+
+| Shrunk circle | 0 | 45 | 60 | 70 | 78 degrees |
+| --- | --- | --- | --- | --- | --- |
+| radius 4, grid 256 | 1.001 | 1.041 | 1.060 | 1.076 | 1.087 |
+| radius 4, grid 512 | 1.002 | 1.018 | 1.025 | 1.028 | 1.029 |
+| radius 10, grid 256 | 1.002 | 1.016 | 1.023 | 1.025 | 1.019 |
+| radius 10, grid 512 | 1.002 | 1.008 | 1.010 | 1.010 | 1.008 |
+
+![Circles in sphere mode](sphere_iso.png)
+
+The seam at latitude 78 is the circle split where it grows over the pole.
+
+**Conclusion.** Confirmed, and small: the stretching grows with latitude and shrinks with the size of the region in
+cells. Not tested: larger area changes, and shape measures other than north-south against east-west.
 

@@ -86,7 +86,7 @@
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.</dd>
 </dl>
-<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), and a flow in a conformal projection (test 61). Look at the world map at three grids and at the interlocking combs.</p>
+<p class="desc">Tests of how to keep the flow cartogram from drawing isolated land into threads, ending in a component scaling mode and its evaluation (tests 39 to 48), and outlines in the density field as an alternative (tests 49 to 60), a flow in a conformal projection (test 61), and the isotropy of sphere mode (test 62). Look at the world map at three grids and at the interlocking combs.</p>
 <h2>Question</h2>
 <p>The flow morph draws isolated land (Antarctica, Greenland, Alaska) into threads. Scaling each group of touching regions before or during the morph avoids that. How should groups be moved so that they keep their shapes, do not overlap, and do not need an expensive solver?</p>
 <h2>Terms</h2>
@@ -1107,6 +1107,23 @@
 <p class="caption">Conformal with weights against equal-area</p>
 </div>
 <p><strong>Conclusion.</strong> Confirmed for the areas, and the world converges without outlines. The shapes of the regions that collapse (Canada, Greenland, Antarctica) do not improve. Why it converges is not tested; a likely cause is that Mercator draws the thin polar land several times larger on the grid, which in turn gives the tropics fewer cells.</p>
+<h2>Test 62: is the flow in sphere mode isotropic</h2>
+<p><strong>Hypothesis.</strong> Sphere mode rasterizes on a longitude-latitude grid. Its cells get narrower east-west toward the poles (at 60 degrees half as wide as high, at 80 degrees about a sixth), so the discretized flow could depend on direction.</p>
+<p><strong>Test.</strong> Two equal circles on the globe, antipodal, one growing to 1.8 times its area and one shrinking to a fifth, so that the field around either is rotationally symmetric in the continuum. North-south over east-west spread of each result in an equal-area projection centered on it (1 = no stretching). <code>carto-flow</code> main. <code>run_sphere_iso.py</code>.</p>
+<p><strong>Result.</strong> Grown circles: 0.996 to 1.001 everywhere. Shrunk circles become taller than wide toward the poles:</p>
+<table>
+<tr><th>Shrunk circle</th><th>0</th><th>45</th><th>60</th><th>70</th><th>78 degrees</th></tr>
+<tr><td>radius 4, grid 256</td><td>1.001</td><td>1.041</td><td>1.060</td><td>1.076</td><td>1.087</td></tr>
+<tr><td>radius 4, grid 512</td><td>1.002</td><td>1.018</td><td>1.025</td><td>1.028</td><td>1.029</td></tr>
+<tr><td>radius 10, grid 256</td><td>1.002</td><td>1.016</td><td>1.023</td><td>1.025</td><td>1.019</td></tr>
+<tr><td>radius 10, grid 512</td><td>1.002</td><td>1.008</td><td>1.010</td><td>1.010</td><td>1.008</td></tr>
+</table>
+<div class="figure">
+<img src="sphere_iso.png" alt="Circles in sphere mode">
+<p class="caption">Circles in sphere mode</p>
+</div>
+<p>The seam at latitude 78 is the circle split where it grows over the pole.</p>
+<p><strong>Conclusion.</strong> Confirmed, and small: the stretching grows with latitude and shrinks with the size of the region in cells. Not tested: larger area changes, and shape measures other than north-south against east-west.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>
