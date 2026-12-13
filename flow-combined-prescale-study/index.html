@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-13 11:00</dd>
+<dt>Created</dt><dd>2026-12-13 12:00</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -696,6 +696,23 @@
 </table>
 <p>The scaling fields of other groups do not reach Madagascar.</p>
 <p><strong>Conclusion.</strong> Confirmed: it is the center. Afro-Eurasia grows about a center at latitude 38, which carries southern Africa about 2,500 km south. Madagascar is a group of its own, scales about its own center and is not carried along; the morph alone moves it. A uniform scaling about another center has the same shapes and only another position, so this is a matter of where landmasses end up relative to each other.</p>
+<h2>Test 36: nearby landmasses ride along</h2>
+<p><strong>Hypothesis.</strong> A smaller group that is also carried, rigidly, by what a larger group does at its facing coast ends up where it belongs relative to it.</p>
+<p><strong>Test.</strong> Test 34&#x27;s run with that motion added, on the sphere. It is a rotation: the average over the group&#x27;s own coast of the larger group&#x27;s velocity at the nearest point, weighted by <code>exp(-(distance / reach)^2)</code>. The weight is the mean over the whole coast, so that one near point, as at the Bering Strait, does not drag a large group. Reaches of 1000 and 2000 km.</p>
+<p><strong>Result.</strong> Confirmed. Madagascar against Mozambique, its movement differs from Mozambique&#x27;s by:</p>
+<table>
+<tr><th></th><th>East</th><th>North</th></tr>
+<tr><td>Library as it is</td><td>153 km</td><td>-140 km</td></tr>
+<tr><td>Without riding along</td><td>1055 km</td><td>2341 km</td></tr>
+<tr><td>Reach 1000 km</td><td>860 km</td><td>1415 km</td></tr>
+<tr><td>Reach 2000 km</td><td>557 km</td><td>332 km</td></tr>
+</table>
+<p>Shapes are kept: South Africa 0.73, Argentina 0.64, Canada 0.25 as before; Greenland improves from 0.36 to 0.48, Madagascar goes from 0.86 to 0.84. One polygon is invalid (none before); the run time is the same.</p>
+<div class="figure">
+<img src="follow.png" alt="The sphere world with nearby landmasses riding along">
+<p class="caption">Test 36: nearby landmasses riding along.</p>
+</div>
+<p><strong>Conclusion.</strong> Riding along with a reach of 2000 km is adopted for the sphere. It moves landmasses relative to each other and does not reduce how far a large group&#x27;s far parts travel. The reach is a new setting, tried on this map only.</p>
 <h2>Where this stands</h2>
 <p><strong>Starting point:</strong> (test 31 shows it in the library&#x27;s loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses whose coasts would collide are pushed apart, and the morph moves area only between the regions of a landmass, on a 1024-cell grid (tests 17, 24, 30). It converges on the US and world maps, keeps sea gaps and isolated land, and keeps separate shapes apart without distorting them. It needs no special solver.</p>
 <p><strong>Known limits</strong></p>

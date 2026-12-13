@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 11:00
+date: 2026-12-13 12:00
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -970,6 +970,33 @@ Africa about 2,500 km south. Madagascar is a group of its own, scales about its 
 morph alone moves it. A uniform scaling about another center has the same shapes and only another position, so this is a
 matter of where landmasses end up relative to each other.
 
+## Test 36: nearby landmasses ride along
+
+**Hypothesis.** A smaller group that is also carried, rigidly, by what a larger group does at its facing coast ends up
+where it belongs relative to it.
+
+**Test.** Test 34's run with that motion added, on the sphere. It is a rotation: the average over the group's own coast
+of the larger group's velocity at the nearest point, weighted by `exp(-(distance / reach)^2)`. The weight is the mean
+over the whole coast, so that one near point, as at the Bering Strait, does not drag a large group. Reaches of 1000 and
+2000 km.
+
+**Result.** Confirmed. Madagascar against Mozambique, its movement differs from Mozambique's by:
+
+| | East | North |
+| --- | --- | --- |
+| Library as it is | 153 km | -140 km |
+| Without riding along | 1055 km | 2341 km |
+| Reach 1000 km | 860 km | 1415 km |
+| Reach 2000 km | 557 km | 332 km |
+
+Shapes are kept: South Africa 0.73, Argentina 0.64, Canada 0.25 as before; Greenland improves from 0.36 to 0.48,
+Madagascar goes from 0.86 to 0.84. One polygon is invalid (none before); the run time is the same.
+
+![The sphere world with nearby landmasses riding along](follow.png)
+
+**Conclusion.** Riding along with a reach of 2000 km is adopted for the sphere. It moves landmasses relative to each
+other and does not reduce how far a large group's far parts travel. The reach is a new setting, tried on this map only.
+
 ## Where this stands
 
 **Starting point:** (test 31 shows it in the library's loop, with the log form of the solver input, test 32) each connected landmass scales as one shape, the scaling fields are blended (width x1), landmasses
@@ -1044,6 +1071,7 @@ figure: gstep.png — Test 31: the library's loop with the three solver inputs.
 figure: taiwan.png — Test 32: East Asia with the three solver inputs.
 figure: sphere.png — Test 33: the component flow on the sphere.
 figure: africa.png — Test 34: southern Africa with the two scaling fields on the sphere.
+figure: follow.png — Test 36: nearby landmasses riding along.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

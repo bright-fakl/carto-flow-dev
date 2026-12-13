@@ -20,7 +20,7 @@ from carto_flow.flow_cartogram.sphere_rings import SphereRings, _ring_areas, _un
 ELL, SPACING = 0.02, 0.0025
 
 
-def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), **options):
+def morph(geometries, values, source="log", by_polygon=False, shape_keeping=False, watch=(), follow=None, **options):
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     n = len(geoms)
@@ -108,6 +108,32 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
                 return R * rate[k] * spread[k] * (cos[:, None] * q - c[k])
             return 2 * R * rate[k] * (cos[:, None] * q - c[k]) / np.maximum(1 + cos, 0.02)[:, None]
 
+        # follow: a smaller group is also carried, rigidly, by what a larger group does at its facing coast. The weight
+        # is the mean over the group's own coast of exp(-(distance / follow)^2), so one near point does not drag it.
+        lead = np.zeros((G, 3))
+        if follow:
+            S = [x[::4] for x in X]
+            trees = [cKDTree(x) for x in S]
+            low, high = np.array([x.min(0) for x in S]), np.array([x.max(0) for x in S])
+            order = np.argsort(-A)
+            for pos, k in enumerate(order):  # larger groups first, so that a follower of a follower is carried too
+                total_w, turn = 0.0, np.zeros(3)
+                for j in order[:pos]:
+                    if R * np.linalg.norm(np.maximum(0, np.maximum(low[j] - high[k], low[k] - high[j]))) > 3 * follow:
+                        continue
+                    d, at = trees[j].query(S[k])
+                    w = np.exp(-((R * d / follow) ** 2))
+                    weight = w.mean()
+                    if weight < 1e-3:
+                        continue
+                    q = S[j][at]
+                    v = scaling(j, q) + R * np.cross(lead[j], q)
+                    turn += weight * (w[:, None] * np.cross(S[k], v)).sum(0) / w.sum() / R
+                    total_w += weight
+                lead[k] = turn / max(total_w, 1.0)
+                lead[k] -= (lead[k] @ c[k]) * c[k]
+            info["followed"] = lead
+
         # push: a rotation for groups whose scalings would close the water between them
         omega = np.zeros((G, 3))
         S = [x[::4] for x in X]
@@ -125,7 +151,7 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
                 q, r = P[other[sel]], S[b][j[sel]]
                 gap = np.maximum(R * d[sel], 1.0)
                 nrm = (r - q) / np.maximum(d[sel], 1e-12)[:, None]
-                closing = (scaling(a, q) * nrm).sum(1) - (scaling(b, r) * nrm).sum(1)
+                closing = ((scaling(a, q) + R * np.cross(lead[a], q)) * nrm).sum(1) - ((scaling(b, r) + R * np.cross(lead[b], r)) * nrm).sum(1)
                 ga, gb = R * np.cross(q, nrm), R * np.cross(r, nrm)
                 ga -= (ga @ c[a])[:, None] * c[a]  # no spin about the group's center
                 gb -= (gb @ c[b])[:, None] * c[b]
@@ -166,10 +192,10 @@ def morph(geometries, values, source="log", by_polygon=False, shape_keeping=Fals
             arc = 2 * R * np.arcsin(np.clip(d[hit] / 2, 0, 1))
             i = np.concatenate([i[hit], np.flatnonzero(own)])
             w = np.concatenate([np.exp(-((arc / width) ** 2)), np.ones(own.sum())])
-            total[i] += w[:, None] * (scaling(k, nodes[i]) + R * np.cross(omega[k], nodes[i]))
+            total[i] += w[:, None] * (scaling(k, nodes[i]) + R * np.cross(omega[k] + lead[k], nodes[i]))
             for m in np.flatnonzero(np.array(k_of) == k) if watch else ():
                 parts[m][0][i] = w[:, None] * scaling(k, nodes[i])
-                parts[m][1][i] = w[:, None] * R * np.cross(omega[k], nodes[i])
+                parts[m][1][i] = w[:, None] * R * np.cross(omega[k] + lead[k], nodes[i])
             weight[i] += w
         v = total / np.maximum(weight, 0.5)[:, None]
         lo, la = lo.ravel(), la.ravel()
