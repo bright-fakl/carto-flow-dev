@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-12 20:05
+date: 2026-12-12 21:00
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -606,12 +606,53 @@ little), measure the gap to the outline and not to its sample points, and bound 
 **Conclusion.** Confirmed on the squares and combs. Not yet run on closed interlocks (island in a bay, nested rings),
 where nothing can be pulled out, on the US or on the world map.
 
+## Test 19: an uneven source inside each region
+
+**Hypothesis.** The combs could stay interlocked if growth went to the base, which has room, and not to the teeth.
+
+**Test.** Morph alone on the squares and combs. Each region's source is uneven: a growing region grows mainly away from
+other groups, a shrinking one shrinks mainly near them; the region's total is unchanged.
+
+**Result.** The base takes more of the growth, but the channels still close: the gap left is 0.015 to 0.046 for an input
+of 0.1 (0.052 with a uniform source), and 0.002 to 0.005 for 0.02 (0.008). The teeth of the shrinking comb become
+threads.
+
+![Combs and squares with an uneven source](room.png)
+
+**Conclusion.** Refuted. The morph's velocity is a potential flow, set entirely by where area is gained and lost; a tooth
+without any area change is still deformed by the flow around it. Keeping shapes and channels needs a solve that
+penalizes deformation, not another source.
+
+## Test 20: least-squares translations on the world map, and the input gap as a floor
+
+**Test.** Test 18 on the world map. Optionally a gap may close only down to the input gap (up to about 240 km) and one
+below it has to open again.
+
+**Result.** About 0.3 s per iteration.
+
+| World, 1024 cells | Iterations | Touching neighbors | Gap to Japan (input 62) | Gap to Taiwan (input 191) | Invalid | Antarctica | Greenland |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B with push (test 17) | 135 | 1 of 21 | 74 km | 241 km | 1 | 0.83 | 0.73 |
+| Within, no floor | 141 | 0 of 21 | 2733 km | 1358 km | 0 | 0.83 | 0.84 |
+| Within, floor | 146 | 0 of 21 | 243 km | 246 km | 0 | 0.83 | 0.84 |
+| Full, floor | 127 | 0 of 21 | 272 km | 243 km | 0 | 0.12 | 0.27 |
+| Within, scaling solved for, floor | 138 | 0 of 21 | 238 km | 243 km | 0 | 0.83 | 0.84 |
+
+All have almost no overlap. With the scaling solved for and no floor the run did not converge in 2000 iterations.
+
+![World: push apart against least-squares translations](ls_world.png)
+
+**Conclusion.** Confirmed. Least squares within groups with the floor is the best world result so far. Without the floor,
+separating costs almost nothing and islands drift far away. Gaps can still end wider than the input: the floor only
+limits closing, and the cost of translating applies per step, not to the total movement.
+
 ## Where this stands
 
-- **World map:** scaling with the morph within groups, plus pushing groups apart (test 17), on a 1024-cell grid,
-  converges in 135 iterations with almost no overlap, keeps sea gaps and isolated land, and needs no contact solver.
-- **Interlocking groups:** the combs are crushed by that loop. The full morph plus full scaling fields (test 12) with a
-  wider blend handles them better, at the cost of thinning isolated land.
+- **World map:** scaling each group, a least-squares translation per group with the input gap as a floor, and the morph
+  within groups (test 20), converges in about 150 iterations without overlap, touching neighbors or invalid regions,
+  and keeps isolated land. No blending and no contact solver.
+- **Interlocking groups:** translations pull them apart (test 18). Keeping them interlocked with their channels needs a
+  solve that penalizes deformation (test 19).
 - **Canada and Russia** are thinned in every variant.
 - **Rigid pre-scaling with the contact check** (tests 1 to 6) remains the option that keeps group outlines.
 
@@ -655,6 +696,8 @@ figure: grid_world.png — Test 16: world on the 1024-cell grid, with and withou
 figure: push_world.png — Test 17: world with and without the push apart.
 figure: push_small.png — Test 17: synthetic cases with and without the push apart.
 figure: ls_small.png — Test 18: blended fields against least-squares translations.
+figure: room.png — Test 19: uneven source on squares and combs.
+figure: ls_world.png — Test 20: world with least-squares translations.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

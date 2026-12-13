@@ -23,6 +23,8 @@ LAM = 1.0  # cost of scaling a group differently from its target, per unit of it
 GROW = False  # True: gaps grow with the two groups beside them; False: gaps are held
 ONE_SIDED = True  # only a gap that closes more than wanted counts; False: any change does
 OUT = 0.1  # part of an overlap to remove in one iteration
+FLOOR = 0.0  # part of the shortfall below the input gap won back per iteration (0: no memory of the input gap)
+FLOOR_MAX = 0.02  # input gaps wider than this (as a fraction of sqrt(land area)) need not be kept in full
 
 
 def _neighbors(points):
@@ -49,7 +51,7 @@ def _on_outline(p, points, j, nxt, prv):
     return best, best_d
 
 
-def solve(bpts, centers, areas, s_want, moves, L, free_s, polygons=None):
+def solve(bpts, centers, areas, s_want, moves, L, free_s, polygons=None, floors=None):
     """Scaling rates and translations of the groups. ``moves``: the morph's displacement at the boundary points."""
     G = len(bpts)
     g0 = G0 * L
@@ -84,6 +86,8 @@ def solve(bpts, centers, areas, s_want, moves, L, free_s, polygons=None):
                 ra, rb = math.sqrt(areas[a]), math.sqrt(areas[b])
                 grow = (s_want[a] * ra + s_want[b] * rb) / (ra + rb)
             change = np.where(gap < 0, -OUT * gap, grow * gap)
+            if floors is not None:  # a gap may close down to the input gap, and one below it has to open again
+                change = FLOOR * (floors[a][hit, b] - gap)
             want = change - (n * (moves[b][j[hit]] - moves[a][hit])).sum(1)
             rows.append(row * w[:, None])
             rhs.append(want * w)
@@ -159,6 +163,19 @@ def morph(geometries, values, groups, *, mode="within", free_s=False, n_iter=200
     vc = VelocityComputerFFTW(grid, Dx=opts.Dx, Dy=opts.Dy)
     l2m, l2x = math.log2(1 + mean_tol), math.log2(1 + max_tol)
 
+    floors = None
+    if FLOOR:
+        links = [_neighbors(p) for p in bpts]
+        floors = [np.full((len(p), G), FLOOR_MAX * L) for p in bpts]
+        for b in range(G):
+            tree = cKDTree(bpts[b])
+            for a in range(G):
+                if a != b:
+                    d, j = tree.query(bpts[a], distance_upper_bound=REACH * L)
+                    hit = np.flatnonzero(np.isfinite(d))
+                    if len(hit):
+                        floors[a][hit, b] = np.minimum(_on_outline(bpts[a][hit], bpts[b], j[hit], *links[b])[1], FLOOR_MAX * L)
+
     best = None
     share = np.zeros(G)  # part of each group's size change that the morph delivers instead of the scaling
     solve_seconds = 0.0
@@ -190,7 +207,7 @@ def morph(geometries, values, groups, *, mode="within", free_s=False, n_iter=200
         polygons = [shapely.union_all(shapely.make_valid(cur[list(idx)])) for idx in groups]
         for q in polygons:
             shapely.prepare(q)
-        s, t = solve([X[sl] for sl in bsl], c, A, s_want, [inner[sl] for sl in bsl], L, free_s, polygons)
+        s, t = solve([X[sl] for sl in bsl], c, A, s_want, [inner[sl] for sl in bsl], L, free_s, polygons, floors)
         solve_seconds += time.perf_counter() - t1
         if free_s:
             enough = np.abs(s_want) > 1e-6

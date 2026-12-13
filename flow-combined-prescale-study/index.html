@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-12 20:05</dd>
+<dt>Created</dt><dd>2026-12-12 21:00</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -470,8 +470,34 @@
 <ul><li>Close squares (0.01 apart): no overlap, the gap stays 0.01.</li><li>Combs, full and within: the two combs are pulled out of each other. No overlap; in &quot;within&quot; each comb keeps its exact shape.</li><li>Combs, free scaling: they stay interlocked, the scaling is handed to the morph, and the result looks like a plain morph. They touch, with 0.03% overlap at gap 0.02.</li></ul>
 <p>Three details were needed: penalize only closing (penalizing every change averaged in side points and pushed too little), measure the gap to the outline and not to its sample points, and bound <code>s</code> inside the solve.</p>
 <p><strong>Conclusion.</strong> Confirmed on the squares and combs. Not yet run on closed interlocks (island in a bay, nested rings), where nothing can be pulled out, on the US or on the world map.</p>
+<h2>Test 19: an uneven source inside each region</h2>
+<p><strong>Hypothesis.</strong> The combs could stay interlocked if growth went to the base, which has room, and not to the teeth.</p>
+<p><strong>Test.</strong> Morph alone on the squares and combs. Each region&#x27;s source is uneven: a growing region grows mainly away from other groups, a shrinking one shrinks mainly near them; the region&#x27;s total is unchanged.</p>
+<p><strong>Result.</strong> The base takes more of the growth, but the channels still close: the gap left is 0.015 to 0.046 for an input of 0.1 (0.052 with a uniform source), and 0.002 to 0.005 for 0.02 (0.008). The teeth of the shrinking comb become threads.</p>
+<div class="figure">
+<img src="room.png" alt="Combs and squares with an uneven source">
+<p class="caption">Test 19: uneven source on squares and combs.</p>
+</div>
+<p><strong>Conclusion.</strong> Refuted. The morph&#x27;s velocity is a potential flow, set entirely by where area is gained and lost; a tooth without any area change is still deformed by the flow around it. Keeping shapes and channels needs a solve that penalizes deformation, not another source.</p>
+<h2>Test 20: least-squares translations on the world map, and the input gap as a floor</h2>
+<p><strong>Test.</strong> Test 18 on the world map. Optionally a gap may close only down to the input gap (up to about 240 km) and one below it has to open again.</p>
+<p><strong>Result.</strong> About 0.3 s per iteration.</p>
+<table>
+<tr><th>World, 1024 cells</th><th>Iterations</th><th>Touching neighbors</th><th>Gap to Japan (input 62)</th><th>Gap to Taiwan (input 191)</th><th>Invalid</th><th>Antarctica</th><th>Greenland</th></tr>
+<tr><td>B with push (test 17)</td><td>135</td><td>1 of 21</td><td>74 km</td><td>241 km</td><td>1</td><td>0.83</td><td>0.73</td></tr>
+<tr><td>Within, no floor</td><td>141</td><td>0 of 21</td><td>2733 km</td><td>1358 km</td><td>0</td><td>0.83</td><td>0.84</td></tr>
+<tr><td>Within, floor</td><td>146</td><td>0 of 21</td><td>243 km</td><td>246 km</td><td>0</td><td>0.83</td><td>0.84</td></tr>
+<tr><td>Full, floor</td><td>127</td><td>0 of 21</td><td>272 km</td><td>243 km</td><td>0</td><td>0.12</td><td>0.27</td></tr>
+<tr><td>Within, scaling solved for, floor</td><td>138</td><td>0 of 21</td><td>238 km</td><td>243 km</td><td>0</td><td>0.83</td><td>0.84</td></tr>
+</table>
+<p>All have almost no overlap. With the scaling solved for and no floor the run did not converge in 2000 iterations.</p>
+<div class="figure">
+<img src="ls_world.png" alt="World: push apart against least-squares translations">
+<p class="caption">Test 20: world with least-squares translations.</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed. Least squares within groups with the floor is the best world result so far. Without the floor, separating costs almost nothing and islands drift far away. Gaps can still end wider than the input: the floor only limits closing, and the cost of translating applies per step, not to the total movement.</p>
 <h2>Where this stands</h2>
-<ul><li><strong>World map:</strong> scaling with the morph within groups, plus pushing groups apart (test 17), on a 1024-cell grid, converges in 135 iterations with almost no overlap, keeps sea gaps and isolated land, and needs no contact solver.</li><li><strong>Interlocking groups:</strong> the combs are crushed by that loop. The full morph plus full scaling fields (test 12) with a wider blend handles them better, at the cost of thinning isolated land.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
+<ul><li><strong>World map:</strong> scaling each group, a least-squares translation per group with the input gap as a floor, and the morph within groups (test 20), converges in about 150 iterations without overlap, touching neighbors or invalid regions, and keeps isolated land. No blending and no contact solver.</li><li><strong>Interlocking groups:</strong> translations pull them apart (test 18). Keeping them interlocked with their channels needs a solve that penalizes deformation (test 19).</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
 <ul><li>Turning down combined with the push has not been tried; it might let Greenland keep its own scaling.</li><li>At the end of the world run only 2 of 25 groups have full scaling. Only six countries were inspected.</li><li>The extra run time of test 9 has not been profiled.</li></ul>
 <h2>Limits</h2>
