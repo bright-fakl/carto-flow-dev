@@ -6,7 +6,7 @@ topic: flow
 project: carto-flow
 issue: 135, 272
 related: flow-prescale-study, flow-designed-density-study
-date: 2026-12-13 00:35
+date: 2026-12-13 01:10
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.
 ---
@@ -795,6 +795,24 @@ All converge. A long thin arc of Canada's northern islands is there in every var
 **Conclusion.** Islands that follow the coast, at 500 km, give the best Canada and stay together, and keeping the field
 off other landmasses keeps Greenland. It leaves more invalid regions and moves Japan much farther out.
 
+## Test 29: each region's own factor about its group's center
+
+**Hypothesis.** Scaling every region by its own factor, all about the group's center, controls each region's area
+without moving neighbors with the same factor apart.
+
+**Test.** Test 24's loop with push, with each region's growth factor in place of its group's; a border point takes the
+mean of the regions that share it. US and world, with the morph and with scaling alone.
+
+**Result.** It fails. US: converges by area (132 and 190 iterations) with 10 to 13% overlap and 44 to 45 invalid
+regions. World, scaling only: not converged after 2000 iterations, 80% overlap, 161 invalid regions. The world run with
+the morph did not finish within 25 minutes.
+
+![Region factors about the group center](rates.png)
+
+**Conclusion.** Refuted. With a factor that varies from region to region, the field `(e(x) - 1)(x - c)` has divergence
+`2(e - 1) + (x - c) . grad e`. The second term grows with the distance from the center, so borders are thrown far out
+and outlines cross. A field with a prescribed divergence and no such term is what the morph solves for.
+
 ## Where this stands
 
 - **Candidate:** blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24).
@@ -855,6 +873,7 @@ figure: push_width.png — Test 24: push apart with wide blends.
 figure: elastic_land.png — Test 25: stiffer land next to another group.
 figure: region.png — Test 27: coast scaling fields for Canada and Russia.
 figure: region_islands.png — Test 28: island treatments for the coast field.
+figure: rates.png — Test 29: region factors about the group center.
 figure: fields_loop.png — Test 7: one iteration of the combined loop on the combs, and the normal morph field.
 figure: combined2.png — Test 8: morph only, pre-scaling then morph, and the combined loop.
 figure: gated.png — Test 9: the combined loop with scaling turned down where it conflicts.

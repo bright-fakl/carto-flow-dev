@@ -82,7 +82,7 @@
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
-<dt>Created</dt><dd>2026-12-13 00:35</dd>
+<dt>Created</dt><dd>2026-12-13 01:10</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
 <dt>Inputs</dt><dd>load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; four synthetic cases. MorphOptions defaults unless stated.</dd>
 </dl>
@@ -584,6 +584,15 @@
 <p class="caption">Test 28: island treatments for the coast field.</p>
 </div>
 <p><strong>Conclusion.</strong> Islands that follow the coast, at 500 km, give the best Canada and stay together, and keeping the field off other landmasses keeps Greenland. It leaves more invalid regions and moves Japan much farther out.</p>
+<h2>Test 29: each region&#x27;s own factor about its group&#x27;s center</h2>
+<p><strong>Hypothesis.</strong> Scaling every region by its own factor, all about the group&#x27;s center, controls each region&#x27;s area without moving neighbors with the same factor apart.</p>
+<p><strong>Test.</strong> Test 24&#x27;s loop with push, with each region&#x27;s growth factor in place of its group&#x27;s; a border point takes the mean of the regions that share it. US and world, with the morph and with scaling alone.</p>
+<p><strong>Result.</strong> It fails. US: converges by area (132 and 190 iterations) with 10 to 13% overlap and 44 to 45 invalid regions. World, scaling only: not converged after 2000 iterations, 80% overlap, 161 invalid regions. The world run with the morph did not finish within 25 minutes.</p>
+<div class="figure">
+<img src="rates.png" alt="Region factors about the group center">
+<p class="caption">Test 29: region factors about the group center.</p>
+</div>
+<p><strong>Conclusion.</strong> Refuted. With a factor that varies from region to region, the field <code>(e(x) - 1)(x - c)</code> has divergence <code>2(e - 1) + (x - c) . grad e</code>. The second term grows with the distance from the center, so borders are thrown far out and outlines cross. A field with a prescribed divergence and no such term is what the morph solves for.</p>
 <h2>Where this stands</h2>
 <ul><li><strong>Candidate:</strong> blended group scaling with a wide blend, a push apart, and the morph within groups (tests 17, 21, 24). It keeps separate groups&#x27; shapes and interlocking groups&#x27; teeth, without a grid solve or contact solver.</li><li><strong>World map:</strong> at width x1 it converges and keeps sea gaps and isolated land (test 17). Widths x4 and above are not yet run there or on the US.</li><li><strong>Least-squares translations</strong> (test 20) give the cleanest world result but pull interlocking groups apart (test 18).</li><li><strong>Stiffness-weighted solve</strong> (tests 22, 23): keeps separate shapes, does not solve interlocking, and is slow.</li><li><strong>Canada and Russia</strong> are thinned in every variant.</li><li><strong>Rigid pre-scaling with the contact check</strong> (tests 1 to 6) remains the option that keeps group outlines.</li></ul>
 <h2>Open points</h2>
