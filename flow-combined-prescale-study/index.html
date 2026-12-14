@@ -81,7 +81,7 @@
 <dt>Topic</dt><dd>flow</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../flow-prescale-study/index.html">&quot;Flow-based pre-scaling study&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-designed-density-study/index.html">&quot;Designed density in the flow morph, against blended scaling fields&quot;</a> <span class="meta">(exploration)</span></dd>
-<dt>Referenced by</dt><dd><a href="../prescale-polygon-groups-pr/index.html">&quot;Pre-scaling accepts groups of single polygons&quot;</a> <span class="meta">(pr)</span><br><a href="../polygon-components-pr/index.html">&quot;Polygon component detection with island linking&quot;</a> <span class="meta">(pr)</span><br><a href="../geo-utils-components-pr/index.html">&quot;Refactor: component detection in geo_utils.components&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Referenced by</dt><dd><a href="../flow-loop-steps-pr/index.html">&quot;Refactor: input and velocity steps of the flow morph loop&quot;</a> <span class="meta">(pr)</span><br><a href="../prescale-polygon-groups-pr/index.html">&quot;Pre-scaling accepts groups of single polygons&quot;</a> <span class="meta">(pr)</span><br><a href="../polygon-components-pr/index.html">&quot;Polygon component detection with island linking&quot;</a> <span class="meta">(pr)</span><br><a href="../geo-utils-components-pr/index.html">&quot;Refactor: component detection in geo_utils.components&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
 <dt>Created</dt><dd>2026-12-13 16:00</dd>
 <dt>After</dt><dd>scratch prototypes on carto-flow main; the library is unchanged</dd>
@@ -1375,9 +1375,260 @@
 <p class="caption">Test shapes and degenerate inputs</p>
 </div>
 <p><strong>Conclusion.</strong> Mostly confirmed. The fit matches push and riding along on flat maps, better on some shapes and worse on others (Antarctica, Australia). The two reaches differ little; 0.163 is faster. The world map at 256 cells converges with no variant.</p>
+<h2>Test 73: the delivered share with the fit and the width floor</h2>
+<p><strong>Hypothesis.</strong> Removing only the part of the share that the blended field delivers, in place of the whole share, changes the result on the plane, in particular the stall of the world map at 256 cells.</p>
+<p><strong>Test.</strong> Flat prototype, blend width from the total land area and at least 1.5 cells, fit (reach 0.163 and 0.65) and push and riding along, full and delivered share. World and US at 256 and 512 cells, test shapes and degenerate inputs. <code>run_delivered.py</code>.</p>
+<p><strong>Result.</strong> The blended field delivers 0.95 to 1.00 of the size change at the start on the maps and the test shapes (the interlocking combs: 0.79 to 0.99).</p>
+<table>
+<tr><th>World, largest area error</th><th>Full share</th><th>Delivered share</th></tr>
+<tr><td>256 cells, fit 0.163 (stall rule)</td><td>stalled, 12.8%</td><td>stalled, 17.2%</td></tr>
+<tr><td>256 cells, fit 0.65 (stall rule)</td><td>stalled, 14.8%</td><td>stalled, 44.7%</td></tr>
+<tr><td>256 cells, push (stall rule)</td><td>stalled, 33.8%</td><td>stalled, 58.9%</td></tr>
+<tr><td>256 cells, fit 0.163, no stall rule, 2000 iterations</td><td>12.2%</td><td>11.1%</td></tr>
+<tr><td>512 cells, fit 0.163</td><td>converged, 563 iterations</td><td>converged, 477 iterations</td></tr>
+<tr><td>512 cells, fit 0.65</td><td>converged, 737</td><td>converged, 670</td></tr>
+<tr><td>512 cells, push</td><td>converged, 514</td><td>converged, 553</td></tr>
+</table>
+<table>
+<tr><th>Greenland shape, 512 cells</th><th>Full</th><th>Delivered</th></tr>
+<tr><td>Fit 0.163 / 0.65 / push</td><td>0.76 / 0.77 / 0.65</td><td>0.64 / 0.64 / 0.60</td></tr>
+</table>
+<p>Mean shape differs by at most 0.001 at 512 cells and 0.013 at 256 (push). The US maps and the test shapes look the same with both.</p>
+<div class="figure">
+<img src="delivered_world_256.png" alt="World, 256 cells">
+<p class="caption">World, 256 cells</p>
+</div>
+<div class="figure">
+<img src="delivered_world_512.png" alt="World, 512 cells">
+<p class="caption">World, 512 cells</p>
+</div>
+<div class="figure">
+<img src="delivered_us_256.png" alt="US, 256 cells">
+<p class="caption">US, 256 cells</p>
+</div>
+<div class="figure">
+<img src="delivered_us_512.png" alt="US, 512 cells">
+<p class="caption">US, 512 cells</p>
+</div>
+<div class="figure">
+<img src="delivered_shapes_512.png" alt="Test shapes and degenerate inputs">
+<p class="caption">Test shapes and degenerate inputs</p>
+</div>
+<p><strong>Conclusion.</strong> Refuted. With the width floor nearly the whole share is delivered, so there is little to hold back. The delivered share does not remove the stall at 256 cells, costs Greenland shape at 512, and needs the scaling field and its divergence before the solver input. The full share is enough.</p>
+<h2>Test 74: a small piece far from its region</h2>
+<p><strong>Observation.</strong> On the Hawaii counties every component variant stalls after 50 iterations at 508 to 511% (256 cells) and about 565% (512); the plain morph converges.</p>
+<p><strong>Cause.</strong> Rule 3 keeps a small separate piece with the region&#x27;s largest polygon at any distance. The Northwestern Hawaiian Islands, islets of at most a few km2, belong to Honolulu County and so to Oahu&#x27;s component, up to 2342 km from its center. Oahu must grow 7 times. The component&#x27;s scaling then moves the farthest islet 35 times as fast as any point of the other components, the step is normalized by the fastest point, everything else barely moves and the stall rule stops the run.</p>
+<p><strong>Test.</strong> Hawaii counties with the piece as its own component (<code>small=&quot;own&quot;</code> in <code>gcomp.py</code>), <code>run_counties.py</code>, <code>fig_hawaii.py</code>. A synthetic case: two squares, one of them with a small square 2, 10 and 40 units away, of a side below and above the blend width, <code>run_islet.py</code>. The world map, <code>run_small.py</code>.</p>
+<p><strong>Result.</strong></p>
+<table>
+<tr><th>Hawaii counties</th><th>Attached</th><th>Own component</th></tr>
+<tr><td>256 cells</td><td>stalled, 511%</td><td>converged, 64 iterations, invalid 0</td></tr>
+<tr><td>512 cells</td><td>stalled, 565%</td><td>converged, 137 iterations, invalid 0</td></tr>
+</table>
+<table>
+<tr><th>Synthetic, piece below the blend width, attached</th><th>2</th><th>10</th><th>40 units away</th></tr>
+<tr><td>Iterations</td><td>149</td><td>261</td><td>374</td></tr>
+<tr><td>Piece moved</td><td>1.6</td><td>4.0</td><td>13.4 units</td></tr>
+</table>
+<p>As its own component the piece does not move (at most 0.02) and the runs take 84, 55 and 25 iterations. A piece above the blend width is a component of its own under rule 3 and behaves the same.</p>
+<p>On the world map (Mollweide) rule 3 attaches four pieces across 766 to 34,795 km: part of Fiji and part of Russia across the edge of the map, another part of Russia and a part of the United States.</p>
+<table>
+<tr><th>World, largest area error</th><th>Attached</th><th>Own component</th></tr>
+<tr><td>256 cells, fit 0.163</td><td>stalled, 12.8%</td><td>converged, 9.98%</td></tr>
+<tr><td>256 cells, fit 0.65</td><td>stalled, 14.8%</td><td>stalled, 37.6%</td></tr>
+<tr><td>256 cells, push</td><td>stalled, 33.8%</td><td>stalled, 35.1%</td></tr>
+<tr><td>512 cells, fit 0.163</td><td>converged, mean shape 0.624</td><td>converged, 0.619</td></tr>
+</table>
+<p>The plan&#x27;s replacement rule (attach only if the nearest neighboring land belongs to the same region) would not help on Hawaii: the neighbors of the far islets are islets of the same county.</p>
+<p>The library&#x27;s pre-scaling with these polygon groups moves the farthest islet 3968 km, as far as today&#x27;s pre-scaling of whole regions does, so <code>&quot;prescale&quot;</code> is not made worse by rule 3.</p>
+<div class="figure">
+<img src="counties_hawaii_256.png" alt="Hawaii counties, whole extent, 256 cells">
+<p class="caption">Hawaii counties, whole extent, 256 cells</p>
+</div>
+<div class="figure">
+<img src="counties_hawaii_main.png" alt="Hawaii counties, main islands">
+<p class="caption">Hawaii counties, main islands</p>
+</div>
+<div class="figure">
+<img src="islet.png" alt="Small square at a distance">
+<p class="caption">Small square at a distance</p>
+</div>
+<div class="figure">
+<img src="small_world.png" alt="World, attached and own component">
+<p class="caption">World, attached and own component</p>
+</div>
+<p><strong>Conclusion.</strong> Rule 3 as it stands can make <code>&quot;flow&quot;</code> fail. Making every small piece its own component removes the failure here. It does not settle the world map at 256 cells, where one of three variants converges and the push variant draws small components into long loops.</p>
+<h2>Test 75: counties and archipelagos</h2>
+<p><strong>Test.</strong> Flat prototype with the fit (reach 0.163 and 0.65), push and riding along, and the fit with small pieces as their own components; blend width from the total land area, at least 1.5 cells, full share. County sets from the bundled US census and two island groups of the world data, at 256 and 512 cells; all counties of the contiguous states (3108) and all 3221 at 512. &quot;Log input, one component&quot; puts every polygon in one component: no scaling, only the solver input of the component modes. <code>run_counties.py</code>.</p>
+<p><strong>Result, 512 cells, mean shape</strong> (counties under 0.4 in brackets).</p>
+<table>
+<tr><th>Case</th><th>Components</th><th>Plain</th><th>Fit 0.163</th><th>Fit 0.65</th><th>Push</th><th>Log input, one component</th></tr>
+<tr><td>New England, 67 counties</td><td>4</td><td>0.556 (12)</td><td>0.541 (18)</td><td>0.541</td><td>0.540</td><td>0.531 (19)</td></tr>
+<tr><td>Washington and Oregon, 75</td><td>3</td><td>0.440 (31)</td><td>0.418 (37)</td><td>0.419</td><td>0.417</td><td>0.418 (37)</td></tr>
+<tr><td>Michigan and Wisconsin, 155</td><td>4</td><td>0.574 (25)</td><td>0.571 (27)</td><td>0.574</td><td>0.569</td><td>0.575 (24)</td></tr>
+<tr><td>Alaska, 30 boroughs</td><td>13</td><td>0.470 (7)</td><td>0.405 (16)</td><td>0.403</td><td>0.394</td><td>0.396 (15)</td></tr>
+<tr><td>Caribbean, 7 countries</td><td>7</td><td>0.714 (1)</td><td>0.953 (0)</td><td>0.954</td><td>0.953</td><td>0.707 (1)</td></tr>
+<tr><td>South-East Asia, 13 countries</td><td>15</td><td>0.610 (3)</td><td>0.730 (2)</td><td>0.729</td><td>0.728</td><td>0.602 (3)</td></tr>
+<tr><td>Hawaii, 5 counties</td><td>8</td><td>0.700</td><td>stalled, test 74</td><td>stalled</td><td>stalled</td><td></td></tr>
+</table>
+<p>All runs except Hawaii converge at both grids, with overlap below 0.001%. The component variants take up to 21 s, against 1 to 2 s. On New England and Washington and Oregon they look like the plain morph. In Alaska they draw the Alaska Peninsula and the panhandle into threads, which the plain morph does less.</p>
+<p>The counties of a whole country are beyond the morph with its default settings, with or without component scaling:</p>
+<table>
+<tr><th>512 cells</th><th>Plain</th><th>Fit 0.163</th></tr>
+<tr><td>Contiguous states</td><td>stalled, 1580%, 398 invalid</td><td>stalled, 6110%, 142 invalid, 54 s</td></tr>
+<tr><td>All 3221</td><td>stalled, 6940%, 71 invalid</td><td>stalled after 50 iterations (test 74); with small pieces on their own, the same</td></tr>
+</table>
+<p>With all 3221 counties, small pieces on their own do not help. The likely reason, not tested: the landmass of mainland Alaska must shrink to a hundredth and reaches 1578 km from its center, so its scaling moves its ends about as fast as the Hawaiian islets moved. Without the stall rule, 1000 iterations, neither the plain morph (best 6940%) nor the fit (5420%) converges.</p>
+<div class="figure">
+<img src="counties_newengland_512.png" alt="New England">
+<p class="caption">New England</p>
+</div>
+<div class="figure">
+<img src="counties_pacificnw_512.png" alt="Washington and Oregon">
+<p class="caption">Washington and Oregon</p>
+</div>
+<div class="figure">
+<img src="counties_greatlakes_512.png" alt="Michigan and Wisconsin">
+<p class="caption">Michigan and Wisconsin</p>
+</div>
+<div class="figure">
+<img src="counties_alaska_512.png" alt="Alaska">
+<p class="caption">Alaska</p>
+</div>
+<div class="figure">
+<img src="counties_caribbean_512.png" alt="Caribbean">
+<p class="caption">Caribbean</p>
+</div>
+<div class="figure">
+<img src="counties_seasia_512.png" alt="South-East Asia">
+<p class="caption">South-East Asia</p>
+</div>
+<div class="figure">
+<img src="counties_contiguous_512.png" alt="Contiguous states">
+<p class="caption">Contiguous states</p>
+</div>
+<div class="figure">
+<img src="counties_all_512.png" alt="All counties">
+<p class="caption">All counties</p>
+</div>
+<p><strong>Conclusion.</strong> Component scaling works on archipelagos of countries: islands keep their shape. It does nothing for counties of a few states, where one landmass holds almost everything, and the county results that differ from the plain morph come from the solver input, not from the components (the last column; test 76).</p>
+<h2>Test 76: the solver input</h2>
+<p><strong>Hypothesis.</strong> The log input, not the component scaling, makes the county results worse, and the ratio form of test 31, which for one component is the library&#x27;s own input, does not.</p>
+<p><strong>Test.</strong> <code>inputs=&quot;ratio&quot;</code> in <code>gcomp.py</code>: target area over area, divided by the exponential of the region&#x27;s share, less 1. Fit with reach 0.163. County sets, island groups, US states and world at 512 cells, test shapes and degenerate inputs at 256 and 512, world and Hawaii also at 256. <code>run_inputs.py</code>, <code>run_inputs_shapes.py</code>.</p>
+<p><strong>Result, 512 cells, mean shape</strong> (under 0.4 in brackets).</p>
+<table>
+<tr><th>Case</th><th>Plain</th><th>Log input</th><th>Ratio input</th></tr>
+<tr><td>New England</td><td>0.556 (12)</td><td>0.541 (18)</td><td>0.559 (10)</td></tr>
+<tr><td>Washington and Oregon</td><td>0.440 (31)</td><td>0.418 (37)</td><td>0.437 (30)</td></tr>
+<tr><td>Michigan and Wisconsin</td><td>0.574 (25)</td><td>0.571 (27)</td><td>0.582 (28)</td></tr>
+<tr><td>Alaska</td><td>0.470 (7)</td><td>0.405 (16)</td><td>0.477 (7)</td></tr>
+<tr><td>Contiguous counties (stalled)</td><td>0.459</td><td>0.447</td><td>0.462</td></tr>
+<tr><td>Caribbean</td><td>0.714</td><td>0.953</td><td>0.951</td></tr>
+<tr><td>South-East Asia</td><td>0.610</td><td>0.730</td><td>0.734</td></tr>
+<tr><td>US states</td><td>0.665</td><td>0.686</td><td>0.692</td></tr>
+<tr><td>World</td><td>0.593, stalled</td><td>0.624, converged in 563</td><td>0.619, converged in 451</td></tr>
+</table>
+<ul><li>Invalid counties in Alaska: plain 5, log 14, ratio 6. The threads of the log input are gone.</li><li>Test shapes: same result for both inputs, except the island string (largest error 5.6% log, 8.6% ratio at 512) and the region with value 0, where the ratio input gives no invalid region (log: one) and needs 178 iterations against 308.</li><li>World at 256 cells stalls with both (log 12.8%, ratio 21.9%). Hawaii stalls with both (test 74).</li></ul>
+<p>Test 31 chose between ratio and log with the input&#x27;s share removed, on the US and world maps, with push and at 1024 cells. Test 32 preferred the log form for Taiwan&#x27;s position and Test 31 recorded that both keep isolated land. Counties were not part of either.</p>
+<div class="figure">
+<img src="inputs_alaska_512.png" alt="Alaska">
+<p class="caption">Alaska</p>
+</div>
+<div class="figure">
+<img src="inputs_seasia_512.png" alt="South-East Asia">
+<p class="caption">South-East Asia</p>
+</div>
+<div class="figure">
+<img src="inputs_world_512.png" alt="World">
+<p class="caption">World</p>
+</div>
+<div class="figure">
+<img src="inputs_contiguous_512.png" alt="Contiguous counties">
+<p class="caption">Contiguous counties</p>
+</div>
+<div class="figure">
+<img src="inputs_shapes_512.png" alt="Test shapes and degenerate inputs">
+<p class="caption">Test shapes and degenerate inputs</p>
+</div>
+<p><strong>Conclusion.</strong> Confirmed. The ratio input keeps what component scaling gains and removes what the log input costs on counties. With one component it is the plain morph&#x27;s input, which the requirement &quot;a single component runs the plain morph&quot; needs. Not tested: the ratio input on the sphere, and with push.</p>
 <div class="figure">
 <img src="conformal_1024.png" alt="conformal_1024.png">
 <p class="caption">conformal_1024.png</p>
+</div><div class="figure">
+<img src="counties_alaska_256.png" alt="counties_alaska_256.png">
+<p class="caption">counties_alaska_256.png</p>
+</div><div class="figure">
+<img src="counties_caribbean_256.png" alt="counties_caribbean_256.png">
+<p class="caption">counties_caribbean_256.png</p>
+</div><div class="figure">
+<img src="counties_greatlakes_256.png" alt="counties_greatlakes_256.png">
+<p class="caption">counties_greatlakes_256.png</p>
+</div><div class="figure">
+<img src="counties_hawaii_512.png" alt="counties_hawaii_512.png">
+<p class="caption">counties_hawaii_512.png</p>
+</div><div class="figure">
+<img src="counties_newengland_256.png" alt="counties_newengland_256.png">
+<p class="caption">counties_newengland_256.png</p>
+</div><div class="figure">
+<img src="counties_pacificnw_256.png" alt="counties_pacificnw_256.png">
+<p class="caption">counties_pacificnw_256.png</p>
+</div><div class="figure">
+<img src="counties_seasia_256.png" alt="counties_seasia_256.png">
+<p class="caption">counties_seasia_256.png</p>
+</div><div class="figure">
+<img src="delivered_shapes_256.png" alt="delivered_shapes_256.png">
+<p class="caption">delivered_shapes_256.png</p>
+</div><div class="figure">
+<img src="fieldmorph_world_256.png" alt="fieldmorph_world_256.png">
+<p class="caption">fieldmorph_world_256.png</p>
+</div><div class="figure">
+<img src="flatfit_us_256.png" alt="flatfit_us_256.png">
+<p class="caption">flatfit_us_256.png</p>
+</div><div class="figure">
+<img src="inputs_caribbean_512.png" alt="inputs_caribbean_512.png">
+<p class="caption">inputs_caribbean_512.png</p>
+</div><div class="figure">
+<img src="inputs_greatlakes_512.png" alt="inputs_greatlakes_512.png">
+<p class="caption">inputs_greatlakes_512.png</p>
+</div><div class="figure">
+<img src="inputs_hawaii_256.png" alt="inputs_hawaii_256.png">
+<p class="caption">inputs_hawaii_256.png</p>
+</div><div class="figure">
+<img src="inputs_hawaii_512.png" alt="inputs_hawaii_512.png">
+<p class="caption">inputs_hawaii_512.png</p>
+</div><div class="figure">
+<img src="inputs_newengland_512.png" alt="inputs_newengland_512.png">
+<p class="caption">inputs_newengland_512.png</p>
+</div><div class="figure">
+<img src="inputs_pacificnw_512.png" alt="inputs_pacificnw_512.png">
+<p class="caption">inputs_pacificnw_512.png</p>
+</div><div class="figure">
+<img src="inputs_shapes_256.png" alt="inputs_shapes_256.png">
+<p class="caption">inputs_shapes_256.png</p>
+</div><div class="figure">
+<img src="inputs_us_512.png" alt="inputs_us_512.png">
+<p class="caption">inputs_us_512.png</p>
+</div><div class="figure">
+<img src="inputs_world_256.png" alt="inputs_world_256.png">
+<p class="caption">inputs_world_256.png</p>
+</div><div class="figure">
+<img src="motion_synth_512.png" alt="motion_synth_512.png">
+<p class="caption">motion_synth_512.png</p>
+</div><div class="figure">
+<img src="motion_synth_512_coast.png" alt="motion_synth_512_coast.png">
+<p class="caption">motion_synth_512_coast.png</p>
+</div><div class="figure">
+<img src="motion_synth_512_country.png" alt="motion_synth_512_country.png">
+<p class="caption">motion_synth_512_country.png</p>
+</div><div class="figure">
+<img src="motion_synth_512_wide.png" alt="motion_synth_512_wide.png">
+<p class="caption">motion_synth_512_wide.png</p>
+</div><div class="figure">
+<img src="motion_us_256.png" alt="motion_us_256.png">
+<p class="caption">motion_us_256.png</p>
+</div><div class="figure">
+<img src="motion_world_256.png" alt="motion_world_256.png">
+<p class="caption">motion_world_256.png</p>
 </div><div class="figure">
 <img src="room_synthetic_512.png" alt="room_synthetic_512.png">
 <p class="caption">room_synthetic_512.png</p>

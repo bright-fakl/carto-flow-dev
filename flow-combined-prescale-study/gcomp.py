@@ -42,13 +42,14 @@ def block_width(geoms, rule):
     return float(rule)
 
 
-def components(geoms, width, cutoff):
+def components(geoms, width, cutoff, small="attach"):
     """Component number of every polygon, and the region of every polygon.
 
     1. Polygons that share a border are one landmass. 2. A region's other polygons join the polygon of that region they
     are nearest to, chain by chain, while the gap is below ``cutoff``, starting from those on a landmass with another
     region and from its largest; this never merges two landmasses. What is left links among itself. 3. A component of
-    one region's loose polygons with less area than ``width**2`` stays with the region's largest polygon."""
+    one region's loose polygons with less area than ``width**2`` stays with the region's largest polygon
+    (small="attach"), at any distance; with small="own" it is a component of its own, as a larger one is."""
     geoms = np.array(geoms, dtype=object)
     parts, region = shapely.get_parts(geoms, return_index=True)
     tol = contact_tolerance(list(geoms))
@@ -88,7 +89,7 @@ def components(geoms, width, cutoff):
                 if gap[a, column[free[b]]] < cutoff:
                     union.join(free[a], free[b])
         loose[[free[k] for k in rest]] = True
-    for r in np.unique(region[loose]):
+    for r in np.unique(region[loose]) if small == "attach" else []:
         mine = np.flatnonzero(region == r)
         largest = mine[np.argmax(area[mine])]
         roots = np.array([union.find(i) for i in mine])
@@ -192,9 +193,13 @@ def morph(
     motion="addons",
     fit_reach=0.163,
     floor_cells=0.0,
+    small="attach",
+    inputs="log",
     **options,
 ):
-    """``reach`` in blend widths (0: no riding along); ``cutoff`` in map units (None: 2.66 blend widths)."""
+    """``reach`` in blend widths (0: no riding along); ``cutoff`` in map units (None: 2.66 blend widths). ``inputs`` is the
+    solver input: "log", log(target / area) less the share, or "ratio", target / area over exp(share), less 1, which is
+    the library's own input when there is one component."""
     values = np.asarray(values, float)
     geoms = np.array(geometries, dtype=object)
     opts = MorphOptions(show_progress=False, **options)
@@ -206,7 +211,7 @@ def morph(
     width = block_width(geoms, width)
     cutoff = 2.66 * width if cutoff is None else cutoff
     ell, spacing = width / 0.773, width / 6
-    group_of, unit_region = components(geoms, width, cutoff) if comps is None else comps
+    group_of, unit_region = components(geoms, width, cutoff, small) if comps is None else comps
     G = group_of.max() + 1
     groups = [list(np.flatnonzero(group_of == k)) for k in range(G)]
     target = values * shapely.area(geoms).sum() / values.sum()
@@ -245,9 +250,13 @@ def morph(
             part_done = np.where(np.abs(wanted) > 1e-9, got / np.where(wanted == 0, 1, wanted), 1.0)
             taken = taken * np.where(cells > 0, np.clip(part_done, 0, 1), 0.0)
             info["delivery"] = np.clip(part_done, -9, 9)
+            info.setdefault("delivery0", (info["delivery"], A.copy(), change.copy()))
         share = np.bincount(unit_region, weights=fraction * taken[group_of], minlength=n)
         good = target > 0
-        src = np.where(good, np.log(np.maximum(target, 1e-300) / np.maximum(areas, 1e-12 * width**2)) - strength * share, 0.0)
+        if inputs == "ratio":
+            src = target / np.maximum(areas, 1e-12 * width**2) * np.exp(-strength * share) - 1
+        else:
+            src = np.where(good, np.log(np.maximum(target, 1e-300) / np.maximum(areas, 1e-12 * width**2)) - strength * share, 0.0)
         rho, mask = raster(cur, src * areas, grid, 0.0, return_geometry_mask=True)
         state.update(cur=cur, A=A, rate=0.5 * strength * change, grid=grid, src=src)
         info.setdefault("change", change)

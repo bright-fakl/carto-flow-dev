@@ -2034,3 +2034,205 @@ at 512 (largest 47 km); the US has no edge to add to.
 others (Antarctica, Australia). The two reaches differ little; 0.163 is faster. The world map at 256 cells converges with no
 variant.
 
+
+## Test 73: the delivered share with the fit and the width floor
+
+**Hypothesis.** Removing only the part of the share that the blended field delivers, in place of the whole share, changes
+the result on the plane, in particular the stall of the world map at 256 cells.
+
+**Test.** Flat prototype, blend width from the total land area and at least 1.5 cells, fit (reach 0.163 and 0.65) and push
+and riding along, full and delivered share. World and US at 256 and 512 cells, test shapes and degenerate inputs.
+`run_delivered.py`.
+
+**Result.** The blended field delivers 0.95 to 1.00 of the size change at the start on the maps and the test shapes (the
+interlocking combs: 0.79 to 0.99).
+
+| World, largest area error | Full share | Delivered share |
+| --- | --- | --- |
+| 256 cells, fit 0.163 (stall rule) | stalled, 12.8% | stalled, 17.2% |
+| 256 cells, fit 0.65 (stall rule) | stalled, 14.8% | stalled, 44.7% |
+| 256 cells, push (stall rule) | stalled, 33.8% | stalled, 58.9% |
+| 256 cells, fit 0.163, no stall rule, 2000 iterations | 12.2% | 11.1% |
+| 512 cells, fit 0.163 | converged, 563 iterations | converged, 477 iterations |
+| 512 cells, fit 0.65 | converged, 737 | converged, 670 |
+| 512 cells, push | converged, 514 | converged, 553 |
+
+| Greenland shape, 512 cells | Full | Delivered |
+| --- | --- | --- |
+| Fit 0.163 / 0.65 / push | 0.76 / 0.77 / 0.65 | 0.64 / 0.64 / 0.60 |
+
+Mean shape differs by at most 0.001 at 512 cells and 0.013 at 256 (push). The US maps and the test shapes look the same
+with both.
+
+![World, 256 cells](delivered_world_256.png)
+
+![World, 512 cells](delivered_world_512.png)
+
+![US, 256 cells](delivered_us_256.png)
+
+![US, 512 cells](delivered_us_512.png)
+
+![Test shapes and degenerate inputs](delivered_shapes_512.png)
+
+**Conclusion.** Refuted. With the width floor nearly the whole share is delivered, so there is little to hold back. The
+delivered share does not remove the stall at 256 cells, costs Greenland shape at 512, and needs the scaling field and its
+divergence before the solver input. The full share is enough.
+
+## Test 74: a small piece far from its region
+
+**Observation.** On the Hawaii counties every component variant stalls after 50 iterations at 508 to 511% (256 cells) and
+about 565% (512); the plain morph converges.
+
+**Cause.** Rule 3 keeps a small separate piece with the region's largest polygon at any distance. The Northwestern Hawaiian
+Islands, islets of at most a few km2, belong to Honolulu County and so to Oahu's component, up to 2342 km from its center.
+Oahu must grow 7 times. The component's scaling then moves the farthest islet 35 times as fast as any point of the other
+components, the step is normalized by the fastest point, everything else barely moves and the stall rule stops the run.
+
+**Test.** Hawaii counties with the piece as its own component (`small="own"` in `gcomp.py`), `run_counties.py`,
+`fig_hawaii.py`. A synthetic case: two squares, one of them with a small square 2, 10 and 40 units away, of a side below
+and above the blend width, `run_islet.py`. The world map, `run_small.py`.
+
+**Result.**
+
+| Hawaii counties | Attached | Own component |
+| --- | --- | --- |
+| 256 cells | stalled, 511% | converged, 64 iterations, invalid 0 |
+| 512 cells | stalled, 565% | converged, 137 iterations, invalid 0 |
+
+| Synthetic, piece below the blend width, attached | 2 | 10 | 40 units away |
+| --- | --- | --- | --- |
+| Iterations | 149 | 261 | 374 |
+| Piece moved | 1.6 | 4.0 | 13.4 units |
+
+As its own component the piece does not move (at most 0.02) and the runs take 84, 55 and 25 iterations. A piece above the
+blend width is a component of its own under rule 3 and behaves the same.
+
+On the world map (Mollweide) rule 3 attaches four pieces across 766 to 34,795 km: part of Fiji and part of Russia across
+the edge of the map, another part of Russia and a part of the United States.
+
+| World, largest area error | Attached | Own component |
+| --- | --- | --- |
+| 256 cells, fit 0.163 | stalled, 12.8% | converged, 9.98% |
+| 256 cells, fit 0.65 | stalled, 14.8% | stalled, 37.6% |
+| 256 cells, push | stalled, 33.8% | stalled, 35.1% |
+| 512 cells, fit 0.163 | converged, mean shape 0.624 | converged, 0.619 |
+
+The plan's replacement rule (attach only if the nearest neighboring land belongs to the same region) would not help on
+Hawaii: the neighbors of the far islets are islets of the same county.
+
+The library's pre-scaling with these polygon groups moves the farthest islet 3968 km, as far as today's pre-scaling of
+whole regions does, so `"prescale"` is not made worse by rule 3.
+
+![Hawaii counties, whole extent, 256 cells](counties_hawaii_256.png)
+
+![Hawaii counties, main islands](counties_hawaii_main.png)
+
+![Small square at a distance](islet.png)
+
+![World, attached and own component](small_world.png)
+
+**Conclusion.** Rule 3 as it stands can make `"flow"` fail. Making every small piece its own component removes the failure
+here. It does not settle the world map at 256 cells, where one of three variants converges and the push variant draws small
+components into long loops.
+
+## Test 75: counties and archipelagos
+
+**Test.** Flat prototype with the fit (reach 0.163 and 0.65), push and riding along, and the fit with small pieces as
+their own components; blend width from the total land area, at least 1.5 cells, full share. County sets from the bundled
+US census and two island groups of the world data, at 256 and 512 cells; all counties of the contiguous states (3108) and
+all 3221 at 512. "Log input, one component" puts every polygon in one component: no scaling, only the solver input of the
+component modes. `run_counties.py`.
+
+**Result, 512 cells, mean shape** (counties under 0.4 in brackets).
+
+| Case | Components | Plain | Fit 0.163 | Fit 0.65 | Push | Log input, one component |
+| --- | --- | --- | --- | --- | --- | --- |
+| New England, 67 counties | 4 | 0.556 (12) | 0.541 (18) | 0.541 | 0.540 | 0.531 (19) |
+| Washington and Oregon, 75 | 3 | 0.440 (31) | 0.418 (37) | 0.419 | 0.417 | 0.418 (37) |
+| Michigan and Wisconsin, 155 | 4 | 0.574 (25) | 0.571 (27) | 0.574 | 0.569 | 0.575 (24) |
+| Alaska, 30 boroughs | 13 | 0.470 (7) | 0.405 (16) | 0.403 | 0.394 | 0.396 (15) |
+| Caribbean, 7 countries | 7 | 0.714 (1) | 0.953 (0) | 0.954 | 0.953 | 0.707 (1) |
+| South-East Asia, 13 countries | 15 | 0.610 (3) | 0.730 (2) | 0.729 | 0.728 | 0.602 (3) |
+| Hawaii, 5 counties | 8 | 0.700 | stalled, test 74 | stalled | stalled | |
+
+All runs except Hawaii converge at both grids, with overlap below 0.001%. The component variants take up to 21 s,
+against 1 to 2 s. On New England and Washington and Oregon they look like the plain morph. In Alaska they draw the Alaska
+Peninsula and the panhandle into threads, which the plain morph does less.
+
+The counties of a whole country are beyond the morph with its default settings, with or without component scaling:
+
+| 512 cells | Plain | Fit 0.163 |
+| --- | --- | --- |
+| Contiguous states | stalled, 1580%, 398 invalid | stalled, 6110%, 142 invalid, 54 s |
+| All 3221 | stalled, 6940%, 71 invalid | stalled after 50 iterations (test 74); with small pieces on their own, the same |
+
+With all 3221 counties, small pieces on their own do not help. The likely reason, not tested: the landmass of mainland
+Alaska must shrink to a hundredth and reaches 1578 km from its center, so its scaling moves its ends about as fast as the
+Hawaiian islets moved. Without the stall rule, 1000
+iterations, neither the plain morph (best 6940%) nor the fit (5420%) converges.
+
+![New England](counties_newengland_512.png)
+
+![Washington and Oregon](counties_pacificnw_512.png)
+
+![Michigan and Wisconsin](counties_greatlakes_512.png)
+
+![Alaska](counties_alaska_512.png)
+
+![Caribbean](counties_caribbean_512.png)
+
+![South-East Asia](counties_seasia_512.png)
+
+![Contiguous states](counties_contiguous_512.png)
+
+![All counties](counties_all_512.png)
+
+**Conclusion.** Component scaling works on archipelagos of countries: islands keep their shape. It does nothing for
+counties of a few states, where one landmass holds almost everything, and the county results that differ from the plain
+morph come from the solver input, not from the components (the last column; test 76).
+
+## Test 76: the solver input
+
+**Hypothesis.** The log input, not the component scaling, makes the county results worse, and the ratio form of test 31,
+which for one component is the library's own input, does not.
+
+**Test.** `inputs="ratio"` in `gcomp.py`: target area over area, divided by the exponential of the region's share, less 1.
+Fit with reach 0.163. County sets, island groups, US states and world at 512 cells, test shapes and degenerate inputs at
+256 and 512, world and Hawaii also at 256. `run_inputs.py`, `run_inputs_shapes.py`.
+
+**Result, 512 cells, mean shape** (under 0.4 in brackets).
+
+| Case | Plain | Log input | Ratio input |
+| --- | --- | --- | --- |
+| New England | 0.556 (12) | 0.541 (18) | 0.559 (10) |
+| Washington and Oregon | 0.440 (31) | 0.418 (37) | 0.437 (30) |
+| Michigan and Wisconsin | 0.574 (25) | 0.571 (27) | 0.582 (28) |
+| Alaska | 0.470 (7) | 0.405 (16) | 0.477 (7) |
+| Contiguous counties (stalled) | 0.459 | 0.447 | 0.462 |
+| Caribbean | 0.714 | 0.953 | 0.951 |
+| South-East Asia | 0.610 | 0.730 | 0.734 |
+| US states | 0.665 | 0.686 | 0.692 |
+| World | 0.593, stalled | 0.624, converged in 563 | 0.619, converged in 451 |
+
+- Invalid counties in Alaska: plain 5, log 14, ratio 6. The threads of the log input are gone.
+- Test shapes: same result for both inputs, except the island string (largest error 5.6% log, 8.6% ratio at 512) and the
+  region with value 0, where the ratio input gives no invalid region (log: one) and needs 178 iterations against 308.
+- World at 256 cells stalls with both (log 12.8%, ratio 21.9%). Hawaii stalls with both (test 74).
+
+Test 31 chose between ratio and log with the input's share removed, on the US and world maps, with push and at 1024 cells.
+Test 32 preferred the log form for Taiwan's position and Test 31 recorded that both keep isolated land. Counties were not
+part of either.
+
+![Alaska](inputs_alaska_512.png)
+
+![South-East Asia](inputs_seasia_512.png)
+
+![World](inputs_world_512.png)
+
+![Contiguous counties](inputs_contiguous_512.png)
+
+![Test shapes and degenerate inputs](inputs_shapes_512.png)
+
+**Conclusion.** Confirmed. The ratio input keeps what component scaling gains and removes what the log input costs on
+counties. With one component it is the plain morph's input, which the requirement "a single component runs the plain
+morph" needs. Not tested: the ratio input on the sphere, and with push.
