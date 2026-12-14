@@ -87,7 +87,7 @@ feature.
 2. **Reach: proposed default 0.163 x sqrt(total land area)** (test 72; 0.65 gives much the same and is slower).
 3. **Delivered share: done** (test 73). With the width floor the blended field delivers 0.95 to 1.00 of the share, and
    removing only that part does not remove the stall at 256 cells. Full share proposed.
-4. **The island rule** (rule 3 above): no longer deferrable (test 74).
+4. **The island rule** (rule 3 above): deferred; to settle before pull request 9 (test 74).
 5. **Counties and archipelagos: done** (tests 75, 76). Island groups of countries keep their shapes. Counties of a few states
    gain nothing; with the log input they get worse. The counties of a whole country fail with and without component
    scaling.
