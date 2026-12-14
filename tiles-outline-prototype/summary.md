@@ -11,6 +11,8 @@ base: main
 date: 2026-12-13 23:00
 after: patch in make_figures.py, not library code
 inputs: world countries of load_world() and subsets, hexagon and square tiles, tile counts by population, grouping by continent
+status: led-to
+closed: 2026-12-14 01:27
 ---
 
 ## Question

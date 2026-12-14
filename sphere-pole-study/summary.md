@@ -6,12 +6,13 @@ issue: 89
 url: https://github.com/bright-fakl/carto-flow/issues/89
 topic: flow
 project: carto-flow
-status: open
+status: led-to
 related: sphere-3-0-decisions, sphere-flow-pr, sphere-cartograms-study
 date: 2026-12-10 23:58
 before: feat/sphere-flow @ 0c96336 (PR 248), MorphOptions(domain="sphere") at grid 256
 after: prototype only (scripts/); nothing in the library changed or pushed
 inputs: Natural Earth world countries densified to 2 degrees (177 regions with Antarctica, population); 82 spherical Voronoi cells covering the whole sphere with one cell on each pole (seed 1, borders densified to 1.5 degrees); world countries with |latitude| < 30 as control. Areas on the authalic sphere, R = 6371007.2 m.
+closed: 2026-12-14 01:27
 ---
 
 The library is unchanged. The prototype runs the library's own morph loop through a small hook (`scripts/library_hook.diff`), with the same step rules, stop rules, best-iterate logic and default options: 500 iterations, dt 0.2, grid 256. All errors are geodesic areas of the output regions on the sphere. They are computed from the output vertices with great-circle edges and compared against `value share x total area`, with the library's error floor (1e-3 of the mean target). Labels: **[measured]**, **[lit]** from the literature, **[inference]** not tested.

@@ -9,7 +9,7 @@ date: 2026-12-11
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
-State on 2026-12-11. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place.
+State on 2026-12-14. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place.
 
 ## How to read this page
 
@@ -18,7 +18,8 @@ State on 2026-12-11. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- Merged: the performance pages (264, 275) and the sphere work for packing/centroid, the pole solver, prescale and landmarks (266, 265, 270, 271, 276). PRs [267](https://github.com/bright-fakl/carto-flow/pull/267) and [268](https://github.com/bright-fakl/carto-flow/pull/268) (`projection=` on cartograms and plots) are merged. [269](https://github.com/bright-fakl/carto-flow/pull/269) (symbols) is merged. Decided: the `expansion has no effect` warning on world data stays. Shapes beyond the outline of a world map are handled by [284](https://github.com/bright-fakl/carto-flow/pull/284) and [285](https://github.com/bright-fakl/carto-flow/pull/285).
+- Component scaling: two decisions before `"flow"` (solver input, rule for small pieces), once the evidence is in (section 3, H).
+- Start of the sphere follow-ups G16 and G17 (section 3, G).
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
 
@@ -68,7 +69,15 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 
 ### H. Component scaling in the flow cartogram (3.0.0)
 
-Design updated 2026-12-13: landmass scaling, one least-squares fit of the landmass motions, blend on the grid. Plan (17 pull requests) in [plan.md](https://github.com/bright-fakl/carto-flow-dev/blob/main/flow-combined-prescale-study/plan.md), evidence in the [study](https://bright-fakl.github.io/carto-flow-dev/flow-combined-prescale-study/). The fit works on flat maps (test 72). Pull requests 1, 3 and 4 (no change in results) are approved: [277](https://github.com/bright-fakl/carto-flow/pull/277), [278](https://github.com/bright-fakl/carto-flow/pull/278) and [279](https://github.com/bright-fakl/carto-flow/pull/279) are merged. Decided for 2 and 6: `component_scaling="none"/"prescale"` replaces `prescale_components`, and pre-scaling warns when components overlap (#272). Pull request 5 is dropped (2026-12-13): `"prescale"` keeps grouping whole regions, because polygon components made several results worse (the world on the sphere stalls, Southeast Asia overlaps more); polygon components are for `"flow"`. Being worked on: 7 (split of the loop), the delivered share and the county tests; 2 ([282](https://github.com/bright-fakl/carto-flow/pull/282)), 6 ([283](https://github.com/bright-fakl/carto-flow/pull/283)) and 7 ([281](https://github.com/bright-fakl/carto-flow/pull/281)) are merged. Pull request 8 (flat fit module) and the evidence for the two open decisions are being worked on. Tests 73 to 76: keep the full share; to decide before `"flow"`: the solver input (ratio recommended over log, not yet run on the sphere) and the rule for small pieces, deferred until pull request 9 (the planned one makes the Hawaii counties stall).
+Design: landmass scaling, one least-squares fit of the landmass motions, blend on the grid. Plan in [plan.md](https://github.com/bright-fakl/carto-flow-dev/blob/main/flow-combined-prescale-study/plan.md), evidence in the [study](https://bright-fakl.github.io/carto-flow-dev/flow-combined-prescale-study/).
+
+| plan pull requests | content | state | needs |
+|---|---|---|---|
+| 1 to 4, 6, 7 | component module, `component_scaling` option, polygon components (not yet used), polygon groups in pre-scaling, overlap warning, split of the loop | merged: [277](https://github.com/bright-fakl/carto-flow/pull/277) to [279](https://github.com/bright-fakl/carto-flow/pull/279), [281](https://github.com/bright-fakl/carto-flow/pull/281) to [283](https://github.com/bright-fakl/carto-flow/pull/283) | nothing |
+| 5 | `"prescale"` uses polygon components | dropped 2026-12-13: results got worse | nothing |
+| 8 | flat scaling field, fit and solver input, not yet used | being implemented | nothing |
+| 9 | enable `"flow"` on flat maps | not started | solver input (ratio recommended, sphere run being done) and the rule for small pieces (the planned one makes the Hawaii counties stall) |
+| 10 to 17 | components on the result, ladders of grids, modifiers, sphere, speed, documentation | not started | 9 |
 
 ### F. After 3.0.0
 
@@ -96,7 +105,7 @@ Open points in merged work: run time above about 1800 regions with `tiles`; a on
 
 ## 5. Not verified
 
-- CI on `main` after the merges of 2026-12-11 (queued when this page was written).
+- CI on `main` after the merges of [284](https://github.com/bright-fakl/carto-flow/pull/284) and [285](https://github.com/bright-fakl/carto-flow/pull/285) (running when this was written; some checks of the two pull requests had not finished at the merge).
 
 ## 6. Where things live
 
@@ -110,7 +119,9 @@ Open on purpose:
 |---|---|---|
 | master-plan | open | this page |
 | sphere-3-0-decisions | open | until G13 to G17 are merged |
-| sphere-pole-study | open | method M2 chosen; until G15 is merged |
+| flow-combined-prescale-study | open | until component scaling is merged |
+| sphere-hex-grid-prototype | open | tiles on the sphere: not decided |
+| flow-prescale-study, flow-designed-density-study | open | to check whether the combined study replaces them |
 | exploration-overview | on-hold | waits for [#75](https://github.com/bright-fakl/carto-flow/issues/75) |
 
 ## 8. Clean-up
@@ -118,8 +129,8 @@ Open on purpose:
 | item | state |
 |---|---|
 | Untracked directories in the carto-flow checkout: `.kilo/`, `_deferred/`, `data/`, `notebooks/`, `plans/` | yours to decide |
-| 7 worktrees besides the main checkout (6 under `.claude/worktrees`, one at `~/cf-122`) | remove finished ones after your confirmation |
-| About 80 remote and 58 local branches, most of merged PRs | not deleted |
+| 21 worktrees besides the main checkout | remove finished ones after your confirmation |
+| About 100 remote and 98 local branches, most of merged PRs | not deleted |
 | isotile GUI: staging Space `devfakl/isohedral-tiling-ui-staging`; issues #9 (dark mode), #6 (parameter range), #4 (edge curve presets) in `isohedral-tiling-ui` | issues open on 2026-12-11; staging Space to check |
 
 ## 9. Completed
@@ -149,6 +160,12 @@ Open on purpose:
 | #202 | PR [#239](https://github.com/bright-fakl/carto-flow/pull/239) flow step floor `dt*1e-5` | merged into `main` (2026-12-09, squash `6d710ab`; closes #202) | nothing | [flow-step-floor-pr](https://bright-fakl.github.io/carto-flow-dev/flow-step-floor-pr/) |
 | D2 | PR [#238](https://github.com/bright-fakl/carto-flow/pull/238) `to_tilegram` and `apply_tilegram` on `SymbolCartogram`, with the JSON Schema | merged into `main` (2026-12-10, squash `6ad12c0`; closes #218) | nothing | [tilegram-document-pr](https://bright-fakl.github.io/carto-flow-dev/tilegram-document-pr/) |
 | star import | PR [#249](https://github.com/bright-fakl/carto-flow/pull/249) star import of `symbol_cartogram` | merged into `main` (2026-12-10, squash `7ca3289`) | nothing | [star-import-pr](https://bright-fakl.github.io/carto-flow-dev/star-import-pr/) |
+
+### Merged 2026-12-11 to 2026-12-14
+
+- Performance pages: [264](https://github.com/bright-fakl/carto-flow/pull/264), [275](https://github.com/bright-fakl/carto-flow/pull/275).
+- Sphere and `projection=`: [265](https://github.com/bright-fakl/carto-flow/pull/265) to [271](https://github.com/bright-fakl/carto-flow/pull/271), [276](https://github.com/bright-fakl/carto-flow/pull/276), [284](https://github.com/bright-fakl/carto-flow/pull/284), [285](https://github.com/bright-fakl/carto-flow/pull/285).
+- Component scaling: [277](https://github.com/bright-fakl/carto-flow/pull/277) to [279](https://github.com/bright-fakl/carto-flow/pull/279), [281](https://github.com/bright-fakl/carto-flow/pull/281) to [283](https://github.com/bright-fakl/carto-flow/pull/283).
 
 ### Closed PRs of the grid layout
 
