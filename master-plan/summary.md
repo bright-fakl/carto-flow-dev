@@ -79,8 +79,8 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 10 to 12 | components on the result, ladders of grids, velocity and density modifiers | merged: [289](https://github.com/bright-fakl/carto-flow/pull/289) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-components-result-pr/)), [290](https://github.com/bright-fakl/carto-flow/pull/290) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-ladders-pr/)), [291](https://github.com/bright-fakl/carto-flow/pull/291) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-modifiers-pr/)) | nothing |
 | fix | a later `"flow"` run uses the landmasses of the input | merged: [292](https://github.com/bright-fakl/carto-flow/pull/292) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-workflow-components-pr/)) | nothing |
 | fix | with `repair-quadtree`, landmarks and displacement coordinates move with the mesh | merged: [293](https://github.com/bright-fakl/carto-flow/pull/293) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-quadtree-points-pr/)) | nothing |
-| blend | a coast across narrow water moves with its own landmass ([cause](https://bright-fakl.github.io/carto-flow-dev/flow-bering-thread/)) | draft [294](https://github.com/bright-fakl/carto-flow/pull/294) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-blend-drag-pr/)) | review |
-| 13 to 17 | sphere, speed, documentation | not started | 294, before 15 |
+| blend | a coast across narrow water moves with its own landmass ([cause](https://bright-fakl.github.io/carto-flow-dev/flow-bering-thread/)) | merged: [294](https://github.com/bright-fakl/carto-flow/pull/294) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-blend-drag-pr/)) | nothing |
+| 13 to 17 | sphere, speed, documentation | not started | nothing |
 
 ### F. After 3.0.0
 

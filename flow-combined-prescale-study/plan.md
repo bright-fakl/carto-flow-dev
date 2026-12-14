@@ -153,7 +153,7 @@ wider blend width broadens the band without removing it. Untried: fill the water
 motions of the surrounding coasts.
 
 Cause of the thread across the Bering Strait (2026-12-14, [flow-bering-thread](../flow-bering-thread/)): other landmasses weigh in on a coast across narrow
-water. Every landmass but the nearest fades by the ratio of distances: flat maps in pull request 294; the sphere field of step 14
+water. Every landmass but the nearest fades by the ratio of distances: flat maps since pull request 294; the sphere field of step 14
 has to do the same.
 
 ## Considered and left out
