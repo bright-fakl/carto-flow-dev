@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #291: component_scaling=\&quot;flow\&quot; works with anisotropy, Dx/Dy and density_mod</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #291: component_scaling=\&quot;flow\&quot; works with anisotropy, Dx/Dy and density_mod</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/291">https://github.com/bright-fakl/carto-flow/pull/291</a></dd>
+<dt>Branch</dt><dd>feat/flow-modifiers</dd>
+<dt>Base</dt><dd>feat/flow-ladders</dd>
+<dt>Created</dt><dd>2026-12-14 17:00</dd>
+<dt>Before</dt><dd>feat/flow-ladders</dd>
+<dt>After</dt><dd>feat/flow-modifiers @ 416611c</dd>
+<dt>Inputs</dt><dd>US states, world countries, South-East Asia, contiguous US; grid 512</dd>
+</dl>
+<p class="desc">The velocity modifiers shape the flow between regions; the landmasses are scaled unchanged.</p>
+<h2>Change</h2>
+<p><code>anisotropy</code>, <code>Dx</code>/<code>Dy</code> and <code>density_mod</code> raised <code>ValueError</code> with <code>&quot;flow&quot;</code>; now they are accepted.</p>
+<ul><li><code>anisotropy</code> and <code>Dx</code>/<code>Dy</code> shape the flow between the regions only. Applied to the whole motion, a modifier that damps motion at coasts would also stop the landmasses from growing or shrinking.</li><li><code>density_mod</code> modulates the density the flow solver works on, as without <code>&quot;flow&quot;</code>.</li></ul>
+<h2>Plain morph against <code>&quot;flow&quot;</code>: max error, invalid polygons</h2>
+<table>
+<tr><th>modifier</th><th>US states</th><th>world</th><th>South-East Asia</th><th>contiguous US</th></tr>
+<tr><td>none</td><td>10.0%, 0 / 7.2%, 1</td><td>831%, 23 / 9.6%, 1</td><td>6.1%, 0 / 9.8%, 0</td><td>10.0%, 0 / 9.9%, 0</td></tr>
+<tr><td><code>Dx=2</code></td><td>9.8%, 0 / 7.1%, 1</td><td>2743%, 6 / 9.9%, 2</td><td>9.4%, 0 / 8.6%, 0</td><td>8.2%, 0 / 7.8%, 0</td></tr>
+<tr><td><code>BoundaryDecay</code></td><td>3195%, 48 / 446%, 41</td><td>1.4e6%, 3 / 1.1e4%, 106</td><td>70%, 12 / 9.1%, 0</td><td>444%, 44 / 222%, 44</td></tr>
+<tr><td><code>BoundaryNormalDecay</code></td><td>53%, 41 / 9.7%, 40</td><td>1.3e5%, 161 / 639%, 91</td><td>7.7%, 5 / 3.6%, 0</td><td>114%, 49 / 131%, 49</td></tr>
+<tr><td>velocity <code>Smooth</code></td><td>10.0%, 0 / 7.4%, 1</td><td>505%, 23 / 9.0%, 2</td><td>10.0%, 0 / 9.8%, 0</td><td>9.3%, 0 / 9.4%, 0</td></tr>
+<tr><td><code>DensityBorderExtension</code></td><td>184%, 0 / 7.3%, 1</td><td>8e4%, 1 / 9.4%, 1</td><td>4.1%, 0 / 9.4%, 0</td><td>5.6%, 0 / 5.5%, 1</td></tr>
+<tr><td>density <code>Smooth</code></td><td>10.0%, 0 / 7.3%, 1</td><td>505%, 23 / 9.0%, 2</td><td>10.0%, 0 / 8.2%, 0</td><td>9.3%, 0 / 9.4%, 0</td></tr>
+</table>
+<p>The decay length is 5% and the smoothing sigma 0.5% of the square root of the land area. With the decay modifiers several maps fail with and without <code>&quot;flow&quot;</code>, with broken outlines; this was not looked into.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

@@ -76,7 +76,9 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 5 | `"prescale"` uses polygon components | dropped 2026-12-13: results got worse | nothing |
 | 8 | flat scaling field, fit and solver input, not yet used | merged: [286](https://github.com/bright-fakl/carto-flow/pull/286) ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-module-pr/)) | nothing |
 | 9 | enable `"flow"` on flat maps | merged: [287](https://github.com/bright-fakl/carto-flow/pull/287) ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-enable-pr/)) | nothing |
-| 10 to 12 | components on the result, ladders of grids, velocity and density modifiers | being implemented | nothing |
+| 10 | components on the result | draft [289](https://github.com/bright-fakl/carto-flow/pull/289) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-components-result-pr/)) | review |
+| 11 | `"flow"` in ladders of grids | draft [290](https://github.com/bright-fakl/carto-flow/pull/290) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-ladders-pr/)) | 10 |
+| 12 | velocity and density modifiers with `"flow"` | draft [291](https://github.com/bright-fakl/carto-flow/pull/291) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-modifiers-pr/)) | 11 |
 | 13 to 17 | sphere, speed, documentation | not started | the thread across the Bering Strait, before 15 |
 
 ### F. After 3.0.0
