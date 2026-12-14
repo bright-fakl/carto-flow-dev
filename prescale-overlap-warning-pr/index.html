@@ -1,0 +1,139 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #283: Warning when pre-scaling makes components overlap</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #283: Warning when pre-scaling makes components overlap</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../flow-combined-prescale-study/index.html">&quot;Scaling groups of regions: contact check, blended velocities, and one combined loop&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/283">https://github.com/bright-fakl/carto-flow/pull/283</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a></dd>
+<dt>Branch</dt><dd>feat/prescale-overlap-warning</dd>
+<dt>Base</dt><dd>feat/component-scaling-option</dd>
+<dt>Created</dt><dd>2026-12-13 20:52</dd>
+<dt>Before</dt><dd>feat/component-scaling-option @ 84db23f (no warning)</dd>
+<dt>After</dt><dd>feat/prescale-overlap-warning @ 67b3cdc</dd>
+<dt>Inputs</dt><dd>US states and counties, world countries (bundled) and subsets, constructed squares; flow cartogram, Voronoi with and without pre-morph, symbols with pre_scale</dd>
+</dl>
+<p class="desc">Pre-scaling now warns when geometries of different components overlap afterwards. No result changes. Look at whether each warning matches a red overlap and whether silent cases have none.</p>
+<h2>Change</h2>
+<p>A <code>UserWarning</code> when geometries of different components overlap after pre-scaling by more than before it, by over 1 % of the smaller geometry. It names the number of pairs and the rows of the largest. It is issued on the plane and on the sphere (also across longitude 180). Results are unchanged.</p>
+<h2>Judgement</h2>
+<ul><li>The warnings match the red overlaps in the figure. The US states (with and without Alaska and Hawaii), the three separate squares, South America with France and the world on the sphere have no added overlap and no warning.</li><li>US counties warn (14 pairs), although the input is the common US case.</li><li>Southeast Asia and Oceania in the plane warns on the flow path by 2 % of a geometry. The script measures single polygons, the library whole geometries, so the two shares differ (9 % and 2 %).</li><li>The world in Mollweide warns (17 pairs), and its morph does not converge.</li><li>The threshold of 1 % is a choice; overlaps below it are not reported.</li></ul>
+<h2>Figures</h2>
+<h2>Runs</h2>
+<p>The largest added overlap is measured in the script, apart from the library&#x27;s check.</p>
+<table>
+<tr><th>input</th><th>path</th><th>warnings</th><th>what the warning says</th><th>largest added overlap, measured here</th><th>seconds</th></tr>
+<tr><td>US states</td><td>flow</td><td>0</td><td>none</td><td>0%</td><td>1.1</td></tr>
+<tr><td>US states</td><td>Voronoi</td><td>0</td><td>none</td><td></td><td>0.1</td></tr>
+<tr><td>US states</td><td>Voronoi with pre-morph</td><td>0</td><td>none</td><td></td><td>0.2</td></tr>
+<tr><td>US states</td><td>symbols</td><td>0</td><td>none</td><td></td><td>0.4</td></tr>
+<tr><td>US states without Alaska and Hawaii</td><td>flow</td><td>0</td><td>none</td><td>0%</td><td>0.4</td></tr>
+<tr><td>US states without Alaska and Hawaii</td><td>Voronoi</td><td>0</td><td>none</td><td></td><td>0.1</td></tr>
+<tr><td>US states without Alaska and Hawaii</td><td>Voronoi with pre-morph</td><td>0</td><td>none</td><td></td><td>0.2</td></tr>
+<tr><td>US states without Alaska and Hawaii</td><td>symbols</td><td>0</td><td>none</td><td></td><td>0.3</td></tr>
+<tr><td>US counties</td><td>flow</td><td>1</td><td>14 pair(s) of geometries from different components, the largest by 100% of the smaller one (rows 1137 and 1151)</td><td>100%</td><td>2.0</td></tr>
+<tr><td>three squares far apart</td><td>flow</td><td>0</td><td>none</td><td>0%</td><td>0.0</td></tr>
+<tr><td>three squares far apart</td><td>Voronoi</td><td>0</td><td>none</td><td></td><td>0.0</td></tr>
+<tr><td>three squares far apart</td><td>Voronoi with pre-morph</td><td>0</td><td>none</td><td></td><td>0.0</td></tr>
+<tr><td>three squares far apart</td><td>symbols</td><td>0</td><td>none</td><td></td><td>0.1</td></tr>
+<tr><td>two squares close together</td><td>flow</td><td>1</td><td>1 pair(s) of geometries from different components, the largest by 54% of the smaller one (rows 0 and 1)</td><td>54%</td><td>0.0</td></tr>
+<tr><td>two squares close together</td><td>Voronoi</td><td>1</td><td>1 warning(s)</td><td></td><td>0.0</td></tr>
+<tr><td>two squares close together</td><td>Voronoi with pre-morph</td><td>1</td><td>1 warning(s)</td><td></td><td>0.0</td></tr>
+<tr><td>two squares close together</td><td>symbols</td><td>1</td><td>warning</td><td></td><td>0.2</td></tr>
+<tr><td>South America and France</td><td>flow</td><td>0</td><td>none</td><td>0%</td><td>0.6</td></tr>
+<tr><td>South America and France</td><td>Voronoi</td><td>0</td><td>none</td><td></td><td>0.1</td></tr>
+<tr><td>South America and France</td><td>Voronoi with pre-morph</td><td>0</td><td>none</td><td></td><td>0.1</td></tr>
+<tr><td>South America and France</td><td>symbols</td><td>0</td><td>none</td><td></td><td>0.2</td></tr>
+<tr><td>Southeast Asia and Oceania</td><td>flow</td><td>1</td><td>1 pair(s) of geometries from different components, the largest by 2% of the smaller one (rows 2 and 13)</td><td>9%</td><td>0.5</td></tr>
+<tr><td>Southeast Asia and Oceania</td><td>Voronoi</td><td>1</td><td>1 warning(s)</td><td></td><td>0.1</td></tr>
+<tr><td>Southeast Asia and Oceania</td><td>Voronoi with pre-morph</td><td>2</td><td>2 warning(s)</td><td></td><td>0.3</td></tr>
+<tr><td>Southeast Asia and Oceania</td><td>symbols</td><td>1</td><td>warning</td><td></td><td>0.2</td></tr>
+<tr><td>World on the sphere</td><td>flow</td><td>0</td><td>none</td><td>0%</td><td>0.3</td></tr>
+<tr><td>World in Mollweide without Antarctica</td><td>flow</td><td>1</td><td>17 pair(s) of geometries from different components, the largest by 100% of the smaller one (rows 129 and 143)</td><td>100%</td><td>0.2</td></tr>
+</table>
+<p><code>make_figures.py</code> writes the figure and the table.</p>
+<div class="figure">
+<img src="overlap.png" alt="Input beside the pre-scaled state for every input; overlap added by pre-scaling in red.">
+<p class="caption">Input beside the pre-scaled state for every input; overlap added by pre-scaling in red.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

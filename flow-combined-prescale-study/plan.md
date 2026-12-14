@@ -102,7 +102,7 @@ Each leaves `main` releasable. `"flow"` is not accepted by the options until PR 
 | 2 | `component_scaling="none"/"prescale"` replaces `prescale_components` | API break |
 | 3 | Polygon component detection with island linking and the island rule, not yet used | neutral |
 | 4 | Pre-scaling and its point moves accept polygon groups | neutral |
-| 5 | `"prescale"` uses polygon components | behavior |
+| 5 | ~~`"prescale"` uses polygon components~~ (dropped 2026-12-13: made several results worse) | behavior |
 | 6 | Warn when pre-scaling makes components overlap (#272) | warning |
 | 7 | Split the input and velocity steps of the loop into functions (prepared, not yet opened) | neutral |
 | 8 | Flat scaling field, fit and solver input as `component_flow.py`, not yet used | neutral |
