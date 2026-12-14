@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #285: Tile layouts stay inside the outline of the map</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #285: Tile layouts stay inside the outline of the map</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../tiles-outline-prototype/index.html">Tiles limited to the outline of the map (prototype)</a> <span class="meta">(exploration)</span><br><a href="../projection-outline-error-pr/index.html">Error with advice when results reach beyond the outline of a map</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/285">https://github.com/bright-fakl/carto-flow/pull/285</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/280">#280</a></dd>
+<dt>Branch</dt><dd>feat/tiles-inside-outline</dd>
+<dt>Base</dt><dd>fix/projection-outline-error</dd>
+<dt>Created</dt><dd>2026-12-14 01:00</dd>
+<dt>Before</dt><dd>fix/projection-outline-error (limit switched off)</dd>
+<dt>After</dt><dd>feat/tiles-inside-outline</dd>
+<dt>Inputs</dt><dd>world countries (bundled) in Equal Earth, Mollweide and cylindrical equal-area, 1 and about 600 tiles; US states in EPSG:5070</dd>
+</dl>
+<p class="desc">Tiles are only placed where the projection covers the earth. Compare before and after for the world in three projections; the cylindrical rows show the largest cost, and the US layout is identical.</p>
+<h2>Change</h2>
+<p>With data in a projected coordinate system, lattice tiles with a corner that the projection does not cover are removed before tiles are assigned. A layout whose lattice lies within the covered area is unchanged. This applies to input given in a world projection too.</p>
+<h2>Judgement</h2>
+<ul><li>No tile is off the map after the change (7 to 70 tiles before). Every region keeps its tile count.</li><li>The US states layout is identical.</li><li>Equal Earth and Mollweide: the mean distance of a tile to its region changes by at most 0.05 tile widths. The largest distance changes between -0.9 and +0.9.</li><li>Cylindrical equal-area is worse: the mean distance rises from 0.75 to 1.16 and from 1.48 to 2.00 tile widths, the largest from 4.2 to 6.3 and from 6.7 to 9.8. This map is low and crowded at the top, where 22 and 70 tiles stood off the map before.</li><li>Symbols drawn larger than their tile can still reach beyond the outline.</li><li>The flow density layout is not changed and was not tried.</li></ul>
+<h2>Runs</h2>
+<p>Distances are from the region (0 inside it) to the center of its tile, in tile widths.</p>
+<table>
+<tr><th>input</th><th>state</th><th>tiles off the map</th><th>regions with their count</th><th>split groups</th><th>mean distance</th><th>largest distance</th><th>seconds</th><th>after against before</th></tr>
+<tr><td>Equal Earth: one hexagon per country</td><td>before</td><td>11</td><td>177/177</td><td>0</td><td>0.81</td><td>4.0</td><td>3.9</td><td>-</td></tr>
+<tr><td>Equal Earth: one hexagon per country</td><td>after</td><td>0</td><td>177/177</td><td>0</td><td>0.81</td><td>3.8</td><td>3.0</td><td>differs</td></tr>
+<tr><td>Equal Earth: about 600 tiles</td><td>before</td><td>19</td><td>177/177</td><td>3</td><td>1.56</td><td>6.8</td><td>7.5</td><td>-</td></tr>
+<tr><td>Equal Earth: about 600 tiles</td><td>after</td><td>0</td><td>177/177</td><td>2</td><td>1.56</td><td>7.5</td><td>4.3</td><td>differs</td></tr>
+<tr><td>Mollweide: one hexagon per country</td><td>before</td><td>7</td><td>177/177</td><td>0</td><td>0.79</td><td>4.0</td><td>3.3</td><td>-</td></tr>
+<tr><td>Mollweide: one hexagon per country</td><td>after</td><td>0</td><td>177/177</td><td>0</td><td>0.81</td><td>3.1</td><td>3.2</td><td>differs</td></tr>
+<tr><td>Mollweide: about 600 tiles</td><td>before</td><td>31</td><td>177/177</td><td>2</td><td>1.57</td><td>7.3</td><td>8.0</td><td>-</td></tr>
+<tr><td>Mollweide: about 600 tiles</td><td>after</td><td>0</td><td>177/177</td><td>2</td><td>1.62</td><td>8.2</td><td>2.9</td><td>differs</td></tr>
+<tr><td>cylindrical equal-area: one hexagon per country</td><td>before</td><td>22</td><td>177/177</td><td>0</td><td>0.75</td><td>4.2</td><td>3.1</td><td>-</td></tr>
+<tr><td>cylindrical equal-area: one hexagon per country</td><td>after</td><td>0</td><td>177/177</td><td>0</td><td>1.16</td><td>6.3</td><td>3.3</td><td>differs</td></tr>
+<tr><td>cylindrical equal-area: about 600 tiles</td><td>before</td><td>70</td><td>177/177</td><td>2</td><td>1.48</td><td>6.7</td><td>7.7</td><td>-</td></tr>
+<tr><td>cylindrical equal-area: about 600 tiles</td><td>after</td><td>0</td><td>177/177</td><td>1</td><td>2.00</td><td>9.8</td><td>5.0</td><td>differs</td></tr>
+<tr><td>US states (unchanged expected)</td><td>before</td><td>0</td><td>49/49</td><td>0</td><td>0.33</td><td>2.0</td><td>1.2</td><td>-</td></tr>
+<tr><td>US states (unchanged expected)</td><td>after</td><td>0</td><td>49/49</td><td>0</td><td>0.33</td><td>2.0</td><td>1.2</td><td>identical</td></tr>
+</table>
+<p><code>make_figures.py</code> writes the figure and the table.</p>
+<div class="figure">
+<img src="tiles.png" alt="Input, before (tiles off the map in red) and after.">
+<p class="caption">Input, before (tiles off the map in red) and after.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
