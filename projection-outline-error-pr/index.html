@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #284: Advice in the error for results beyond the outline of a map</title>
+<title>PR #284: Warning for shapes beyond the outline of a map</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #284: Advice in the error for results beyond the outline of a map</h1>
+<h1>PR #284: Warning for shapes beyond the outline of a map</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -91,14 +91,14 @@
 <dt>After</dt><dd>fix/projection-outline-error</dd>
 <dt>Inputs</dt><dd>world countries (bundled) and two constructed squares at longitude 180</dd>
 </dl>
-<p class="desc">The error for results that cannot be returned in the input coordinate system now says what to do. Check the message, and note that input given in the projection returns shapes off the map without any error.</p>
+<p class="desc">Results with shapes off a world map now warn when they are made, and the conversion error names projection=&quot;sphere&quot;. Check the wording and when it appears.</p>
 <h2>Change</h2>
-<ul><li>With input in another coordinate system than the computation, shapes outside the outline of the map have no coordinates there. Converting them raises, as before: on <code>to_geodataframe()</code> and the like for the flow, Voronoi and symbol cartograms, inside the call for the others.</li><li>The message now names what to do: give the input in the projection of the computation, or use <code>projection=&quot;sphere&quot;</code>.</li><li>Vertices outside only by rounding are converted: an unmoved world map no longer fails for Fiji, Russia and Antarctica.</li></ul>
+<ul><li>A planar computation can place shapes outside the outline of a world map, where there is no place on the earth.</li><li>The flow, Voronoi, symbol, noncontiguous and compaction functions warn when a result has such shapes, for input in any coordinate system.</li><li>Converting such shapes to another coordinate system raises, as before. The error names <code>projection=&quot;sphere&quot;</code>.</li><li>Vertices outside only by rounding are converted: an unmoved world map no longer fails for Fiji, Russia and Antarctica.</li></ul>
 <p>No figures, because no computed shape changes. Figures of the shapes outside the outline are on the <a href="../tiles-outline-pr/">tiles page</a>.</p>
-<h2>Judgement</h2>
-<ul><li>Shapes outside the outline are not places on the earth. Input given in the projection of the computation returns them without any error, and <code>to_crs</code> on such a frame moves them to other places on the earth without failing. The advice in the message leads there.</li></ul>
+<h2>Warning</h2>
+<p>&gt; 7 shape(s) reach beyond the outline of the map of the projection &#x27;WGS 84 / Equal Earth Greenwich&#x27; and have no &gt; position on the earth. Methods with a sphere mode avoid this with projection=&#x27;sphere&#x27;.</p>
 <h2>Verification</h2>
-<p>Full test suite on the branch with the tile limit on top: 2870 passed, 2 skipped, 4 xfailed. mypy and pre-commit pass.</p>
+<p>Full test suite on the branch with the tile limit on top: 2872 passed, 2 skipped, 4 xfailed. mypy and pre-commit pass.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

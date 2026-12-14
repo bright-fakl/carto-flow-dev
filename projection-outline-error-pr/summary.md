@@ -1,6 +1,6 @@
 ---
-title: Advice in the error for results beyond the outline of a map
-description: The error for results that cannot be returned in the input coordinate system now says what to do. Check the message, and note that input given in the projection returns shapes off the map without any error.
+title: Warning for shapes beyond the outline of a map
+description: Results with shapes off a world map now warn when they are made, and the conversion error names projection="sphere". Check the wording and when it appears.
 kind: pr
 pr: 284
 url: https://github.com/bright-fakl/carto-flow/pull/284
@@ -18,24 +18,22 @@ inputs: world countries (bundled) and two constructed squares at longitude 180
 
 ## Change
 
-- With input in another coordinate system than the computation, shapes outside the outline of the map have no
-  coordinates there. Converting them raises, as before: on `to_geodataframe()` and the like for the flow, Voronoi and
-  symbol cartograms, inside the call for the others.
-- The message now names what to do: give the input in the projection of the computation, or use
-  `projection="sphere"`.
+- A planar computation can place shapes outside the outline of a world map, where there is no place on the earth.
+- The flow, Voronoi, symbol, noncontiguous and compaction functions warn when a result has such shapes, for input in
+  any coordinate system.
+- Converting such shapes to another coordinate system raises, as before. The error names `projection="sphere"`.
 - Vertices outside only by rounding are converted: an unmoved world map no longer fails for Fiji, Russia and
   Antarctica.
 
 No figures, because no computed shape changes. Figures of the shapes outside the outline are on the
 [tiles page](../tiles-outline-pr/).
 
-## Judgement
+## Warning
 
-- Shapes outside the outline are not places on the earth. Input given in the projection of the computation returns
-  them without any error, and `to_crs` on such a frame moves them to other places on the earth without failing. The
-  advice in the message leads there.
+> 7 shape(s) reach beyond the outline of the map of the projection 'WGS 84 / Equal Earth Greenwich' and have no
+> position on the earth. Methods with a sphere mode avoid this with projection='sphere'.
 
 ## Verification
 
-Full test suite on the branch with the tile limit on top: 2870 passed, 2 skipped, 4 xfailed. mypy and pre-commit
+Full test suite on the branch with the tile limit on top: 2872 passed, 2 skipped, 4 xfailed. mypy and pre-commit
 pass.
