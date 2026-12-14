@@ -156,6 +156,9 @@ Cause of the thread across the Bering Strait (2026-12-14, [flow-bering-thread](.
 water. Every landmass but the nearest fades by the ratio of distances: flat maps since pull request 294; the sphere field of step 14
 has to do the same.
 
+The prototype's even stretching grew components at twice the intended rate (factor `2 / <cos>` instead of `1 / <cos>`);
+pull request 296 uses the intended rate. Sphere results of the earlier tests were computed with the doubled rate.
+
 ## Considered and left out
 
 - **Scaling per region on top of the component scaling** (test 69): Russia 0.23 to 0.28, some regions worse, invalid

@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #296: Component scaling field and fit on the sphere, not yet used</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #296: Component scaling field and fit on the sphere, not yet used</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/296">https://github.com/bright-fakl/carto-flow/pull/296</a></dd>
+<dt>Branch</dt><dd>feat/sphere-component-flow</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-15 02:00</dd>
+<dt>Before</dt><dd>main @ 62a4c56</dd>
+<dt>After</dt><dd>feat/sphere-component-flow @ e9b4c37</dd>
+<dt>Inputs</dt><dd>world countries, contiguous US states</dd>
+</dl>
+<p class="desc">Step 14 of the component scaling plan. The sphere version of the &quot;flow&quot; field, with a correction to the prototype&#x27;s growth rate.</p>
+<h2>Change</h2>
+<p><code>SphereComponentFlow</code> gives the solver input and velocity field of <code>component_scaling=&quot;flow&quot;</code> for regions on the sphere. The morph does not use it yet. For these maps a script (<code>sphere_field.py</code>) puts it into the sphere morph the way step 15 will.</p>
+<h2>The prototype&#x27;s growth rate was twice the intended one</h2>
+<p>The plan&#x27;s &quot;even stretching&quot; is described as growing a landmass at about the same rate as the target. The prototype&#x27;s factor was <code>2 / m</code> (<code>m</code>: mean cosine of the angle from the center) where <code>1 / m</code> is right, so landmasses expanded at <code>2 d</code> for a size change <code>d</code>, against <code>d</code> for the flow&#x27;s own field. The class uses <code>1 / m</code>.</p>
+<h2>Maps</h2>
+<p>World, 512 cells, whole map and the area around the Bering Strait:</p>
+<div class="figure">
+<img src="world.png" alt="world">
+<p class="caption">world</p>
+</div>
+<p>Contiguous US states, 256 cells:</p>
+<div class="figure">
+<img src="us.png" alt="us">
+<p class="caption">us</p>
+</div>
+<table>
+<tr><th>input, grid</th><th>field</th><th>iterations</th><th>max error</th><th>mean log error</th><th>invalid polygons</th></tr>
+<tr><td>contiguous US, 256</td><td>none (plain)</td><td>126</td><td>4.2 %</td><td>0.016</td><td>0</td></tr>
+<tr><td>contiguous US, 256</td><td>this class</td><td>123</td><td>8.9 %</td><td>0.016</td><td>0</td></tr>
+<tr><td>contiguous US, 256</td><td>twice the rate</td><td>210</td><td>9.1 %</td><td>0.046</td><td>1</td></tr>
+<tr><td>world, 256</td><td>none (plain)</td><td>2000, not converged</td><td>20.7 %</td><td>0.022</td><td>3</td></tr>
+<tr><td>world, 256</td><td>this class</td><td>351</td><td>9.8 %</td><td>0.034</td><td>2</td></tr>
+<tr><td>world, 512</td><td>none (plain)</td><td>1044</td><td>10.0 %</td><td>0.002</td><td>2</td></tr>
+<tr><td>world, 512</td><td>this class</td><td>442</td><td>9.6 %</td><td>0.014</td><td>1</td></tr>
+<tr><td>world, 512</td><td>twice the rate</td><td>499</td><td>9.8 %</td><td>0.015</td><td>1</td></tr>
+</table>
+<p>The morph stops when the maximum error is within tolerance, so a run that stops earlier keeps a larger mean error.</p>
+<ul><li>On the world map Australia and South America keep more of their shape with the field than with the plain morph.</li><li>Russia&#x27;s eastern cape ends near longitude 200, as with the blend rule in the <a href="../flow-bering-thread/">Bering Strait analysis</a>; no thread reaches on toward Alaska.</li><li>On the contiguous US, one large landmass, the map with the field looks much like the plain one.</li><li>The field takes 18 of 20 seconds on the world at 512 cells, about 40 ms per iteration.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
