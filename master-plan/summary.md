@@ -81,8 +81,9 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | fix | with `repair-quadtree`, landmarks and displacement coordinates move with the mesh | merged: [293](https://github.com/bright-fakl/carto-flow/pull/293) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-quadtree-points-pr/)) | nothing |
 | blend | a coast across narrow water moves with its own landmass ([cause](https://bright-fakl.github.io/carto-flow-dev/flow-bering-thread/)) | merged: [294](https://github.com/bright-fakl/carto-flow/pull/294) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-blend-drag-pr/)) | nothing |
 | 13 | sphere scaling helpers, restructured | merged: [295](https://github.com/bright-fakl/carto-flow/pull/295) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-helpers-pr/)) | nothing |
-| 14 | sphere scaling field and fit, not yet used | draft [296](https://github.com/bright-fakl/carto-flow/pull/296) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-field-pr/)) | review |
-| 15 to 17 | `"flow"` on the sphere, speed, documentation | not started | 296 |
+| 14 | sphere scaling field and fit, not yet used | merged: [296](https://github.com/bright-fakl/carto-flow/pull/296) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-field-pr/)) | nothing |
+| 15 | `"flow"` on the sphere | draft [297](https://github.com/bright-fakl/carto-flow/pull/297) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-flow-pr/)) | review |
+| 16 to 17 | speed, documentation | not started | 297 |
 
 ### F. After 3.0.0
 
