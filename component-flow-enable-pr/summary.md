@@ -47,8 +47,6 @@ figure: figures/counties_mainland.png — County sets of New England, Washington
 - US states at 512 cells: 1 invalid polygon against 0; mean error 1.29% against 0.68% with `"prescale"`; 268 iterations
   against 101 and 131.
 - Mean error above the plain morph on the Caribbean and Hawaii, within the tolerances.
-- `validity="repair-quadtree"` does not work with `"flow"` (US states with Alaska: 1500% largest error after 500
-  iterations, against convergence at 10% with the plain morph). The combination raises `ValueError`.
 - A region of value 0 enclosed by others (Texas set to 0) does not reach its floor with either the plain morph or
   `"flow"`; both end at 500 iterations. Results are finite.
 
@@ -57,6 +55,26 @@ figure: figures/counties_mainland.png — County sets of New England, Washington
 At 512 cells with `"flow"`, adding `validity="repair-crossings"` leaves no invalid polygon, with the same status,
 iterations and errors: boroughs of Alaska 8 to 0, US states with Alaska 1 to 0, Washington and Oregon counties 2 to 0,
 world countries 1 to 0. The plain morph on the Alaska boroughs goes from 5 to 0.
+
+## `validity="repair-quadtree"`
+
+`validity="repair-quadtree"` works with `"flow"`: its mesh is refined by the density of the total motion, the solver
+input plus the divergence of the component scaling's field, so it is fine where a landmass grows, shrinks or moves.
+Refined by the solver input alone, a landmass of one region left the mesh coarse (US states with Alaska: 1500% largest
+area error).
+
+| input, 500 iterations | grid | check | repair-quadtree |
+|---|---|---|---|
+| US states with AK, HI, PR | 512 | 7.2% | 4.7% |
+| South-East Asian countries | 512 | 9.8% | 8.6% |
+| world countries | 512 | 9.6% (479 iterations) | 9.3% (536 iterations, limit raised) |
+| world countries, 2000 iterations | 256 | stalled, 15% | stalled, 31 to 43% |
+
+Without component scaling the mesh is built from the same array as before; the call that builds it now comes after the
+velocity field is computed. Results of the plain morph are bit-identical on the US states and the world.
+
+figure: figures/quadtree.png — Input, check, repair-quadtree and its first mesh, 500 iterations.
+On the block of squares the outlines are slightly wavier than with check.
 
 ## Results
 

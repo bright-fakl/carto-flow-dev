@@ -76,7 +76,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 1 to 4, 6, 7 | component module, `component_scaling` option, polygon components (not yet used), polygon groups in pre-scaling, overlap warning, split of the loop | merged: [277](https://github.com/bright-fakl/carto-flow/pull/277) to [279](https://github.com/bright-fakl/carto-flow/pull/279), [281](https://github.com/bright-fakl/carto-flow/pull/281) to [283](https://github.com/bright-fakl/carto-flow/pull/283) | nothing |
 | 5 | `"prescale"` uses polygon components | dropped 2026-12-13: results got worse | nothing |
 | 8 | flat scaling field, fit and solver input, not yet used | merged: [286](https://github.com/bright-fakl/carto-flow/pull/286) ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-module-pr/)) | nothing |
-| 9 | enable `"flow"` on flat maps | open as a draft: [287](https://github.com/bright-fakl/carto-flow/pull/287) ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-enable-pr/)); rejects `validity="repair-quadtree"`, which the plan did not list | your review; the thread across the Bering Strait must be solved before the sphere |
+| 9 | enable `"flow"` on flat maps | open as a draft: [287](https://github.com/bright-fakl/carto-flow/pull/287) ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-enable-pr/)); `validity="repair-quadtree"` supported | your review; the thread across the Bering Strait must be solved before the sphere |
 | 10 to 17 | components on the result, ladders of grids, modifiers, sphere, speed, documentation | not started | 9 |
 
 ### F. After 3.0.0
