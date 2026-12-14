@@ -78,6 +78,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 9 | enable `"flow"` on flat maps | merged: [287](https://github.com/bright-fakl/carto-flow/pull/287) ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-enable-pr/)) | nothing |
 | 10 to 12 | components on the result, ladders of grids, velocity and density modifiers | merged: [289](https://github.com/bright-fakl/carto-flow/pull/289) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-components-result-pr/)), [290](https://github.com/bright-fakl/carto-flow/pull/290) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-ladders-pr/)), [291](https://github.com/bright-fakl/carto-flow/pull/291) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-modifiers-pr/)) | nothing |
 | fix | a later `"flow"` run uses the landmasses of the input | draft [292](https://github.com/bright-fakl/carto-flow/pull/292) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-workflow-components-pr/)) | review |
+| fix | with `repair-quadtree`, landmarks and displacement coordinates move with the mesh | draft [293](https://github.com/bright-fakl/carto-flow/pull/293) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-quadtree-points-pr/)) | review |
 | 13 to 17 | sphere, speed, documentation | not started | the thread across the Bering Strait, before 15 |
 
 ### F. After 3.0.0
@@ -103,8 +104,6 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 The isotile repository has no open PR or issue; isotile 0.1.0 is released.
 
 Open point in component scaling, left for now (2026-12-14): with `"flow"`, the motion fades within a few cells off the coasts, which can distort offshore landmarks and displacement coordinates badly ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-enable-pr/)). A smoother fill of the water is the untried fix.
-
-Found 2026-12-14, not fixed: with `validity="repair-quadtree"` the regions follow the adaptive mesh, while landmarks and displacement coordinates follow the grid field. On coarse grids they end outside their regions (South-East Asia: 7 of 13 landmarks inside at 64 cells, 12 at 128, all from 256), with or without component scaling.
 
 Open points in merged work: run time above about 1800 regions with `tiles`; a one-tile hole in US states (MO/KY); thin arms and county-scale run time of compaction; sphere compaction rejects landmarks, zero targets and point rows; a cut to a hole in the disk maps can pass on either side, which shifts landmarks next to it by up to about one triangle.
 
