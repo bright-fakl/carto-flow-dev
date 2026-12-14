@@ -19,6 +19,7 @@ State on 2026-12-14. This page lists only what is still to be done. Completed wo
 ## 1. Waiting for you
 
 - Component scaling: review of [287](https://github.com/bright-fakl/carto-flow/pull/287) (section 3, H).
+- Input checks: review of [288](https://github.com/bright-fakl/carto-flow/pull/288) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-input-checks-pr/)). After it merges, the all-zero special case of 287 is removed.
 - Start of the sphere follow-ups G16 and G17 (section 3, G).
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
@@ -100,6 +101,8 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220), [#209](https://github.com/bright-fakl/carto-flow/issues/209), [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#135](https://github.com/bright-fakl/carto-flow/issues/135), [#92](https://github.com/bright-fakl/carto-flow/issues/92), [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#79](https://github.com/bright-fakl/carto-flow/issues/79) | after 3.0.0 |
 
 The isotile repository has no open PR or issue; isotile 0.1.0 is released.
+
+Open point in component scaling, left for now (2026-12-14): with `"flow"`, the motion fades within a few cells off the coasts, which can distort offshore landmarks and displacement coordinates badly ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-enable-pr/)). A smoother fill of the water is the untried fix.
 
 Open points in merged work: run time above about 1800 regions with `tiles`; a one-tile hole in US states (MO/KY); thin arms and county-scale run time of compaction; sphere compaction rejects landmarks, zero targets and point rows; a cut to a hole in the disk maps can pass on either side, which shifts landmarks next to it by up to about one triangle.
 

@@ -88,7 +88,7 @@
 <h2>How to read this page</h2>
 <ul><li>Sections 1 to 8 hold open items only. &quot;Needs&quot; says what blocks the item; &quot;Owner&quot; is who must act next (you or Claude).</li><li>Release target: carto-flow 3.0.0.</li></ul>
 <h2>1. Waiting for you</h2>
-<ul><li>Component scaling: review of <a href="https://github.com/bright-fakl/carto-flow/pull/287">287</a> (section 3, H).</li><li>Start of the sphere follow-ups G16 and G17 (section 3, G).</li><li>Say when the <code>tilegram-editor</code> repository starts (section 3, D3).</li><li>Clean-up confirmations (section 8).</li></ul>
+<ul><li>Component scaling: review of <a href="https://github.com/bright-fakl/carto-flow/pull/287">287</a> (section 3, H).</li><li>Input checks: review of <a href="https://github.com/bright-fakl/carto-flow/pull/288">288</a> (<a href="https://bright-fakl.github.io/carto-flow-dev/flow-input-checks-pr/">report</a>). After it merges, the all-zero special case of 287 is removed.</li><li>Start of the sphere follow-ups G16 and G17 (section 3, G).</li><li>Say when the <code>tilegram-editor</code> repository starts (section 3, D3).</li><li>Clean-up confirmations (section 8).</li></ul>
 <h2>2. Order to the release</h2>
 <pre><code>sphere follow-ups (G13 to G17), component scaling (H)
  -&gt; symbol benchmarks, small documentation items
@@ -152,6 +152,7 @@
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/220">#220</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/209">#209</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/164">#164</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/92">#92</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/90">#90</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/79">#79</a></td><td>after 3.0.0</td></tr>
 </table>
 <p>The isotile repository has no open PR or issue; isotile 0.1.0 is released.</p>
+<p>Open point in component scaling, left for now (2026-12-14): with <code>&quot;flow&quot;</code>, the motion fades within a few cells off the coasts, which can distort offshore landmarks and displacement coordinates badly (<a href="https://bright-fakl.github.io/carto-flow-dev/component-flow-enable-pr/">report</a>). A smoother fill of the water is the untried fix.</p>
 <p>Open points in merged work: run time above about 1800 regions with <code>tiles</code>; a one-tile hole in US states (MO/KY); thin arms and county-scale run time of compaction; sphere compaction rejects landmarks, zero targets and point rows; a cut to a hole in the disk maps can pass on either side, which shifts landmarks next to it by up to about one triangle.</p>
 <h2>5. Not verified</h2>
 <ul><li>CI on <code>main</code> after the merges of <a href="https://github.com/bright-fakl/carto-flow/pull/284">284</a> and <a href="https://github.com/bright-fakl/carto-flow/pull/285">285</a> (running when this was written; some checks of the two pull requests had not finished at the merge).</li></ul>

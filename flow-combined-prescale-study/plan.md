@@ -147,6 +147,11 @@ the fit and blend distances every few iterations; compiled loops.
 - The world map at 256 cells stops just above the tolerance (12.8% with the log input, 21.9% with the ratio input).
 - The result depends on the grid through the minimum blend width.
 
+Open, left for now (2026-12-14): just off the coasts the landmass motion fades within a few cells (the blend width is at its
+floor of 1.5 cells on the maps tried), so offshore landmarks and displacement coordinates can be badly distorted. A
+wider blend width broadens the band without removing it. Untried: fill the water by a smooth interpolation between the
+motions of the surrounding coasts.
+
 ## Considered and left out
 
 - **Scaling per region on top of the component scaling** (test 69): Russia 0.23 to 0.28, some regions worse, invalid
