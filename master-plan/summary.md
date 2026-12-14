@@ -77,8 +77,8 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 8 | flat scaling field, fit and solver input, not yet used | merged: [286](https://github.com/bright-fakl/carto-flow/pull/286) ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-module-pr/)) | nothing |
 | 9 | enable `"flow"` on flat maps | merged: [287](https://github.com/bright-fakl/carto-flow/pull/287) ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-enable-pr/)) | nothing |
 | 10 to 12 | components on the result, ladders of grids, velocity and density modifiers | merged: [289](https://github.com/bright-fakl/carto-flow/pull/289) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-components-result-pr/)), [290](https://github.com/bright-fakl/carto-flow/pull/290) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-ladders-pr/)), [291](https://github.com/bright-fakl/carto-flow/pull/291) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-modifiers-pr/)) | nothing |
-| fix | a later `"flow"` run uses the landmasses of the input | draft [292](https://github.com/bright-fakl/carto-flow/pull/292) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-workflow-components-pr/)) | review |
-| fix | with `repair-quadtree`, landmarks and displacement coordinates move with the mesh | draft [293](https://github.com/bright-fakl/carto-flow/pull/293) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-quadtree-points-pr/)) | review |
+| fix | a later `"flow"` run uses the landmasses of the input | merged: [292](https://github.com/bright-fakl/carto-flow/pull/292) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-workflow-components-pr/)) | nothing |
+| fix | with `repair-quadtree`, landmarks and displacement coordinates move with the mesh | merged: [293](https://github.com/bright-fakl/carto-flow/pull/293) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-quadtree-points-pr/)) | nothing |
 | 13 to 17 | sphere, speed, documentation | not started | the thread across the Bering Strait, before 15 |
 
 ### F. After 3.0.0
