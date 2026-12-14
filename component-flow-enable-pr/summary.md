@@ -52,6 +52,12 @@ figure: figures/counties_mainland.png — County sets of New England, Washington
 - A region of value 0 enclosed by others (Texas set to 0) does not reach its floor with either the plain morph or
   `"flow"`; both end at 500 iterations. Results are finite.
 
+## Invalid polygons with `validity="repair-crossings"`
+
+At 512 cells with `"flow"`, adding `validity="repair-crossings"` leaves no invalid polygon, with the same status,
+iterations and errors: boroughs of Alaska 8 to 0, US states with Alaska 1 to 0, Washington and Oregon counties 2 to 0,
+world countries 1 to 0. The plain morph on the Alaska boroughs goes from 5 to 0.
+
 ## Results
 
 Default options except the grid and `n_iter=2000`. Mean shape: intersection over union of each region's largest polygon
