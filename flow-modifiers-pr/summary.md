@@ -37,4 +37,4 @@ inputs: US states, world countries, South-East Asia, contiguous US; grid 512
 The decay length is 5% and the smoothing sigma 0.5% of the square root of the land area. With the decay modifiers several
 maps fail with and without `"flow"`, with broken outlines; this was not looked into.
 
-figure: figures/modifiers.png — Input, plain morph and flow with a modifier.
+figure: modifiers.png — Input, plain morph and flow with a modifier.

@@ -35,11 +35,11 @@ Largest area error and mean shape (1 = unchanged).
 | Caribbean / South-East Asia | .733 / .607 | .841 / .702 | .839 / .722 |
 | region with value 0 | 8.5%, .710 | 2000 iterations, .595, 1 invalid | 98 iterations, .712 |
 
-figure: figures/input_world.png — World.
-figure: figures/input_us.png — US states.
-figure: figures/input_regions.png — Alaska boroughs and island groups.
-figure: figures/input_shapes.png — Test shapes.
-figure: figures/input_counties.png — County sets, which do not converge with any input.
+figure: input_world.png — World.
+figure: input_us.png — US states.
+figure: input_regions.png — Alaska boroughs and island groups.
+figure: input_shapes.png — Test shapes.
+figure: input_counties.png — County sets, which do not converge with any input.
 
 ## Decision 2: small separate pieces
 
@@ -59,13 +59,13 @@ Costs of "own component":
 - Alaska boroughs go from 6 to 8 invalid polygons.
 - On the sphere at 512 cells, one Russian piece drifts farther from Russia.
 
-figure: figures/islands_hawaii.png — Hawaii counties.
-figure: figures/islands_world_flat.png — World, flat.
-figure: figures/islands_world_sphere.png — World, sphere.
-figure: figures/islands_us.png — US states.
-figure: figures/islands_groups.png — Island groups.
-figure: figures/islands_counties.png — County sets.
-figure: figures/islands_synthetic.png — A small square at a distance.
+figure: islands_hawaii.png — Hawaii counties.
+figure: islands_world_flat.png — World, flat.
+figure: islands_world_sphere.png — World, sphere.
+figure: islands_us.png — US states.
+figure: islands_groups.png — Island groups.
+figure: islands_counties.png — County sets.
+figure: islands_synthetic.png — A small square at a distance.
 
 ## The thread across the Bering Strait
 
@@ -74,7 +74,7 @@ does not reach it. The thread also stays when the island is removed from the inp
 [combined study](../flow-combined-prescale-study/) under the current settings. Plain sphere mode does not draw it. The
 cause was not traced.
 
-figure: figures/bering.png — The strait under each variant.
+figure: bering.png — The strait under each variant.
 
 ## Method
 

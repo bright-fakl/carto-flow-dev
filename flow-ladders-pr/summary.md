@@ -36,4 +36,4 @@ scaling off after the first level.
 On the world map the ladder is slower, leaves more invalid polygons and draws a longer thin thread from Alaska. A ladder
 stops at the first level that converges, which is the 128 grid for the contiguous US and South-East Asia.
 
-figure: figures/ladders.png — Input, single grid and ladder.
+figure: ladders.png — Input, single grid and ladder.

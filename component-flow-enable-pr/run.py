@@ -1,7 +1,7 @@
 """Plain morph, "prescale" and "flow" on several inputs: runs, measures and figures.
 
     python run.py run CASE [CASE ...]     run the three modes of each case, at each of its grids
-    python run.py figures                 draw figures/ and write table.md and results.json from the runs
+    python run.py figures                 draw the figures and write table.md and results.json from the runs
 
 The runs are cached in results/ beside this script, or in the folder named by the environment variable RESULTS.
 """
@@ -29,7 +29,7 @@ from carto_flow.geo_utils.components import compute_polygon_components
 
 HERE = pathlib.Path(__file__).resolve().parent
 RESULTS = pathlib.Path(os.environ.get("RESULTS", HERE / "results"))
-FIGURES = HERE / "figures"
+FIGURES = HERE
 MODES = {"plain": "none", "prescale": "prescale", "flow": "flow"}
 STATES = {
     "hawaii": ["15"],

@@ -9,7 +9,7 @@ import shapely
 
 from common import HERE, RESULTS, draw, note, plt, projector, rules, cases, from_plane, sphere_case, flat_case, RADIUS
 
-OUT = HERE / "figures"
+OUT = HERE
 OUT.mkdir(exist_ok=True)
 
 

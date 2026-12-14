@@ -34,11 +34,11 @@ Each row has the input, the plain morph, `"prescale"` and `"flow"`.
   Asia, where `"prescale"` does.
 - **Contiguous states and county sets:** little change. Iowa is one landmass, and all three results are the same.
 
-figure: figures/world.png — World countries at 256 and 512 cells.
-figure: figures/us.png — US states with and without Alaska, Hawaii and Puerto Rico.
-figure: figures/island_countries.png — Caribbean and South-East Asian countries.
-figure: figures/counties_islands.png — Counties of Hawaii (whole and main islands) and boroughs of Alaska.
-figure: figures/counties_mainland.png — County sets of New England, Washington and Oregon, Michigan and Wisconsin, Iowa.
+figure: world.png — World countries at 256 and 512 cells.
+figure: us.png — US states with and without Alaska, Hawaii and Puerto Rico.
+figure: island_countries.png — Caribbean and South-East Asian countries.
+figure: counties_islands.png — Counties of Hawaii (whole and main islands) and boroughs of Alaska.
+figure: counties_mainland.png — County sets of New England, Washington and Oregon, Michigan and Wisconsin, Iowa.
 
 ## Where it is worse
 
@@ -73,12 +73,12 @@ area error).
 Without component scaling the mesh is built from the same array as before; the call that builds it now comes after the
 velocity field is computed. Results of the plain morph are bit-identical on the US states and the world.
 
-figure: figures/quadtree.png — Input, check, repair-quadtree and its first mesh, 500 iterations.
+figure: quadtree.png — Input, check, repair-quadtree and its first mesh, 500 iterations.
 On the block of squares the outlines are slightly wavier than with check.
 
 ## Landmarks, displacement coordinates and regions without area
 
-figure: figures/grid_landmarks.png — Input, plain morph and "flow" with a 33 by 33 line grid as displacement
+figure: grid_landmarks.png — Input, plain morph and "flow" with a 33 by 33 line grid as displacement
 coordinates and one landmark in every polygon large enough to see (grid 256). Every landmark stays in its region.
 
 With `"flow"`, a value of 0 converges for a region inside a landmass, a region that is its own landmass, a whole
@@ -88,7 +88,7 @@ values zero, an empty geometry and a point with another value raise (#288). A re
 
 ## The motion is sharp just off the coasts
 
-figure: figures/blend_width.png — Input, plain morph and "flow" at the default blend width and at 3 and 8 times it; a
+figure: blend_width.png — Input, plain morph and "flow" at the default blend width and at 3 and 8 times it; a
 dense lattice of displacement coordinates, every 12th line drawn.
 
 With "flow" the line grid bends in a narrow band off the coasts. This is the computed motion, not the drawing. On these

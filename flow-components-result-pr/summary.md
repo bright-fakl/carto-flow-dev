@@ -19,4 +19,4 @@ inputs: US states, world countries, South-East Asia
 `Cartogram.components` is an array with the landmass of every polygon, in the order of `shapely.get_parts` of the input.
 It is None without `component_scaling="flow"`. `save` and `load` keep it. No morph result changes.
 
-figure: figures/components.png — Every polygon colored by its landmass. Colors repeat after 20.
+figure: components.png — Every polygon colored by its landmass. Colors repeat after 20.

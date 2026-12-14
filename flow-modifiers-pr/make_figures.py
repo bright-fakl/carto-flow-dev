@@ -1,4 +1,4 @@
-"""Figures for the reports of pull requests 10 to 12 of the component scaling plan."""
+"""The plain morph and "flow" with velocity and density modifiers, for pull request 291."""
 
 import importlib.util
 import warnings
@@ -12,10 +12,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import shapely
 
-from carto_flow.flow_cartogram import CartogramWorkflow, LadderSpec, MorphOptions, morph_geometries
+from carto_flow.flow_cartogram import MorphOptions, morph_geometries
 from carto_flow.flow_cartogram.anisotropy import BoundaryDecay
 from carto_flow.flow_cartogram.density import DensityBorderExtension
-from carto_flow.geo_utils.components import compute_polygon_components
 
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,38 +38,11 @@ def label(result):
             f"invalid {invalid}")
 
 
-def save(fig, folder, name):
+def save(fig, name):
     fig.tight_layout()
-    (ROOT / folder / "figures").mkdir(exist_ok=True)
-    fig.savefig(ROOT / folder / "figures" / name, dpi=130)
+    fig.savefig(Path(__file__).resolve().parent / name, dpi=130)
     plt.close(fig)
 
-
-# components of every polygon
-fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
-for ax, case in zip(axes, NAMES):
-    geometries, _ = run.load(case)
-    parts = shapely.get_parts(np.array(geometries, dtype=object))
-    labels, _ = compute_polygon_components(geometries)
-    draw(ax, parts, f"{NAMES[case]}: {labels.max() + 1} landmasses", plt.get_cmap("tab20")(labels % 20))
-save(fig, "flow-components-result-pr", "components.png")
-
-# one grid against a ladder
-fig, axes = plt.subplots(3, 3, figsize=(15, 11))
-for row, case in zip(axes, NAMES):
-    geometries, values = run.load(case)
-    gdf = gpd.GeoDataFrame({"v": values}, geometry=list(geometries))
-    draw(row[0], geometries, f"{NAMES[case]}: input")
-    for ax, ladder in zip(row[1:], (False, True)):
-        workflow = CartogramWorkflow(gdf, "v", projection=None)
-        options = MorphOptions(component_scaling="flow", show_progress=False, n_iter=2000)
-        if ladder:
-            result = workflow.morph_multiresolution(min_resolution=128, levels=3, options=options)
-        else:
-            options.grid = 512
-            result = workflow.morph(options)
-        draw(ax, result.get_geometry(), f"{'ladder 128 to 512' if ladder else 'grid 512'}: {label(result)}")
-save(fig, "flow-ladders-pr", "ladders.png")
 
 # modifiers
 CASES = [("world", "Dx=2", lambda size: {"Dx": 2.0}),
@@ -85,4 +57,4 @@ for row, (case, name, modifier) in zip(axes, CASES):
         options = MorphOptions(grid=512, component_scaling=scaling, show_progress=False, n_iter=2000, **modifier(size))
         result = morph_geometries(geometries, values, options=options)
         draw(ax, result.get_geometry(), f"{name}, {scaling}: {label(result)}")
-save(fig, "flow-modifiers-pr", "modifiers.png")
+save(fig, "modifiers.png")
