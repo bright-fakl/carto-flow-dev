@@ -79,12 +79,15 @@
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>flow</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status done">led-to</span></dd>
 <dt>Related</dt><dd><a href="../flow-combined-prescale-study/index.html">&quot;Scaling groups of regions: contact check, blended velocities, and one combined loop&quot;</a> <span class="meta">(exploration)</span><br><a href="../component-flow-module-pr/index.html">Flat scaling field, fit and solver input of the component scaling</a> <span class="meta">(pr)</span></dd>
 <dt>Created</dt><dd>2026-12-14 09:00</dd>
+<dt>Closed</dt><dd>2026-12-14 02:14</dd>
 <dt>Inputs</dt><dd>world, US states, county sets, island groups and test shapes; sphere and flat runs at 256 and 512 cells</dd>
 </dl>
 <p class="desc">Solver input (log or ratio) and the rule for small separate pieces, compared on the sphere and on flat maps. Choose one of each; neither removes the thread across the Bering Strait.</p>
+<h2>Decided</h2>
+<p>2026-12-14: both recommendations are adopted.</p>
 <h2>Recommendation</h2>
 <ol><li><strong>Solver input: ratio</strong>, <code>target / area / exp(share) - 1</code>. On the sphere it converges wherever the log input does, and also on the two cases where the log input has trouble.</li><li><strong>Small pieces: each is a component of its own.</strong> It ends the stalls of attaching them at any distance and needs no new length.</li></ol>
 <h2>Decision 1: solver input, on the sphere</h2>

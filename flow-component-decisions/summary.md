@@ -7,7 +7,13 @@ project: carto-flow
 related: flow-combined-prescale-study, component-flow-module-pr
 date: 2026-12-14 09:00
 inputs: world, US states, county sets, island groups and test shapes; sphere and flat runs at 256 and 512 cells
+status: led-to
+closed: 2026-12-14 02:14
 ---
+
+## Decided
+
+2026-12-14: both recommendations are adopted.
 
 ## Recommendation
 

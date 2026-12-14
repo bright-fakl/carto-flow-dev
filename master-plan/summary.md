@@ -18,7 +18,7 @@ State on 2026-12-14. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- Component scaling: two decisions before `"flow"` ([evidence](https://bright-fakl.github.io/carto-flow-dev/flow-component-decisions/)), and review of [286](https://github.com/bright-fakl/carto-flow/pull/286) (section 3, H).
+- Component scaling: review of [286](https://github.com/bright-fakl/carto-flow/pull/286) (section 3, H).
 - Start of the sphere follow-ups G16 and G17 (section 3, G).
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
@@ -76,7 +76,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 1 to 4, 6, 7 | component module, `component_scaling` option, polygon components (not yet used), polygon groups in pre-scaling, overlap warning, split of the loop | merged: [277](https://github.com/bright-fakl/carto-flow/pull/277) to [279](https://github.com/bright-fakl/carto-flow/pull/279), [281](https://github.com/bright-fakl/carto-flow/pull/281) to [283](https://github.com/bright-fakl/carto-flow/pull/283) | nothing |
 | 5 | `"prescale"` uses polygon components | dropped 2026-12-13: results got worse | nothing |
 | 8 | flat scaling field, fit and solver input, not yet used | open as a draft: [286](https://github.com/bright-fakl/carto-flow/pull/286) ([report](https://bright-fakl.github.io/carto-flow-dev/component-flow-module-pr/)) | your review |
-| 9 | enable `"flow"` on flat maps | not started | your choice of solver input (ratio recommended) and rule for small pieces (own component recommended): [two decisions](https://bright-fakl.github.io/carto-flow-dev/flow-component-decisions/); the thread across the Bering Strait remains either way |
+| 9 | enable `"flow"` on flat maps | being implemented | decided 2026-12-14: ratio solver input, each small piece its own component ([evidence](https://bright-fakl.github.io/carto-flow-dev/flow-component-decisions/)); the thread across the Bering Strait is open and must be solved before the sphere |
 | 10 to 17 | components on the result, ladders of grids, modifiers, sphere, speed, documentation | not started | 9 |
 
 ### F. After 3.0.0

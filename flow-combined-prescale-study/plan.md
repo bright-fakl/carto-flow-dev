@@ -66,6 +66,9 @@ its own component removes this. The bold condition above would not: the neighbor
 county. It was meant for the thread St. Lawrence Island draws across the Bering Strait (test 68). Rule 3 is already in the
 library's polygon components; in `"prescale"` it does no harm compared with today.
 
+Decided 2026-12-14: the solver input is the ratio form, and every small separate piece is its own component (rule 3 is
+removed).
+
 Update 2026-12-14: evidence for decisions 4 (solver input) and the island rule is in
 [flow-component-decisions](../flow-component-decisions/). It also finds that the thread across the Bering Strait remains
 with St. Lawrence Island removed, unlike test 68.
