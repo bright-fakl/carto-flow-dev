@@ -1,0 +1,121 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two decisions before component scaling &quot;flow&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>Two decisions before component scaling &quot;flow&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../flow-combined-prescale-study/index.html">&quot;Scaling groups of regions: contact check, blended velocities, and one combined loop&quot;</a> <span class="meta">(exploration)</span><br><a href="../component-flow-module-pr/index.html">Flat scaling field, fit and solver input of the component scaling</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-14 09:00</dd>
+<dt>Inputs</dt><dd>world, US states, county sets, island groups and test shapes; sphere and flat runs at 256 and 512 cells</dd>
+</dl>
+<p class="desc">Solver input (log or ratio) and the rule for small separate pieces, compared on the sphere and on flat maps. Choose one of each; neither removes the thread across the Bering Strait.</p>
+<h2>Recommendation</h2>
+<ol><li><strong>Solver input: ratio</strong>, <code>target / area / exp(share) - 1</code>. On the sphere it converges wherever the log input does, and also on the two cases where the log input has trouble.</li><li><strong>Small pieces: each is a component of its own.</strong> It ends the stalls of attaching them at any distance and needs no new length.</li></ol>
+<h2>Decision 1: solver input, on the sphere</h2>
+<p>Largest area error and mean shape (1 = unchanged).</p>
+<table>
+<tr><th>case</th><th>plain</th><th>log</th><th>ratio</th></tr>
+<tr><td>world, 512</td><td>10.0%, .608</td><td>7.2%, .634</td><td>9.5%, .636</td></tr>
+<tr><td>world, 256</td><td>20.7%, not converged, .597</td><td>9.8%, .626</td><td>9.6%, .625</td></tr>
+<tr><td>US states, 512 / 256</td><td>.668 / .648</td><td>.684 / .669</td><td>.694 / .687</td></tr>
+<tr><td>Alaska boroughs, 512</td><td>10%, .472</td><td>stalled 54%, .296</td><td>9.8%, .432</td></tr>
+<tr><td>Caribbean / South-East Asia</td><td>.733 / .607</td><td>.841 / .702</td><td>.839 / .722</td></tr>
+<tr><td>region with value 0</td><td>8.5%, .710</td><td>2000 iterations, .595, 1 invalid</td><td>98 iterations, .712</td></tr>
+</table>
+<h2>Decision 2: small separate pieces</h2>
+<p>&quot;attach&quot; is what the library&#x27;s components do now: the piece joins the component of its region&#x27;s largest polygon.</p>
+<table>
+<tr><th>case</th><th>attach</th><th>own component</th><th>within 0.08 or 0.163 sqrt(A)</th></tr>
+<tr><td>Hawaii counties, 256 / 512</td><td>stalled 511% / 565%</td><td>converged</td><td>as own</td></tr>
+<tr><td>world flat, 256, ratio</td><td>stalled 24%</td><td>stalled 15%</td><td>stalled 12%</td></tr>
+<tr><td>world flat 512, world sphere, US states</td><td>converged</td><td>converged, same shapes</td><td>same</td></tr>
+<tr><td>square with a far small square</td><td>149 to 374 iterations, up to 1 invalid</td><td>25 to 84 iterations, 0 invalid</td><td>as own</td></tr>
+<tr><td>Caribbean, South-East Asia, New England, Washington and Oregon</td><td>identical</td><td>identical</td><td>identical</td></tr>
+</table>
+<p>Costs of &quot;own component&quot;:</p>
+<ul><li>Far islets stay about where they are while the mainland grows.</li><li>Alaska boroughs go from 6 to 8 invalid polygons.</li><li>On the sphere at 512 cells, one Russian piece drifts farther from Russia.</li></ul>
+<h2>The thread across the Bering Strait</h2>
+<p>No variant removes it. St. Lawrence Island is close enough to Alaska to be linked to it, so the rule for small pieces does not reach it. The thread also stays when the island is removed from the input, which contradicts test 68 of the <a href="../flow-combined-prescale-study/">combined study</a> under the current settings. Plain sphere mode does not draw it. The cause was not traced.</p>
+<h2>Method</h2>
+<p>Flat runs use the module of plan step 8 in the morph loop; sphere runs use the sphere prototype. At most 2000 iterations. The scripts are in this folder and use those of <code>flow-prescale-study</code> and <code>flow-combined-prescale-study</code>.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
