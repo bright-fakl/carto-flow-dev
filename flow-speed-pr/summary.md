@@ -2,8 +2,8 @@
 title: Faster component scaling field, in the plane and on the sphere
 description: Step 16 of the component scaling plan. The same results up to rounding in 4 to 55 percent less time. Coarser outline sampling shown as an option to decide on.
 kind: pr
-pr: 
-url: https://github.com/bright-fakl/carto-flow/pull/
+pr: 298
+url: https://github.com/bright-fakl/carto-flow/pull/298
 topic: flow
 project: carto-flow
 branch: perf/component-field
