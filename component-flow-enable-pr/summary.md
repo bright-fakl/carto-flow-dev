@@ -76,6 +76,16 @@ velocity field is computed. Results of the plain morph are bit-identical on the 
 figure: figures/quadtree.png — Input, check, repair-quadtree and its first mesh, 500 iterations.
 On the block of squares the outlines are slightly wavier than with check.
 
+## Landmarks, displacement coordinates and regions without area
+
+figure: figures/grid_landmarks.png — Input, plain morph and "flow" with a 33 by 33 line grid as displacement
+coordinates and one landmark in every polygon large enough to see (grid 256). Every landmark stays in its region.
+
+With `"flow"`, a value of 0 converges for a region inside a landmass, a region that is its own landmass, a whole
+landmass, a small island and all regions but one. A region drawn as a line is not scaled and converges. A region drawn
+as a point stalls, and all values zero gives no meaningful result, as with the plain morph. An empty geometry runs, but
+with and without `"flow"` its result differs between runs; `main` does the same with the plain morph.
+
 ## Results
 
 Default options except the grid and `n_iter=2000`. Mean shape: intersection over union of each region's largest polygon

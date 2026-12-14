@@ -110,6 +110,9 @@
 </table>
 <p>Without component scaling the mesh is built from the same array as before; the call that builds it now comes after the velocity field is computed. Results of the plain morph are bit-identical on the US states and the world.</p>
 <p>On the block of squares the outlines are slightly wavier than with check.</p>
+<h2>Landmarks, displacement coordinates and regions without area</h2>
+<p>coordinates and one landmark in every polygon large enough to see (grid 256). Every landmark stays in its region.</p>
+<p>With <code>&quot;flow&quot;</code>, a value of 0 converges for a region inside a landmass, a region that is its own landmass, a whole landmass, a small island and all regions but one. A region drawn as a line is not scaled and converges. A region drawn as a point stalls, and all values zero gives no meaningful result, as with the plain morph. An empty geometry runs, but with and without <code>&quot;flow&quot;</code> its result differs between runs; <code>main</code> does the same with the plain morph.</p>
 <h2>Results</h2>
 <p>Default options except the grid and <code>n_iter=2000</code>. Mean shape: intersection over union of each region&#x27;s largest polygon before and after, after the best similarity alignment, averaged over the regions (1: unchanged). Run times were not measured; each recomputation of the field costs more with <code>&quot;flow&quot;</code>.</p>
 <table>
