@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The thread across the Bering Strait is drag from the other side</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>The thread across the Bering Strait is drag from the other side</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Created</dt><dd>2026-12-14 23:00</dd>
+<dt>Before</dt><dd>main @ b4e8e59 and the sphere prototype</dd>
+<dt>Inputs</dt><dd>world countries on the sphere and flat, South-East Asia, US states, contiguous US, Hawaii counties</dd>
+</dl>
+<p class="desc">A landmass across narrow water keeps a large weight in the blend, also on land. Fading others by the ratio of distances removes the thread on the sphere; it is a change to the merged flat blend too.</p>
+<h2>Cause</h2>
+<p>The blend gives a landmass weight 1 on its own land, and every other landmass adds <code>exp(-(distance / width)^2)</code> there. The Bering Strait is about 85 km wide and the blend width about 190 km, so Russia&#x27;s eastern cape is moved partly by the Americas, which move east.</p>
+<p>Motion of the vertices that end in the thread, east component, by source (world on the sphere, 512 cells):</p>
+<table>
+<tr><th>source</th><th>thread vertices</th><th>rest of the eastern cape</th></tr>
+<tr><td>Russia&#x27;s own landmass, scaling and shift</td><td>551 km</td><td>763 km</td></tr>
+<tr><td>flow between regions</td><td>-166 km</td><td>-254 km</td></tr>
+<tr><td>other landmasses</td><td><strong>271 km</strong></td><td>5 km</td></tr>
+</table>
+<p>Protecting rasterized land does not help: the tip is thinner than a cell and counts as water, and it gets more exposed as it thins. Removing St. Lawrence Island does not help either.</p>
+<h2>A fix to decide on</h2>
+<p>Every landmass but the nearest has its weight multiplied by <code>((d_nearest + s) / (d + s))^2</code>, with <code>s</code> a tenth of the blend width. At its own coast a landmass then moves alone.</p>
+<table>
+<tr><th>sphere world, 512</th><th>max error</th><th>mean error</th><th>invalid</th></tr>
+<tr><td>as planned</td><td>9.9%</td><td>0.58%</td><td>0</td></tr>
+<tr><td>with the weighting</td><td>7.7%</td><td>1.00%</td><td>1</td></tr>
+</table>
+<h2>On flat maps, where &quot;flow&quot; is merged</h2>
+<table>
+<tr><th>map, grid</th><th>as merged: max / mean, invalid</th><th>with the weighting</th></tr>
+<tr><td>world, 512</td><td>9.6% / 0.30%, 1</td><td>7.6% / 0.42%, 2</td></tr>
+<tr><td>world, 256 (both stall)</td><td>15.4% / 0.83%, 1</td><td>18.3% / 0.77%, 3</td></tr>
+<tr><td>South-East Asia, 256</td><td>9.6% / 2.3%, 0</td><td>6.9% / 1.3%, 0</td></tr>
+<tr><td>South-East Asia, 512</td><td>9.8% / 1.51%, 0</td><td>the same</td></tr>
+<tr><td>US states, 256 / 512</td><td>4.5% / 0.70%, 0 and 7.2% / 1.29%, 1</td><td>3.7% / 0.74%, 0 and 8.5% / 1.28%, 1</td></tr>
+<tr><td>contiguous US, 256 / 512</td><td></td><td>about the same</td></tr>
+<tr><td>Hawaii counties, 256 / 512</td><td>9.5% / 4.9% and 7.5% / 4.0%</td><td>9.2% / 3.5% and 6.0% / 4.4%</td></tr>
+</table>
+<p>At 256 cells the weighting also removes the thin tail the merged version draws from Alaska. The distortion of points a few cells offshore is unchanged.</p>
+<div class="figure">
+<img src="flat.png" alt="Input, as merged, with the weighting.">
+<p class="caption">Input, as merged, with the weighting.</p>
+</div><div class="figure">
+<img src="sphere_world.png" alt="The strait and the world on the sphere: input, as planned, with the weighting.">
+<p class="caption">The strait and the world on the sphere: input, as planned, with the weighting.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

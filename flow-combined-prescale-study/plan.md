@@ -152,6 +152,9 @@ floor of 1.5 cells on the maps tried), so offshore landmarks and displacement co
 wider blend width broadens the band without removing it. Untried: fill the water by a smooth interpolation between the
 motions of the surrounding coasts.
 
+Cause of the thread across the Bering Strait (2026-12-14, [flow-bering-thread](../flow-bering-thread/)): other landmasses weigh in on a coast across narrow
+water. Proposed, not decided: fade every landmass but the nearest by the ratio of distances, on the plane and the sphere.
+
 ## Considered and left out
 
 - **Scaling per region on top of the component scaling** (test 69): Russia 0.23 to 0.28, some regions worse, invalid

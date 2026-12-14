@@ -79,7 +79,8 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 10 to 12 | components on the result, ladders of grids, velocity and density modifiers | merged: [289](https://github.com/bright-fakl/carto-flow/pull/289) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-components-result-pr/)), [290](https://github.com/bright-fakl/carto-flow/pull/290) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-ladders-pr/)), [291](https://github.com/bright-fakl/carto-flow/pull/291) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-modifiers-pr/)) | nothing |
 | fix | a later `"flow"` run uses the landmasses of the input | merged: [292](https://github.com/bright-fakl/carto-flow/pull/292) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-workflow-components-pr/)) | nothing |
 | fix | with `repair-quadtree`, landmarks and displacement coordinates move with the mesh | merged: [293](https://github.com/bright-fakl/carto-flow/pull/293) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-quadtree-points-pr/)) | nothing |
-| 13 to 17 | sphere, speed, documentation | not started | the thread across the Bering Strait, before 15 |
+| blend | a landmass across narrow water drags coasts into threads ([cause and proposed fix](https://bright-fakl.github.io/carto-flow-dev/flow-bering-thread/)) | decision pending | you |
+| 13 to 17 | sphere, speed, documentation | not started | the decision on the blend, before 15 |
 
 ### F. After 3.0.0
 
