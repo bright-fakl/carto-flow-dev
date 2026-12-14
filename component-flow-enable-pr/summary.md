@@ -86,6 +86,17 @@ landmass, a small island and all regions but one. A region drawn as a line is no
 as a point stalls, and all values zero gives no meaningful result, as with the plain morph. An empty geometry runs, but
 with and without `"flow"` its result differs between runs; `main` does the same with the plain morph.
 
+## The motion is sharp just off the coasts
+
+figure: figures/blend_width.png — Input, plain morph and "flow" at the default blend width and at 3 and 8 times it; a
+dense lattice of displacement coordinates, every 12th line drawn.
+
+With "flow" the line grid bends in a narrow band off the coasts. This is the computed motion, not the drawing. On these
+inputs the default blend width is at its minimum of 1.5 grid cells, so the landmass motion falls from full to almost
+nothing within a few cells. At most 0.02% of the plane is folded. A wider `component_blend_width` widens the band but
+does not remove it, and at 8 times the width the area errors are higher on two of the three inputs. Landmarks on land
+are not affected; points just off a coast are distorted more than by the plain morph.
+
 ## Results
 
 Default options except the grid and `n_iter=2000`. Mean shape: intersection over union of each region's largest polygon

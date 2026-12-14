@@ -113,6 +113,9 @@
 <h2>Landmarks, displacement coordinates and regions without area</h2>
 <p>coordinates and one landmark in every polygon large enough to see (grid 256). Every landmark stays in its region.</p>
 <p>With <code>&quot;flow&quot;</code>, a value of 0 converges for a region inside a landmass, a region that is its own landmass, a whole landmass, a small island and all regions but one. A region drawn as a line is not scaled and converges. A region drawn as a point stalls, and all values zero gives no meaningful result, as with the plain morph. An empty geometry runs, but with and without <code>&quot;flow&quot;</code> its result differs between runs; <code>main</code> does the same with the plain morph.</p>
+<h2>The motion is sharp just off the coasts</h2>
+<p>dense lattice of displacement coordinates, every 12th line drawn.</p>
+<p>With &quot;flow&quot; the line grid bends in a narrow band off the coasts. This is the computed motion, not the drawing. On these inputs the default blend width is at its minimum of 1.5 grid cells, so the landmass motion falls from full to almost nothing within a few cells. At most 0.02% of the plane is folded. A wider <code>component_blend_width</code> widens the band but does not remove it, and at 8 times the width the area errors are higher on two of the three inputs. Landmarks on land are not affected; points just off a coast are distorted more than by the plain morph.</p>
 <h2>Results</h2>
 <p>Default options except the grid and <code>n_iter=2000</code>. Mean shape: intersection over union of each region&#x27;s largest polygon before and after, after the best similarity alignment, averaged over the regions (1: unchanged). Run times were not measured; each recomputation of the field costs more with <code>&quot;flow&quot;</code>.</p>
 <table>
