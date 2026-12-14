@@ -1,0 +1,158 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #287: &#x27;component_scaling=&quot;flow&quot; on flat maps&#x27;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #287: &#x27;component_scaling=&quot;flow&quot; on flat maps&#x27;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../flow-combined-prescale-study/index.html">&quot;Scaling groups of regions: contact check, blended velocities, and one combined loop&quot;</a> <span class="meta">(exploration)</span><br><a href="../flow-component-decisions/index.html">Two decisions before component scaling &quot;flow&quot;</a> <span class="meta">(exploration)</span><br><a href="../component-flow-module-pr/index.html">Flat scaling field, fit and solver input of the component scaling</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/287">https://github.com/bright-fakl/carto-flow/pull/287</a></dd>
+<dt>Branch</dt><dd>feat/component-flow-enable</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-14</dd>
+<dt>Before</dt><dd>main @ 1356de3</dd>
+<dt>After</dt><dd>feat/component-flow-enable</dd>
+<dt>Inputs</dt><dd>world countries, US states, two island country groups, county sets of Hawaii, Alaska, New England, Washington and Oregon, Michigan and Wisconsin, Iowa</dd>
+</dl>
+<p class="desc">Plain morph, &quot;prescale&quot; and &quot;flow&quot; on the world, US states, island groups and county sets. &quot;flow&quot; converges where the others stall and keeps islands in shape; on several county sets it changes little or adds invalid polygons.</p>
+<h2>Change</h2>
+<p><code>MorphOptions(component_scaling=&quot;flow&quot;)</code> scales each landmass toward its target area during the morph and moves it as a whole; the flow moves area within a landmass. The solver input is the ratio form, and every small separate piece is a component of its own.</p>
+<h2>What the figures show</h2>
+<p>Each row has the input, the plain morph, <code>&quot;prescale&quot;</code> and <code>&quot;flow&quot;</code>.</p>
+<ul><li><strong>World:</strong> only <code>&quot;flow&quot;</code> converges (512 cells). The plain morph draws Antarctica and Alaska as threads; <code>&quot;prescale&quot;</code> overlaps components by about 60% of the area and stalls. At 256 cells <code>&quot;flow&quot;</code> stalls too, at 15% largest error against more than 4000% for the others.</li><li><strong>US states:</strong> Alaska keeps a compact shape with <code>&quot;flow&quot;</code> and <code>&quot;prescale&quot;</code>; the plain morph draws it as a thread. The two look alike. At 512 cells <code>&quot;flow&quot;</code> takes more iterations and leaves one invalid polygon.</li><li><strong>Island countries and Hawaii:</strong> <code>&quot;flow&quot;</code> keeps the shapes about as well as <code>&quot;prescale&quot;</code>, and does not stall on South-East Asia, where <code>&quot;prescale&quot;</code> does.</li><li><strong>Contiguous states and county sets:</strong> little change. Iowa is one landmass, and all three results are the same.</li></ul>
+<h2>Where it is worse</h2>
+<ul><li>Boroughs of Alaska: 8 invalid polygons against 5 with the plain morph; mean error 1.8% against 0.9%.</li><li>Washington and Oregon counties: 2 invalid polygons against 1; mean error 0.77% against 0.57%.</li><li>US states at 512 cells: 1 invalid polygon against 0; mean error 1.29% against 0.68% with <code>&quot;prescale&quot;</code>; 268 iterations against 101 and 131.</li><li>Mean error above the plain morph on the Caribbean and Hawaii, within the tolerances.</li><li><code>validity=&quot;repair-quadtree&quot;</code> does not work with <code>&quot;flow&quot;</code> (US states with Alaska: 1500% largest error after 500 iterations, against convergence at 10% with the plain morph). The combination raises <code>ValueError</code>.</li><li>A region of value 0 enclosed by others (Texas set to 0) does not reach its floor with either the plain morph or <code>&quot;flow&quot;</code>; both end at 500 iterations. Results are finite.</li></ul>
+<h2>Results</h2>
+<p>Default options except the grid and <code>n_iter=2000</code>. Mean shape: intersection over union of each region&#x27;s largest polygon before and after, after the best similarity alignment, averaged over the regions (1: unchanged). Run times were not measured; each recomputation of the field costs more with <code>&quot;flow&quot;</code>.</p>
+<table>
+<tr><th>input</th><th>grid</th><th>components</th><th>mode</th><th>status</th><th>it</th><th>max error %</th><th>mean error %</th><th>invalid</th><th>overlap %</th><th>mean shape</th><th>shape below 0.4</th></tr>
+<tr><td>World countries</td><td>256</td><td>37</td><td>plain</td><td>stalled</td><td>690</td><td>4.13e+03</td><td>7.83</td><td>3</td><td>0.001</td><td>0.568</td><td>33</td></tr>
+<tr><td>World countries</td><td>256</td><td>37</td><td>prescale</td><td>stalled</td><td>150</td><td>4.9e+03</td><td>15.4</td><td>2</td><td>65</td><td>0.594</td><td>29</td></tr>
+<tr><td>World countries</td><td>256</td><td>37</td><td>flow</td><td>stalled</td><td>680</td><td>15.4</td><td>0.826</td><td>1</td><td>4.6e-06</td><td>0.604</td><td>23</td></tr>
+<tr><td>World countries</td><td>512</td><td>37</td><td>plain</td><td>stalled</td><td>1560</td><td>831</td><td>2.55</td><td>23</td><td>0.0085</td><td>0.593</td><td>26</td></tr>
+<tr><td>World countries</td><td>512</td><td>37</td><td>prescale</td><td>stalled</td><td>220</td><td>4.19e+03</td><td>11.8</td><td>1</td><td>58</td><td>0.597</td><td>25</td></tr>
+<tr><td>World countries</td><td>512</td><td>37</td><td>flow</td><td>converged</td><td>479</td><td>9.6</td><td>0.298</td><td>1</td><td>9.8e-06</td><td>0.618</td><td>19</td></tr>
+<tr><td>US states with Alaska, Hawaii, Puerto Rico</td><td>256</td><td>17</td><td>plain</td><td>converged</td><td>168</td><td>9.7</td><td>0.429</td><td>1</td><td>0</td><td>0.668</td><td>2</td></tr>
+<tr><td>US states with Alaska, Hawaii, Puerto Rico</td><td>256</td><td>17</td><td>prescale</td><td>converged</td><td>58</td><td>5.62</td><td>1.02</td><td>0</td><td>0</td><td>0.688</td><td>1</td></tr>
+<tr><td>US states with Alaska, Hawaii, Puerto Rico</td><td>256</td><td>17</td><td>flow</td><td>converged</td><td>147</td><td>4.53</td><td>0.696</td><td>0</td><td>0</td><td>0.694</td><td>1</td></tr>
+<tr><td>US states with Alaska, Hawaii, Puerto Rico</td><td>512</td><td>17</td><td>plain</td><td>converged</td><td>131</td><td>9.99</td><td>1.5</td><td>0</td><td>0</td><td>0.665</td><td>2</td></tr>
+<tr><td>US states with Alaska, Hawaii, Puerto Rico</td><td>512</td><td>17</td><td>prescale</td><td>converged</td><td>101</td><td>4.99</td><td>0.679</td><td>0</td><td>0</td><td>0.693</td><td>1</td></tr>
+<tr><td>US states with Alaska, Hawaii, Puerto Rico</td><td>512</td><td>17</td><td>flow</td><td>converged</td><td>268</td><td>7.24</td><td>1.29</td><td>1</td><td>0</td><td>0.692</td><td>1</td></tr>
+<tr><td>Contiguous US states</td><td>256</td><td>2</td><td>plain</td><td>converged</td><td>107</td><td>7.51</td><td>1.05</td><td>0</td><td>0</td><td>0.676</td><td>1</td></tr>
+<tr><td>Contiguous US states</td><td>256</td><td>2</td><td>prescale</td><td>converged</td><td>107</td><td>7.51</td><td>1.05</td><td>0</td><td>0</td><td>0.676</td><td>1</td></tr>
+<tr><td>Contiguous US states</td><td>256</td><td>2</td><td>flow</td><td>converged</td><td>107</td><td>7.69</td><td>1.07</td><td>0</td><td>0</td><td>0.676</td><td>1</td></tr>
+<tr><td>Contiguous US states</td><td>512</td><td>2</td><td>plain</td><td>converged</td><td>205</td><td>9.95</td><td>0.699</td><td>0</td><td>0</td><td>0.681</td><td>1</td></tr>
+<tr><td>Contiguous US states</td><td>512</td><td>2</td><td>prescale</td><td>converged</td><td>205</td><td>9.95</td><td>0.699</td><td>0</td><td>0</td><td>0.681</td><td>1</td></tr>
+<tr><td>Contiguous US states</td><td>512</td><td>2</td><td>flow</td><td>converged</td><td>205</td><td>9.87</td><td>0.693</td><td>0</td><td>0</td><td>0.680</td><td>1</td></tr>
+<tr><td>Caribbean countries</td><td>512</td><td>7</td><td>plain</td><td>converged</td><td>34</td><td>4.21</td><td>0.975</td><td>0</td><td>0</td><td>0.714</td><td>1</td></tr>
+<tr><td>Caribbean countries</td><td>512</td><td>7</td><td>prescale</td><td>converged</td><td>21</td><td>9.33</td><td>2.55</td><td>0</td><td>0</td><td>0.961</td><td>0</td></tr>
+<tr><td>Caribbean countries</td><td>512</td><td>7</td><td>flow</td><td>converged</td><td>76</td><td>7.63</td><td>2.56</td><td>0</td><td>0</td><td>0.952</td><td>0</td></tr>
+<tr><td>South-East Asian countries</td><td>512</td><td>15</td><td>plain</td><td>converged</td><td>57</td><td>6.09</td><td>1.33</td><td>0</td><td>0</td><td>0.610</td><td>3</td></tr>
+<tr><td>South-East Asian countries</td><td>512</td><td>15</td><td>prescale</td><td>stalled</td><td>110</td><td>94</td><td>9.92</td><td>0</td><td>4.3</td><td>0.684</td><td>3</td></tr>
+<tr><td>South-East Asian countries</td><td>512</td><td>15</td><td>flow</td><td>converged</td><td>119</td><td>9.8</td><td>1.51</td><td>0</td><td>0</td><td>0.736</td><td>2</td></tr>
+<tr><td>Counties of Hawaii</td><td>256</td><td>19</td><td>plain</td><td>converged</td><td>280</td><td>9.09</td><td>3.31</td><td>1</td><td>0</td><td>0.661</td><td>0</td></tr>
+<tr><td>Counties of Hawaii</td><td>256</td><td>19</td><td>prescale</td><td>converged</td><td>16</td><td>9.66</td><td>3.75</td><td>0</td><td>0.054</td><td>0.858</td><td>0</td></tr>
+<tr><td>Counties of Hawaii</td><td>256</td><td>19</td><td>flow</td><td>converged</td><td>75</td><td>9.47</td><td>4.88</td><td>0</td><td>0</td><td>0.884</td><td>0</td></tr>
+<tr><td>Counties of Hawaii</td><td>512</td><td>19</td><td>plain</td><td>converged</td><td>521</td><td>9.93</td><td>2.57</td><td>1</td><td>0</td><td>0.699</td><td>0</td></tr>
+<tr><td>Counties of Hawaii</td><td>512</td><td>19</td><td>prescale</td><td>converged</td><td>9</td><td>7.79</td><td>1.98</td><td>0</td><td>0.053</td><td>0.894</td><td>0</td></tr>
+<tr><td>Counties of Hawaii</td><td>512</td><td>19</td><td>flow</td><td>converged</td><td>126</td><td>7.46</td><td>4.01</td><td>0</td><td>0</td><td>0.885</td><td>0</td></tr>
+<tr><td>Boroughs of Alaska</td><td>512</td><td>20</td><td>plain</td><td>converged</td><td>297</td><td>8.72</td><td>0.885</td><td>5</td><td>5.5e-05</td><td>0.469</td><td>8</td></tr>
+<tr><td>Boroughs of Alaska</td><td>512</td><td>20</td><td>prescale</td><td>converged</td><td>300</td><td>9.81</td><td>1.5</td><td>5</td><td>5.8e-05</td><td>0.468</td><td>9</td></tr>
+<tr><td>Boroughs of Alaska</td><td>512</td><td>20</td><td>flow</td><td>converged</td><td>298</td><td>9.3</td><td>1.8</td><td>8</td><td>0.00019</td><td>0.477</td><td>7</td></tr>
+<tr><td>Counties of New England</td><td>512</td><td>4</td><td>plain</td><td>converged</td><td>264</td><td>8.3</td><td>0.862</td><td>1</td><td>1.7e-05</td><td>0.555</td><td>13</td></tr>
+<tr><td>Counties of New England</td><td>512</td><td>4</td><td>prescale</td><td>converged</td><td>264</td><td>8.39</td><td>0.845</td><td>1</td><td>1.5e-05</td><td>0.557</td><td>12</td></tr>
+<tr><td>Counties of New England</td><td>512</td><td>4</td><td>flow</td><td>converged</td><td>264</td><td>8.53</td><td>0.668</td><td>1</td><td>2.3e-05</td><td>0.558</td><td>11</td></tr>
+<tr><td>Counties of Washington and Oregon</td><td>512</td><td>3</td><td>plain</td><td>converged</td><td>361</td><td>9.31</td><td>0.571</td><td>1</td><td>1.9e-06</td><td>0.439</td><td>32</td></tr>
+<tr><td>Counties of Washington and Oregon</td><td>512</td><td>3</td><td>prescale</td><td>converged</td><td>361</td><td>9.32</td><td>0.587</td><td>1</td><td>1.9e-06</td><td>0.439</td><td>32</td></tr>
+<tr><td>Counties of Washington and Oregon</td><td>512</td><td>3</td><td>flow</td><td>converged</td><td>362</td><td>9.28</td><td>0.773</td><td>2</td><td>2.1e-06</td><td>0.437</td><td>31</td></tr>
+<tr><td>Counties of Michigan and Wisconsin</td><td>512</td><td>5</td><td>plain</td><td>converged</td><td>275</td><td>9.81</td><td>2.96</td><td>1</td><td>0</td><td>0.573</td><td>27</td></tr>
+<tr><td>Counties of Michigan and Wisconsin</td><td>512</td><td>5</td><td>prescale</td><td>stalled</td><td>290</td><td>105</td><td>2.49</td><td>2</td><td>0.35</td><td>0.580</td><td>25</td></tr>
+<tr><td>Counties of Michigan and Wisconsin</td><td>512</td><td>5</td><td>flow</td><td>converged</td><td>304</td><td>9</td><td>1.44</td><td>0</td><td>0</td><td>0.582</td><td>30</td></tr>
+<tr><td>Counties of Iowa (one landmass)</td><td>512</td><td>1</td><td>plain</td><td>converged</td><td>200</td><td>9.47</td><td>1.57</td><td>0</td><td>0</td><td>0.589</td><td>15</td></tr>
+<tr><td>Counties of Iowa (one landmass)</td><td>512</td><td>1</td><td>prescale</td><td>converged</td><td>200</td><td>9.47</td><td>1.57</td><td>0</td><td>0</td><td>0.589</td><td>15</td></tr>
+<tr><td>Counties of Iowa (one landmass)</td><td>512</td><td>1</td><td>flow</td><td>converged</td><td>200</td><td>9.47</td><td>1.57</td><td>0</td><td>0</td><td>0.589</td><td>15</td></tr>
+</table>
+<h2>Not covered</h2>
+<p>The sphere, ladders of grids and the velocity and density modifiers come in later pull requests and raise an error. The counties of the whole contiguous US were not run; they do not converge with or without component scaling.</p>
+<h2>Method</h2>
+<p><code>run.py</code> in this folder: <code>python run.py run world us ...</code>, then <code>python run.py figures</code>. It uses the library only.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
