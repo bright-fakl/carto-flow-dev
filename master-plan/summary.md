@@ -19,7 +19,6 @@ State on 2026-12-14. This page lists only what is still to be done. Completed wo
 ## 1. Waiting for you
 
 - Component scaling: review of [287](https://github.com/bright-fakl/carto-flow/pull/287) (section 3, H).
-- Input checks: review of [288](https://github.com/bright-fakl/carto-flow/pull/288) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-input-checks-pr/)). After it merges, the all-zero special case of 287 is removed.
 - Start of the sphere follow-ups G16 and G17 (section 3, G).
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
@@ -169,6 +168,7 @@ Open on purpose:
 - Performance pages: [264](https://github.com/bright-fakl/carto-flow/pull/264), [275](https://github.com/bright-fakl/carto-flow/pull/275).
 - Sphere and `projection=`: [265](https://github.com/bright-fakl/carto-flow/pull/265) to [271](https://github.com/bright-fakl/carto-flow/pull/271), [276](https://github.com/bright-fakl/carto-flow/pull/276), [284](https://github.com/bright-fakl/carto-flow/pull/284), [285](https://github.com/bright-fakl/carto-flow/pull/285).
 - Component scaling: [277](https://github.com/bright-fakl/carto-flow/pull/277) to [279](https://github.com/bright-fakl/carto-flow/pull/279), [281](https://github.com/bright-fakl/carto-flow/pull/281) to [283](https://github.com/bright-fakl/carto-flow/pull/283), [286](https://github.com/bright-fakl/carto-flow/pull/286).
+- Input checks of the flow morph: [288](https://github.com/bright-fakl/carto-flow/pull/288).
 
 ### Closed PRs of the grid layout
 

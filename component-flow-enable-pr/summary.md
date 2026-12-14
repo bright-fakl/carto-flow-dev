@@ -82,9 +82,9 @@ figure: figures/grid_landmarks.png — Input, plain morph and "flow" with a 33 b
 coordinates and one landmark in every polygon large enough to see (grid 256). Every landmark stays in its region.
 
 With `"flow"`, a value of 0 converges for a region inside a landmass, a region that is its own landmass, a whole
-landmass, a small island and all regions but one. A region drawn as a line is not scaled and converges. A region drawn
-as a point stalls, and all values zero gives no meaningful result, as with the plain morph. An empty geometry runs, but
-with and without `"flow"` its result differs between runs; `main` does the same with the plain morph.
+landmass, a small island and all regions but one. A polygon collapsed to a point is accepted with the value 0. All
+values zero, an empty geometry and a point with another value raise (#288). A region drawn as a line, which only
+`morph_geometries` accepts, is not scaled and converges.
 
 ## The motion is sharp just off the coasts
 
