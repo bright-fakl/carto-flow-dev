@@ -4,7 +4,7 @@ description: Shared borders after conversion, a lost hole around a pole, compact
 kind: pr
 pr: 301
 url: https://github.com/bright-fakl/carto-flow/pull/301
-topic: sphere
+topic: infra
 project: carto-flow
 branch: chore/sphere-helpers
 base: main
