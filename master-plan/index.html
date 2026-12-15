@@ -106,7 +106,7 @@
 <tr><td>G16</td><td>public helpers reduced, plain defects, regions larger than a hemisphere</td><td>merged 2026-12-15: <a href="https://github.com/bright-fakl/carto-flow/pull/301">301</a> (<a href="https://bright-fakl.github.io/carto-flow-dev/sphere-defects-pr/">report</a>), <a href="https://github.com/bright-fakl/carto-flow/pull/302">302</a> (<a href="https://bright-fakl.github.io/carto-flow-dev/sphere-large-regions-pr/">report</a>), <a href="https://github.com/bright-fakl/carto-flow/pull/303">303</a> (<a href="https://bright-fakl.github.io/carto-flow-dev/sphere-private-modules-pr/">report</a>)</td><td>nothing</td></tr>
 <tr><td>G15b</td><td>flow sphere: landmarks (separate PR stacked on 265; decided 2026-12-11)</td><td>merged: PR <a href="https://github.com/bright-fakl/carto-flow/pull/271">271</a></td><td>done</td></tr>
 <tr><td>G15c</td><td>flow sphere: <code>prescale_components</code>, also with landmarks and displacement coordinates: PRs <a href="https://github.com/bright-fakl/carto-flow/pull/270">270</a>, <a href="https://github.com/bright-fakl/carto-flow/pull/276">276</a></td><td>merged</td><td>done</td></tr>
-<tr><td>G17</td><td>Voronoi on the sphere: 0 to 360 longitudes and <code>boundary=&quot;bbox&quot;</code> convergence; run time is <a href="https://github.com/bright-fakl/carto-flow/issues/262">#262</a></td><td>G13</td><td>Claude</td></tr>
+<tr><td>G17</td><td>Voronoi on the sphere: 0 to 360 longitudes and <code>boundary=&quot;bbox&quot;</code> weights</td><td>draft <a href="https://github.com/bright-fakl/carto-flow/pull/305">305</a> (<a href="https://bright-fakl.github.io/carto-flow-dev/sphere-voronoi-input-pr/">report</a>); latitude model and exact-solve stalls moved to <a href="https://github.com/bright-fakl/carto-flow/issues/304">#304</a></td><td>review 305</td></tr>
 </table>
 <h3>D. Tile editing</h3>
 <table>
@@ -150,6 +150,7 @@
 <tr><th>issue</th><th>state</th></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/89">#89</a> sphere cartograms</td><td>3.0.0, work package G</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/262">#262</a> Voronoi on the sphere, run time</td><td>open, after the G17 fixes</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/304">#304</a> Voronoi on the sphere, exact area solve stalls and latitudes are not authalic</td><td>open, from G17</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/272">#272</a> planar <code>prescale_components</code>: growing groups overlap neighbors</td><td>open; overlap warning merged (<a href="https://github.com/bright-fakl/carto-flow/pull/283">283</a>)</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/273">#273</a> <code>Cartogram.save</code> does not store landmarks</td><td>after 3.0.0 unless the format change is wanted earlier</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/274">#274</a> sphere flow: linear animation across a pole raises</td><td>later PR (about 10 lines), decided 2026-12-11</td></tr>
