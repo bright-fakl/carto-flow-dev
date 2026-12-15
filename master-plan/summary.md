@@ -84,8 +84,8 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 14 | sphere scaling field and fit, not yet used | merged: [296](https://github.com/bright-fakl/carto-flow/pull/296) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-field-pr/)) | nothing |
 | 15 | `"flow"` on the sphere | merged: [297](https://github.com/bright-fakl/carto-flow/pull/297) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-flow-pr/)) | nothing |
 | 16 | speed of the component field | merged: [298](https://github.com/bright-fakl/carto-flow/pull/298) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-speed-pr/)) | nothing |
-| 16b | compiled distance transform and fit sums | draft [299](https://github.com/bright-fakl/carto-flow/pull/299) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-kernels-pr/)) | review |
-| 17 | documentation | not started | 299 |
+| 16b | compiled distance transform and fit sums | merged: [299](https://github.com/bright-fakl/carto-flow/pull/299) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-kernels-pr/)) | nothing |
+| 17 | documentation | draft [300](https://github.com/bright-fakl/carto-flow/pull/300) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-scaling-docs-pr/)) | review |
 
 ### F. After 3.0.0
 
