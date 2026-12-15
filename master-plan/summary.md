@@ -18,7 +18,7 @@ State on 2026-12-14. This page lists only what is still to be done. Completed wo
 
 ## 1. Waiting for you
 
-- Review of pull request [301](https://github.com/bright-fakl/carto-flow/pull/301) (G16, plain defects).
+- Review of pull requests [301](https://github.com/bright-fakl/carto-flow/pull/301) and [302](https://github.com/bright-fakl/carto-flow/pull/302) (G16).
 - Say when the `tilegram-editor` repository starts (section 3, D3).
 - Clean-up confirmations (section 8).
 
@@ -43,7 +43,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | G14 | sphere mode of the packing and centroid layouts ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-packing-study/)); reuses the input and drawing code of PR [255](https://github.com/bright-fakl/carto-flow/pull/255) (closed unmerged 2026-12-11, branch kept) | merged: PR [266](https://github.com/bright-fakl/carto-flow/pull/266) | done |
 | G15 | flow solver near the poles, method M2 ([study](https://bright-fakl.github.io/carto-flow-dev/sphere-pole-study/)), about 600 lines | merged: PR [265](https://github.com/bright-fakl/carto-flow/pull/265) | done |
 | [#280](https://github.com/bright-fakl/carto-flow/issues/280) results beyond the outline of a map | warning and error for shapes off the map merged ([284](https://github.com/bright-fakl/carto-flow/pull/284), [report](https://bright-fakl.github.io/carto-flow-dev/projection-outline-error-pr/)); tiles limited to the outline merged ([285](https://github.com/bright-fakl/carto-flow/pull/285), [report](https://bright-fakl.github.io/carto-flow-dev/tiles-outline-pr/)) | G13 | done |
-| G16 | public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere | started 2026-12-15, three pull requests: plain defects draft [301](https://github.com/bright-fakl/carto-flow/pull/301) ([report](https://bright-fakl.github.io/carto-flow-dev/sphere-defects-pr/)); large regions; helpers | review 301; Claude |
+| G16 | public helpers reduced, plain defects (decisions section 7), regions larger than a hemisphere | started 2026-12-15, three pull requests: plain defects draft [301](https://github.com/bright-fakl/carto-flow/pull/301) ([report](https://bright-fakl.github.io/carto-flow-dev/sphere-defects-pr/)); large regions draft [302](https://github.com/bright-fakl/carto-flow/pull/302) ([report](https://bright-fakl.github.io/carto-flow-dev/sphere-large-regions-pr/)), stacked on 301; then the flow exports and the globe modules (the conversion and area helpers stay public) | review 301 and 302; Claude |
 | G15b | flow sphere: landmarks (separate PR stacked on 265; decided 2026-12-11) | merged: PR [271](https://github.com/bright-fakl/carto-flow/pull/271) | done |
 | G15c | flow sphere: `prescale_components`, also with landmarks and displacement coordinates: PRs [270](https://github.com/bright-fakl/carto-flow/pull/270), [276](https://github.com/bright-fakl/carto-flow/pull/276) | merged | done |
 | G17 | Voronoi on the sphere: 0 to 360 longitudes and `boundary="bbox"` convergence; run time is [#262](https://github.com/bright-fakl/carto-flow/issues/262) | G13 | Claude |

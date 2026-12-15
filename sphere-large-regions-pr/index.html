@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #302: &quot;Sphere cartograms: regions larger than half of the earth (G16, part 2)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #302: &quot;Sphere cartograms: regions larger than half of the earth (G16, part 2)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/302">https://github.com/bright-fakl/carto-flow/pull/302</a></dd>
+<dt>Branch</dt><dd>fix/sphere-large-regions</dd>
+<dt>Base</dt><dd>chore/sphere-helpers</dd>
+<dt>Created</dt><dd>2026-12-15 17:00</dd>
+<dt>Before</dt><dd>chore/sphere-helpers base, main @ 54acc5c</dd>
+<dt>After</dt><dd>fix/sphere-large-regions @ 9d79468</dd>
+<dt>Inputs</dt><dd>an ocean around a box of land in four parts</dd>
+</dl>
+<p class="desc">Correct areas, and errors that name the regions where no centered projection can hold them.</p>
+<h2>Changes</h2>
+<p>With <code>projection=&quot;sphere&quot;</code>, a region that covers more than half of the earth, such as an ocean with the continents cut out:</p>
+<table>
+<tr><th></th><th>before</th><th>after</th></tr>
+<tr><td><code>geodesic_area</code> of the ocean (true share 73 %)</td><td>-27 %</td><td>73 %</td></tr>
+<tr><td>noncontiguous, partition, dot density</td><td>drawn at a wrong size, or an odd error</td><td><code>ValueError</code> naming the rows, suggesting to split them or to use <code>projection=equal_area_crs()</code></td></tr>
+<tr><td>compaction</td><td><code>IndexError</code></td><td><code>ValueError</code> naming the touching regions, suggesting to project the data first</td></tr>
+<tr><td>flow cartogram</td><td>correct</td><td>unchanged</td></tr>
+<tr><td>Voronoi</td><td>correct with three or more regions</td><td>unchanged</td></tr>
+<tr><td>symbol layouts</td><td>clear error when a symbol is too large</td><td>unchanged</td></tr>
+<tr><td>tiles on data that fills the map</td><td>&quot;lattice window has 5 tiles for 13 needed&quot;</td><td>the same, with the suggestion of <code>tile_scale</code> below 1</td></tr>
+</table>
+<p>Known limit, not changed: with only two regions that cover the whole earth, the spherical Voronoi cells are two hemispheres whatever the weights, and the result is reported as not converged.</p>
+<h2>A noncontiguous cartogram of an ocean and four land regions</h2>
+<div class="figure">
+<img src="ocean.png" alt="ocean">
+<p class="caption">ocean</p>
+</div>
+<p>The ocean has the value 4 and each land region 1. On <code>main</code> the ocean is missing from the result. With this pull request <code>projection=&quot;sphere&quot;</code> raises an error, and the middle panel&#x27;s call is replaced by the projection that the error suggests.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
