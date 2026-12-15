@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #299: Compiled distance transform and fit sums for the component scaling</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #299: Compiled distance transform and fit sums for the component scaling</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/299">https://github.com/bright-fakl/carto-flow/pull/299</a></dd>
+<dt>Branch</dt><dd>perf/component-distance</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-15 09:00</dd>
+<dt>Before</dt><dd>main @ 46cc622</dd>
+<dt>After</dt><dd>perf/component-distance @ 57e8746</dd>
+<dt>Inputs</dt><dd>world countries and US states, population</dd>
+</dl>
+<p class="desc">Follow-up to the speed step. World maps about twice as fast, and the field closer to a densely sampled reference.</p>
+<h2>Change</h2>
+<p>The blend measures distances to the real edges of each coast with a distance transform over the grid, in compiled code, instead of searching among points sampled along the outlines. The fit&#x27;s sums are compiled, and it compares coasts at points every half blend width instead of every sixth.</p>
+<h2>Maps</h2>
+<div class="figure">
+<img src="maps.png" alt="maps">
+<p class="caption">maps</p>
+</div>
+<h2>Time</h2>
+<table>
+<tr><th>complete morph, <code>&quot;flow&quot;</code>, 2000 iterations at most</th><th>main</th><th>this PR</th><th>plain morph</th></tr>
+<tr><td>world, 256, sphere</td><td>12.3 s</td><td>5.1 s</td><td>3.3 s</td></tr>
+<tr><td>world, 512, sphere</td><td>11.0 s</td><td>7.7 s</td><td>2.4 s</td></tr>
+<tr><td>US states, 256, sphere</td><td>3.2 s</td><td>3.3 s</td><td>0.9 s</td></tr>
+<tr><td>world, 512, plane</td><td>8.0 s</td><td>4.0 s</td><td>1.6 s</td></tr>
+<tr><td>US states, 256, plane</td><td>0.9 s</td><td>0.8 s</td><td>0.3 s</td></tr>
+<tr><td>US states, 512, plane</td><td>1.7 s</td><td>1.4 s</td><td>0.5 s</td></tr>
+</table>
+<h2>Field</h2>
+<table>
+<tr><th>field, one computation</th><th>main</th><th>this PR</th><th>largest error, main</th><th>largest error, this PR</th></tr>
+<tr><td>world, 512, sphere</td><td>253 ms</td><td>166 ms</td><td>7.9 %</td><td>1.5 %</td></tr>
+<tr><td>world, 1024, sphere</td><td>449 ms</td><td>396 ms</td><td>8.7 %</td><td>1.1 %</td></tr>
+<tr><td>US states, 512, sphere</td><td>75 ms</td><td>70 ms</td><td>13.1 %</td><td>4.6 %</td></tr>
+<tr><td>world, 512, plane</td><td>117 ms</td><td>56 ms</td><td>8.8 %</td><td>1.0 %</td></tr>
+<tr><td>world, 1024, plane</td><td>164 ms</td><td>75 ms</td><td>8.3 %</td><td>1.7 %</td></tr>
+<tr><td>US states, 512, plane</td><td>46 ms</td><td>27 ms</td><td>8.0 %</td><td>8.1 %</td></tr>
+</table>
+<p>Errors are relative to the largest speed, against the field of <code>main</code> sampled ten times more densely.</p>
+<h2>Coarse grids</h2>
+<p>The same grids converge or stall as on <code>main</code> (17 settings). US states on the sphere at 128 cells stalls on both: 16 % max error on <code>main</code>, 219 % here, all from the District of Columbia, which is far smaller than a cell. <code>main</code> shows 617 % at 96 cells.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

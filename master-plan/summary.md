@@ -83,8 +83,9 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 13 | sphere scaling helpers, restructured | merged: [295](https://github.com/bright-fakl/carto-flow/pull/295) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-helpers-pr/)) | nothing |
 | 14 | sphere scaling field and fit, not yet used | merged: [296](https://github.com/bright-fakl/carto-flow/pull/296) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-field-pr/)) | nothing |
 | 15 | `"flow"` on the sphere | merged: [297](https://github.com/bright-fakl/carto-flow/pull/297) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-flow-pr/)) | nothing |
-| 16 | speed of the component field | draft [298](https://github.com/bright-fakl/carto-flow/pull/298) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-speed-pr/)); coarser outline sampling to be decided | review |
-| 17 | documentation | not started | 298 |
+| 16 | speed of the component field | merged: [298](https://github.com/bright-fakl/carto-flow/pull/298) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-speed-pr/)) | nothing |
+| 16b | compiled distance transform and fit sums | draft [299](https://github.com/bright-fakl/carto-flow/pull/299) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-kernels-pr/)) | review |
+| 17 | documentation | not started | 299 |
 
 ### F. After 3.0.0
 
