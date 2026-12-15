@@ -24,7 +24,7 @@ inputs: the ten most populous countries; Africa, Asia and Europe as continents
 - A cell is bounded by great circles, so it lies within one hemisphere. The error appears when a weight exceeds the share of the area that the best hemisphere holds: 50 % with `bbox`. Weights below that converge, down to three regions. This is not a defect of the solver, so the combination cannot be made to work and raises, as decided.
 - Longitudes beyond ±180 are wrapped with the polygon conversion of `to_lonlat` (new `wrap_longitudes`); input within ±180 is unchanged.
 
-Not changed: the latitude model, and the stalls of the exact area solve for some inputs. Converting latitudes to the authalic sphere improves `bbox` runs (mean error on the earth 0.44 % to 0.22 %) but made union runs on islands worse by chance, because the exact solve stalls for about half of the subsets tried with either model. Both are in #304.
+Not changed: the latitude model, and the stalls of the exact area solve for some inputs. Converting latitudes to the authalic sphere improves `bbox` runs (mean error on the earth 0.44 % to 0.22 %) but made union runs on islands worse by chance, because the exact solve stalls for some inputs (3 of 16 subsets of the most populous countries). Both are in #304.
 
 ## Figures
 
