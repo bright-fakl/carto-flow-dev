@@ -26,6 +26,10 @@ Documentation only. New explanation page, how-to and gallery example; new sectio
 
 ![world](world.png)
 
+![overlap of landmasses](overlap.png)
+
+![grid carried as landmarks](landmarks.png)
+
 ## Benchmark, local run with one thread
 
 ![runtime](runtime.png)
