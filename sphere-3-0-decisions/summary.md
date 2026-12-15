@@ -39,7 +39,10 @@ To test: border mismatches after reprojection, options given as distances (they 
 
 ## 3. Public helpers
 
-Public: `plot_globe`, `to_globe_html`, `equal_area_crs`, `geodesic_area`. Private: `to_lonlat`, `check_geodesic_areas`, `AreaCheck`, `area_distortion`, the exports of the flow sphere module, `Layout.input_frame`. `globe` and `globe_html` become one module.
+Changed 2026-12-15: `to_lonlat`, `check_geodesic_areas`, `AreaCheck` and `area_distortion` stay public, because the
+guide for global data tells users to call them.
+
+Public: `plot_globe`, `to_globe_html`, `equal_area_crs`, `geodesic_area`. Private: the exports of the flow sphere module, `Layout.input_frame`. `globe` and `globe_html` become one module.
 
 ## 4. Voronoi on the sphere
 
