@@ -62,7 +62,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | Compaction performance page, then close [#235](https://github.com/bright-fakl/carto-flow/issues/235) | PR [264](https://github.com/bright-fakl/carto-flow/pull/264) merged; then the benchmark workflow run |
 | Migration guide and CHANGELOG review against everything merged since 3.0 work began | G13 to G17 |
 | Performance pages follow-up ([#113](https://github.com/bright-fakl/carto-flow/issues/113)): PR [275](https://github.com/bright-fakl/carto-flow/pull/275) (merged; one page per type, symbol, noncontiguous, dot density; [report](https://bright-fakl.github.io/carto-flow-dev/performance-pages-pr/)); sphere benchmarks still to do | sphere work merged (sphere part only) |
-| Run the Update Benchmarks workflow (fills the Voronoi, proportional, compaction and component scaling sections); not before the release | the follow-up above; PR [300](https://github.com/bright-fakl/carto-flow/pull/300), which fixes the compaction case that needed a Census API key |
+| Run the Update Benchmarks workflow (fills the Voronoi, proportional, compaction and component scaling sections); not before the release | the follow-up above; PR [300](https://github.com/bright-fakl/carto-flow/pull/300), which fixed the compaction case that needed a Census API key |
 | Comparison workflow run ([#75](https://github.com/bright-fakl/carto-flow/issues/75), [#80](https://github.com/bright-fakl/carto-flow/issues/80); the comparison page exists) | all other items |
 | Release 3.0.0; closes [#159](https://github.com/bright-fakl/carto-flow/issues/159) | everything above |
 
@@ -85,7 +85,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | 15 | `"flow"` on the sphere | merged: [297](https://github.com/bright-fakl/carto-flow/pull/297) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-sphere-flow-pr/)) | nothing |
 | 16 | speed of the component field | merged: [298](https://github.com/bright-fakl/carto-flow/pull/298) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-speed-pr/)) | nothing |
 | 16b | compiled distance transform and fit sums | merged: [299](https://github.com/bright-fakl/carto-flow/pull/299) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-kernels-pr/)) | nothing |
-| 17 | documentation | draft [300](https://github.com/bright-fakl/carto-flow/pull/300) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-scaling-docs-pr/)) | review |
+| 17 | documentation | merged: [300](https://github.com/bright-fakl/carto-flow/pull/300) ([report](https://bright-fakl.github.io/carto-flow-dev/flow-scaling-docs-pr/)) | nothing |
 
 ### F. After 3.0.0
 
