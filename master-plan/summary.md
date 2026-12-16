@@ -63,7 +63,11 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | Performance pages follow-up ([#113](https://github.com/bright-fakl/carto-flow/issues/113)): PR [275](https://github.com/bright-fakl/carto-flow/pull/275) (merged; one page per type, symbol, noncontiguous, dot density; [report](https://bright-fakl.github.io/carto-flow-dev/performance-pages-pr/)); sphere benchmarks merged: [310](https://github.com/bright-fakl/carto-flow/pull/310) ([report](https://bright-fakl.github.io/carto-flow-dev/sphere-benchmarks-pr/)) | the benchmark workflow run |
 | Run the Update Benchmarks workflow (fills the Voronoi, proportional, compaction and component scaling sections); not before the release | the follow-up above; PR [300](https://github.com/bright-fakl/carto-flow/pull/300), which fixed the compaction case that needed a Census API key |
 | Comparison workflow run ([#75](https://github.com/bright-fakl/carto-flow/issues/75), [#80](https://github.com/bright-fakl/carto-flow/issues/80); the comparison page exists) | all other items |
-| Release 3.0.0; closes [#159](https://github.com/bright-fakl/carto-flow/issues/159) | everything above |
+| [#273](https://github.com/bright-fakl/carto-flow/issues/273) landmarks in `Cartogram.save`; [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load for Voronoi and noncontiguous results | nothing |
+| [#274](https://github.com/bright-fakl/carto-flow/issues/274) exception text for the pole case; [#135](https://github.com/bright-fakl/carto-flow/issues/135) warning for water landmarks with `"prescale"` | nothing |
+| [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | a look at the effort |
+| Studies: [#163](https://github.com/bright-fakl/carto-flow/issues/163) and [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles; [#92](https://github.com/bright-fakl/carto-flow/issues/92) web tool; [#311](https://github.com/bright-fakl/carto-flow/issues/311) tiles on the sphere | nothing |
+| Release 3.0.0, together with the web tool | everything above |
 
 ### H. Component scaling in the flow cartogram (3.0.0)
 
@@ -88,24 +92,30 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 
 ### F. After 3.0.0
 
-[#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram; [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles; [#113](https://github.com/bright-fakl/carto-flow/issues/113) remaining benchmarks; [#92](https://github.com/bright-fakl/carto-flow/issues/92) audience and web app; [#90](https://github.com/bright-fakl/carto-flow/issues/90) anisotropy; [#79](https://github.com/bright-fakl/carto-flow/issues/79) rubber sheet; [#75](https://github.com/bright-fakl/carto-flow/issues/75) GSM solver; [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load for Voronoi and noncontiguous results.
+[#113](https://github.com/bright-fakl/carto-flow/issues/113) remaining benchmarks; [#75](https://github.com/bright-fakl/carto-flow/issues/75) GSM solver; [#90](https://github.com/bright-fakl/carto-flow/issues/90) anisotropy; [#79](https://github.com/bright-fakl/carto-flow/issues/79) rubber sheet.
 
 ## 4. Open issues, one line each
 
 | issue | state |
 |---|---|
-| [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | 3.0.0, work package G |
+| [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | closed 2026-12-15; tile layouts split into [#311](https://github.com/bright-fakl/carto-flow/issues/311) |
 | [#262](https://github.com/bright-fakl/carto-flow/issues/262) Voronoi on the sphere, run time | closed 2026-12-15 (307, 3 to 7 times faster) |
 | [#304](https://github.com/bright-fakl/carto-flow/issues/304) Voronoi on the sphere, exact area solve and latitudes | closed 2026-12-15 as a known limitation; 306, 308 and [309](https://github.com/bright-fakl/carto-flow/pull/309) (stall option) merged |
-| [#272](https://github.com/bright-fakl/carto-flow/issues/272) planar `prescale_components`: growing groups overlap neighbors | open; overlap warning merged ([283](https://github.com/bright-fakl/carto-flow/pull/283)) |
-| [#273](https://github.com/bright-fakl/carto-flow/issues/273) `Cartogram.save` does not store landmarks | after 3.0.0 unless the format change is wanted earlier |
-| [#274](https://github.com/bright-fakl/carto-flow/issues/274) sphere flow: linear animation across a pole raises | later PR (about 10 lines), decided 2026-12-11 |
-| [#159](https://github.com/bright-fakl/carto-flow/issues/159) isotile | done; closes at the release |
+| [#272](https://github.com/bright-fakl/carto-flow/issues/272) planar pre-scaling: growing groups overlap neighbors | closed 2026-12-15: the warning and `"flow"` scaling cover it |
+| [#273](https://github.com/bright-fakl/carto-flow/issues/273) `Cartogram.save` does not store landmarks | 3.0.0 (decided 2026-12-15) |
+| [#274](https://github.com/bright-fakl/carto-flow/issues/274) sphere flow: linear animation across a pole raises | known limitation; the exception is to suggest `interpolation="nearest"` |
+| [#159](https://github.com/bright-fakl/carto-flow/issues/159) isotile | closed 2026-12-15 |
 | [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time | closes with the performance page |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | open, low priority, no milestone |
 | [#113](https://github.com/bright-fakl/carto-flow/issues/113) benchmarks | symbol part before 3.0.0, rest later |
 | [#80](https://github.com/bright-fakl/carto-flow/issues/80) comparison, [#75](https://github.com/bright-fakl/carto-flow/issues/75) fast flow solver | comparison run is part of the release |
-| [#220](https://github.com/bright-fakl/carto-flow/issues/220), [#209](https://github.com/bright-fakl/carto-flow/issues/209), [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164), [#135](https://github.com/bright-fakl/carto-flow/issues/135), [#92](https://github.com/bright-fakl/carto-flow/issues/92), [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#79](https://github.com/bright-fakl/carto-flow/issues/79) | after 3.0.0 |
+| [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load for Voronoi and noncontiguous results | 3.0.0 (decided 2026-12-15) |
+| [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | wanted for 3.0.0 if not too difficult |
+| [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles | study of the effort first |
+| [#92](https://github.com/bright-fakl/carto-flow/issues/92) web app | design and feasibility study first; 3.0.0 is to coincide with a web tool |
+| [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks with pre-scaling | covered by `"flow"`; known limitation of `"prescale"` |
+| [#311](https://github.com/bright-fakl/carto-flow/issues/311) sphere mode for the tile layouts | feasibility study first |
+| [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#79](https://github.com/bright-fakl/carto-flow/issues/79) | low priority, after 3.0.0 |
 
 The isotile repository has no open PR or issue; isotile 0.1.0 is released.
 
