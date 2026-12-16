@@ -96,6 +96,8 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
    ![Three pairs of circle groups before and after explode: partly intermingled and fully intermingled groups are separated, a group surrounding another is not](explode-intermingled.png)
 
+8. **Circle states, tile counties:** as in 3, with the state's circle as boundary. Best fit: the layout uses exactly as many tiles as needed, the ones that overlap the boundary most, and explode is applied to the states. This definition of the boundary also applies to 3. More available tiles stay possible through `compactness`.
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
