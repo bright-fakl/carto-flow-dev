@@ -132,19 +132,8 @@
 </table>
 <p>How the points are copied depends on the state type. Flow states carry them with the flow and non-contiguous states scale them with the state, both exact. Voronoi, circle and tile states have a new shape, so the points are fitted into it; the prototype uses a simple bounding box fit, which bunches them, and doing this well is part of the work.</p>
 <h2>Filling in, per combination</h2>
-<h3>1. Voronoi counties in a Voronoi, circle or tile state</h3>
-<p>Missing: a starting point for each county inside the new state shape. Three candidates, on California. The dots are the starting points, the cells are the Voronoi result, and the colors give each county&#x27;s position in the input.</p>
-<div class="figure">
-<img src="fill-points.png" alt="California counties as Voronoi cells inside a Voronoi state shape and inside a circle, with starting points from a bounding box fit, a match of position, size and orientation, and kept area fractions">
-<p class="caption">California counties as Voronoi cells inside a Voronoi state shape and inside a circle, with starting points from a bounding box fit, a match of position, size and orientation, and kept area fractions</p>
-</div>
-<table>
-<tr><th>input neighbor pairs that are still neighbors</th><th>Voronoi state</th><th>circle state</th></tr>
-<tr><td>A. fit the bounding box</td><td>28%</td><td>23%</td></tr>
-<tr><td>B. match position, size and orientation</td><td>24%</td><td>31%</td></tr>
-<tr><td>C. keep the area fractions</td><td><strong>35%</strong></td><td><strong>35%</strong></td></tr>
-</table>
-<p>C: a county with 30% of the state&#x27;s area west of it, and 80% of its north-south column south of it, gets the point with the same two fractions in the new shape.</p>
+<p>Decided so far:</p>
+<ol><li><strong>Voronoi states, Voronoi counties:</strong> the county centroids are passed as landmarks to the state-level Voronoi run, and their positions in the state&#x27;s cell are the seeds of the county-level run.</li></ol>
 <h2>Which combinations work</h2>
 <p>Four types at each level, made with the functions on <code>main</code>. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.</p>
 <div class="figure">
