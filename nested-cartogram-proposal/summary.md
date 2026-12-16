@@ -16,7 +16,7 @@ Two independent choices: the type of cartogram for the **groups** (states, sized
 
 ## Design
 
-A nested cartogram is a list of levels, each with a grouping and a cartogram type. There are two ways to compute it.
+A nested cartogram is a list of levels, each with a grouping and a cartogram type. There are three ways to compute it: in succession from the top down, from the bottom up, or in one step.
 
 **In succession.** The first type is applied to the groups, then the second type inside each group's result. Whether a pair of types works follows from what the first passes on and what the second needs:
 
@@ -28,6 +28,18 @@ A nested cartogram is a list of levels, each with a grouping and a cartogram typ
 | values and member polygons whose shape is the result: flow, non-contiguous | possible | prohibited: filled-in polygons would have invented shapes |
 
 A third or deeper level follows the same rule, with the previous level in the role of the groups.
+
+**From the bottom up.** Each group's input outline is scaled to the area of its total value, the member type is run inside it, and the finished groups are then placed as rigid bodies, for example with `explode_geodataframe(..., group_by=...)`:
+
+![Three bottom-up nested cartograms with flow, Voronoi and circle counties: input, counties computed per state, states moved apart](bottomup.png)
+
+| counties | time for all states | median county area error |
+|---|---|---|
+| flow | 3.0 s | 0.9% |
+| Voronoi | 1.7 s | 0.0% |
+| circles | 2.0 s | 0.0% |
+
+Moving the states apart took 0.1 s or less. No geometry has to be filled in, and no member type is prohibited: every group starts from input polygons, and nothing above the members constrains their shape. In return the group level is a placement (keep position and explode, pack, compact) and not a free choice of cartogram type, because a Voronoi, treemap or tile step on the groups would replace what the members produced.
 
 **In one step.** Some types compute both levels in one run on the members: flow (the group is the union of its members), tiles with `group_by`, and Voronoi with `group_by`. The result has one row per member and the group column, so `explode_geodataframe(..., group_by=...)` separates the group level afterwards:
 
