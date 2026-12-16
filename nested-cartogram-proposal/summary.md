@@ -120,8 +120,11 @@ The county level runs on each input state as it is, at input size. The state lev
 
 Decided so far:
 
-1. **Flow states.** Allowed for Voronoi and treemap counties, whose cells keep the state boundaries unchanged and contiguous; the cells are carried by the state flow as landmarks. Flow counties with the same size variable are computed in one step. Flow counties with another variable, non-contiguous, circle and tile counties are not allowed: they do not produce contiguous state boundaries. The accepted county types are a hardcoded list; the error message suggests top-down or a state type that does not need contiguity.
+Bottom-up is supported only for state levels that keep the county area guarantee by treating each state as a whole: explode (translation) and non-contiguous states (translation and uniform scaling).
+
+1. **Flow states.** Top-down only (one step for flow counties with the same size variable). A flow keeps relative areas within a state only approximately; top-down, Voronoi or treemap counties run in the final flow outline and are exact.
 2. **Voronoi states.** Top-down only. A Voronoi state keeps only the position and value of the incoming state, so finished counties would have to be warped into a cell of a different shape (which distorts county areas) or moved into it unchanged (which does not fit).
+3. **Circle and tile states.** Top-down only, for the same reason: the state outline is replaced by a symbol.
 
 A level's area guarantee survives the next level only if that level treats each state uniformly. Bottom-up, a state level that warps the counties changes their relative areas; top-down, non-contiguous and circle counties replace the state's area by the sum of their symbols.
 
