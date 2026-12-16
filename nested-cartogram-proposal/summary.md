@@ -98,6 +98,8 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 8. **Circle states, tile counties:** as in 3, with the state's circle as boundary. Best fit: the layout uses exactly as many tiles as needed, the ones that overlap the boundary most, and explode is applied to the states. This definition of the boundary also applies to 3. More available tiles stay possible through `compactness`.
 
+9. **Circle states, non-contiguous counties:** as in 4, with the county polygons warped from the state's outline into its circle. Needs `landmarks` in symbol cartograms to accept polygons.
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
