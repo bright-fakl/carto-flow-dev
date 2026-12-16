@@ -169,6 +169,17 @@ Decided so far:
    )
    ```
 
+2. **Size variables.** Each level takes `size`, a column summed over the rows of a group, and the outer level optionally `data`, a table with one row per state for values that do not add up from the county rows. Leaving out `size` means equal states or equal counties (except in the grouped tilegram, where a state's area is its number of counties). Which combination applies follows from the two columns and the county type:
+
+   | State `size` | County `size` | County type | Meaning |
+   |---|---|---|---|
+   | population | population | any | same count |
+   | gdp | employment | space-filling | state GDP split over the counties by employment, with a warning that county areas are comparable across states only if employment is a good proxy |
+   | none | population | any | equal states, county shares |
+   | population | teachers | symbols | state area and a separate county symbol size |
+   | population | none | any | equal counties |
+
+
 ## Which combinations work
 
 Four types at each level, made with the functions on `main`. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.
