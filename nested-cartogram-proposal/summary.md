@@ -104,6 +104,8 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 11. **Tile states, Voronoi counties:** one tile per state. The county centroids are mapped from the state's outline into the state's symbol as drawn, which is the full tile if the state level has no size variable, and Voronoi runs per state with the symbol as boundary. No explode is needed while the symbols fit in their tiles; explode is still offered.
 
+12. **Tile states, circle counties:** the county centroids are mapped into the state's symbol, and each state's circles are packed separately from its own points. Explode is offered. Default scale: one for the whole map, total area of the state symbols / total county value, with a warning when states overflow a lot (e.g. state symbols all the same size). Option: fit each state's circles to its own symbol, which makes counties not comparable between states.
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
