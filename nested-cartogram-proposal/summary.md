@@ -88,6 +88,8 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 5. **Voronoi states, flow counties:** allowed. The county polygons are passed as landmarks, as in 4. A flow cartogram runs per state on the warped counties and is free to change the state's outline, and explode is applied to the states. A fixed-outline option for flow could be added later.
 
+6. **Circle states, Voronoi counties:** allowed. The county centroids are passed as landmarks to the state-level run and are the seeds of a Voronoi run per state, with the state's circle as boundary. No explode needed. Needs `landmarks` in symbol cartograms ([#319](https://github.com/bright-fakl/carto-flow/issues/319)).
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
