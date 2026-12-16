@@ -87,6 +87,21 @@
 <p>For <a href="https://github.com/bright-fakl/carto-flow/issues/209">issue 209</a>.</p>
 <h2>The feature</h2>
 <p>Two independent choices: the type of cartogram for the <strong>groups</strong> (states, sized by their total) and the type for the <strong>members</strong> of each group (counties, inside their state).</p>
+<h2>Where the counties get their geometry</h2>
+<p>A state cartogram returns one shape per state, with no counties in it. The county shapes are made new, inside that shape:</p>
+<div class="figure">
+<img src="geometry-source.png" alt="Five steps for California: input counties, the Voronoi state shape, county points copied into the shape, Voronoi county cells, treemap county cells">
+<p class="caption">Five steps for California: input counties, the Voronoi state shape, county points copied into the shape, Voronoi county cells, treemap county cells</p>
+</div>
+<table>
+<tr><th>member type</th><th>what it takes from the input counties</th></tr>
+<tr><td>Voronoi</td><td>one point per county, copied into the state shape, and the population</td></tr>
+<tr><td>Treemap</td><td>the population only</td></tr>
+<tr><td>Circles</td><td>one point per county, for the arrangement, and the population</td></tr>
+<tr><td>Tiles</td><td>the population, for the number of tiles, and a point per county, for which tiles</td></tr>
+<tr><td>Flow</td><td>the county polygons themselves, which is why it needs a state type that keeps the state shape</td></tr>
+</table>
+<p>How the points are copied depends on the state type. Flow states carry them with the flow and non-contiguous states scale them with the state, both exact. Voronoi, circle and tile states have a new shape, so the points are fitted into it; the prototype uses a simple bounding box fit, which bunches them, and doing this well is part of the work.</p>
 <h2>Which combinations work</h2>
 <p>Four types at each level, made with the functions on <code>main</code>. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.</p>
 <div class="figure">
@@ -102,6 +117,13 @@
 <tr><td>Flow</td><td>deforms members that already fill it, without holding the outline fixed</td><td>group types that keep the state shape: flow, non-contiguous</td><td>no, about 20 % of the area is outside</td></tr>
 </table>
 <p>County area error within a state is below 1 % in all 14.</p>
+<h2>Tiles</h2>
+<p>160 tiles, about 413,000 people per tile, with the existing <code>tiles</code> layout.</p>
+<div class="figure">
+<img src="tiles.png" alt="Eight nested cartograms with tiles: tile states with Voronoi, treemap, circle and tile counties, and tile counties inside flow, non-contiguous, Voronoi and circle states">
+<p class="caption">Eight nested cartograms with tiles: tile states with Voronoi, treemap, circle and tile counties, and tile counties inside flow, non-contiguous, Voronoi and circle states</p>
+</div>
+<ul><li><strong>Tiles for the states</strong> behave like the other state types: the union of a state&#x27;s tiles is its shape, and Voronoi or treemap counties fill it.</li><li><strong>Tiles for both</strong> share one lattice: the state&#x27;s tiles are handed out to its counties.</li><li><strong>Tiles for the counties</strong> work inside every state type, by filling the state with Voronoi cells first and running the tiles layout on those.</li><li><strong>Small counties get no tile:</strong> 171 of the 238 here. This is inherent to counting in whole tiles and needs a warning that names them. It makes tiles a good member type for members of similar size (congressional districts) and a poor one for counties.</li><li>Each state gets its own lattice, so tiles of neighboring states do not line up and can overlap, and a narrow state can break into pieces (Idaho).</li></ul>
 <h2>Do they all make sense?</h2>
 <p>Judgment, for discussion.</p>
 <table>
@@ -129,20 +151,20 @@ outer = create_flow_cartogram(states, &quot;Population&quot;)            # any t
 
 nested = create_nested_cartogram(
     outer, counties, &quot;Population&quot;, group_by=&quot;State Name&quot;,
-    members=&quot;treemap&quot;,                                         # or &quot;voronoi&quot;, &quot;circles&quot;
+    members=&quot;treemap&quot;,                                         # or &quot;voronoi&quot;, &quot;circles&quot;, &quot;tiles&quot;
 )
 
 nested = explode_geodataframe(nested, distance=50_000, group_by=&quot;State Name&quot;)  # optional</code></pre>
 <h2>Effort</h2>
 <table>
 <tr><th>step</th><th>content</th><th>size</th></tr>
-<tr><td>1</td><td><code>create_nested_cartogram</code> with Voronoi, treemap and circles for the members; a warning that names <code>explode_geodataframe</code> when groups overlap; tests; how-to page with the grid above</td><td>one medium PR. Most of it is matching groups to shapes and placing members inside a shape that is not their own</td></tr>
+<tr><td>1</td><td><code>create_nested_cartogram</code> with Voronoi, treemap, circles and tiles for the members; a warning for members without a tile; a warning that names <code>explode_geodataframe</code> when groups overlap; tests; how-to page with the grid above</td><td>one medium PR. Most of it is matching groups to shapes and placing members inside a shape that is not their own</td></tr>
 <tr><td>2</td><td>Flow for the members</td><td>needs a flow that holds the outline fixed, to be useful. A study first</td></tr>
-<tr><td>3</td><td>Tiles for the members</td><td>needs one tile size shared by all groups and a layout limited to a given shape. Not tested</td></tr>
+<tr><td>3</td><td>One lattice for tile members across all groups, so that tiles of neighboring groups line up</td><td>not looked at</td></tr>
 </table>
 <p>Step 1 is proposed for 3.0.0.</p>
 <h2>Not tested</h2>
-<p>Tiles at either level, dot density, a different size variable per level, maps on the sphere, animation, and more than 7 groups.</p>
+<p>Dot density, a different size variable per level, maps on the sphere, animation, and more than 7 groups.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
