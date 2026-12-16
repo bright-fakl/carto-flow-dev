@@ -125,6 +125,9 @@ Bottom-up is supported only for a state level that keeps the county area guarant
 1. **Flow states.** Top-down only (one step for flow counties with the same size variable). A flow keeps relative areas within a state only approximately; top-down, Voronoi or treemap counties run in the final flow outline and are exact.
 2. **Voronoi states.** Top-down only. A Voronoi state keeps only the position and value of the incoming state, so finished counties would have to be warped into a cell of a different shape (which distorts county areas) or moved into it unchanged (which does not fit).
 3. **Circle and tile states.** Top-down only, for the same reason: the state outline is replaced by a symbol.
+4. **Non-contiguous states.** Supported with any county type. The county results are assembled into one row per state, with the county geometries as interior and optionally the input state boundary as outline. The state level computes one translation and scale per state:
+   - same count, proxy count, equal states or equal counties: outline and interior are scaled together, with the area measured on the interior;
+   - a different county count as symbol size: only the outline is scaled, with the area measured on the outline; the symbols are moved and keep their map-wide scale, with a warning if they do not fit.
 
 A level's area guarantee survives the next level only if that level treats each state uniformly. Bottom-up, a state level that warps the counties changes their relative areas; top-down, non-contiguous and circle counties replace the state's area by the sum of their symbols.
 
