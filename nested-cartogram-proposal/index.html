@@ -185,6 +185,15 @@
            Level(&quot;circles&quot;, size=&quot;population&quot;),
        ],
    )</code></pre>
+<ol><li><strong>Size variables.</strong> Each level takes <code>size</code>, a column summed over the rows of a group, and the outer level optionally <code>data</code>, a table with one row per state for values that do not add up from the county rows. Leaving out <code>size</code> means equal states or equal counties (except in the grouped tilegram, where a state&#x27;s area is its number of counties). Which combination applies follows from the two columns and the county type:</li></ol>
+<table>
+<tr><th>State <code>size</code></th><th>County <code>size</code></th><th>County type</th><th>Meaning</th></tr>
+<tr><td>population</td><td>population</td><td>any</td><td>same count</td></tr>
+<tr><td>gdp</td><td>employment</td><td>space-filling</td><td>state GDP split over the counties by employment, with a warning that county areas are comparable across states only if employment is a good proxy</td></tr>
+<tr><td>none</td><td>population</td><td>any</td><td>equal states, county shares</td></tr>
+<tr><td>population</td><td>teachers</td><td>symbols</td><td>state area and a separate county symbol size</td></tr>
+<tr><td>population</td><td>none</td><td>any</td><td>equal counties</td></tr>
+</table>
 <h2>Which combinations work</h2>
 <p>Four types at each level, made with the functions on <code>main</code>. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.</p>
 <div class="figure">
