@@ -175,6 +175,16 @@
 <p>Size variables are counts that add up from counties to states; ratios go into color. The supported combinations:</p>
 <ol><li>Same count at both levels (default).</li><li>A state count split over the counties by a proxy count, declared as such (for example state GDP split by county employment).</li><li>Equal-sized states, with county shares within each state.</li><li>A state count as area and a different county count as symbol size, with symbols at one map-wide scale.</li><li>A state count as area and equal counties, showing the number of counties.</li></ol>
 <p>Two different variables for space-filling counties are not supported otherwise: the counties would be drawn in area handed out by the state variable, so county areas are not comparable across states. A state cartogram with counties only carried along is a single-level cartogram and not part of this feature.</p>
+<h2>API</h2>
+<p>Decided so far:</p>
+<ol><li><strong>Shape of the call.</strong> A list of levels, outermost first, each with a cartogram type, optionally the options of that type, and except for the last level the column that defines its groups. Exactly two levels are supported for now. There is no direction argument: non-contiguous states are bottom-up, every other state type is top-down. <code>one_step=None</code> uses the default for the pair, <code>True</code> asks for one step and raises if the pair has none, <code>False</code> asks for succession.</li></ol>
+<pre><code>   create_nested_cartogram(
+       counties,
+       levels=[
+           Level(&quot;voronoi&quot;, by=&quot;state&quot;, size=&quot;population&quot;),
+           Level(&quot;circles&quot;, size=&quot;population&quot;),
+       ],
+   )</code></pre>
 <h2>Which combinations work</h2>
 <p>Four types at each level, made with the functions on <code>main</code>. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.</p>
 <div class="figure">
