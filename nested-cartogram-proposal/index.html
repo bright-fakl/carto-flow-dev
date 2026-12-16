@@ -205,6 +205,11 @@
 <tr><td><code>Compact</code></td><td>rounds the input counties, areas unchanged</td><td>rounds the state polygons, areas unchanged; the counties are then laid out in them</td><td>rounds the finished counties if they are contiguous, areas unchanged; state borders move with them</td></tr>
 </table>
 <ul><li>A stage that cannot run raises before anything is computed; which types allow a stage is a hardcoded list.</li><li>A stage between the levels rules out one step: flow + flow raises, pairs with a succession use it.</li><li>If states overlap at the end and there is no <code>Explode</code> stage, one is added with no gap. <code>Explode(False)</code> turns this off.</li></ul>
+<ol><li><strong>Result.</strong> The final geometry is stored as GeoDataFrames; Cartogram objects stay on the steps that produced them, per group where a level is run per group.</li></ol>
+<pre><code>   result.members             # the input rows, final geometry
+   result.groups[&quot;state&quot;]     # one row per state, final geometry
+   result.steps[0].result     # the Cartogram object(s) of a step, as they were at that step</code></pre>
+<ul><li><code>groups</code> has one GeoDataFrame per <code>by</code> column, outermost first whatever the execution order, so a third level can be added later without a breaking change. Each table carries the keys of the levels above it.</li><li>A group&#x27;s geometry is the shape of its state-level symbol or cell where its members lie within it, and otherwise the union of its members.</li><li><code>area_error_pct</code> is provided only for the cartogram types for which it is defined and useful (not, for example, tiles), measured on the final geometry relative to the parent.</li><li><code>plot()</code> draws members with group borders or symbols. Save and load cover <code>groups</code>, <code>members</code> and the step definitions, not the Cartogram objects on the steps.</li><li>Tilegram export from the result is not part of the first version.</li></ul>
 <h2>Which combinations work</h2>
 <p>Four types at each level, made with the functions on <code>main</code>. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.</p>
 <div class="figure">
