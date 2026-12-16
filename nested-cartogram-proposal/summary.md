@@ -63,6 +63,22 @@ A state cartogram returns one shape per state, with no counties in it. The count
 
 How the points are copied depends on the state type. Flow states carry them with the flow and non-contiguous states scale them with the state, both exact. Voronoi, circle and tile states have a new shape, so the points are fitted into it; the prototype uses a simple bounding box fit, which bunches them, and doing this well is part of the work.
 
+## Filling in, per combination
+
+### 1. Voronoi counties in a Voronoi, circle or tile state
+
+Missing: a starting point for each county inside the new state shape. Three candidates, on California. The dots are the starting points, the cells are the Voronoi result, and the colors give each county's position in the input.
+
+![California counties as Voronoi cells inside a Voronoi state shape and inside a circle, with starting points from a bounding box fit, a match of position, size and orientation, and kept area fractions](fill-points.png)
+
+| input neighbor pairs that are still neighbors | Voronoi state | circle state |
+|---|---|---|
+| A. fit the bounding box | 28% | 23% |
+| B. match position, size and orientation | 24% | 31% |
+| C. keep the area fractions | **35%** | **35%** |
+
+C: a county with 30% of the state's area west of it, and 80% of its north-south column south of it, gets the point with the same two fractions in the new shape.
+
 ## Which combinations work
 
 Four types at each level, made with the functions on `main`. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.
