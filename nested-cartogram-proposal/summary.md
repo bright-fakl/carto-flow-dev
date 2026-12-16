@@ -102,6 +102,8 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 10. **Circle states, flow counties:** as in 5, with the county polygons warped into the state's circle. Flow is free to change the outline, so the states are not circles in the result.
 
+11. **Tile states, Voronoi counties:** one tile per state. The county centroids are mapped from the state's outline into the state's symbol as drawn, which is the full tile if the state level has no size variable, and Voronoi runs per state with the symbol as boundary. No explode is needed while the symbols fit in their tiles; explode is still offered.
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
