@@ -90,6 +90,12 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 6. **Circle states, Voronoi counties:** allowed. The county centroids are passed as landmarks to the state-level run and are the seeds of a Voronoi run per state, with the state's circle as boundary. No explode needed. Needs `landmarks` in symbol cartograms ([#319](https://github.com/bright-fakl/carto-flow/issues/319)).
 
+7. **Circle states, circle counties:** in succession by default (county centroids as landmarks, circles packed per state at one scale, explode). One-step is the default only if the one-step version keeps groups together; in grouped packing the grouping is only an attractive force.
+
+   Explode separates intermingled groups, but the groups keep the holes that the other group left. It does not separate a group that surrounds another, because it pushes along the line between the two centroids:
+
+   ![Three pairs of circle groups before and after explode: partly intermingled and fully intermingled groups are separated, a group surrounding another is not](explode-intermingled.png)
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
