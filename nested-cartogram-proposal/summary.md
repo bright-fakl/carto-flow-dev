@@ -134,7 +134,7 @@ Bottom-up is supported only for a state level that keeps the county area guarant
 Decided so far:
 
 1. **Flow + flow.** Accepted as a thin path: the two levels are reduced to one target area per county (same count, proxy count, equal states or equal counties) and the existing flow runs once on the counties. No flow-specific code beyond that and no top-down flow + flow option; the docs show the recipe for calling the flow directly. The nested pipeline adds explode (and possibly compaction) of the states as a convenience, provided the API stays simple.
-2. **Tiles + tiles.** Without a state size variable, the default is the existing grouped tilegram: one tile per county, a state's area is its number of counties, and symbols in the tiles can be sized by a county count. With a state size variable, the levels are computed in succession (top-down decision 13). `tile_count` together with `group_by` is not part of this feature. Explode and compaction of the states are available on the result.
+2. **Tiles + tiles.** Without a state size variable, the default is the existing grouped tilegram: one tile per county, a state's area is its number of counties, and symbols in the tiles can be sized by a county count. With a state size variable, the levels are computed in succession (top-down decision 13). `tile_count` together with `group_by` is not part of this feature. Explode is available on the result; compaction does not apply to tiles.
 3. **Voronoi + Voronoi.** Succession is the default (top-down decision 1), because it guarantees that each state is in one piece. One step is available as an option: a thin path to the existing `group_by` and contiguity repair, with a warning naming any states that are still split. Explode and compaction of the states are available on the result.
 4. **Circles + circles.** Succession is the default (top-down decision 7). One step is available as an option: a thin path to the existing `group_by` and `group_weight`, with a warning naming states that end up intermingled. A state size variable with this option is an error.
 
@@ -157,14 +157,18 @@ Two different variables for space-filling counties are not supported otherwise: 
 
 Decided so far:
 
-1. **Shape of the call.** A list of levels, outermost first, each with a cartogram type, optionally the options of that type, and except for the last level the column that defines its groups. Exactly two levels are supported for now. There is no direction argument: non-contiguous states are bottom-up, every other state type is top-down. `one_step=None` uses the default for the pair, `True` asks for one step and raises if the pair has none, `False` asks for succession.
+1. **Shape of the call.** A list of steps in execution order. A `Level` has a cartogram type, optionally the options of that type, and for the state level the column that defines the states. Exactly two levels are supported for now. There is no direction argument: top-down lists the state level first, bottom-up (non-contiguous states) lists the county level first. `one_step=None` uses the default for the pair, `True` asks for one step and raises if the pair has none, `False` asks for succession.
 
    ```python
    create_nested_cartogram(
        counties,
-       levels=[
+       steps=[
+           Compact(0.2),
            Level("voronoi", by="state", size="population"),
-           Level("circles", size="population"),
+           Compact(0.3),
+           Explode(gap=50_000),
+           Level("flow", size="population"),
+           Explode(),
        ],
    )
    ```
@@ -178,6 +182,17 @@ Decided so far:
    | none | population | any | equal states, county shares |
    | population | teachers | symbols | state area and a separate county symbol size |
    | population | none | any | equal counties |
+
+3. **Explode and compaction are pipeline stages**, next to `Level`, and each can appear before the first level, between the levels or after the last one.
+
+   | | Before the first level | Between the levels | After the last level |
+   |---|---|---|---|
+   | `Explode` | moves the input states apart | moves the state cartogram apart, so the counties are computed with room around each state | moves each state with its counties |
+   | `Compact` | rounds the input counties, areas unchanged | rounds the state polygons, areas unchanged; the counties are then laid out in them | rounds the finished counties if they are contiguous, areas unchanged; state borders move with them |
+
+   - A stage that cannot run raises before anything is computed; which types allow a stage is a hardcoded list.
+   - A stage between the levels rules out one step: flow + flow raises, pairs with a succession use it.
+   - If states overlap at the end and there is no `Explode` stage, one is added with no gap. `Explode(False)` turns this off.
 
 
 ## Which combinations work
