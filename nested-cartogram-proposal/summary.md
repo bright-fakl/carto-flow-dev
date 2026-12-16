@@ -114,7 +114,13 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 This completes the combinations for top-down nesting.
 
-The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
+### Bottom-up
+
+The county level runs on each input state as it is, at input size. The state level takes the output of the county level as its input and does all resizing of states.
+
+Decided so far:
+
+1. **Flow states.** Allowed for Voronoi and treemap counties, whose cells keep the state boundaries unchanged and contiguous; the cells are carried by the state flow as landmarks. Flow counties with the same size variable are computed in one step. Flow counties with another variable, non-contiguous, circle and tile counties are not allowed: they do not produce contiguous state boundaries. The accepted county types are a hardcoded list; the error message suggests top-down or a state type that does not need contiguity.
 
 ## Which combinations work
 
