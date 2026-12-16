@@ -194,6 +194,20 @@ Decided so far:
    - A stage between the levels rules out one step: flow + flow raises, pairs with a succession use it.
    - If states overlap at the end and there is no `Explode` stage, one is added with no gap. `Explode(False)` turns this off.
 
+4. **Result.** The final geometry is stored as GeoDataFrames; Cartogram objects stay on the steps that produced them, per group where a level is run per group.
+
+   ```python
+   result.members             # the input rows, final geometry
+   result.groups["state"]     # one row per state, final geometry
+   result.steps[0].result     # the Cartogram object(s) of a step, as they were at that step
+   ```
+
+   - `groups` has one GeoDataFrame per `by` column, outermost first whatever the execution order, so a third level can be added later without a breaking change. Each table carries the keys of the levels above it.
+   - A group's geometry is the shape of its state-level symbol or cell where its members lie within it, and otherwise the union of its members.
+   - `area_error_pct` is provided only for the cartogram types for which it is defined and useful (not, for example, tiles), measured on the final geometry relative to the parent.
+   - `plot()` draws members with group borders or symbols. Save and load cover `groups`, `members` and the step definitions, not the Cartogram objects on the steps.
+   - Tilegram export from the result is not part of the first version.
+
 
 ## Which combinations work
 
