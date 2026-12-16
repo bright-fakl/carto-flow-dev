@@ -121,6 +121,21 @@ The county level runs on each input state as it is, at input size. The state lev
 Decided so far:
 
 1. **Flow states.** Allowed for Voronoi and treemap counties, whose cells keep the state boundaries unchanged and contiguous; the cells are carried by the state flow as landmarks. Flow counties with the same size variable are computed in one step. Flow counties with another variable, non-contiguous, circle and tile counties are not allowed: they do not produce contiguous state boundaries. The accepted county types are a hardcoded list; the error message suggests top-down or a state type that does not need contiguity.
+2. **Voronoi states.** Top-down only. A Voronoi state keeps only the position and value of the incoming state, so finished counties would have to be warped into a cell of a different shape (which distorts county areas) or moved into it unchanged (which does not fit).
+
+A level's area guarantee survives the next level only if that level treats each state uniformly. Bottom-up, a state level that warps the counties changes their relative areas; top-down, non-contiguous and circle counties replace the state's area by the sum of their symbols.
+
+### Size variables per level
+
+Size variables are counts that add up from counties to states; ratios go into color. The supported combinations:
+
+1. Same count at both levels (default).
+2. A state count split over the counties by a proxy count, declared as such (for example state GDP split by county employment).
+3. Equal-sized states, with county shares within each state.
+4. A state count as area and a different county count as symbol size, with symbols at one map-wide scale.
+5. A state count as area and equal counties, showing the number of counties.
+
+Two different variables for space-filling counties are not supported otherwise: the counties would be drawn in area handed out by the state variable, so county areas are not comparable across states. A state cartogram with counties only carried along is a single-level cartogram and not part of this feature.
 
 ## Which combinations work
 
