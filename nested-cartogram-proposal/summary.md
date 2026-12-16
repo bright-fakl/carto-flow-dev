@@ -108,6 +108,8 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 13. **Tile states, tile counties:** the one-step grouped tilegram by default. Option: in succession, with one tile per state, the county centroids mapped into the state's symbol and the tiles layout run per state with the symbol as boundary (best fit as in 8).
 
+14. **Tile states, non-contiguous counties:** as in 9, with the county polygons warped into the state's symbol. Default scale and per-state option as in 12. Explode within each state, and offered for the states.
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
