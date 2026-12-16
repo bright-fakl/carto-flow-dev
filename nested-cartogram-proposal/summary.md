@@ -73,6 +73,11 @@ Decided so far:
 
 3. **Voronoi states, tile counties:** the county centroids are passed as landmarks, as in 1. The tiles layout then runs separately in each state, on that state's points, with the state's cell as boundary and a tile size of cell area / number of tiles. Tiles are uniform within a state and can differ in size between states. Overlap between states is removed with explode. The tiles layout needs to accept points and a boundary; several tiles per point (`tile_count`) is optional. To be evaluated on the result.
 
+General decisions:
+
+- Each level has its own cartogram type and can have its own size variable.
+- When both levels have the same type and a one-step version exists, the one-step version is the default. The user can choose to run the levels in succession.
+
 ## Which combinations work
 
 Four types at each level, made with the functions on `main`. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.
