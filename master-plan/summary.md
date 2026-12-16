@@ -111,6 +111,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#312](https://github.com/bright-fakl/carto-flow/issues/312) flow comparison for 3.0.0; [#313](https://github.com/bright-fakl/carto-flow/issues/313) extended comparison | 312 is part of the release, 313 later; they replace #75 and #80 (closed 2026-12-15) |
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load for Voronoi and noncontiguous results | closed 2026-12-15 (316) |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | wanted for 3.0.0 if not too difficult |
+| [#318](https://github.com/bright-fakl/carto-flow/issues/318) point geometries as input to symbol cartograms | needed for tile and circle members of nested cartograms ([#209](https://github.com/bright-fakl/carto-flow/issues/209)) |
 | [#317](https://github.com/bright-fakl/carto-flow/issues/317) describe how to read a cartogram (`result.describe()`) | not scheduled; nested cartograms ([#209](https://github.com/bright-fakl/carto-flow/issues/209)) would build on it |
 | [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles | study of the effort first |
 | [#92](https://github.com/bright-fakl/carto-flow/issues/92) web app | design and feasibility study first; 3.0.0 is to coincide with a web tool |
