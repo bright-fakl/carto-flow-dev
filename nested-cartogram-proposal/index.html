@@ -162,7 +162,10 @@
 <ol><li><strong>Tile states, non-contiguous counties:</strong> as in 9, with the county polygons warped into the state&#x27;s symbol. Default scale and per-state option as in 12. Explode within each state, and offered for the states.</li></ol>
 <ol><li><strong>Tile states, flow counties:</strong> as in 10, with the county polygons warped into the state&#x27;s symbol. Default: flow keeps the symbol&#x27;s area, with a warning when the state symbols are not sized by the county variable. Option: rescale the warped counties to one scale for the whole map first.</li></ol>
 <p>This completes the combinations for top-down nesting.</p>
-<p>The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.</p>
+<h3>Bottom-up</h3>
+<p>The county level runs on each input state as it is, at input size. The state level takes the output of the county level as its input and does all resizing of states.</p>
+<p>Decided so far:</p>
+<ol><li><strong>Flow states.</strong> Allowed for Voronoi and treemap counties, whose cells keep the state boundaries unchanged and contiguous; the cells are carried by the state flow as landmarks. Flow counties with the same size variable are computed in one step. Flow counties with another variable, non-contiguous, circle and tile counties are not allowed: they do not produce contiguous state boundaries. The accepted county types are a hardcoded list; the error message suggests top-down or a state type that does not need contiguity.</li></ol>
 <h2>Which combinations work</h2>
 <p>Four types at each level, made with the functions on <code>main</code>. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.</p>
 <div class="figure">
