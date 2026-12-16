@@ -81,46 +81,68 @@
 <dt>Topic</dt><dd>nested, cartograms</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Created</dt><dd>2026-12-15</dd>
-<dt>Inputs</dt><dd>432 congressional districts of the contiguous US, grouped by state, sized by population.</dd>
+<dt>Inputs</dt><dd>Counties of seven western US states, grouped by state, sized by population.</dd>
 </dl>
-<p class="desc">States sized and separated, with a cartogram of districts inside each. Interface, effort and a prototype.</p>
+<p class="desc">One cartogram type for the groups and another for the members of each group. All combinations of four types tested, with where overlap removal is needed.</p>
 <p>For <a href="https://github.com/bright-fakl/carto-flow/issues/209">issue 209</a>.</p>
-<h2>Prototype</h2>
+<h2>The feature</h2>
+<p>Two independent choices: the type of cartogram for the <strong>groups</strong> (states, sized by their total) and the type for the <strong>members</strong> of each group (counties, inside their state).</p>
+<h2>Which combinations work</h2>
+<p>Four types at each level, made with the functions on <code>main</code>. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.</p>
 <div class="figure">
-<img src="nested.png" alt="Input map of congressional districts, and three nested cartograms: flow, Voronoi and tiles, each with the states separated">
-<p class="caption">Input map of congressional districts, and three nested cartograms: flow, Voronoi and tiles, each with the states separated</p>
+<img src="combinations.png" alt="Grid of nested cartograms: rows are the type of the state cartogram, columns the type of the county cartogram">
+<p class="caption">Grid of nested cartograms: rows are the type of the state cartogram, columns the type of the county cartogram</p>
 </div>
-<p>Made with the functions on <code>main</code> and about 15 lines that shrink every state toward its own center by the same factor (0.84). The whole script runs in about 13 seconds.</p>
+<p>The result depends on how the member type uses the state shape:</p>
 <table>
-<tr><th>variant</th><th>how it was made</th><th>district area error, before separation</th></tr>
-<tr><td>flow</td><td>one flow cartogram of all 432 districts; the states follow as unions of their districts</td><td>median 0.9 %, 95th percentile 4.9 %, max 10 %</td></tr>
-<tr><td>Voronoi</td><td>weighted Voronoi cells of the districts inside each state outline of the flow result</td><td>median 6.5 %, 95th percentile 20.5 %, max 49 %, at untuned settings</td></tr>
-<tr><td>tiles</td><td>the <code>tiles</code> layout on the flow result, one tile per district</td><td>one tile per district</td></tr>
+<tr><th>member type</th><th>how it uses the state shape</th><th>works with</th><th>stays inside?</th></tr>
+<tr><td>Voronoi</td><td>fills it</td><td>every group type</td><td>yes</td></tr>
+<tr><td>Treemap</td><td>fills it</td><td>every group type</td><td>yes</td></tr>
+<tr><td>Circles</td><td>uses only its position and size</td><td>every group type</td><td>no, about 20 % of the area is outside</td></tr>
+<tr><td>Flow</td><td>deforms members that already fill it, without holding the outline fixed</td><td>group types that keep the state shape: flow, non-contiguous</td><td>no, about 20 % of the area is outside</td></tr>
 </table>
-<h2>What this shows</h2>
-<ul><li><strong>No new cartogram algorithm is needed.</strong> A flow cartogram of the members already sizes each group by its total, so level 1 and level 2 come out of one run.</li><li><strong>The new piece is separating the groups.</strong> Shrinking all groups by the same factor keeps the areas proportional across groups, and works on the output of any cartogram type. It does not guarantee a gap: 6 pairs of states still overlap by more than 1 % of the smaller state. A real implementation has to push those apart.</li><li><strong>Members inside an outline is a loop over groups.</strong> The Voronoi variant calls <code>create_voronoi_cartogram</code> once per state.</li></ul>
+<p>County area error within a state is below 1 % in all 14.</p>
+<h2>Do they all make sense?</h2>
+<p>Judgment, for discussion.</p>
+<table>
+<tr><th>groups \ members</th><th>Flow</th><th>Voronoi</th><th>Treemap</th><th>Circles</th></tr>
+<tr><td><strong>Flow</strong></td><td>weak: close to one flow cartogram of all counties</td><td>good</td><td>good</td><td>usable after overlap removal</td></tr>
+<tr><td><strong>Non-contiguous</strong></td><td>weak: loses the state shape, which is the reason to choose non-contiguous</td><td>good</td><td>good</td><td>weak: the state shape is no longer visible</td></tr>
+<tr><td><strong>Voronoi</strong></td><td>does not apply</td><td>good</td><td>good</td><td>weak: neither level shows geography well</td></tr>
+<tr><td><strong>Circles</strong></td><td>does not apply</td><td>good</td><td>good</td><td>weak: the state circles add nothing over packing the counties</td></tr>
+</table>
+<h2>Is explode needed?</h2>
+<p>Overlaps between states have two sources:</p>
+<ol><li><strong>The group type overlaps by itself.</strong> Non-contiguous states that grow run into their neighbors, whatever is drawn inside them.</li><li><strong>The member type spills out of the state shape.</strong> Circles and flow.</li></ol>
+<p>Without either (flow, Voronoi or circles for the states, with Voronoi or treemap for the counties) nothing overlaps, and exploding is a choice of style.</p>
+<h2>Is another overlap removal needed?</h2>
+<p>No. <code>carto_flow.geo_utils.explode_geodataframe</code> with <code>group_by</code> moves each state as a rigid body until a given gap is reached. With a small gap it is overlap removal, with a large gap an exploded view. Unmodified, it removed all overlapping pairs in the three cases below, in about 0.1 s each.</p>
+<div class="figure">
+<img src="separation.png" alt="Three nested cartograms with overlapping states, as computed, after explode with a small gap, and after explode with a large gap">
+<p class="caption">Three nested cartograms with overlapping states, as computed, after explode with a small gap, and after explode with a large gap</p>
+</div>
+<p>One limit: the gap applies to all pairs of groups. It cannot separate only the overlapping states and leave the other neighbors touching.</p>
 <h2>Proposed interface</h2>
-<p>Two composable pieces instead of one function with nested options.</p>
-<pre><code># 1. Separate the groups of any result
-flow = create_flow_cartogram(districts, &quot;Population&quot;)
-nested = separate_groups(flow.to_geodataframe(), by=&quot;State Name&quot;, gap=30_000)
+<p>The first level is any existing cartogram, unchanged. One new function does the second level, and explode stays a separate step.</p>
+<pre><code>states = counties.dissolve(&quot;State Name&quot;, aggfunc={&quot;Population&quot;: &quot;sum&quot;})
+outer = create_flow_cartogram(states, &quot;Population&quot;)            # any type
 
-# 2. Voronoi cells inside the outline of each group
-cells = create_voronoi_cartogram(flow.to_geodataframe(), weights=&quot;Population&quot;, within=&quot;State Name&quot;)
-nested = separate_groups(cells.to_geodataframe(), by=&quot;State Name&quot;, gap=30_000)</code></pre>
-<ul><li><code>separate_groups(gdf, by, gap)</code> returns the same rows with new geometries. <code>gap</code> is the minimum distance between two groups, in the units of the coordinates.</li><li><code>within=</code> on <code>create_voronoi_cartogram</code> computes each group separately, clipped to the group&#x27;s outline. It is different from the existing <code>group_by</code>, which keeps groups contiguous inside one common outline.</li><li>Tiles need no new argument in the first version: run the layout, then <code>separate_groups</code>.</li></ul>
+nested = create_nested_cartogram(
+    outer, counties, &quot;Population&quot;, group_by=&quot;State Name&quot;,
+    members=&quot;treemap&quot;,                                         # or &quot;voronoi&quot;, &quot;circles&quot;
+)
+
+nested = explode_geodataframe(nested, distance=50_000, group_by=&quot;State Name&quot;)  # optional</code></pre>
 <h2>Effort</h2>
 <table>
-<tr><th>step</th><th>content</th><th>size</th><th>in 3.0.0?</th></tr>
-<tr><td>1</td><td><code>separate_groups</code>: shrink, resolve remaining overlaps to the requested gap, tests, a how-to page with the three variants</td><td>one PR, small to medium. The overlap resolution is the only uncertain part</td><td>recommended</td></tr>
-<tr><td>2</td><td><code>within=</code> for Voronoi: per-group runs, one result object with errors and status over all groups, area accuracy at default settings</td><td>one PR, medium</td><td>optional</td></tr>
-<tr><td>3</td><td><code>group_by</code> for tiles that guarantees each group&#x27;s tiles are connected with one tile per member</td><td>unknown until looked at; the prototype does not enforce it</td><td>later</td></tr>
-<tr><td>4</td><td>Another method at level 1 (proportional, one symbol per group), where members have to be mapped into a footprint that was not derived from them</td><td>large, needs a study</td><td>later</td></tr>
+<tr><th>step</th><th>content</th><th>size</th></tr>
+<tr><td>1</td><td><code>create_nested_cartogram</code> with Voronoi, treemap and circles for the members; a warning that names <code>explode_geodataframe</code> when groups overlap; tests; how-to page with the grid above</td><td>one medium PR. Most of it is matching groups to shapes and placing members inside a shape that is not their own</td></tr>
+<tr><td>2</td><td>Flow for the members</td><td>needs a flow that holds the outline fixed, to be useful. A study first</td></tr>
+<tr><td>3</td><td>Tiles for the members</td><td>needs one tile size shared by all groups and a layout limited to a given shape. Not tested</td></tr>
 </table>
-<h2>Answers to the open questions in the issue</h2>
-<ul><li><strong>Footprint of a group at level 2:</strong> the level 1 outline.</li><li><strong>How the gap is chosen:</strong> the user gives it as a distance. Groups stay close to their positions; they shrink in place and move only as far as needed to clear their neighbors.</li><li><strong>One function or composition:</strong> composition, as above.</li><li><strong>A different size variable at level 2:</strong> possible with step 2 (the flow by one column, the Voronoi weights by another). Not possible in the flow-only variant.</li></ul>
-<h2>Not covered</h2>
-<p>Animation between the nested and the joined map, landmarks, and maps on the sphere.</p>
+<p>Step 1 is proposed for 3.0.0.</p>
+<h2>Not tested</h2>
+<p>Tiles at either level, dot density, a different size variable per level, maps on the sphere, animation, and more than 7 groups.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
