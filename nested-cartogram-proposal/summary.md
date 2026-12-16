@@ -120,7 +120,7 @@ The county level runs on each input state as it is, at input size. The state lev
 
 Decided so far:
 
-Bottom-up is supported only for state levels that keep the county area guarantee by treating each state as a whole: explode (translation) and non-contiguous states (translation and uniform scaling).
+Bottom-up is supported only for a state level that keeps the county area guarantee by treating each state as a whole: non-contiguous states, which translate and uniformly scale each state. Explode is not a cartogram and so not a state level; it is an optional step to remove overlap between states.
 
 1. **Flow states.** Top-down only (one step for flow counties with the same size variable). A flow keeps relative areas within a state only approximately; top-down, Voronoi or treemap counties run in the final flow outline and are exact.
 2. **Voronoi states.** Top-down only. A Voronoi state keeps only the position and value of the incoming state, so finished counties would have to be warped into a cell of a different shape (which distorts county areas) or moved into it unchanged (which does not fit).
