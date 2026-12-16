@@ -110,6 +110,10 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 14. **Tile states, non-contiguous counties:** as in 9, with the county polygons warped into the state's symbol. Default scale and per-state option as in 12. Explode within each state, and offered for the states.
 
+15. **Tile states, flow counties:** as in 10, with the county polygons warped into the state's symbol. Default: flow keeps the symbol's area, with a warning when the state symbols are not sized by the county variable. Option: rescale the warped counties to one scale for the whole map first.
+
+This completes the combinations for top-down nesting.
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
