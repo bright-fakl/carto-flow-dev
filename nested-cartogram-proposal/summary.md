@@ -86,6 +86,8 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 ![Washington, California and Arizona: input counties, counties warped into the state's Voronoi cell, a non-contiguous cartogram of the warped counties, and the same after explode](warped-counties.png)
 
+5. **Voronoi states, flow counties:** allowed. The county polygons are passed as landmarks, as in 4. A flow cartogram runs per state on the warped counties and is free to change the state's outline, and explode is applied to the states. A fixed-outline option for flow could be added later.
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
