@@ -152,6 +152,23 @@ Size variables are counts that add up from counties to states; ratios go into co
 
 Two different variables for space-filling counties are not supported otherwise: the counties would be drawn in area handed out by the state variable, so county areas are not comparable across states. A state cartogram with counties only carried along is a single-level cartogram and not part of this feature.
 
+
+## API
+
+Decided so far:
+
+1. **Shape of the call.** A list of levels, outermost first, each with a cartogram type, optionally the options of that type, and except for the last level the column that defines its groups. Exactly two levels are supported for now. There is no direction argument: non-contiguous states are bottom-up, every other state type is top-down. `one_step=None` uses the default for the pair, `True` asks for one step and raises if the pair has none, `False` asks for succession.
+
+   ```python
+   create_nested_cartogram(
+       counties,
+       levels=[
+           Level("voronoi", by="state", size="population"),
+           Level("circles", size="population"),
+       ],
+   )
+   ```
+
 ## Which combinations work
 
 Four types at each level, made with the functions on `main`. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.
