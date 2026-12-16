@@ -145,6 +145,7 @@
 <img src="warped-counties.png" alt="Washington, California and Arizona: input counties, counties warped into the state&#x27;s Voronoi cell, a non-contiguous cartogram of the warped counties, and the same after explode">
 <p class="caption">Washington, California and Arizona: input counties, counties warped into the state&#x27;s Voronoi cell, a non-contiguous cartogram of the warped counties, and the same after explode</p>
 </div>
+<ol><li><strong>Voronoi states, flow counties:</strong> allowed. The county polygons are passed as landmarks, as in 4. A flow cartogram runs per state on the warped counties and is free to change the state&#x27;s outline, and explode is applied to the states. A fixed-outline option for flow could be added later.</li></ol>
 <p>The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.</p>
 <h2>Which combinations work</h2>
 <p>Four types at each level, made with the functions on <code>main</code>. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.</p>
