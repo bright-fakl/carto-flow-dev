@@ -69,6 +69,8 @@ Decided so far:
 
 1. **Voronoi states, Voronoi counties:** the county centroids are passed as landmarks to the state-level Voronoi run, and their positions in the state's cell are the seeds of the county-level run.
 
+2. **Voronoi states, circle counties:** the county centroids are passed as landmarks, as in 1, and the circles are packed from those points without a border constraint, at one scale for the whole map. Overlap between states is removed with `explode_geodataframe(..., group_by=...)`, so the total area stays as initially calculated.
+
 ## Which combinations work
 
 Four types at each level, made with the functions on `main`. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.
