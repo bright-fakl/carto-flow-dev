@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #306: &quot;Voronoi on the sphere: the warning names why cell areas cannot follow the weights (#304)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #306: &quot;Voronoi on the sphere: the warning names why cell areas cannot follow the weights (#304)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status done">merged</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/306">https://github.com/bright-fakl/carto-flow/pull/306</a></dd>
+<dt>Branch</dt><dd>fix/voronoi-solve</dd>
+<dt>Base</dt><dd>fix/voronoi-sphere</dd>
+<dt>Created</dt><dd>2026-12-15 23:00</dd>
+<dt>Closed</dt><dd>2026-12-15 19:10</dd>
+<dt>Before</dt><dd>fix/voronoi-sphere @ 79be2b5</dd>
+<dt>After</dt><dd>fix/voronoi-solve @ 7f26039</dd>
+<dt>Inputs</dt><dd>the twelve most populous countries; random subsets of 8 to 45 countries</dd>
+</dl>
+<p class="desc">Groups of cells without a shared boundary on the land, and weights far below the land of a region, are named in the warning.</p>
+<h2>Changes</h2>
+<p>Area moves between cells only where their common boundary runs over land. The cells tile the boundary: the union of the regions, the whole earth (<code>&quot;bbox&quot;</code>), or a polygon. When the boundary has several parts, such as the land of regions that do not touch, and the weight of a part differs from its share of the area, cells take land across the water and a cell may hold land on another continent.</p>
+<ul><li><strong>Before the run</strong> (warns and continues): the share of the land that must change hands between parts of the boundary, the part with the largest difference, and the options: add the regions between the parts, morph first (for example with a flow cartogram), or a boundary in one piece such as <code>&quot;bbox&quot;</code>. A region that meets two parts links them. It fires above 5 %. It does not predict convergence: converging runs trigger it as often as failing ones.</li><li><strong>After the run</strong>: a result that does not converge because its cells fall into groups with no shared boundary on the land says so, and refers back to the first warning when it was given.</li><li><strong>Stall rule:</strong> the exact area solve stops when its error has not fallen by 1 % in 20 iterations. Runs that do not converge end in 3 to 22 s instead of up to 180 s; the world by population is unchanged (65 s, mean error 0.12 %).</li><li>No cell is pushed over land that belongs to another landmass.</li></ul>
+<table>
+<tr><th>input</th><th>land that changes hands</th><th>warning</th></tr>
+<tr><td>twelve most populous countries</td><td>23 %</td><td>yes</td></tr>
+<tr><td>the whole world by population</td><td>15 % (7 % without Antarctica)</td><td>yes</td></tr>
+<tr><td>South America</td><td>none</td><td>no</td></tr>
+<tr><td>any input with <code>boundary=&quot;bbox&quot;</code></td><td>none (one part)</td><td>no</td></tr>
+<tr><td>a polygon of two pieces with weights 3:1 on equal squares</td><td>25 %</td><td>yes</td></tr>
+</table>
+<p>Tried and dropped: a damped solver step. It converged one more of the 24 random subsets, but left the world by population at 5 % error after 273 s. Also dropped: a prediction of non-convergence, either from the landmasses or from the groups of cells at the start of the exact solve. Over 24 random subsets it fired on both converging runs as well.</p>
+<h2>Figures</h2>
+<div class="figure">
+<img src="groups.png" alt="groups">
+<p class="caption">groups</p>
+</div>
+<p>Left: the input. Right: the cells of the twelve most populous countries; the colors show the area error. The cells of the United States, Mexico and Brazil are 16 % too large and those of Eurasia too small: each group keeps its total area.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

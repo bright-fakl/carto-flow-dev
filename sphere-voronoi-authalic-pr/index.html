@@ -1,0 +1,118 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #308: &quot;Voronoi on the sphere: cell areas on the ellipsoid (#304)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #308: &quot;Voronoi on the sphere: cell areas on the ellipsoid (#304)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status done">merged</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/308">https://github.com/bright-fakl/carto-flow/pull/308</a></dd>
+<dt>Branch</dt><dd>fix/voronoi-sphere-authalic</dd>
+<dt>Base</dt><dd>perf/voronoi-sphere-cells</dd>
+<dt>Created</dt><dd>2026-12-15 23:45</dd>
+<dt>Closed</dt><dd>2026-12-15 19:12</dd>
+<dt>Before</dt><dd>perf/voronoi-sphere-cells</dd>
+<dt>After</dt><dd>fix/voronoi-sphere-authalic</dd>
+<dt>Inputs</dt><dd>the world and the most populous countries, weighted by population</dd>
+</dl>
+<p class="desc">A converged solution is refined with areas on the authalic sphere.</p>
+<h2>Changes</h2>
+<p>The area solve measured cells as on a sphere with the latitudes of the ellipsoid: cells near the poles came out too large and cells near the equator too small. A converged solution is now refined with areas on the authalic sphere, and <code>area_errors</code> are the errors on the ellipsoid.</p>
+<table>
+<tr><th>input</th><th>mean area error on the ellipsoid, before</th><th>after</th></tr>
+<tr><td>world, <code>bbox</code></td><td>0.363 %</td><td>0.013 %</td></tr>
+<tr><td>world, <code>union</code></td><td>0.561 %</td><td>0.561 % (refinement not kept: a small cell got worse)</td></tr>
+<tr><td>10 most populous, <code>union</code></td><td>0.370 %</td><td>0.058 %</td></tr>
+<tr><td>15 most populous, <code>union</code></td><td>0.408 %</td><td>0.183 %</td></tr>
+<tr><td>20 most populous, <code>union</code></td><td>0.332 %</td><td>0.088 %</td></tr>
+<tr><td>25 most populous, <code>union</code></td><td>0.352 %</td><td>0.059 %</td></tr>
+<tr><td>30 most populous, <code>union</code></td><td>0.768 %</td><td>0.768 %</td></tr>
+<tr><td>35 most populous, <code>union</code></td><td>0.293 %</td><td>0.024 %</td></tr>
+<tr><td>40 most populous, <code>union</code></td><td>0.370 %</td><td>0.095 %</td></tr>
+</table>
+<p>Converting the input to the authalic sphere before the solve was tried and dropped: the <code>union</code> solve is sensitive to the shift, and the world went from converged to diverging.</p>
+<h2>Figures</h2>
+<div class="figure">
+<img src="errors.png" alt="errors">
+<p class="caption">errors</p>
+</div>
+<p>Area error of each cell on the ellipsoid, on the same color scale.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

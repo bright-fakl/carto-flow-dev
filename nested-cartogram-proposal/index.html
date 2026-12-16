@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Proposal: nested group cartograms&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Proposal: nested group cartograms&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>nested, cartograms</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Created</dt><dd>2026-12-15</dd>
+<dt>Inputs</dt><dd>432 congressional districts of the contiguous US, grouped by state, sized by population.</dd>
+</dl>
+<p class="desc">States sized and separated, with a cartogram of districts inside each. Interface, effort and a prototype.</p>
+<p>For <a href="https://github.com/bright-fakl/carto-flow/issues/209">issue 209</a>.</p>
+<h2>Prototype</h2>
+<div class="figure">
+<img src="nested.png" alt="Input map of congressional districts, and three nested cartograms: flow, Voronoi and tiles, each with the states separated">
+<p class="caption">Input map of congressional districts, and three nested cartograms: flow, Voronoi and tiles, each with the states separated</p>
+</div>
+<p>Made with the functions on <code>main</code> and about 15 lines that shrink every state toward its own center by the same factor (0.84). The whole script runs in about 13 seconds.</p>
+<table>
+<tr><th>variant</th><th>how it was made</th><th>district area error, before separation</th></tr>
+<tr><td>flow</td><td>one flow cartogram of all 432 districts; the states follow as unions of their districts</td><td>median 0.9 %, 95th percentile 4.9 %, max 10 %</td></tr>
+<tr><td>Voronoi</td><td>weighted Voronoi cells of the districts inside each state outline of the flow result</td><td>median 6.5 %, 95th percentile 20.5 %, max 49 %, at untuned settings</td></tr>
+<tr><td>tiles</td><td>the <code>tiles</code> layout on the flow result, one tile per district</td><td>one tile per district</td></tr>
+</table>
+<h2>What this shows</h2>
+<ul><li><strong>No new cartogram algorithm is needed.</strong> A flow cartogram of the members already sizes each group by its total, so level 1 and level 2 come out of one run.</li><li><strong>The new piece is separating the groups.</strong> Shrinking all groups by the same factor keeps the areas proportional across groups, and works on the output of any cartogram type. It does not guarantee a gap: 6 pairs of states still overlap by more than 1 % of the smaller state. A real implementation has to push those apart.</li><li><strong>Members inside an outline is a loop over groups.</strong> The Voronoi variant calls <code>create_voronoi_cartogram</code> once per state.</li></ul>
+<h2>Proposed interface</h2>
+<p>Two composable pieces instead of one function with nested options.</p>
+<pre><code># 1. Separate the groups of any result
+flow = create_flow_cartogram(districts, &quot;Population&quot;)
+nested = separate_groups(flow.to_geodataframe(), by=&quot;State Name&quot;, gap=30_000)
+
+# 2. Voronoi cells inside the outline of each group
+cells = create_voronoi_cartogram(flow.to_geodataframe(), weights=&quot;Population&quot;, within=&quot;State Name&quot;)
+nested = separate_groups(cells.to_geodataframe(), by=&quot;State Name&quot;, gap=30_000)</code></pre>
+<ul><li><code>separate_groups(gdf, by, gap)</code> returns the same rows with new geometries. <code>gap</code> is the minimum distance between two groups, in the units of the coordinates.</li><li><code>within=</code> on <code>create_voronoi_cartogram</code> computes each group separately, clipped to the group&#x27;s outline. It is different from the existing <code>group_by</code>, which keeps groups contiguous inside one common outline.</li><li>Tiles need no new argument in the first version: run the layout, then <code>separate_groups</code>.</li></ul>
+<h2>Effort</h2>
+<table>
+<tr><th>step</th><th>content</th><th>size</th><th>in 3.0.0?</th></tr>
+<tr><td>1</td><td><code>separate_groups</code>: shrink, resolve remaining overlaps to the requested gap, tests, a how-to page with the three variants</td><td>one PR, small to medium. The overlap resolution is the only uncertain part</td><td>recommended</td></tr>
+<tr><td>2</td><td><code>within=</code> for Voronoi: per-group runs, one result object with errors and status over all groups, area accuracy at default settings</td><td>one PR, medium</td><td>optional</td></tr>
+<tr><td>3</td><td><code>group_by</code> for tiles that guarantees each group&#x27;s tiles are connected with one tile per member</td><td>unknown until looked at; the prototype does not enforce it</td><td>later</td></tr>
+<tr><td>4</td><td>Another method at level 1 (proportional, one symbol per group), where members have to be mapped into a footprint that was not derived from them</td><td>large, needs a study</td><td>later</td></tr>
+</table>
+<h2>Answers to the open questions in the issue</h2>
+<ul><li><strong>Footprint of a group at level 2:</strong> the level 1 outline.</li><li><strong>How the gap is chosen:</strong> the user gives it as a distance. Groups stay close to their positions; they shrink in place and move only as far as needed to clear their neighbors.</li><li><strong>One function or composition:</strong> composition, as above.</li><li><strong>A different size variable at level 2:</strong> possible with step 2 (the flow by one column, the Voronoi weights by another). Not possible in the flow-only variant.</li></ul>
+<h2>Not covered</h2>
+<p>Animation between the nested and the joined map, landmarks, and maps on the sphere.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
