@@ -65,19 +65,9 @@ How the points are copied depends on the state type. Flow states carry them with
 
 ## Filling in, per combination
 
-### 1. Voronoi counties in a Voronoi, circle or tile state
+Decided so far:
 
-Missing: a starting point for each county inside the new state shape. Three candidates, on California. The dots are the starting points, the cells are the Voronoi result, and the colors give each county's position in the input.
-
-![California counties as Voronoi cells inside a Voronoi state shape and inside a circle, with starting points from a bounding box fit, a match of position, size and orientation, and kept area fractions](fill-points.png)
-
-| input neighbor pairs that are still neighbors | Voronoi state | circle state |
-|---|---|---|
-| A. fit the bounding box | 28% | 23% |
-| B. match position, size and orientation | 24% | 31% |
-| C. keep the area fractions | **35%** | **35%** |
-
-C: a county with 30% of the state's area west of it, and 80% of its north-south column south of it, gets the point with the same two fractions in the new shape.
+1. **Voronoi states, Voronoi counties:** the county centroids are passed as landmarks to the state-level Voronoi run, and their positions in the state's cell are the seeds of the county-level run.
 
 ## Which combinations work
 
