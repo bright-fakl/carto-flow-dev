@@ -100,6 +100,8 @@ County polygons sent through the landmark map into their state's Voronoi cell, t
 
 9. **Circle states, non-contiguous counties:** as in 4, with the county polygons warped from the state's outline into its circle. Needs `landmarks` in symbol cartograms to accept polygons.
 
+10. **Circle states, flow counties:** as in 5, with the county polygons warped into the state's circle. Flow is free to change the outline, so the states are not circles in the result.
+
 The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
