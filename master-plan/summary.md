@@ -60,7 +60,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | Symbol benchmarks on `tiles` only (part of [#113](https://github.com/bright-fakl/carto-flow/issues/113)) | nothing |
 | Compaction performance page, then close [#235](https://github.com/bright-fakl/carto-flow/issues/235) | PR [264](https://github.com/bright-fakl/carto-flow/pull/264) merged; then the benchmark workflow run |
 | Migration guide and CHANGELOG review against everything merged since 3.0 work began | G13 to G17 |
-| Performance pages follow-up ([#113](https://github.com/bright-fakl/carto-flow/issues/113)): PR [275](https://github.com/bright-fakl/carto-flow/pull/275) (merged; one page per type, symbol, noncontiguous, dot density; [report](https://bright-fakl.github.io/carto-flow-dev/performance-pages-pr/)); sphere benchmarks still to do | sphere work merged (sphere part only) |
+| Performance pages follow-up ([#113](https://github.com/bright-fakl/carto-flow/issues/113)): PR [275](https://github.com/bright-fakl/carto-flow/pull/275) (merged; one page per type, symbol, noncontiguous, dot density; [report](https://bright-fakl.github.io/carto-flow-dev/performance-pages-pr/)); sphere benchmarks in draft []() ([report](https://bright-fakl.github.io/carto-flow-dev/sphere-benchmarks-pr/)) | review  |
 | Run the Update Benchmarks workflow (fills the Voronoi, proportional, compaction and component scaling sections); not before the release | the follow-up above; PR [300](https://github.com/bright-fakl/carto-flow/pull/300), which fixed the compaction case that needed a Census API key |
 | Comparison workflow run ([#75](https://github.com/bright-fakl/carto-flow/issues/75), [#80](https://github.com/bright-fakl/carto-flow/issues/80); the comparison page exists) | all other items |
 | Release 3.0.0; closes [#159](https://github.com/bright-fakl/carto-flow/issues/159) | everything above |
@@ -95,8 +95,8 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | issue | state |
 |---|---|
 | [#89](https://github.com/bright-fakl/carto-flow/issues/89) sphere cartograms | 3.0.0, work package G |
-| [#262](https://github.com/bright-fakl/carto-flow/issues/262) Voronoi on the sphere, run time | open; 307 merged (3 to 7 times faster), can be closed |
-| [#304](https://github.com/bright-fakl/carto-flow/issues/304) Voronoi on the sphere, exact area solve and latitudes | open; 306 and 308 merged; `union` runs with separate landmasses can still fail, with a warning |
+| [#262](https://github.com/bright-fakl/carto-flow/issues/262) Voronoi on the sphere, run time | closed 2026-12-15 (307, 3 to 7 times faster) |
+| [#304](https://github.com/bright-fakl/carto-flow/issues/304) Voronoi on the sphere, exact area solve and latitudes | open; 306 and 308 merged; `union` runs with separate landmasses may not converge, with a warning; option for the stall rule in draft [309](https://github.com/bright-fakl/carto-flow/pull/309) ([report](https://bright-fakl.github.io/carto-flow-dev/sphere-voronoi-stall-option-pr/)) |
 | [#272](https://github.com/bright-fakl/carto-flow/issues/272) planar `prescale_components`: growing groups overlap neighbors | open; overlap warning merged ([283](https://github.com/bright-fakl/carto-flow/pull/283)) |
 | [#273](https://github.com/bright-fakl/carto-flow/issues/273) `Cartogram.save` does not store landmarks | after 3.0.0 unless the format change is wanted earlier |
 | [#274](https://github.com/bright-fakl/carto-flow/issues/274) sphere flow: linear animation across a pole raises | later PR (about 10 lines), decided 2026-12-11 |
