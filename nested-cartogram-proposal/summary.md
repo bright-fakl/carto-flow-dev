@@ -80,6 +80,10 @@ General decisions:
 
 Principle: a level may compute shared settings (such as one symbol scale) from its whole input. The layout within a group sees only that group. Styling runs once, on the combined result.
 
+Under discussion: **4. Voronoi states, non-contiguous counties.** County polygons sent through the landmark map into their state's Voronoi cell, then scaled by population, then exploded within the state (islands left out):
+
+![Washington, California and Arizona: input counties, counties warped into the state's Voronoi cell, a non-contiguous cartogram of the warped counties, and the same after explode](warped-counties.png)
+
 ## Which combinations work
 
 Four types at each level, made with the functions on `main`. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.
