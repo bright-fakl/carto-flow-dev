@@ -14,6 +14,22 @@ For [issue 209](https://github.com/bright-fakl/carto-flow/issues/209).
 
 Two independent choices: the type of cartogram for the **groups** (states, sized by their total) and the type for the **members** of each group (counties, inside their state).
 
+## Where the counties get their geometry
+
+A state cartogram returns one shape per state, with no counties in it. The county shapes are made new, inside that shape:
+
+![Five steps for California: input counties, the Voronoi state shape, county points copied into the shape, Voronoi county cells, treemap county cells](geometry-source.png)
+
+| member type | what it takes from the input counties |
+|---|---|
+| Voronoi | one point per county, copied into the state shape, and the population |
+| Treemap | the population only |
+| Circles | one point per county, for the arrangement, and the population |
+| Tiles | the population, for the number of tiles, and a point per county, for which tiles |
+| Flow | the county polygons themselves, which is why it needs a state type that keeps the state shape |
+
+How the points are copied depends on the state type. Flow states carry them with the flow and non-contiguous states scale them with the state, both exact. Voronoi, circle and tile states have a new shape, so the points are fitted into it; the prototype uses a simple bounding box fit, which bunches them, and doing this well is part of the work.
+
 ## Which combinations work
 
 Four types at each level, made with the functions on `main`. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.
@@ -30,6 +46,18 @@ The result depends on how the member type uses the state shape:
 | Flow | deforms members that already fill it, without holding the outline fixed | group types that keep the state shape: flow, non-contiguous | no, about 20 % of the area is outside |
 
 County area error within a state is below 1 % in all 14.
+
+## Tiles
+
+160 tiles, about 413,000 people per tile, with the existing `tiles` layout.
+
+![Eight nested cartograms with tiles: tile states with Voronoi, treemap, circle and tile counties, and tile counties inside flow, non-contiguous, Voronoi and circle states](tiles.png)
+
+- **Tiles for the states** behave like the other state types: the union of a state's tiles is its shape, and Voronoi or treemap counties fill it.
+- **Tiles for both** share one lattice: the state's tiles are handed out to its counties.
+- **Tiles for the counties** work inside every state type, by filling the state with Voronoi cells first and running the tiles layout on those.
+- **Small counties get no tile:** 171 of the 238 here. This is inherent to counting in whole tiles and needs a warning that names them. It makes tiles a good member type for members of similar size (congressional districts) and a poor one for counties.
+- Each state gets its own lattice, so tiles of neighboring states do not line up and can overlap, and a narrow state can break into pieces (Idaho).
 
 ## Do they all make sense?
 
@@ -69,7 +97,7 @@ outer = create_flow_cartogram(states, "Population")            # any type
 
 nested = create_nested_cartogram(
     outer, counties, "Population", group_by="State Name",
-    members="treemap",                                         # or "voronoi", "circles"
+    members="treemap",                                         # or "voronoi", "circles", "tiles"
 )
 
 nested = explode_geodataframe(nested, distance=50_000, group_by="State Name")  # optional
@@ -79,12 +107,12 @@ nested = explode_geodataframe(nested, distance=50_000, group_by="State Name")  #
 
 | step | content | size |
 |---|---|---|
-| 1 | `create_nested_cartogram` with Voronoi, treemap and circles for the members; a warning that names `explode_geodataframe` when groups overlap; tests; how-to page with the grid above | one medium PR. Most of it is matching groups to shapes and placing members inside a shape that is not their own |
+| 1 | `create_nested_cartogram` with Voronoi, treemap, circles and tiles for the members; a warning for members without a tile; a warning that names `explode_geodataframe` when groups overlap; tests; how-to page with the grid above | one medium PR. Most of it is matching groups to shapes and placing members inside a shape that is not their own |
 | 2 | Flow for the members | needs a flow that holds the outline fixed, to be useful. A study first |
-| 3 | Tiles for the members | needs one tile size shared by all groups and a layout limited to a given shape. Not tested |
+| 3 | One lattice for tile members across all groups, so that tiles of neighboring groups line up | not looked at |
 
 Step 1 is proposed for 3.0.0.
 
 ## Not tested
 
-Tiles at either level, dot density, a different size variable per level, maps on the sphere, animation, and more than 7 groups.
+Dot density, a different size variable per level, maps on the sphere, animation, and more than 7 groups.
