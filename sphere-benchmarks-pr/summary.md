@@ -2,8 +2,8 @@
 title: "Benchmarks on the sphere (#113)"
 description: Benchmark cases and performance page sections for Voronoi, symbol and compaction on the sphere.
 kind: pr
-pr: 
-url: 
+pr: 310
+url: https://github.com/bright-fakl/carto-flow/pull/310
 topic: performance
 project: carto-flow
 branch: bench/sphere
