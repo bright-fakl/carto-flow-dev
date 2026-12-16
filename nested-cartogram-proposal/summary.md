@@ -14,6 +14,27 @@ For [issue 209](https://github.com/bright-fakl/carto-flow/issues/209).
 
 Two independent choices: the type of cartogram for the **groups** (states, sized by their total) and the type for the **members** of each group (counties, inside their state).
 
+## Design
+
+A nested cartogram is a list of levels, each with a grouping and a cartogram type. There are two ways to compute it.
+
+**In succession.** The first type is applied to the groups, then the second type inside each group's result. Whether a pair of types works follows from what the first passes on and what the second needs:
+
+| second type needs | after flow or non-contiguous (member polygons are passed on) | after Voronoi, circles or tiles (only the group shape is passed on) |
+|---|---|---|
+| values only: treemap | works | works |
+| values and a point per member: Voronoi, circles | works | fill in: fit the input points into the group shape |
+| values and member polygons for placement only: tiles | works | fill in: fit the points, then use their Voronoi cells as polygons |
+| values and member polygons whose shape is the result: flow, non-contiguous | possible | prohibited: filled-in polygons would have invented shapes |
+
+A third or deeper level follows the same rule, with the previous level in the role of the groups.
+
+**In one step.** Some types compute both levels in one run on the members: flow (the group is the union of its members), tiles with `group_by`, and Voronoi with `group_by`. The result has one row per member and the group column, so `explode_geodataframe(..., group_by=...)` separates the group level afterwards:
+
+![Three one-step results on the counties, each next to the same result exploded by state: flow, Voronoi with group_by, grouped tilegram](onestep.png)
+
+All three separate in under 0.2 s with the existing function. A group moves as one rigid body, including pieces of it that are detached (see the slivers of Oregon in the Voronoi row). The one-step Voronoi run took 196 s with topology repair.
+
 ## Where the counties get their geometry
 
 A state cartogram returns one shape per state, with no counties in it. The county shapes are made new, inside that shape:
