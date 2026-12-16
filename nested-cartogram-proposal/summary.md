@@ -80,9 +80,13 @@ General decisions:
 
 Principle: a level may compute shared settings (such as one symbol scale) from its whole input. The layout within a group sees only that group. Styling runs once, on the combined result.
 
-Under discussion: **4. Voronoi states, non-contiguous counties.** County polygons sent through the landmark map into their state's Voronoi cell, then scaled by population, then exploded within the state (islands left out):
+4. **Voronoi states, non-contiguous counties:** allowed. The county polygons are passed as landmarks to the state-level run and come out warped into their state's cell, a non-contiguous cartogram runs per state on the warped counties at one scale for the whole map, and explode is applied within each state and then to the states. Needs `landmarks` to accept polygons, and handling of islands.
+
+County polygons sent through the landmark map into their state's Voronoi cell, then scaled by population, then exploded within the state (islands left out):
 
 ![Washington, California and Arizona: input counties, counties warped into the state's Voronoi cell, a non-contiguous cartogram of the warped counties, and the same after explode](warped-counties.png)
+
+The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.
 
 ## Which combinations work
 
