@@ -87,6 +87,23 @@
 <p>For <a href="https://github.com/bright-fakl/carto-flow/issues/209">issue 209</a>.</p>
 <h2>The feature</h2>
 <p>Two independent choices: the type of cartogram for the <strong>groups</strong> (states, sized by their total) and the type for the <strong>members</strong> of each group (counties, inside their state).</p>
+<h2>Design</h2>
+<p>A nested cartogram is a list of levels, each with a grouping and a cartogram type. There are two ways to compute it.</p>
+<p><strong>In succession.</strong> The first type is applied to the groups, then the second type inside each group&#x27;s result. Whether a pair of types works follows from what the first passes on and what the second needs:</p>
+<table>
+<tr><th>second type needs</th><th>after flow or non-contiguous (member polygons are passed on)</th><th>after Voronoi, circles or tiles (only the group shape is passed on)</th></tr>
+<tr><td>values only: treemap</td><td>works</td><td>works</td></tr>
+<tr><td>values and a point per member: Voronoi, circles</td><td>works</td><td>fill in: fit the input points into the group shape</td></tr>
+<tr><td>values and member polygons for placement only: tiles</td><td>works</td><td>fill in: fit the points, then use their Voronoi cells as polygons</td></tr>
+<tr><td>values and member polygons whose shape is the result: flow, non-contiguous</td><td>possible</td><td>prohibited: filled-in polygons would have invented shapes</td></tr>
+</table>
+<p>A third or deeper level follows the same rule, with the previous level in the role of the groups.</p>
+<p><strong>In one step.</strong> Some types compute both levels in one run on the members: flow (the group is the union of its members), tiles with <code>group_by</code>, and Voronoi with <code>group_by</code>. The result has one row per member and the group column, so <code>explode_geodataframe(..., group_by=...)</code> separates the group level afterwards:</p>
+<div class="figure">
+<img src="onestep.png" alt="Three one-step results on the counties, each next to the same result exploded by state: flow, Voronoi with group_by, grouped tilegram">
+<p class="caption">Three one-step results on the counties, each next to the same result exploded by state: flow, Voronoi with group_by, grouped tilegram</p>
+</div>
+<p>All three separate in under 0.2 s with the existing function. A group moves as one rigid body, including pieces of it that are detached (see the slivers of Oregon in the Voronoi row). The one-step Voronoi run took 196 s with topology repair.</p>
 <h2>Where the counties get their geometry</h2>
 <p>A state cartogram returns one shape per state, with no counties in it. The county shapes are made new, inside that shape:</p>
 <div class="figure">
