@@ -134,6 +134,7 @@ Bottom-up is supported only for a state level that keeps the county area guarant
 Decided so far:
 
 1. **Flow + flow.** Accepted as a thin path: the two levels are reduced to one target area per county (same count, proxy count, equal states or equal counties) and the existing flow runs once on the counties. No flow-specific code beyond that and no top-down flow + flow option; the docs show the recipe for calling the flow directly. The nested pipeline adds explode (and possibly compaction) of the states as a convenience, provided the API stays simple.
+2. **Tiles + tiles.** Without a state size variable, the default is the existing grouped tilegram: one tile per county, a state's area is its number of counties, and symbols in the tiles can be sized by a county count. With a state size variable, the levels are computed in succession (top-down decision 13). `tile_count` together with `group_by` is not part of this feature. Explode and compaction of the states are available on the result.
 
 A level's area guarantee survives the next level only if that level treats each state uniformly. Bottom-up, a state level that warps the counties changes their relative areas; top-down, non-contiguous and circle counties replace the state's area by the sum of their symbols.
 
