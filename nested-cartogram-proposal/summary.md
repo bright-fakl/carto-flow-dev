@@ -129,6 +129,12 @@ Bottom-up is supported only for a state level that keeps the county area guarant
    - same count, proxy count, equal states or equal counties: outline and interior are scaled together, with the area measured on the interior;
    - a different county count as symbol size: only the outline is scaled, with the area measured on the outline; the symbols are moved and keep their map-wide scale, with a warning if they do not fit.
 
+### One step
+
+Decided so far:
+
+1. **Flow + flow.** Accepted as a thin path: the two levels are reduced to one target area per county (same count, proxy count, equal states or equal counties) and the existing flow runs once on the counties. No flow-specific code beyond that and no top-down flow + flow option; the docs show the recipe for calling the flow directly. The nested pipeline adds explode (and possibly compaction) of the states as a convenience, provided the API stays simple.
+
 A level's area guarantee survives the next level only if that level treats each state uniformly. Bottom-up, a state level that warps the counties changes their relative areas; top-down, non-contiguous and circle counties replace the state's area by the sum of their symbols.
 
 ### Size variables per level
