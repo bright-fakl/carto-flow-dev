@@ -147,6 +147,12 @@
 </div>
 <ol><li><strong>Voronoi states, flow counties:</strong> allowed. The county polygons are passed as landmarks, as in 4. A flow cartogram runs per state on the warped counties and is free to change the state&#x27;s outline, and explode is applied to the states. A fixed-outline option for flow could be added later.</li></ol>
 <ol><li><strong>Circle states, Voronoi counties:</strong> allowed. The county centroids are passed as landmarks to the state-level run and are the seeds of a Voronoi run per state, with the state&#x27;s circle as boundary. No explode needed. Needs <code>landmarks</code> in symbol cartograms (<a href="https://github.com/bright-fakl/carto-flow/issues/319">#319</a>).</li></ol>
+<ol><li><strong>Circle states, circle counties:</strong> in succession by default (county centroids as landmarks, circles packed per state at one scale, explode). One-step is the default only if the one-step version keeps groups together; in grouped packing the grouping is only an attractive force.</li></ol>
+<p>Explode separates intermingled groups, but the groups keep the holes that the other group left. It does not separate a group that surrounds another, because it pushes along the line between the two centroids:</p>
+<div class="figure">
+<img src="explode-intermingled.png" alt="Three pairs of circle groups before and after explode: partly intermingled and fully intermingled groups are separated, a group surrounding another is not">
+<p class="caption">Three pairs of circle groups before and after explode: partly intermingled and fully intermingled groups are separated, a group surrounding another is not</p>
+</div>
 <p>The combinations for bottom-up nesting will be gone through separately, as they may differ from top-down.</p>
 <h2>Which combinations work</h2>
 <p>Four types at each level, made with the functions on <code>main</code>. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.</p>
