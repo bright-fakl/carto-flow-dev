@@ -78,6 +78,8 @@ General decisions:
 - Each level has its own cartogram type and can have its own size variable.
 - When both levels have the same type and a one-step version exists, the one-step version is the default. The user can choose to run the levels in succession.
 
+Principle: a level may compute shared settings (such as one symbol scale) from its whole input. The layout within a group sees only that group. Styling runs once, on the combined result.
+
 ## Which combinations work
 
 Four types at each level, made with the functions on `main`. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.
