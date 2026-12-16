@@ -71,6 +71,8 @@ Decided so far:
 
 2. **Voronoi states, circle counties:** the county centroids are passed as landmarks, as in 1, and the circles are packed from those points without a border constraint, at one scale for the whole map. Overlap between states is removed with `explode_geodataframe(..., group_by=...)`, so the total area stays as initially calculated.
 
+3. **Voronoi states, tile counties:** the county centroids are passed as landmarks, as in 1. The tiles layout then runs separately in each state, on that state's points, with the state's cell as boundary and a tile size of cell area / number of tiles. Tiles are uniform within a state and can differ in size between states. Overlap between states is removed with explode. The tiles layout needs to accept points and a boundary; several tiles per point (`tile_count`) is optional. To be evaluated on the result.
+
 ## Which combinations work
 
 Four types at each level, made with the functions on `main`. All 14 combinations that apply ran, in under 30 seconds together. Dashed lines are the state shapes from the first level.
