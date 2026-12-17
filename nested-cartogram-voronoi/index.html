@@ -100,13 +100,20 @@
 <img src="one-level.png" alt="Four maps: states sized by population with the counties mapped into them unsized, the same with compaction and exploded states, the Northeast counties sized by population without states, and the same with every county moved apart">
 <p class="caption">Four maps: states sized by population with the counties mapped into them unsized, the same with compaction and exploded states, the Northeast counties sized by population without states, and the same with every county moved apart</p>
 </div>
-<p>Either level can be left out. With only the state level, the counties are mapped into the new state shapes and are not sized. With only the county level, there are no groups and <code>Explode</code> moves every county on its own.</p>
+<p>Either level can be left out. With only the state level, the counties are mapped into the new state shapes and are not sized. With only the county level, there are no groups and <code>Explode</code> moves every county on its own. In the lower left map the colors are added by the figure to show the state of each county; the counties are not grouped by state.</p>
 <h2>Position of the states</h2>
 <div class="figure">
 <img src="premorph.png" alt="Three maps with state abbreviations: the input, the nested cartogram without premorph, and the nested cartogram with premorph">
 <p class="caption">Three maps with state abbreviations: the input, the nested cartogram without premorph, and the nested cartogram with premorph</p>
 </div>
 <p>A Voronoi state level runs with <code>premorph</code> by default. Without it, the Voronoi relaxation moves the states far from their positions: the median state moves 690 km and Pennsylvania 1,020 km, to the Great Lakes. With <code>premorph=True</code> on the state level the median is 350 km and Pennsylvania moves 320 km. Both take about the same time.</p>
+<h2>States with several main parts</h2>
+<div class="figure">
+<img src="michigan.png" alt="Michigan: the input, the counties mapped into the state cell, and the nested cartogram, with Upper Peninsula counties in red">
+<p class="caption">Michigan: the input, the counties mapped into the state cell, and the nested cartogram, with Upper Peninsula counties in red</p>
+</div>
+<p>A state such as Michigan has a cell with two main parts, one for each peninsula. The counties are mapped part by part, so the Upper Peninsula counties go to the upper part of the cell (middle). Before this fix they were mapped through the lower part only, piled on top of each other (30 % overlap) with the upper part empty. The Upper Peninsula part of the cell is a thin crescent, so those counties become thin strips.</p>
+<p>With both levels (right), the upper part of the cell is mostly filled by cells of lower-peninsula counties, because the cell parts are sized by land area and the counties by population: the Upper Peninsula is 25 % of the cell and its counties hold a few percent of the population.</p>
 <h2>Counties up close</h2>
 <div class="figure">
 <img src="states.png" alt="Texas, Illinois, Georgia and Pennsylvania: the counties in the input above, and the county cells of the nested cartogram below">
