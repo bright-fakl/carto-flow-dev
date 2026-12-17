@@ -86,7 +86,7 @@
 <dt>Created</dt><dd>2026-12-16</dd>
 <dt>Before</dt><dd>There is no function for cartograms with two levels.</dd>
 <dt>After</dt><dd>&quot;<code>create_nested_cartogram</code> takes a list of steps: two levels, and explode or compaction stages before, between or after them.&quot;</dd>
-<dt>Inputs</dt><dd>The 3,108 counties of the 48 contiguous US states and DC, sized by population at both levels, with <code>premorph=True</code> on the state level.</dd>
+<dt>Inputs</dt><dd>The 3,108 counties of the 48 contiguous US states and DC, sized by population at both levels, with the default settings, which include <code>premorph</code> on the state level.</dd>
 </dl>
 <p class="desc">A cartogram of states by population and, inside each state, a cartogram of its counties by population.</p>
 <h2>Result, and the stages</h2>
@@ -94,19 +94,19 @@
 <img src="stages.png" alt="Six maps: the input counties, the nested Voronoi cartogram, the same with compaction between the levels, with the states exploded at the end, with compaction at the end for the Northeast, and the first result colored by population density">
 <p class="caption">Six maps: the input counties, the nested Voronoi cartogram, the same with compaction between the levels, with the states exploded at the end, with compaction at the end for the Northeast, and the first result colored by population density</p>
 </div>
-<p>Compaction at the end is shown for the Northeast only. On all 3,108 counties it did not finish within about eight minutes and was stopped.</p>
+<p>Compaction at the end is shown for the Northeast only. On all 3,108 counties it did not finish within about eight minutes and was stopped (<a href="https://github.com/bright-fakl/carto-flow/issues/327">issue 327</a>).</p>
 <h2>Position of the states</h2>
 <div class="figure">
 <img src="premorph.png" alt="Three maps with state abbreviations: the input, the nested cartogram without premorph, and the nested cartogram with premorph">
 <p class="caption">Three maps with state abbreviations: the input, the nested cartogram without premorph, and the nested cartogram with premorph</p>
 </div>
-<p>Without <code>premorph</code>, the Voronoi relaxation moves the states far from their positions: the median state moves 690 km and Pennsylvania 1,020 km, to the Great Lakes. With <code>premorph=True</code> on the state level the median is 350 km and Pennsylvania moves 320 km. Both take about the same time.</p>
+<p>A Voronoi state level runs with <code>premorph</code> by default. Without it, the Voronoi relaxation moves the states far from their positions: the median state moves 690 km and Pennsylvania 1,020 km, to the Great Lakes. With <code>premorph=True</code> on the state level the median is 350 km and Pennsylvania moves 320 km. Both take about the same time.</p>
 <h2>Counties up close</h2>
 <div class="figure">
 <img src="states.png" alt="Texas, Illinois, Georgia and Pennsylvania: the counties in the input above, and the county cells of the nested cartogram below">
 <p class="caption">Texas, Illinois, Georgia and Pennsylvania: the counties in the input above, and the county cells of the nested cartogram below</p>
 </div>
-<p>The county cartogram of a state can fail to reach its areas with the default 30 relaxation steps, typically when populations differ by orders of magnitude. Such a state is rerun with 5 and then 0 steps. In this run that happened for 4 of 49 states: Illinois, Michigan and Texas with 5 steps, Alabama with none.</p>
+<p>The county cartogram of a state can fail to reach its areas with the default 30 relaxation steps, typically when populations differ by orders of magnitude. Such a state is rerun with 5 and then 0 steps. The same failure occurs in <code>create_voronoi_cartogram</code> without nesting (<a href="https://github.com/bright-fakl/carto-flow/issues/326">issue 326</a>). In this run that happened for 4 of 49 states: Illinois, Michigan and Texas with 5 steps, Alabama with none.</p>
 <p>All counties are within 1 % of their target area. The shapes in Texas and Illinois are much less regular than in Georgia and Pennsylvania: a few counties hold most of the population, and the small ones around them become thin cells.</p>
 <p>This is pull request d of <a href="https://github.com/bright-fakl/carto-flow/issues/209">issue 209</a>.</p>
 
