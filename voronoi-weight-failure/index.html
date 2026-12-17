@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #329: &quot;Weighted Voronoi cartogram: areas with weights over orders of magnitude&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #329: &quot;Weighted Voronoi cartogram: areas with weights over orders of magnitude&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi, cartogram</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/329">https://github.com/bright-fakl/carto-flow/pull/329</a></dd>
+<dt>Branch</dt><dd>fix/voronoi-weight-failure</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-16</dd>
+<dt>Before</dt><dd>&quot;<code>create_voronoi_cartogram</code> with <code>weights</code> and the default 30 relaxation steps ended with a mean area error of 697 % for the Texas counties by population.&quot;</dd>
+<dt>After</dt><dd>The same run reaches its areas (mean error 0.00 %). Other inputs that failed (Michigan and California counties, Florida counties with <code>premorph</code>) reach them too.</dd>
+<dt>Inputs</dt><dd>US county outlines of Texas, Michigan, California and Florida sized by population, default <code>VoronoiOptions</code>; district and world inputs in the table.</dd>
+</dl>
+<p class="desc">The power-diagram offset solve reaches the target areas when relaxation leaves generators with empty cells or on separate landmasses.</p>
+<h2>Cause</h2>
+<p>After the relaxation steps the generators are at positions where 11 to 18 power cells are empty (Texas, step 8). The solve raised the offset of each empty cell, which emptied other cells in turn, and stopped with empty cells left; Newton steps never change an empty cell. Failures at other inputs: a generator on a landmass of its own (an island, or Florida&#x27;s Keys after <code>premorph</code>) has a flat area until its cell reaches other land, and its unreachable area made the step blow up.</p>
+<h2>Change</h2>
+<ul><li>If the cell-by-cell fix leaves empty cells and the solve does not converge, it restarts from the smallest offsets that keep every generator inside its own cell.</li><li>The Newton step leaves out the part of the residual that offsets cannot change for a group of cells, and moves a cell without an edge inside the boundary by its own residual, enlarging that move until a step is accepted.</li></ul>
+<h2>Results</h2>
+<p>Metric: relative area error of each output cell against its weight share of the output area, over all cells. Mean, maximum, and cells off by more than 5 % or without area.</p>
+<table>
+<tr><th>Input</th><th>Before</th><th>After</th></tr>
+<tr><td>Texas counties</td><td>mean 697 %, max 23,541 %, 251 cells &gt; 5 %, 15 without area</td><td>mean 0.00 %, max 0.3 %, 0, 0</td></tr>
+<tr><td>Michigan counties</td><td>mean 93 %, max 1,883 %, 76 cells &gt; 5 %</td><td>mean 0.02 %, max 0.3 %, 0</td></tr>
+<tr><td>California counties</td><td>mean 134 %, max 1,802 %, 52 cells &gt; 5 %</td><td>mean 0.01 %, max 0.3 %, 0</td></tr>
+<tr><td>Florida counties, <code>premorph</code></td><td>mean 34 %, max 348 %, 34 cells &gt; 5 %</td><td>mean 0.01 %, max 0.3 %, 0</td></tr>
+<tr><td>World countries, <code>premorph</code></td><td>mean 7.2 %, max 598 %, 15 cells &gt; 5 %</td><td>mean 2.6 %, max 99.9 %, 12 cells &gt; 5 %</td></tr>
+<tr><td>World countries</td><td>mean 304,543 %, 175 cells &gt; 5 %, 90 without area</td><td>mean 17,215 %, 157 cells &gt; 5 %, 36 without area</td></tr>
+</table>
+<p>Unchanged (mean at most 0.12 %, identical before and after): Florida, Georgia, Virginia, New York, Kentucky, Montana and Louisiana counties with and without <code>premorph</code> where they already reached their areas; Texas, California, New York, Florida and Pennsylvania congressional districts, with and without <code>premorph</code>.</p>
+<p>The world countries are not solved: the smallest weight is a share of 2e-8 of the total, and 36 cells still end without area without <code>premorph</code>. With <code>premorph</code> the remaining cells are those with the smallest weights (shares of 1e-8 to 1e-4). Both runs warn and report <code>converged = False</code>.</p>
+<p>Color is the area error, clipped at 10 %.</p>
+<h2>Figures</h2>
+<div class="figure">
+<img src="texas.png" alt="Texas counties: input outline, before, after">
+<p class="caption">Texas counties: input outline, before, after</p>
+</div>
+<div class="figure">
+<img src="michigan.png" alt="Michigan counties: input outline, before, after">
+<p class="caption">Michigan counties: input outline, before, after</p>
+</div>
+<div class="figure">
+<img src="california.png" alt="California counties: input outline, before, after">
+<p class="caption">California counties: input outline, before, after</p>
+</div>
+<div class="figure">
+<img src="florida-premorph.png" alt="Florida counties with premorph: input outline, before, after">
+<p class="caption">Florida counties with premorph: input outline, before, after</p>
+</div>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
