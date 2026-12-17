@@ -20,6 +20,12 @@ inputs: The 3,108 counties of the 48 contiguous US states and DC, sized by popul
 
 Compaction at the end is shown for the Northeast only. On all 3,108 counties it did not finish within about eight minutes and was stopped ([issue 327](https://github.com/bright-fakl/carto-flow/issues/327)).
 
+## One level
+
+![Four maps: states sized by population with the counties mapped into them unsized, the same with compaction and exploded states, the Northeast counties sized by population without states, and the same with every county moved apart](one-level.png)
+
+Either level can be left out. With only the state level, the counties are mapped into the new state shapes and are not sized. With only the county level, there are no groups and `Explode` moves every county on its own.
+
 ## Position of the states
 
 ![Three maps with state abbreviations: the input, the nested cartogram without premorph, and the nested cartogram with premorph](premorph.png)
