@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #330: &quot;Voronoi cartogram: regions given as several rows&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #330: &quot;Voronoi cartogram: regions given as several rows&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi, region, pieces</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/330">https://github.com/bright-fakl/carto-flow/pull/330</a></dd>
+<dt>Branch</dt><dd>feat/voronoi-region-pieces</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-16</dd>
+<dt>Before</dt><dd>A multi-part region has one generator, one weight and one cell, so its weight cannot be divided between the parts and landmarks on a detached part have no place of their own.</dd>
+<dt>After</dt><dd>&quot;<code>create_voronoi_cartogram(region_by=...)</code> takes one row per piece; each row gets its own weight and cell, and <code>to_regions()</code> returns the union per region.&quot;</dd>
+<dt>Inputs</dt><dd>The 3,108 counties of the 48 contiguous US states and DC, with Michigan as one row or as two landmass rows (weight is the summed county population), and 40 rows for countries of Asia and Oceania with several landmasses.</dd>
+</dl>
+<p class="desc">&quot;A region with several landmasses is given as one row per landmass, each with its own weight, and a column names the region.&quot;</p>
+<h2>Michigan: one row and two rows</h2>
+<div class="figure">
+<img src="michigan_full.png" alt="Four maps of the US: Michigan as one row and as two landmass rows, each without and with premorph, with the county polygons of Michigan as landmarks, colored by peninsula">
+<p class="caption">Four maps of the US: Michigan as one row and as two landmass rows, each without and with premorph, with the county polygons of Michigan as landmarks, colored by peninsula</p>
+</div>
+<p>Weights are the state populations; for the two-row version, the sum of the county populations of each landmass. The county polygons are the landmarks, blue on the lower peninsula and orange on the upper one.</p>
+<div class="figure">
+<img src="michigan_zoom.png" alt="Michigan: the input, and the cells with the landmarks for one row and for two rows, without premorph above and with premorph below">
+<p class="caption">Michigan: the input, and the cells with the landmarks for one row and for two rows, without premorph above and with premorph below</p>
+</div>
+<p>With one row (middle), the cell has no part for the upper peninsula without premorph, and its counties are piled in a corner of the cell: 60 % of their area overlaps. With premorph the cell has two parts sized by land area, and the upper peninsula counties fill 26 % of the cell.</p>
+<p>With two rows (right) each landmass has a cell of the size its population gives: the upper peninsula is 3 % of the state&#x27;s weight and has 3 % of the state&#x27;s cell area. Without premorph its 15 counties fill the cell (overlap 2 %, 97 % of their area inside the cell); with premorph the cell has a large triangular part and thin parts along the lake, and the counties fill 76 % of the cell. Counties of the lower peninsula end in the lower cell in all versions (at least 99.9 % of their area inside). The state-level area error is 0.00 % without and 0.03 % with premorph.</p>
+<h2>Other inputs</h2>
+<div class="figure">
+<img src="world_asia.png" alt="Three maps: countries of Asia and Oceania as rows, the cells and cities without premorph, and with premorph">
+<p class="caption">Three maps: countries of Asia and Oceania as rows, the cells and cities without premorph, and with premorph</p>
+</div>
+<p>Rows are landmasses of countries (parts of at least 5 % of the country area, smaller parts joined to the nearest one), weights are the square root of their areas; orange marks the 6 countries with several rows. All 45 cities inside the input rows end in the cell of the row that contained them, with and without premorph. Without premorph the row areas are within 0.04 % of their weights. With premorph the mean error is 4.6 %, which is the same without <code>region_by</code> (it comes from the premorph and the generator anchor, not from the regions).</p>
+<h2>Contiguity with <code>group_by</code></h2>
+<p>With <code>group_by</code> the repair counts the rows of a region as connected to each other. A test with four cells in a row, where the pieces of each region lie at the two ends, is left in place with <code>region_by</code> and permuted without it. On the US states grouped by census region, the groups are contiguous at the region level with and without <code>region_by</code>, as they already are without the repair.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
