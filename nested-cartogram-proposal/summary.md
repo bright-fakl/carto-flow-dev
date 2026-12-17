@@ -53,7 +53,7 @@ What differs by state type:
 | Voronoi | the state's cell | circle counties use one scale for the whole map; non-contiguous counties too |
 | Circles | the state's circle | flow counties change the outline, so those states do not end up as circles |
 | Tiles | the state's symbol as drawn, one tile per state; the full tile without a state size variable | circle and non-contiguous counties: default is one scale for the whole map (warn on overflow), option to fit each state to its own symbol (not comparable between states). Flow counties keep the symbol's area by default, with an option to rescale to one map scale |
-| Flow | the morphed state | Voronoi and treemap counties run in the final outline and are exact. Flow counties are computed in one step instead |
+| Flow | the morphed state | Voronoi and treemap counties run in the final outline and are exact. Flow counties are computed in one step by default, or per state after the state flow |
 
 ## Bottom-up
 
@@ -68,7 +68,7 @@ No other state type is supported bottom-up. Voronoi, circle and tile states repl
 
 | Pair | Default | One step |
 |---|---|---|
-| Flow + flow | one step | the two levels are reduced to one target area per county and the existing flow runs once. There is no succession for this pair |
+| Flow + flow | one step | the two levels are reduced to one target area per county and the existing flow runs once. Succession is available as an option, for example to compact or explode the states before the counties are computed |
 | Tiles + tiles, no state size | one step | the existing grouped tilegram: one tile per county, so a state's area is its number of counties |
 | Tiles + tiles, with state size | succession | not available (`tile_count` with `group_by` is out of scope) |
 | Voronoi + Voronoi | succession | optional: the existing `group_by` with contiguity repair, which can leave states split; warn and name them |
@@ -123,7 +123,7 @@ Both are pipeline stages and can appear before the first level, between the leve
 | `Compact` | rounds the input counties, areas unchanged | rounds the state polygons, areas unchanged; the counties are then laid out in them | rounds the finished counties if they are contiguous, areas unchanged; state borders move with them |
 
 - A stage that cannot run raises before anything is computed. Which types allow a stage is a hardcoded list; `Compact` needs contiguous polygons.
-- A stage between the levels rules out one step: flow + flow raises, pairs with a succession use it.
+- A stage between the levels selects succession, and raises together with `one_step=True`.
 - If states overlap at the end and there is no `Explode` stage, one is added with no gap. `Explode(False)` turns this off.
 
 Explode uses the existing `explode_geodataframe(..., group_by=...)`:
