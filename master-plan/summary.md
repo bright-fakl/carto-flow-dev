@@ -115,6 +115,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#324](https://github.com/bright-fakl/carto-flow/issues/324) landmarks in symbol and Voronoi cartograms on the sphere | not scheduled |
 | [#326](https://github.com/bright-fakl/carto-flow/issues/326) weighted Voronoi cartogram misses its areas when weights differ by orders of magnitude | found with the Texas counties; nested cartograms work around it for their own levels ([#209](https://github.com/bright-fakl/carto-flow/issues/209)) |
 | [#327](https://github.com/bright-fakl/carto-flow/issues/327) optimize compaction for a few thousand regions | found with compaction of a nested cartogram of all US counties |
+| [#328](https://github.com/bright-fakl/carto-flow/issues/328) Voronoi cartogram: regions given as several rows (pieces) | found with Michigan in the nested cartogram ([#209](https://github.com/bright-fakl/carto-flow/issues/209)); `group_by` stays for contiguity, flow not needed |
 | [#317](https://github.com/bright-fakl/carto-flow/issues/317) describe how to read a cartogram (`result.describe()`) | not scheduled; nested cartograms ([#209](https://github.com/bright-fakl/carto-flow/issues/209)) would build on it |
 | [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles | study of the effort first |
 | [#92](https://github.com/bright-fakl/carto-flow/issues/92) web app | design and feasibility study first; 3.0.0 is to coincide with a web tool |
