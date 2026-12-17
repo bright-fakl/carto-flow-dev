@@ -1,0 +1,37 @@
+---
+title: "Nested cartograms: Voronoi states with Voronoi counties"
+description: A cartogram of states by population and, inside each state, a cartogram of its counties by population.
+kind: pr
+pr: 325
+url: https://github.com/bright-fakl/carto-flow/pull/325
+topic: nested cartograms
+project: carto-flow
+branch: feat/nested-cartogram
+base: main
+date: 2026-12-16
+before: There is no function for cartograms with two levels.
+after: "`create_nested_cartogram` takes a list of steps: two levels, and explode or compaction stages before, between or after them."
+inputs: The 3,108 counties of the 48 contiguous US states and DC, sized by population at both levels, with `premorph=True` on the state level.
+---
+
+## Result, and the stages
+
+![Six maps: the input counties, the nested Voronoi cartogram, the same with compaction between the levels, with the states exploded at the end, with compaction at the end for the Northeast, and the first result colored by population density](stages.png)
+
+Compaction at the end is shown for the Northeast only. On all 3,108 counties it did not finish within about eight minutes and was stopped.
+
+## Position of the states
+
+![Three maps with state abbreviations: the input, the nested cartogram without premorph, and the nested cartogram with premorph](premorph.png)
+
+Without `premorph`, the Voronoi relaxation moves the states far from their positions: the median state moves 690 km and Pennsylvania 1,020 km, to the Great Lakes. With `premorph=True` on the state level the median is 350 km and Pennsylvania moves 320 km. Both take about the same time.
+
+## Counties up close
+
+![Texas, Illinois, Georgia and Pennsylvania: the counties in the input above, and the county cells of the nested cartogram below](states.png)
+
+The county cartogram of a state can fail to reach its areas with the default 30 relaxation steps, typically when populations differ by orders of magnitude. Such a state is rerun with 5 and then 0 steps. In this run that happened for 4 of 49 states: Illinois, Michigan and Texas with 5 steps, Alabama with none.
+
+All counties are within 1 % of their target area. The shapes in Texas and Illinois are much less regular than in Georgia and Pennsylvania: a few counties hold most of the population, and the small ones around them become thin cells.
+
+This is pull request d of [issue 209](https://github.com/bright-fakl/carto-flow/issues/209).
