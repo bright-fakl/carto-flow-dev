@@ -24,13 +24,21 @@ Compaction at the end is shown for the Northeast only. On all 3,108 counties it 
 
 ![Four maps: states sized by population with the counties mapped into them unsized, the same with compaction and exploded states, the Northeast counties sized by population without states, and the same with every county moved apart](one-level.png)
 
-Either level can be left out. With only the state level, the counties are mapped into the new state shapes and are not sized. With only the county level, there are no groups and `Explode` moves every county on its own.
+Either level can be left out. With only the state level, the counties are mapped into the new state shapes and are not sized. With only the county level, there are no groups and `Explode` moves every county on its own. In the lower left map the colors are added by the figure to show the state of each county; the counties are not grouped by state.
 
 ## Position of the states
 
 ![Three maps with state abbreviations: the input, the nested cartogram without premorph, and the nested cartogram with premorph](premorph.png)
 
 A Voronoi state level runs with `premorph` by default. Without it, the Voronoi relaxation moves the states far from their positions: the median state moves 690 km and Pennsylvania 1,020 km, to the Great Lakes. With `premorph=True` on the state level the median is 350 km and Pennsylvania moves 320 km. Both take about the same time.
+
+## States with several main parts
+
+![Michigan: the input, the counties mapped into the state cell, and the nested cartogram, with Upper Peninsula counties in red](michigan.png)
+
+A state such as Michigan has a cell with two main parts, one for each peninsula. The counties are mapped part by part, so the Upper Peninsula counties go to the upper part of the cell (middle). Before this fix they were mapped through the lower part only, piled on top of each other (30 % overlap) with the upper part empty. The Upper Peninsula part of the cell is a thin crescent, so those counties become thin strips.
+
+With both levels (right), the upper part of the cell is mostly filled by cells of lower-peninsula counties, because the cell parts are sized by land area and the counties by population: the Upper Peninsula is 25 % of the cell and its counties hold a few percent of the population.
 
 ## Counties up close
 
