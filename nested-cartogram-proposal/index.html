@@ -118,7 +118,7 @@
 <tr><td>Voronoi</td><td>the state&#x27;s cell</td><td>circle counties use one scale for the whole map; non-contiguous counties too</td></tr>
 <tr><td>Circles</td><td>the state&#x27;s circle</td><td>flow counties change the outline, so those states do not end up as circles</td></tr>
 <tr><td>Tiles</td><td>the state&#x27;s symbol as drawn, one tile per state; the full tile without a state size variable</td><td>circle and non-contiguous counties: default is one scale for the whole map (warn on overflow), option to fit each state to its own symbol (not comparable between states). Flow counties keep the symbol&#x27;s area by default, with an option to rescale to one map scale</td></tr>
-<tr><td>Flow</td><td>the morphed state</td><td>Voronoi and treemap counties run in the final outline and are exact. Flow counties are computed in one step instead</td></tr>
+<tr><td>Flow</td><td>the morphed state</td><td>Voronoi and treemap counties run in the final outline and are exact. Flow counties are computed in one step by default, or per state after the state flow</td></tr>
 </table>
 <h2>Bottom-up</h2>
 <p>The county cartogram runs in each input state at input size. The results are assembled into one row per state (county geometries as interior, optionally the input state boundary as outline), and a non-contiguous cartogram of those rows moves and scales each state as a whole. <strong>Any county type is supported.</strong></p>
@@ -127,7 +127,7 @@
 <h2>One step</h2>
 <table>
 <tr><th>Pair</th><th>Default</th><th>One step</th></tr>
-<tr><td>Flow + flow</td><td>one step</td><td>the two levels are reduced to one target area per county and the existing flow runs once. There is no succession for this pair</td></tr>
+<tr><td>Flow + flow</td><td>one step</td><td>the two levels are reduced to one target area per county and the existing flow runs once. Succession is available as an option, for example to compact or explode the states before the counties are computed</td></tr>
 <tr><td>Tiles + tiles, no state size</td><td>one step</td><td>the existing grouped tilegram: one tile per county, so a state&#x27;s area is its number of counties</td></tr>
 <tr><td>Tiles + tiles, with state size</td><td>succession</td><td>not available (<code>tile_count</code> with <code>group_by</code> is out of scope)</td></tr>
 <tr><td>Voronoi + Voronoi</td><td>succession</td><td>optional: the existing <code>group_by</code> with contiguity repair, which can leave states split; warn and name them</td></tr>
@@ -169,7 +169,7 @@
 <tr><td><code>Explode</code></td><td>moves the input states apart</td><td>moves the state cartogram apart, so the counties are computed with room around each state</td><td>moves each state with its counties</td></tr>
 <tr><td><code>Compact</code></td><td>rounds the input counties, areas unchanged</td><td>rounds the state polygons, areas unchanged; the counties are then laid out in them</td><td>rounds the finished counties if they are contiguous, areas unchanged; state borders move with them</td></tr>
 </table>
-<ul><li>A stage that cannot run raises before anything is computed. Which types allow a stage is a hardcoded list; <code>Compact</code> needs contiguous polygons.</li><li>A stage between the levels rules out one step: flow + flow raises, pairs with a succession use it.</li><li>If states overlap at the end and there is no <code>Explode</code> stage, one is added with no gap. <code>Explode(False)</code> turns this off.</li></ul>
+<ul><li>A stage that cannot run raises before anything is computed. Which types allow a stage is a hardcoded list; <code>Compact</code> needs contiguous polygons.</li><li>A stage between the levels selects succession, and raises together with <code>one_step=True</code>.</li><li>If states overlap at the end and there is no <code>Explode</code> stage, one is added with no gap. <code>Explode(False)</code> turns this off.</li></ul>
 <p>Explode uses the existing <code>explode_geodataframe(..., group_by=...)</code>:</p>
 <div class="figure">
 <img src="separation.png" alt="Three nested cartograms with overlapping states, as computed, after explode with a small gap, and after explode with a large gap">
