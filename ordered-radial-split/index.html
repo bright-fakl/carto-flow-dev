@@ -1,0 +1,146 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #337: Splits that keep the arrangement of the parts, and radial slices</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #337: Splits that keep the arrangement of the parts, and radial slices</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>proportional, cartogram</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/337">https://github.com/bright-fakl/carto-flow/pull/337</a></dd>
+<dt>Branch</dt><dd>feat/ordered-radial-split</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-18</dd>
+<dt>Before</dt><dd>A treemap split groups the parts by the order of the rows</dd>
+<dt>After</dt><dd>With positions the parts stay on the side of each other that their points are; a radial strategy</dd>
+<dt>Inputs</dt><dd>Counties of Washington (39), Illinois (102) and Georgia (159), sized by population, filling the state outline</dd>
+</dl>
+<p class="desc">split(..., positions=) orders a treemap by where the parts are; strategy=&quot;radial&quot; cuts slices around the centroid.</p>
+<h2>Use</h2>
+<pre><code># one point per county, here inside the county on the map
+points = counties.geometry.representative_point()
+fractions = list(counties[&quot;Population&quot;] / counties[&quot;Population&quot;].sum())
+
+split(state_outline, fractions, strategy=&quot;treemap&quot;, positions=points.values)
+split(state_outline, fractions, strategy=&quot;radial&quot;, positions=points.values)</code></pre>
+<h2>Results</h2>
+<p>Colors show where a county is in the input.</p>
+<div class="figure">
+<img src="pr.png" alt="Input, treemap in row order, treemap with positions and radial slices for three states">
+<p class="caption">Input, treemap in row order, treemap with positions and radial slices for three states</p>
+</div>
+<table>
+<tr><th>State</th><th>Split</th><th>Neighbor direction off by (median)</th><th>Neighbors sharing a border</th><th>Counties in several pieces</th></tr>
+<tr><td>Washington</td><td>treemap, row order</td><td>93°</td><td>10 %</td><td>2</td></tr>
+<tr><td>Washington</td><td>treemap, positions</td><td>31°</td><td>51 %</td><td>7</td></tr>
+<tr><td>Washington</td><td>radial, positions</td><td>35°</td><td>28 %</td><td>2</td></tr>
+<tr><td>Illinois</td><td>treemap, row order</td><td>93°</td><td>5 %</td><td>5</td></tr>
+<tr><td>Illinois</td><td>treemap, positions</td><td>34°</td><td>49 %</td><td>6</td></tr>
+<tr><td>Illinois</td><td>radial, positions</td><td>53°</td><td>16 %</td><td>10</td></tr>
+<tr><td>Georgia</td><td>treemap, row order</td><td>86°</td><td>3 %</td><td>5</td></tr>
+<tr><td>Georgia</td><td>treemap, positions</td><td>30°</td><td>48 %</td><td>2</td></tr>
+<tr><td>Georgia</td><td>radial, positions</td><td>47°</td><td>13 %</td><td>10</td></tr>
+</table>
+<p>A neighbor direction off by 90° is what a random arrangement gives. Areas are within 0.0001 % of their targets. With 100 or more parts, many radial slices are very thin.</p>
+<h2>Radial treemap (prototype, not in this pull request)</h2>
+<p>A treemap in polar form: each step cuts either by angle (two sectors) or by ring (an inner and an outer part), whichever side of the piece is longer. Rings are made either by shrinking the outline inward, as <code>shrink</code> does, or by scaling it toward the center.</p>
+<div class="figure">
+<img src="radial_treemap.png" alt="Radial treemap with rings by shrinking and by scaling for three states">
+<p class="caption">Radial treemap with rings by shrinking and by scaling for three states</p>
+</div>
+<table>
+<tr><th>State</th><th>Rings by</th><th>Neighbor direction off by</th><th>Neighbors sharing a border</th><th>Counties in several pieces</th></tr>
+<tr><td>Washington</td><td>shrinking</td><td>48°</td><td>59 %</td><td>8</td></tr>
+<tr><td>Washington</td><td>scaling</td><td>47°</td><td>54 %</td><td>6</td></tr>
+<tr><td>Illinois</td><td>shrinking</td><td>40°</td><td>51 %</td><td>7</td></tr>
+<tr><td>Illinois</td><td>scaling</td><td>36°</td><td>60 %</td><td>56</td></tr>
+<tr><td>Georgia</td><td>shrinking</td><td>66°</td><td>44 %</td><td>5</td></tr>
+<tr><td>Georgia</td><td>scaling</td><td>67°</td><td>47 %</td><td>27</td></tr>
+</table>
+<p>Cutting step of the prototype:</p>
+<pre><code>by_angle = angular_width * mean_radius &gt;= radial_depth
+ordered = members sorted by bearing (angle cut) or by distance from the center (ring cut)
+first_half, second_half = ordered split at half the total size
+if by_angle:
+    first = piece ∩ sector(start, a)          # a solved for the area of first_half
+else:
+    first = piece ∩ shape.buffer(-depth)      # depth solved for the area of first_half
+second = piece - first</code></pre>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
