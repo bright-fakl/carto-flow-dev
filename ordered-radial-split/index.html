@@ -172,17 +172,26 @@ split(state_outline, fractions, strategy=&quot;radial&quot;, positions=points.va
 <p class="caption">The same shape with the parts arranged like four points</p>
 </div>
 <p>With the default rule for the cuts, the radial treemap equals the radial slices on this elongated shape, so the example uses <code>cuts=&quot;alternate&quot;</code>.</p>
-<h2>Runtime</h2>
-<p>Benchmark <code>test_split_strategy_runtime</code>: the 49 state shapes, all together, on one machine.</p>
+<h2>Runtime, and a common width search</h2>
+<p><code>shrink</code> and the ring cuts both look for the inward buffer of a given area. Nearly all their time was in <code>buffer</code>, so both now use one utility: distances to the outline on a grid give the width for any area without buffering, and <code>buffer</code> corrects the estimate.</p>
+<pre><code>ordered = np.sort(distances)                                # of the grid points inside the piece
+d = np.quantile(ordered, 1 - target / piece.area)           # width estimate
+core = geom.buffer(-d)                                      # then secant steps on sqrt(area) until within tolerance</code></pre>
+<p>The 49 state shapes, all together:</p>
 <table>
-<tr><th>Strategy</th><th>3 parts</th><th>10 parts</th></tr>
-<tr><td>treemap</td><td>0.25 s</td><td>0.76 s</td></tr>
-<tr><td>sequential</td><td>0.31 s</td><td>1.06 s</td></tr>
-<tr><td>radial treemap</td><td>0.41 s</td><td>19.7 s</td></tr>
-<tr><td>radial</td><td>0.50 s</td><td>2.0 s</td></tr>
-<tr><td>radial treemap, ring first</td><td>4.6 s</td><td>14.5 s</td></tr>
+<tr><th>Case</th><th>Before</th><th>After</th></tr>
+<tr><td>shrink, 3 parts</td><td>3.22 s</td><td>0.84 s</td></tr>
+<tr><td>shrink, 10 parts</td><td>3.33 s</td><td>1.67 s</td></tr>
+<tr><td>radial treemap, 3 parts</td><td>0.42 s</td><td>0.40 s</td></tr>
+<tr><td>radial treemap, 10 parts</td><td>19.7 s</td><td>6.7 s</td></tr>
+<tr><td>radial treemap, ring first, 3 parts</td><td>4.6 s</td><td>1.4 s</td></tr>
+<tr><td>radial treemap, ring first, 10 parts</td><td>14.4 s</td><td>5.4 s</td></tr>
 </table>
-<p>The radial treemap is slow when it makes ring cuts, which buffer the outline repeatedly.</p>
+<p>Shapes: ring cuts change by 0.00 % of the region (median). <code>shrink</code> stops anywhere within its <code>tol</code> of 1 %, so thin shells move: a median of 0.4 % of the region changes part with 3 parts, 2.6 % with 10. The worst area error is 0.5 % and 0.8 % of the region, about as before (0.5 % and 0.7 %).</p>
+<div class="figure">
+<img src="inset.png" alt="Shrink and radial treemaps before and after on Illinois, Michigan and Florida">
+<p class="caption">Shrink and radial treemaps before and after on Illinois, Michigan and Florida</p>
+</div>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
