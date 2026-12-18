@@ -20,13 +20,13 @@ Cartograms do not change, and landmark positions are identical to `main`, so the
 
 ```python
 result = create_flow_cartogram(states, "Population", landmarks={"cities": cities, "airports": airports})
-result.get_landmarks()["cities"]  # GeoDataFrame with the index and columns of `cities`
+result.landmarks["cities"]        # GeoDataFrame with the index and columns of `cities`
 ```
 
 ```python
 # a set whose name starts with an underscore is not kept in the flow history
 result = create_flow_cartogram(states, "Population", landmarks={"cities": cities, "_counties": counties})
-result.get_landmarks()["_counties"]     # in the returned state
+result.landmarks["_counties"]           # in the returned state
 list(result.get_landmarks(iteration=5))  # ['cities'], with snapshot_every=4
 ```
 
