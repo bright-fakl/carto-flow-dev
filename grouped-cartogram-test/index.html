@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #333: &quot;Grouped cartograms and subdivision: test implementation&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #333: &quot;Grouped cartograms and subdivision: test implementation&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>nested, cartograms</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/333">https://github.com/bright-fakl/carto-flow/pull/333</a></dd>
+<dt>Branch</dt><dd>feat/grouped-cartogram</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-18</dd>
+<dt>Before</dt><dd>&quot;<code>create_nested_cartogram</code> runs a list of steps.&quot;</dd>
+<dt>After</dt><dd>&quot;<code>create_grouped_cartogram</code> moves members along with any of four group cartograms; <code>subdivide</code> fills the shapes.&quot;</dd>
+<dt>Inputs</dt><dd>The 217 counties of the nine Northeast states by population, in an equal-area projection, with two user points. The middle level of the three-level case is two census divisions.</dd>
+</dl>
+<p class="desc">The proposed two functions on counties in states, with every group cartogram, both fills and three levels.</p>
+<div class="figure">
+<img src="maps.png" alt="Maps of the Northeast: the input; counties moved with flow, Voronoi, symbol and non-contiguous state cartograms; the states filled with Voronoi cells and with a treemap split; and three levels.">
+<p class="caption">Maps of the Northeast: the input; counties moved with flow, Voronoi, symbol and non-contiguous state cartograms; the states filled with Voronoi cells and with a treemap split; and three levels.</p>
+</div>
+<p>Test implementation of the <a href="https://bright-fakl.github.io/carto-flow-dev/grouped-cartogram-proposal/">proposal</a>. The plan works for all four group cartograms, both fills, three levels and input in geographic coordinates.</p>
+<table>
+<tr><th>Group cartogram</th><th>Voronoi fill, largest area error</th><th>Treemap fill, largest area error</th></tr>
+<tr><td>Flow</td><td>0.6 %</td><td>0.0 %</td></tr>
+<tr><td>Voronoi</td><td>0.4 %</td><td>0.0 %</td></tr>
+<tr><td>Symbol (circles)</td><td>0.5 %</td><td>0.0 %</td></tr>
+<tr><td>Non-contiguous</td><td>1.9 %</td><td>11.6 %</td></tr>
+</table>
+<p>The errors are of each county&#x27;s share of its state.</p>
+<h2>Found while testing</h2>
+<ul><li><strong>The landmark mesh guard is required.</strong> Without it, moving the user&#x27;s points after a Voronoi fill used more than 5 GB of memory. The branch takes the guard from pull request 331. The guard falls back to another placement without a warning.</li><li><strong>A Voronoi fill does not keep counties where they were.</strong> The moved counties only give the starting positions, and the relaxation moves them. A user&#x27;s point stays with its county, so it can move far inside the state (the star in New York).</li><li><strong>The treemap fill ignores positions.</strong> It splits in the order of the rows, so neighboring counties need not end up next to each other.</li><li><strong>The non-contiguous case is less exact.</strong> The shapes keep all their islands, and both fills miss more there (up to 2.8 % of a shape uncovered or outside).</li><li><strong>The cartogram object is edited.</strong> Its landmarks are replaced by the user&#x27;s rows. The named landmark sets in the proposal would remove this step.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
