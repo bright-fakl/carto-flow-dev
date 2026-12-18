@@ -97,22 +97,16 @@ With two columns in `by`, the lower ones are dissolved at the start and carried 
 
 ## Landmarks API
 
-Under discussion; not implemented. Today every cartogram takes one GeoDataFrame of landmarks, so the wrapper concatenates members and user landmarks and splits them again.
+`landmarks` is a dict of named GeoDataFrames and nothing else, and the result has the same names ([report](https://bright-fakl.github.io/carto-flow-dev/named-landmarks/), PR 334).
 
 ```python
 result = create_flow_cartogram(states, "pop", landmarks={"cities": cities, "_members": counties})
-result.landmarks["cities"]
+result.get_landmarks()["cities"]
 ```
 
-- **A dict of named sets.** Each set has its own geometry types and columns and comes back under its name. One GeoDataFrame is still accepted and returns one GeoDataFrame.
-- **Names with a leading underscore are transient.** A flow cartogram does not record them in its snapshots; only the final positions are kept. They are not plotted unless asked for. This saves memory for member polygons, which have many vertices.
-- **For the wrapper** the members become `"_members"`: no concatenation, no splitting by position, and no editing of the returned cartogram.
-- **The same dict** would be accepted by `compact_coverage`, `explode_geodataframe` and `subdivide`.
-
-To decide:
-- **Underscore or explicit option.** The alternative is `LandmarkSet(counties, history=False)`. It is clearer and could set history, plotting and saving separately, at the cost of a new class. The underscore is enough if one property is all that is needed.
-- **Saved files.** Named sets change the file format; files with a single set must still load.
-- **Animations** can only show sets that are recorded.
+- **One form.** A function that accepted a single table as well would force every caller that adds landmarks of its own to treat the two cases differently.
+- **Names with a leading underscore are transient.** A flow cartogram keeps them in the input and the returned state only.
+- **For the wrapper** the members are one more set: no concatenation, no splitting by position, and no editing of the returned cartogram. The wrapper reserves the names it adds.
 
 ## Open questions
 
