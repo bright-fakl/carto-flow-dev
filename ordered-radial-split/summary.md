@@ -1,6 +1,6 @@
 ---
-title: Splits that keep the arrangement of the parts, and radial slices
-description: split(..., positions=) orders a treemap by where the parts are; strategy="radial" cuts slices around the centroid.
+title: Splits that keep the arrangement of the parts, radial slices and radial treemaps
+description: split(..., positions=) orders a treemap by where the parts are; new strategies radial and radial_treemap.
 kind: pr
 pr: 337
 url: https://github.com/bright-fakl/carto-flow/pull/337
@@ -10,7 +10,7 @@ branch: feat/ordered-radial-split
 base: main
 date: 2026-12-18
 before: A treemap split groups the parts by the order of the rows
-after: With positions the parts stay on the side of each other that their points are; a radial strategy
+after: With positions the parts stay on the side of each other that their points are; radial and radial treemap strategies
 inputs: Counties of Washington (39), Illinois (102) and Georgia (159), sized by population, filling the state outline
 ---
 
@@ -46,32 +46,54 @@ Colors show where a county is in the input.
 A neighbor direction off by 90° is what a random arrangement gives. Areas are within 0.0001 % of their targets.
 With 100 or more parts, many radial slices are very thin.
 
-## Radial treemap (prototype, not in this pull request)
+## Radial treemap
 
-A treemap in polar form: each step cuts either by angle (two sectors) or by ring (an inner and an outer part),
-whichever side of the piece is longer. Rings are made either by shrinking the outline inward, as `shrink` does,
-or by scaling it toward the center.
-
-![Radial treemap with rings by shrinking and by scaling for three states](radial_treemap.png)
-
-| State | Rings by | Neighbor direction off by | Neighbors sharing a border | Counties in several pieces |
-|---|---|---|---|---|
-| Washington | shrinking | 48° | 59 % | 8 |
-| Washington | scaling | 47° | 54 % | 6 |
-| Illinois | shrinking | 40° | 51 % | 7 |
-| Illinois | scaling | 36° | 60 % | 56 |
-| Georgia | shrinking | 66° | 44 % | 5 |
-| Georgia | scaling | 67° | 47 % | 27 |
-
-Cutting step of the prototype:
+A treemap in polar form: each cut divides a piece by angle (two sectors) or by ring (what lies deeper inside the
+outline than some distance, and the rest).
 
 ```python
-by_angle = angular_width * mean_radius >= radial_depth
-ordered = members sorted by bearing (angle cut) or by distance from the center (ring cut)
-first_half, second_half = ordered split at half the total size
-if by_angle:
-    first = piece ∩ sector(start, a)          # a solved for the area of first_half
-else:
-    first = piece ∩ shape.buffer(-depth)      # depth solved for the area of first_half
-second = piece - first
+split(shape, fractions, strategy="radial_treemap", first_cut="angle", cuts="shape")
+# first_cut: "angle" or "ring"
+# cuts: "shape"      by angle if the piece is at least as long along the circle as it is deep
+#       "alternate"  angle and ring in turn
+#       "positions"  along the direction, angle or distance from the center, in which the points differ more
 ```
+
+### Few parts, without positions
+
+Parts are numbered in the order of the fractions.
+
+![Splits of three states into 2, 3, 4 and 6 parts with treemap, radial and four radial treemap variants](few.png)
+
+With many small parts the rings get thin; with a few parts they do not.
+
+### Counties, with positions
+
+First cut by angle:
+
+![Radial treemap of counties, first cut by angle](rt_first_angle.png)
+
+First cut by ring:
+
+![Radial treemap of counties, first cut by ring](rt_first_ring.png)
+
+| State | Cuts | First cut | Neighbor direction off by | Neighbors sharing a border | Counties in several pieces |
+|---|---|---|---|---|---|
+| Washington | shape | angle | 45° | 47 % | 7 |
+| Washington | positions | angle | 40° | 57 % | 8 |
+| Washington | alternate | angle | 62° | 44 % | 11 |
+| Washington | shape | ring | 54° | 49 % | 19 |
+| Washington | positions | ring | 52° | 57 % | 14 |
+| Washington | alternate | ring | 78° | 40 % | 17 |
+| Illinois | shape | angle | 42° | 47 % | 8 |
+| Illinois | positions | angle | 37° | 63 % | 13 |
+| Illinois | alternate | angle | 66° | 55 % | 7 |
+| Illinois | shape | ring | 56° | 47 % | 3 |
+| Illinois | positions | ring | 51° | 60 % | 8 |
+| Illinois | alternate | ring | 62° | 48 % | 5 |
+| Georgia | shape | angle | 42° | 48 % | 10 |
+| Georgia | positions | angle | 45° | 59 % | 12 |
+| Georgia | alternate | angle | 48° | 47 % | 4 |
+| Georgia | shape | ring | 40° | 42 % | 5 |
+| Georgia | positions | ring | 43° | 59 % | 4 |
+| Georgia | alternate | ring | 52° | 42 % | 11 |
