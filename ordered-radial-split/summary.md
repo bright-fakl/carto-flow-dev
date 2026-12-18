@@ -97,3 +97,28 @@ First cut by ring:
 | Georgia | shape | ring | 40° | 42 % | 5 |
 | Georgia | positions | ring | 43° | 59 % | 4 |
 | Georgia | alternate | ring | 52° | 42 % | 11 |
+
+## Gallery example
+
+The tutorial has a matching step.
+
+![Illinois split as a treemap, radial slices and two radial treemaps](gallery.png)
+
+![The same shape with the parts arranged like four points](gallery_positions.png)
+
+With the default rule for the cuts, the radial treemap equals the radial slices on this elongated shape, so the
+example uses `cuts="alternate"`.
+
+## Runtime
+
+Benchmark `test_split_strategy_runtime`: the 49 state shapes, all together, on one machine.
+
+| Strategy | 3 parts | 10 parts |
+|---|---|---|
+| treemap | 0.25 s | 0.76 s |
+| sequential | 0.31 s | 1.06 s |
+| radial treemap | 0.41 s | 19.7 s |
+| radial | 0.50 s | 2.0 s |
+| radial treemap, ring first | 4.6 s | 14.5 s |
+
+The radial treemap is slow when it makes ring cuts, which buffer the outline repeatedly.
