@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #337: Splits that keep the arrangement of the parts, and radial slices</title>
+<title>PR #337: Splits that keep the arrangement of the parts, radial slices and radial treemaps</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #337: Splits that keep the arrangement of the parts, and radial slices</h1>
+<h1>PR #337: Splits that keep the arrangement of the parts, radial slices and radial treemaps</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -85,10 +85,10 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-18</dd>
 <dt>Before</dt><dd>A treemap split groups the parts by the order of the rows</dd>
-<dt>After</dt><dd>With positions the parts stay on the side of each other that their points are; a radial strategy</dd>
+<dt>After</dt><dd>With positions the parts stay on the side of each other that their points are; radial and radial treemap strategies</dd>
 <dt>Inputs</dt><dd>Counties of Washington (39), Illinois (102) and Georgia (159), sized by population, filling the state outline</dd>
 </dl>
-<p class="desc">split(..., positions=) orders a treemap by where the parts are; strategy=&quot;radial&quot; cuts slices around the centroid.</p>
+<p class="desc">split(..., positions=) orders a treemap by where the parts are; new strategies radial and radial_treemap.</p>
 <h2>Use</h2>
 <pre><code># one point per county, here inside the county on the map
 points = counties.geometry.representative_point()
@@ -115,30 +115,52 @@ split(state_outline, fractions, strategy=&quot;radial&quot;, positions=points.va
 <tr><td>Georgia</td><td>radial, positions</td><td>47°</td><td>13 %</td><td>10</td></tr>
 </table>
 <p>A neighbor direction off by 90° is what a random arrangement gives. Areas are within 0.0001 % of their targets. With 100 or more parts, many radial slices are very thin.</p>
-<h2>Radial treemap (prototype, not in this pull request)</h2>
-<p>A treemap in polar form: each step cuts either by angle (two sectors) or by ring (an inner and an outer part), whichever side of the piece is longer. Rings are made either by shrinking the outline inward, as <code>shrink</code> does, or by scaling it toward the center.</p>
+<h2>Radial treemap</h2>
+<p>A treemap in polar form: each cut divides a piece by angle (two sectors) or by ring (what lies deeper inside the outline than some distance, and the rest).</p>
+<pre><code>split(shape, fractions, strategy=&quot;radial_treemap&quot;, first_cut=&quot;angle&quot;, cuts=&quot;shape&quot;)
+# first_cut: &quot;angle&quot; or &quot;ring&quot;
+# cuts: &quot;shape&quot;      by angle if the piece is at least as long along the circle as it is deep
+#       &quot;alternate&quot;  angle and ring in turn
+#       &quot;positions&quot;  along the direction, angle or distance from the center, in which the points differ more</code></pre>
+<h3>Few parts, without positions</h3>
+<p>Parts are numbered in the order of the fractions.</p>
 <div class="figure">
-<img src="radial_treemap.png" alt="Radial treemap with rings by shrinking and by scaling for three states">
-<p class="caption">Radial treemap with rings by shrinking and by scaling for three states</p>
+<img src="few.png" alt="Splits of three states into 2, 3, 4 and 6 parts with treemap, radial and four radial treemap variants">
+<p class="caption">Splits of three states into 2, 3, 4 and 6 parts with treemap, radial and four radial treemap variants</p>
+</div>
+<p>With many small parts the rings get thin; with a few parts they do not.</p>
+<h3>Counties, with positions</h3>
+<p>First cut by angle:</p>
+<div class="figure">
+<img src="rt_first_angle.png" alt="Radial treemap of counties, first cut by angle">
+<p class="caption">Radial treemap of counties, first cut by angle</p>
+</div>
+<p>First cut by ring:</p>
+<div class="figure">
+<img src="rt_first_ring.png" alt="Radial treemap of counties, first cut by ring">
+<p class="caption">Radial treemap of counties, first cut by ring</p>
 </div>
 <table>
-<tr><th>State</th><th>Rings by</th><th>Neighbor direction off by</th><th>Neighbors sharing a border</th><th>Counties in several pieces</th></tr>
-<tr><td>Washington</td><td>shrinking</td><td>48°</td><td>59 %</td><td>8</td></tr>
-<tr><td>Washington</td><td>scaling</td><td>47°</td><td>54 %</td><td>6</td></tr>
-<tr><td>Illinois</td><td>shrinking</td><td>40°</td><td>51 %</td><td>7</td></tr>
-<tr><td>Illinois</td><td>scaling</td><td>36°</td><td>60 %</td><td>56</td></tr>
-<tr><td>Georgia</td><td>shrinking</td><td>66°</td><td>44 %</td><td>5</td></tr>
-<tr><td>Georgia</td><td>scaling</td><td>67°</td><td>47 %</td><td>27</td></tr>
+<tr><th>State</th><th>Cuts</th><th>First cut</th><th>Neighbor direction off by</th><th>Neighbors sharing a border</th><th>Counties in several pieces</th></tr>
+<tr><td>Washington</td><td>shape</td><td>angle</td><td>45°</td><td>47 %</td><td>7</td></tr>
+<tr><td>Washington</td><td>positions</td><td>angle</td><td>40°</td><td>57 %</td><td>8</td></tr>
+<tr><td>Washington</td><td>alternate</td><td>angle</td><td>62°</td><td>44 %</td><td>11</td></tr>
+<tr><td>Washington</td><td>shape</td><td>ring</td><td>54°</td><td>49 %</td><td>19</td></tr>
+<tr><td>Washington</td><td>positions</td><td>ring</td><td>52°</td><td>57 %</td><td>14</td></tr>
+<tr><td>Washington</td><td>alternate</td><td>ring</td><td>78°</td><td>40 %</td><td>17</td></tr>
+<tr><td>Illinois</td><td>shape</td><td>angle</td><td>42°</td><td>47 %</td><td>8</td></tr>
+<tr><td>Illinois</td><td>positions</td><td>angle</td><td>37°</td><td>63 %</td><td>13</td></tr>
+<tr><td>Illinois</td><td>alternate</td><td>angle</td><td>66°</td><td>55 %</td><td>7</td></tr>
+<tr><td>Illinois</td><td>shape</td><td>ring</td><td>56°</td><td>47 %</td><td>3</td></tr>
+<tr><td>Illinois</td><td>positions</td><td>ring</td><td>51°</td><td>60 %</td><td>8</td></tr>
+<tr><td>Illinois</td><td>alternate</td><td>ring</td><td>62°</td><td>48 %</td><td>5</td></tr>
+<tr><td>Georgia</td><td>shape</td><td>angle</td><td>42°</td><td>48 %</td><td>10</td></tr>
+<tr><td>Georgia</td><td>positions</td><td>angle</td><td>45°</td><td>59 %</td><td>12</td></tr>
+<tr><td>Georgia</td><td>alternate</td><td>angle</td><td>48°</td><td>47 %</td><td>4</td></tr>
+<tr><td>Georgia</td><td>shape</td><td>ring</td><td>40°</td><td>42 %</td><td>5</td></tr>
+<tr><td>Georgia</td><td>positions</td><td>ring</td><td>43°</td><td>59 %</td><td>4</td></tr>
+<tr><td>Georgia</td><td>alternate</td><td>ring</td><td>52°</td><td>42 %</td><td>11</td></tr>
 </table>
-<p>Cutting step of the prototype:</p>
-<pre><code>by_angle = angular_width * mean_radius &gt;= radial_depth
-ordered = members sorted by bearing (angle cut) or by distance from the center (ring cut)
-first_half, second_half = ordered split at half the total size
-if by_angle:
-    first = piece ∩ sector(start, a)          # a solved for the area of first_half
-else:
-    first = piece ∩ shape.buffer(-depth)      # depth solved for the area of first_half
-second = piece - first</code></pre>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
