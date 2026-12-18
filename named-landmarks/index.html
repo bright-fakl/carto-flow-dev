@@ -92,10 +92,10 @@
 <p>Cartograms do not change, and landmark positions are identical to <code>main</code>, so there are no figures.</p>
 <h2>Use</h2>
 <pre><code>result = create_flow_cartogram(states, &quot;Population&quot;, landmarks={&quot;cities&quot;: cities, &quot;airports&quot;: airports})
-result.get_landmarks()[&quot;cities&quot;]  # GeoDataFrame with the index and columns of `cities`</code></pre>
+result.landmarks[&quot;cities&quot;]        # GeoDataFrame with the index and columns of `cities`</code></pre>
 <pre><code># a set whose name starts with an underscore is not kept in the flow history
 result = create_flow_cartogram(states, &quot;Population&quot;, landmarks={&quot;cities&quot;: cities, &quot;_counties&quot;: counties})
-result.get_landmarks()[&quot;_counties&quot;]     # in the returned state
+result.landmarks[&quot;_counties&quot;]           # in the returned state
 list(result.get_landmarks(iteration=5))  # [&#x27;cities&#x27;], with snapshot_every=4</code></pre>
 <pre><code>symbols = create_symbol_cartogram(states, &quot;Population&quot;, landmarks={&quot;cities&quot;: cities})
 cells = create_voronoi_cartogram(states, weights=&quot;Population&quot;, landmarks={&quot;cities&quot;: cities})
