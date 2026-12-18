@@ -8,7 +8,7 @@ date: 2026-12-18
 inputs: No new runs. The page builds on the pair comparison of pull request 331 and the group-by-members how-to.
 ---
 
-For [issue 209](https://github.com/bright-fakl/carto-flow/issues/209). Not implemented. It would replace `create_nested_cartogram` and its `steps` list, which is merged but not released.
+For [issue 209](https://github.com/bright-fakl/carto-flow/issues/209). A [test implementation](https://bright-fakl.github.io/carto-flow-dev/grouped-cartogram-test/) exists. It would replace `create_nested_cartogram` and its `steps` list, which is merged but not released.
 
 ## Why
 
@@ -95,10 +95,28 @@ With two columns in `by`, the lower ones are dissolved at the start and carried 
 3. `subdivide` with Voronoi, then proportional.
 4. Circles inside a shape, as a separate issue.
 
+## Landmarks API
+
+Under discussion; not implemented. Today every cartogram takes one GeoDataFrame of landmarks, so the wrapper concatenates members and user landmarks and splits them again.
+
+```python
+result = create_flow_cartogram(states, "pop", landmarks={"cities": cities, "_members": counties})
+result.landmarks["cities"]
+```
+
+- **A dict of named sets.** Each set has its own geometry types and columns and comes back under its name. One GeoDataFrame is still accepted and returns one GeoDataFrame.
+- **Names with a leading underscore are transient.** A flow cartogram does not record them in its snapshots; only the final positions are kept. They are not plotted unless asked for. This saves memory for member polygons, which have many vertices.
+- **For the wrapper** the members become `"_members"`: no concatenation, no splitting by position, and no editing of the returned cartogram.
+- **The same dict** would be accepted by `compact_coverage`, `explode_geodataframe` and `subdivide`.
+
+To decide:
+- **Underscore or explicit option.** The alternative is `LandmarkSet(counties, history=False)`. It is clearer and could set history, plotting and saving separately, at the cost of a new class. The underscore is enough if one property is all that is needed.
+- **Saved files.** Named sets change the file format; files with a single set must still load.
+- **Animations** can only show sets that are recorded.
+
 ## Open questions
 
 - **Exploding circle groups.** `explode_geodataframe` takes no landmarks, so members would stay behind. Proposed: add `landmarks` to it, as `compact_coverage` has.
-- **Mixed landmark types.** One call would carry member polygons together with the user's points or polygons. Whether every cartogram accepts the mix is not checked.
-- **Accuracy of a second move.** Subdivision moves user landmarks by the outlines alone. How far that shifts points near borders is not measured.
+- **Accuracy of a second move.** Subdivision moves user landmarks by the outlines alone. A user's point follows its county, and a Voronoi fill can move the county far inside its state.
 - **Names** of the two functions and of the result.
 - **Clustered circles** (one cluster per group, no group shape drawn) need circle fill followed by an explode by group. They are outside the first version.

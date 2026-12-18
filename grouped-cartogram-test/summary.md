@@ -1,0 +1,36 @@
+---
+title: "Grouped cartograms and subdivision: test implementation"
+description: The proposed two functions on counties in states, with every group cartogram, both fills and three levels.
+kind: pr
+pr: 333
+url: https://github.com/bright-fakl/carto-flow/pull/333
+topic: nested cartograms
+project: carto-flow
+branch: feat/grouped-cartogram
+base: main
+date: 2026-12-18
+before: "`create_nested_cartogram` runs a list of steps."
+after: "`create_grouped_cartogram` moves members along with any of four group cartograms; `subdivide` fills the shapes."
+inputs: The 217 counties of the nine Northeast states by population, in an equal-area projection, with two user points. The middle level of the three-level case is two census divisions.
+---
+
+![Maps of the Northeast: the input; counties moved with flow, Voronoi, symbol and non-contiguous state cartograms; the states filled with Voronoi cells and with a treemap split; and three levels.](maps.png)
+
+Test implementation of the [proposal](https://bright-fakl.github.io/carto-flow-dev/grouped-cartogram-proposal/). The plan works for all four group cartograms, both fills, three levels and input in geographic coordinates.
+
+| Group cartogram | Voronoi fill, largest area error | Treemap fill, largest area error |
+|---|---|---|
+| Flow | 0.6 % | 0.0 % |
+| Voronoi | 0.4 % | 0.0 % |
+| Symbol (circles) | 0.5 % | 0.0 % |
+| Non-contiguous | 1.9 % | 11.6 % |
+
+The errors are of each county's share of its state.
+
+## Found while testing
+
+- **The landmark mesh guard is required.** Without it, moving the user's points after a Voronoi fill used more than 5 GB of memory. The branch takes the guard from pull request 331. The guard falls back to another placement without a warning.
+- **A Voronoi fill does not keep counties where they were.** The moved counties only give the starting positions, and the relaxation moves them. A user's point stays with its county, so it can move far inside the state (the star in New York).
+- **The treemap fill ignores positions.** It splits in the order of the rows, so neighboring counties need not end up next to each other.
+- **The non-contiguous case is less exact.** The shapes keep all their islands, and both fills miss more there (up to 2.8 % of a shape uncovered or outside).
+- **The cartogram object is edited.** Its landmarks are replaced by the user's rows. The named landmark sets in the proposal would remove this step.
