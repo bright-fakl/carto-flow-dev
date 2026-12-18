@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Proposal: grouped cartograms and subdivision&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Proposal: grouped cartograms and subdivision&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>nested, cartograms</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Created</dt><dd>2026-12-18</dd>
+<dt>Inputs</dt><dd>No new runs. The page builds on the pair comparison of pull request 331 and the group-by-members how-to.</dd>
+</dl>
+<p class="desc">Two functions in place of a nested-cartogram pipeline. One runs any cartogram on groups and moves their members along; one fills each shape with its members.</p>
+<p>For <a href="https://github.com/bright-fakl/carto-flow/issues/209">issue 209</a>. Not implemented. It would replace <code>create_nested_cartogram</code> and its <code>steps</code> list, which is merged but not released.</p>
+<h2>Why</h2>
+<p>A list of steps implies that every sequence gives a meaningful map. Many of the <a href="https://bright-fakl.github.io/carto-flow-dev/nested-cartogram-pairs/">pairs</a> run but read poorly, and most of the design questions came from supporting arbitrary sequences. The work that is tedious to do by hand is narrower: preparing group data with members that move along, and filling shapes with their members.</p>
+<h2>Grouped cartogram</h2>
+<pre><code>result = create_grouped_cartogram(&quot;flow&quot;, counties, by=&quot;State Name&quot;, size=&quot;Population&quot;,
+                                  landmarks=cities, options=...)
+result.cartogram   # the object the cartogram function returns
+result.groups      # one row per state: shape and size
+result.members     # the counties, moved with their state
+result.landmarks   # the user&#x27;s own landmarks, moved</code></pre>
+<ol><li>Dissolve the members to group shapes and sum <code>size</code> per group, or read it from a <code>data</code> table with one row per group.</li><li>Check that every member has a group and every size is valid.</li><li>Call the cartogram function once, with the members as landmarks. Other arguments pass through unchanged.</li><li>Return the groups and the moved members with their original columns and index.</li></ol>
+<p>It does not add steps, repair results or change defaults. Separating overlapping shapes and compaction stay separate calls by the user.</p>
+<h3>User landmarks</h3>
+<p>The function needs <code>landmarks</code> for the members, and a user can pass landmarks of their own.</p>
+<ul><li>Both sets go into one call, concatenated, and are split again by position. No column is added, so user columns cannot collide.</li><li><code>result.landmarks</code> holds only the user&#x27;s rows, with their columns and index.</li><li><code>result.cartogram</code> must show only the user&#x27;s rows too, or plotting and saving it would include the members. The function sets its landmarks to the user&#x27;s rows. For a flow cartogram this applies to every stored snapshot.</li></ul>
+<p>The alternative is named landmark sets in every cartogram function. That is a larger API change for the same result.</p>
+<h3>Differences between the cartogram functions</h3>
+<table>
+<tr><th>Cartogram</th><th>Size argument</th><th>Takes landmarks</th><th>Moved landmarks</th></tr>
+<tr><td>Flow</td><td><code>column</code></td><td>yes</td><td><code>get_landmarks()</code></td></tr>
+<tr><td>Voronoi</td><td><code>weights</code></td><td>yes</td><td><code>.landmarks</code></td></tr>
+<tr><td>Symbol</td><td><code>size</code></td><td>yes</td><td><code>.landmarks</code></td></tr>
+<tr><td>Non-contiguous</td><td><code>column</code></td><td>no</td><td>none</td></tr>
+</table>
+<p>To add:</p>
+<ul><li><code>landmarks</code> for non-contiguous cartograms: each landmark is scaled about the same center and by the same factor as the region it lies in (the part, with <code>multipart=&quot;parts&quot;</code>).</li><li><code>.landmarks</code> on flow and non-contiguous results.</li></ul>
+<h2>Subdivision</h2>
+<pre><code>members, landmarks = subdivide(result.groups, result.members, by=&quot;State Name&quot;, size=&quot;Population&quot;,
+                               method=&quot;voronoi&quot;, landmarks=result.landmarks)</code></pre>
+<p>Each parent shape is filled with its children. The positions of the moved children start the fill. The output has the form of the input, so it can be the parents of the next call. Landmarks are moved from the old child outlines into the new shapes.</p>
+<table>
+<tr><th><code>method</code></th><th>Fill</th><th>State</th></tr>
+<tr><td><code>&quot;voronoi&quot;</code></td><td>Weighted Voronoi cartogram with the parent as <code>boundary</code></td><td>the existing function covers it</td></tr>
+<tr><td><code>&quot;proportional&quot;</code></td><td>Treemap split of the parent with <code>split(..., strategy=&quot;treemap&quot;)</code></td><td>the existing function covers it, not tried per group</td></tr>
+<tr><td>circles</td><td>Circles packed inside the parent</td><td>not possible yet: the packing does not keep circles inside <code>boundary</code>, and their total area is about that of the parent</td></tr>
+</table>
+<p>A flow cartogram needs no subdivision: morph the lowest level and dissolve upward (<a href="https://bright-fakl.github.io/carto-flow-dev/size-groups-by-members/">how-to</a>).</p>
+<h2>Three levels</h2>
+<pre><code>result = create_grouped_cartogram(&quot;circles&quot;, counties, by=[&quot;Region&quot;, &quot;State Name&quot;], size=&quot;Population&quot;)
+states, counties_moved = subdivide(result.groups, result.states, by=&quot;Region&quot;, size=&quot;Population&quot;,
+                                   landmarks=result.members)
+filled, _ = subdivide(states, counties_moved, by=&quot;State Name&quot;, size=&quot;Population&quot;)</code></pre>
+<p>With two columns in <code>by</code>, the lower ones are dissolved at the start and carried as landmarks together with the members. The name under which the result holds an intermediate level (<code>result.states</code> above) is open.</p>
+<h2>What changes in the existing work</h2>
+<ul><li><code>create_nested_cartogram</code>, <code>Level</code>, <code>Explode</code> and <code>Compact</code> (pull request 325) are removed before 3.0.0.</li><li>Pull request 331 is closed. Its landmark mesh guard and the parts of its tests that apply move to the new work.</li></ul>
+<h2>Order of work</h2>
+<ol><li>Landmarks for non-contiguous cartograms, and <code>.landmarks</code> on all results.</li><li><code>create_grouped_cartogram</code>.</li><li><code>subdivide</code> with Voronoi, then proportional.</li><li>Circles inside a shape, as a separate issue.</li></ol>
+<h2>Open questions</h2>
+<ul><li><strong>Exploding circle groups.</strong> <code>explode_geodataframe</code> takes no landmarks, so members would stay behind. Proposed: add <code>landmarks</code> to it, as <code>compact_coverage</code> has.</li><li><strong>Mixed landmark types.</strong> One call would carry member polygons together with the user&#x27;s points or polygons. Whether every cartogram accepts the mix is not checked.</li><li><strong>Accuracy of a second move.</strong> Subdivision moves user landmarks by the outlines alone. How far that shifts points near borders is not measured.</li><li><strong>Names</strong> of the two functions and of the result.</li><li><strong>Clustered circles</strong> (one cluster per group, no group shape drawn) need circle fill followed by an explode by group. They are outside the first version.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
