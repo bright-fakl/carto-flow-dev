@@ -161,6 +161,28 @@ split(state_outline, fractions, strategy=&quot;radial&quot;, positions=points.va
 <tr><td>Georgia</td><td>positions</td><td>ring</td><td>43°</td><td>59 %</td><td>4</td></tr>
 <tr><td>Georgia</td><td>alternate</td><td>ring</td><td>52°</td><td>42 %</td><td>11</td></tr>
 </table>
+<h2>Gallery example</h2>
+<p>The tutorial has a matching step.</p>
+<div class="figure">
+<img src="gallery.png" alt="Illinois split as a treemap, radial slices and two radial treemaps">
+<p class="caption">Illinois split as a treemap, radial slices and two radial treemaps</p>
+</div>
+<div class="figure">
+<img src="gallery_positions.png" alt="The same shape with the parts arranged like four points">
+<p class="caption">The same shape with the parts arranged like four points</p>
+</div>
+<p>With the default rule for the cuts, the radial treemap equals the radial slices on this elongated shape, so the example uses <code>cuts=&quot;alternate&quot;</code>.</p>
+<h2>Runtime</h2>
+<p>Benchmark <code>test_split_strategy_runtime</code>: the 49 state shapes, all together, on one machine.</p>
+<table>
+<tr><th>Strategy</th><th>3 parts</th><th>10 parts</th></tr>
+<tr><td>treemap</td><td>0.25 s</td><td>0.76 s</td></tr>
+<tr><td>sequential</td><td>0.31 s</td><td>1.06 s</td></tr>
+<tr><td>radial treemap</td><td>0.41 s</td><td>19.7 s</td></tr>
+<tr><td>radial</td><td>0.50 s</td><td>2.0 s</td></tr>
+<tr><td>radial treemap, ring first</td><td>4.6 s</td><td>14.5 s</td></tr>
+</table>
+<p>The radial treemap is slow when it makes ring cuts, which buffer the outline repeatedly.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
