@@ -1,0 +1,133 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #335: Flow cartogram region areas with compiled code</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #335: Flow cartogram region areas with compiled code</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, cartogram, performance</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/335">https://github.com/bright-fakl/carto-flow/pull/335</a></dd>
+<dt>Branch</dt><dd>perf/serial-area-kernel</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-18</dd>
+<dt>Before</dt><dd>Areas of all regions computed in a Python loop, once per iteration</dd>
+<dt>After</dt><dd>Areas computed by the ring kernel compiled without threads</dd>
+<dt>Inputs</dt><dd>49 US states (grid 512), 3,108 US counties (grid 1024)</dd>
+</dl>
+<p class="desc">A Python loop in the flow iteration is replaced by the existing ring kernel; about 10 to 14 % shorter runs, identical coordinates.</p>
+<p>No figures: the output coordinates are identical (difference 0 on both inputs).</p>
+<h2>Run time</h2>
+<p>Medians of repeated runs that alternate old and new in one process, 2 numba threads.</p>
+<table>
+<tr><th>Input</th><th>Before</th><th>After</th><th>Saving</th></tr>
+<tr><td>49 states, grid 512</td><td>0.57 s</td><td>0.51 s</td><td>10 %</td></tr>
+<tr><td>3,108 counties, grid 1024</td><td>6.83 s</td><td>5.89 s</td><td>14 %</td></tr>
+</table>
+<h2>Area computation alone, per call</h2>
+<table>
+<tr><th>Variant</th><th>States</th><th>Counties</th></tr>
+<tr><td>Python loop (before)</td><td>0.32 ms</td><td>1.91 ms</td></tr>
+<tr><td>Compiled, serial (after)</td><td>0.05 ms</td><td>0.30 ms</td></tr>
+<tr><td>Compiled, parallel, 2 threads (not used)</td><td>0.04 ms</td><td>0.17 ms</td></tr>
+</table>
+<h2>Code</h2>
+<pre><code># geo_utils/geometry.py
+_compute_complex_polygon_areas_serial = jit(nopython=True, parallel=False, fastmath=True, cache=True)(
+    compute_complex_polygon_areas_numba.py_func
+)
+
+
+def _compute_areas_sequential(self) -&gt; np.ndarray:
+    areas = np.zeros(self._n_geometries, dtype=np.float64)
+    if len(self.ring_info) &gt; 0:
+        areas[self.polygon_indices] = _compute_complex_polygon_areas_serial(self.coords, self.ring_info)
+    return areas</code></pre>
+<h2>Seen while checking</h2>
+<p>With <code>validity=&quot;repair-quadtree&quot;</code> on the states, identical runs after other cartograms in the same process ended with 50,860, 50,831 and 50,832 vertices, using the code from before this change. In a fresh process with that run alone, old and new code gave the same 50,788 vertices and the same coordinates.</p>
+<h2>Further candidates, not implemented</h2>
+<p>Counties run, about 5.9 s after this change; times measured on the single steps.</p>
+<table>
+<tr><th>Change</th><th>Now</th><th>Then</th><th>Saving</th><th>Results</th></tr>
+<tr><td>Vectorized <code>shapely.is_empty</code> in the exact density field</td><td>7.1 ms per call</td><td>0.05 ms</td><td>about 0.35 s (6 %)</td><td>identical</td></tr>
+<tr><td>Precomputed k-space factor in the velocity solver</td><td>9.7 ms per call</td><td>2.5 ms</td><td>about 0.36 s (6 %)</td><td>differ by rounding</td></tr>
+<tr><td>Move each shared vertex once</td><td>0.67 s per run</td><td>about half</td><td>about 0.3 s at most (5 %)</td><td>identical</td></tr>
+</table>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
