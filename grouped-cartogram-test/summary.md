@@ -27,6 +27,45 @@ Test implementation of the [proposal](https://bright-fakl.github.io/carto-flow-d
 
 The errors are of each county's share of its state.
 
+## Code
+
+Representative cases of the figure. The blocks share the data prepared at the top, and need the branch of pull request 333.
+
+```python
+import geopandas as gpd
+from carto_flow import create_grouped_cartogram, subdivide
+from carto_flow.data import load_us_census
+from carto_flow.geo_utils import densify_coverage
+
+counties = load_us_census(level="county", population=True)
+counties = counties[counties.Region == "Northeast"].reset_index(drop=True).to_crs(5070)
+counties = densify_coverage(counties, max_segment_length=5_000)
+points = counties.loc[[counties.Population.idxmax(), counties.area.idxmax()]].representative_point()
+cities = gpd.GeoDataFrame(geometry=points.values, crs=counties.crs)
+
+# states as a flow cartogram, counties and cities moved along
+result = create_grouped_cartogram("flow", counties, by="State Name", size="Population", landmarks=cities)
+result.groups, result.members, result.landmarks
+
+# circle states, filled with Voronoi counties
+result = create_grouped_cartogram("symbol", counties, by="State Name", size="Population", landmarks=cities)
+filled, moved = subdivide(result.groups, result.members, by="State Name", size="Population",
+                          landmarks=result.landmarks)
+
+# Voronoi states, split into counties as a treemap
+result = create_grouped_cartogram("voronoi", counties, by="State Name", size="Population")
+filled, _ = subdivide(result.groups, result.members, by="State Name", size="Population",
+                      method="proportional")
+
+# three levels: divisions, states, counties
+middle = counties["State Name"].isin(["New York", "New Jersey", "Pennsylvania"])
+counties["Division"] = middle.map({True: "Middle Atlantic", False: "New England"})
+result = create_grouped_cartogram("voronoi", counties, by=["Division", "State Name"], size="Population")
+states, moved_counties = subdivide(result.groups, result.levels["State Name"], by="Division",
+                                   size="Population", landmarks=result.members)
+filled, _ = subdivide(states, moved_counties, by="State Name", size="Population")
+```
+
 ## Found while testing
 
 - **The landmark mesh guard is required.** Without it, moving the user's points after a Voronoi fill used more than 5 GB of memory. The branch takes the guard from pull request 331. The guard falls back to another placement without a warning.
