@@ -221,6 +221,26 @@ mean = np.average(distance_along_edge, weights=around)    # edges toward the cen
 <img src="shape_rule.png" alt="The states that changed most, before and after, at 10 parts and by county">
 <p class="caption">The states that changed most, before and after, at 10 parts and by county</p>
 </div>
+<h2>Wedge areas from the edges, ring buffers near the piece</h2>
+<p>The angle searches no longer intersect the shape with a sector on every step: each edge of the outline spans a triangle with the center, and a ray cuts off the same share of the triangle as of the edge. Ring cuts buffer only the part of the outline within reach of the piece.</p>
+<pre><code>area = sum(triangle * share_of_edge_inside_wedge)                              # all edges at once, with NumPy
+near = outline.intersection(shapely.box(x0 - 1.1*d, y0 - 1.1*d, x1 + 1.1*d, y1 + 1.1*d))   # bounds of the piece
+core = near.buffer(-d)</code></pre>
+<p>States divided by their counties (48 states, 3,107 counties):</p>
+<table>
+<tr><th>Case</th><th>Before</th><th>After</th></tr>
+<tr><td>radial with positions</td><td>34 s</td><td>11 s</td></tr>
+<tr><td>radial treemap</td><td>33 s</td><td>13–15 s</td></tr>
+<tr><td>radial treemap with positions</td><td>63 s</td><td>22–25 s</td></tr>
+<tr><td>radial treemap, cuts by positions</td><td>54 s</td><td>18 s</td></tr>
+<tr><td>radial treemap, ring first</td><td>31 s</td><td>12–14 s</td></tr>
+</table>
+<p>Both changes give the same layouts as before, to within 0.03 % of a state.</p>
+<p>An intersection can leave a sliver of about 1e-17 of a region. The <code>&quot;shape&quot;</code> rule measured the depth of a piece out to such a sliver, so rounding decided the cut. Slivers are dropped now. This changes 12 to 18 of the 48 county layouts of the radial treemap, by up to 19 % of a state; the state-level layouts do not change.</p>
+<div class="figure">
+<img src="slivers.png" alt="The county layouts that changed most with the slivers dropped">
+<p class="caption">The county layouts that changed most with the slivers dropped</p>
+</div>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
