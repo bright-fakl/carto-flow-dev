@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #343: Runnable docstring examples</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #343: Runnable docstring examples</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>documentation</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/343">https://github.com/bright-fakl/carto-flow/pull/343</a></dd>
+<dt>Branch</dt><dd>docs/runnable-docstrings</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-19</dd>
+<dt>Before</dt><dd>115 of 146 examples outside proportional_cartogram fail</dd>
+<dt>After</dt><dd>all 146 pass</dd>
+<dt>Inputs</dt><dd>docstrings of src/carto_flow</dd>
+</dl>
+<p class="desc">The examples in the docstrings run with pytest --doctest-modules.</p>
+<pre><code>pytest --doctest-modules src/carto_flow</code></pre>
+<p>No figures: no library code changes.</p>
+<h2>Errors in the documentation</h2>
+<table>
+<tr><th>documented</th><th>correct</th></tr>
+<tr><td><code>from carto_flow import create_voronoi_cartogram</code></td><td><code>from carto_flow.voronoi_cartogram import ...</code></td></tr>
+<tr><td><code>from carto_flow.grid import Grid</code></td><td><code>from carto_flow.flow_cartogram.grid import Grid</code></td></tr>
+<tr><td><code>MorphOptions(save_history=True)</code></td><td><code>MorphOptions(snapshot_every=1)</code></td></tr>
+<tr><td><code>MorphOptions.preset_quality()</code></td><td><code>MorphOptions.preset_high_quality()</code></td></tr>
+<tr><td><code>opts.with_options(dt=0.1)</code></td><td><code>opts.copy_with(dt=0.1)</code></td></tr>
+<tr><td><code>plot_convergence(cartogram.snapshots)</code></td><td><code>plot_convergence(cartogram)</code></td></tr>
+<tr><td>grid shape <code>(64, 51)</code></td><td><code>(51, 64)</code>: rows, columns</td></tr>
+</table>
+<h2>How an example gets its data</h2>
+<p>An example states only what it is about. The root <code>conftest.py</code> makes the names it starts from, for example:</p>
+<pre><code>&gt;&gt;&gt; df = comparison.to_dataframe()                     # comparison: made by conftest.py
+&gt;&gt;&gt; _ = df.nlargest(5, &#x27;displacement&#x27;)                 # _ = : the value is not part of the example
+&gt;&gt;&gt; save_animation(anim, &quot;morph.gif&quot;)  # doctest: +SKIP</code></pre>
+<p>CI does not run the docstring examples. The nine failing examples of <code>proportional_cartogram</code> are fixed in PR 342.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
