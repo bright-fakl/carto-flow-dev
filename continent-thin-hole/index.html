@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #347: Thin holes no longer lose a region in projected computations</title>
+<title>PR #347: Projecting without rounding, so that no region turns into a line</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #347: Thin holes no longer lose a region in projected computations</h1>
+<h1>PR #347: Projecting without rounding, so that no region turns into a line</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -90,13 +90,22 @@
 </dl>
 <p class="desc">Voronoi cartogram of the continents raised AttributeError in an equal-area projection</p>
 <h2>Cause</h2>
-<p>The dissolved Africa has a hole of 4.6e-6 m². Rounding to the 1 m grid used for regions split at longitude 180 collapses it to two points, and <code>shapely.segmentize</code> then returns the outer ring as a <code>LinearRing</code>. Africa&#x27;s mainland became a line, the union of the regions a <code>GeometryCollection</code> with no boundary.</p>
-<pre><code>def _snap_to_grid(geometries, grid):
-    geometries = np.asarray(geometries, dtype=object)
-    snapped = shapely.transform(geometries, lambda coordinates: np.round(coordinates / grid) * grid)
-    broken = shapely.is_valid(geometries) &amp; ~shapely.is_valid(snapped)
-    snapped[broken] = shapely.make_valid(snapped[broken], method=&quot;structure&quot;, keep_collapsed=False)
-    return snapped</code></pre>
+<p>The dissolved Africa has a triangular hole 15 km long and less than a nanometer wide, left over from floating-point arithmetic in the dissolve. Projected coordinates were rounded to 1 mm, and to 1 m when any region was split at longitude 180. Rounding left the hole with two points, and <code>shapely.segmentize</code> then returned the outer ring as a line.</p>
+<h2>Fix</h2>
+<p>No rounding. Vertices added along a shared edge are computed from the same end in both directions:</p>
+<pre><code>backwards = (start[:, 0] &gt; end[:, 0]) | ((start[:, 0] == end[:, 0]) &amp; (start[:, 1] &gt; end[:, 1]))
+first = np.where(backwards[:, None], end, start)
+last = np.where(backwards[:, None], start, end)</code></pre>
+<p>A region split at longitude 180 is joined only where the projection puts both sides in the same place. Both sides get the same vertices before projecting.</p>
+<h2>Compared with main</h2>
+<p>Countries, continents and US states in EPSG:8857, 6933, 5070 and auto:</p>
+<table>
+<tr><th></th><th>main</th><th>branch</th></tr>
+<tr><td>World countries, rows with mismatched borders</td><td>9 to 11</td><td>3</td></tr>
+<tr><td>Europe, rows with mismatched borders</td><td>0 to 3</td><td>0</td></tr>
+<tr><td>Dissolved continents, regions losing area</td><td>1</td><td>0</td></tr>
+</table>
+<p>The differences in borders are millimeters to meters and not visible at map scale, so there are no figures of them.</p>
 <h2>Regions as computed on</h2>
 <p>Black lines are the input outline. Before, only Madagascar is left of Africa.</p>
 <div class="figure">
@@ -115,7 +124,7 @@
 <p class="caption">fig_noncontiguous.png</p>
 </div>
 <h2>Not covered</h2>
-<ul><li>Flow, symbol and pre-morphed Voronoi cartograms of these continents in EPSG:8857 raise because results reach beyond the outline of the map (also on main with the hole removed by hand).</li><li>The 1 m grid can turn a sub-meter gap between regions into an overlap warning (Africa and Asia here).</li></ul>
+<ul><li>The reprojection itself can close the same hole (continents in EPSG:5070, sphere mode); see PR 349.</li><li>The sphere mode&#x27;s local projection still rounds a region split at longitude 180 to 1 m.</li><li>Flow, symbol and pre-morphed Voronoi cartograms of these continents in EPSG:8857 raise because results reach beyond the outline of the map.</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
