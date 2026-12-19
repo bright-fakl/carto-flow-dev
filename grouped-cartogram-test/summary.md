@@ -70,7 +70,7 @@ filled, _ = subdivide(states, moved_counties["counties"], by="State Name", size=
 
 - **The landmark mesh guard is required.** Without it, moving the user's points after a Voronoi fill used more than 5 GB of memory. The branch takes the guard from pull request 331. The guard falls back to another placement without a warning.
 - **A Voronoi fill does not keep counties where they were.** The moved counties only give the starting positions, and the relaxation moves them. A user's point stays with its county, so it can move far inside the state (the star in New York).
-- **The treemap fill ignores positions.** It splits in the order of the rows, so neighboring counties need not end up next to each other.
+- **The treemap fill ignores positions by default.** It splits in the order of the rows; see `by_position` below.
 - **The non-contiguous case is less exact.** The shapes keep all their islands, and both fills miss more there (up to 2.8 % of a shape uncovered or outside).
 - **The cartogram object is edited.** Its landmarks are replaced by the user's sets.
 
@@ -79,3 +79,27 @@ filled, _ = subdivide(states, moved_counties["counties"], by="State Name", size=
 The branch is rebased on main with the split changes and the named landmarks: `landmarks` is a dict of named GeoDataFrames in both functions, the non-contiguous cartogram and `explode_geodataframe`. The errors in the table are unchanged. The figure was made before the rebase.
 
 Pull request 331 is superseded by this one; its landmark mesh guard is included.
+
+## Arranging the children by position
+
+`subdivide(..., method="proportional", by_position=True)` passes a point inside each child to `split`. It is off by
+default. A county's color says where it is in its state.
+
+![Three rows: the input counties, the fill in row order and the fill by position, for a treemap in the input states, a treemap in flow cartogram states, and a radial treemap in the input states.](by_position.png)
+
+| Fill | Order | Neighbor pairs kept | Median compactness | Largest area error |
+|---|---|---|---|---|
+| Input states, treemap | rows | 19 % | 0.58 | 0.0 % |
+| Input states, treemap | position | 56 % | 0.69 | 0.0 % |
+| Flow states, treemap | rows | 18 % | 0.59 | 0.0 % |
+| Flow states, treemap | position | 53 % | 0.69 | 0.0 % |
+| Input states, radial treemap | rows | 22 % | 0.25 | 0.0 % |
+| Input states, radial treemap | position | 50 % | 0.22 | 0.0 % |
+
+Neighbor pairs kept: of the pairs of counties of one state that are within 100 m of each other in the input, the share
+that still are. Compactness is 4π area / perimeter². With many children the radial treemap makes thin rings either way.
+
+```python
+filled, _ = subdivide(result.groups, result.members, by="State Name", size="Population",
+                      method="proportional", by_position=True)
+```
