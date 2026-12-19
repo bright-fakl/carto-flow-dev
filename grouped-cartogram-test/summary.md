@@ -1,6 +1,6 @@
 ---
-title: "Grouped cartograms and subdivision: test implementation"
-description: The proposed two functions on counties in states, with every group cartogram, both fills and three levels.
+title: "Grouped cartograms and subdivision"
+description: The two functions on counties in states, with every group cartogram, both fills and three levels.
 kind: pr
 pr: 333
 url: https://github.com/bright-fakl/carto-flow/pull/333
@@ -16,7 +16,7 @@ inputs: The 217 counties of the nine Northeast states by population, in an equal
 
 ![Maps of the Northeast: the input; counties moved with flow, Voronoi, symbol and non-contiguous state cartograms; the states filled with Voronoi cells and with a treemap split; and three levels.](maps.png)
 
-Test implementation of the [proposal](https://bright-fakl.github.io/carto-flow-dev/grouped-cartogram-proposal/). The plan works for all four group cartograms, both fills, three levels and input in geographic coordinates.
+Implementation of the [proposal](https://bright-fakl.github.io/carto-flow-dev/grouped-cartogram-proposal/). The plan works for all four group cartograms, both fills, three levels and input in geographic coordinates.
 
 | Group cartogram | Voronoi fill, largest area error | Treemap fill, largest area error |
 |---|---|---|
@@ -103,3 +103,14 @@ that still are. Compactness is 4π area / perimeter². With many children the ra
 filled, _ = subdivide(result.groups, result.members, by="State Name", size="Population",
                       method="proportional", by_position=True)
 ```
+
+## Ready for review
+
+The pull request replaces `create_nested_cartogram` (not released) and adds a how-to, a gallery example, reference pages
+and the changelog entry.
+
+On the sphere only the flow method works, because the members move along as landmarks
+([issue 324](https://github.com/bright-fakl/carto-flow/issues/324) for symbol and Voronoi; non-contiguous cartograms do
+not support them there either). An equal-area `projection=` avoids the sphere. Testing on world countries also found two
+failures that happen on main too: the Voronoi cartogram of the dissolved continents raises `AttributeError`, and the
+non-contiguous cartogram can return a shape with a degenerate ring that `split` cannot cut.
