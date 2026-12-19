@@ -137,3 +137,33 @@ shells move: a median of 0.4 % of the region changes part with 3 parts, 2.6 % wi
 and 0.8 % of the region, about as before (0.5 % and 0.7 %).
 
 ![Shrink and radial treemaps before and after on Illinois, Michigan and Florida](inset.png)
+
+## States divided by their counties
+
+One part per county, with the county population shares; 48 states, 3,107 counties.
+
+| Case | Before | After |
+|---|---|---|
+| treemap with positions | 2.8 s | 2.8 s |
+| radial with positions | 66 s | 34 s |
+| radial treemap | 190 s | 33 s |
+| radial treemap with positions | not measured | 63 s |
+| radial treemap, cuts by positions | not measured | 54 s |
+| radial treemap, ring first | not measured | 31 s |
+
+Two changes: the angle searches stop at an area tolerance and start from the areas already known, and ring cuts
+buffer an outline simplified by at most 1/300 of the region's size (`shrink` stays on the full outline).
+
+```python
+source = geom.simplify(min(size / 300, width / 5))    # ring cuts only
+core = source.buffer(-width)
+```
+
+![Radial slices and radial treemaps of Texas, Georgia and Michigan by county, before and after](counties.png)
+
+Radial slices are unchanged. Radial treemaps are mostly the same, with some pieces swapped in a few states (up to
+30 % of a state's area). The `"shape"` rule for the cuts judges a piece by where its vertices are: adding vertices
+to the same state outlines alone changes the layout by more than 1 % in 3 of 49 states, by up to 15 %.
+
+Fixed as well: a treemap with a whole group of zero shares divided by zero, and a list with a single share failed
+with the radial strategies.
