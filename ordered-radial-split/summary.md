@@ -183,3 +183,33 @@ change from the previous rule: 10 of 49 states at 10 parts (by up to 16 % of a s
 county (by up to 51 %). Splits into 3 parts are unchanged, and so is the run time.
 
 ![The states that changed most, before and after, at 10 parts and by county](shape_rule.png)
+
+## Wedge areas from the edges, ring buffers near the piece
+
+The angle searches no longer intersect the shape with a sector on every step: each edge of the outline spans a
+triangle with the center, and a ray cuts off the same share of the triangle as of the edge. Ring cuts buffer only
+the part of the outline within reach of the piece.
+
+```python
+area = sum(triangle * share_of_edge_inside_wedge)                              # all edges at once, with NumPy
+near = outline.intersection(shapely.box(x0 - 1.1*d, y0 - 1.1*d, x1 + 1.1*d, y1 + 1.1*d))   # bounds of the piece
+core = near.buffer(-d)
+```
+
+States divided by their counties (48 states, 3,107 counties):
+
+| Case | Before | After |
+|---|---|---|
+| radial with positions | 34 s | 11 s |
+| radial treemap | 33 s | 13–15 s |
+| radial treemap with positions | 63 s | 22–25 s |
+| radial treemap, cuts by positions | 54 s | 18 s |
+| radial treemap, ring first | 31 s | 12–14 s |
+
+Both changes give the same layouts as before, to within 0.03 % of a state.
+
+An intersection can leave a sliver of about 1e-17 of a region. The `"shape"` rule measured the depth of a piece out
+to such a sliver, so rounding decided the cut. Slivers are dropped now. This changes 12 to 18 of the 48 county
+layouts of the radial treemap, by up to 19 % of a state; the state-level layouts do not change.
+
+![The county layouts that changed most with the slivers dropped](slivers.png)
