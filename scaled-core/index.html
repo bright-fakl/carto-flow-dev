@@ -128,6 +128,12 @@ point = v[k] + (area - cumulated[k]) / triangles[k] * (w[k] - v[k])</code></pre>
 <tr><td>300 qualifying counties</td><td>1.15 s</td><td>0.28 s</td></tr>
 </table>
 <p>The parts agree with the previous ones to within 3e-8 of the shape&#x27;s area. 3 of 49 states and 795 of 3108 counties qualify. <code>radial_treemap</code> does not use this path.</p>
+<h2>Rings at once</h2>
+<p>For a shape with an incircle, <code>shrink</code> builds the core and all shells in one step, without peeling or <code>difference</code>:</p>
+<pre><code>factors = np.sqrt(np.cumsum(fractions))  # core first
+rings = [center + f * (outline - center) for f in factors]
+parts = [Polygon(rings[0])] + [Polygon(outer, [inner[::-1]]) for inner, outer in zip(rings, rings[1:])]</code></pre>
+<p>A 64-vertex circle: 0.48 to 0.36 ms for three parts, 1.19 to 0.57 ms for ten. The parts agree with the peeled ones.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
