@@ -192,6 +192,26 @@ core = geom.buffer(-d)                                      # then secant steps 
 <img src="inset.png" alt="Shrink and radial treemaps before and after on Illinois, Michigan and Florida">
 <p class="caption">Shrink and radial treemaps before and after on Illinois, Michigan and Florida</p>
 </div>
+<h2>States divided by their counties</h2>
+<p>One part per county, with the county population shares; 48 states, 3,107 counties.</p>
+<table>
+<tr><th>Case</th><th>Before</th><th>After</th></tr>
+<tr><td>treemap with positions</td><td>2.8 s</td><td>2.8 s</td></tr>
+<tr><td>radial with positions</td><td>66 s</td><td>34 s</td></tr>
+<tr><td>radial treemap</td><td>190 s</td><td>33 s</td></tr>
+<tr><td>radial treemap with positions</td><td>not measured</td><td>63 s</td></tr>
+<tr><td>radial treemap, cuts by positions</td><td>not measured</td><td>54 s</td></tr>
+<tr><td>radial treemap, ring first</td><td>not measured</td><td>31 s</td></tr>
+</table>
+<p>Two changes: the angle searches stop at an area tolerance and start from the areas already known, and ring cuts buffer an outline simplified by at most 1/300 of the region&#x27;s size (<code>shrink</code> stays on the full outline).</p>
+<pre><code>source = geom.simplify(min(size / 300, width / 5))    # ring cuts only
+core = source.buffer(-width)</code></pre>
+<div class="figure">
+<img src="counties.png" alt="Radial slices and radial treemaps of Texas, Georgia and Michigan by county, before and after">
+<p class="caption">Radial slices and radial treemaps of Texas, Georgia and Michigan by county, before and after</p>
+</div>
+<p>Radial slices are unchanged. Radial treemaps are mostly the same, with some pieces swapped in a few states (up to 30 % of a state&#x27;s area). The <code>&quot;shape&quot;</code> rule for the cuts judges a piece by where its vertices are: adding vertices to the same state outlines alone changes the layout by more than 1 % in 3 of 49 states, by up to 15 %.</p>
+<p>Fixed as well: a treemap with a whole group of zero shares divided by zero, and a list with a single share failed with the radial strategies.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
