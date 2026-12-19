@@ -107,7 +107,7 @@
 <pre><code>&gt;&gt;&gt; df = comparison.to_dataframe()                     # comparison: made by conftest.py
 &gt;&gt;&gt; _ = df.nlargest(5, &#x27;displacement&#x27;)                 # _ = : the value is not part of the example
 &gt;&gt;&gt; save_animation(anim, &quot;morph.gif&quot;)  # doctest: +SKIP</code></pre>
-<p>CI does not run the docstring examples. The nine failing examples of <code>proportional_cartogram</code> are fixed in PR 342.</p>
+<p>A CI job, <code>docstring-examples</code>, runs them on Python 3.12. The nine failing examples of <code>proportional_cartogram</code> are fixed in PR 342, so the job fails until PR 342 is on main.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
