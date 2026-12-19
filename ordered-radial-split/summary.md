@@ -213,3 +213,21 @@ to such a sliver, so rounding decided the cut. Slivers are dropped now. This cha
 layouts of the radial treemap, by up to 19 % of a state; the state-level layouts do not change.
 
 ![The county layouts that changed most with the slivers dropped](slivers.png)
+
+## Area accuracy, and a fix for thin rings
+
+Checking every case for area errors showed one ring 39 % off its target (one county of 3,107). The ring was thinner
+than the detail removed by simplifying the outline, so no width could reach the target. Such cuts now use the full
+outline:
+
+```python
+if abs(error) <= tolerance and width >= 2 * detail:   # detail: the simplification
+    return core
+return search(self.geom)                              # the full outline
+```
+
+After the fix every part of the radial and radial treemap splits is within 0.013 % of its own target area (worst
+case), and every shell step of `shrink` is within its `tol` of 1 % (worst 0.997 %).
+
+Further speed ideas measured on the four states with most counties: reusing the simplified outline between cuts saves
+nothing, and a stopping tolerance 1000 times looser saves 15 % at errors of over 2 %.
