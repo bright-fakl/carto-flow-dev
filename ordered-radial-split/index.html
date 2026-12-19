@@ -212,6 +212,15 @@ core = source.buffer(-width)</code></pre>
 </div>
 <p>Radial slices are unchanged. Radial treemaps are mostly the same, with some pieces swapped in a few states (up to 30 % of a state&#x27;s area). The <code>&quot;shape&quot;</code> rule for the cuts judges a piece by where its vertices are: adding vertices to the same state outlines alone changes the layout by more than 1 % in 3 of 49 states, by up to 15 %.</p>
 <p>Fixed as well: a treemap with a whole group of zero shares divided by zero, and a list with a single share failed with the radial strategies.</p>
+<h2>The shape rule no longer depends on the vertices</h2>
+<p>The rule compares how long a piece is around the center with how deep it is. It measured both at the vertices. It now weighs every edge of the outline by how far it runs around the center:</p>
+<pre><code>around = np.abs(cross(middle - center, end - start)) / np.hypot(*(middle - center).T)
+mean = np.average(distance_along_edge, weights=around)    # edges toward the center count for nothing</code></pre>
+<p>Adding vertices to the state outlines now changes none of the 49 layouts (before: 3, by up to 15 %). Layouts do change from the previous rule: 10 of 49 states at 10 parts (by up to 16 % of a state), and 31 of 48 states split by county (by up to 51 %). Splits into 3 parts are unchanged, and so is the run time.</p>
+<div class="figure">
+<img src="shape_rule.png" alt="The states that changed most, before and after, at 10 parts and by county">
+<p class="caption">The states that changed most, before and after, at 10 parts and by county</p>
+</div>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
