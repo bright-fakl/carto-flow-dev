@@ -79,11 +79,12 @@
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>nested, cartograms</dd>
-<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Status</dt><dd><span class="status done">closed</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/331">https://github.com/bright-fakl/carto-flow/pull/331</a></dd>
 <dt>Branch</dt><dd>feat/nested-top-down</dd>
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-16</dd>
+<dt>Closed</dt><dd>2026-12-19 02:44</dd>
 <dt>Before</dt><dd>&quot;<code>create_nested_cartogram</code> supports Voronoi levels only.&quot;</dd>
 <dt>After</dt><dd>Group levels can be Voronoi, circles, tiles or flow, and member levels also non-contiguous. All 20 pairs run. Explode and Compact act on one level.</dd>
 <dt>Inputs</dt><dd>The 217 counties of the nine Northeast states by population, and 148 world countries with more than 2 million people, grouped by continent, in an equal-area projection.</dd>
@@ -111,6 +112,8 @@
 <p class="caption">Four maps of the world: continents as Voronoi, circles and flow with Voronoi countries, and Voronoi continents with circle countries.</p>
 </div>
 <p>The same code runs on a different hierarchy. Circle continents with Voronoi countries reach a maximum country error of 0.9 %. Voronoi countries reach 24.8 % (Voronoi continents) and 557 % (flow continents); these are the weighted Voronoi area failure on the smallest countries (issue 326, <a href="https://github.com/bright-fakl/carto-flow/pull/329">PR 329</a>), not a property of the nesting. Without the 2 million people filter, the full set of 175 countries spans eight orders of magnitude in population and the Voronoi solve does not converge.</p>
+<h2>Superseded</h2>
+<p>PR 331 is superseded by <a href="https://github.com/bright-fakl/carto-flow/pull/333">PR 333</a> and closed. The landmark mesh guard is carried over.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

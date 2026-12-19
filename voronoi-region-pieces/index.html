@@ -111,6 +111,8 @@
 <p>Rows are landmasses of countries (parts of at least 5 % of the country area, smaller parts joined to the nearest one), weights are the square root of their areas; orange marks the 6 countries with several rows. All 45 cities inside the input rows end in the cell of the row that contained them, with and without premorph. Without premorph the row areas are within 0.04 % of their weights. With premorph the mean error is 4.6 %, which is the same without <code>region_by</code> (it comes from the premorph and the generator anchor, not from the regions).</p>
 <h2>Contiguity with <code>group_by</code></h2>
 <p>With <code>group_by</code> the repair counts the rows of a region as connected to each other. A test with four cells in a row, where the pieces of each region lie at the two ends, is left in place with <code>region_by</code> and permuted without it. On the US states grouped by census region, the groups are contiguous at the region level with and without <code>region_by</code>, as they already are without the repair.</p>
+<h2>On hold</h2>
+<p>PR 330 is on hold: giving each separate landmass its own row did not work well with <code>premorph</code> on (Michigan).</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

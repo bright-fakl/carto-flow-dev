@@ -113,7 +113,7 @@ counties = load_us_census(level=&quot;county&quot;, population=True)
 counties = counties[counties.Region == &quot;Northeast&quot;].reset_index(drop=True).to_crs(5070)
 counties = densify_coverage(counties, max_segment_length=5_000)
 points = counties.loc[[counties.Population.idxmax(), counties.area.idxmax()]].representative_point()
-cities = gpd.GeoDataFrame(geometry=points.values, crs=counties.crs)
+cities = {&quot;cities&quot;: gpd.GeoDataFrame(geometry=points.values, crs=counties.crs)}
 
 # states as a flow cartogram, counties and cities moved along
 result = create_grouped_cartogram(&quot;flow&quot;, counties, by=&quot;State Name&quot;, size=&quot;Population&quot;, landmarks=cities)
@@ -134,10 +134,13 @@ middle = counties[&quot;State Name&quot;].isin([&quot;New York&quot;, &quot;New 
 counties[&quot;Division&quot;] = middle.map({True: &quot;Middle Atlantic&quot;, False: &quot;New England&quot;})
 result = create_grouped_cartogram(&quot;voronoi&quot;, counties, by=[&quot;Division&quot;, &quot;State Name&quot;], size=&quot;Population&quot;)
 states, moved_counties = subdivide(result.groups, result.levels[&quot;State Name&quot;], by=&quot;Division&quot;,
-                                   size=&quot;Population&quot;, landmarks=result.members)
-filled, _ = subdivide(states, moved_counties, by=&quot;State Name&quot;, size=&quot;Population&quot;)</code></pre>
+                                   size=&quot;Population&quot;, landmarks={&quot;counties&quot;: result.members})
+filled, _ = subdivide(states, moved_counties[&quot;counties&quot;], by=&quot;State Name&quot;, size=&quot;Population&quot;)</code></pre>
 <h2>Found while testing</h2>
-<ul><li><strong>The landmark mesh guard is required.</strong> Without it, moving the user&#x27;s points after a Voronoi fill used more than 5 GB of memory. The branch takes the guard from pull request 331. The guard falls back to another placement without a warning.</li><li><strong>A Voronoi fill does not keep counties where they were.</strong> The moved counties only give the starting positions, and the relaxation moves them. A user&#x27;s point stays with its county, so it can move far inside the state (the star in New York).</li><li><strong>The treemap fill ignores positions.</strong> It splits in the order of the rows, so neighboring counties need not end up next to each other.</li><li><strong>The non-contiguous case is less exact.</strong> The shapes keep all their islands, and both fills miss more there (up to 2.8 % of a shape uncovered or outside).</li><li><strong>The cartogram object is edited.</strong> Its landmarks are replaced by the user&#x27;s rows. The named landmark sets in the proposal would remove this step.</li></ul>
+<ul><li><strong>The landmark mesh guard is required.</strong> Without it, moving the user&#x27;s points after a Voronoi fill used more than 5 GB of memory. The branch takes the guard from pull request 331. The guard falls back to another placement without a warning.</li><li><strong>A Voronoi fill does not keep counties where they were.</strong> The moved counties only give the starting positions, and the relaxation moves them. A user&#x27;s point stays with its county, so it can move far inside the state (the star in New York).</li><li><strong>The treemap fill ignores positions.</strong> It splits in the order of the rows, so neighboring counties need not end up next to each other.</li><li><strong>The non-contiguous case is less exact.</strong> The shapes keep all their islands, and both fills miss more there (up to 2.8 % of a shape uncovered or outside).</li><li><strong>The cartogram object is edited.</strong> Its landmarks are replaced by the user&#x27;s sets.</li></ul>
+<h2>Rebased on main</h2>
+<p>The branch is rebased on main with the split changes and the named landmarks: <code>landmarks</code> is a dict of named GeoDataFrames in both functions, the non-contiguous cartogram and <code>explode_geodataframe</code>. The errors in the table are unchanged. The figure was made before the rebase.</p>
+<p>Pull request 331 is superseded by this one; its landmark mesh guard is included.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
