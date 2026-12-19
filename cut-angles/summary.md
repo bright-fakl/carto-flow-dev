@@ -26,3 +26,5 @@ neighboring parts share their edge. Alternating cuts swap between an angle and t
 0 swaps with 90 as the two names do, and 180 is the mirror image of 0.
 
 With `"vertical"` and `"horizontal"` the parts are identical to those of PR 341.
+
+The gallery example "Ways to Split a Region" shows strips and treemaps at 0, 30 and 60 degrees.
