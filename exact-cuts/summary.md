@@ -35,4 +35,4 @@ def area_below(c):  # sum over the sides of the integral of min(x, c) dy
 | Circles, strips | 0.19 s | 0.19 s | 9e-4 | 1e-14 |
 | Circles, treemap | 0.17 s | 0.16 s | 9e-4 | 1e-14 |
 
-`tol` has no effect on `split` any more. A share below 0.1 % of the piece that is cut is still rounded up to 0.1 %.
+`split` has no `tol` argument any more. A share below 0.1 % of the piece that is cut now gets its own area: a share of 0.001 % got 0.1 % before.
