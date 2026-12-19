@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #333: &quot;Grouped cartograms and subdivision: test implementation&quot;</title>
+<title>PR #333: &quot;Grouped cartograms and subdivision&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #333: &quot;Grouped cartograms and subdivision: test implementation&quot;</h1>
+<h1>PR #333: &quot;Grouped cartograms and subdivision&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -88,12 +88,12 @@
 <dt>After</dt><dd>&quot;<code>create_grouped_cartogram</code> moves members along with any of four group cartograms; <code>subdivide</code> fills the shapes.&quot;</dd>
 <dt>Inputs</dt><dd>The 217 counties of the nine Northeast states by population, in an equal-area projection, with two user points. The middle level of the three-level case is two census divisions.</dd>
 </dl>
-<p class="desc">The proposed two functions on counties in states, with every group cartogram, both fills and three levels.</p>
+<p class="desc">The two functions on counties in states, with every group cartogram, both fills and three levels.</p>
 <div class="figure">
 <img src="maps.png" alt="Maps of the Northeast: the input; counties moved with flow, Voronoi, symbol and non-contiguous state cartograms; the states filled with Voronoi cells and with a treemap split; and three levels.">
 <p class="caption">Maps of the Northeast: the input; counties moved with flow, Voronoi, symbol and non-contiguous state cartograms; the states filled with Voronoi cells and with a treemap split; and three levels.</p>
 </div>
-<p>Test implementation of the <a href="https://bright-fakl.github.io/carto-flow-dev/grouped-cartogram-proposal/">proposal</a>. The plan works for all four group cartograms, both fills, three levels and input in geographic coordinates.</p>
+<p>Implementation of the <a href="https://bright-fakl.github.io/carto-flow-dev/grouped-cartogram-proposal/">proposal</a>. The plan works for all four group cartograms, both fills, three levels and input in geographic coordinates.</p>
 <table>
 <tr><th>Group cartogram</th><th>Voronoi fill, largest area error</th><th>Treemap fill, largest area error</th></tr>
 <tr><td>Flow</td><td>0.6 %</td><td>0.0 %</td></tr>
@@ -159,6 +159,9 @@ filled, _ = subdivide(states, moved_counties[&quot;counties&quot;], by=&quot;Sta
 <p>Neighbor pairs kept: of the pairs of counties of one state that are within 100 m of each other in the input, the share that still are. Compactness is 4π area / perimeter². With many children the radial treemap makes thin rings either way.</p>
 <pre><code>filled, _ = subdivide(result.groups, result.members, by=&quot;State Name&quot;, size=&quot;Population&quot;,
                       method=&quot;proportional&quot;, by_position=True)</code></pre>
+<h2>Ready for review</h2>
+<p>The pull request replaces <code>create_nested_cartogram</code> (not released) and adds a how-to, a gallery example, reference pages and the changelog entry.</p>
+<p>On the sphere only the flow method works, because the members move along as landmarks (<a href="https://github.com/bright-fakl/carto-flow/issues/324">issue 324</a> for symbol and Voronoi; non-contiguous cartograms do not support them there either). An equal-area <code>projection=</code> avoids the sphere. Testing on world countries also found two failures that happen on main too: the Voronoi cartogram of the dissolved continents raises <code>AttributeError</code>, and the non-contiguous cartogram can return a shape with a degenerate ring that <code>split</code> cannot cut.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
