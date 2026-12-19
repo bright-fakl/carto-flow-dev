@@ -167,3 +167,19 @@ to the same state outlines alone changes the layout by more than 1 % in 3 of 49 
 
 Fixed as well: a treemap with a whole group of zero shares divided by zero, and a list with a single share failed
 with the radial strategies.
+
+## The shape rule no longer depends on the vertices
+
+The rule compares how long a piece is around the center with how deep it is. It measured both at the vertices. It now
+weighs every edge of the outline by how far it runs around the center:
+
+```python
+around = np.abs(cross(middle - center, end - start)) / np.hypot(*(middle - center).T)
+mean = np.average(distance_along_edge, weights=around)    # edges toward the center count for nothing
+```
+
+Adding vertices to the state outlines now changes none of the 49 layouts (before: 3, by up to 15 %). Layouts do
+change from the previous rule: 10 of 49 states at 10 parts (by up to 16 % of a state), and 31 of 48 states split by
+county (by up to 51 %). Splits into 3 parts are unchanged, and so is the run time.
+
+![The states that changed most, before and after, at 10 parts and by county](shape_rule.png)
