@@ -1,6 +1,6 @@
 ---
-title: Exact and faster shrink for circles, squares and hexagons
-description: Convex polygons with an incircle shrink to scaled copies, without a width search.
+title: Faster shrink and radial slices for circles, squares and other regular shapes
+description: Scaled copies for shrink and direct radial slices, chosen by a test on the geometry.
 kind: pr
 pr: 340
 url: https://github.com/bright-fakl/carto-flow/pull/340
@@ -37,25 +37,25 @@ core = affinity.scale(geom, factor, factor, origin=tuple(center))
 
 Parts differ from the previous ones by at most 0.56 % of the shape's area.
 
-## Radial slices: measured, not built
+## Radial slices
 
-Where a polygon has one ring and all of its outline faces the centroid, the area from a start ray grows edge by
-edge and linearly along each edge. The cut points then follow without a search, and a slice is the centroid plus a
-stretch of the outline, without an intersection.
+![radial slices before and after](radial.png)
 
 ```python
-triangles = (r[:-1, 0] * r[1:, 1] - r[:-1, 1] * r[1:, 0]) / 2  # r: vertices around the centroid, counterclockwise
-qualifies = np.all(triangles >= 0)
+# qualifies: one ring, and no triangle from the centroid to a side has negative area
+triangles = (v[:, 0] * w[:, 1] - v[:, 1] * w[:, 0]) / 2  # v, w: ends of the sides, counterclockwise
 cumulated = np.concatenate([[0.0], np.cumsum(triangles)])
-k = np.searchsorted(cumulated, target, side="right") - 1
-point = r[k] + (target - cumulated[k]) / triangles[k] * (r[k + 1] - r[k])
+
+# the point up to which the area from the first vertex is `area`
+k = np.searchsorted(cumulated, area, side="right") - 1
+point = v[k] + (area - cumulated[k]) / triangles[k] * (w[k] - v[k])
 ```
 
-| Shape, parts | Current | Prototype |
+| `split(strategy="radial")`, five parts | Before | After |
 |---|---|---|
-| Circle, 3 / 10 | 1.6 / 3.9 ms | 0.24 / 0.56 ms |
-| Hexagon, 3 / 10 | 1.9 / 5.6 ms | 0.23 / 0.54 ms |
-| Square, 3 / 10 | 1.8 / 6.8 ms | 0.23 / 0.54 ms |
-| 300 qualifying counties, 3 | 644 ms | 71 ms |
+| 49 circles | 0.12 s | 0.04 s |
+| 49 hexagons | 0.22 s | 0.04 s |
+| 300 qualifying counties | 1.15 s | 0.28 s |
 
-The slices agree with the current ones to about 4e-8 of the area. 3 of 49 states and 795 of 3108 counties qualify.
+The parts agree with the previous ones to within 3e-8 of the shape's area. 3 of 49 states and 795 of 3108 counties
+qualify. `radial_treemap` does not use this path.
