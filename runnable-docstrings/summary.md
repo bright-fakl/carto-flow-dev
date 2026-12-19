@@ -43,4 +43,4 @@ An example states only what it is about. The root `conftest.py` makes the names 
 ```
 
 A CI job, `docstring-examples`, runs them on Python 3.12. The nine failing examples of `proportional_cartogram` are fixed
-in PR 342, so the job fails until PR 342 is on main.
+in PR 342.
