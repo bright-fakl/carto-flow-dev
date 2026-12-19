@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #340: Exact and faster shrink for circles, squares and hexagons</title>
+<title>PR #340: Faster shrink and radial slices for circles, squares and other regular shapes</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #340: Exact and faster shrink for circles, squares and hexagons</h1>
+<h1>PR #340: Faster shrink and radial slices for circles, squares and other regular shapes</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -88,7 +88,7 @@
 <dt>After</dt><dd>Convex polygons with a circle touching every side are scaled about its center</dd>
 <dt>Inputs</dt><dd>Population of the 49 states as circles, squares and hexagons, three parts</dd>
 </dl>
-<p class="desc">Convex polygons with an incircle shrink to scaled copies, without a width search.</p>
+<p class="desc">Scaled copies for shrink and direct radial slices, chosen by a test on the geometry.</p>
 <div class="figure">
 <img src="compare.png" alt="shrink before and after">
 <p class="caption">shrink before and after</p>
@@ -109,21 +109,25 @@ core = affinity.scale(geom, factor, factor, origin=tuple(center))</code></pre>
 <tr><td>Hexagons</td><td>49 of 49</td><td>0.23 s</td><td>0.03 s</td><td>0.28 %</td><td>0</td></tr>
 </table>
 <p>Parts differ from the previous ones by at most 0.56 % of the shape&#x27;s area.</p>
-<h2>Radial slices: measured, not built</h2>
-<p>Where a polygon has one ring and all of its outline faces the centroid, the area from a start ray grows edge by edge and linearly along each edge. The cut points then follow without a search, and a slice is the centroid plus a stretch of the outline, without an intersection.</p>
-<pre><code>triangles = (r[:-1, 0] * r[1:, 1] - r[:-1, 1] * r[1:, 0]) / 2  # r: vertices around the centroid, counterclockwise
-qualifies = np.all(triangles &gt;= 0)
+<h2>Radial slices</h2>
+<div class="figure">
+<img src="radial.png" alt="radial slices before and after">
+<p class="caption">radial slices before and after</p>
+</div>
+<pre><code># qualifies: one ring, and no triangle from the centroid to a side has negative area
+triangles = (v[:, 0] * w[:, 1] - v[:, 1] * w[:, 0]) / 2  # v, w: ends of the sides, counterclockwise
 cumulated = np.concatenate([[0.0], np.cumsum(triangles)])
-k = np.searchsorted(cumulated, target, side=&quot;right&quot;) - 1
-point = r[k] + (target - cumulated[k]) / triangles[k] * (r[k + 1] - r[k])</code></pre>
+
+# the point up to which the area from the first vertex is `area`
+k = np.searchsorted(cumulated, area, side=&quot;right&quot;) - 1
+point = v[k] + (area - cumulated[k]) / triangles[k] * (w[k] - v[k])</code></pre>
 <table>
-<tr><th>Shape, parts</th><th>Current</th><th>Prototype</th></tr>
-<tr><td>Circle, 3 / 10</td><td>1.6 / 3.9 ms</td><td>0.24 / 0.56 ms</td></tr>
-<tr><td>Hexagon, 3 / 10</td><td>1.9 / 5.6 ms</td><td>0.23 / 0.54 ms</td></tr>
-<tr><td>Square, 3 / 10</td><td>1.8 / 6.8 ms</td><td>0.23 / 0.54 ms</td></tr>
-<tr><td>300 qualifying counties, 3</td><td>644 ms</td><td>71 ms</td></tr>
+<tr><th><code>split(strategy=&quot;radial&quot;)</code>, five parts</th><th>Before</th><th>After</th></tr>
+<tr><td>49 circles</td><td>0.12 s</td><td>0.04 s</td></tr>
+<tr><td>49 hexagons</td><td>0.22 s</td><td>0.04 s</td></tr>
+<tr><td>300 qualifying counties</td><td>1.15 s</td><td>0.28 s</td></tr>
 </table>
-<p>The slices agree with the current ones to about 4e-8 of the area. 3 of 49 states and 795 of 3108 counties qualify.</p>
+<p>The parts agree with the previous ones to within 3e-8 of the shape&#x27;s area. 3 of 49 states and 795 of 3108 counties qualify. <code>radial_treemap</code> does not use this path.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
