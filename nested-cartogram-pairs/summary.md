@@ -42,3 +42,7 @@ The middle column is what the pipeline does with `Explode()` after the member le
 ![Four maps of the world: continents as Voronoi, circles and flow with Voronoi countries, and Voronoi continents with circle countries.](world.png)
 
 The same code runs on a different hierarchy. Circle continents with Voronoi countries reach a maximum country error of 0.9 %. Voronoi countries reach 24.8 % (Voronoi continents) and 557 % (flow continents); these are the weighted Voronoi area failure on the smallest countries (issue 326, [PR 329](https://github.com/bright-fakl/carto-flow/pull/329)), not a property of the nesting. Without the 2 million people filter, the full set of 175 countries spans eight orders of magnitude in population and the Voronoi solve does not converge.
+
+## Superseded
+
+PR 331 is superseded by [PR 333](https://github.com/bright-fakl/carto-flow/pull/333) and closed. The landmark mesh guard is carried over.

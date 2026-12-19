@@ -41,7 +41,7 @@ counties = load_us_census(level="county", population=True)
 counties = counties[counties.Region == "Northeast"].reset_index(drop=True).to_crs(5070)
 counties = densify_coverage(counties, max_segment_length=5_000)
 points = counties.loc[[counties.Population.idxmax(), counties.area.idxmax()]].representative_point()
-cities = gpd.GeoDataFrame(geometry=points.values, crs=counties.crs)
+cities = {"cities": gpd.GeoDataFrame(geometry=points.values, crs=counties.crs)}
 
 # states as a flow cartogram, counties and cities moved along
 result = create_grouped_cartogram("flow", counties, by="State Name", size="Population", landmarks=cities)
@@ -62,8 +62,8 @@ middle = counties["State Name"].isin(["New York", "New Jersey", "Pennsylvania"])
 counties["Division"] = middle.map({True: "Middle Atlantic", False: "New England"})
 result = create_grouped_cartogram("voronoi", counties, by=["Division", "State Name"], size="Population")
 states, moved_counties = subdivide(result.groups, result.levels["State Name"], by="Division",
-                                   size="Population", landmarks=result.members)
-filled, _ = subdivide(states, moved_counties, by="State Name", size="Population")
+                                   size="Population", landmarks={"counties": result.members})
+filled, _ = subdivide(states, moved_counties["counties"], by="State Name", size="Population")
 ```
 
 ## Found while testing
@@ -72,4 +72,10 @@ filled, _ = subdivide(states, moved_counties, by="State Name", size="Population"
 - **A Voronoi fill does not keep counties where they were.** The moved counties only give the starting positions, and the relaxation moves them. A user's point stays with its county, so it can move far inside the state (the star in New York).
 - **The treemap fill ignores positions.** It splits in the order of the rows, so neighboring counties need not end up next to each other.
 - **The non-contiguous case is less exact.** The shapes keep all their islands, and both fills miss more there (up to 2.8 % of a shape uncovered or outside).
-- **The cartogram object is edited.** Its landmarks are replaced by the user's rows. The named landmark sets in the proposal would remove this step.
+- **The cartogram object is edited.** Its landmarks are replaced by the user's sets.
+
+## Rebased on main
+
+The branch is rebased on main with the split changes and the named landmarks: `landmarks` is a dict of named GeoDataFrames in both functions, the non-contiguous cartogram and `explode_geodataframe`. The errors in the table are unchanged. The figure was made before the rebase.
+
+Pull request 331 is superseded by this one; its landmark mesh guard is included.

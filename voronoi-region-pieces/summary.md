@@ -39,3 +39,7 @@ Rows are landmasses of countries (parts of at least 5 % of the country area, sma
 ## Contiguity with `group_by`
 
 With `group_by` the repair counts the rows of a region as connected to each other. A test with four cells in a row, where the pieces of each region lie at the two ends, is left in place with `region_by` and permuted without it. On the US states grouped by census region, the groups are contiguous at the region level with and without `region_by`, as they already are without the repair.
+
+## On hold
+
+PR 330 is on hold: giving each separate landmass its own row did not work well with `premorph` on (Michigan).
