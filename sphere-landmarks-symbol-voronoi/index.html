@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #350: Landmarks of symbol and Voronoi cartograms on the sphere</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #350: Landmarks of symbol and Voronoi cartograms on the sphere</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>sphere</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/350">https://github.com/bright-fakl/carto-flow/pull/350</a></dd>
+<dt>Branch</dt><dd>feat/sphere-landmarks-symbol-voronoi</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-19</dd>
+<dt>Before</dt><dd>both functions raised ValueError for landmarks on the sphere</dd>
+<dt>After</dt><dd>landmarks end in the cell or symbol of their region, across longitude 180 and the poles</dd>
+<dt>Inputs</dt><dd>load_world() (pop_est); US states 2020 census, as is and after a flow morph</dd>
+</dl>
+<p class="desc">landmarks= now works with projection=&quot;sphere&quot; in create_symbol_cartogram and create_voronoi_cartogram.</p>
+<h2>Method</h2>
+<p>Per region: the region and its landmarks in an equal-area projection centered on the region, the cell or symbol in one centered on the cell, the planar mapping between the two, and back. Directions are carried along the great circle between the two centers, so that they stay right at a pole.</p>
+<pre><code>result = create_voronoi_cartogram(world, weights=&quot;pop_est&quot;, landmarks={&quot;cities&quot;: cities})
+result.landmarks[&quot;cities&quot;]</code></pre>
+<h2>Figures</h2>
+<p>Dots per region: red north, blue east, green south, orange west of its middle; purple squares are polygon landmarks. There is no earlier result on the sphere to compare with, so the US figures compare with the flat computation.</p>
+<p>World, Voronoi:</p>
+<div class="figure">
+<img src="world_voronoi.png" alt="world Voronoi">
+<p class="caption">world Voronoi</p>
+</div>
+<p>World, symbols:</p>
+<div class="figure">
+<img src="world_symbol.png" alt="world symbols">
+<p class="caption">world symbols</p>
+</div>
+<p>US states, flat map and sphere:</p>
+<div class="figure">
+<img src="us.png" alt="US">
+<p class="caption">US</p>
+</div>
+<p>US states after a flow morph:</p>
+<div class="figure">
+<img src="us_morph.png" alt="US morphed">
+<p class="caption">US morphed</p>
+</div>
+<h2>Checks</h2>
+<ul><li>Every point and polygon landmark of these runs lies in the cell or symbol of its region, and every polygon is valid.</li><li>With cells equal to the regions, landmarks on main parts move by less than 1 km (north pole, split at 180, longitudes beyond 180).</li><li>A region moved over the north pole keeps the positions of its landmarks relative to its shape.</li></ul>
+<h2>Limits</h2>
+<ul><li>Landmarks of a region that covers more than half of the earth stay where they are, with a warning.</li><li>Islands under 2 % of their region are placed like the nearest point of the main part, as on the flat map.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
