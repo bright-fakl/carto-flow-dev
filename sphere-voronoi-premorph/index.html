@@ -122,6 +122,8 @@ result.premorph  # the flow cartogram on the sphere</code></pre>
 <tr><td>176 countries (no Antarctica)</td><td>1.9 % / 251 %</td><td>2.8 % / 409 %</td></tr>
 <tr><td>all 177 countries</td><td>5.3 % / 554 %</td><td>178 % / 23282 %</td></tr>
 </table>
+<h2>Convergence of the morph</h2>
+<p>A premorph whose flow cartogram does not converge warns, with the status and the remedies. With 400 iterations (the default of <code>premorph=True</code>) the morph converges for 17 Pacific countries (92 iterations), and does not for 175 countries without Antarctica; with 1500 iterations it converges after 1096 and the Voronoi mean error falls from 2.3 % to 0.5 %. With <code>prescale_components</code> it converges in 86 to 390 iterations for the three selections below.</p>
 <h2>Component scaling in the morph</h2>
 <p><code>premorph=MorphOptions(component_scaling=&quot;flow&quot;)</code> sizes separate landmasses during the morph. Mean / max area error, with otherwise the settings of <code>premorph=True</code>:</p>
 <table>
