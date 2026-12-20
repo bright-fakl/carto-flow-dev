@@ -122,6 +122,16 @@ result.premorph  # the flow cartogram on the sphere</code></pre>
 <tr><td>176 countries (no Antarctica)</td><td>1.9 % / 251 %</td><td>2.8 % / 409 %</td></tr>
 <tr><td>all 177 countries</td><td>5.3 % / 554 %</td><td>178 % / 23282 %</td></tr>
 </table>
+<h2>Component scaling in the morph</h2>
+<p><code>premorph=MorphOptions(component_scaling=&quot;flow&quot;)</code> sizes separate landmasses during the morph. Mean / max area error, with otherwise the settings of <code>premorph=True</code>:</p>
+<table>
+<tr><th>Data</th><th><code>premorph=True</code></th><th><code>&quot;prescale&quot;</code></th><th><code>&quot;flow&quot;</code></th></tr>
+<tr><td>17 Pacific countries</td><td>5.8 % / 60 %</td><td>3.9 % / 30 %</td><td>0.59 % / 4.8 %</td></tr>
+<tr><td>175 countries (without Antarctica and the French territory)</td><td>2.3 % / 160 %</td><td>2.7 % / 137 %</td><td>0.17 % / 3.0 %</td></tr>
+<tr><td>176 countries (with Antarctica)</td><td>0.79 % / 25 %</td><td>1.0 % / 52 %</td><td>9.9 % / 866 %</td></tr>
+<tr><td>all 177 countries</td><td>178 % / 23280 %</td><td>18 % / 2027 %</td><td>4.0 % / 630 %</td></tr>
+</table>
+<p>The Pacific and country selections differ from those of the tables above.</p>
 <h2>Anchor</h2>
 <table>
 <tr><th>Data, premorph</th><th>anchor 0</th><th>anchor 0.25</th></tr>
@@ -130,7 +140,7 @@ result.premorph  # the flow cartogram on the sphere</code></pre>
 <tr><td>US states</td><td>0.08 % / 0.23 %</td><td>0.04 % / 0.18 %</td></tr>
 </table>
 <h2>Limits</h2>
-<ul><li>A cell that shares no boundary with others has the area of its morphed region. The flow cartogram does not shrink a region to far below a grid cell, so small or zero-like weights on separate land (Antarctica, pop 4490) give large errors.</li><li>The morph grid covers the whole earth: for regional data pass <code>MorphOptions(grid=1024)</code>.</li><li>With 176 weighted countries many cells still lie away from their morphed regions.</li><li>A region collapsed to a point is not accepted on the sphere (already so before).</li></ul>
+<ul><li>A cell that shares no boundary with others has the area of its morphed region, and the flow cartogram does not shrink a region to far below a grid cell. The large error for all 177 countries comes from the French Southern and Antarctic Lands (population 140).</li><li>The morph grid covers the whole earth: for regional data pass <code>MorphOptions(grid=1024)</code>.</li><li>With 176 weighted countries many cells still lie away from their morphed regions.</li><li>A region collapsed to a point is not accepted on the sphere (already so before).</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
