@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #356: premorph in Voronoi cartograms on the sphere</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #356: premorph in Voronoi cartograms on the sphere</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>sphere</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/356">https://github.com/bright-fakl/carto-flow/pull/356</a></dd>
+<dt>Branch</dt><dd>feat/sphere-voronoi-premorph</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-20</dd>
+<dt>Before</dt><dd>9423c36</dd>
+<dt>After</dt><dd>77d4583</dd>
+<dt>Inputs</dt><dd>world continents, world countries, Pacific countries across longitude 180, US states, 432 congressional districts; population weights</dd>
+</dl>
+<p class="desc">premorph= works with projection=&quot;sphere&quot;; SphereBackend gets generator_anchor</p>
+<h2>What changed</h2>
+<p><code>create_voronoi_cartogram</code> accepts <code>premorph=</code> on the sphere. The flow cartogram runs on the sphere and the cells start from the morphed regions.</p>
+<pre><code>result = create_voronoi_cartogram(continents, weights=&quot;pop_est&quot;, projection=&quot;sphere&quot;, premorph=True)
+result.premorph  # the flow cartogram on the sphere</code></pre>
+<p><code>SphereBackend.generator_anchor</code> holds the generators near their starting positions (<code>None</code>: 0.25 with <code>premorph</code>, else 0), as <code>RasterBackend.generator_anchor</code> does. <code>VoronoiOptions.prescale_components</code> works through the morph. Results without <code>premorph</code> are unchanged.</p>
+<h2>Figures</h2>
+<p>Each shows the input outline, the sphere result without premorph and with <code>premorph=True</code>. The grey line in the results is the input outline.</p>
+<div class="figure">
+<img src="continents.png" alt="World continents">
+<p class="caption">World continents</p>
+</div>
+<div class="figure">
+<img src="pacific.png" alt="Pacific countries, across longitude 180">
+<p class="caption">Pacific countries, across longitude 180</p>
+</div>
+<div class="figure">
+<img src="countries.png" alt="World countries without Antarctica">
+<p class="caption">World countries without Antarctica</p>
+</div>
+<div class="figure">
+<img src="us.png" alt="US states">
+<p class="caption">US states</p>
+</div>
+<h2>Area error, mean / max</h2>
+<table>
+<tr><th>Data</th><th>without</th><th>premorph</th></tr>
+<tr><td>6 continents</td><td>118 % / 666 %</td><td>0.12 % / 0.20 %</td></tr>
+<tr><td>17 Pacific countries</td><td>47 % / 144 %</td><td>0.25 % / 1.7 %</td></tr>
+<tr><td>49 US states</td><td>0.05 % / 0.23 %</td><td>0.04 % / 0.18 %</td></tr>
+<tr><td>432 congressional districts</td><td>0.020 % / 0.21 %</td><td>0.021 % / 0.23 %</td></tr>
+<tr><td>176 countries (no Antarctica)</td><td>1.9 % / 251 %</td><td>2.8 % / 409 %</td></tr>
+<tr><td>all 177 countries</td><td>5.3 % / 554 %</td><td>178 % / 23282 %</td></tr>
+</table>
+<h2>Anchor</h2>
+<table>
+<tr><th>Data, premorph</th><th>anchor 0</th><th>anchor 0.25</th></tr>
+<tr><td>Pacific countries</td><td>2.3 % / 14 %</td><td>0.25 % / 1.7 %</td></tr>
+<tr><td>176 countries</td><td>5.8 % / 538 %</td><td>2.8 % / 409 %</td></tr>
+<tr><td>US states</td><td>0.08 % / 0.23 %</td><td>0.04 % / 0.18 %</td></tr>
+</table>
+<h2>Limits</h2>
+<ul><li>A cell that shares no boundary with others has the area of its morphed region. The flow cartogram does not shrink a region to far below a grid cell, so small or zero-like weights on separate land (Antarctica, pop 4490) give large errors.</li><li>The morph grid covers the whole earth: for regional data pass <code>MorphOptions(grid=1024)</code>.</li><li>With 176 weighted countries many cells still lie away from their morphed regions.</li><li>A region collapsed to a point is not accepted on the sphere (already so before).</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
