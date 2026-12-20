@@ -24,6 +24,9 @@ jobs:
     steps:
       - name: Check out this repository
         uses: actions/checkout@v6
+        with:
+          # A queued run would otherwise check out the commit it was triggered on, and its push would be rejected.
+          ref: main
 
       - name: Rebuild the index
         env:
