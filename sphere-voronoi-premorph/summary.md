@@ -48,6 +48,20 @@ Each shows the input outline, the sphere result without premorph and with `premo
 | 176 countries (no Antarctica) | 1.9 % / 251 % | 2.8 % / 409 % |
 | all 177 countries | 5.3 % / 554 % | 178 % / 23282 % |
 
+## Component scaling in the morph
+
+`premorph=MorphOptions(component_scaling="flow")` sizes separate landmasses during the morph. Mean / max area error,
+with otherwise the settings of `premorph=True`:
+
+| Data | `premorph=True` | `"prescale"` | `"flow"` |
+|---|---|---|---|
+| 17 Pacific countries | 5.8 % / 60 % | 3.9 % / 30 % | 0.59 % / 4.8 % |
+| 175 countries (without Antarctica and the French territory) | 2.3 % / 160 % | 2.7 % / 137 % | 0.17 % / 3.0 % |
+| 176 countries (with Antarctica) | 0.79 % / 25 % | 1.0 % / 52 % | 9.9 % / 866 % |
+| all 177 countries | 178 % / 23280 % | 18 % / 2027 % | 4.0 % / 630 % |
+
+The Pacific and country selections differ from those of the tables above.
+
 ## Anchor
 
 | Data, premorph | anchor 0 | anchor 0.25 |
@@ -58,7 +72,9 @@ Each shows the input outline, the sphere result without premorph and with `premo
 
 ## Limits
 
-- A cell that shares no boundary with others has the area of its morphed region. The flow cartogram does not shrink a region to far below a grid cell, so small or zero-like weights on separate land (Antarctica, pop 4490) give large errors.
+- A cell that shares no boundary with others has the area of its morphed region, and the flow cartogram does not
+  shrink a region to far below a grid cell. The large error for all 177 countries comes from the French Southern and
+  Antarctic Lands (population 140).
 - The morph grid covers the whole earth: for regional data pass `MorphOptions(grid=1024)`.
 - With 176 weighted countries many cells still lie away from their morphed regions.
 - A region collapsed to a point is not accepted on the sphere (already so before).
