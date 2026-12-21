@@ -1,0 +1,173 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #369: Tile solver on a lattice description</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #369: Tile solver on a lattice description</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>tile, layouts, on, the, sphere</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/369">https://github.com/bright-fakl/carto-flow/pull/369</a></dd>
+<dt>Branch</dt><dd>refactor/tile-lattice</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-21</dd>
+<dt>Before</dt><dd>origin/main</dd>
+<dt>After</dt><dd>refactor/tile-lattice</dd>
+<dt>Inputs</dt><dd>US states, Europe and world countries (bundled data); synthetic points with a boundary</dd>
+</dl>
+<p class="desc">The tile solver reads tile centers, normals, neighbors and distances from a Lattice, so that a lattice on another surface can be added without a curved branch. Planar results are bit-identical to main.</p>
+<h1>Tile solver on a lattice description</h1>
+<p>Nothing changes for users, so there are no result figures. The page shows the interface, the evidence that planar results are identical, and the run time.</p>
+<h2>Interface</h2>
+<p><code>Lattice</code> (<code>layouts/tiles/_lattice.py</code>) is what the solver sees of the tiles:</p>
+<pre><code>@dataclass(frozen=True)
+class Lattice:
+    centers: NDArray[np.float64]   # (m, 3) tile centers
+    normals: NDArray[np.float64]   # (m, 3) unit normal of the surface at each tile
+    nbrs: list[list[int]]          # neighbors of each tile
+    ahead: NDArray[np.int64]       # (m, a) tile one step along each shared direction, or -1
+
+    @classmethod
+    def planar(cls, centers, nbrs) -&gt; &quot;Lattice&quot;: ...   # z = 0, normal (0, 0, 1)
+    def squared_distance(self, points) -&gt; NDArray: ...  # (k, 3) points -&gt; (k, m)</code></pre>
+<p>The plane is the case <code>z = 0</code>, normal <code>(0, 0, 1)</code>. A lattice on another surface supplies its own centers, normals, <code>ahead</code> (one column of -1 if no direction is shared by all tiles) and distance. The only place where the surface matters in the kernel is the direction of a touching pair:</p>
+<pre><code># direction between the two tiles (d) and between the two regions (p), 3D
+n = normals[ta] + normals[tb]
+along = (p . n) / (n . n)
+p -= along * n                       # keep the part perpendicular to the normal
+cos = (d . p) / (|d| |p|)</code></pre>
+<p>For the plane <code>n = (0, 0, 2)</code> and <code>p_z = 0</code>, so <code>along = 0</code> and <code>p</code> is unchanged. The callers:</p>
+<pre><code>lattice = Lattice.planar(centers, nbrs)                      # tiles layout, once
+tile_of = assign_single(geometries, working, part, lattice, polygons, step, links, usable)
+tile_of = arrange_members(tile_of, group, links, lift(position), lattice, step)</code></pre>
+<p><code>assign_single</code> builds the costs with <code>lattice.squared_distance</code>, and <code>arrange_members</code> uses it for its displacement cost. Region positions are 3D points (<code>lift(xy)</code> pads <code>z = 0</code>). The land under each tile, coasts and the allocation still read planar geometry; they are the parts a spherical lattice replaces.</p>
+<h2>Bit-identity</h2>
+<p><code>cases.py</code> (scratch directory) runs 33 layouts on main (a copy of <code>origin/main</code> source) and on the branch and hashes the positions and scales of all transforms, the tile centers, and the WKB of all symbols (SHA-256, first 12 hex digits shown). <code>NUMBA_NUM_THREADS=1</code> for the table (the annealing runs in Python threads, and the numba kernels are not parallel, so the result is also identical with 2 threads, checked). Main was run twice with itself as a check of determinism: identical.</p>
+<table>
+<tr><th>case</th><th>regions</th><th>main</th><th>branch</th><th>identical</th></tr>
+<tr><td>us-hexagon</td><td>51</td><td><code>a13f8317f037</code></td><td><code>a13f8317f037</code></td><td>yes</td></tr>
+<tr><td>europe-hexagon</td><td>39</td><td><code>71e1518f9135</code></td><td><code>71e1518f9135</code></td><td>yes</td></tr>
+<tr><td>us-square</td><td>51</td><td><code>ccf08116a862</code></td><td><code>ccf08116a862</code></td><td>yes</td></tr>
+<tr><td>europe-square</td><td>39</td><td><code>a15ce9fd024b</code></td><td><code>a15ce9fd024b</code></td><td>yes</td></tr>
+<tr><td>us-triangle</td><td>51</td><td><code>842ea8bc450c</code></td><td><code>842ea8bc450c</code></td><td>yes</td></tr>
+<tr><td>europe-triangle</td><td>39</td><td><code>fa9d1d5bc69a</code></td><td><code>fa9d1d5bc69a</code></td><td>yes</td></tr>
+<tr><td>us-rot17-off</td><td>51</td><td><code>6c709651d0d0</code></td><td><code>6c709651d0d0</code></td><td>yes</td></tr>
+<tr><td>us-square-rot40-off</td><td>51</td><td><code>0ed24c49fd05</code></td><td><code>0ed24c49fd05</code></td><td>yes</td></tr>
+<tr><td>us-tilescale</td><td>51</td><td><code>1db983c33f5c</code></td><td><code>1db983c33f5c</code></td><td>yes</td></tr>
+<tr><td>us-separate-c0.0</td><td>51</td><td><code>a13f8317f037</code></td><td><code>a13f8317f037</code></td><td>yes</td></tr>
+<tr><td>world-separate-c0.0</td><td>176</td><td><code>95bce0a17734</code></td><td><code>95bce0a17734</code></td><td>yes</td></tr>
+<tr><td>us-separate-c0.6</td><td>51</td><td><code>a13f8317f037</code></td><td><code>a13f8317f037</code></td><td>yes</td></tr>
+<tr><td>world-separate-c0.6</td><td>176</td><td><code>1399b523781b</code></td><td><code>1399b523781b</code></td><td>yes</td></tr>
+<tr><td>us-connected-c0.0</td><td>51</td><td><code>b81064c8ca53</code></td><td><code>b81064c8ca53</code></td><td>yes</td></tr>
+<tr><td>world-connected-c0.0</td><td>176</td><td><code>faff319a381b</code></td><td><code>faff319a381b</code></td><td>yes</td></tr>
+<tr><td>us-connected-c0.6</td><td>51</td><td><code>03f1453a6130</code></td><td><code>03f1453a6130</code></td><td>yes</td></tr>
+<tr><td>world-connected-c0.6</td><td>176</td><td><code>f792c3d15184</code></td><td><code>f792c3d15184</code></td><td>yes</td></tr>
+<tr><td>us-spaced-c0.0</td><td>51</td><td><code>b79c735abda8</code></td><td><code>b79c735abda8</code></td><td>yes</td></tr>
+<tr><td>world-spaced-c0.0</td><td>176</td><td><code>d7a72db279ab</code></td><td><code>d7a72db279ab</code></td><td>yes</td></tr>
+<tr><td>us-spaced-c0.6</td><td>51</td><td><code>8241cd93f6aa</code></td><td><code>8241cd93f6aa</code></td><td>yes</td></tr>
+<tr><td>world-spaced-c0.6</td><td>176</td><td><code>99505843efd4</code></td><td><code>99505843efd4</code></td><td>yes</td></tr>
+<tr><td>world-plane</td><td>176</td><td><code>95bce0a17734</code></td><td><code>95bce0a17734</code></td><td>yes</td></tr>
+<tr><td>world-auto</td><td>176</td><td><code>95bce0a17734</code></td><td><code>95bce0a17734</code></td><td>yes</td></tr>
+<tr><td>world-hex-rot</td><td>176</td><td><code>4062abfec8e1</code></td><td><code>4062abfec8e1</code></td><td>yes</td></tr>
+<tr><td>us-tile_count</td><td>102</td><td><code>dafa000b09b7</code></td><td><code>dafa000b09b7</code></td><td>yes</td></tr>
+<tr><td>europe-tile_count</td><td>78</td><td><code>c250e4a08005</code></td><td><code>c250e4a08005</code></td><td>yes</td></tr>
+<tr><td>us-group_by</td><td>51</td><td><code>8bbe383e0299</code></td><td><code>8bbe383e0299</code></td><td>yes</td></tr>
+<tr><td>us-group_by-adj</td><td>51</td><td><code>dfdaddcef2b7</code></td><td><code>dfdaddcef2b7</code></td><td>yes</td></tr>
+<tr><td>us-adjacency</td><td>51</td><td><code>3aee3d2e1bcb</code></td><td><code>3aee3d2e1bcb</code></td><td>yes</td></tr>
+<tr><td>us-compact1</td><td>51</td><td><code>01418dff8f42</code></td><td><code>01418dff8f42</code></td><td>yes</td></tr>
+<tr><td>points-hex</td><td>14</td><td><code>925abc527357</code></td><td><code>925abc527357</code></td><td>yes</td></tr>
+<tr><td>points-square</td><td>14</td><td><code>93d747eae06b</code></td><td><code>93d747eae06b</code></td><td>yes</td></tr>
+<tr><td>points-spaced</td><td>14</td><td><code>925abc527357</code></td><td><code>925abc527357</code></td><td>yes</td></tr>
+</table>
+<p>All 33 hashes are equal, also with <code>NUMBA_NUM_THREADS=2</code> (main against branch). Cases: tilings hexagon, square, triangle on US states and Europe; <code>rotation</code>/<code>offset</code> on US and world; <code>tile_scale</code>; <code>components</code> separate/connected/spaced with <code>compactness</code> 0 and 0.6 on US and world; <code>tile_count</code>; <code>group_by</code> without and with a supplied <code>adjacency</code> (this reaches <code>arrange_members</code>); supplied <code>adjacency</code>; point input with a boundary in hexagon, square (rotated) and spaced.</p>
+<h2>Run time</h2>
+<p>Best of 5 warm runs of the whole <code>create_symbol_cartogram</code> call, alternating main and branch, <code>NUMBA_NUM_THREADS=2</code>, two rounds:</p>
+<table>
+<tr><th>input</th><th>main (s)</th><th>branch (s)</th></tr>
+<tr><td>US states</td><td>0.205 / 0.252</td><td>0.229 / 0.254</td></tr>
+<tr><td>world, hexagon</td><td>2.587 / 3.094</td><td>2.567 / 2.819</td></tr>
+<tr><td>world, square</td><td>2.543 / 2.745</td><td>2.214 / 2.476</td></tr>
+</table>
+<p>The whole 33-case run takes 46.4 s on main and 46.6 s on the branch (1 thread). No slowdown beyond the noise between rounds.</p>
+<h2>Tests</h2>
+<p>New <code>tests/test_symbol_cartogram_tiles_lattice.py</code> (planar lattice, directions, squared distance, <code>lift</code>, the cost of a touching pair on a planar lattice, and its invariance under a 3D rotation of centers, normals and positions). 538 tests of the tile, symbol, point input, tilegram and sphere layouts pass; mypy and pre-commit pass.</p>
+<h2>Not covered</h2>
+<p>No sphere, grid or option is added. The tile polygons, <code>covered_share</code>, coasts and the allocation are still planar.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
