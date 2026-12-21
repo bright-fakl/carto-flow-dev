@@ -89,6 +89,38 @@ For squares the two rules are the same. For rectangles they differ: the smaller-
 
 On US states the differences are small and go both ways. The recommendation is the scaled-offset rule, because keeping directions is the purpose of the layouts; it can cost displacement.
 
+### The three rules compared
+
+A third rule pushes a pair apart along the line through the two centers. The distance at which two boxes touch along that line is the smaller of `reach_x / |ux|` and `reach_y / |uy|`, where `u` is the unit vector between the centers; it chooses the same axis as the scaled-offset rule. The two axis rules push along one coordinate axis.
+
+Ratio 1.6, one run each (the packing layout varies by about 0.02 in adjacency and 1 degree in angle between runs of nearby spacing values). No run had overlaps and all converged. Displacement / adjacency kept / mean angle change in degrees / share of wrong directions / fill:
+
+| Rule | Europe, centroid | Europe, packing | US states, centroid | US states, packing |
+| --- | --- | --- | --- | --- |
+| smaller penetration | 0.89 / 0.51 / 21.8 / 0.128 / 0.59 | 1.46 / 0.62 / 16.7 / 0.090 / 0.64 | 0.60 / 0.41 / 18.4 / 0.083 / 0.53 | 1.00 / 0.49 / 14.1 / 0.018 / 0.54 |
+| scaled offset | 1.16 / 0.53 / 17.1 / 0.077 / 0.59 | 1.61 / 0.58 / 12.7 / 0.026 / 0.66 | 0.56 / 0.42 / 19.0 / 0.064 / 0.52 | 1.03 / 0.52 / 14.3 / 0.018 / 0.56 |
+| centroid line | 0.72 / 0.50 / 43.8 / 0.397 / 0.64 | 1.38 / 0.62 / 14.7 / 0.051 / 0.65 | 0.44 / 0.48 / 20.9 / 0.138 / 0.58 | 0.87 / 0.52 / 14.0 / 0.037 / 0.59 |
+
+With the bounding-box ratios the centroid line gives angles of 31.8 (Europe, centroid), 13.6 (Europe, packing), 20.6 (US states, centroid) and 16.2 degrees (US states, packing), against 18.6, 12.1, 14.2 and 11.5 for smaller penetration.
+
+The centroid line moves symbols least in every case and fills the map more in most. It keeps neighbor directions worse in the centroid layout, clearly so on Europe, which is the opposite of what the geometry suggests. The cause was not investigated.
+
+Packing layout, Europe:
+
+![Europe, packing layout, three rules](rules3_europe_packing.png)
+
+Centroid layout, Europe:
+
+![Europe, centroid layout, three rules](rules3_europe_centroid.png)
+
+Packing layout, US states:
+
+![US states, packing layout, three rules](rules3_us_packing.png)
+
+Centroid layout, US states:
+
+![US states, centroid layout, three rules](rules3_us_centroid.png)
+
 ### Alternative: stretch the coordinates
 
 Dividing the x coordinates by `sqrt(a)`, multiplying y by `sqrt(a)`, running the square layout and mapping back gives exact rectangles with no library change. It works for one ratio only, and in the packing layout it also stretches the isotropic attraction forces and the adjacency detection. It is not recommended as the implementation. It is a usable workaround today.
@@ -214,7 +246,7 @@ The whole prototype without tests and documentation is 263 lines added and 125 r
 ## Decisions for the user
 
 1. API: option A, B, C or D.
-2. Axis rule: scaled offset (recommended, keeps directions) or smaller penetration (moves less).
+2. Axis rule: scaled offset (recommended, keeps directions), smaller penetration (moves less) or the centroid line (moves least, directions worse in the centroid layout); whether to expose the choice as an option.
 3. Definition of `"geometry"`: bounding box of the largest polygon (recommended), whole region, or second moments; and whether to clip.
 4. Whether issue 164 ships with rectangles raising on the sphere (recommended), with oriented boxes as a later issue.
 5. Whether `"geometry"` raises for point input (recommended) or gives ratio 1.
