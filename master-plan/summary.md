@@ -27,7 +27,7 @@ State on 2026-12-14. This page lists only what is still to be done. Completed wo
 sphere follow-ups (G13 to G17), component scaling (H)
  -> symbol benchmarks, small documentation items
  -> migration guide and CHANGELOG review
- -> test audit (every test adds value or is obsolete) and documentation audit (complete and accurate against the implementation), both before the 3.0.0 release
+ -> code audit (best practices: modularity, reuse, no duplication), test audit (every test adds value or is obsolete) and documentation audit (complete and accurate against the implementation), all before the 3.0.0 release
  -> comparison run -> release 3.0.0
 ```
 
@@ -61,6 +61,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | Symbol benchmarks on `tiles` only (part of [#113](https://github.com/bright-fakl/carto-flow/issues/113)) | nothing |
 | Compaction performance page, then close [#235](https://github.com/bright-fakl/carto-flow/issues/235) | PR [264](https://github.com/bright-fakl/carto-flow/pull/264) merged; then the benchmark workflow run |
 | Migration guide and CHANGELOG review against everything merged since 3.0 work began | G13 to G17 |
+| Code audit before 3.0.0: best practices across the packages (modularity, code reuse, duplication between layouts, planar and sphere paths and the cartogram types, layering and import structure, public versus internal API, naming and consistency, dead code, size of functions and modules, error handling); findings with proposed refactors; behavior-preserving refactors verified by bit-identical results; before the test and documentation audits, since refactors change both | all feature work |
 | Test audit before 3.0.0: check every test for value (guards a behavior, would fail on a plausible regression) or obsolete (duplicates, tests of removed or internal details, tests that assert a defect); propose removals, no deletion without approval | all feature work |
 | Documentation audit before 3.0.0: completeness and accuracy against the implementation (every public function, class, option and layout documented; signatures and defaults match; examples and notebooks run; how-tos, explanations and reference pages agree with the code; CHANGELOG and migration guide agree) | all feature work |
 | Performance pages follow-up ([#113](https://github.com/bright-fakl/carto-flow/issues/113)): PR [275](https://github.com/bright-fakl/carto-flow/pull/275) (merged; one page per type, symbol, noncontiguous, dot density; [report](https://bright-fakl.github.io/carto-flow-dev/performance-pages-pr/)); sphere benchmarks merged: [310](https://github.com/bright-fakl/carto-flow/pull/310) ([report](https://bright-fakl.github.io/carto-flow-dev/sphere-benchmarks-pr/)) | the benchmark workflow run |
