@@ -60,3 +60,10 @@ Metrics (regions correct / holes / split groups): all regions get their tiles in
 24 runs (planar and sphere, with and without tile_count, rotation, compactness, planar `pre_morph=True` and `False`),
 hash of the tile outlines and assignments, `main` against this branch, 1 numba thread: all 24 hashes equal
 (`ident_main.txt`, `ident_branch.txt`).
+
+## Parity with the plane, warning, point input
+
+Both domains call `morph_pieces` (`tiles/_premorph.py`): same options, weights, `make_valid`, fallback, warnings, metric.
+The sphere differs in the input conversion (`from_plane`, crs 4326, `projection="sphere"`) only. Neither domain warns
+when the morph stops at `n_iter` without converging (status `completed`). `pre_morph` raises `ValueError` for point
+input on both domains. Identity: 24 runs equal to main after the refactor.
