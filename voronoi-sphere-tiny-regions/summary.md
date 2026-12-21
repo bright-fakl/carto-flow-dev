@@ -161,6 +161,10 @@ Cost of `test_premorph_weights_prescaling_and_auto`: 13 s on main, 54 s before; 
 
 Durations of the tests this PR adds or changes (`--durations`): tiny regions 8.9 s; premorph/prescaling/auto 3.2 s; the gradient, Laplacian, fit and group-warning tests under 0.5 s each; `test_land_that_must_change_hands...` 2.6 s. The module fixture `world` of `test_world` takes 16 s (14 s on main; its error falls from 0.17 % to 0.015 % max).
 
+## Robustness of the tiny-cell fit
+
+CI (Python 3.12) ended the 15-region case (South America, Antarctica, Southern Lands) with mean error 4.6 %, max 10.2 % and the warning about groups; the other Python versions converged. The premorph flow does not converge in 400 iterations there, so its regions, and with them the generators, differ slightly between platforms. Perturbing the generators of the local run by 1e-12 to 1e-6 (30 draws): 6 ended with one cell (target 1e-5) 9.3 % over its target; none of 30 after the change (worst 0.92 %). Cause: only cells whose area was nonlinear in the step were fitted one by one; a tiny cell has a small derivative, so the damped step (scaled by the median diagonal) barely moves it and it was never fitted. Fitting every off cell: 112 global and 9472 single evaluations on the 177 countries (126 and 6221 before), 34 s against 31 s on a loaded machine.
+
 ## Not covered
 
 - `F` is not evaluated; acceptance uses the gradient sign. The two are equivalent for a concave function, but the value was not compared along a step.
