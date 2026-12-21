@@ -148,6 +148,37 @@ def symbol_of(self, i):
 <tr><td>centroid, scaled offset</td><td>1.16 ± 0.01</td><td>0.53 ± 0.00</td><td>17.1 ± 0.0</td><td>0.077 ± 0.000</td></tr>
 </table>
 <p>On US states the differences are small and go both ways. The recommendation is the scaled-offset rule, because keeping directions is the purpose of the layouts; it can cost displacement.</p>
+<h3>The three rules compared</h3>
+<p>A third rule pushes a pair apart along the line through the two centers. The distance at which two boxes touch along that line is the smaller of <code>reach_x / |ux|</code> and <code>reach_y / |uy|</code>, where <code>u</code> is the unit vector between the centers; it chooses the same axis as the scaled-offset rule. The two axis rules push along one coordinate axis.</p>
+<p>Ratio 1.6, one run each (the packing layout varies by about 0.02 in adjacency and 1 degree in angle between runs of nearby spacing values). No run had overlaps and all converged. Displacement / adjacency kept / mean angle change in degrees / share of wrong directions / fill:</p>
+<table>
+<tr><th>Rule</th><th>Europe, centroid</th><th>Europe, packing</th><th>US states, centroid</th><th>US states, packing</th></tr>
+<tr><td>smaller penetration</td><td>0.89 / 0.51 / 21.8 / 0.128 / 0.59</td><td>1.46 / 0.62 / 16.7 / 0.090 / 0.64</td><td>0.60 / 0.41 / 18.4 / 0.083 / 0.53</td><td>1.00 / 0.49 / 14.1 / 0.018 / 0.54</td></tr>
+<tr><td>scaled offset</td><td>1.16 / 0.53 / 17.1 / 0.077 / 0.59</td><td>1.61 / 0.58 / 12.7 / 0.026 / 0.66</td><td>0.56 / 0.42 / 19.0 / 0.064 / 0.52</td><td>1.03 / 0.52 / 14.3 / 0.018 / 0.56</td></tr>
+<tr><td>centroid line</td><td>0.72 / 0.50 / 43.8 / 0.397 / 0.64</td><td>1.38 / 0.62 / 14.7 / 0.051 / 0.65</td><td>0.44 / 0.48 / 20.9 / 0.138 / 0.58</td><td>0.87 / 0.52 / 14.0 / 0.037 / 0.59</td></tr>
+</table>
+<p>With the bounding-box ratios the centroid line gives angles of 31.8 (Europe, centroid), 13.6 (Europe, packing), 20.6 (US states, centroid) and 16.2 degrees (US states, packing), against 18.6, 12.1, 14.2 and 11.5 for smaller penetration.</p>
+<p>The centroid line moves symbols least in every case and fills the map more in most. It keeps neighbor directions worse in the centroid layout, clearly so on Europe, which is the opposite of what the geometry suggests. The cause was not investigated.</p>
+<p>Packing layout, Europe:</p>
+<div class="figure">
+<img src="rules3_europe_packing.png" alt="Europe, packing layout, three rules">
+<p class="caption">Europe, packing layout, three rules</p>
+</div>
+<p>Centroid layout, Europe:</p>
+<div class="figure">
+<img src="rules3_europe_centroid.png" alt="Europe, centroid layout, three rules">
+<p class="caption">Europe, centroid layout, three rules</p>
+</div>
+<p>Packing layout, US states:</p>
+<div class="figure">
+<img src="rules3_us_packing.png" alt="US states, packing layout, three rules">
+<p class="caption">US states, packing layout, three rules</p>
+</div>
+<p>Centroid layout, US states:</p>
+<div class="figure">
+<img src="rules3_us_centroid.png" alt="US states, centroid layout, three rules">
+<p class="caption">US states, centroid layout, three rules</p>
+</div>
 <h3>Alternative: stretch the coordinates</h3>
 <p>Dividing the x coordinates by <code>sqrt(a)</code>, multiplying y by <code>sqrt(a)</code>, running the square layout and mapping back gives exact rectangles with no library change. It works for one ratio only, and in the packing layout it also stretches the isotropic attraction forces and the adjacency detection. It is not recommended as the implementation. It is a usable workaround today.</p>
 <h2>Public API</h2>
@@ -241,7 +272,7 @@ def symbol_of(self, i):
 <h2>State of the prototype</h2>
 <ul><li>Symbol, layout, square and sphere tests: 742 passed, 2 failed. Both failures call the removed private method <code>_gap_distance</code>.</li><li><code>mypy</code> reports 15 errors in the changed files (annotations were not adjusted).</li><li>Checked: serialization and save/load round trips, restyling, <code>tile_count</code>, <code>group_by</code>, point input, the sphere error.</li><li>Not done: new tests, documentation, changelog, error messages for the new option, the gallery example.</li></ul>
 <h2>Decisions for the user</h2>
-<ol><li>API: option A, B, C or D.</li><li>Axis rule: scaled offset (recommended, keeps directions) or smaller penetration (moves less).</li><li>Definition of <code>&quot;geometry&quot;</code>: bounding box of the largest polygon (recommended), whole region, or second moments; and whether to clip.</li><li>Whether issue 164 ships with rectangles raising on the sphere (recommended), with oriented boxes as a later issue.</li><li>Whether <code>&quot;geometry&quot;</code> raises for point input (recommended) or gives ratio 1.</li></ol>
+<ol><li>API: option A, B, C or D.</li><li>Axis rule: scaled offset (recommended, keeps directions), smaller penetration (moves less) or the centroid line (moves least, directions worse in the centroid layout); whether to expose the choice as an option.</li><li>Definition of <code>&quot;geometry&quot;</code>: bounding box of the largest polygon (recommended), whole region, or second moments; and whether to clip.</li><li>Whether issue 164 ships with rectangles raising on the sphere (recommended), with oriented boxes as a later issue.</li><li>Whether <code>&quot;geometry&quot;</code> raises for point input (recommended) or gives ratio 1.</li></ol>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
