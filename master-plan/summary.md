@@ -127,7 +127,9 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#346](https://github.com/bright-fakl/carto-flow/issues/346) non-contiguous cartogram can return a shape with a zero-area ring | fixed by PR 347 and by PR [352](https://github.com/bright-fakl/carto-flow/pull/352) ([report](https://bright-fakl.github.io/carto-flow-dev/world-data-snap/)) on the data side, both merged; PR 349 closed |
 | [#362](https://github.com/bright-fakl/carto-flow/issues/362) point input without Voronoi cell areas and centroids; layouts declare `point_shapes` | open; plane PR with an agent, then PR 348 is updated |
 | [PR 363](https://github.com/bright-fakl/carto-flow/pull/363) point input without Voronoi cell areas (issue 362), plane only | open; [report](https://bright-fakl.github.io/carto-flow-dev/point-shapes/); 3.10 typing fix pushed, CI rerunning; 3 decisions open |
-| [#364](https://github.com/bright-fakl/carto-flow/issues/364) shared pair geometry for centroid and packing (prerequisite for rectangles) | open |
+| [#364](https://github.com/bright-fakl/carto-flow/issues/364) shared pair geometry for centroid and packing (prerequisite for rectangles) | [PR 367](https://github.com/bright-fakl/carto-flow/pull/367) open, bit-identical for circles and squares; [report](https://bright-fakl.github.io/carto-flow-dev/pair-geometry/) |
+| [#366](https://github.com/bright-fakl/carto-flow/issues/366) tile solver on a lattice description (prerequisite for tiles on the sphere) | agent working |
+| [#357](https://github.com/bright-fakl/carto-flow/issues/357) pole vertex conversion | agent working |
 | [#365](https://github.com/bright-fakl/carto-flow/issues/365) rectangles on the sphere: oriented boxes | open, later |
 | [#361](https://github.com/bright-fakl/carto-flow/issues/361) flow cartogram does not shrink a region of tiny weight to its target | open; Antarctica stays 9.7 times its target after the morph |
 | [#357](https://github.com/bright-fakl/carto-flow/issues/357) a vertex on a pole converts to the wrong longitudes | open |
