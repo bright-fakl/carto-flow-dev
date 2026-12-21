@@ -15,7 +15,6 @@ inputs: world countries, Europe, US states with Alaska and Hawaii
 ---
 
 
-
 ## What was wrong
 
 A weighted Voronoi cartogram with the default `boundary="union"` and an outline of several landmasses missed its areas: for the world's countries 31 of 175 cells collapsed (median error 100 %), while `boundary="bbox"` converged. The same happened for Europe (median 5 %, max 508 %) and for the United States with Alaska and Hawaii (median 17 %, max 3560 %), and `premorph=True` did not fix it for the world (median 17 %). A finer raster did not help because the final cells are not read from the raster: `ClippedPowerDiagram.fit` solves the power offsets on the exact clipped cell areas, and that solve stalled.
@@ -32,19 +31,25 @@ Same inputs, main versus this branch (median / max area error in percent, empty 
 
 | Case | main | branch |
 |---|---|---|
-| world, default | 31 empty, 100 / 9.2e5, 6.8 s | 0 empty, 9.7e-9 / 0.14, 11 s |
+| world, default | 31 empty, 100 / 9.2e5, 5.5 s | 0 empty, 2e-7 / 0.05, 5.1 s |
 | world, `RasterBackend(resolution=1200)` | 24 empty, 100 / 1.0e6, 8 s | 0 empty, 9.1e-9 / 0.004, 13.5 s |
-| world, `premorph=True` | 0 empty, 16.8 / 2.6e4, 6.5 s | 0 empty, 3.2e-4 / 0.26, 8 s |
-| world, `gdp_md_est` | 9 empty, 66 / 2.9e4, 20 s | 0 empty, 6.6e-7 / 0.31, 7.7 s |
+| world, `premorph=True` | 0 empty, 16.8 / 2.6e4, 5.2 s | 0 empty, 3.2e-4 / 0.26, 4.5 s |
+| world, `gdp_md_est` | 9 empty, 66 / 2.9e4, 20 s | 0 empty, 6.6e-7 / 0.31, 2.6 s |
 | world, `AdhesiveBoundary` | 55 empty, 100 / 2.3e5, 17 s | 0 empty, 3e-5 / 0.79, 10.6 s |
-| Europe, default | 5.4 / 508, 2.6 s | 2.7e-5 / 0.58, 0.4 s |
-| Europe, `premorph=True` | 1.6 / 76, 0.3 s | 1.6e-5 / 0.49, 0.4 s |
-| US with Alaska and Hawaii | 17.4 / 3560, 6.7 s | 2.6e-4 / 0.014, 11 s |
-| US with Alaska and Hawaii, `premorph=True` | 0.034 / 9.7, 5.7 s | 2e-3 / 0.06, 3 s |
+| Europe, default | 5.4 / 508, 1.1 s | 2.7e-5 / 0.58, 0.3 s |
+| Europe, `premorph=True` | 1.6 / 76, 1.2 s | 1.6e-5 / 0.49, 0.3 s |
+| US with Alaska and Hawaii | 17.4 / 3560, 6.2 s | 2.6e-4 / 0.014, 5.4 s |
+| US with Alaska and Hawaii, `premorph=True` | 0.034 / 9.7, 4.5 s | 2e-3 / 0.06, 2.6 s |
+| world, `bbox` (converged before) | 1e-12 / 0.17, 3.6 s | 1.7e-4 / 0.71, 0.9 s |
+| 48 states, default (converged before) | 2e-6 / 0.21, 0.9 s | 2e-10 / 0.003, 1.0 s |
 
-Results that converged before stay within `area_error_tol`, not always closer to the target (the solve stops as soon as every cell is within the tolerance): world `bbox` max 0.17 -> 0.71 %, `convex_hull` 0.13 -> 0.13 %, `circle` 0.03 -> 0.59 %; six continents 0.06 -> 0.005 %; the 48 states default 0.21 -> 0.003 %, `bbox` 0.56 -> 0.21 %, `convex_hull` 0.004 -> 0.39 %, `ElasticBoundary` 0.57 -> 0.01 %; Asia, Africa, North and South America, Oceania all below 0.35 %. Run time on these cases is up to about 2 times that of main (more diagrams per fit: the line search and the revival of empty cells). 40 random connected outlines: 40 / 40 converge on both, 2.0 s versus 4.8 s in total.
+Results that converged before stay within `area_error_tol`, not always closer to the target (the solve stops as soon as every cell is within the tolerance): world `bbox` max 0.17 -> 0.71 %, `convex_hull` 0.13 -> 0.13 %, `circle` 0.03 -> 0.59 %; six continents 0.06 -> 0.005 %; the 48 states default 0.21 -> 0.003 %, `bbox` 0.56 -> 0.21 %, `convex_hull` 0.004 -> 0.39 %, `ElasticBoundary` 0.57 -> 0.01 %; Asia, Africa, North and South America, Oceania all below 0.35 %. Run time: see the table below. 40 random connected outlines: 40 / 40 converge on both, 1.9 s on main versus 3.2 s; 40 random outlines of separate parts: 1 / 40 converge on main (4.0 s), 40 / 40 on the branch (7.8 s).
 
 Tests: `tests/test_voronoi_cartogram.py` (new: the random outlines of separate parts, which fail on main; Europe by population; the dual gradient), `test_voronoi_options.py`, `test_voronoi_landmarks.py`, `test_voronoi_plot_vocabulary.py`, `test_voronoi_proportional_style.py`, `test_voronoi_sphere_input.py` and the doctests of `voronoi_cartogram` pass; mypy and pre-commit (twice) pass. One existing test, `test_prescale_is_what_fixes_the_areas`, asserted the defect (Alaska and Hawaii miss their areas without `prescale_components`); it now asserts that the areas reach `area_error_tol` without it.
+
+## Run time
+
+The time of a fit goes to clipping the cells to the outline (`shapely.intersection` against the boundary tiles, about 55 %), building the unclipped cells (about 20 %, one Python polygon per cell before) and the vertex search of the revival step. Savings that keep the computation unchanged: during the revival the trial areas are measured only for the cells being raised (one full diagram at the end instead of one per trial); the vertices for the revival level come from the boundary tiles instead of a clip to the whole outline; the unclipped cells are built in one vectorized call; the squared distances use a matrix product. The world default fit went from 9.1 s to 4.7 s (same generators). Not changed: the line search still evaluates about three diagrams per accepted step; the fit is called once per run, so there is no offset warm start between Lloyd iterations to exploit.
 
 ## Not covered
 
