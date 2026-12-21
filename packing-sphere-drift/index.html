@@ -127,9 +127,49 @@
 <p>Recommendation: for point input, keep a Gabriel edge for the neighbor attraction only if the pair could touch at the symbol size: gap &lt;= 3 x (r_i + r_j) (measured on the sphere by arc). It reproduces the current result exactly for dense data (Europe, US states, planar and spherical), reduces the 243-city shift from +22 to +6 and the mean latitude of the circles from 40.4 to 24.4 (points 18.1). k=1 reduces it further (20.8) but also changes dense data (Europe, 6 radii). The rule is a graph property of point input only (polygon adjacency is real contact). A smooth alternative (the neighbor force weighted by 1 - gap/(3 x reach), clipped, as the topology force already is gated) was not tested; it should act like the static filter because only the attraction brings far pairs together.</p>
 <p>Residual +6: part is the poleward move of pairs on great circles; the rest remains of the contraction within clusters.</p>
 <p>Not tested: the smooth gate; the rule inside the library (the filter is a hook in the simulator); other sizes of point sets (thousands of points); <code>size_normalization=&quot;total&quot;</code> for sparse points other than the cities; the effect on the flow-density layout; runtime.</p>
+<h2>Follow-up: position-only edge rules (issue 372)</h2>
+<p>Base: origin/main after the merge of PR 348. Scripts: h2.py (rules as a hook in the simulator), b1.py (edge-length distribution), b2.py (battery), b3.py (outline versus whole earth at equal symbol areas), c1.py (MST factor sweep), c2.py (local-median failure, pole crossings), fig3.py. Logs b2_*.log, b3.log, c1.log. Figures: <code>fig_edge_lengths.png</code>, <code>fig_position_rules.png</code> (input points black, paths red, final circles blue).</p>
+<p>Distribution of edge lengths (243 cities): there is no gap. Graph edges: quantiles 10/25/50/75/90/95/99/100 = 1.5/3.2/6.0/ 9.6/16.1/20.9/65.3/83.8 degrees. MST edges (242): median 3.9, upper tail 12.0 ... 13.4, 15.2, 17.1, 18.0, 19.4, 21.1, 32.4. The largest jump in the sorted log lengths of the graph edges is a factor 1.4 (at 39 degrees), in the MST 1.5 (at 21); the MAD scale of the log lengths is 0.83 (a factor 2.3). The lengths are a continuous heavy-tailed spread. The cut at the largest jump keeps 405 of 415 edges.</p>
+<p>Edges that cross the pole: none. For the 243 cities no arc reaches 85N, and none peaks above 70N more than 5 degrees above both of its ends (only two cities lie north of 60N).</p>
+<p>Results (243 cities, <code>max</code>; mean latitude of the points 18.1; Am/Eu/Af/As = end mean latitude/longitude of the regions, points: Am 12/-77, Eu 48/17, Af 7/22, As 16/115). J = Jaccard overlap of the kept edges, <code>max</code> against <code>total</code>.</p>
+<table>
+<tr><th>rule</th><th>edges</th><th>dlat</th><th>mean lat circles</th><th>median shift (radii)</th><th>Europe cities: vs unfiltered (radii)</th><th>J</th></tr>
+<tr><td>none</td><td>415</td><td>+22.3</td><td>40.4</td><td>15.5</td><td>0</td><td>1</td></tr>
+<tr><td>gap &lt;= 3 radius sums</td><td>322</td><td>+6.3</td><td>24.4</td><td>4.5</td><td>0</td><td>0.82 (0.78 uniform, 0.85 213 cities)</td></tr>
+<tr><td>nn: length &lt;= 2 x larger nn distance</td><td>341</td><td>+12.0</td><td>30.1</td><td>8.1</td><td>2.8</td><td>1</td></tr>
+<tr><td>nn: &lt;= 3 x larger nn</td><td>388</td><td>+16.2</td><td>34.3</td><td>12.0</td><td>0</td><td>1</td></tr>
+<tr><td>nn: &lt;= 3 x smaller nn</td><td>269</td><td>+9.6</td><td>27.7</td><td>6.0</td><td>5.1</td><td>1</td></tr>
+<tr><td>MST: &lt;= 2 x median MST edge</td><td>263</td><td>+3.1</td><td>21.2</td><td>2.4</td><td>3.3</td><td>1</td></tr>
+<tr><td>MST: &lt;= 3 x</td><td>334</td><td>+7.8</td><td>25.9</td><td>5.2</td><td>1.8</td><td>1</td></tr>
+<tr><td>MST: &lt;= 4 x</td><td>368</td><td>+10.6</td><td>28.7</td><td>7.0</td><td>0</td><td>1</td></tr>
+<tr><td>MST: &lt;= 5 x</td><td>389</td><td>+11.5</td><td>29.6</td><td>8.8</td><td>0</td><td>1</td></tr>
+<tr><td>upper 10 % of lengths</td><td>373</td><td>+10.8</td><td>28.9</td><td>7.3</td><td>5.0</td><td>1</td></tr>
+<tr><td>median + 2 MAD (log)</td><td>403</td><td>+14.7</td><td>32.8</td><td>10.3</td><td>0</td><td>1</td></tr>
+<tr><td>median + 3 MAD (log)</td><td>413</td><td>+21.9</td><td>39.9</td><td>15.3</td><td>0</td><td>1</td></tr>
+<tr><td>cut at largest MST jump</td><td>405</td><td>+14.5</td><td>32.5</td><td>9.9</td><td>2.4</td><td>1</td></tr>
+<tr><td>local MST scale, 2 x / 3 x</td><td>381 / 399</td><td>+14.8 / +17.8</td><td>32.9 / 35.9</td><td>10.9 / 13.1</td><td>4.2 / 0</td><td>1</td></tr>
+<tr><td>local median edge, 2 x</td><td>369</td><td>+14.2</td><td>32.2</td><td>10.1</td><td>14.3</td><td>1</td></tr>
+</table>
+<p>A position-only rule has J = 1.00 (confirmed in every run); the gap rule does not (0.82 to 0.78).</p>
+<p>US state points (US outline, sphere and plane): every position-only rule with a factor &gt;= 3 (nn max, MST, MAD, local MST) leaves the result identical (0 radii); factor 2 changes it by 0.1 to 0.3 radii; the cut at the largest jump removes 20 of 88 edges and changes it by 1.3 radii. Uniform random sphere control: MST x5 and MAD rules change nothing; MST x3 changes 4.3 radii; there is no preferred direction (the mean vector is short). Cluster plus 10 outliers: every rule changes the result by 2 to 6 radii, mean-latitude change -2.9 unfiltered, between -2.8 and -8.9 filtered, i.e. no systematic gain.</p>
+<p>Which rules satisfy the criteria (J = 1, dense data unchanged, ocean bridges removed): none satisfies all three well.</p>
+<ul><li>Dense data unchanged requires a factor that leaves Europe&#x27;s 87 edges in place (MST &gt;= 4, nn max &gt;= 3, MAD, local MST x3); Europe responds to the removal of as few as 2 edges (MST x3: 1.8 radii, MST x2.5: 3.7 radii and the mean direction moves 11 degrees), so dense data is only unchanged if no edge is removed.</li><li>Removing the bridges (circles near 25 or lower) requires MST &lt;= 3 x, which touches Europe.</li><li>MST &lt;= 4 x median MST edge is the compromise: it keeps Europe, the US and the uniform control unchanged or nearly so, and reduces the cities from +22.3 to +10.6 (mean latitude of the circles 28.7; points 18.1; Americas 26N/67W instead of 52N/19W). It removes 47 edges; the Americas no longer move over the Atlantic, but they still move 14 degrees north.</li></ul>
+<p>Local-median rule (d): it fails on dense Europe because the scale is the median of the 3 to 5 edges of one point. A point in a tight cluster (median 1.2 to 1.5 degrees) next to a point in a sparser neighborhood (3 to 5 degrees) gives a land edge of 2.8 to 7.8 degrees that exceeds twice the smaller median: the 7 removed edges are all of this kind (degrees 3 to 5), not bridges. Using the larger of the two scales and an MST-based scale (local MST scale x3) leaves Europe unchanged but then also removes little of the cities (+17.8), because in the sparse regions the local scale itself is large.</p>
+<p>Outline versus whole earth (213 cities inside the world outline, <code>max</code>; points mean latitude 19.7):</p>
+<ul><li>whole earth, own sizes, no filter: circles 41.2; Americas 51N/22W; Asia 47N/81E.</li><li>outline boundary (edges 357 -&gt; 240), own sizes (mean radius 0.98 degrees): circles 30.8; Americas 24N/68W; Asia 34N/95E.</li><li>whole earth with the radii scaled to the outline&#x27;s (mean radius 0.98 instead of 1.90 degrees, areas x0.27): circles 46.8; Americas 55N/22W; Asia 51N/71E.</li></ul>
+<p>So at equal symbol areas the outline lowers the circles&#x27; mean latitude from 46.8 to 30.8: the edge effect is about 16 degrees; smaller symbols alone add 5.6 degrees (41.2 -&gt; 46.8). With the outline, the Americas and Asia no longer move over the oceans; Africa still moves from 7N to 24N and Asia from 16N to 34N inside their landmasses. Filters on top of the outline: MST x3 30.8 -&gt; 28.0, MST x5 30.1, gap &lt;= 3 23.9, nn max x2 28.2. At equal areas on the whole earth the MST x3 rule gives 32.7 (not 26.8): smaller symbols contract more even after the bridges are cut. So the filter adds little on top of an outline; the outline is the better remedy where it exists.</p>
+<p>Recommendation: no position-only rule works cleanly (continuous spread of edge lengths; dense data is sensitive to a few edges). Options: (1) document the outline as the remedy for sparse points over several landmasses, leave the layout unchanged; (2) add a warning when the neighbor graph of the points holds long edges; for instance when the longest MST edge exceeds a factor of the median MST edge, or a share of edges exceed it (for the cities the largest MST edge is 32.4 degrees, 8.3 times the median MST edge; the ratio for the dense sets was not computed)</p>
+<ul><li>not measured as a rule, listed for the decision; (3) MST &lt;= 4 x as a filter, accepting a partial reduction (+22 -&gt; +11).</li></ul>
+<p>Not tested: a warning threshold on real data sets beyond these; the gap rule with another size definition than <code>max</code> and <code>total</code>; the rule in the library; sets of thousands of points; the smooth gate; runtime; seam-crossing edge counts.</p>
 <div class="figure">
+<img src="fig_edge_lengths.png" alt="fig_edge_lengths.png">
+<p class="caption">fig_edge_lengths.png</p>
+</div><div class="figure">
 <img src="fig_edges_cities.png" alt="fig_edges_cities.png">
 <p class="caption">fig_edges_cities.png</p>
+</div><div class="figure">
+<img src="fig_position_rules.png" alt="fig_position_rules.png">
+<p class="caption">fig_position_rules.png</p>
 </div><div class="figure">
 <img src="fig_world_arrows.png" alt="fig_world_arrows.png">
 <p class="caption">fig_world_arrows.png</p>
