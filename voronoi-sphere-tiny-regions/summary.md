@@ -96,23 +96,19 @@ South America with Antarctica and the French Southern and Antarctic Lands (15 re
 
 ## Shared code with the flat solve
 
-`voronoi_cartogram/_dual.py` holds the two parts that both solves use. The flat solve (`ClippedPowerDiagram._solve`, `_step`) and the sphere solve (`_solve_exact`) call them; the flat results are bit-identical to main and the sphere results to the branch before the refactor (checked on the cells as WKB, below).
+`voronoi_cartogram/_dual.py` holds what both solves use: `damped_solve` (the damped step) and `ascend` (the ascent loop, including the acceptance test). `ClippedPowerDiagram._solve` and `_solve_exact` pass in the geometry: the direction (flat: sparse Laplacian of the edges; sphere: dense jacobian of the cells), the trial point (sphere: clipped, empty cells refitted), `after` (flat: revival of empty cells; sphere: one-cell fits of nonlinear cells), and the areas of a state.
 
 ```python
-def damped_solve(hessian, residual, damping):
-    typical = median(diag(hessian)[diag > 0])
-    step = solve(hessian + (1e-12 + damping) * typical * I, residual - mean(residual))
-    return step - mean(step)
-
-def ascend(w, state, *, iterations, direction, trial, accept, done, after, tries=10, halvings=0):
+def ascend(w, state, *, iterations, direction, trial, target, areas, done, after, tries=10, halvings=0):
     damping = 1e-6
     for _ in range(iterations):
         if done(w, state): return w, state, True
-        for _ in range(tries):                      # raise the damping until some step is accepted
+        for _ in range(tries):                       # raise the damping until some step is accepted
             step = direction(state, damping)
-            for t in (1, 1/2, ..., 1/2**halvings):  # the flat solve halves the step up to 3 times, the sphere solve not
+            for t in (1, 1/2, ..., 1/2**halvings):   # flat: 3 halvings; sphere: none
                 w_new, state_new = trial(w, step, t)
-                if accept(w, state, step, t, w_new, state_new): break
+                if (target - areas(state_new)) @ (w_new - w) >= 0:   # the gradient still points along the step
+                    break
             else:
                 damping *= 10; continue
             break
@@ -123,34 +119,47 @@ def ascend(w, state, *, iterations, direction, trial, accept, done, after, tries
     return w, state, done(w, state)
 ```
 
-What each solve passes in: `direction` (flat: sparse Laplacian of the edges, sphere: dense jacobian of the cells), `trial` (flat: `lam + t * step`; sphere: clipped to +-8 plus the fit of empty cells), `accept` (flat: `F(trial) >= F + 1e-4 t slope - noise`; sphere: gradient along the step is not negative), `after` (flat: revival of empty cells; sphere: fits of the nonlinear cells off target), `done`.
+Shared versions tried on the flat solve, compared with main (flat inputs: Europe, world by population, world by GDP, United States with Alaska and Hawaii, 40 random outlines of separate parts with weights over 4 orders of magnitude, 320 revivals of empty cells among them). Mean / max area error in %, time of the solve (machine loaded by other work, times vary by about 30 %):
 
-Not shared, and why:
+| variant | Europe | world, pop | world, GDP | US, AK, HI | 40 outlines (converged, mean / max error %, diagrams, time) |
+| --- | --- | --- | --- | --- | --- |
+| main (value of F, Armijo) | 0.018 / 0.58, 0.4 s | 0.013 / 0.99, 7.3 s | 0.0009 / 0.047, 7.2 s | 0.015 / 0.34, 2.9 s | 40/40, 0.006 / 0.59, 2223, 9.5 s |
+| one acceptance rule, gradient along the step, 3 halvings (kept) | 0.006 / 0.071, 0.3 s | 0.0001 / 0.017, 5.7 s | 0.0035 / 0.617, 6.4 s | 0.005 / 0.222, 2.4 s | 40/40, 0.011 / 0.95, 2269, 9.3 s |
+| same, no halving | 0.036 / 0.33, 0.4 s | 0.004 / 0.67, 8.8 s | 0.0013 / 0.23, 6.4 s | 0.057 / 0.49, 2.4 s | 40/40, 0.010 / 0.91, 1981, 10.6 s |
+| one-cell fits (shared `fit_cell`) for revival | 0.006 / 0.069, 0.3 s | 0.0003 / 0.046, 9.0 s | 0.0044 / 0.781, 12.6 s | 0.024 / 0.239, 2.1 s | 40/40, 0.006 / 0.98, 2203, 14.0 s |
 
-- Acceptance by the value of `F` on the sphere: `F` has no closed form there (an integral of `log(cos)` over polygons); the gradient test is the only one available, and the flat test cannot be run. Using the gradient test on the flat side changes the flat results (it accepts steps that the value test rejects). The two tests are the same condition for a concave `F` along the step; their code differs because what they can evaluate differs.
-- Revival of empty cells: flat uses the vertex levels of the power diagram (exact), the sphere has no power diagram and fits the offset of a cell by bracketing the area.
-- One-cell fits (`_fit_cell`, `fit`): needed on the sphere for the cliff and plateau of tiny cells; the flat dual does not need them, and adding them to the flat solve would change its results.
-- Weight bounds: `_W_LIMIT` and the step limit belong to the sphere (offsets are logarithms, `exp(w)` must stay finite and the land with one generator makes `F` unbounded); the flat offsets are squared lengths and have no such bound.
+- Acceptance: one rule in both solves, the gradient along the step. Every flat input still converges, every error is within `area_error_tol`; the max errors are lower on three of the four named inputs and higher for GDP, and on the random outlines (0.95 % against 0.59 %) (max 0.62 % against 0.05 %, still below the tolerance of 1 %), the number of diagrams is 2 % higher on the random outlines, and the solve is as fast or faster because the value of `F` (an extra pass over the cells) is no longer computed. The rule is common code now. The value test cannot be run on the sphere (no closed form), so the gradient test is the common one.
+- Halving: the flat solve keeps 3 halvings of a step (`halvings=3`), the sphere none (a rejected step there raises the damping, which needed 52 instead of 181 global evaluations). One parameter, not shared as a value: without halving the flat errors are higher (Europe 0.33 against 0.07, US 0.49 against 0.22).
+- One-cell fits for the revival of empty cells: converged on all inputs with similar errors, but 1.5 to 2 times slower (every evaluation builds the hull of the diagram; the revival of main evaluates all empty cells in one pass). Not shared. `_fit_cell` stays in `sphere.py`.
+- Weight and step bounds (`_W_LIMIT`, step limit): they bound `w = log f`, so that `exp(w)` stays finite and the dual, which is unbounded for land that a single generator reaches, has a maximum. The flat offsets are squared lengths of the outline; a bound at a multiple of the outline scale never acts on these inputs, so it would be code without effect. Not shared.
+- Sphere results are identical (cells as WKB) to the version before this change.
 
 ## Run time
 
-Where the time goes (one process, `NUMBA_NUM_THREADS=2`, machine loaded by other work, so times vary by about 15 %). `_cells` is the evaluation of all cells (global) or of one cell (single), `_solve_exact` the whole exact solve (two calls), `_owners` the sample dual of the premorph.
+Where the time goes (177 countries with premorph; one process, `NUMBA_NUM_THREADS=2`, machine loaded by other work). `_cells` is the evaluation of all cells (global) or of one cell (single); `_owners` is the sample dual of the premorph iterations.
 
-| input (sphere) | total | `_solve_exact` | global `_cells` (calls, s) | single `_cells` (calls, s) | `_owners` (calls, s) |
-| --- | --- | --- | --- | --- | --- |
-| 177 countries, premorph, before | 41.7 s | 34.8 s | 126, 24.2 (0.19 s each) | 6221, 7.6 (1.2 ms) | 630, 4.4 |
-| 177 countries, premorph, after | 31.6 s | 24.1 s | 126, 16.0 (0.13 s each) | 6221, 5.5 (0.9 ms) | 630, 4.5 |
-| 12 most populous | 3.3 s | 2.2 s | 24, 0.7 | 840, 1.3 | 630, 0.3 |
+| phase | before the box clip | after |
+| --- | --- | --- |
+| total | 41.7 s | 28 to 31 s |
+| exact solve (two calls) | 34.8 s | 24 s |
+| global evaluations | 126 calls, 24.2 s (0.19 s each) | 126 calls, 16.0 s (0.13 s each) |
+| single-cell evaluations | 6221 calls, 7.6 s | 6221 calls, 5.5 s |
+| `_owners` (630 calls, unchanged from main) | 4.4 s | 4.5 s |
 
-Inside a global evaluation (profile of 177 countries), the intersection of cell and land is 43 %, `union_all` of the eight triangles 11 %, the rest the clipping kernels and python. The number of evaluations is a property of the solve (about 126 global evaluations for two solves; the count moves between 120 and 340 with small changes of the fits, so a change that adds evaluations is worse than one that makes them cheaper).
+First solve: 77 global evaluations in 26 iterations, 5003 single (13 to 16 s). Refinement on the ellipsoid areas: 49 global, 1218 single (8 s). Inside one global evaluation (0.11 s): intersection 20 % (after the clip of the land to the box of the cell; 43 % before), `union_all` of the triangles 15 %, `contains_xy` for the jacobian 7 %, the rest Python and the clipping kernel.
 
-Optimization: the land that a cell can meet is clipped to the bounding box of the cell before the intersection (`shapely.clip_by_rect`), as the flat solver does with its tiles. The area of a cell changes by at most 1e-15 (relative; the same polygons), the solve takes the same number of evaluations, and the global evaluation takes 0.13 s instead of 0.19 s. Tiling the land was not done: a clip to the box of the cell removes the same cost without a tile index. Not done: cells that did not move are not reused (every step moves all offsets), and the single-cell fits (6000 evaluations, 5 s) are 20 %.
+Tried and not kept:
 
-Cost of `test_premorph_weights_prescaling_and_auto` (equal weights over the world, `n_iter=2` of the morph and 1 of the Voronoi): 13 s on main, 54 s on the branch before this round, 35 s now. All of the excess is the exact solve on 177 tiny equal targets: 4 188 one-cell fits with 32 000 evaluations (mean 7.7 per fit; the fits of cells without a derivative need about 17 doublings to leave the plateau).
+- Threads over the cells (`ThreadPoolExecutor(2)`, shapely releases the GIL): 102 ms to 85 ms per global evaluation, 1.2 times; not worth the code and the race on the jacobian.
+- Intersection per triangle piece, without the union: faster, but areas change by 5e-7 relative and the trajectory with them.
+- Fitting every off cell after a step, not only the nonlinear ones: 69 + 43 global evaluations instead of 77 + 49, but 8000 instead of 5000 single evaluations; total 28.5 against 30.9 s under the same load, within the noise. Not kept.
+- Skipping the refinement: the unrefined result has a max error of 0.5 to 1.2 % on the ellipsoid measure (the world 1.24 %, above the tolerance), so it is needed.
+- Larger first step for plateau cells: x4 growth of the bracket gave 341 global evaluations instead of 126 (chaotic); not kept.
+- `_owners` (numba argmax over all generators for each sample) is unchanged from main: 7 ms per call, 4.5 s of 30; an exact speed-up would need a spatial index over the offset weights; not done.
 
-Mean / max area error in %, before -> after the optimization (the figures are in `snap/`): 12 most populous 0.043 / 0.147 -> same; continents (premorph) 0.032 / 0.109 -> same; Europe 0.0033 / 0.085 -> same; 177 countries (premorph) 0.0035 / 0.205 -> same (cells differ by 1e-15 of the area, the trajectory stays within 3e-4 % of the area); South America with Antarctica and Seven seas 0.020 / 0.177 -> 0.030 / 0.221 (every cell within the tolerance; the premorph sample dual that precedes the solve amplifies the 1e-15).
+Cost of `test_premorph_weights_prescaling_and_auto`: 13 s on main, 54 s before; now 3 to 5 s. The test checks that weights, prescaling, zero weights and `projection="auto"` choosing the sphere work; the auto call now uses the 7 continents (global extent, equal weights) instead of the 177 countries. The 177-country solve is not run in any test; tiny targets are covered by `test_premorph_reaches_the_targets_of_tiny_regions` (8.9 s) and `test_solve_reaches_targets_far_below_the_area_of_a_cell` (a few ms).
 
-Flat results on main and with the shared code, cells as WKB: Europe, world by population, world by GDP, United States with Alaska and Hawaii (RasterBackend 96): identical in all four. Sphere before and after the sharing: South America with Antarctica, 12 most populous, continents with and without premorph, Europe, 177 countries, world bbox: identical.
+Durations of the tests this PR adds or changes (`--durations`): tiny regions 8.9 s; premorph/prescaling/auto 3.2 s; the gradient, Laplacian, fit and group-warning tests under 0.5 s each; `test_land_that_must_change_hands...` 2.6 s. The module fixture `world` of `test_world` takes 16 s (14 s on main; its error falls from 0.17 % to 0.015 % max).
 
 ## Not covered
 
