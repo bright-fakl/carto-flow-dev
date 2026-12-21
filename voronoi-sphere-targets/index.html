@@ -1,0 +1,112 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #373: Voronoi on the sphere - land that only one generator reaches</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #373: Voronoi on the sphere - land that only one generator reaches</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi-sphere</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/373">https://github.com/bright-fakl/carto-flow/pull/373</a></dd>
+<dt>Branch</dt><dd>fix/voronoi-sphere-targets</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-21</dd>
+<dt>Before</dt><dd>continents.png</dd>
+<dt>After</dt><dd>continents.png</dd>
+<dt>Inputs</dt><dd>world continents by population</dd>
+</dl>
+<p class="desc">Why continents miss their areas without premorph on the sphere, and what the warning now says.</p>
+<p>Part of #355.</p>
+<h2>What was wrong</h2>
+<p>A Voronoi cartogram on the sphere without <code>premorph</code> misses its areas for the continents of the world (mean error 118 %, Oceania 666 %), and the warning did not say why.</p>
+<p>The cells are bounded by great circles; a place goes to the generator with the largest <code>factor * cos(distance)</code>. A place more than 90 degrees from every generator but one has a positive value for that one and negative values for all others, so it goes to that one whatever the factors are. For the continents, Australia is more than 90 degrees from the generators of Asia, Africa and the Americas, so the Oceania cell keeps 7.7 times its target whatever its factor does (the factor runs to e^-236 and the share does not move). This is a limit of hemispheric cells, not a defect in the solve or the kernels: the same land converges in an equal-area plane (a planar power diagram is monotone in its weights) and with <code>premorph=True</code> (0.12 %). More iterations (n_iter=300) reach the areas by permuting the cells over the earth, so they do not help. Regions that need no such shrinking (Europe, Africa, Asia, South America, countries of a continent) converge without a premorph.</p>
+<h2>What changed</h2>
+<p>The warning for a result that misses its areas now adds a sentence when land that only one generator reaches is more than a region&#x27;s target (exact: share of the land with exactly one positive cosine), names the rows, and without <code>premorph</code> suggests <code>premorph=True</code>. Cells and metrics do not change. <code>SphereBackend</code> documents the limit. Tests, CHANGELOG entry.</p>
+<h2>Not covered</h2>
+<ul><li>Without <code>premorph</code> the result for such input is still not usable; this only explains it. Whether <code>premorph</code> should start automatically when this land is detected is open.</li><li>World countries (176) miss two cells with or without premorph: the Falkland Islands (target 1/270 of its land, 3.5 times target left) and the French Southern and Antarctic Lands (1/5000). The solve oscillates on these tiny cells; this is not the cause above and not changed here.</li></ul>
+<p>🤖 Generated with <a href="https://claude.com/claude-code">Claude Code</a></p>
+<h2>Code</h2>
+<pre><code>create_voronoi_cartogram(continents, weights=&quot;pop_est&quot;, projection=&quot;sphere&quot;)                 # warns, names row of Oceania
+create_voronoi_cartogram(continents, weights=&quot;pop_est&quot;, projection=&quot;sphere&quot;, premorph=True)  # 0.12 %</code></pre>
+<p>Figure (input, no premorph, premorph): continents.png. Results do not change in this PR; only the warning does.</p>
+<div class="figure">
+<img src="continents.png" alt="continents.png">
+<p class="caption">continents.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
