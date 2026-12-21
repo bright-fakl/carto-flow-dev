@@ -83,7 +83,7 @@
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/367">https://github.com/bright-fakl/carto-flow/pull/367</a></dd>
 <dt>Branch</dt><dd>refactor/pair-geometry</dd>
 <dt>Base</dt><dd>main</dd>
-<dt>Created</dt><dd>2026-12-20</dd>
+<dt>Created</dt><dd>2026-12-21</dd>
 <dt>Before</dt><dd>origin/main</dd>
 <dt>After</dt><dd>refactor/pair-geometry</dd>
 <dt>Inputs</dt><dd>US states, Europe, world countries, cities with a boundary, cities with coincident points, world with group_by, US states with tile_count, world on the sphere</dd>
@@ -91,7 +91,7 @@
 <p class="desc">One module for the distance and reach of a pair of symbols, used by both layouts; results unchanged</p>
 <h1>Shared pair geometry for the centroid and packing layouts</h1>
 <h2>What changed</h2>
-<p>The two layouts had their own copies of the distance and direction helpers for circles and squares, and squares were a boolean switch. The new module <code>layouts/_pairs.py</code> replaces both. A pair has a reach: the center distance at which the two touch, shape <code>(m,)</code> for circles and <code>(m, 2)</code> for axis-aligned boxes. Squares are boxes with equal extents. Nothing changes for users; there is no result figure because the results are identical.</p>
+<p>The two layouts had their own copies of the distance and direction helpers for circles and squares, and squares were a boolean switch. The new module <code>layouts/_pairs.py</code> replaces both. A pair has a reach: the center distance at which the two touch, shape <code>(m,)</code> for circles and <code>(m, 2)</code> for axis-aligned boxes. Squares are boxes with equal extents. Results are identical except for one case: in the centroid layout with squares, pairs with exactly coincident centers now separate along an axis drawn as in the packing layout (<code>random_directions</code> of the module, used by both layouts). There is no result figure because every other result is identical.</p>
 <h2>Interface</h2>
 <pre><code>extents = symbol_extents(radii, shape)             # (n,) circles; (n, 2) boxes, squares repeat the half-side
 reach = pair_reach(extents, i_idx, j_idx)          # (m,) or (m, 2)
@@ -100,23 +100,23 @@ diff = positions[j_idx] - positions[i_idx]
 dist, touch = measure(diff, reach, spacing, sphere=sphere)
 overlap = (touch + spacing) - dist                 # the caller adds the spacing
 units = directions(diff[idx], dist[idx], reach[idx], spacing, sphere=sphere)</code></pre>
-<p><code>measure</code> returns the Euclidean distance (the arc on the sphere) and the reach for circles, and the offset and reach along the axis of the pair for boxes. <code>directions</code> takes the full reach. The axis of a box pair is chosen in one function, <code>pair_axis</code> (largest offset relative to reach plus spacing), so rectangles and other separation rules change that function and the way <code>symbol_extents</code> builds the extents, not the callers.</p>
+<p><code>measure</code> returns the Euclidean distance (the arc on the sphere) and the reach for circles, and the offset and reach along the axis of the pair for boxes. <code>directions</code> takes the full reach. <code>random_directions(reach, dim, spacing, rng)</code> draws the directions of coincident pairs for both layouts. The axis of a box pair is chosen in one function, <code>pair_axis</code> (largest offset relative to reach plus spacing), so rectangles and other separation rules change that function and the way <code>symbol_extents</code> builds the extents, not the callers.</p>
 <h2>Evidence of bit-identity</h2>
 <p>Both layouts (<code>PackingLayout</code>, <code>CentroidLayout</code>), both shapes (circle only on the sphere), <code>NUMBA_NUM_THREADS=1</code>, positions of all transforms, scales and the WKB of all result symbols compared with <code>==</code>.</p>
 <table>
 <tr><th>Input</th><th>Runs</th><th>Equal</th></tr>
 <tr><td>US states (equal-area), Europe, world countries</td><td>12</td><td>12</td></tr>
 <tr><td>60 cities with the land as boundary</td><td>4</td><td>4</td></tr>
-<tr><td>the same cities with 9 duplicated points (coincident centers)</td><td>4</td><td>4</td></tr>
+<tr><td>the same cities with 9 duplicated points (coincident centers)</td><td>4</td><td>3 (centroid, squares differs)</td></tr>
 <tr><td>world with <code>group_by</code></td><td>4</td><td>4</td></tr>
 <tr><td>US states with <code>tile_count</code></td><td>4</td><td>4</td></tr>
 <tr><td>world, <code>projection=&quot;sphere&quot;</code>, circles</td><td>2</td><td>2</td></tr>
 </table>
-<p>30 of 30 on one run per side, and again 30 of 30 on a second run per side. Main alone gave the same result twice (30 of 30), so the single-thread runs are deterministic. An early version of the branch that passed the along-axis reach to <code>directions</code> instead of the full reach changed all square results; the check caught it.</p>
+<p>After the unified random direction: 29 of 30 runs are identical; the 30th, the centroid layout with squares on the cities with duplicated points, differs, as intended. Before that change all 30 were identical on two runs per side, and main alone gave the same result twice, so the single-thread runs are deterministic. An early version that passed the along-axis reach to <code>directions</code> changed all square results; the check caught it.</p>
 <h2>Tests</h2>
-<p>Rewritten: the two tests in <code>tests/test_packing_square.py</code> that called <code>_gap_distance</code> and <code>_unit_directions</code>. New: <code>tests/test_symbol_pairs.py</code> (13 tests). Symbol, centroid, packing, sphere and square tests: 1340 passed. mypy and pre-commit pass.</p>
+<p>Rewritten: the two tests in <code>tests/test_packing_square.py</code> that called <code>_gap_distance</code> and <code>_unit_directions</code>. New: <code>tests/test_symbol_pairs.py</code> (14 tests, one checks that both layouts use the same direction for a coincident pair). CHANGELOG entry under Fixed. Symbol, centroid, packing, sphere and square tests: 782 passed. mypy and pre-commit pass.</p>
 <h2>Not covered</h2>
-<p>Rectangles, ellipses and the other separation rules; coincident-pair random directions stay as they were in each layout.</p>
+<p>Rectangles, ellipses and the other separation rules.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
