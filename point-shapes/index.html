@@ -1,0 +1,145 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #363: Point input without Voronoi cell areas</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #363: Point input without Voronoi cell areas</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/363">https://github.com/bright-fakl/carto-flow/pull/363</a></dd>
+<dt>Branch</dt><dd>feat/point-shapes</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-20</dd>
+<dt>Before</dt><dd>fig_before_after.png (left column)</dd>
+<dt>After</dt><dd>fig_before_after.png (right column)</dd>
+<dt>Inputs</dt><dd>25 random points in a 10 x 10 boundary, lognormal sizes</dd>
+</dl>
+<p class="desc">Point input returns positions, a neighbor graph and the area to cover; layouts declare which polygons of the points they read.</p>
+<h1>Point input without Voronoi cell areas</h1>
+<h2>What was missing</h2>
+<p>Point input turned every point into a Voronoi cell of the boundary and ran the layouts on the cells as if they were polygons. The areas and centroids of the cells depend on where the other points lie, not on the point or its size. The <code>centroid</code>, <code>packing</code> and <code>flow_density</code> layouts used the cells only for the neighbors and, through their total and mean area, for the size normalization. With <code>group_by</code> and <code>collapse_group</code> the cell areas also weighted the pull toward the group. The <code>tiles</code> layout used the cell shapes as regions.</p>
+<h2>Design</h2>
+<p>Point input is a step that is independent of the layouts. It returns a <code>PointInput</code> with the positions (the points), the adjacency, <code>total_area</code> (the area of the boundary), the bounds, the boundary and the name of the shape strategy. <code>prepare_layout_data(points=...)</code> normalizes the sizes by <code>total_area</code> and the number of points, and weights <code>collapse_group</code> by the symbol areas, so no cell area is read.</p>
+<p>Layouts declare what they need as class attributes, as they do for <code>supports_group_by</code>:</p>
+<ul><li><code>point_shapes</code>: the default, <code>&quot;none&quot;</code> unless the layout says otherwise.</li><li><code>point_shapes_accepted</code>: the values the layout can run with.</li></ul>
+<p><code>create_layout</code> reads both and does not name a layout. The option <code>point_shapes=</code> overrides the default and is validated against the accepted values. Strategies are functions <code>(positions, radii, boundary) -&gt; polygons</code> in a dictionary, so a new one is a drop-in:</p>
+<table>
+<tr><th>Strategy</th><th>Polygons</th></tr>
+<tr><td><code>none</code></td><td>none; positions and neighbors only</td></tr>
+<tr><td><code>disk</code></td><td>a disk centered on the point with the area of its symbols</td></tr>
+<tr><td><code>cell</code></td><td>the Voronoi cell clipped to the boundary (the earlier behavior)</td></tr>
+</table>
+<p>Neighbors without polygons are the Gabriel edges that lie in the boundary. This graph is binary only, so a weighted <code>adjacency_mode</code> raises with points. The <code>centroid</code>, <code>packing</code> and <code>flow_density</code> layouts use <code>none</code>; the <code>tiles</code> layout uses <code>cell</code> and accepts <code>disk</code>. Polygon input is unchanged.</p>
+<pre><code>cartogram = create_symbol_cartogram(
+    stations, &quot;riders&quot;, layout=&quot;tiles&quot;, boundary=country, point_shapes=&quot;disk&quot;
+)</code></pre>
+<h2>Results</h2>
+<p>Median distance of a symbol from its point, in symbol radii, for three seeds of 25 random points in a 10 x 10 boundary. Left column of the figure: before; right column: after. The input points and the boundary are drawn in every panel.</p>
+<table>
+<tr><th>Layout</th><th>Before</th><th>After</th></tr>
+<tr><td>centroid</td><td>1.31 / 0.95 / 1.46</td><td>unchanged</td></tr>
+<tr><td>flow_density</td><td>unchanged</td><td>unchanged</td></tr>
+<tr><td>packing</td><td>1.71 / 1.41 / 1.50</td><td>1.21 / 1.05 / 1.56</td></tr>
+<tr><td>tiles, cell</td><td>unchanged</td><td>unchanged</td></tr>
+<tr><td>tiles, disk</td><td></td><td>2.09 / 1.70 / 2.42</td></tr>
+</table>
+<p>The <code>centroid</code> and <code>flow_density</code> layouts never read the cell shapes, so their results do not change. The <code>packing</code> layout changes because its neighbors are now the Gabriel graph and no longer the cell adjacency.</p>
+<div class="figure">
+<img src="fig_before_after.png" alt="Before and after">
+<p class="caption">Before and after</p>
+</div>
+<p>The shift stays at 1 to 2 symbol radii for every strategy. With <code>size_normalization=&quot;total&quot;</code> the symbols cover the boundary, so overlap removal moves them. With <code>&quot;max&quot;</code> the <code>centroid</code> layout drops from 1.07 to 0.56; <code>packing</code> and <code>flow_density</code> do not follow (1.15 to 1.07, and 1.30 to 1.70).</p>
+<p>Tiles, cell against disk, five seeds, in tile radii:</p>
+<table>
+<tr><th>Points</th><th>Shift, cell / disk</th><th>Fill of the boundary, cell / disk</th></tr>
+<tr><td>uniform, 25</td><td>1.26 / 1.30</td><td>0.90 / 0.83</td></tr>
+<tr><td>uniform, 60</td><td>1.39 / 1.60</td><td>0.91 / 0.88</td></tr>
+<tr><td>clustered, 25</td><td>1.70 / 1.53</td><td>0.92 / 0.76</td></tr>
+<tr><td>clustered, 60</td><td>2.25 / 2.20</td><td>0.91 / 0.79</td></tr>
+</table>
+<p>The cell is no worse on fill or shift in most cases, so it stays the default.</p>
+<h2>Checks</h2>
+<ul><li>Polygon input: the symbols are bit-identical to main for all four layouts, with and without <code>group_by</code>.</li><li>54 new tests, among them one parametrized test over every registered layout and every strategy it accepts, so a layout added later is covered. The earlier point-input, sphere, tiles and style tests pass.</li><li>mypy and pre-commit are clean; the docstring examples run.</li><li>CI failed on Python 3.10 only, on three type errors that the older numpy stubs report; the arrays are now annotated.</li></ul>
+<h2>Not covered</h2>
+<ul><li>The sphere (PR 348 is updated on top of this).</li><li>The tiles layout does not anchor tiles to their points better with <code>disk</code>: its tile cost and land parts still follow the region shapes.</li></ul>
+<h2>Decisions for the user</h2>
+<ol><li>Disk scale: disks follow the symbol normalization (<code>total</code>: the disk areas sum to the boundary area; <code>max</code>: the largest disk has the area of the boundary divided by the number of points). There is no radius option.</li><li>Absolute symbol size: no option sets an absolute radius today. A <code>size_factor</code> multiplier applied after the normalization would affect sizes and disks.</li><li>Whether point input should default to <code>size_normalization=&quot;max&quot;</code>.</li></ol>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
