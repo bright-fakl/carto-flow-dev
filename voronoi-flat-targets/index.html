@@ -98,18 +98,22 @@
 <p>Same inputs, main versus this branch (median / max area error in percent, empty cells, seconds; weights <code>pop_est</code> unless noted).</p>
 <table>
 <tr><th>Case</th><th>main</th><th>branch</th></tr>
-<tr><td>world, default</td><td>31 empty, 100 / 9.2e5, 6.8 s</td><td>0 empty, 9.7e-9 / 0.14, 11 s</td></tr>
+<tr><td>world, default</td><td>31 empty, 100 / 9.2e5, 5.5 s</td><td>0 empty, 2e-7 / 0.05, 5.1 s</td></tr>
 <tr><td>world, <code>RasterBackend(resolution=1200)</code></td><td>24 empty, 100 / 1.0e6, 8 s</td><td>0 empty, 9.1e-9 / 0.004, 13.5 s</td></tr>
-<tr><td>world, <code>premorph=True</code></td><td>0 empty, 16.8 / 2.6e4, 6.5 s</td><td>0 empty, 3.2e-4 / 0.26, 8 s</td></tr>
-<tr><td>world, <code>gdp_md_est</code></td><td>9 empty, 66 / 2.9e4, 20 s</td><td>0 empty, 6.6e-7 / 0.31, 7.7 s</td></tr>
+<tr><td>world, <code>premorph=True</code></td><td>0 empty, 16.8 / 2.6e4, 5.2 s</td><td>0 empty, 3.2e-4 / 0.26, 4.5 s</td></tr>
+<tr><td>world, <code>gdp_md_est</code></td><td>9 empty, 66 / 2.9e4, 20 s</td><td>0 empty, 6.6e-7 / 0.31, 2.6 s</td></tr>
 <tr><td>world, <code>AdhesiveBoundary</code></td><td>55 empty, 100 / 2.3e5, 17 s</td><td>0 empty, 3e-5 / 0.79, 10.6 s</td></tr>
-<tr><td>Europe, default</td><td>5.4 / 508, 2.6 s</td><td>2.7e-5 / 0.58, 0.4 s</td></tr>
-<tr><td>Europe, <code>premorph=True</code></td><td>1.6 / 76, 0.3 s</td><td>1.6e-5 / 0.49, 0.4 s</td></tr>
-<tr><td>US with Alaska and Hawaii</td><td>17.4 / 3560, 6.7 s</td><td>2.6e-4 / 0.014, 11 s</td></tr>
-<tr><td>US with Alaska and Hawaii, <code>premorph=True</code></td><td>0.034 / 9.7, 5.7 s</td><td>2e-3 / 0.06, 3 s</td></tr>
+<tr><td>Europe, default</td><td>5.4 / 508, 1.1 s</td><td>2.7e-5 / 0.58, 0.3 s</td></tr>
+<tr><td>Europe, <code>premorph=True</code></td><td>1.6 / 76, 1.2 s</td><td>1.6e-5 / 0.49, 0.3 s</td></tr>
+<tr><td>US with Alaska and Hawaii</td><td>17.4 / 3560, 6.2 s</td><td>2.6e-4 / 0.014, 5.4 s</td></tr>
+<tr><td>US with Alaska and Hawaii, <code>premorph=True</code></td><td>0.034 / 9.7, 4.5 s</td><td>2e-3 / 0.06, 2.6 s</td></tr>
+<tr><td>world, <code>bbox</code> (converged before)</td><td>1e-12 / 0.17, 3.6 s</td><td>1.7e-4 / 0.71, 0.9 s</td></tr>
+<tr><td>48 states, default (converged before)</td><td>2e-6 / 0.21, 0.9 s</td><td>2e-10 / 0.003, 1.0 s</td></tr>
 </table>
-<p>Results that converged before stay within <code>area_error_tol</code>, not always closer to the target (the solve stops as soon as every cell is within the tolerance): world <code>bbox</code> max 0.17 -&gt; 0.71 %, <code>convex_hull</code> 0.13 -&gt; 0.13 %, <code>circle</code> 0.03 -&gt; 0.59 %; six continents 0.06 -&gt; 0.005 %; the 48 states default 0.21 -&gt; 0.003 %, <code>bbox</code> 0.56 -&gt; 0.21 %, <code>convex_hull</code> 0.004 -&gt; 0.39 %, <code>ElasticBoundary</code> 0.57 -&gt; 0.01 %; Asia, Africa, North and South America, Oceania all below 0.35 %. Run time on these cases is up to about 2 times that of main (more diagrams per fit: the line search and the revival of empty cells). 40 random connected outlines: 40 / 40 converge on both, 2.0 s versus 4.8 s in total.</p>
+<p>Results that converged before stay within <code>area_error_tol</code>, not always closer to the target (the solve stops as soon as every cell is within the tolerance): world <code>bbox</code> max 0.17 -&gt; 0.71 %, <code>convex_hull</code> 0.13 -&gt; 0.13 %, <code>circle</code> 0.03 -&gt; 0.59 %; six continents 0.06 -&gt; 0.005 %; the 48 states default 0.21 -&gt; 0.003 %, <code>bbox</code> 0.56 -&gt; 0.21 %, <code>convex_hull</code> 0.004 -&gt; 0.39 %, <code>ElasticBoundary</code> 0.57 -&gt; 0.01 %; Asia, Africa, North and South America, Oceania all below 0.35 %. Run time: see the table below. 40 random connected outlines: 40 / 40 converge on both, 1.9 s on main versus 3.2 s; 40 random outlines of separate parts: 1 / 40 converge on main (4.0 s), 40 / 40 on the branch (7.8 s).</p>
 <p>Tests: <code>tests/test_voronoi_cartogram.py</code> (new: the random outlines of separate parts, which fail on main; Europe by population; the dual gradient), <code>test_voronoi_options.py</code>, <code>test_voronoi_landmarks.py</code>, <code>test_voronoi_plot_vocabulary.py</code>, <code>test_voronoi_proportional_style.py</code>, <code>test_voronoi_sphere_input.py</code> and the doctests of <code>voronoi_cartogram</code> pass; mypy and pre-commit (twice) pass. One existing test, <code>test_prescale_is_what_fixes_the_areas</code>, asserted the defect (Alaska and Hawaii miss their areas without <code>prescale_components</code>); it now asserts that the areas reach <code>area_error_tol</code> without it.</p>
+<h2>Run time</h2>
+<p>The time of a fit goes to clipping the cells to the outline (<code>shapely.intersection</code> against the boundary tiles, about 55 %), building the unclipped cells (about 20 %, one Python polygon per cell before) and the vertex search of the revival step. Savings that keep the computation unchanged: during the revival the trial areas are measured only for the cells being raised (one full diagram at the end instead of one per trial); the vertices for the revival level come from the boundary tiles instead of a clip to the whole outline; the unclipped cells are built in one vectorized call; the squared distances use a matrix product. The world default fit went from 9.1 s to 4.7 s (same generators). Not changed: the line search still evaluates about three diagrams per accepted step; the fit is called once per run, so there is no offset warm start between Lloyd iterations to exploit.</p>
 <h2>Not covered</h2>
 <ul><li><code>prescale_components</code> is not removed or deprecated; it no longer matters for the areas of the final fit.</li><li>The sphere (#355) has its own solve and is not touched.</li><li>No run on very large outlines (more than 100 000 vertices): the revival step holds a block of 20 000 vertices times the number of generators in memory.</li><li>The <code>converged</code> metric of a run is still <code>False</code> when no <code>area_cv_tol</code> or <code>tol</code> stops the run, as before.</li></ul>
 <p>🤖 Generated with <a href="https://claude.com/claude-code">Claude Code</a></p>
