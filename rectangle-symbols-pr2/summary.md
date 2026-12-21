@@ -18,7 +18,7 @@ inputs: US states, Europe, world countries, cities with a boundary, cities with 
 
 ## What changed
 
-`CentroidLayout` and `PackingLayout` accept `shape="rectangle"`. The width / height ratio is the data argument `aspect` of `create_layout` (a number, the same for all symbols); the area of each rectangle stays proportional to its value and equals the area of the circle it replaces. The canonical symbol is `RectangleSymbol(aspect)`. Layouts declare `supports_aspect`; `create_layout` raises for `aspect` with a layout or shape that has no ratio, and for a rectangle without `aspect`. A new option `push_rule` sets the line along which overlapping boxes are pushed apart. Rectangles raise on the sphere, like squares.
+`CentroidLayout` and `PackingLayout` accept `shape="rectangle"`. The width / height ratio is the data argument `aspect` of `create_layout` (a number, the same for all symbols); the area of each rectangle stays proportional to its value and equals the area of the circle it replaces. The canonical symbol is `RectangleSymbol(aspect)`. `shape="square"` is the rectangle with the aspect 1 under its own name (same polygon, same serialized `SquareSymbol`, identical results); the default `aspect` of a rectangle is 1. One function (`check_aspect_support`) holds the rule: `aspect=1` is accepted for every layout and shape; another value raises for `shape="square"` (the message points to `"rectangle"`), for circles (no aspect; ellipses are planned) and for layouts that do not declare `supports_aspect`. A new option `push_rule`, valid for every shape, sets the line along which overlapping boxes are pushed apart; circles ignore it (the three values give identical positions for circles: maximum difference 0 on US states and Europe, both layouts). Rectangles raise on the sphere, like squares.
 
 ```python
 import carto_flow.symbol_cartogram as smb
@@ -38,7 +38,7 @@ cartogram = result.style(symbol=smb.RectangleSymbol(1.6))
 
 ## Results of circles and squares are unchanged
 
-30 runs on main and on this branch were compared (positions, scales and symbol geometry): US states, Europe, world countries, 60 cities with a boundary, cities with coincident points, world with `group_by`, US states with `tile_count`, and the world on the sphere; both layouts, circle and square (no square on the sphere). All 30 are identical, so there are no before / after figures for these shapes.
+30 runs on main and on this branch were compared (positions, scales and symbol geometry): US states, Europe, world countries, 60 cities with a boundary, cities with coincident points, world with `group_by`, US states with `tile_count`, and the world on the sphere; both layouts, circle and square (no square on the sphere), compared again after the square became the rectangle with the aspect 1. All 30 are identical, so there are no before / after figures for these shapes.
 
 ## Rectangles with the three rules
 
