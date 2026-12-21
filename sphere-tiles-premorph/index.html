@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #386: pre_morph for the tile layout on the sphere</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #386: pre_morph for the tile layout on the sphere</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>sphere, tiles</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/386">https://github.com/bright-fakl/carto-flow/pull/386</a></dd>
+<dt>Branch</dt><dd>feat/sphere-tiles-premorph</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-21</dd>
+<dt>Before</dt><dd>fig_&lt;input&gt;.png, left panel (no pre_morph)</dd>
+<dt>After</dt><dd>fig_&lt;input&gt;.png, middle panel (pre_morph)</dd>
+<dt>Inputs</dt><dd>world countries without Antarctica, Europe without Russia, US states, East Asia and Oceania across longitude 180</dd>
+</dl>
+<p class="desc">TileLayout(pre_morph=True) with projection=&quot;sphere&quot; deforms the regions by the flow cartogram on the sphere and assigns tiles by the deformed shapes.</p>
+<h1>pre_morph for the tile layout on the sphere</h1>
+<p>On the plane <code>pre_morph</code> runs a flow cartogram on the pieces (weight = tile count); the morphed shapes become <code>working</code>, and the solver takes its targets, the outline allocation and the transport cost from them. On the sphere it raised.</p>
+<h2>Design</h2>
+<p><code>morph_pieces</code> (in <code>_on_sphere.py</code>) converts the pieces to longitude/latitude, runs <code>create_flow_cartogram(..., projection=&quot;sphere&quot;)</code> with the tile counts as values, and takes the snapshot geometries, which are already in the layout&#x27;s cylindrical plane. Failure or an empty shape warns and falls back to the input, as on the plane. <code>_SphereProblem</code> takes <code>working</code>; its <code>_positions</code> returns the stored vectors for the input regions and the centers of the shapes for any other list. The outlines for the allocation and the transport cost use <code>working</code>; land masses, land share and the usable tiles use the input. <code>TileMetrics.pre_morphed</code> is set.</p>
+<pre><code>from carto_flow.symbol_cartogram import TileLayout
+create_symbol_cartogram(world, &quot;pop_est&quot;, layout=TileLayout(pre_morph=True), projection=&quot;sphere&quot;,
+                        tile_count=&quot;tiles&quot;)</code></pre>
+<h2>Figures (left: no pre_morph, middle: pre_morph, right: morphed shapes in red; grey: input outline)</h2>
+<div class="figure">
+<img src="fig_world.png" alt="world">
+<p class="caption">world</p>
+</div>
+<div class="figure">
+<img src="fig_europe.png" alt="europe">
+<p class="caption">europe</p>
+</div>
+<div class="figure">
+<img src="fig_us.png" alt="us">
+<p class="caption">us</p>
+</div>
+<div class="figure">
+<img src="fig_pacific.png" alt="pacific">
+<p class="caption">pacific</p>
+</div>
+<h2>Run time (2 numba threads; seconds; morph alone in parentheses)</h2>
+<table>
+<tr><th>input</th><th>regions</th><th>no pre_morph</th><th>pre_morph</th></tr>
+<tr><td>world</td><td>176</td><td>8.7</td><td>8.3 (1.0)</td></tr>
+<tr><td>europe</td><td>38</td><td>7.0</td><td>2.0 (0.1)</td></tr>
+<tr><td>us (tile_scale 3)</td><td>51</td><td>6.5</td><td>2.9 (0.2)</td></tr>
+<tr><td>pacific</td><td>13</td><td>2.4</td><td>1.0 (0.1)</td></tr>
+</table>
+<p>The first call of each process includes numba compilation, so the no-pre_morph column is inflated. The morph adds about 1 s for the whole earth.</p>
+<p>Metrics (regions correct / holes / split groups): all regions get their tiles in every run; world holes 3 -&gt; 0.</p>
+<h2>Identity</h2>
+<p>24 runs (planar and sphere, with and without tile_count, rotation, compactness, planar <code>pre_morph=True</code> and <code>False</code>), hash of the tile outlines and assignments, <code>main</code> against this branch, 1 numba thread: all 24 hashes equal (<code>ident_main.txt</code>, <code>ident_branch.txt</code>).</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
