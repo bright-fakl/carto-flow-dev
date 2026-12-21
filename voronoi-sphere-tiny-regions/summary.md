@@ -94,6 +94,64 @@ Mean / max error in %, and time (a loaded machine, other agents running), before
 
 South America with Antarctica and the French Southern and Antarctic Lands (15 regions, premorph, resolution 200) is the regression test: before, French Southern and Antarctic Lands 36 times its target, Falkland Islands 9.9 times, Antarctica 3.5 times; after, all within 0.2 %.
 
+## Shared code with the flat solve
+
+`voronoi_cartogram/_dual.py` holds the two parts that both solves use. The flat solve (`ClippedPowerDiagram._solve`, `_step`) and the sphere solve (`_solve_exact`) call them; the flat results are bit-identical to main and the sphere results to the branch before the refactor (checked on the cells as WKB, below).
+
+```python
+def damped_solve(hessian, residual, damping):
+    typical = median(diag(hessian)[diag > 0])
+    step = solve(hessian + (1e-12 + damping) * typical * I, residual - mean(residual))
+    return step - mean(step)
+
+def ascend(w, state, *, iterations, direction, trial, accept, done, after, tries=10, halvings=0):
+    damping = 1e-6
+    for _ in range(iterations):
+        if done(w, state): return w, state, True
+        for _ in range(tries):                      # raise the damping until some step is accepted
+            step = direction(state, damping)
+            for t in (1, 1/2, ..., 1/2**halvings):  # the flat solve halves the step up to 3 times, the sphere solve not
+                w_new, state_new = trial(w, step, t)
+                if accept(w, state, step, t, w_new, state_new): break
+            else:
+                damping *= 10; continue
+            break
+        else:
+            break
+        w, state = after(w, state, w_new, state_new)
+        damping = damping * 0.3 if t == 1 else damping
+    return w, state, done(w, state)
+```
+
+What each solve passes in: `direction` (flat: sparse Laplacian of the edges, sphere: dense jacobian of the cells), `trial` (flat: `lam + t * step`; sphere: clipped to +-8 plus the fit of empty cells), `accept` (flat: `F(trial) >= F + 1e-4 t slope - noise`; sphere: gradient along the step is not negative), `after` (flat: revival of empty cells; sphere: fits of the nonlinear cells off target), `done`.
+
+Not shared, and why:
+
+- Acceptance by the value of `F` on the sphere: `F` has no closed form there (an integral of `log(cos)` over polygons); the gradient test is the only one available, and the flat test cannot be run. Using the gradient test on the flat side changes the flat results (it accepts steps that the value test rejects). The two tests are the same condition for a concave `F` along the step; their code differs because what they can evaluate differs.
+- Revival of empty cells: flat uses the vertex levels of the power diagram (exact), the sphere has no power diagram and fits the offset of a cell by bracketing the area.
+- One-cell fits (`_fit_cell`, `fit`): needed on the sphere for the cliff and plateau of tiny cells; the flat dual does not need them, and adding them to the flat solve would change its results.
+- Weight bounds: `_W_LIMIT` and the step limit belong to the sphere (offsets are logarithms, `exp(w)` must stay finite and the land with one generator makes `F` unbounded); the flat offsets are squared lengths and have no such bound.
+
+## Run time
+
+Where the time goes (one process, `NUMBA_NUM_THREADS=2`, machine loaded by other work, so times vary by about 15 %). `_cells` is the evaluation of all cells (global) or of one cell (single), `_solve_exact` the whole exact solve (two calls), `_owners` the sample dual of the premorph.
+
+| input (sphere) | total | `_solve_exact` | global `_cells` (calls, s) | single `_cells` (calls, s) | `_owners` (calls, s) |
+| --- | --- | --- | --- | --- | --- |
+| 177 countries, premorph, before | 41.7 s | 34.8 s | 126, 24.2 (0.19 s each) | 6221, 7.6 (1.2 ms) | 630, 4.4 |
+| 177 countries, premorph, after | 31.6 s | 24.1 s | 126, 16.0 (0.13 s each) | 6221, 5.5 (0.9 ms) | 630, 4.5 |
+| 12 most populous | 3.3 s | 2.2 s | 24, 0.7 | 840, 1.3 | 630, 0.3 |
+
+Inside a global evaluation (profile of 177 countries), the intersection of cell and land is 43 %, `union_all` of the eight triangles 11 %, the rest the clipping kernels and python. The number of evaluations is a property of the solve (about 126 global evaluations for two solves; the count moves between 120 and 340 with small changes of the fits, so a change that adds evaluations is worse than one that makes them cheaper).
+
+Optimization: the land that a cell can meet is clipped to the bounding box of the cell before the intersection (`shapely.clip_by_rect`), as the flat solver does with its tiles. The area of a cell changes by at most 1e-15 (relative; the same polygons), the solve takes the same number of evaluations, and the global evaluation takes 0.13 s instead of 0.19 s. Tiling the land was not done: a clip to the box of the cell removes the same cost without a tile index. Not done: cells that did not move are not reused (every step moves all offsets), and the single-cell fits (6000 evaluations, 5 s) are 20 %.
+
+Cost of `test_premorph_weights_prescaling_and_auto` (equal weights over the world, `n_iter=2` of the morph and 1 of the Voronoi): 13 s on main, 54 s on the branch before this round, 35 s now. All of the excess is the exact solve on 177 tiny equal targets: 4 188 one-cell fits with 32 000 evaluations (mean 7.7 per fit; the fits of cells without a derivative need about 17 doublings to leave the plateau).
+
+Mean / max area error in %, before -> after the optimization (the figures are in `snap/`): 12 most populous 0.043 / 0.147 -> same; continents (premorph) 0.032 / 0.109 -> same; Europe 0.0033 / 0.085 -> same; 177 countries (premorph) 0.0035 / 0.205 -> same (cells differ by 1e-15 of the area, the trajectory stays within 3e-4 % of the area); South America with Antarctica and Seven seas 0.020 / 0.177 -> 0.030 / 0.221 (every cell within the tolerance; the premorph sample dual that precedes the solve amplifies the 1e-15).
+
+Flat results on main and with the shared code, cells as WKB: Europe, world by population, world by GDP, United States with Alaska and Hawaii (RasterBackend 96): identical in all four. Sphere before and after the sharing: South America with Antarctica, 12 most populous, continents with and without premorph, Europe, 177 countries, world bbox: identical.
+
 ## Not covered
 
 - `F` is not evaluated; acceptance uses the gradient sign. The two are equivalent for a concave function, but the value was not compared along a step.
