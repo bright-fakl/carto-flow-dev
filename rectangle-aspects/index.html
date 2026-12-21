@@ -1,0 +1,158 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #383: Rectangles with an aspect ratio per region in the centroid and packing layouts</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #383: Rectangles with an aspect ratio per region in the centroid and packing layouts</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/383">https://github.com/bright-fakl/carto-flow/pull/383</a></dd>
+<dt>Branch</dt><dd>feat/rectangle-aspects</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-21</dd>
+<dt>Before</dt><dd>origin/main</dd>
+<dt>After</dt><dd>feat/rectangle-aspects</dd>
+<dt>Inputs</dt><dd>US states (lower 48, and with Alaska and Hawaii), Europe, 44 identity runs on US states, Europe, world, cities, group_by, tile_count, sphere</dd>
+</dl>
+<p class="desc">aspect as a column, an array or a ratio derived from the geometry (geometry, bbox, moments), per-region rectangles in the result, and a check that circles, squares and single-ratio rectangles are unchanged</p>
+<h1>Rectangles with an aspect ratio per region</h1>
+<h2>What changed</h2>
+<p><code>aspect</code> of <code>create_layout</code> and <code>create_symbol_cartogram</code> also accepts the name of a column, an array with one ratio per row, and <code>&quot;geometry&quot;</code>, <code>&quot;bbox&quot;</code>, <code>&quot;moments&quot;</code>. The ratios reach the pair geometry as per-symbol extents (<code>symbol_extents</code> broadcasts a number, so one code path), the result carries them as <code>LayoutResult.aspects</code> (None when all symbols share one ratio), and <code>symbol_of(i)</code> returns one <code>RectangleSymbol</code> per ratio, so styling, plotting and <code>to_geodataframe</code> draw each region with its own rectangle.</p>
+<pre><code>import carto_flow.symbol_cartogram as smb
+
+carto = smb.create_symbol_cartogram(
+    states, &quot;pop&quot;, aspect=&quot;bbox&quot;, layout=smb.PackingLayout(shape=&quot;rectangle&quot;)
+)
+carto.layout_result.aspects        # one ratio per symbol
+carto.layout_result.symbol_of(0)   # RectangleSymbol(aspect of symbol 0)</code></pre>
+<table>
+<tr><th><code>aspect</code></th><th>Ratio of each region</th></tr>
+<tr><td>number</td><td>the same for all</td></tr>
+<tr><td>column name, array</td><td>the given value (finite, positive); rows left out leave out their value</td></tr>
+<tr><td><code>&quot;geometry&quot;</code></td><td>bounding box of the largest polygon, not clipped</td></tr>
+<tr><td><code>&quot;bbox&quot;</code></td><td>bounding box of the whole region, clipped to 1/3..3</td></tr>
+<tr><td><code>&quot;moments&quot;</code></td><td>sqrt(variance x / variance y) of the area, clipped to 1/3..3</td></tr>
+</table>
+<p>Errors: geometry-derived names raise for point input; any ratio other than 1, a column or a name raises for squares, circles and layouts without <code>supports_aspect</code>; per-region rectangles raise on the sphere.</p>
+<h2>Results of circles, squares and one ratio are unchanged</h2>
+<p>44 runs on origin/main and on this branch (positions, scales, symbol geometry): US states, Europe, world, 60 cities with a boundary, coincident cities, world with <code>group_by</code>, US states with <code>tile_count</code>, world on the sphere; centroid and packing; circle, square and rectangle with <code>aspect=1.6</code> (none for square and rectangle on the sphere). All 44 are bit-identical, so there are no before / after figures for them.</p>
+<h2>Real data</h2>
+<p>The three derived modes and a made-up column (<code>exp(sin(1.7 i))</code>, 0.37..2.7), default push rule, spacing 0.05. No run had overlaps and all converged. The implementation agrees with the independent one from the study to 1e-15.</p>
+<p>Displacement (mean distance from the region centroid, in units of the root of the mean symbol area) / adjacency kept / mean angle change in degrees:</p>
+<table>
+<tr><th></th><th>US (lower 48), packing</th><th>US, centroid</th><th>Europe, packing</th><th>Europe, centroid</th></tr>
+<tr><td><code>&quot;geometry&quot;</code></td><td>0.92 / 0.51 / 11.3</td><td>0.51 / 0.46 / 15.0</td><td>1.40 / 0.60 / 12.0</td><td>1.01 / 0.50 / 18.6</td></tr>
+<tr><td><code>&quot;bbox&quot;</code></td><td>0.92 / 0.50 / 11.4</td><td>0.51 / 0.46 / 15.0</td><td>1.37 / 0.62 / 11.4</td><td>0.97 / 0.50 / 20.2</td></tr>
+<tr><td><code>&quot;moments&quot;</code></td><td>0.88 / 0.53 / 12.7</td><td>0.50 / 0.48 / 15.1</td><td>1.34 / 0.65 / 10.9</td><td>0.94 / 0.51 / 20.2</td></tr>
+<tr><td>column</td><td>0.89 / 0.53 / 13.5</td><td>0.55 / 0.43 / 15.9</td><td>1.50 / 0.55 / 12.5</td><td>0.88 / 0.50 / 22.1</td></tr>
+</table>
+<p>The input is the first panel of each row; the figures are 2 rows (packing, centroid) of input, geometry, bbox, moments, column. The Europe input panel is cropped to the mainland parts (the input includes overseas territories of European countries).</p>
+<div class="figure">
+<img src="modes_us.png" alt="US states">
+<p class="caption">US states</p>
+</div>
+<div class="figure">
+<img src="modes_europe.png" alt="Europe">
+<p class="caption">Europe</p>
+</div>
+<h3>Ratios of multipart regions (US states with Alaska and Hawaii, Albers; Europe, Equal Earth)</h3>
+<table>
+<tr><th>Region</th><th>geometry</th><th>bbox</th><th>moments</th></tr>
+<tr><td>Hawaii</td><td>0.94</td><td>0.48</td><td>0.38 (clipped)</td></tr>
+<tr><td>Alaska</td><td>0.91</td><td>0.91</td><td>1.06</td></tr>
+<tr><td>Michigan</td><td>0.95</td><td>0.95</td><td>0.85</td></tr>
+<tr><td>Norway</td><td>1.67</td><td>1.14</td><td>0.91</td></tr>
+<tr><td>France</td><td>1.10</td><td>1.03</td><td>1.03</td></tr>
+<tr><td>Denmark</td><td>0.79</td><td>1.30</td><td>1.50</td></tr>
+<tr><td>Greece</td><td>0.86</td><td>0.74</td><td>0.63</td></tr>
+<tr><td>Russia</td><td>3.52</td><td>3.00 (clipped)</td><td>3.00 (clipped)</td></tr>
+<tr><td>Iceland</td><td>3.13</td><td>3.00 (clipped)</td><td>3.00 (clipped)</td></tr>
+</table>
+<ul><li><code>&quot;geometry&quot;</code> follows the main polygon: Hawaii gets the ratio of the big island (0.94), not of the chain (0.48 with <code>&quot;bbox&quot;</code>); Norway gets the mainland ratio, not the one that reaches Svalbard. This dataset has Alaska and Michigan as one polygon each, so the three modes agree for them (Michigan-like splits do not occur in this input).</li><li>Clipping acts where expected: in Europe two regions for <code>&quot;bbox&quot;</code> and three for <code>&quot;moments&quot;</code> (Russia, Iceland, Latvia), in US states (with Alaska and Hawaii) one for <code>&quot;moments&quot;</code> (Hawaii). <code>&quot;geometry&quot;</code> is unclipped: Russia 3.52.</li><li><code>&quot;moments&quot;</code> is smoother than the boxes for regions with spread-out parts (Denmark 1.50 against 0.79 for its largest polygon); it differs most where the mass is not where the box is.</li><li>The ratio depends on the coordinate system of the input: the geometry-derived modes read the polygons in the coordinates the layout runs in (the equal-area projection chosen by <code>projection=&quot;auto&quot;</code>).</li></ul>
+<h2>Not in this pull request</h2>
+<p>Ellipses (issue 381), oriented boxes on the sphere. <code>demers_cartogram</code> (the preset the study calls <code>preset_demers</code>) is unchanged: it fixes <code>shape=&quot;square&quot;</code> and <code>Styling(symbol=&quot;square&quot;)</code> and takes no aspect; see the open question in the pull request.</p>
+<div class="figure">
+<img src="gallery.png" alt="gallery.png">
+<p class="caption">gallery.png</p>
+</div><div class="figure">
+<img src="modes_us_all.png" alt="modes_us_all.png">
+<p class="caption">modes_us_all.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
