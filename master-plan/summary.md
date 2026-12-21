@@ -131,7 +131,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#366](https://github.com/bright-fakl/carto-flow/issues/366) tile solver on a lattice description (prerequisite for tiles on the sphere) | agent working |
 | [#365](https://github.com/bright-fakl/carto-flow/issues/365) rectangles on the sphere: oriented boxes | open, later |
 | [#361](https://github.com/bright-fakl/carto-flow/issues/361) flow cartogram does not shrink a region of tiny weight to its target | open; Antarctica stays 9.7 times its target after the morph |
-| [#357](https://github.com/bright-fakl/carto-flow/issues/357) a vertex on a pole converts to the wrong longitudes | open; agent working (branch fix/pole-ring) |
+| [#357](https://github.com/bright-fakl/carto-flow/issues/357) a vertex on a pole converts to the wrong longitudes | [PR 368](https://github.com/bright-fakl/carto-flow/pull/368) open; [report](https://bright-fakl.github.io/carto-flow-dev/pole-ring/) |
 | [#358](https://github.com/bright-fakl/carto-flow/issues/358) packing layout: `topology_gate_distance` never closes the gate | open; to decide: divide by the radius sum or change the documentation |
 | [#359](https://github.com/bright-fakl/carto-flow/issues/359) flow and Voronoi on the sphere fail for a region collapsed to a point | open |
 | [#360](https://github.com/bright-fakl/carto-flow/issues/360) flat weighted Voronoi of world countries misses the target areas, cells collapse | open |
