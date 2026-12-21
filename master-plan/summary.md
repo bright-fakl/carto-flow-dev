@@ -129,10 +129,9 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [PR 363](https://github.com/bright-fakl/carto-flow/pull/363) point input without Voronoi cell areas (issue 362), plane only | open; [report](https://bright-fakl.github.io/carto-flow-dev/point-shapes/); 3.10 typing fix pushed, CI rerunning; 3 decisions open |
 | [#364](https://github.com/bright-fakl/carto-flow/issues/364) shared pair geometry for centroid and packing (prerequisite for rectangles) | [PR 367](https://github.com/bright-fakl/carto-flow/pull/367) open, bit-identical for circles and squares; [report](https://bright-fakl.github.io/carto-flow-dev/pair-geometry/) |
 | [#366](https://github.com/bright-fakl/carto-flow/issues/366) tile solver on a lattice description (prerequisite for tiles on the sphere) | agent working |
-| [#357](https://github.com/bright-fakl/carto-flow/issues/357) pole vertex conversion | agent working |
 | [#365](https://github.com/bright-fakl/carto-flow/issues/365) rectangles on the sphere: oriented boxes | open, later |
 | [#361](https://github.com/bright-fakl/carto-flow/issues/361) flow cartogram does not shrink a region of tiny weight to its target | open; Antarctica stays 9.7 times its target after the morph |
-| [#357](https://github.com/bright-fakl/carto-flow/issues/357) a vertex on a pole converts to the wrong longitudes | open |
+| [#357](https://github.com/bright-fakl/carto-flow/issues/357) a vertex on a pole converts to the wrong longitudes | open; agent working (branch fix/pole-ring) |
 | [#358](https://github.com/bright-fakl/carto-flow/issues/358) packing layout: `topology_gate_distance` never closes the gate | open; to decide: divide by the radius sum or change the documentation |
 | [#359](https://github.com/bright-fakl/carto-flow/issues/359) flow and Voronoi on the sphere fail for a region collapsed to a point | open |
 | [#360](https://github.com/bright-fakl/carto-flow/issues/360) flat weighted Voronoi of world countries misses the target areas, cells collapse | open |
