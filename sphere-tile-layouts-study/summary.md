@@ -209,15 +209,15 @@ Line counts are estimates of source plus tests.
 
 The formulation in PR 1 has not been tried; the prototype uses a flag in the numba kernel.
 
-## Decisions for the user
+## Decisions
 
-1. **Grid family.** Hexagon grid only (recommended), or also a square-like grid (cube sphere) later, or an exact equal-area projection (ISEA).
-2. **Equal areas.** Lloyd relaxation, 0.83 to 1.03 (recommended for one symbol per tile), or weighted cells, exactly equal but less regular and slower.
-3. **`projection="auto"`.** Whether tiles use the sphere above 80 degrees. It changes existing world results, and tilegram export and `plot_tiling` stop working for them. Recommended: only an explicit `"sphere"` until PR 5; this needs a per-layout exception to the `"auto"` rule.
-4. **Grid orientation.** Fixed (recommended as default, with an option), or chosen from the data to put pentagons over water.
-5. **Where the grid lives.** carto-flow (recommended; about 300 lines, needs only scipy), or isotile as a spherical part of the library.
-6. **New option.** A grid resolution `(m, n)` on `TileLayoutOptions`, meaningful only on the sphere, or `tile_scale` only.
-7. **Scope of a first release.** PR 2 alone (one tile per region), or PR 2 and 3 together.
+1. Grid family: the icosahedral hexagon grid only; a cube sphere is a possible later addition (it needs no dependency).
+2. Equal areas: Lloyd relaxation.
+3. `projection="auto"`: tiles use the sphere only when asked for. Layouts declare `sphere_on_auto` (default `True`, `False` for tiles), which the calling function passes to the projection resolution next to `supports_sphere`; it is flipped when tilegram export and `plot_tiling` work on the sphere.
+4. Orientation: fixed, with vertices at the poles; `rotation` turns the grid about the polar axis (the two polar pentagons stay in place).
+5. The grid code lives in carto-flow.
+6. Resolution: `tile_scale` only.
+7. First release: PR 2 alone (one tile per region, clear errors for unsupported options), then PR 3.
 
 ## Verified and not verified
 
