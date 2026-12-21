@@ -1,0 +1,206 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A numba kernel for the area of a spherical cell clipped to the land</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>A numba kernel for the area of a spherical cell clipped to the land</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi-sphere</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Branch</dt><dd>sphere-area-kernel-study (local only, prototype in the scratch directory, nothing pushed)</dd>
+<dt>Base</dt><dd>fix/voronoi-sphere-tiny-regions (PR 382, 306366a)</dd>
+<dt>Created</dt><dd>2026-12-21</dd>
+<dt>Inputs</dt><dd>Natural Earth countries with a population (177), 12 most populous, Europe, Africa, continents; with and without premorph</dd>
+</dl>
+<p class="desc">Where the sphere Voronoi exact solve spends its time, what a compiled Sutherland-Hodgman plus spherical-fan kernel replaces, measured accuracy and speed of a prototype, the end-to-end gain, and whether the kernel is useful elsewhere.</p>
+<p>Issue 385. Prototype and measurements; no PR.</p>
+<h2>1. Where the time goes (177 countries, premorph, PR 382 head)</h2>
+<p><code>phases.py</code> wraps the functions with timers (the wrappers add a little overhead). Total 35.0 s:</p>
+<table>
+<tr><th>phase</th><th>time</th><th>calls</th></tr>
+<tr><td><code>_solve_exact</code> (two solves: sphere measure, then ellipsoid refinement)</td><td>27.0 s</td><td>2</td></tr>
+<tr><td>of which <code>_cells</code> (cell construction, clipping, boundary samples)</td><td>24.1 s</td><td>6347 (126 full, 6221 single-cell)</td></tr>
+<tr><td>of which area of each cell (<code>_area</code> 1.5 s, <code>_ellipsoid_area</code> 1.3 s)</td><td>2.7 s</td><td>29 000</td></tr>
+<tr><td>relaxation on samples (<code>_owners</code>, numba, brute force over generators)</td><td>5.0 s</td><td>630</td></tr>
+<tr><td>premorph, inputs, final assembly</td><td>~3 s</td><td></td></tr>
+</table>
+<p>Every cell of every evaluation goes through the same shapely chain. Full evaluation of 177 cells at the start state, 187 ms (<code>cellphases.py</code>); a single-cell evaluation is 1.2 ms:</p>
+<table>
+<tr><th>step</th><th>full eval</th><th>single cell</th></tr>
+<tr><td><code>clip_cell</code> (numba, 8 triangles clipped by half spaces)</td><td>1 %</td><td>2 %</td></tr>
+<tr><td><code>ring</code> + <code>polygons</code> + <code>make_valid</code> (8 pieces)</td><td>9 %</td><td>9 %</td></tr>
+<tr><td><code>shared_edges</code> + <code>contains_xy(land, edge samples)</code> (Hessian)</td><td>16 %</td><td>-</td></tr>
+<tr><td><code>union_all</code> of the 8 pieces</td><td>14 %</td><td>18 %</td></tr>
+<tr><td><code>STRtree</code> + <code>multipolygons</code> of the land parts</td><td>5 %</td><td>4 %</td></tr>
+<tr><td><code>get_parts(land)</code> + <code>STRtree(...)</code> rebuilt on every <code>_cells</code> call</td><td>0 %</td><td>14 %</td></tr>
+<tr><td><code>clip_by_rect</code></td><td>7 %</td><td>5 %</td></tr>
+<tr><td><code>intersection</code></td><td>16 %</td><td>17 %</td></tr>
+<tr><td><code>_polygons</code> (filter parts)</td><td>11 %</td><td>10 %</td></tr>
+<tr><td>area, sphere measure (<code>segmentize</code> + <code>transform</code> + <code>area</code>)</td><td>8 %</td><td>8 %</td></tr>
+<tr><td>area, ellipsoid measure</td><td>13 %</td><td>13 %</td></tr>
+</table>
+<p>Other inputs are not a problem: Europe (39 regions) is 3 s in total, the 12 most populous 2.5 s, Africa 3.6 s; the solve is below 0.7 s for each. The solve scales with the square of the number of regions (the single-cell fits use all other generators as half spaces), so only inputs of about 100 regions or more profit.</p>
+<h2>2. What the current code computes, and what a kernel replaces</h2>
+<ul><li>Cell: the cell of generator <code>i</code> is the intersection of the hemispheres <code>n_ij . x &gt;= 0</code>, <code>n_ij = p_i - p_j</code>, <code>p = g exp(w)</code>. The numba <code>clip_cell</code> clips eight triangles of the sphere against them; <code>ring</code> turns each piece into a lon/lat polygon with great-circle edges densified at 0.5 degrees; shapely unions the 8 pieces.</li><li>Land: shapely polygons in lon/lat; their edges are straight in lon/lat.</li><li>Clipping: planar intersection of cell and land in lon/lat (land first clipped to the box of the cell).</li><li>Area (the solve&#x27;s measure): <code>segmentize(0.5 deg)</code>, map <code>(lon, lat) -&gt; (lon, sin lat)</code> (sphere) or <code>(lon, sin(authalic lat))</code> (ellipsoid refinement), shoelace.</li><li>Hessian: <code>shared_edges</code> samples the cell edges that lie on a neighbor&#x27;s boundary; <code>contains_xy(land, samples)</code> flags the samples on the land; <code>add_boundaries</code> sums <code>length / |grad|</code>.</li></ul>
+<p>A kernel would replace everything from <code>ring</code> to the area. The cell polygons themselves are only needed at the end of each solve (output and the reported errors): 177 cells cost 0.3 s once.</p>
+<p>Design options:</p>
+<ul><li>(a) Sutherland-Hodgman on the sphere, then the area of the clipped loop as a fan of spherical triangles. Implemented. Details below.</li><li>(b) Keep shapely for the clipping, speed only the area: the area is 8 % (sphere) and 13 % (ellipsoid) of an evaluation, so at most about 10 % of the solve, 3 s of 35 s. Not worth a kernel.</li><li>(c) Cheap non-kernel steps in the current code: build <code>get_parts(land)</code> and the <code>STRtree</code> once per land, not per <code>_cells</code> call (14 % of a single-cell evaluation, about 1 s of 35 s); build the cell as one polygon instead of 8 pieces and a union. These are small and independent.</li></ul>
+<h3>The prototype (<code>kern.py</code>)</h3>
+<p>Land is flattened once: every polygon segmentized at 0.5 degrees in lon/lat, exterior counter-clockwise and holes clockwise, as unit vectors per ring, with a bounding cap per ring and chunks of 32 edges for the boundary scan. A cell is <code>normals (m, 3)</code> plus a point <code>ref</code> inside it (sum of the corners from <code>clip_cell</code>).</p>
+<pre><code>@njit(cache=True)
+def clipped_area(xyz, start, center, radius, whole, normals, ref, ellipsoid, step):
+    total = 0.0
+    for r in range(len(start) - 1):                 # every ring
+        # cap test per half space: ring wholly outside -&gt; skip, wholly inside all -&gt; add precomputed area
+        ...
+        A[:n] = xyz[start[r]:start[r + 1]]
+        for j in range(m):                          # Sutherland-Hodgman, concave subject, convex clip
+            if not need[j]: continue
+            side = A @ normals[j]
+            if side.min() &gt;= 0: continue
+            for k in range(size):                   # keep inside vertices, add the chord crossing, normalize
+                da, db = side[k], side[(k + 1) % size]
+                if da &gt;= 0: B[new] = A[k]; new += 1
+                if (da &gt;= 0) != (db &gt;= 0):
+                    f = da / (da - db)
+                    x = A[k] + f * (A[(k + 1) % size] - A[k]); B[new] = x / norm(x); new += 1
+            A, B, size = B, A, new
+        total += fan(A[:size], ref)                 # sum of signed spherical triangles (ref, v_k, v_k+1)
+
+@njit
+def tri(r, a, b):                                   # Van Oosterom-Strackee
+    return 2 * atan2(r . (a x b), 1 + r.a + a.b + b.r)</code></pre>
+<ul><li>Concave rings are fine: Sutherland-Hodgman against a convex region leaves connector edges along the clip circles that cancel in the signed area. Holes subtract by orientation. Multipolygons are rings that add. Rings through a pole (Antarctica) and rings at longitude 180 need no special case: all is in 3D, and the polar edge of the lon/lat ring collapses to one point. A signed area below zero by more than 1e-9 gets <code>4 pi</code> added (loops that go around a full circle of longitude).</li><li>The ellipsoid measure maps every vertex to the authalic sphere (<code>sin beta = q(phi) / q(pi/2)</code>) and densifies edges longer than 0.55 degrees at 0.5 degrees first; the fan is then taken there. It agrees with <code>_ellipsoid_area</code> as the sphere version does with <code>_area</code> (same median and maximum errors).</li><li>Boundary samples: for each cell edge on a neighbor&#x27;s circle, the crossings of the land rings with that circle give the parity along the edge, the first sample is tested by point in polygon; only chunks of ring edges whose cap meets the circle are scanned (<code>edge_flags2</code>). This replaces <code>contains_xy</code> and does not change the sampling of <code>shared_edges</code>/<code>add_boundaries</code>.</li></ul>
+<h2>3. Accuracy against the current code</h2>
+<p>Cells of the 177-country state (start of the exact solve, premorph), compared with the shapely areas (<code>t1.py</code>, <code>t2.py</code>, <code>t4.py</code>):</p>
+<table>
+<tr><th>check</th><th>result</th></tr>
+<tr><td>total land, kernel vs shapely (sphere, ellipsoid)</td><td>3.6305323 vs 3.6305318; 3.6292303 vs 3.6292298 (1.4e-7 relative)</td></tr>
+<tr><td>per cell, relative error, 177 cells</td><td>median 1.5e-5, p95 5e-4, max 1.9e-2 (a cell of 1.6e-5 sr)</td></tr>
+<tr><td>per cell, cells above 1e-3 sr</td><td>max 1.2e-3 (Mongolia), Norway 6.6e-4, Russia 2.4e-4</td></tr>
+<tr><td>same, against shapely at 0.05 degrees (the limit of both)</td><td>kernel median 1.5e-6, p95 3.7e-5; the shapely 0.5 degree measure itself is off 1.7e-5 median, 5e-4 p95, 2e-2 max</td></tr>
+<tr><td>Hessian, entry by entry</td><td>diagonal differs by 0 (median), 2.4 % (p95), 7.5 % (max): edge samples near a coast flip</td></tr>
+<tr><td>partition of unity: sum of cell areas against the land, random generator sets (12, 40, 120, poles included)</td><td>kernel 1e-15 (sphere), 1e-13 (ellipsoid); shapely 1e-9</td></tr>
+<tr><td>cell vs shapely, random sets, cells above 1e-3 sr</td><td>median 6e-6 to 1e-5, max 1.7e-4</td></tr>
+</table>
+<p>So the kernel is more accurate than the measure it replaces: the differences come from the 0.5 degree chords of the shapely cells and the area of the land edges in lon/lat versus great arcs between vertices 0.5 degrees apart (about 1e-4 of a coastal cell). The target tolerance is <code>area_error_tol = 0.01</code>. The differences are far below it, but a cell of 1e-5 sr, where the shapely measure itself is 2 % off the limit, gets a visibly different area (see decisions).</p>
+<h2>4. Speed, per call and end to end</h2>
+<p>Best of 5, <code>t6.py</code> (a machine with a load average below 1):</p>
+<table>
+<tr><th></th><th>current</th><th>kernel (Python driver)</th><th>kernel only (SH + fan)</th></tr>
+<tr><td>full evaluation, area + Hessian</td><td>121 ms (+9 ms area)</td><td>40 ms</td><td></td></tr>
+<tr><td>full evaluation, area only</td><td></td><td>28 ms</td><td>21 ms (118 us a cell)</td></tr>
+<tr><td>ellipsoid measure, full</td><td>134 ms</td><td></td><td>23 ms</td></tr>
+<tr><td>single cell</td><td>1.05 ms (+0.2 ms area)</td><td>0.24 ms</td><td></td></tr>
+</table>
+<p>The Python driver (neighbor lists, <code>clip_cell</code> call, ref, normals) is about 40 % of the kernel time; a loop written in numba would remove it.</p>
+<p>End to end through the whole pipeline (monkeypatch <code>kpatch.py</code>: <code>evaluate</code> and the single-cell fits use the kernel, shapely builds the cells once at the end of each solve; the reported errors are still shapely&#x27;s <code>_ellipsoid_area</code> of those cells):</p>
+<table>
+<tr><th>input</th><th>current</th><th>kernel</th><th>max / mean area error, current</th><th>same, kernel</th></tr>
+<tr><td>177, premorph: total</td><td>35.6 s</td><td>22-24 s</td><td>0.205 / 0.0035 %</td><td>0.246 / 0.0030 %</td></tr>
+<tr><td>first solve (sphere measure)</td><td>18.1 s (77 full, 5003 single)</td><td>3.5 s (54, 4544)</td><td></td><td></td></tr>
+<tr><td>second solve (ellipsoid)</td><td>8.7 s (49, 1218)</td><td>10.2-12.1 s (208, 1265)</td><td></td><td></td></tr>
+<tr><td>177, no premorph: total</td><td>31.5 s</td><td>13.0 s</td><td>0.106 / 0.0010 %</td><td>0.190 / 0.0053 %</td></tr>
+<tr><td>first and second solve</td><td>18.3 s, 6.6 s</td><td>5.3 s, 1.2 s</td><td></td><td></td></tr>
+<tr><td>Europe, 12 largest, Africa, continents</td><td>2-4 s</td><td>the same (the solve is below 0.7 s)</td><td>0.1-0.2 / 0.01-0.1 %</td><td>0.15-0.2 / 0.01-0.1 %</td></tr>
+</table>
+<p>The second solve of the premorph case needs 208 full evaluations instead of 49: it starts from the end of the first solve, which differs from the shapely one at the 1e-4 level and ends elsewhere (the solver is path dependent; in the other cases the count is the same or lower). With the evaluation counts of the current run the kernel solve would take 126 x 40 ms + 6221 x 0.24 ms + the solver itself (about 2 s) = 8-9 s instead of 27 s, so the total would be about 18 s instead of 35 s.</p>
+<p>Amdahl for 177 with premorph, the kernel with a Python driver: 35 s becomes about 18 s (2x); with all of it in numba (full evaluation about 15 ms, single cell below 0.1 ms) the solve is 3 s and the total about 12 s (3x), where <code>_owners</code> (5 s, brute force over samples times generators), the premorph and the Python of the solver (about 2 s) then dominate.</p>
+<h2>5. What the prototype does not handle</h2>
+<ul><li>A land that is the whole earth (<code>boundary=&quot;bbox&quot;</code>): the lon/lat rectangle becomes a doubled meridian, whose fan area is 0 (4 pi expected). Needs the special case &quot;area of the cell itself&quot; (the cell alone, fan around its own reference).</li><li>A land ring that wraps all longitudes without touching a pole (a user polygon such as a band <code>box(-180, -60, 180, 70)</code>): the whole-ring area is right (mod 4 pi), but clipping hits a chord between near-antipodal points (a division by zero in <code>normalize</code>). Needs edges split to below 90 degrees before clipping. Real land (a union of regions split at 180) does not have these.</li><li>A region with weight 0 (no cell), a single region (no planes), ties in <code>ref</code> for degenerate cells (a zero sum of corners): the driver skips cells with fewer than 3 corners as the present code does; not tested otherwise.</li><li>The land is fixed at 0.5 degree densification in lon/lat, like the area measure now. Cells outside the land&#x27;s cap list are decided by caps of rings and chunks; tested on the 177 countries and random partitions only.</li><li>The final shapely cells and the kernel areas are different measures (section 3): the reported error is shapely&#x27;s, so a cell of 1e-5 sr can show more than the kernel&#x27;s solve. Open decision.</li></ul>
+<h2>6. Other places in carto-flow (profiled, <code>others.py</code>, 177 countries)</h2>
+<table>
+<tr><th>place</th><th>time</th><th>where it goes</th><th>would the kernel help</th></tr>
+<tr><td>flow cartogram on the sphere (<code>create_flow_cartogram(..., projection=&quot;sphere&quot;)</code>)</td><td>2.1 s</td><td>0.9 s in <code>sphere_rings</code> ring areas, already numba; areas are of rings in the equal-area plane, no clipping</td><td>no</td></tr>
+<tr><td><code>geodesic_area</code> (177 regions)</td><td>0.06 s a call</td><td>pyproj <code>polygon_area_perimeter</code></td><td>no</td></tr>
+<tr><td><code>symbol_cartogram</code> centroid and packing on the sphere</td><td>9.7 s each</td><td>pyproj transformer 3.2 s (180 calls), numpy norms and reductions of the circle packing</td><td>no</td></tr>
+<tr><td>tiles on the sphere</td><td>6.6 s</td><td>pyproj transformer 2.8 s, rest in small pieces; the first run is numba compilation (27 s)</td><td>no</td></tr>
+<tr><td><code>compact_coverage(projection=&quot;sphere&quot;)</code></td><td>92 s</td><td>planar solver (<code>compaction/solver.py</code>, sparse LU, constraint loops)</td><td>no</td></tr>
+<tr><td><code>plot_globe</code></td><td>1.8 s</td><td>1.2 s <code>shapely.intersection</code> of the outlines with the visible disk, in lon/lat</td><td>partly: it needs the clipped vertices back in lon/lat, not the area, so the loop would be reused but not the area function</td></tr>
+<tr><td><code>tiles/_sphere_grid.py</code> <code>_fan_areas</code>, <code>sphere_rings.unit_vectors</code></td><td>negligible</td><td>numpy fans of spherical triangles</td><td>they are the same primitive (area of a loop of unit vectors), implemented again in numpy</td></tr>
+</table>
+<p>No other computation has a polygon area or clipping hot spot on the sphere, so there is no second user that justifies a shared utility today. The primitive (spherical fan area of unit-vector loops, hemisphere clipping) already exists three times.</p>
+<h2>7. Recommendation</h2>
+<p>Do it, with a modest scope: the gain is real only for large inputs (about 100 regions or more; the one that triggered it, 177 countries, goes from 35 s to about 18 s with the prototype&#x27;s driver and about 12 s with a numba driver; with no premorph from 31.5 s to 13 s), and nothing changes below that. It is not a shared utility yet: keep it private in <code>voronoi_cartogram/_sphere_kernels.py</code> (prototype is about 300 lines of numba), and extract it to <code>geo_utils</code> when a second user appears.</p>
+<p>PR split:</p>
+<ol><li>Small cleanups in <code>_cells</code>, no kernel: build <code>get_parts(land)</code> and the <code>STRtree</code> once, build the cell as one polygon where possible. About 1 s of 35 s, no change in results.</li><li>The kernel: <code>clip_area</code> (clipping plus spherical fan, sphere and authalic measure), the boundary flags, <code>_solve_exact</code> evaluating through it, shapely cells built once at the end of each solve. Tests: partition of unity on random generator sets with poles and longitude 180, agreement with shapely within 1e-3 on cells above 1e-3 sr, a land with holes and parts on both sides of longitude 180, the whole-earth land, edge splitting. Risk: path dependence of the solver (the second solve took 4x more evaluations in one case), and the measure decision below.</li><li>Optional: loop over cells in numba (single-cell fits below 0.1 ms) and the relaxation <code>_owners</code> (5 s: neighbor pruning or a kd-tree) once the kernel is in; after the kernel they are the next two largest items.</li></ol>
+<h2>Decisions for the user</h2>
+<ol><li>Go ahead with PR 2 (kernel) and PR 1 (cleanups), or only PR 1? The gain is 2x for the 177-country input and nothing for small ones.</li><li>Which measure reports the area errors: shapely&#x27;s <code>_ellipsoid_area</code> of the final cells (now; differs from the kernel by 1e-5 median, 1e-3 for small coastal cells, 2 % for cells of 1e-5 sr) or the kernel&#x27;s (more accurate, also against the 0.05 degree limit, but a different number from the one a user gets by measuring the output polygons)? Alternative: keep a final polishing pass on the shapely measure (costs evaluations, takes back about a third of the gain).</li><li>Numba driver (all cells in one compiled call) in the same PR or a later one?</li></ol>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
