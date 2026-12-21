@@ -103,7 +103,34 @@
 <p>Start positions are <code>data.positions</code>; final positions are those of the simulator (unit vectors). The scripts that produce the numbers are in the scratch directory (harness.py, t3.py to t16.py).</p>
 <h2>Not covered</h2>
 <p>Whether the contraction should be limited on the sphere (for example a weaker neighbor pull for long edges, or an anchor to the starting positions that grows with the displacement) is a design choice with alternatives and was not changed. Overlaps left after 500 iterations in the default world run (62 pairs below tolerance count) were not examined.</p>
+<h2>Follow-up: long neighbor edges (issue 372)</h2>
+<p>Scripts: h2.py (hook that filters the adjacency inside the simulator, so the public pipeline runs unchanged), m.py, sets.py, a1.py to a6.py, fig2.py. Figure: <code>fig_edges_cities.png</code> (input points black, paths red, final circles blue).</p>
+<p>Edges of the 243 cities (Gabriel graph, whole earth): 415 edges, median length 6.0 deg, 90th percentile 16.1, longest 83.8. Gap in units of the radius sum: median 0.8, 90th percentile 7.6, maximum 124. 197 edges have gap &gt; 1, 93 &gt; 3, 33 &gt; 10, 7 &gt; 30.</p>
+<p>Rule &quot;keep an edge only if gap &lt;= k x radius sum&quot; (243 cities, <code>max</code>):</p>
+<table>
+<tr><th>rule</th><th>edges</th><th>mean latitude change</th><th>mean direction shift</th><th>median shift (radii)</th><th>overlaps</th></tr>
+<tr><td>all</td><td>415</td><td>+22.3</td><td>13.1</td><td>15.5</td><td>0</td></tr>
+<tr><td>k=30</td><td>408</td><td>+21.2</td><td>11.6</td><td>15.0</td><td>0</td></tr>
+<tr><td>k=10</td><td>382</td><td>+16.4</td><td>11.1</td><td>11.2</td><td>0</td></tr>
+<tr><td>k=3</td><td>322</td><td>+6.3</td><td>5.3</td><td>4.5</td><td>0</td></tr>
+<tr><td>k=1</td><td>218</td><td>+2.7</td><td>2.5</td><td>2.1</td><td>0</td></tr>
+<tr><td>k=0.3</td><td>141</td><td>+2.1</td><td>2.0</td><td>1.8</td><td>0</td></tr>
+</table>
+<p>Mean latitude of the points 18.1; of the circles 40.4 (all edges), 24.4 (k=3), 20.8 (k=1). Americas (points 12N/77W): 52N/19W with all edges, 20N/71W with k=3, 16N/73W with k=1; Asia and Oceania (16N/115E): 46N/88E, 26N/106E, 20N/112E; Europe (48N/17E) 50N/20E, 49N/19E, 49N/19E; Africa and the south (7N/22E): 27N/24E, 16N/23E, 11N/22E.</p>
+<p>Other rules (same data): nearest-neighbor factor 3: +9.6; local median edge length x2: +14.2, x3: +18.0; relative neighborhood graph: +18.0. The relative neighborhood graph and local-spacing rules keep the long bridges between the continents, because these are also the local spacing of sparse areas.</p>
+<p>Is the hypothesis confirmed? Mostly. The drift is driven by long edges: removing the 93 edges with gap &gt; 3 cuts the shift from +22 to +6, and the Americas and Asia no longer move toward Europe. Removing only the 7 longest changes almost nothing. It is the edges across the oceans taken together that join the continents into one contracting graph.</p>
+<p>Is it specific to the sphere? No.</p>
+<ul><li>Same cities in an equal-area plane (cea), boundary a box around the world: all edges: mean displacement 1823 km (median 7.5 radii), Americas move 2740 km east, Asia and Oceania 2112 km west, Europe about 900 km south; k=3: 954 km; k=1: 560 km. On the sphere the median shift is 15.5 radii: twice as large, because the closed sphere has no outer boundary and all edges survive (no boundary clipping at the oceans, around the poles or at longitude 180).</li><li>Boundary the outline of the countries (213 cities inside): edges 232, no ocean edges, mean displacement 1538 km, the Americas contract within themselves (they move 2335 km west, away from Europe).</li><li>US state points (representative points) with the US outline, sphere and plane: no edge has gap &gt; 3, median shift 1.9 radii in both, k=3 changes nothing, k=1 changes 1 radius.</li></ul>
+<p>Polygon input does not have a near-zero share of long edges. World countries, <code>max</code>: 310 edges, gap/reach median 4.8, 74 % above 3, 15 % above 10; with <code>total</code> median 0.02, 2 % above 3. Touching regions have small symbols far apart at <code>max</code>. A rule on the gap would remove almost all polygon edges at <code>max</code> (k=3 keeps 82 of 310, k=1 keeps 8) and gives a result that differs from the current one by 64 radii; that is the compaction behavior of the layout, not a defect, and a rule must not apply to polygon input. What distinguishes the point case is that the graph joins the continents: polygons form separate components (Americas, Eurasia and Africa, islands), so each contracts within itself (+5.2 mean latitude change).</p>
+<p>Other point sets (sphere, <code>max</code>, k = rule threshold):</p>
+<ul><li>Europe cities (51 points): no edge has gap &gt; 3; k=3 and k=10 give the identical result; k=1 changes 6 radii. Local-spacing rules change the result strongly (mean direction shifts 25 to 33 degrees): rejected.</li><li>Uniform random points (243): no preferred direction (the mean vector is short, so its direction is not meaningful); median shift 3.2 radii unfiltered, 0.5 with k=1; 108 edges have gap &gt; 3.</li><li>Cluster (150 points within 3 degrees of 45N 10E) plus 10 outliers: 24 edges with gap &gt; 3; the rules change the result by 3 radii on average; mean direction shift 1.6 degrees.</li><li>243 cities with <code>total</code>: symbols cover the earth (367 overlaps with all edges, 360 with k=1); not usable either way, the library warns.</li></ul>
+<p>Recommendation: for point input, keep a Gabriel edge for the neighbor attraction only if the pair could touch at the symbol size: gap &lt;= 3 x (r_i + r_j) (measured on the sphere by arc). It reproduces the current result exactly for dense data (Europe, US states, planar and spherical), reduces the 243-city shift from +22 to +6 and the mean latitude of the circles from 40.4 to 24.4 (points 18.1). k=1 reduces it further (20.8) but also changes dense data (Europe, 6 radii). The rule is a graph property of point input only (polygon adjacency is real contact). A smooth alternative (the neighbor force weighted by 1 - gap/(3 x reach), clipped, as the topology force already is gated) was not tested; it should act like the static filter because only the attraction brings far pairs together.</p>
+<p>Residual +6: part is the poleward move of pairs on great circles; the rest remains of the contraction within clusters.</p>
+<p>Not tested: the smooth gate; the rule inside the library (the filter is a hook in the simulator); other sizes of point sets (thousands of points); <code>size_normalization=&quot;total&quot;</code> for sparse points other than the cities; the effect on the flow-density layout; runtime.</p>
 <div class="figure">
+<img src="fig_edges_cities.png" alt="fig_edges_cities.png">
+<p class="caption">fig_edges_cities.png</p>
+</div><div class="figure">
 <img src="fig_world_arrows.png" alt="fig_world_arrows.png">
 <p class="caption">fig_world_arrows.png</p>
 </div>
