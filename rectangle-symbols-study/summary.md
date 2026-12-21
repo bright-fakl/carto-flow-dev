@@ -243,10 +243,12 @@ The whole prototype without tests and documentation is 263 lines added and 125 r
 - Checked: serialization and save/load round trips, restyling, `tile_count`, `group_by`, point input, the sphere error.
 - Not done: new tests, documentation, changelog, error messages for the new option, the gallery example.
 
-## Decisions for the user
+## Decisions
 
-1. API: option A, B, C or D.
-2. Axis rule: scaled offset (recommended, keeps directions), smaller penetration (moves less) or the centroid line (moves least, directions worse in the centroid layout); whether to expose the choice as an option.
-3. Definition of `"geometry"`: bounding box of the largest polygon (recommended), whole region, or second moments; and whether to clip.
-4. Whether issue 164 ships with rectangles raising on the sphere (recommended), with oriented boxes as a later issue.
-5. Whether `"geometry"` raises for point input (recommended) or gives ratio 1.
+1. API: the shape is set on the layout (`"circle"`, `"square"`, `"rectangle"`, `"ellipse"`) and the ratio is the data argument `aspect` of `create_layout` (a number, a column, an array or a name derived from the geometry), resolved by the caller like `group_by`; layouts declare `supports_aspect`. Ellipses with one ratio for all symbols are included; per-region ellipses are not.
+2. Push rule: an option on the centroid and packing layouts with three values (scaled offset along an axis as the default, smaller penetration along an axis, along the line through the centers).
+3. Per-region ratio from the geometry: `"geometry"` (bounding box of the largest polygon), `"bbox"` (whole region, clipped to 1/3 to 3) and `"moments"` (clipped to 1/3 to 3).
+4. Rectangles raise on the sphere for now; oriented boxes are a separate issue.
+5. The geometry-derived values raise for point input.
+
+The pull requests follow the table above, after the point-input change is merged.
