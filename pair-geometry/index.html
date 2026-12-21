@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #367: Shared pair geometry for the centroid and packing layouts</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #367: Shared pair geometry for the centroid and packing layouts</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/367">https://github.com/bright-fakl/carto-flow/pull/367</a></dd>
+<dt>Branch</dt><dd>refactor/pair-geometry</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-20</dd>
+<dt>Before</dt><dd>origin/main</dd>
+<dt>After</dt><dd>refactor/pair-geometry</dd>
+<dt>Inputs</dt><dd>US states, Europe, world countries, cities with a boundary, cities with coincident points, world with group_by, US states with tile_count, world on the sphere</dd>
+</dl>
+<p class="desc">One module for the distance and reach of a pair of symbols, used by both layouts; results unchanged</p>
+<h1>Shared pair geometry for the centroid and packing layouts</h1>
+<h2>What changed</h2>
+<p>The two layouts had their own copies of the distance and direction helpers for circles and squares, and squares were a boolean switch. The new module <code>layouts/_pairs.py</code> replaces both. A pair has a reach: the center distance at which the two touch, shape <code>(m,)</code> for circles and <code>(m, 2)</code> for axis-aligned boxes. Squares are boxes with equal extents. Nothing changes for users; there is no result figure because the results are identical.</p>
+<h2>Interface</h2>
+<pre><code>extents = symbol_extents(radii, shape)             # (n,) circles; (n, 2) boxes, squares repeat the half-side
+reach = pair_reach(extents, i_idx, j_idx)          # (m,) or (m, 2)
+
+diff = positions[j_idx] - positions[i_idx]
+dist, touch = measure(diff, reach, spacing, sphere=sphere)
+overlap = (touch + spacing) - dist                 # the caller adds the spacing
+units = directions(diff[idx], dist[idx], reach[idx], spacing, sphere=sphere)</code></pre>
+<p><code>measure</code> returns the Euclidean distance (the arc on the sphere) and the reach for circles, and the offset and reach along the axis of the pair for boxes. <code>directions</code> takes the full reach. The axis of a box pair is chosen in one function, <code>pair_axis</code> (largest offset relative to reach plus spacing), so rectangles and other separation rules change that function and the way <code>symbol_extents</code> builds the extents, not the callers.</p>
+<h2>Evidence of bit-identity</h2>
+<p>Both layouts (<code>PackingLayout</code>, <code>CentroidLayout</code>), both shapes (circle only on the sphere), <code>NUMBA_NUM_THREADS=1</code>, positions of all transforms, scales and the WKB of all result symbols compared with <code>==</code>.</p>
+<table>
+<tr><th>Input</th><th>Runs</th><th>Equal</th></tr>
+<tr><td>US states (equal-area), Europe, world countries</td><td>12</td><td>12</td></tr>
+<tr><td>60 cities with the land as boundary</td><td>4</td><td>4</td></tr>
+<tr><td>the same cities with 9 duplicated points (coincident centers)</td><td>4</td><td>4</td></tr>
+<tr><td>world with <code>group_by</code></td><td>4</td><td>4</td></tr>
+<tr><td>US states with <code>tile_count</code></td><td>4</td><td>4</td></tr>
+<tr><td>world, <code>projection=&quot;sphere&quot;</code>, circles</td><td>2</td><td>2</td></tr>
+</table>
+<p>30 of 30 on one run per side, and again 30 of 30 on a second run per side. Main alone gave the same result twice (30 of 30), so the single-thread runs are deterministic. An early version of the branch that passed the along-axis reach to <code>directions</code> instead of the full reach changed all square results; the check caught it.</p>
+<h2>Tests</h2>
+<p>Rewritten: the two tests in <code>tests/test_packing_square.py</code> that called <code>_gap_distance</code> and <code>_unit_directions</code>. New: <code>tests/test_symbol_pairs.py</code> (13 tests). Symbol, centroid, packing, sphere and square tests: 1340 passed. mypy and pre-commit pass.</p>
+<h2>Not covered</h2>
+<p>Rectangles, ellipses and the other separation rules; coincident-pair random directions stay as they were in each layout.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
