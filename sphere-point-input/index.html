@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #348: Point input for symbol cartograms on the sphere</title>
+<title>PR #348: Point input on the sphere</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,48 +74,67 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #348: Point input for symbol cartograms on the sphere</h1>
+<h1>PR #348: Point input on the sphere</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
-<dt>Topic</dt><dd>symbol, cartograms</dd>
+<dt>Topic</dt><dd>symbol</dd>
 <dt>Status</dt><dd><span class="status todo">needs review</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/348">https://github.com/bright-fakl/carto-flow/pull/348</a></dd>
 <dt>Branch</dt><dd>feat/sphere-point-input</dd>
 <dt>Base</dt><dd>main</dd>
-<dt>Created</dt><dd>2026-12-19</dd>
-<dt>Before</dt><dd>Point input raised with projection=&quot;sphere&quot;; world points needed a world projection and a hand-made boundary.</dd>
-<dt>After</dt><dd>The packing and centroid layouts place point input on the sphere; without a boundary the area is the whole earth.</dd>
-<dt>Inputs</dt><dd>40 large world cities with population, the 243 sample cities, Pacific points across longitude 180, polar points</dd>
+<dt>Created</dt><dd>2026-12-21</dd>
+<dt>Before</dt><dd>fig_before_after.png (left column)</dd>
+<dt>After</dt><dd>fig_before_after.png (right column)</dd>
+<dt>Inputs</dt><dd>243 world cities (load_sample_cities), size pop_max, packing and centroid layouts, projection=&quot;sphere&quot;, size_normalization=&quot;max&quot;</dd>
 </dl>
-<p class="desc">Points such as world cities can be placed with projection=&quot;sphere&quot;, with or without a boundary.</p>
-<pre><code>create_symbol_cartogram(cities, &quot;pop&quot;, projection=&quot;sphere&quot;, size_normalization=&quot;max&quot;)
-create_symbol_cartogram(points, &quot;value&quot;, projection=&quot;sphere&quot;, boundary=polygon)</code></pre>
-<p>Each point gets its spherical Voronoi cell within the boundary. The cells give areas and neighbors as polygons do; symbols start at the points.</p>
-<h2>World cities</h2>
-<p>Before is the closest possible run without the change: Equal Earth with a box of the whole earth as boundary. The plane does not join the two sides of longitude 180 and draws circles in the projection.</p>
+<p class="desc">Symbol cartograms of points on the sphere follow the point-input design of PR 363: positions, a great-circle Gabriel graph, the area of the boundary on the earth, and polygon kinds with a sphere version.</p>
+<h1>Point input on the sphere</h1>
+<h2>What changed</h2>
+<p>The first version of PR 348 turned every point into a spherical Voronoi cell of the boundary and ran the layouts on the cells. After PR 363 the point input is a step of its own, so the sphere is ported to it:</p>
+<ul><li><code>PointInput</code> on the sphere: positions (the points, in the equal-area plane of the sphere pipeline), adjacency, <code>total_area</code> (the area of the boundary on the earth), bounds, boundary, shape kind, and <code>sphere=True</code> with the boundary in longitude and latitude.</li><li>Neighbors: the Gabriel graph by great-circle distance, limited to the boundary.</li><li><code>&quot;cell&quot;</code>: spherical Voronoi cells in the boundary (<code>_cells(..., derivative=False)</code>); <code>&quot;disk&quot;</code>: a spherical cap with the area of the symbols. Each kind in <code>SHAPE_STRATEGIES</code> is a <code>ShapeStrategy(plane, sphere)</code>, so no layout is named.</li><li>Kept from the first version: <code>boundary</code> optional on the sphere (whole earth), <code>projection=&quot;auto&quot;</code> from the extent of the boundary or the points, one point with the whole earth raises, longitude 180, coincident points.</li></ul>
+<h2>Why the Gabriel graph and not the cell adjacency</h2>
+<p>The plane rule of 363 is the Gabriel graph limited to the boundary, with no cells. Its great-circle analogue keeps the two geometries behind one rule and keeps neighbors independent of polygons (a layout without polygons never builds cells). The cell adjacency would also need the cells of the whole boundary to be built for layouts that read none. The Gabriel edges are a subset of the spherical Delaunay edges, that is of the cell borders, which a test checks. The candidates are the convex hull of the unit vectors; the diametral disk test is <code>v_k . m &gt; |v_i + v_j| / 2</code> with <code>m</code> the midpoint of the arc, so no trigonometry and no seam at longitude 180 or at the poles. Points on a plane through the sphere (one great circle, one latitude circle) have no hull volume, so every pair is tested.</p>
+<h2>Results</h2>
+<p>243 world cities, packing and centroid layouts, <code>size_normalization=&quot;max&quot;</code>. Left column: first version of the PR (cells as regions); right column: now. The input points are the black dots.</p>
 <div class="figure">
-<img src="cities.png" alt="cities">
-<p class="caption">cities</p>
+<img src="fig_before_after.png" alt="Before and after">
+<p class="caption">Before and after</p>
 </div>
-<p>The default packing layout moves the symbols toward the mean direction of the symbols (compactness), here to the north. The centroid layout stays closer to the points.</p>
-<h2>Cells</h2>
-<div class="figure">
-<img src="cells.png" alt="cells">
-<p class="caption">cells</p>
-</div>
-<h2>Across longitude 180</h2>
-<div class="figure">
-<img src="antimeridian.png" alt="antimeridian">
-<p class="caption">antimeridian</p>
-</div>
-<h2>To decide: symbol size without a boundary</h2>
-<p>The scale follows the area of the earth, as the issue describes. The symbols then have to cover the whole earth under <code>&quot;total&quot;</code>, which cannot be done without overlap for similar sizes.</p>
-<div class="figure">
-<img src="scale.png" alt="scale">
-<p class="caption">scale</p>
-</div>
+<p>Median shift of a symbol from its point, in radii of the mean symbol (area of the earth divided by the number of points):</p>
+<table>
+<tr><th>Layout</th><th>Before</th><th>After</th></tr>
+<tr><td>centroid</td><td>0.03</td><td>0.03 (identical)</td></tr>
+<tr><td>packing</td><td>3.99</td><td>3.42</td></tr>
+</table>
+<p>The centroid layout never read the neighbors in a way that changed, so it is identical. The packing result differs because its neighbors are now the Gabriel graph and not the cell adjacency. The packing symbols gather in one region (north) in both versions. The cause was not investigated; it is not tied to the neighbors and is not changed here.</p>
+<p>Run time of the packing run: 18 s before, 11 s after (no cells are built). The graph of 1000 random points on the earth takes 0.05 s.</p>
+<h2>Representative code</h2>
+<pre><code>from carto_flow.data import load_sample_cities
+from carto_flow.symbol_cartogram import create_symbol_cartogram
 
+cities = create_symbol_cartogram(
+    load_sample_cities(), &quot;pop_max&quot;, layout=&quot;packing&quot;, projection=&quot;sphere&quot;, size_normalization=&quot;max&quot;
+)</code></pre>
+<h2>Checks</h2>
+<ul><li><code>tests/test_symbol_point_input.py</code> and <code>tests/test_symbol_point_shapes.py</code>: 115 pass. New: the parametrized test over every layout with a sphere mode and every kind it reads; a layout without a sphere mode raises; the sphere neighbor graph (longitude 180, pole, a point in the disk of an arc, boundary gap, coincident points, a great circle, edges are borders of two cells); caps with the area of the symbols at longitude 180 and next to a pole; cells fill the earth; normalization by the area of the boundary on the earth; <code>collapse_group</code> weights.</li><li>Earlier sphere, landmark, flow-density, tiles-input and Voronoi-sphere tests pass; docstring examples of <code>symbol_cartogram</code> and <code>gabriel.py</code> run; mypy and pre-commit are clean.</li><li>Polygon input and point input in the plane: their tests are unchanged and pass.</li></ul>
+<h2>Not covered</h2>
+<ul><li>Tiles on the sphere (no sphere mode, raises as before).</li><li>No layout reads polygons on the sphere today, so the sphere versions of <code>&quot;cell&quot;</code> and <code>&quot;disk&quot;</code> are tested directly and through <code>prepare_layout_data</code>, not through a layout.</li><li>The boundary is read in longitude and latitude with edges as for polygon input; the arcs are tested against it by sampling every 0.25 degrees, so a boundary feature narrower than that can be missed.</li><li>Full test suite: left to CI.</li></ul>
+<h2>Decisions for the user</h2>
+<ol><li>Size of the symbols when the boundary is the whole earth: unchanged. Similar sizes overlap and a warning reports the pairs.</li><li>Packing on the whole earth collects the symbols into one region (north in this example). Both versions do it, so it is not caused by this change; the cause was not investigated.</li></ol>
+<div class="figure">
+<img src="antimeridian.png" alt="antimeridian.png">
+<p class="caption">antimeridian.png</p>
+</div><div class="figure">
+<img src="cells.png" alt="cells.png">
+<p class="caption">cells.png</p>
+</div><div class="figure">
+<img src="cities.png" alt="cities.png">
+<p class="caption">cities.png</p>
+</div><div class="figure">
+<img src="scale.png" alt="scale.png">
+<p class="caption">scale.png</p>
+</div>
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>
