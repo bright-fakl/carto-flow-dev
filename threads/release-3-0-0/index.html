@@ -16,7 +16,7 @@ nav.top .brand{font-weight:700;margin-right:10px}
 nav.top a{padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--fg);font-size:.9rem}
 nav.top a:hover{background:var(--chip)}
 nav.top a.on{background:var(--revbg);color:var(--rev);font-weight:600}
-nav.top a.all{margin-left:auto;color:var(--mut)}
+nav.top a.all{margin-left:auto}nav.top a{color:var(--mut)}
 main{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
 h1{font-size:1.45rem;margin:.6rem 0 .2rem}
 h2{font-size:1.1rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--line);display:flex;align-items:baseline;gap:8px}
@@ -50,6 +50,16 @@ code.reply{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;ba
 code.reply.copied{background:var(--donebg);color:var(--done)}
 .how{background:var(--revbg);color:var(--fg);border-radius:8px;padding:8px 12px;margin:8px 0 10px;font-size:.9rem}
 .how b{color:var(--rev)}
+details.brief{margin:4px 0 2px}
+details.brief>summary{color:var(--rev);font-size:.86rem}
+pre.brief{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.86rem;background:var(--chip);border-radius:6px;padding:8px 10px;margin:4px 0}
+button.cp{font-size:.78rem;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:5px;padding:1px 8px;cursor:pointer;margin-right:4px}
+button.cp.copied{background:var(--donebg);color:var(--done)}
+ul.cold{margin:.2rem 0 .6rem;padding-left:1.2rem}
+ul.cold li{margin:2px 0}
+dl.cold{display:grid;grid-template-columns:9rem 1fr;gap:4px 10px;font-size:.92rem;margin:0}
+dl.cold dt{color:var(--mut)}dl.cold dd{margin:0}
+@media(max-width:560px){dl.cold{grid-template-columns:1fr}}
 .act{margin:3px 0 0;font-size:.9rem}
 .act .mut{margin-right:3px}
 .q.task .qq{font-weight:600}
@@ -90,13 +100,15 @@ ul.tree li{margin:3px 0;padding-left:6px}
 details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 .foot{margin-top:2.2rem;color:var(--mut);font-size:.8rem}
 </style></head><body>
-<nav class="top"><span class="brand">Threads</span><a href="../../threads/index.html" class="">Overview</a><a href="../../threads/components/index.html" class="">By component</a><a href="../../threads/timeline/index.html" class="">Timeline</a><a href="../../threads/releases/index.html" class="">By release</a><a href="../../threads/decisions/index.html" class="">Decisions</a><a class="all" href="../../index.html">All reports</a></nav>
+<nav class="top"><span class="brand">Threads</span><a href="../../threads/index.html" class="">Overview</a><a href="../../threads/components/index.html" class="">By component</a><a href="../../threads/timeline/index.html" class="">Timeline</a><a href="../../threads/releases/index.html" class="">By release</a><a href="../../threads/decisions/index.html" class="">Decisions</a><a class="all" href="https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md">Working rules</a><a href="../../index.html">All reports</a></nav>
 <main>
 <h1>Release 3.0.0: remaining steps</h1>
 <div><span class="badge b-open">Open</span> <span class="tag" title="Release">release</span><span class="tag" title="Tooling">tooling</span><span class="tag rel">docs</span><span class="tag rel">3.0.0</span></div>
 <p class="lead">Steps between the feature work and the release, from the master plan of 2026-12-14.</p>
 <p class="small mut">open issue <a href="https://github.com/bright-fakl/carto-flow/issues/113">#113</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/235">#235</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/312">#312</a>; 4 of 4 steps open. Last hand-written update 2026-12-14.</p>
 <div class="warn">Newer than this page: #312 on 2026-12-16, after the last update on 2026-12-14. Check the decisions and questions below.</div>
+<div class="warn bad">Data problem: no [cold] section: add &#x27;Picking this up cold&#x27; (done, next, reproduce, risks)</div>
+<h2>Picking this up cold</h2><div class="card"><dl class="cold"><div class="warn bad">Not written yet: the hand-written parts (done, next, reproduce, risks) are missing.</div><dt>Current state</dt><dd><ul class="cold"><li><a href="https://github.com/bright-fakl/carto-flow/issues/113">#113</a> <span class="badge b-waiting">open</span> Expand benchmarks and performance pages to the other cartograms</li><li><a href="https://github.com/bright-fakl/carto-flow/issues/235">#235</a> <span class="badge b-waiting">open</span> compact_coverage: run time at strength 1 on large maps is above the previous algorithm</li><li><a href="https://github.com/bright-fakl/carto-flow/issues/312">#312</a> <span class="badge b-waiting">open</span> Flow cartogram comparison: complete it for 3.0.0</li></ul></dd><dt>Done</dt><dd><span class="mut">not recorded</span></dd><dt>Next</dt><dd><span class="mut">not recorded</span></dd><dt>Reproduce</dt><dd><span class="mut">not recorded</span></dd><dt>Open risks</dt><dd><span class="mut">not recorded</span></dd><dt>Binding decisions</dt><dd><span class="mut">none recorded</span></dd><dt>Reports</dt><dd><span class="mut">none</span></dd><dt>Open items</dt><dd><span class="mut">none</span></dd></dl><p class="small mut">Working rules: <a href="https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md">WORKING-RULES.md</a>. Everything above is in repositories; if a step needs something not listed, it is not recorded.</p></div>
 <h2>Issues, pull requests and reports</h2>
 <div class="card"><ul class="tree"><li><span class="badge b-waiting">open</span> <a href="https://github.com/bright-fakl/carto-flow/issues/113">#113</a> Expand benchmarks and performance pages to the other cartograms  <span class="mut small">performance pages; symbol benchmarks on tiles remain</span></li><li><span class="badge b-waiting">open</span> <a href="https://github.com/bright-fakl/carto-flow/issues/235">#235</a> compact_coverage: run time at strength 1 on large maps is above the previous algorithm  <span class="mut small">compaction performance page</span></li><li><span class="badge b-waiting">open</span> <a href="https://github.com/bright-fakl/carto-flow/issues/312">#312</a> Flow cartogram comparison: complete it for 3.0.0  <span class="mut small">flow comparison: counties, shape distortion, feature table</span></li></ul></div>
 <h2>Steps <span class="n">as listed 2026-12-14; not checked against GitHub</span></h2><div class="card"><ul class="tree">
@@ -122,6 +134,13 @@ document.querySelectorAll('code.reply').forEach(function(c){
     var t=c.textContent;
     if(navigator.clipboard){navigator.clipboard.writeText(t);}
     c.classList.add('copied');setTimeout(function(){c.classList.remove('copied');},900);
+  });
+});
+document.querySelectorAll('button.cp').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.getAttribute('data-prompt');
+    if(navigator.clipboard){navigator.clipboard.writeText(t);}
+    b.classList.add('copied');setTimeout(function(){b.classList.remove('copied');},900);
   });
 });
 </script>

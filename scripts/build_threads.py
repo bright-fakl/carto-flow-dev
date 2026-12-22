@@ -69,6 +69,10 @@ CACHE_NAME = ".gh-cache.json"
 ID_RE = re.compile(r"^([DT])-(\d+)$")
 DECISION_STATUS = ("decided", "recommended")
 SESSION = "from the working session"
+PAGES_URL = "https://bright-fakl.github.io/carto-flow-dev/"
+RULES_URL = "https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md"
+# text that points outside the repositories: local paths, scratch directories
+LOCAL_RE = re.compile(r"(/tmp/|/home/|/Users/|C:\\Users|~/|scratch)", re.IGNORECASE)
 RECENT_DAYS = 7
 
 CSS = """
@@ -86,7 +90,7 @@ nav.top .brand{font-weight:700;margin-right:10px}
 nav.top a{padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--fg);font-size:.9rem}
 nav.top a:hover{background:var(--chip)}
 nav.top a.on{background:var(--revbg);color:var(--rev);font-weight:600}
-nav.top a.all{margin-left:auto;color:var(--mut)}
+nav.top a.all{margin-left:auto}nav.top a{color:var(--mut)}
 main{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
 h1{font-size:1.45rem;margin:.6rem 0 .2rem}
 h2{font-size:1.1rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--line);display:flex;align-items:baseline;gap:8px}
@@ -120,6 +124,16 @@ code.reply{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;ba
 code.reply.copied{background:var(--donebg);color:var(--done)}
 .how{background:var(--revbg);color:var(--fg);border-radius:8px;padding:8px 12px;margin:8px 0 10px;font-size:.9rem}
 .how b{color:var(--rev)}
+details.brief{margin:4px 0 2px}
+details.brief>summary{color:var(--rev);font-size:.86rem}
+pre.brief{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.86rem;background:var(--chip);border-radius:6px;padding:8px 10px;margin:4px 0}
+button.cp{font-size:.78rem;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:5px;padding:1px 8px;cursor:pointer;margin-right:4px}
+button.cp.copied{background:var(--donebg);color:var(--done)}
+ul.cold{margin:.2rem 0 .6rem;padding-left:1.2rem}
+ul.cold li{margin:2px 0}
+dl.cold{display:grid;grid-template-columns:9rem 1fr;gap:4px 10px;font-size:.92rem;margin:0}
+dl.cold dt{color:var(--mut)}dl.cold dd{margin:0}
+@media(max-width:560px){dl.cold{grid-template-columns:1fr}}
 .act{margin:3px 0 0;font-size:.9rem}
 .act .mut{margin-right:3px}
 .q.task .qq{font-weight:600}
@@ -169,6 +183,13 @@ document.querySelectorAll('code.reply').forEach(function(c){
     var t=c.textContent;
     if(navigator.clipboard){navigator.clipboard.writeText(t);}
     c.classList.add('copied');setTimeout(function(){c.classList.remove('copied');},900);
+  });
+});
+document.querySelectorAll('button.cp').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.getAttribute('data-prompt');
+    if(navigator.clipboard){navigator.clipboard.writeText(t);}
+    b.classList.add('copied');setTimeout(function(){b.classList.remove('copied');},900);
   });
 });
 </script>
@@ -282,6 +303,7 @@ class Thread:
     notes: list[dict]
     tasks: list[dict]
     tasks_as_of: str
+    cold: dict
     # derived
     status: str = "open"
     warnings: list[str] = field(default_factory=list)
@@ -340,9 +362,13 @@ def load_threads(root: Path) -> list[Thread]:
             notes=[{**n, "date": _norm_date(n.get("date", ""))} for n in raw.get("timeline", [])],
             tasks=list(raw.get("tasks", [])),
             tasks_as_of=_norm_date(raw.get("tasks_as_of", "")),
+            cold=dict(raw.get("cold", {})),
         )
         if slug in RESERVED:
             t.warnings.append(f"slug {slug!r} is reserved")
+        hits = sorted({m.group(0).lower() for m in LOCAL_RE.finditer(path.read_text(encoding="utf-8"))})
+        if hits:
+            t.warnings.append(f"the thread file mentions {', '.join(hits)}: point to a repository source instead")
         for comp in t.components:
             if comp not in COMPONENTS:
                 t.warnings.append(f"unknown component {comp!r}")
@@ -475,6 +501,10 @@ def derive(threads: list[Thread], reports: dict[str, dict], by_pr: dict) -> None
                 t.warnings.append(f"pending {p.get('id')}: ref {ref!r} is not an item of this thread")
             elif item is not None and not item.is_open and item.state != "unknown":
                 p["_closed"] = item.state
+            if not str(p.get("brief", "")).strip():
+                t.warnings.append(f"pending {p.get('id')}: no action brief; a person or agent with no other context cannot act on it")
+            if "owner" in p:
+                t.warnings.append(f"pending {p.get('id')}: owner is no longer used; put who does what into the brief")
             if p.get("after") and not ID_RE.match(str(p["after"])):
                 t.warnings.append(f"pending {p.get('id')}: after={p['after']!r} is not an id")
         for d in t.decisions:
@@ -482,6 +512,8 @@ def derive(threads: list[Thread], reports: dict[str, dict], by_pr: dict) -> None
                 t.warnings.append(f"decision of {d.get('date')}: unknown status {d.get('status')!r}")
             if d.get("id") and not ID_RE.match(str(d["id"])):
                 t.warnings.append(f"decision {d['id']!r}: the id must look like D-1 or T-1")
+        if (t.pending or t.open_prs or t.open_issues) and not t.cold:
+            t.warnings.append("no [cold] section: add 'Picking this up cold' (done, next, reproduce, risks)")
         live = t.pending
         if t.status_override in {"hold", "done"}:
             t.status = t.status_override
@@ -570,6 +602,16 @@ def fmt_dt(stamp: str, tz) -> str:
 # ---------------------------------------------------------------------------
 
 
+def scan_reports(root: Path) -> dict[str, list[str]]:
+    """Report pages (summary.md) that mention a scratch directory or a local path."""
+    out: dict[str, list[str]] = {}
+    for summary in sorted(root.glob("*/summary.md")):
+        hits = sorted({m.group(0).lower() for m in LOCAL_RE.finditer(summary.read_text(encoding="utf-8"))})
+        if hits:
+            out[summary.parent.name] = hits
+    return out
+
+
 class Ctx:
     def __init__(self, threads, reports, by_pr, gh, tz, now, root):
         self.threads = threads
@@ -580,6 +622,7 @@ class Ctx:
         self.tz = tz
         self.now = now
         self.root = root
+        self.hygiene = scan_reports(root)
 
     def tag_linked(self, slug: str) -> bool:
         return any(i.kind == "pr" for t in self.threads for i in t.items if slug in self.by_pr.get((i.repo, i.number), []))
@@ -594,7 +637,7 @@ def page(title: str, body: str, depth: int, active: str = "", extra_js: str = ""
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title><style>{CSS}</style></head><body>
-<nav class="top"><span class="brand">Threads</span>{nav}<a class="all" href="{r}index.html">All reports</a></nav>
+<nav class="top"><span class="brand">Threads</span>{nav}<a class="all" href="{RULES_URL}">Working rules</a><a href="{r}index.html">All reports</a></nav>
 <main>
 {body}
 </main>{extra_js}{COPY_JS}</body></html>
@@ -672,6 +715,41 @@ def id_tag(i: object) -> str:
     return f'<span class="tag id">{esc(i)}</span>' if i else ""
 
 
+def prompt_for(t: Thread, p: dict, answer: str) -> str:
+    """A ready-to-paste prompt for a fresh agent or session: rules, item, answer and brief."""
+    what = p.get("task") or p.get("question", "")
+    lines = [
+        "You are picking up an open item of the carto-flow project. Nothing else is assumed to be known to you:",
+        f"the thread page, the linked pull requests, issues and reports are the source of truth.",
+        f"Working rules (read first): {RULES_URL}",
+        f"Thread page: {PAGES_URL}threads/{t.slug}/",
+        f"Item {p.get('id', '')}: {what}",
+        f"Answer of the reviewer: {answer}",
+        "",
+        "Action brief:",
+        str(p.get("brief", "not recorded")).strip(),
+        "",
+        "When done, record the outcome in the thread file as the working rules describe (move the entry from "
+        "[[pending]] to [[decisions]] with the same id). Do not merge anything.",
+    ]
+    return "\n".join(lines)
+
+
+def brief_html(t: Thread, p: dict) -> str:
+    brief = str(p.get("brief", "")).strip()
+    if not brief:
+        return '<div class="warn bad">No action brief recorded for this item.</div>'
+    if str(p.get("id", "")).startswith("T-"):
+        answers = [(f"Copy prompt ({p.get('reply', 'done')})", f"{p.get('id')} {p.get('reply', 'done')}")]
+    else:
+        answers = [("Copy prompt (yes)", f"{p.get('id')} yes"), ("Copy prompt (no)", f"{p.get('id')} no, <comment>")]
+    btns = "".join(f'<button type="button" class="cp" data-prompt="{esc(prompt_for(t, p, a))}">{esc(lab)}</button>' for lab, a in answers)
+    return (
+        f'<details class="brief"><summary>Action brief</summary><pre class="brief">{esc(brief)}</pre>'
+        f'<div class="small">{btns}<span class="mut">copies a prompt for a fresh agent or session: rules link, item, answer and brief</span></div></details>'
+    )
+
+
 def reply_codes(p: dict) -> str:
     """The copyable one-line replies of a pending entry."""
     i = esc(p.get("id", ""))
@@ -706,6 +784,7 @@ def task_html(t: Thread, p: dict, ctx: Ctx, depth: int, flag: str, about: str) -
         f'<div class="small">{" · ".join(facts)}</div>{blocked}'
         f'<div class="act"><span class="mut">Expected:</span> {expect} <span class="mut">Reply:</span> {reply_codes(p)}</div>'
         + (f'<div class="act"><span class="mut">Then:</span> {esc(p["on_yes"])}</div>' if p.get("on_yes") else "")
+        + brief_html(t, p)
         + f'<div class="small mut">{about}</div></div>'
     )
 
@@ -731,16 +810,15 @@ def pending_card(t: Thread, ctx: Ctx, depth: int, show_thread: bool = True) -> s
         default = p.get("default", "")
         yes = f'<span class="mut">If yes:</span> {esc(p["on_yes"])}' if p.get("on_yes") else ""
         no = f' <span class="mut">If no:</span> {esc(p["on_no"])}' if p.get("on_no") else ""
-        owner = f' <span class="mut small">(then {esc(p["owner"])} acts)</span>' if p.get("owner") else ""
         if show_thread:
             rec = esc(p.get("short") or p.get("recommendation", "not recorded"))
             dflt = f' <span class="mut small">· if unanswered: {esc(default)}</span>' if default else ""
             rows.append(
                 f'<div class="q">{flag}<div class="qq">{id_tag(p.get("id"))} {esc(p.get("question", ""))}</div>'
                 f'<div class="rec"><span class="mut">Recommend:</span> {rec}{dflt}</div>'
-                f'<div class="act">{yes}{no}{owner}</div>'
+                f'<div class="act">{yes}{no}</div>'
                 f'<div class="act"><span class="mut">Reply:</span> {reply_codes(p)}</div>'
-                f'<div class="small mut">{about}</div></div>'
+                f'{brief_html(t, p)}<div class="small mut">{about}</div></div>'
             )
         else:
             dl = f'<dt>Recommendation</dt><dd>{esc(p.get("recommendation", "not recorded"))}</dd>'
@@ -748,13 +826,11 @@ def pending_card(t: Thread, ctx: Ctx, depth: int, show_thread: bool = True) -> s
                 dl += f'<dt>If yes</dt><dd>{esc(p["on_yes"])}</dd>'
             if p.get("on_no"):
                 dl += f'<dt>If no</dt><dd>{esc(p["on_no"])}</dd>'
-            if p.get("owner"):
-                dl += f'<dt>Then acts</dt><dd>{esc(p["owner"])}</dd>'
             if default:
                 dl += f'<dt>If unanswered</dt><dd>{esc(default)}</dd>'
             dl += f'<dt>About</dt><dd>{about}</dd><dt>Reply</dt><dd>{reply_codes(p)}</dd>'
             rows.append(
-                f'<div class="q">{flag}<div class="qq">{id_tag(p.get("id"))} {esc(p.get("question", ""))}</div><dl>{dl}</dl></div>'
+                f'<div class="q">{flag}<div class="qq">{id_tag(p.get("id"))} {esc(p.get("question", ""))}</div><dl>{dl}</dl>{brief_html(t, p)}</div>'
             )
     head = (
         f'<div class="hd"><span class="ttl">{thread_link(t, depth)}</span>{comp_tags(t.components)}'
@@ -835,10 +911,11 @@ def build_overview(ctx: Ctx) -> str:
     )
 
     parts.append(
-        '<div class="how"><b>How to answer.</b> Reply in the chat with the id, several per message: '
+        '<div class="how"><b>How to answer.</b> Reply with the ids in any chat or session, several per message: '
         "<code>D-3 yes</code>, <code>D-4 no, use 5 instead</code>, <code>T-2 merge</code>. "
-        "The assistant routes each answer to the agent concerned or starts a new one; you do not need to know agent names. "
-        "Click a reply line below to copy it.</div>"
+        "The id and its action brief are enough for whoever picks it up; no agent or session needs to remember anything. "
+        f'These pages and the <a href="{RULES_URL}">working rules</a> are the source of truth. '
+        "Click a reply line to copy it; each brief has a button that copies a prompt for a fresh agent.</div>"
     )
     parts.append(f'<h2>Waiting for you <span class="n">{n_q + n_t}</span></h2>')
     if waiting:
@@ -890,6 +967,13 @@ def build_overview(ctx: Ctx) -> str:
         f'<p class="foot">{len(ctx.threads)} threads cover {linked} of {n_reports} reports. Next free ids: {" and ".join(next_ids(ctx.threads))}. '
         f'Built {esc(ctx.now.astimezone(ctx.tz).strftime("%Y-%m-%d"))}; GitHub state is read at build time.</p>'
     )
+    bad = ctx.hygiene
+    if bad:
+        lis = "".join(f'<li>{report_link(slug, ctx, 1, slug)}: {esc(", ".join(hits))}</li>' for slug, hits in sorted(bad.items()))
+        parts.append(
+            f'<details><summary>{len(bad)} report pages mention a scratch directory or a local path (evidence may exist only outside the repositories)</summary>'
+            f'<ul class="cold">{lis}</ul></details>'
+        )
     return page("Threads: overview", "\n".join(parts), 1, "index.html")
 
 
@@ -1122,6 +1206,48 @@ def tree_html(t: Thread, ctx: Ctx) -> str:
     return f'<ul class="tree">{roots}{loose_html}</ul>'
 
 
+def _list(items: object) -> str:
+    items = [items] if isinstance(items, str) else list(items or [])
+    return f'<ul class="cold">{"".join(f"<li>{esc(x)}</li>" for x in items)}</ul>' if items else '<span class="mut">not recorded</span>'
+
+
+def cold_html(t: Thread, ctx: Ctx) -> str:
+    """Picking this up cold: derived state, branches and PRs, hand-written done/next/reproduce/risks, binding decisions."""
+    c = t.cold
+    rows = []
+    # current state (derived)
+    state = []
+    for i in t.items:
+        if i.kind == "pr":
+            g = i.gh
+            br = f' <span class="small mut">{esc(g.get("headRefName", "?"))} into {esc(g.get("baseRefName", "?"))}</span>' if g else ""
+            ci = f' · {ci_text(g)}' if i.is_open and g else ""
+            state.append(f"<li>{item_link(i)} {state_badge(i)} {esc(i.title)}{br}{ci}</li>")
+    issues = [i for i in t.items if i.kind == "issue"]
+    for i in issues:
+        state.append(f"<li>{item_link(i)} {state_badge(i)} {esc(i.title)}</li>")
+    rows.append(("Current state", f'<ul class="cold">{"".join(state)}</ul>' if state else '<span class="mut">no GitHub item</span>'))
+    rows.append(("Done", _list(c.get("done"))))
+    rows.append(("Next", _list(c.get("next"))))
+    rows.append(("Reproduce", _list(c.get("reproduce"))))
+    rows.append(("Open risks", _list(c.get("risks"))))
+    binding = [d for d in t.decisions if d.get("status", "decided") == "decided"]
+    rec = [d for d in t.decisions if d.get("status") == "recommended"]
+    bl = "".join(f"<li>{esc(d['date'])} {id_tag(d.get('id'))} {esc(d['text'])}</li>" for d in binding)
+    if rec:
+        bl += "".join(f'<li><span class="tag st-rec">not binding</span> {id_tag(d.get("id"))} {esc(d["text"])}</li>' for d in rec)
+    rows.append(("Binding decisions", f'<ul class="cold">{bl}</ul>' if bl else '<span class="mut">none recorded</span>'))
+    reps = reports_of(t, ctx.by_pr)
+    rows.append(("Reports", " · ".join(report_link(s, ctx, 2, ctx.reports.get(s, {}).get("title", s)) for s in reps) or '<span class="mut">none</span>'))
+    open_ids = ", ".join(str(p.get("id")) for p in t.pending)
+    rows.append(("Open items", esc(open_ids) if open_ids else '<span class="mut">none</span>'))
+    body = "".join(f"<dt>{esc(k)}</dt><dd>{v}</dd>" for k, v in rows)
+    if not t.cold:
+        body = '<div class="warn bad">Not written yet: the hand-written parts (done, next, reproduce, risks) are missing.</div>' + body
+    rules = f'<p class="small mut">Working rules: <a href="{RULES_URL}">WORKING-RULES.md</a>. Everything above is in repositories; if a step needs something not listed, it is not recorded.</p>'
+    return f'<h2>Picking this up cold</h2><div class="card"><dl class="cold">{body}</dl>{rules}</div>'
+
+
 def build_thread_page(t: Thread, ctx: Ctx) -> str:
     out = [f"<h1>{esc(t.title)}</h1>"]
     chips = f'{status_badge(t.status)} {comp_tags(t.components)}<span class="tag rel">{esc(t.type)}</span><span class="tag rel">{esc(t.release)}</span>'
@@ -1180,6 +1306,8 @@ def build_thread_page(t: Thread, ctx: Ctx) -> str:
         rel.append("related: " + ", ".join(thread_link(o, 2) for o in others))
     if rel:
         out.append(f'<p class="small">{" · ".join(rel)}</p>')
+
+    out.append(cold_html(t, ctx))
 
     if t.pending:
         out.append(f'<h2>Needs your answer <span class="n">{len(t.pending)}</span></h2>')

@@ -27,6 +27,12 @@ title = "T"
 components = ["voronoi", "nonsense"]
 updated = 2026-12-01
 
+[cold]
+done = ["Step one."]
+next = ["Step two."]
+reproduce = ["Run the report call."]
+risks = ["A risk."]
+
 [[items]]
 pr = 1
 
@@ -35,7 +41,7 @@ id = "D-1"
 question = "Q?"
 on_yes = "Start the agent."
 on_no = "Stop."
-owner = "assistant"
+brief = "Repo X, branch Y. On yes do A; on no do B."
 ref = "pr:1"
 asked = 2026-12-01
 
@@ -44,6 +50,7 @@ id = "T-1"
 task = "Review it."
 expect = "Review, then say 'T-1 merge'."
 reply = "merge"
+brief = "Review PR 1, then merge."
 after = "D-1"
 ref = "pr:1"
 asked = 2026-12-01
@@ -113,12 +120,11 @@ def test_ids_replies_and_actions_are_shown(mod, tmp_path):
     assert "D-1 no, &lt;comment&gt;" in page
     assert '<code class="reply">T-1 merge</code>' in page
     assert "Start the agent." in page and "Stop." in page
-    assert "then assistant acts" in page or "Then acts" in page
 
 
 def test_if_unanswered_only_with_a_recorded_default(mod, tmp_path):
     assert "If unanswered" not in build(mod, tmp_path, OPEN)
-    with_default = THREAD.replace('owner = "assistant"', 'owner = "assistant"\ndefault = "Do nothing."')
+    with_default = THREAD.replace('on_no = "Stop."', 'on_no = "Stop."\ndefault = "Do nothing."')
     page = build(mod, tmp_path / "b", OPEN, with_default)
     assert "If unanswered" in page and "Do nothing." in page
 
@@ -152,3 +158,53 @@ def test_reused_or_malformed_ids_are_flagged_and_next_ids_count_decisions(mod, t
     assert mod.next_ids(threads) == ("D-2", "T-1")
     threads[0].decisions[0]["id"] = "D-7"
     assert mod.next_ids(threads)[0] == "D-8"
+
+
+def test_brief_is_collapsed_with_prompt_buttons_and_no_agent_dependence(mod, tmp_path):
+    page = build(mod, tmp_path, OPEN)
+    assert "<summary>Action brief</summary>" in page
+    assert "Repo X, branch Y." in page
+    assert "Copy prompt (yes)" in page and "Copy prompt (no)" in page and "Copy prompt (merge)" in page
+    assert "WORKING-RULES.md" in page
+    assert "Answer of the reviewer: D-1 yes" in page
+    assert "owner" not in page.split("<main>")[1].lower().replace("ownership", "")
+    assert "then assistant" not in page.lower() and "routes" not in page.lower().replace("the assistant routes", "")
+
+
+def test_missing_brief_and_owner_field_are_flagged(mod, tmp_path):
+    bad = THREAD.replace('brief = "Review PR 1, then merge."\n', 'owner = "assistant"\n')
+    page = build(mod, tmp_path, OPEN, bad)
+    assert "T-1: no action brief" in page
+    assert "owner is no longer used" in page
+
+
+def test_cold_section_is_rendered_and_missing_cold_is_flagged(mod, tmp_path):
+    page = build(mod, tmp_path, OPEN)
+    assert "Picking this up cold" in page
+    assert "Step two." in page and "Run the report call." in page
+    assert "Binding decisions" in page and "Reviewer text." in page
+    assert "not binding" in page
+    nocold = THREAD.split("[cold]")[0] + "[[items]]" + THREAD.split("[[items]]", 1)[1]
+    page = build(mod, tmp_path / "b", OPEN, nocold)
+    assert "no [cold] section" in page
+
+
+def test_local_paths_in_thread_file_and_reports_are_flagged(mod, tmp_path):
+    dirty = THREAD.replace('reason = "r"', 'reason = "see the scratch directory"', 1)
+    page = build(mod, tmp_path, OPEN, dirty)
+    assert "mentions scratch" in page
+    (tmp_path / "rep").mkdir()
+    (tmp_path / "rep" / "summary.md").write_text("---\ntitle: R\n---\nfiles in /tmp/x\n", encoding="utf-8")
+    assert mod.scan_reports(tmp_path) == {"rep": ["/tmp/"]}
+
+
+def test_overview_lists_reports_with_local_paths_and_states_source_of_truth(mod, tmp_path):
+    build(mod, tmp_path, OPEN)
+    (tmp_path / "rep").mkdir()
+    (tmp_path / "rep" / "summary.md").write_text("---\ntitle: R\n---\nsee scratch\n", encoding="utf-8")
+    sys.argv = ["build_threads", "--root", str(tmp_path), "--offline"]
+    mod.main()
+    home = (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
+    assert "mention a scratch directory or a local path" in home
+    assert "source of truth" in home
+    assert "any chat or session" in home

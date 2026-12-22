@@ -16,7 +16,7 @@ nav.top .brand{font-weight:700;margin-right:10px}
 nav.top a{padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--fg);font-size:.9rem}
 nav.top a:hover{background:var(--chip)}
 nav.top a.on{background:var(--revbg);color:var(--rev);font-weight:600}
-nav.top a.all{margin-left:auto;color:var(--mut)}
+nav.top a.all{margin-left:auto}nav.top a{color:var(--mut)}
 main{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
 h1{font-size:1.45rem;margin:.6rem 0 .2rem}
 h2{font-size:1.1rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--line);display:flex;align-items:baseline;gap:8px}
@@ -50,6 +50,16 @@ code.reply{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;ba
 code.reply.copied{background:var(--donebg);color:var(--done)}
 .how{background:var(--revbg);color:var(--fg);border-radius:8px;padding:8px 12px;margin:8px 0 10px;font-size:.9rem}
 .how b{color:var(--rev)}
+details.brief{margin:4px 0 2px}
+details.brief>summary{color:var(--rev);font-size:.86rem}
+pre.brief{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.86rem;background:var(--chip);border-radius:6px;padding:8px 10px;margin:4px 0}
+button.cp{font-size:.78rem;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:5px;padding:1px 8px;cursor:pointer;margin-right:4px}
+button.cp.copied{background:var(--donebg);color:var(--done)}
+ul.cold{margin:.2rem 0 .6rem;padding-left:1.2rem}
+ul.cold li{margin:2px 0}
+dl.cold{display:grid;grid-template-columns:9rem 1fr;gap:4px 10px;font-size:.92rem;margin:0}
+dl.cold dt{color:var(--mut)}dl.cold dd{margin:0}
+@media(max-width:560px){dl.cold{grid-template-columns:1fr}}
 .act{margin:3px 0 0;font-size:.9rem}
 .act .mut{margin-right:3px}
 .q.task .qq{font-weight:600}
@@ -90,7 +100,7 @@ ul.tree li{margin:3px 0;padding-left:6px}
 details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 .foot{margin-top:2.2rem;color:var(--mut);font-size:.8rem}
 </style></head><body>
-<nav class="top"><span class="brand">Threads</span><a href="../../threads/index.html" class="">Overview</a><a href="../../threads/components/index.html" class="">By component</a><a href="../../threads/timeline/index.html" class="">Timeline</a><a href="../../threads/releases/index.html" class="on">By release</a><a href="../../threads/decisions/index.html" class="">Decisions</a><a class="all" href="../../index.html">All reports</a></nav>
+<nav class="top"><span class="brand">Threads</span><a href="../../threads/index.html" class="">Overview</a><a href="../../threads/components/index.html" class="">By component</a><a href="../../threads/timeline/index.html" class="">Timeline</a><a href="../../threads/releases/index.html" class="on">By release</a><a href="../../threads/decisions/index.html" class="">Decisions</a><a class="all" href="https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md">Working rules</a><a href="../../index.html">All reports</a></nav>
 <main>
 <h1>By release</h1>
 <h2>3.0.0 <span class="n">6 remaining, 1 done</span></h2>
@@ -109,6 +119,13 @@ document.querySelectorAll('code.reply').forEach(function(c){
     var t=c.textContent;
     if(navigator.clipboard){navigator.clipboard.writeText(t);}
     c.classList.add('copied');setTimeout(function(){c.classList.remove('copied');},900);
+  });
+});
+document.querySelectorAll('button.cp').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.getAttribute('data-prompt');
+    if(navigator.clipboard){navigator.clipboard.writeText(t);}
+    b.classList.add('copied');setTimeout(function(){b.classList.remove('copied');},900);
   });
 });
 </script>

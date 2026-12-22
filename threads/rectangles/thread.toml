@@ -46,3 +46,23 @@ date = 2026-12-21
 text = "Rectangles raise on the sphere for now."
 reason = "Axis-aligned boxes need common axes, which symbols drawn north-up in their own projections do not have (issue 365)."
 link = "issue:365"
+
+[cold]
+done = [
+  "Issue 163 (one aspect ratio) closed by PR 378 (merged): shape=\"rectangle\" and aspect for the centroid and packing layouts, push_rule option.",
+  "Issue 164 (ratio per region) closed by PR 383 (merged): aspect as a column name, an array, or \"geometry\", \"bbox\", \"moments\"; LayoutResult.aspects.",
+]
+next = [
+  "Nothing open in this thread. Follow-ups are in the thread rectangles-followups: ellipses with one ratio (issue 381) and oriented boxes for the sphere (issue 365).",
+]
+reproduce = [
+  "Calls, figures and measurements: reports rectangle-symbols-study (design and prototype), rectangle-symbols-pr2 (PR 378) and rectangle-aspects (PR 383).",
+  "Unchanged circle and square results: PR 383 reports 44 runs bit-identical to main (US states, Europe, world, cities; both layouts); the script that hashes them is not named in the PR or reports: not recorded.",
+  "Tests: tests/test_rectangle_symbols.py and the other symbol layout tests; the gallery example plot_symbol_rectangle_layout.py.",
+]
+risks = [
+  "Rectangles raise on the sphere (issue 365).",
+  "One ratio poorly represents elongated regions (Chile, Norway, Italy); choosing ratios that pack well is not covered.",
+  "preset_demers fixes squares and takes no aspect.",
+]
+
