@@ -23,6 +23,7 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees.
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator session; part of the kernel PR agent's scope
+- Note: covered by the kernel PR agent (issue 385 PR 2), running; done when the PR report shows the exact area error and 0.1 degree cells
 
 ### D-3 (approved, yes under 1 h ago): 385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
