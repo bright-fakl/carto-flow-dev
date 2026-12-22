@@ -43,16 +43,9 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator session; condition passed to the kernel PR agent
 
-## Waiting for you (1)
+## Waiting for you (0)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
-
-**symbol-tiles** (1 open)
-
-### T-3: Review PR 386 (pre_morph) and merge it after PR 384.
-- Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#386](https://github.com/bright-fakl/carto-flow/pull/386)
-- Expected: Review; once T-2 is done, say 'T-3 merge'.
-- Brief (start; full text on the thread page): PR: carto-flow #386, "feat: pre_morph for the tile layout on the sphere", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Repor... What it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection="sphere") with the tile counts as values and gives the layout its targets, outlines an...
 
 ## Threads
 
@@ -62,7 +55,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
-- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #386 (ready, CI running); waiting: T-3
+- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
 - [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Open

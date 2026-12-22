@@ -1,52 +1,6 @@
 {
  "generated": "2026-12-22",
- "items": [
-  {
-   "id": "T-3",
-   "kind": "task",
-   "rank": 1,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
-   },
-   "pr": "pr:386",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review PR 386 (pre_morph) and merge it after PR 384.",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review; once T-2 is done, say 'T-3 merge'.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "T-2",
-   "blocked": false,
-   "asked": "2026-12-21",
-   "link": {
-    "ref": "pr:386",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "label": "#386",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #386, \"feat: pre_morph for the tile layout on the sphere\", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-premorph/ . CI result and size are shown on this page.\nWhat it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection=\"sphere\") with the tile counts as values and gives the layout its targets, outlines and transport cost from the deformed shapes; plane and sphere call one function with the same default options (MorphOptions(n_iter=100)). pre_morph raises ValueError for point input on both. morph_pieces warns on both domains when the morph does not end as converged (status stalled or completed); results unchanged.\nWhat to check: 24 runs give identical tile outlines and assignments on main and on the branch; world (without Antarctica), Europe (without Russia), US states (tile_scale=3) and East Asia/Oceania across longitude 180: every region gets its tiles (figures in the report); morph time about 1 s for 176 regions; tests (103 passed for the tile-layout and sphere symbol files), doctests of the tiles package, mypy, pre-commit.\nReproduce: from carto_flow.symbol_cartogram import TileLayout; create_symbol_cartogram(world, \"pop_est\", layout=TileLayout(pre_morph=True), projection=\"sphere\", tile_count=\"tiles\") with world from carto_flow.data.load_world().\nNot covered (PR body): contiguous US needs tile_scale above 1 on the sphere (existing grid limit).\nOn \"T-3 merge\": only after T-2 is done and main is merged into the branch of PR 386 (see the brief of T-2). Merge PR 386 into main (merge method follows the history of the repository; not recorded here). Afterwards: move T-3 to the decisions of this thread; issue 311 stays open until its remaining parts are done (which ones: not recorded beyond the \"not covered\" lists of the PRs).\nIf unanswered: do nothing."
-  }
- ],
+ "items": [],
  "approved": [
   {
    "id": "D-1",
@@ -135,11 +89,13 @@
  ],
  "acted": [
   "T-1",
-  "T-2"
+  "T-2",
+  "T-3"
  ],
  "acted_text": {
   "T-1": "PR 382 merged",
-  "T-2": "PR 384 merged"
+  "T-2": "PR 384 merged",
+  "T-3": "PR 386 merged"
  },
  "attention": [
   {
@@ -487,16 +443,14 @@
   {
    "slug": "sphere-tiles",
    "title": "Tile layout on the sphere",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "symbol-tiles",
     "sphere"
    ],
    "component": "symbol-tiles",
-   "open": [
-    "T-3"
-   ],
+   "open": [],
    "stale": true
   },
   {
