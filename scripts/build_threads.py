@@ -434,13 +434,49 @@ def _graphql(owner: str, name: str, numbers: list[int], open_prs: bool) -> dict:
     return json.loads(proc.stdout)["data"]["repository"]
 
 
-def fetch_github(threads: list[Thread]) -> dict:
+def issue_numbers(raw: str) -> list[int]:
+    """Issue numbers of a report's ``issue`` field: ``135, 272``, ``#385`` or ``74 75``; other tokens are ignored."""
+    return [int(t.lstrip("#")) for t in raw.replace(",", " ").split() if t.lstrip("#").isdigit()]
+
+
+def report_issues(reports: dict[str, dict]) -> dict[str, list[int]]:
+    """Issues named by explorations and proposals of the main repository (a page of another repository is skipped)."""
+    out = {}
+    for slug, d in reports.items():
+        m = re.match(r"https?://github\.com/([\w.-]+/[\w.-]+)/", d.get("url", ""))
+        if m and m.group(1) != DEFAULT_REPO:
+            continue
+        kind = d.get("kind", "").lower() or ("pr" if d.get("pr") else "exploration")
+        if kind in {"exploration", "proposal"} and issue_numbers(d.get("issue", "")):
+            out[slug] = issue_numbers(d["issue"])
+    return out
+
+
+def closable_reports(reports: dict[str, dict], gh: dict) -> list[tuple[str, list[tuple[int, str]]]]:
+    """Explorations and proposals still ``open`` whose issues are all closed: ``(slug, [(issue, state)])``.
+    An issue with no GitHub data counts as not closed. Nothing is changed."""
+    items = gh.get(DEFAULT_REPO, {}).get("items", {})
+    out = []
+    for slug, numbers in sorted(report_issues(reports).items()):
+        if (reports[slug].get("status", "") or "open").lower() != "open":
+            continue
+        states = [(n, (items.get(str(n)) or {}).get("state", "")) for n in numbers]
+        if states and all(state and state != "OPEN" for _, state in states):
+            out.append((slug, states))
+    return out
+
+
+def closing_command(slug: str) -> str:
+    return f"python3 scripts/build_visual_checks_index.py --root . --set-status {slug} led-to"
+
+
+def fetch_github(threads: list[Thread], extra: list[int] | None = None) -> dict:
     """``{repo: {"items": {number: data}, "open_prs": [data]}}``; one GraphQL call per repository."""
     wanted: dict[str, list[int]] = {}
     for t in threads:
         for i in t.items:
             wanted.setdefault(i.repo, []).append(i.number)
-    wanted.setdefault(DEFAULT_REPO, [])
+    wanted.setdefault(DEFAULT_REPO, []).extend(extra or [])
     out: dict = {}
     for repo, numbers in wanted.items():
         owner, name = repo.split("/")
@@ -489,7 +525,7 @@ def read_report_meta(root: Path) -> tuple[dict[str, dict], dict[tuple[str, int],
         data = {}
         for line in block.splitlines():
             key, sep, value = line.partition(":")
-            if sep and key.strip() in {"title", "date", "kind", "pr", "url", "status"}:
+            if sep and key.strip() in {"title", "date", "kind", "pr", "url", "status", "issue"}:
                 data[key.strip()] = value.strip().strip("\"'")
         meta[slug] = data
         if data.get("pr", "").isdigit():
@@ -1184,6 +1220,12 @@ def build_digest(ctx: Ctx) -> str:
         if lines:
             L.append("- Brief (start; full text on the thread page): " + " ".join(md_line(x, 220) for x in lines))
         L.append("")
+    closable = closable_reports(ctx.reports, ctx.gh)
+    if closable:
+        L += [f"## Reports that may need closing ({len(closable)})", ""]
+        for slug, states in closable:
+            L.append(f"- {slug}: issues {', '.join(f'#{n} {st.lower()}' for n, st in states)}; close with `{closing_command(slug)}`")
+        L.append("")
     L += ["## Threads", ""]
     for t in ctx.threads:
         prs = []
@@ -1280,6 +1322,21 @@ def build_overview(ctx: Ctx) -> str:
     parts.append(f'<div class="rows">{"".join(rows)}</div>' if rows else '<p class="mut">Nothing yet.</p>')
     if len(done_rows) > 20:
         parts.append(f'<p class="small mut">{len(done_rows) - 20} more in the <a href="timeline/index.html">timeline</a>.</p>')
+
+    closable = closable_reports(ctx.reports, ctx.gh)
+    if closable:
+        parts.append(f'<h2>Reports that may need closing <span class="n">{len(closable)}</span></h2>')
+        parts.append(
+            '<p class="small mut">Explorations and proposals with status open whose issues (the <code>issue:</code> field) are all closed. '
+            "Nothing is changed by the build; close one with the command if it is finished.</p>"
+        )
+        lis = []
+        for slug, states in closable:
+            iss = ", ".join(
+                f'<a href="https://github.com/{DEFAULT_REPO}/issues/{n}">#{n}</a> {esc(state.lower())}' for n, state in states
+            )
+            lis.append(f'<li>{report_link(slug, ctx, 1, ctx.reports[slug].get("title", slug))} · {iss}<br><code class="reply">{esc(closing_command(slug))}</code></li>')
+        parts.append(f'<ul class="cold">{"".join(lis)}</ul>')
 
     n_reports = len(ctx.reports)
     linked = sum(1 for s in ctx.reports if ctx.tag_linked(s)) + len({s for t in ctx.threads for s in t.reports})
@@ -1690,23 +1747,25 @@ def main() -> None:
     threads = load_threads(root)
     if not threads:
         raise SystemExit(f"No threads/*/thread.toml under {root}")
+    reports, by_pr = read_report_meta(root)
     cache = root / "threads" / CACHE_NAME
     gh: dict = {}
     if args.offline:
         gh = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
     else:
         try:
-            gh = fetch_github(threads)
+            gh = fetch_github(threads, [n for ns in report_issues(reports).values() for n in ns])
             cache.write_text(json.dumps(gh), encoding="utf-8")
         except (OSError, RuntimeError, subprocess.SubprocessError, ValueError, KeyError) as exc:
             print(f"warning: GitHub unavailable ({exc.__class__.__name__}); using the cache if present", file=sys.stderr)
             gh = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
     attach_github(threads, gh)
 
-    reports, by_pr = read_report_meta(root)
     derive(threads, reports, by_pr)
     check_ids(threads)
     ctx = Ctx(threads, reports, by_pr, gh, tz, datetime.now(timezone.utc), root)
+    for slug, states in closable_reports(reports, gh):
+        print(f"warning: report {slug} may be finished: its issues {', '.join(f'#{n}' for n, _ in states)} are closed but its status is open", file=sys.stderr)
 
     out = root / "threads"
     for sub in ("components", "timeline", "releases", "decisions"):

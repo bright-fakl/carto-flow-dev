@@ -19,6 +19,11 @@ you need is not in a page, a PR, an issue or a report, treat it as not recorded 
 - Never set `priority` on a thread unless the reviewer asked for it.
 - The order rule is in `threads/README.md`; do not order items by hand in the thread file.
 
+## Report status
+
+- When you open a PR or issue that follows an exploration or proposal, set that page to `led-to` (or `superseded`; or `no-action` with an `outcome:` line) in the same change, and give it a `related:` link to its successor: `python3 scripts/build_visual_checks_index.py --root . --set-status <folder> led-to`. The rules are in the docstring of that script.
+- When you finish a study whose follow-up is not decided yet, leave it `open`.
+
 ## Code
 
 - Find the root cause. No workarounds, tricks or patches that only suit the data in the issue, and no special

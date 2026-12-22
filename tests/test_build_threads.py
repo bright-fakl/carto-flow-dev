@@ -384,3 +384,60 @@ def test_digest_carries_the_order(mod, tmp_path):
     digest = (tmp_path / "threads" / "digest.md").read_text(encoding="utf-8")
     assert digest.index("### D-1") < digest.index("### T-1")
     assert "**flow** (2 open)" in digest and "Ordered by component" in digest
+
+
+def report_build(mod, tmp_path, reports, states):
+    """Build with report pages ``{slug: frontmatter lines}`` and issue states ``{number: 'OPEN'|'CLOSED'}``."""
+    for slug, lines in reports.items():
+        (tmp_path / slug).mkdir(parents=True)
+        (tmp_path / slug / "summary.md").write_text("---\ntitle: " + slug + "\n" + "\n".join(lines) + "\n---\nbody\n", encoding="utf-8")
+    (tmp_path / "threads" / "a").mkdir(parents=True)
+    (tmp_path / "threads" / "a" / "thread.toml").write_text(thread("flow"), encoding="utf-8")
+    gh = {mod.DEFAULT_REPO: {"items": {str(n): {"state": st} for n, st in states.items()}, "open_prs": []}}
+    (tmp_path / "threads" / mod.CACHE_NAME).write_text(json.dumps(gh), encoding="utf-8")
+    sys.argv = ["build_threads", "--root", str(tmp_path), "--offline"]
+    mod.main()
+    home = (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
+    digest = (tmp_path / "threads" / "digest.md").read_text(encoding="utf-8")
+    return home, digest
+
+
+def flagged(home):
+    return "Reports that may need closing" in home
+
+
+def test_open_exploration_with_all_issues_closed_is_flagged(mod, tmp_path, capsys):
+    home, digest = report_build(mod, tmp_path, {"study": ["kind: exploration", "issue: 135, 272"]}, {135: "CLOSED", 272: "CLOSED"})
+    assert flagged(home) and "Reports that may need closing (1)" in digest
+    assert "--set-status study led-to" in home and "--set-status study led-to" in digest
+    assert "#135</a> closed" in home
+    assert "report study may be finished" in capsys.readouterr().err
+    assert "status:" not in (tmp_path / "study" / "summary.md").read_text(encoding="utf-8")  # nothing is changed
+
+
+def test_not_flagged_when_one_issue_is_open_unknown_or_status_is_not_open(mod, tmp_path):
+    home, _ = report_build(mod, tmp_path / "a", {"study": ["issue: 1, 2"]}, {1: "CLOSED", 2: "OPEN"})
+    assert not flagged(home)
+    home, _ = report_build(mod, tmp_path / "b", {"study": ["issue: 1, 2"]}, {1: "CLOSED"})
+    assert not flagged(home)
+    for status in ("led-to", "on-hold", "superseded"):
+        home, _ = report_build(mod, tmp_path / status, {"study": [f"status: {status}", "issue: 1"]}, {1: "CLOSED"})
+        assert not flagged(home)
+
+
+def test_not_flagged_without_issue_field_for_prs_or_other_repositories(mod, tmp_path):
+    home, _ = report_build(mod, tmp_path / "a", {"study": ["kind: exploration"]}, {1: "CLOSED"})
+    assert not flagged(home)
+    home, _ = report_build(mod, tmp_path / "b", {"page": ["kind: pr", "pr: 5", "issue: 1"]}, {1: "CLOSED"})
+    assert not flagged(home)
+    home, _ = report_build(mod, tmp_path / "c", {"study": ["issue: 1", "url: https://github.com/bright-fakl/isotile/issues/1"]}, {1: "CLOSED"})
+    assert not flagged(home)
+
+
+def test_issue_field_formats_and_proposals(mod, tmp_path):
+    assert mod.issue_numbers("135, 272") == [135, 272]
+    assert mod.issue_numbers("#385") == [385]
+    assert mod.issue_numbers("74 75") == [74, 75]
+    assert mod.issue_numbers("see the notes") == []
+    home, _ = report_build(mod, tmp_path, {"idea": ["kind: proposal", "issue: #385"], "plain": ["issue: 74 75"]}, {385: "CLOSED", 74: "CLOSED", 75: "CLOSED"})
+    assert home.count("--set-status") == 2
