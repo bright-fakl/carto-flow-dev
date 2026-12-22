@@ -4,10 +4,10 @@
 <title>Threads: timeline</title><style>
 :root{color-scheme:light dark;--bg:#fafafa;--fg:#1a1a1a;--mut:#6a6a72;--card:#fff;--line:#e0e0e0;--link:#0645ad;
 --wait:#8a5a00;--waitbg:#fff4d6;--rev:#1d4f91;--revbg:#e3eefb;--open:#4a4a5a;--openbg:#ececf1;--done:#2f6b2f;--donebg:#e4f2e4;
---bad:#a32020;--badbg:#fbe4e4;--chip:#f0f0f4}
+--bad:#a32020;--badbg:#fbe4e4;--chip:#f0f0f4;--dec:#6b3fa0;--tsk:#00796b}
 @media (prefers-color-scheme:dark){:root{--bg:#1a1a1a;--fg:#eee;--mut:#9a9aa4;--card:#242424;--line:#3a3a3a;--link:#7fb3ff;
 --wait:#e0b050;--waitbg:#3a3015;--rev:#8fbaf0;--revbg:#1b2c44;--open:#b4b4c4;--openbg:#2c2c34;--done:#8fbf8f;--donebg:#1d301d;
---bad:#f09090;--badbg:#401c1c;--chip:#2e2e36}}
+--bad:#f09090;--badbg:#401c1c;--chip:#2e2e36;--dec:#b794f4;--tsk:#4db6ac}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);line-height:1.45;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px}
 a{color:var(--link)}
@@ -30,6 +30,7 @@ h3{font-size:1rem;margin:1rem 0 .3rem}
 .b-open,.b-hold{background:var(--openbg);color:var(--open)}.b-done{background:var(--donebg);color:var(--done)}
 .b-bad{background:var(--badbg);color:var(--bad)}
 .tag{display:inline-block;padding:0 7px;margin:0 3px 0 0;border-radius:4px;font-size:.72rem;background:var(--chip);color:var(--mut);white-space:nowrap}
+.tag.unb{background:var(--revbg);color:var(--rev)}
 .tag.rel{background:transparent;border:1px solid var(--line)}
 .ci{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#999}
 .ci.pass{background:#2e9e44}.ci.fail{background:#d33}.ci.wait{background:#e0a020}
@@ -63,9 +64,24 @@ dl.cold dt{color:var(--mut)}dl.cold dd{margin:0}
 .act{margin:3px 0 0;font-size:.9rem}
 .act .mut{margin-right:3px}
 .q.task .qq{font-weight:600}
-.q dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
-.q dt{color:var(--mut)}.q dd{margin:0}
-@media(max-width:560px){.q dl{grid-template-columns:1fr}.q dt{margin-top:3px}}
+h3.grp{font-size:1rem;margin:1.4rem 0 .5rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+h3.grp .n{font-size:.8rem;font-weight:600;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:.2rem 0 .6rem;font-size:.88rem}
+.item{--kc:var(--dec);background:var(--card);border:1px solid var(--line);border-left:6px solid var(--kc);border-radius:8px;padding:10px 14px;margin:0 0 14px}
+.item.task{--kc:var(--tsk)}
+.item.rec{--kc:var(--wait);border-left-style:dashed}
+.item .ih{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.item .ih .meta{margin-left:auto;font-size:.82rem;color:var(--mut)}
+.kind{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--kc,var(--dec))}
+.kind.decision{color:var(--dec)}.kind.task{color:var(--tsk)}.kind.rec{color:var(--wait)}
+.item .qq{font-weight:600;margin:3px 0}
+.item details.brief{margin-top:6px}
+.item .cf{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.item .cf .lab{margin-right:auto;font-size:.78rem;color:var(--mut)}
+.item .cf code.reply{border-color:var(--kc);color:var(--kc);font-weight:600;padding:1px 9px}
+.q dl,.qb dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
+.q dt,.qb dt{color:var(--mut)}.q dd,.qb dd{margin:0}
+@media(max-width:560px){.q dl,.qb dl{grid-template-columns:1fr}.q dt,.qb dt{margin-top:3px}}
 table.t{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 table.t th,table.t td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 table.t th{font-size:.76rem;color:var(--mut);background:var(--chip);font-weight:600}
@@ -103,8 +119,12 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 <nav class="top"><span class="brand">Threads</span><a href="../../threads/index.html" class="">Overview</a><a href="../../threads/components/index.html" class="">By component</a><a href="../../threads/timeline/index.html" class="on">Timeline</a><a href="../../threads/releases/index.html" class="">By release</a><a href="../../threads/decisions/index.html" class="">Decisions</a><a href="../../threads/digest.md" class="">Digest</a><a class="all" href="https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md">Working rules</a><a href="../../index.html">All reports</a></nav>
 <main>
 <h1>Timeline</h1>
-<p class="lead">73 events across 9 threads, newest first.</p>
+<p class="lead">82 events across 10 threads, newest first.</p>
 <div class="chips"><a class="chip" href="#" data-set="kind" data-val="pr">PRs</a><a class="chip" href="#" data-set="kind" data-val="issue">issues</a><a class="chip" href="#" data-set="kind" data-val="report">reports</a><a class="chip" href="#" data-set="kind" data-val="decision">decisions</a><a class="chip" href="#" data-set="kind" data-val="note">notes</a></div><div class="chips"><a class="chip" href="#" data-set="comp" data-val="flow">flow</a><a class="chip" href="#" data-set="comp" data-val="voronoi">voronoi</a><a class="chip" href="#" data-set="comp" data-val="symbol-centroid">symbol-centroid</a><a class="chip" href="#" data-set="comp" data-val="symbol-packing">symbol-packing</a><a class="chip" href="#" data-set="comp" data-val="symbol-tiles">symbol-tiles</a><a class="chip" href="#" data-set="comp" data-val="geo-utils">geo-utils</a><a class="chip" href="#" data-set="comp" data-val="sphere">sphere</a><a class="chip" href="#" data-set="comp" data-val="docs">docs</a><a class="chip" href="#" data-set="comp" data-val="tooling">tooling</a><a class="chip" href="#" data-set="comp" data-val="release">release</a></div>
+<div class="day">2026-12-22</div>
+<div class="ev" data-f data-comps=" tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: The Decisions pane is installed at local scope (project, personal) from the carto-flow-dev marketplace, from a WSL terminal. <span class="small"><a href="../../threads/thread-system/index.html">Thread system and workflow</a> <span class="tag" title="Tooling">tooling</span></span></span></div>
+<div class="ev" data-f data-comps=" tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Open items are shown in one order on the overview, the thread pages, digest.md, pending.json and the pane: components ordered by priority if set, then those with actionable work before those where every item is blocked, then those that unblock the most open items, then the oldest item, then alphabetical; inside a component decisions, recommended items, tasks, blocked last, oldest first. <span class="small"><a href="../../threads/thread-system/index.html">Thread system and workflow</a> <span class="tag" title="Tooling">tooling</span></span></span></div>
+<div class="ev" data-f data-comps=" tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Open items are shown as cards: a colored stripe, a kind label (Decision, Recommended, Task) and the reply buttons inside the card; the pane groups the cards by component like the web pages. <span class="small"><a href="../../threads/thread-system/index.html">Thread system and workflow</a> <span class="tag" title="Tooling">tooling</span></span></span></div>
 <div class="day">2026-12-21</div>
 <div class="ev" data-f data-comps=" symbol-tiles sphere " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/386">PR</a></span><span class="tm">18:11</span><span>PR #386 opened: feat: pre_morph for the tile layout on the sphere <span class="small"><a href="../../threads/sphere-tiles/index.html">Tile layout on the sphere</a> <span class="tag" title="Symbols: tiles layout">symbol-tiles</span><span class="tag" title="Sphere">sphere</span></span></span></div>
 <div class="ev" data-f data-comps=" voronoi sphere " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/355">issue</a></span><span class="tm">18:05</span><span>Issue #355 closed: Voronoi cartogram on the sphere misses the target areas of the world&#x27;s continents <span class="small"><a href="../../threads/voronoi-sphere/index.html">Voronoi cartogram on the sphere</a> <span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span></span></span></div>
@@ -146,6 +166,12 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 <div class="ev" data-f data-comps=" symbol-tiles sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Merge PR 384 first, then merge main into the branch of PR 386 (it is not rebased: no force push). · <a href="https://github.com/bright-fakl/carto-flow/pull/384">#384</a> <span class="small"><a href="../../threads/sphere-tiles/index.html">Tile layout on the sphere</a> <span class="tag" title="Symbols: tiles layout">symbol-tiles</span><span class="tag" title="Sphere">sphere</span></span></span></div>
 <div class="ev" data-f data-comps=" symbol-tiles sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Task for you T-2: Review PR 384 (components, coast term, orientation) and merge it. · <a href="https://github.com/bright-fakl/carto-flow/pull/384">#384</a> <span class="small"><a href="../../threads/sphere-tiles/index.html">Tile layout on the sphere</a> <span class="tag" title="Symbols: tiles layout">symbol-tiles</span><span class="tag" title="Sphere">sphere</span></span></span></div>
 <div class="ev" data-f data-comps=" symbol-tiles sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Task for you T-3: Review PR 386 (pre_morph) and merge it after PR 384. · <a href="https://github.com/bright-fakl/carto-flow/pull/386">#386</a> <span class="small"><a href="../../threads/sphere-tiles/index.html">Tile layout on the sphere</a> <span class="tag" title="Symbols: tiles layout">symbol-tiles</span><span class="tag" title="Sphere">sphere</span></span></span></div>
+<div class="ev" data-f data-comps=" tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Agents and sessions are not a dependency: everything needed to act on an item is in the repository (thread pages, briefs, working rules). <span class="small"><a href="../../threads/thread-system/index.html">Thread system and workflow</a> <span class="tag" title="Tooling">tooling</span></span></span></div>
+<div class="ev" data-f data-comps=" tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Open items have stable ids (D-n question, T-n task), never reused, and are answered by id in any chat or session, several per message. <span class="small"><a href="../../threads/thread-system/index.html">Thread system and workflow</a> <span class="tag" title="Tooling">tooling</span></span></span></div>
+<div class="ev" data-f data-comps=" tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: An answer is recorded with scripts/answer.py, which edits the thread file, rebuilds the pages and commits locally; pushing is a separate step. <span class="small"><a href="../../threads/thread-system/index.html">Thread system and workflow</a> <span class="tag" title="Tooling">tooling</span></span></span></div>
+<div class="ev" data-f data-comps=" tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: threads/digest.md is the first file a fresh session reads. <span class="small"><a href="../../threads/thread-system/index.html">Thread system and workflow</a> <span class="tag" title="Tooling">tooling</span></span></span></div>
+<div class="ev" data-f data-comps=" tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Decisions are reviewed as cards in a coordinator session; workers are short-lived and are started from briefs. <span class="small"><a href="../../threads/thread-system/index.html">Thread system and workflow</a> <span class="tag" title="Tooling">tooling</span></span></span></div>
+<div class="ev" data-f data-comps=" tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: The Decisions pane mod answers through scripts/answer.py and stays inactive outside carto-flow (scope guard on the working directory). <span class="small"><a href="../../threads/thread-system/index.html">Thread system and workflow</a> <span class="tag" title="Tooling">tooling</span></span></span></div>
 <div class="ev" data-f data-comps=" voronoi sphere " data-kind="report"><span class="k">report</span><span class="tm"></span><span>Report published: A numba kernel for the area of a spherical cell clipped to the land · <a href="../../sphere-area-kernel-study/index.html" title="A numba kernel for the area of a spherical cell clipped to the land">report</a> <span class="small"><a href="../../threads/voronoi-sphere/index.html">Voronoi cartogram on the sphere</a> <span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span></span></span></div>
 <div class="ev" data-f data-comps=" voronoi sphere " data-kind="report"><span class="k">report</span><span class="tm"></span><span>Report published: Voronoi on the sphere - land that only one generator reaches · <a href="../../voronoi-sphere-targets/index.html" title="Voronoi on the sphere - land that only one generator reaches">report</a> <span class="small"><a href="../../threads/voronoi-sphere/index.html">Voronoi cartogram on the sphere</a> <span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span></span></span></div>
 <div class="ev" data-f data-comps=" voronoi sphere " data-kind="report"><span class="k">report</span><span class="tm"></span><span>Report published: Weighted Voronoi cartograms on an outline of separate parts · <a href="../../voronoi-flat-targets/index.html" title="Weighted Voronoi cartograms on an outline of separate parts">report</a> <span class="small"><a href="../../threads/voronoi-sphere/index.html">Voronoi cartogram on the sphere</a> <span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span></span></span></div>
