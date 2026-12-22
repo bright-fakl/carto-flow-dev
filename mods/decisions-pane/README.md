@@ -50,6 +50,16 @@ inside the threads checkout or a configured project path. Otherwise it registers
 passes to the engine's own drawing: nothing is visible. Names are prefixed `carto-`. The mod reads files only in `repoPath`
 and runs only `scripts/answer.py`, `git rev-list` and `git push` there.
 
+## Install from the marketplace
+
+From a terminal session (a mod installed at user scope also loads in the desktop app's Code tab):
+
+```
+/plugin install carto-decisions --marketplace bright-fakl/carto-flow-dev
+```
+
+In the desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `bright-fakl/carto-flow-dev`, then Add plugin. Set `repoPath` and `projectPaths` in the config menu afterwards.
+
 ## Load it
 
 The mod is a folder; load it for one session:
