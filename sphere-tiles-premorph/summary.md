@@ -67,3 +67,9 @@ Both domains call `morph_pieces` (`tiles/_premorph.py`): same options, weights, 
 The sphere differs in the input conversion (`from_plane`, crs 4326, `projection="sphere"`) only. Neither domain warns
 when the morph stops at `n_iter` without converging (status `completed`). `pre_morph` raises `ValueError` for point
 input on both domains. Identity: 24 runs equal to main after the refactor.
+
+## Warning when the morph stops early
+
+`morph_pieces` warns on both domains when the flow status is not converged (stalled or completed), with the error of
+the best iterate and the remedy `MorphOptions(n_iter=...)`. Default runs (`n_iter=100`) on world, Europe, US and the
+Pacific set do not warn, on the plane (`projection="auto"`) or the sphere. Results unchanged (24 identity runs equal).
