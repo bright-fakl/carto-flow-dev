@@ -34,7 +34,7 @@ feature work (below)
 
 Decided 2026-12-22, may be revisited:
 
-- **Feature work in 3.0.0:** [#311](https://github.com/bright-fakl/carto-flow/issues/311) tiles on the sphere (tilegram export and plotting, then automatic sphere selection), [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time, [#359](https://github.com/bright-fakl/carto-flow/issues/359) region collapsed to a point, [#358](https://github.com/bright-fakl/carto-flow/issues/358) packing gate distance, [#380](https://github.com/bright-fakl/carto-flow/issues/380) point input documentation.
+- **Feature work in 3.0.0:** [#311](https://github.com/bright-fakl/carto-flow/issues/311) tiles on the sphere (tilegram export and plotting, then automatic sphere selection), [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time (closed 2026-12-22), [#359](https://github.com/bright-fakl/carto-flow/issues/359) region collapsed to a point, [#358](https://github.com/bright-fakl/carto-flow/issues/358) packing gate distance, [#380](https://github.com/bright-fakl/carto-flow/issues/380) point input documentation.
 - **Later:** #361, #365, #381, #328 (PR 330 on hold), #90, #313, #317, #327, and the warning part of #380.
 
 The threads (../threads/) hold the current state of each topic.
@@ -125,7 +125,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#273](https://github.com/bright-fakl/carto-flow/issues/273) `Cartogram.save` does not store landmarks | closed 2026-12-15 (315) |
 | [#274](https://github.com/bright-fakl/carto-flow/issues/274) sphere flow: linear animation across a pole raises | closed 2026-12-15 (314, the exception suggests `"nearest"`) |
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) isotile | closed 2026-12-15 |
-| [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time | closes with the performance page |
+| [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time | closed 2026-12-22 as accepted: default runs faster, strength 1 slower (at most 12.8 s) |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | closed 2026-12-15 as a known limitation |
 | [#113](https://github.com/bright-fakl/carto-flow/issues/113) benchmarks | symbol part before 3.0.0, rest later |
 | [#312](https://github.com/bright-fakl/carto-flow/issues/312) flow comparison for 3.0.0; [#313](https://github.com/bright-fakl/carto-flow/issues/313) extended comparison | 312 is part of the release, 313 later; they replace #75 and #80 (closed 2026-12-15) |

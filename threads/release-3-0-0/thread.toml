@@ -34,7 +34,7 @@ issue = 380
 pr = 394
 
 [[tasks]]
-text = "Feature work in 3.0.0, before the code audit: issue 311 (tiles on the sphere), issue 235 (compaction run time), issue 359 (region collapsed to a point), issue 358 (packing gate distance), issue 380 (point input: documentation; the warning later). Decided 2026-12-22, may be revisited."
+text = "Feature work in 3.0.0, before the code audit: issue 311 (tiles on the sphere), issue 235 (compaction run time, closed), issue 359 (region collapsed to a point), issue 358 (packing gate distance), issue 380 (point input: documentation; the warning later). Decided 2026-12-22, may be revisited."
 done = false
 
 [[tasks]]
@@ -62,7 +62,7 @@ text = "Flow cartogram comparison (issue 312)."
 done = false
 
 [[tasks]]
-text = "Benchmarks and performance pages (issue 113; check issue 235)."
+text = "Benchmarks and performance pages (issue 113)."
 done = false
 
 [[tasks]]
@@ -136,12 +136,11 @@ done = [
 ]
 next = [
   "Issue 113: benchmarks and performance pages for the other cartograms (Voronoi, proportional, symbol); symbol benchmarks on tiles remain.",
-  "Issue 235: compact_coverage run time at strength 1 on large maps is above the previous algorithm.",
   "Issue 312: complete the flow cartogram comparison: US counties results, a shape distortion measure, a feature table, a strengths and weaknesses summary, and a decision on the fast flow solver of Gastner, Seguy and More (2018).",
-  "Order: issue 92 (pending); code audit, test audit, documentation audit; issue 312; issues 113 and 235; migration guide and CHANGELOG review; the Update Benchmarks workflow; the 3.0.0 release together with the web tool.",
+  "Order: issue 92 (pending); code audit, test audit, documentation audit; issue 312; issue 113; migration guide and CHANGELOG review; the Update Benchmarks workflow; the 3.0.0 release together with the web tool.",
 ]
 reproduce = [
-  "The steps: report master-plan and the task list here (order as of 2026-12-22); the issue bodies of 113, 235 and 312 hold the details.",
+  "The steps: report master-plan and the task list here (order as of 2026-12-22); the issue bodies of 113 and 312 hold the details.",
   "Comparison harness for issue 312: benchmarks/comparison/ in carto-flow; the benchmarks workflow is .github/workflows/benchmarks.yml.",
 ]
 risks = [
