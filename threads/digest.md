@@ -17,10 +17,11 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-7 (approved, yes under 1 h ago): 358: remove the packing gate and the topology_gate_distance option?
+### D-7 (in-progress, yes under 1 h ago): 358: remove the packing gate and the topology_gate_distance option?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
 - Action to take (recorded when approved): A PR removes the gate and the option (breaking; CHANGELOG and migration guide), updates docs and tests, and adds a report page with before and after figures.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator session
 
 ## Waiting for you (0)
 
