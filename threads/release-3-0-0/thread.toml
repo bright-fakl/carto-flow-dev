@@ -71,6 +71,31 @@ done = false
 text = "Release 3.0.0 together with the web tool (issue 92, pending)."
 done = false
 
+[[pending]]
+id = "D-7"
+question = "358: make the packing gate distance relative to the radius sum, as documented?"
+short = "Yes: fix the code; packing results change slightly."
+recommendation = "Yes. The fix is one line and makes the option do what the docs say. The effect is small: touching neighbor pairs +0 to +3 points, mean bearing error +0.0 to +1.0 degrees (US states, Europe, Africa)."
+on_yes = "A PR divides the gap by the radius sum, adds a test, a CHANGELOG entry and a report page with before and after figures."
+on_no = "The docstrings and the explanation page describe the gap as a distance in normalized coordinates and say that the default does not close the gate; results do not change."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+Issue: carto-flow #358, "Packing layout: topology_gate_distance never closes the gate" (in 3.0.0).
+Cause: _compute_forces in src/carto_flow/symbol_cartogram/layouts/packing/_simulator.py weighs the topology force by 1 - gap / topology_gate_distance. The gap is in normalized coordinates (US states: layout 0.85 across, median radius sum 0.083), so with the default 2.5 no weight reaches zero. The docstrings and docs/explanations/symbol-cartogram-circle-packing.md give the distance in sums of radii.
+
+Question: divide the gap by the radius sum (the value "touch" of the pair in the code), keeping the default 2.5?
+
+Measured on main, default PackingLayout, current against divided (neighbor pairs are input regions within 2 km; touching means a gap below 0.1 radius sums):
+- US states without Alaska and Hawaii, by population: touching 55% to 57%, mean bearing error 14.1 to 14.1 degrees.
+- Europe without Russia: touching 68% to 68%, bearing error 9.4 to 10.0 degrees.
+- Africa: touching 51% to 54%, bearing error 16.0 to 17.0 degrees.
+No overlaps either way; run time unchanged. The figure was sent in the working session and is not published; the PR would carry it.
+Not measured: other gate values, sphere layouts, other maps.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:358"
+asked = 2026-12-22
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",

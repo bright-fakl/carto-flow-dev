@@ -1,6 +1,53 @@
 {
  "generated": "2026-12-22",
- "items": [],
+ "items": [
+  {
+   "id": "D-7",
+   "kind": "question",
+   "rank": 1,
+   "component": "release",
+   "components": [
+    "release",
+    "tooling"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
+    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
+    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
+    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
+    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
+    "392": "https://github.com/bright-fakl/carto-flow/issues/392"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "358: make the packing gate distance relative to the radius sum, as documented?",
+   "question": "358: make the packing gate distance relative to the radius sum, as documented?",
+   "recommendation": "Yes. The fix is one line and makes the option do what the docs say. The effect is small: touching neighbor pairs +0 to +3 points, mean bearing error +0.0 to +1.0 degrees (US states, Europe, Africa).",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "A PR divides the gap by the radius sum, adds a test, a CHANGELOG entry and a report page with before and after figures.",
+   "on_no": "The docstrings and the explanation page describe the gap as a distance in normalized coordinates and say that the default does not close the gate; results do not change.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-22",
+   "link": {
+    "ref": "issue:358",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/358",
+    "label": "#358",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nIssue: carto-flow #358, \"Packing layout: topology_gate_distance never closes the gate\" (in 3.0.0).\nCause: _compute_forces in src/carto_flow/symbol_cartogram/layouts/packing/_simulator.py weighs the topology force by 1 - gap / topology_gate_distance. The gap is in normalized coordinates (US states: layout 0.85 across, median radius sum 0.083), so with the default 2.5 no weight reaches zero. The docstrings and docs/explanations/symbol-cartogram-circle-packing.md give the distance in sums of radii.\n\nQuestion: divide the gap by the radius sum (the value \"touch\" of the pair in the code), keeping the default 2.5?\n\nMeasured on main, default PackingLayout, current against divided (neighbor pairs are input regions within 2 km; touching means a gap below 0.1 radius sums):\n- US states without Alaska and Hawaii, by population: touching 55% to 57%, mean bearing error 14.1 to 14.1 degrees.\n- Europe without Russia: touching 68% to 68%, bearing error 9.4 to 10.0 degrees.\n- Africa: touching 51% to 54%, bearing error 16.0 to 17.0 degrees.\nNo overlaps either way; run time unchanged. The figure was sent in the working session and is not published; the PR would carry it.\nNot measured: other gate values, sphere layouts, other maps."
+  }
+ ],
  "approved": [],
  "acted": [
   "D-1",
@@ -395,14 +442,16 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "release",
     "tooling"
    ],
    "component": "release",
-   "open": [],
+   "open": [
+    "D-7"
+   ],
    "stale": false
   },
   {
