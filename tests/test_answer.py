@@ -122,6 +122,7 @@ def test_question_moves_to_decisions_with_record_and_commit(ans, repo):
     assert run("log", "-1", "--format=%s").stdout.strip() == "decision D-1: no"
     files = last_files(run)
     assert "threads/t/thread.toml" in files and "threads/index.html" in files and "threads/digest.md" in files
+    assert "threads/pending.json" in files
     assert "other.txt" not in files
     assert run("status", "--short").stdout.split() == ["M", "other.txt"]
     assert "Co-Authored-By" not in run("log", "-1", "--format=%B").stdout

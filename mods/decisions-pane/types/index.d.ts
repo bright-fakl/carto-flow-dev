@@ -1,0 +1,53 @@
+export type Link = { ref: string; url: string; label: string; state: string; ci: string }
+
+export type Item = {
+  id: string
+  kind: 'question' | 'task'
+  recommended_only: boolean
+  thread: string
+  thread_title: string
+  title: string
+  question: string
+  recommendation: string
+  default_if_unanswered: string
+  expect: string
+  reply: string
+  on_yes: string
+  on_no: string
+  after: string
+  blocked: boolean
+  asked: string
+  link: Link | Record<string, never>
+  thread_url: string
+  stale: boolean
+  brief: string
+}
+
+export type ThreadRow = {
+  slug: string
+  title: string
+  status: string
+  status_label: string
+  components: string[]
+  open: string[]
+  stale: boolean
+}
+
+export type Pending = { generated: string; items: Item[]; threads: ThreadRow[] }
+
+export type Outcome = { isError: boolean; text: string }
+
+declare module 'claude-code' {
+  interface PluginState {
+    'carto-decisions': {
+      isActive: Shaped<boolean>
+      data: Shaped<Pending | null>
+      loadError: Shaped<string>
+      outcomes: Shaped<Record<string, Outcome>>
+      expanded: Shaped<string[]>
+      noting: Shaped<string[]>
+      drafts: Shaped<Record<string, string>>
+      unpushed: Shaped<number>
+    }
+  }
+}

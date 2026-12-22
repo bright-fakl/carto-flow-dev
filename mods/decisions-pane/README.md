@@ -1,0 +1,78 @@
+# carto-decisions
+
+A Claude Code desktop mod: a "Decisions" pane for the thread system of this repository (`threads/`).
+It lists the open questions (D-n), tasks (T-n) and recommended-not-decided items, grouped by thread, and records
+an answer with one click. It depends on no agent or session: the buttons run `scripts/answer.py` in a local checkout of this repository.
+
+## What it does
+
+- Pane "Decisions" (open it with `/carto-decisions`, or set the option `openPane`). One card per open item:
+  id, question or task, recommendation, what happens on yes and no, the default if unanswered, links to the PR or
+  issue (with its state) and the thread page, and a collapsible brief (full text).
+- Buttons:
+  - **Yes** (questions) or **Done (merge)** (tasks; the word is the task's own reply word): runs
+    `python3 scripts/answer.py --root <repoPath> [--offline] "D-3 yes"`. The result, or the error text of the script,
+    shows on the card. The pane then re-reads `threads/pending.json` (the script rebuilds it), and the card is gone once answered.
+  - **No**: opens a text field. Enter records the answer `no` with the text as the reason (empty is fine).
+  - **Discuss**: puts a prompt in the prompt box (id, question, recommendation, pointer to `threads/digest.md`
+    and the brief in `threads/pending.json`, working rules link). It does not send it: read, then send. Without a
+    prompt box the text goes to the clipboard.
+  - **Brief** shows or hides the brief; **Refresh** re-reads the data.
+- `answer.py` commits locally and does not push. When the checkout has commits not pushed, the pane shows
+  "N recorded answers not pushed" with a **Push** button (`git push` in the checkout).
+- Status line entry: "N decisions, M tasks"; cleared when nothing is open. Updated at session start, after every
+  turn, after every answer and on Refresh.
+- Slash command `/carto-decisions`: opens the pane and prints a compact digest of the open items (id, thread, title,
+  recommendation, yes/no, default) so that a review conversation starts with the context loaded.
+
+## Data: `threads/pending.json`
+
+Written by `scripts/build_threads.py` beside `digest.md` (and so by `answer.py` and the update workflow): the open
+items with id, kind, thread, title, question, recommendation, default, on_yes, on_no, link and its state, stale flag, brief; and the
+status line of every thread. The mod reads it from the local checkout; if it is missing the pane says so
+(run `python3 scripts/build_threads.py --root .` in the checkout, or pull after the update workflow ran).
+
+## Options (`userConfig`)
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `repoPath` | empty | Absolute path of the local checkout of this repository. Empty: the mod stays inactive. |
+| `projectPaths` | `carto-flow` | Comma-separated directory names or absolute paths. A name matches a folder of that name anywhere in the session's working directory path (`carto-flow` matches `/work/carto-flow/src`, not `carto-flow-dev`). |
+| `offline` | off | Pass `--offline` to `answer.py` (build from the cached GitHub data). |
+| `openPane` | off | Open the pane at session start. |
+
+Set them in the config menu (each is a row), or in `pluginConfigs` of the settings.
+
+## Isolation from other projects
+
+At `session.start` the mod compares the session's working directory with `repoPath` and `projectPaths`. It is active only
+inside the threads checkout or a configured project path. Otherwise it registers no command, sets no status text, and its pane hook
+passes to the engine's own drawing: nothing is visible. Names are prefixed `carto-`. The mod reads files only in `repoPath`
+and runs only `scripts/answer.py`, `git rev-list` and `git push` there.
+
+## Load it
+
+The mod is a folder; load it for one session:
+
+    claude --plugin-dir /path/to/carto-flow-dev/mods/decisions-pane
+
+or, for sessions the desktop app starts (no flag possible), name the folder in the environment of the app:
+
+    CLAUDE_CODE_PLUGIN_DIRS=/path/to/carto-flow-dev/mods/decisions-pane
+
+`/plugin install` is a terminal command and does not run in the desktop app's Code tab; this repository has no
+`.claude-plugin/marketplace.json`, so there is no marketplace install yet.
+
+## Checks
+
+    claude plugin validate mods/decisions-pane
+    claude plugin test mods/decisions-pane
+    tsc -p <tsconfig>     # strict, with the engine's claude-code.d.ts; see the plugin-authoring skill
+
+## Limitations
+
+- Not verified in a running desktop session; the tests exercise the hooks and the tree on the terminal and desktop surfaces, not the paint.
+- Answers are recorded one at a time. A comment is possible for No only (Yes/Done record without one; use `answer.py` for more).
+- The pane does not show the full brief of long items beyond what fits; it is plain text.
+- The status line and the pane update at session start, after a turn, after an answer and on Refresh, not when the files change on disk.
+- `answer.py` without `offline` queries GitHub and can take several seconds; the call times out after 3 minutes.

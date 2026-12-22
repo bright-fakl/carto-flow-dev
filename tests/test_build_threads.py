@@ -231,6 +231,21 @@ def test_digest_is_generated_compact_and_linked(mod, tmp_path):
     assert 'threads/digest.md"' in (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
 
 
+def test_pending_json_lists_open_items_for_tools(mod, tmp_path):
+    build(mod, tmp_path, OPEN)
+    data = json.loads((tmp_path / "threads" / "pending.json").read_text(encoding="utf-8"))
+    by_id = {i["id"]: i for i in data["items"]}
+    assert set(by_id) == {"D-1", "T-1", "D-2"}
+    q, task, rec = by_id["D-1"], by_id["T-1"], by_id["D-2"]
+    assert q["kind"] == "question" and q["thread"] == "t" and q["title"] == "Q?"
+    assert q["on_yes"] == "Start the agent." and q["on_no"] == "Stop."
+    assert q["brief"].startswith("Repo X") and q["link"]["url"].endswith("/pull/1")
+    assert task["kind"] == "task" and task["reply"] == "merge" and task["blocked"] and task["after"] == "D-1"
+    assert rec["recommended_only"] and rec["recommendation"] == "Rec text."
+    assert data["threads"][0]["slug"] == "t" and "D-1" in data["threads"][0]["open"]
+    assert data["threads"][0]["status_label"]
+
+
 def test_digest_over_the_limit_warns(mod, tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(mod, "DIGEST_WARN_TOKENS", 10)
     build(mod, tmp_path, OPEN)

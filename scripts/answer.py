@@ -299,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     paths = sorted({str(p[3].relative_to(root)) for p in plan})
     paths += sorted(str(p.relative_to(root)) for p in (root / "threads").rglob("index.html"))
-    paths.append("threads/digest.md")
+    paths += ["threads/digest.md", "threads/pending.json"]
     paths = [p for p in dict.fromkeys(paths) if (root / p).exists()]
     msg = ("decisions " if len(plan) > 1 else "decision ") + label
     body = "\n".join(f"{pid}: {(e.get('question') or e.get('task') or e.get('text', '')).strip()}" for pid, _, _, _, e, _ in plan)

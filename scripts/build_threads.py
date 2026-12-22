@@ -899,6 +899,86 @@ def md_line(text: object, limit: int = 0) -> str:
     return out if not limit or len(out) <= limit else out[: limit - 1].rstrip() + "..."
 
 
+def build_pending_json(ctx: Ctx) -> dict:
+    """threads/pending.json: the open items and the thread status lines, for tools that must not parse TOML."""
+    items = []
+    for t in ctx.threads:
+        linked = lambda ref: (  # noqa: E731
+            {"ref": ref, "url": i.url, "label": i.label, "state": i.state, "ci": pr_ci(i.gh) if i.kind == "pr" and i.is_open else ""}
+            if (i := t.item(ref)) is not None
+            else {}
+        )
+        for p in t.pending:
+            pid = str(p.get("id", ""))
+            is_task = pid.startswith("T-")
+            items.append(
+                {
+                    "id": pid,
+                    "kind": "task" if is_task else "question",
+                    "recommended_only": False,
+                    "thread": t.slug,
+                    "thread_title": t.title,
+                    "title": str(p.get("task" if is_task else "question", "")),
+                    "question": str(p.get("question", "")),
+                    "recommendation": str(p.get("recommendation") or p.get("short") or ""),
+                    "default_if_unanswered": str(p.get("default", "")),
+                    "expect": str(p.get("expect", "")),
+                    "reply": str(p.get("reply", "done")) if is_task else "",
+                    "on_yes": str(p.get("on_yes", "")),
+                    "on_no": str(p.get("on_no", "")),
+                    "after": str(p.get("after", "")),
+                    "blocked": bool(p.get("_blocked")),
+                    "asked": _norm_date(p.get("asked", "")),
+                    "link": linked(p.get("ref", "")),
+                    "thread_url": f"{PAGES_URL}threads/{t.slug}/",
+                    "stale": bool(p.get("_closed")),
+                    "brief": str(p.get("brief", "")).strip(),
+                }
+            )
+        for d in t.decisions:
+            if d.get("status") == "recommended" and d.get("id"):
+                items.append(
+                    {
+                        "id": str(d["id"]),
+                        "kind": "question",
+                        "recommended_only": True,
+                        "thread": t.slug,
+                        "thread_title": t.title,
+                        "title": str(d.get("text", "")),
+                        "question": str(d.get("text", "")),
+                        "recommendation": str(d.get("text", "")),
+                        "default_if_unanswered": "",
+                        "expect": "",
+                        "reply": "",
+                        "on_yes": "",
+                        "on_no": "",
+                        "after": "",
+                        "blocked": False,
+                        "asked": _norm_date(d.get("date", "")),
+                        "link": linked(str(d.get("link", ""))),
+                        "thread_url": f"{PAGES_URL}threads/{t.slug}/",
+                        "stale": False,
+                        "brief": str(d.get("reason", "")).strip(),
+                    }
+                )
+    threads = []
+    for t in ctx.threads:
+        act, _ = github_activity(t, ctx.reports, ctx.by_pr, ctx.tz)
+        lu = last_updated(t)
+        threads.append(
+            {
+                "slug": t.slug,
+                "title": t.title,
+                "status": t.status,
+                "status_label": STATUS_LABEL[t.status],
+                "components": t.components,
+                "open": [str(p.get("id", "")) for p in t.pending],
+                "stale": bool(act and lu and act > lu),
+            }
+        )
+    return {"generated": ctx.now.astimezone(ctx.tz).strftime("%Y-%m-%d"), "items": items, "threads": threads}
+
+
 def build_digest(ctx: Ctx) -> str:
     """threads/digest.md: plain markdown, the first thing a fresh session reads."""
     L = [
@@ -1489,6 +1569,7 @@ def main() -> None:
     (out / "decisions" / "index.html").write_text(build_decisions(ctx), encoding="utf-8")
     digest = build_digest(ctx)
     (out / "digest.md").write_text(digest, encoding="utf-8")
+    (out / "pending.json").write_text(json.dumps(build_pending_json(ctx), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     est = len(digest) // 4
     if est > DIGEST_WARN_TOKENS:
         print(f"warning: digest.md is about {est} tokens (limit {DIGEST_WARN_TOKENS}); shorten the briefs' first lines or the recommendations", file=sys.stderr)

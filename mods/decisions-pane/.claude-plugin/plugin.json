@@ -1,0 +1,32 @@
+{
+  "name": "carto-decisions",
+  "version": "0.1.0",
+  "description": "A Decisions pane for the carto-flow thread system: answer open questions and tasks with one click.",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "repoPath": {
+      "type": "string",
+      "title": "Threads checkout",
+      "description": "Absolute path of the local carto-flow-dev checkout that holds threads/pending.json and scripts/answer.py. Empty: the mod stays inactive.",
+      "default": ""
+    },
+    "projectPaths": {
+      "type": "string",
+      "title": "Project paths",
+      "description": "Comma-separated directory names (a name matches any folder of that name in the working directory's path) or absolute paths. The mod is active only in a session whose working directory is inside one of them, or inside the threads checkout.",
+      "default": "carto-flow"
+    },
+    "offline": {
+      "type": "boolean",
+      "title": "Answer offline",
+      "description": "Pass --offline to scripts/answer.py: rebuild the pages from the cached GitHub data instead of querying GitHub.",
+      "default": false
+    },
+    "openPane": {
+      "type": "boolean",
+      "title": "Open the pane at session start",
+      "description": "Open the Decisions pane when a session starts in a carto-flow directory. Otherwise /carto-decisions opens it.",
+      "default": false
+    }
+  }
+}

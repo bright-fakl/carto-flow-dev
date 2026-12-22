@@ -1,0 +1,495 @@
+import { atom, read, update } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
+
+import type { Item, Outcome, Pending } from '../types'
+
+const PANE = 'carto-decisions'
+const RULES =
+  'https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md'
+
+// Change a tag when the shape of its value changes: it declines what an
+// earlier version stored, which outlives a reload.
+const isActive = atom({ plugin: 'carto-decisions', key: 'isActive' } as const, false, {
+  shape: 'active-1',
+})
+const data = atom({ plugin: 'carto-decisions', key: 'data' } as const, null, {
+  shape: 'data-1',
+})
+const loadError = atom({ plugin: 'carto-decisions', key: 'loadError' } as const, '', {
+  shape: 'load-error-1',
+})
+const outcomes = atom({ plugin: 'carto-decisions', key: 'outcomes' } as const, {}, {
+  shape: 'outcomes-1',
+})
+const expanded = atom({ plugin: 'carto-decisions', key: 'expanded' } as const, [], {
+  shape: 'expanded-1',
+})
+const noting = atom({ plugin: 'carto-decisions', key: 'noting' } as const, [], {
+  shape: 'noting-1',
+})
+const drafts = atom({ plugin: 'carto-decisions', key: 'drafts' } as const, {}, {
+  shape: 'drafts-1',
+})
+const unpushed = atom({ plugin: 'carto-decisions', key: 'unpushed' } as const, 0, {
+  shape: 'unpushed-1',
+})
+
+type Dollar = EngineInterface
+type Config = { repo: string; isOffline: boolean }
+
+const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+
+/** The configured entries: comma or newline separated, no trailing slash. */
+export const entries = (list: string): string[] =>
+  list
+    .split(/[,\n]/)
+    .map(one => one.trim().replace(/\/+$/, ''))
+    .filter(one => one !== '')
+
+/**
+ * Whether a working directory belongs to the project: it lies inside the
+ * threads checkout, or inside a configured absolute path, or has a folder of a
+ * configured name in its path. Nothing is active without a threads checkout.
+ */
+export const isProjectDir = (
+  cwd: string,
+  repoPath: string,
+  projectPaths: string,
+): boolean => {
+  const repo = repoPath.trim().replace(/\/+$/, '')
+  if (repo === '') {
+    return false
+  }
+  const dir = cwd.replace(/\/+$/, '')
+  const parts = dir.split('/')
+
+  return [repo, ...entries(projectPaths)].some(entry =>
+    entry.includes('/')
+      ? dir === entry || dir.startsWith(`${entry}/`)
+      : parts.includes(entry),
+  )
+}
+
+const counts = (pending: Pending) => {
+  const tasks = pending.items.filter(one => one.kind === 'task').length
+
+  return { decisions: pending.items.length - tasks, tasks }
+}
+
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+
+/** The one-line summary for the status line; undefined when nothing is open. */
+export const statusText = (pending: Pending | null): string | undefined => {
+  if (pending === null) {
+    return undefined
+  }
+  const { decisions, tasks } = counts(pending)
+  if (decisions + tasks === 0) {
+    return undefined
+  }
+
+  return `${plural(decisions, 'decision')}, ${plural(tasks, 'task')}`
+}
+
+/** The compact digest of the open items that `/carto-decisions` prints. */
+export const digestText = (pending: Pending | null, error: string): string => {
+  if (pending === null) {
+    return `No data: ${error || 'threads/pending.json was not read'}.`
+  }
+  if (pending.items.length === 0) {
+    return 'No open decisions or tasks.'
+  }
+  const lines = [
+    `Open items of the carto-flow threads (data of ${pending.generated}). ` +
+      `Full briefs: threads/pending.json and threads/digest.md in the threads checkout; ` +
+      `working rules: ${RULES}`,
+    '',
+  ]
+  for (const one of pending.items) {
+    lines.push(`${one.id} [${one.thread}] ${one.title}`)
+    if (one.kind === 'task') {
+      lines.push(`  expect: ${one.expect || 'not recorded'}`)
+      if (one.blocked) {
+        lines.push(`  blocked until ${one.after} is done`)
+      }
+    } else {
+      lines.push(`  recommendation: ${one.recommendation || 'not recorded'}`)
+      lines.push(`  yes: ${one.on_yes || 'not recorded'}`)
+      lines.push(`  no: ${one.on_no || 'not recorded'}`)
+    }
+    lines.push(`  if unanswered: ${one.default_if_unanswered || 'not recorded'}`)
+  }
+
+  return lines.join('\n')
+}
+
+/** The prompt that "Discuss" puts in the box: complete without this session. */
+export const discussPrompt = (one: Item): string =>
+  [
+    `Let's go through open item ${one.id} of the carto-flow threads (thread: ${one.thread_title}).`,
+    `Item: ${one.title}`,
+    one.recommendation && `Recommendation: ${one.recommendation}`,
+    `Read threads/digest.md and the brief of ${one.id} in threads/pending.json in the threads checkout first, and the working rules (${RULES}).`,
+    `Discuss it with me; do not answer it yourself. I record the answer with the Decisions pane or python3 scripts/answer.py ${one.id} <answer>.`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+
+const tail = (output: string): string => {
+  const lines = output.trim().split('\n')
+
+  return lines.slice(-6).join('\n').slice(-600)
+}
+
+const load = async ($: Dollar, cfg: Config): Promise<void> => {
+  let pending: Pending | null = null
+  let error = ''
+  try {
+    const raw = await $.fs.read(`${cfg.repo}/threads/pending.json`)
+    pending = JSON.parse(typeof raw === 'string' ? raw : '') as Pending
+    if (!Array.isArray(pending.items)) {
+      pending = null
+      error = 'threads/pending.json has no items list'
+    }
+  } catch {
+    error = 'threads/pending.json could not be read; run scripts/build_threads.py in the threads checkout'
+  }
+  await update($, data, () => pending)
+  await update($, loadError, () => error)
+  $.ui.status(statusText(pending))
+  try {
+    const ahead = await $.process.run(
+      ['git', 'rev-list', '--count', '@{u}..HEAD'],
+      { cwd: cfg.repo },
+    )
+    await update($, unpushed, () =>
+      ahead.exitCode === 0 ? Number.parseInt(ahead.stdout, 10) || 0 : 0,
+    )
+  } catch {
+    await update($, unpushed, () => 0)
+  }
+}
+
+const setOutcome = ($: Dollar, id: string, outcome: Outcome | null) =>
+  update($, outcomes, list => {
+    const { [id]: _gone, ...rest } = list
+    return outcome === null ? rest : { ...rest, [id]: outcome }
+  })
+
+const answer = async (
+  $: Dollar,
+  cfg: Config,
+  one: Item,
+  verdict: string,
+  comment: string,
+): Promise<void> => {
+  await setOutcome($, one.id, { isError: false, text: 'Recording...' })
+  const token = comment.trim() === '' ? `${one.id} ${verdict}` : `${one.id} ${verdict}, ${comment.trim()}`
+  const argv = [
+    'python3',
+    'scripts/answer.py',
+    '--root',
+    cfg.repo,
+    ...(cfg.isOffline ? ['--offline'] : []),
+    token,
+  ]
+  try {
+    const ran = await $.process.run(argv, { cwd: cfg.repo, timeoutMs: 180000 })
+    if (ran.exitCode !== 0) {
+      await setOutcome($, one.id, {
+        isError: true,
+        text: tail(ran.stderr || ran.stdout) || `scripts/answer.py exited with ${ran.exitCode}`,
+      })
+
+      return
+    }
+    await setOutcome($, one.id, null)
+    await update($, noting, list => list.filter(x => x !== one.id))
+    $.ui.toast(`${one.id}: ${verdict} recorded`)
+  } catch (error) {
+    await setOutcome($, one.id, {
+      isError: true,
+      text: `scripts/answer.py did not run: ${String(error)}`.slice(0, 600),
+    })
+
+    return
+  }
+  await load($, cfg)
+}
+
+const discuss = async ($: Dollar, one: Item, surface: string): Promise<void> => {
+  const prompt = discussPrompt(one)
+  const filled = await $.prompt.fill({ text: prompt, mode: 'replace' })
+  if (filled.isFilled) {
+    await setOutcome($, one.id, {
+      isError: false,
+      text: 'The prompt is in the box: read it, then send.',
+    })
+
+    return
+  }
+  const copied = await $.ui.copy({
+    text: prompt,
+    surface: surface as 'desktop',
+  })
+  await setOutcome($, one.id, {
+    isError: !copied.isCopied,
+    text: copied.isCopied
+      ? 'No prompt box here: the prompt is on the clipboard.'
+      : 'Neither the prompt box nor the clipboard took the prompt.',
+  })
+}
+
+const push = async ($: Dollar, cfg: Config): Promise<void> => {
+  await setOutcome($, '_push', { isError: false, text: 'Pushing...' })
+  try {
+    const ran = await $.process.run(['git', 'push'], {
+      cwd: cfg.repo,
+      timeoutMs: 60000,
+    })
+    await setOutcome(
+      $,
+      '_push',
+      ran.exitCode === 0
+        ? null
+        : { isError: true, text: tail(ran.stderr || ran.stdout) },
+    )
+  } catch (error) {
+    await setOutcome($, '_push', {
+      isError: true,
+      text: `git push did not run: ${String(error)}`.slice(0, 600),
+    })
+  }
+  await load($, cfg)
+}
+
+
+export const register: Register = (on, options) => {
+  const repo = text(options.repoPath).trim().replace(/\/+$/, '')
+  const projectPaths = text(options.projectPaths)
+  const cfg: Config = { repo, isOffline: options.offline === true }
+
+  on('session.start', async ($, e, next) => {
+    const isProject = isProjectDir(e.cwd, repo, projectPaths)
+    await update($, isActive, () => isProject)
+    if (!isProject) {
+      $.ui.status(undefined)
+
+      return next(e)
+    }
+    await $.command.register({
+      name: 'carto-decisions',
+      description: 'Open the Decisions pane and list the open carto-flow items',
+    })
+    await load($, cfg)
+    if (options.openPane === true) {
+      void $.ui.open({ id: PANE, title: 'Decisions' })
+    }
+
+    return next(e)
+  })
+
+  on('turn.complete', async ($, e, next) => {
+    if (await read($, isActive)) {
+      await load($, cfg)
+    }
+
+    return next(e)
+  })
+
+  on('command.run', { command: 'carto-decisions' }, async ($, e, next) => {
+    if (!(await read($, isActive))) {
+      return next(e)
+    }
+    await load($, cfg)
+    void $.ui.open({ id: PANE, title: 'Decisions' })
+
+    return {
+      text: digestText(await read($, data), await read($, loadError)),
+    }
+  })
+
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e, next) => {
+    if (!(await read($, isActive))) {
+      return next(e)
+    }
+    const { Box, Button, Input, Link, Text } = $.ui.resolve(e)
+    const pending = await read($, data)
+    const error = await read($, loadError)
+    const results = await read($, outcomes)
+    const open = await read($, expanded)
+    const asking = await read($, noting)
+    const draft = await read($, drafts)
+    const ahead = await read($, unpushed)
+
+    const toggle = (list: string[], id: string) =>
+      list.includes(id) ? list.filter(x => x !== id) : [...list, id]
+
+    const note = (id: string) => {
+      const out = results[id]
+
+      return out === undefined ? null : (
+        <Text color={out.isError ? 'error' : undefined} dimColor={!out.isError}>
+          {out.text}
+        </Text>
+      )
+    }
+
+    const header = (
+      <Box gap={1}>
+        <Text bold>
+          {pending === null
+            ? 'Decisions'
+            : (statusText(pending) ?? 'Nothing open')}
+        </Text>
+        <Button
+          key="refresh"
+          label="Refresh"
+          dimColor
+          onPress={() => load($, cfg)}
+        />
+      </Box>
+    )
+
+    const pushRow =
+      ahead > 0 || results._push !== undefined ? (
+        <Box flexDirection="column">
+          <Box gap={1}>
+            <Text>
+              {ahead} recorded answer{ahead === 1 ? '' : 's'} not pushed
+            </Text>
+            <Button key="push" label="Push" onPress={() => push($, cfg)} />
+          </Box>
+          {note('_push')}
+        </Box>
+      ) : null
+
+    if (pending === null) {
+      return (
+        <Box flexDirection="column" gap={1}>
+          {header}
+          <Text dimColor>{error || 'No data.'}</Text>
+        </Box>
+      )
+    }
+
+    const card = (one: Item) => {
+      const isOpen = open.includes(one.id)
+      const isAsking = asking.includes(one.id)
+      const yes = one.kind === 'task' ? one.reply || 'done' : 'yes'
+
+      return (
+        <Box key={`card:${one.id}`} flexDirection="column" gap={0}>
+          <Text bold>
+            {one.id} {one.title}
+          </Text>
+          {one.stale && (
+            <Text color="warning">
+              The linked item is closed: resolve this entry.
+            </Text>
+          )}
+          {one.kind === 'question' && one.recommendation !== '' && (
+            <Text>Recommendation: {one.recommendation}</Text>
+          )}
+          {one.kind === 'task' && one.expect !== '' && (
+            <Text>Expected: {one.expect}</Text>
+          )}
+          {one.blocked && (
+            <Text color="warning">Blocked until {one.after} is done.</Text>
+          )}
+          {one.on_yes !== '' && (
+            <Text dimColor>
+              {one.kind === 'task' ? 'Then' : 'Yes'}: {one.on_yes}
+            </Text>
+          )}
+          {one.on_no !== '' && <Text dimColor>No: {one.on_no}</Text>}
+          {one.default_if_unanswered !== '' && (
+            <Text dimColor>If unanswered: {one.default_if_unanswered}</Text>
+          )}
+          <Box gap={1}>
+            {(one.link as { url?: string }).url !== undefined && (
+              <Link
+                href={(one.link as { url: string }).url}
+                label={`${(one.link as { label: string }).label} (${(one.link as { state: string }).state})`}
+              />
+            )}
+            <Link href={one.thread_url} label="thread page" />
+          </Box>
+          <Box gap={1}>
+            <Button
+              key={`yes:${one.id}`}
+              label={one.kind === 'task' ? `Done (${yes})` : 'Yes'}
+              onPress={() => answer($, cfg, one, yes, '')}
+            />
+            {one.kind === 'question' && (
+              <Button
+                key={`no:${one.id}`}
+                label="No"
+                onPress={() => update($, noting, list => toggle(list, one.id))}
+              />
+            )}
+            <Button
+              key={`discuss:${one.id}`}
+              label="Discuss"
+              onPress={press => discuss($, one, press.surface)}
+            />
+            <Button
+              key={`brief:${one.id}`}
+              label={isOpen ? 'Hide brief' : 'Brief'}
+              dimColor
+              onPress={() => update($, expanded, list => toggle(list, one.id))}
+            />
+          </Box>
+          {isAsking && (
+            <Box gap={1}>
+              <Input
+                key={`reason:${one.id}`}
+                label="No, because:"
+                placeholder="reason (Enter records No; empty is fine)"
+                value={draft[one.id] ?? ''}
+                submitLabel="record No"
+                onInput={value =>
+                  update($, drafts, list => ({ ...list, [one.id]: value }))
+                }
+                onSubmit={value => answer($, cfg, one, 'no', value)}
+              />
+            </Box>
+          )}
+          {note(one.id)}
+          {isOpen && (
+            <Box flexDirection="column">
+              <Text>{one.brief || 'No brief recorded.'}</Text>
+            </Box>
+          )}
+        </Box>
+      )
+    }
+
+    const groups = pending.threads
+      .map(thread => ({
+        thread,
+        items: pending.items.filter(one => one.thread === thread.slug),
+      }))
+      .filter(group => group.items.length > 0)
+
+    return (
+      <Box flexDirection="column" gap={1}>
+        {header}
+        {pushRow}
+        {groups.length === 0 && (
+          <Text dimColor>No open decisions or tasks.</Text>
+        )}
+        {groups.map(group => (
+          <Box key={`thread:${group.thread.slug}`} flexDirection="column" gap={1}>
+            <Text bold color="suggestion">
+              {group.thread.title} ({group.thread.status_label}
+              {group.thread.stale ? ', changed since last update' : ''})
+            </Text>
+            {group.items.map(card)}
+          </Box>
+        ))}
+        <Text dimColor>Data of {pending.generated}.</Text>
+      </Box>
+    )
+  })
+}
