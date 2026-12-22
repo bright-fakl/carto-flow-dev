@@ -163,22 +163,6 @@ acted_by = "agent"
 acted_what = "PR 393 opened: gate and option removed; report packing-remove-gate"
 
 [[pending]]
-id = "T-6"
-task = "Review and merge PR 393: remove the packing distance gate"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:393"
-asked = 2026-12-22
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #393, "feat!: remove the distance gate of the packing topology force", open (fix/packing-remove-gate into main).
-What it does: removes the gate and PackingAdvancedOptions.topology_gate_distance (breaking; CHANGELOG and migration guide), adds tests/test_packing_topology.py. Closes #358. Carries out D-7.
-What to check: the figures in report packing-remove-gate. Bearing error / neighbor pairs touching, main to branch: US states 14.2 / 56% to 14.2 / 54%; Europe 9.4 / 68% to 11.1 / 69%; Africa 16.1 / 51% to 16.2 / 51%; world on the sphere 16.4 / 59% to 17.2 / 56%; Europe with squares 11.3 / 70% to 10.9 / 65%. No overlaps. Seven other value sets on the sphere move in both directions. 1201 affected tests, mypy and pre-commit passed locally.
-CI: still running when this was written (quality, wheel smoke test and docstring examples passed).
-On "T-6 merge": verify all CI jobs passed on the head commit, then squash merge; #358 closes with it.
-'''
-
-[[pending]]
 id = "T-7"
 task = "Review and merge PR 394: outline for sparse point input"
 expect = "Review, then press merge."
@@ -210,3 +194,13 @@ acted_what = "issue 235 closed as completed, with a comment giving the measured 
 date = 2026-12-22
 text = "Issue 235 closed (completed)."
 link = "issue:235"
+
+[[approvals]]
+id = "T-6"
+approved = "2026-12-22T19:18:27Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 393: remove the packing distance gate"
+action = "Review and merge PR 393: remove the packing distance gate"
+pr = "pr:393"
+state = "approved"

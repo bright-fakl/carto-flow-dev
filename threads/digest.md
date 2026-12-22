@@ -13,16 +13,20 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 76 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (2)
+## Approved, waiting for action (1)
+
+The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
+
+### T-6 (approved, merge under 1 h ago): Review and merge PR 393: remove the packing distance gate
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#393](https://github.com/bright-fakl/carto-flow/pull/393)
+- Action to take (recorded when approved): Review and merge PR 393: remove the packing distance gate
+- Missing: PR 393 not merged
+
+## Waiting for you (1)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**release** (2 open)
-
-### T-6: Review and merge PR 393: remove the packing distance gate
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#393](https://github.com/bright-fakl/carto-flow/pull/393)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #393, "feat!: remove the distance gate of the packing topology force", open (fix/packing-remove-gate into main). What it does: removes the gate and PackingAdvancedOptions.topology_gate_distance (breaking; CHANGELOG and migration guide), adds tests/test_packing_topology.py. Closes #358. Carries out D-7.
+**release** (1 open)
 
 ### T-7: Review and merge PR 394: outline for sparse point input
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#394](https://github.com/bright-fakl/carto-flow/pull/394)
@@ -36,7 +40,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Open
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #393 (ready, CI passing), #394 (ready, CI passing); waiting: T-6, T-7
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #393 (ready, CI passing), #394 (ready, CI passing); waiting: T-7
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
