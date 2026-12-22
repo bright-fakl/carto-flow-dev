@@ -1,56 +1,34 @@
 {
  "generated": "2026-12-22",
- "items": [
+ "items": [],
+ "approved": [
   {
    "id": "T-7",
    "kind": "task",
-   "rank": 1,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394"
-   },
-   "pr": "pr:394",
-   "waits": [],
-   "recommended_only": false,
    "thread": "release-3-0-0",
    "thread_title": "Release 3.0.0: remaining steps",
    "title": "Review and merge PR 394: outline for sparse point input",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-22",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-22T19:19:07Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 394: outline for sparse point input",
+   "missing": "PR 394 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
    "link": {
     "ref": "pr:394",
     "url": "https://github.com/bright-fakl/carto-flow/pull/394",
     "label": "#394",
-    "state": "open",
-    "ci": "pass"
+    "state": "open"
    },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #394, \"docs: outline for sparse points over several landmasses\", open (docs/point-input-outline into main).\nWhat it does: documentation only. New how-to section and the boundary docstrings of create_symbol_cartogram and create_layout. Refs #380, which stays open for the warning.\nWhat to check: the figure in report point-input-outline and the wording of the how-to. Measured on 243 cities: with size_normalization=\"max\", the mean latitude of the circles is 40.4 without an outline and 30.9 with land (points: 18.1). At the default \"total\" the continents do not contract; oversized symbols and overlaps are the main effect. The bundled outline drops 30 of the 243 cities.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nOn \"T-7 merge\": verify all CI jobs passed on the head commit, then squash merge; #380 stays open."
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
   }
  ],
- "approved": [],
  "acted": [
   "D-1",
   "D-2",
@@ -433,16 +411,14 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "review",
+   "status_label": "In review",
    "components": [
     "release",
     "tooling"
    ],
    "component": "release",
-   "open": [
-    "T-7"
-   ],
+   "open": [],
    "stale": false
   },
   {
