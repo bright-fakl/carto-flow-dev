@@ -23,9 +23,19 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator session (subagent)
 
-## Waiting for you (0)
+## Waiting for you (1)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
+
+**release** (1 open)
+
+### D-10: 380: close the issue and drop the warning about long neighbor edges?
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#380](https://github.com/bright-fakl/carto-flow/issues/380)
+- Recommendation: Yes: the documentation is done, and the warning would miss the default case.
+- If unanswered: Do nothing until the reviewer answers.
+- If yes: Close issue 380 as completed, with a comment saying the documentation is in PR 394 and the warning is not planned.
+- If no: Say which instead: a new issue for the warning, after 3.0.0, and close 380; or keep 380 open and mark it deferred.
+- Brief (start; full text on the thread page): Issue: carto-flow #380, "Point input: document the outline for sparse points and warn about long neighbor edges". Done: the documentation (PR 394, report point-input-outline). Left: only the warning, which was set to "later".
 
 ## Threads
 
@@ -34,7 +44,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Open
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; waiting: D-10
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done

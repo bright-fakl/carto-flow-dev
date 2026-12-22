@@ -7,7 +7,7 @@ updated = 2026-12-22
 
 [cold]
 done = ["Thread pages, digest.md, pending.json and scripts/answer.py.", "The Decisions pane mod (mods/decisions-pane).", "One display order and card layout on the pages and in the pane."]
-next = ["Design of the tracking system: list every step that must happen (question recorded, review task for an open PR, status after a merge, master plan rows) and decide which are done by code, which are checked by code, and which stay with an agent."]
+next = ["Design of the tracking system: list every step that must happen (question recorded, review task for an open PR, status after a merge, master plan rows) and decide which are done by code, which are checked by code, and which stay with an agent.", "Required check: an issue still open after a PR that refers to it has merged needs a recorded disposition (close, defer with where the rest is tracked, or further PRs)."]
 reproduce = ["python3 scripts/build_threads.py --root . --offline, then open threads/index.html; pytest tests."]
 risks = ["The pane has not been seen in a running desktop session beyond its tests."]
 
