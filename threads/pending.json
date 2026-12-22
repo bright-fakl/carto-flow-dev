@@ -50,34 +50,7 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #394, \"docs: outline for sparse points over several landmasses\", open (docs/point-input-outline into main).\nWhat it does: documentation only. New how-to section and the boundary docstrings of create_symbol_cartogram and create_layout. Refs #380, which stays open for the warning.\nWhat to check: the figure in report point-input-outline and the wording of the how-to. Measured on 243 cities: with size_normalization=\"max\", the mean latitude of the circles is 40.4 without an outline and 30.9 with land (points: 18.1). At the default \"total\" the continents do not contract; oversized symbols and overlaps are the main effect. The bundled outline drops 30 of the 243 cities.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nOn \"T-7 merge\": verify all CI jobs passed on the head commit, then squash merge; #380 stays open."
   }
  ],
- "approved": [
-  {
-   "id": "T-6",
-   "kind": "task",
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Review and merge PR 393: remove the packing distance gate",
-   "verdict": "merge",
-   "comment": "",
-   "approved": "2026-12-22T19:18:27Z",
-   "state": "approved",
-   "started_by": "",
-   "action": "Review and merge PR 393: remove the packing distance gate",
-   "missing": "PR 393 not merged",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {
-    "ref": "pr:393",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "label": "#393",
-    "state": "open"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-2",
@@ -89,10 +62,12 @@
   "T-2",
   "T-3",
   "T-4",
-  "T-5"
+  "T-5",
+  "T-6"
  ],
  "acted_text": {
   "T-1": "PR 382 merged",
+  "T-6": "PR 393 merged",
   "T-5": "PR 388 merged"
  },
  "attention": [
@@ -118,26 +93,6 @@
   }
  ],
  "issues": [
-  {
-   "number": 358,
-   "title": "Packing layout: topology_gate_distance never closes the gate",
-   "labels": [],
-   "created": "2026-12-20",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/358",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "in-progress",
-   "pr": 393,
-   "claim": {
-    "state": "in-progress",
-    "by": "reviewer",
-    "since": "2026-12-22T17:39:03Z",
-    "what": ""
-   },
-   "deferred_until": "",
-   "age_days": 1
-  },
   {
    "number": 380,
    "title": "Point input: document the outline for sparse points and warn about long neighbor edges",
