@@ -91,36 +91,13 @@ export const statusText = (pending: Pending | null): string | undefined => {
   return `${plural(decisions, 'decision')}, ${plural(tasks, 'task')}`
 }
 
-/** The compact digest of the open items that `/carto-decisions` prints. */
-export const digestText = (pending: Pending | null, error: string): string => {
+/** The short answer of `/carto-decisions`: the pane shows the items, so the chat gets one line. */
+export const commandText = (pending: Pending | null, error: string): string => {
   if (pending === null) {
     return `No data: ${error || 'threads/pending.json was not read'}.`
   }
-  if (pending.items.length === 0) {
-    return 'No open decisions or tasks.'
-  }
-  const lines = [
-    `Open items of the carto-flow threads (data of ${pending.generated}). ` +
-      `Full briefs: threads/pending.json and threads/digest.md in the threads checkout; ` +
-      `working rules: ${RULES}`,
-    '',
-  ]
-  for (const one of pending.items) {
-    lines.push(`${one.id} [${one.thread}] ${one.title}`)
-    if (one.kind === 'task') {
-      lines.push(`  expect: ${one.expect || 'not recorded'}`)
-      if (one.blocked) {
-        lines.push(`  blocked until ${one.after} is done`)
-      }
-    } else {
-      lines.push(`  recommendation: ${one.recommendation || 'not recorded'}`)
-      lines.push(`  yes: ${one.on_yes || 'not recorded'}`)
-      lines.push(`  no: ${one.on_no || 'not recorded'}`)
-    }
-    lines.push(`  if unanswered: ${one.default_if_unanswered || 'not recorded'}`)
-  }
 
-  return lines.join('\n')
+  return statusText(pending) ? `Decisions pane opened: ${statusText(pending)} open.` : 'No open decisions or tasks.'
 }
 
 /** The prompt that "Discuss" puts in the box: complete without this session. */
@@ -305,7 +282,7 @@ export const register: Register = (on, options) => {
     void $.ui.open({ id: PANE, title: 'Decisions' })
 
     return {
-      text: digestText(await read($, data), await read($, loadError)),
+      text: commandText(await read($, data), await read($, loadError)),
     }
   })
 

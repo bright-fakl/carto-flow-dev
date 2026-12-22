@@ -22,8 +22,7 @@ an answer with one click. It depends on no agent or session: the buttons run `sc
   "N recorded answers not pushed" with a **Push** button (`git push` in the checkout).
 - Status line entry: "N decisions, M tasks"; cleared when nothing is open. Updated at session start, after every
   turn, after every answer and on Refresh.
-- Slash command `/carto-decisions`: opens the pane and prints a compact digest of the open items (id, thread, title,
-  recommendation, yes/no, default) so that a review conversation starts with the context loaded.
+- Slash command `/carto-decisions`: opens the pane and answers with one line (the number of open items).
 
 ## Data: `threads/pending.json`
 

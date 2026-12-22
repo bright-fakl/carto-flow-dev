@@ -283,7 +283,7 @@ test('a missing pending.json says so and clears the status line', { options: OPT
   await ui.unmount()
 })
 
-test('/carto-decisions answers with the digest', { options: OPTIONS }, async ($, on) => {
+test('/carto-decisions opens the pane and answers with one line', { options: OPTIONS }, async ($, on) => {
   engine(on, { json: JSON.stringify(pending([D1, T1])), exit: 0, stderr: '' })
   await start($, PROJECT_CWD)
 
@@ -294,7 +294,5 @@ test('/carto-decisions answers with the digest', { options: OPTIONS }, async ($,
     presentation: { isFullscreen: false, columns: 80 },
   })
 
-  expect(ran.text).toContain('D-1 [demo] Build the kernel?')
-  expect(ran.text).toContain('T-1 [demo] Review PR 5')
-  expect(ran.text).toContain('if unanswered: Do nothing.')
+  expect(ran.text).toBe('Decisions pane opened: 1 decision, 1 task open.')
 })
