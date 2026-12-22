@@ -42,6 +42,7 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): PR 2 must leave the Falkland-cell stall no worse than the current code on the test ladder.
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator session; condition passed to the kernel PR agent
+- Note: PR 387: the 1.41 % stall does not reproduce, but the maximum area error per input is above the current code on four inputs (3 inside the 0.25 % tolerance, one non-converging input 62.7 vs 38.8 %); condition not met literally; needs the reviewer's reading
 
 ## Waiting for you (0)
 
