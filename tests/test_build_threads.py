@@ -470,3 +470,57 @@ def test_unblocks_shows_a_thread_that_waits_as_a_whole_once(mod, tmp_path):
     ids = by_id["T-1"]["unblocks_ids"]
     assert ids == [{"id": "b", "title": "Waiting thread", "direct": True, "thread": True}]
     assert by_id["T-1"]["unblocks"] == 2  # the count stays the number of items
+
+
+def stub_thread(*numbers_urls):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(items=[SimpleNamespace(number=n, url=u) for n, u in numbers_urls])
+
+
+T384 = (384, "https://github.com/bright-fakl/carto-flow/pull/384")
+
+
+def test_brief_labels_become_rows_and_continuation_lines_stay_with_their_row(mod):
+    html = mod.brief_structured(stub_thread(), "Repositories: code a/b.\nIssue: first line\nsecond line\n\nOn yes: do it.\n\nA sentence, with a comma: not a label")
+    assert "<dt>Repositories</dt><dd>code a/b.</dd>" in html
+    assert "<dt>Issue</dt><dd>first line<br>second line</dd>" in html
+    assert "<dt>On yes</dt>" in html
+    assert "<p>A sentence, with a comma: not a label</p>" in html
+
+
+def test_brief_urls_and_references_are_linked_only_when_unambiguous(mod):
+    t = stub_thread(T384, (311, "https://github.com/bright-fakl/carto-flow/issues/311"))
+    html = mod.brief_structured(t, "Report: see https://x.example/a/b/. PR 384 and issue 311, #311, but PR 2 is planned; carto-flow #5 and isotile#7 and bright-fakl/isotile#9.")
+    assert '<a href="https://x.example/a/b/" rel="noopener">https://x.example/a/b/</a>.' in html
+    assert 'PR <a href="https://github.com/bright-fakl/carto-flow/pull/384" rel="noopener">384</a>' in html
+    assert 'issue <a href="https://github.com/bright-fakl/carto-flow/issues/311" rel="noopener">311</a>' in html
+    assert 'rel="noopener">#311</a>' in html
+    assert "PR 2 is planned" in html  # not an item of the thread: no link
+    assert 'href="https://github.com/bright-fakl/carto-flow/issues/5"' in html
+    assert 'href="https://github.com/bright-fakl/isotile/issues/9"' in html
+    html = mod.brief_structured(t, "What: PRs 384 and 400")
+    assert html.count("<a ") == 1 and ">384</a> and 400" in html
+
+
+def test_brief_code_paths_and_lists(mod):
+    html = mod.brief_structured(stub_thread(), "Code: `x = a < b`, src/carto_flow/a.py and tests/t.py, summary.md; 35 s/12 s and and/or stay text.\nSteps:\n- first\n- second\n\n1. one\n2. two")
+    assert "<code>x = a &lt; b</code>" in html
+    assert "<code>src/carto_flow/a.py</code>" in html and "<code>tests/t.py</code>" in html and "<code>summary.md</code>" in html
+    assert "<code>35" not in html and "and/or" in html and "<code>and/or" not in html
+    assert "<dd>" in html and "<ul><li>first</li><li>second</li></ul>" in html
+    assert "<ol><li>one</li><li>two</li></ol>" in html
+
+
+def test_brief_escaping_and_fallback(mod, tmp_path):
+    html = mod.brief_structured(stub_thread(), 'Note: <script>alert(1)</script> & "q" https://x.example/?a=1&b=2')
+    assert "<script>" not in html and "&lt;script&gt;" in html and "&amp;" in html
+    assert 'href="https://x.example/?a=1&amp;b=2"' in html
+    assert mod.brief_structured(stub_thread(), "Just a plain sentence, no label or list.") is None
+    # on the page the fold, the copy button and the raw prompt stay; plain text falls back to the pre
+    plain = THREAD.replace('brief = "Repo X, branch Y. On yes do A; on no do B."', 'brief = "Plain text only."')
+    page = build(mod, tmp_path, OPEN, plain)
+    assert '<pre class="brief">Plain text only.</pre>' in page and "Copy prompt (yes)" in page
+    labeled = THREAD.replace('brief = "Repo X, branch Y. On yes do A; on no do B."', 'brief = "Repositories: code x/y.\\nOn yes: do A."')
+    page = build(mod, tmp_path / "b", OPEN, labeled)
+    assert '<div class="bf">' in page and "<summary>Action brief</summary>" in page and "Copy prompt (yes)" in page

@@ -129,6 +129,14 @@ code.reply.copied{background:var(--donebg);color:var(--done)}
 .how b{color:var(--rev)}
 details.brief{margin:4px 0 2px}
 details.brief>summary{color:var(--rev);font-size:.86rem}
+div.bf{font-size:.86rem;background:var(--chip);border-radius:6px;padding:8px 10px;margin:4px 0}
+div.bf dl{display:grid;grid-template-columns:9rem 1fr;gap:5px 10px;margin:0;font-size:inherit}
+div.bf dt{color:var(--mut);font-weight:600}
+div.bf dd{margin:0;word-break:break-word}
+div.bf p{margin:6px 0}
+div.bf ul,div.bf ol{margin:2px 0 2px;padding-left:1.2rem}
+div.bf code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:0 3px}
+@media(max-width:560px){div.bf dl{grid-template-columns:1fr}div.bf dt{margin-top:4px}}
 pre.brief{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.86rem;background:var(--chip);border-radius:6px;padding:8px 10px;margin:4px 0}
 button.cp{font-size:.78rem;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:5px;padding:1px 8px;cursor:pointer;margin-right:4px}
 button.cp.copied{background:var(--donebg);color:var(--done)}
@@ -804,6 +812,129 @@ def prompt_for(t: Thread, p: dict, answer: str) -> str:
     return "\n".join(lines)
 
 
+REPO_NAMES = {"carto-flow": DEFAULT_REPO, "carto-flow-dev": "bright-fakl/carto-flow-dev", "isotile": "bright-fakl/isotile"}
+LABEL_RE = re.compile(r"^([A-Z][A-Za-z]*(?: [A-Za-z/()-]+){0,5}):(?:\s+(\S.*))?$")
+LIST_RE = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+(\S.*)$")
+PATH_EXT = r"(?:py|md|toml|json|ipynb|ya?ml|html|tsx?|txt|png|csv|svg)"
+INLINE_RE = re.compile(
+    r"(?P<code>`[^`\n]+`)"
+    r"|(?P<url>https?://[^\s<>\"')\]]+)"
+    r"|(?P<qual>[\w.-]+/[\w.-]+#\d+)"
+    r"|(?P<named>\b(?:carto-flow-dev|carto-flow|isotile) #\d+)"
+    r"|(?P<prs>\bPRs? \d+(?:(?:,| and|, and) \d+)*)"
+    r"|(?P<iss>\bissues? \d+(?:(?:,| and|, and) \d+)*)"
+    r"|(?P<hash>(?<![\w/&])#\d+)"
+    r"|(?P<path>(?<![\w/.-])(?:(?:src|tests|docs|scripts|threads|mods|benchmarks|notebooks|\.github)/[\w./-]*\w|[\w-]+(?:/[\w.-]+)*\." + PATH_EXT + r")\b)"
+)
+
+
+def _link(url: str, label: str) -> str:
+    return f'<a href="{esc(url)}" rel="noopener">{esc(label)}</a>'
+
+
+def inline_html(text: str, numbers: dict[int, str]) -> str:
+    """Escaped inline text: code, URLs and references linked. ``numbers`` maps a number to the URL of the one item
+    of the thread that has it; a bare number that is not an item of the thread is left as text (it may be a planned PR)."""
+
+    def refs(chunk: str) -> str:
+        return re.sub(r"\d+", lambda m: _link(numbers[int(m.group())], m.group()) if int(m.group()) in numbers else m.group(), chunk)
+
+    out = []
+    pos = 0
+    for m in INLINE_RE.finditer(text):
+        out.append(esc(text[pos : m.start()]))
+        pos = m.end()
+        kind, raw = m.lastgroup, m.group()
+        if kind == "code":
+            out.append(f"<code>{esc(raw[1:-1])}</code>")
+        elif kind == "url":
+            url = raw.rstrip(".,;:")
+            out.append(_link(url, url) + esc(raw[len(url) :]))
+        elif kind == "qual":
+            repo, num = raw.split("#")
+            out.append(_link(f"https://github.com/{repo}/issues/{num}", raw))
+        elif kind == "named":
+            name, num = raw.split(" #")
+            out.append(_link(f"https://github.com/{REPO_NAMES[name]}/issues/{num}", raw))
+        elif kind in {"prs", "iss"}:
+            word, _, rest = raw.partition(" ")
+            out.append(esc(word + " ") + re.sub(r"\d+", lambda n: _link(numbers[int(n.group())], n.group()) if int(n.group()) in numbers else n.group(), rest))
+        elif kind == "hash":
+            n = int(raw[1:])
+            out.append(_link(numbers[n], raw) if n in numbers else esc(raw))
+        else:
+            out.append(f"<code>{esc(raw)}</code>")
+    out.append(esc(text[pos:]))
+    return "".join(out)
+
+
+def brief_structured(t: Thread, brief: str) -> str | None:
+    """The brief as labeled rows, paragraphs and lists; None when it has no such structure (shown as plain text)."""
+    by_number: dict[int, list[str]] = {}
+    for i in t.items:
+        by_number.setdefault(i.number, []).append(i.url)
+    numbers = {n: urls[0] for n, urls in by_number.items() if len(set(urls)) == 1}
+    inl = lambda x: inline_html(x, numbers)  # noqa: E731
+    blocks_out: list[str] = []
+    rows: list[list] = []  # [label, [paragraph lines], list-kind or "", [items]]
+    structured = False
+
+    def flush_rows() -> None:
+        if not rows:
+            return
+        cells = []
+        for label, texts, kind, items in rows:
+            body = "<br>".join(inl(x) for x in texts)
+            if items:
+                tag = "ol" if kind == "ol" else "ul"
+                body += f"<{tag}>" + "".join(f"<li>{inl(x)}</li>" for x in items) + f"</{tag}>"
+            cells.append(f"<dt>{esc(label)}</dt><dd>{body}</dd>")
+        blocks_out.append(f'<dl>{"".join(cells)}</dl>')
+        rows.clear()
+
+    def flush_list(items: list[str], kind: str) -> None:
+        if items:
+            tag = "ol" if kind == "ol" else "ul"
+            blocks_out.append(f"<{tag}>" + "".join(f"<li>{inl(x)}</li>" for x in items) + f"</{tag}>")
+
+    for para in re.split(r"\n\s*\n", brief):
+        loose: list[str] = []
+        items: list[str] = []
+        kind = ""
+        mine = 0  # rows started in this paragraph: only they take list items and continuation lines
+        for line in para.split("\n"):
+            if not line.strip():
+                continue
+            lm, mm = LIST_RE.match(line), LABEL_RE.match(line.strip())
+            if lm:
+                structured = True
+                kind = "ol" if re.match(r"^\s*\d", line) else "ul"
+                if mine and not items:
+                    rows[-1][2] = kind
+                if mine:
+                    rows[-1][3].append(lm.group(1))
+                else:
+                    items.append(lm.group(1))
+            elif mm:
+                structured = True
+                flush_list(items, kind)
+                items = []
+                rows.append([mm.group(1), [mm.group(2)] if mm.group(2) else [], "", []])
+                mine += 1
+            elif mine and not rows[-1][3]:
+                rows[-1][1].append(line.strip())
+            else:
+                loose.append(line.strip())
+        flush_list(items, kind)
+        if loose:
+            flush_rows()
+            blocks_out.append("<p>" + "<br>".join(inl(x) for x in loose) + "</p>")
+        if not rows:
+            continue
+    flush_rows()
+    return f'<div class="bf">{"".join(blocks_out)}</div>' if structured else None
+
+
 def brief_html(t: Thread, p: dict) -> str:
     brief = str(p.get("brief", "")).strip()
     if not brief:
@@ -814,7 +945,7 @@ def brief_html(t: Thread, p: dict) -> str:
         answers = [("Copy prompt (yes)", f"{p.get('id')} yes"), ("Copy prompt (no)", f"{p.get('id')} no, <comment>")]
     btns = "".join(f'<button type="button" class="cp" data-prompt="{esc(prompt_for(t, p, a))}">{esc(lab)}</button>' for lab, a in answers)
     return (
-        f'<details class="brief"><summary>Action brief</summary><pre class="brief">{esc(brief)}</pre>'
+        f'<details class="brief"><summary>Action brief</summary>{brief_structured(t, brief) or f'<pre class="brief">{esc(brief)}</pre>'}'
         f'<div class="small">{btns}<span class="mut">copies a prompt for a fresh agent or session: rules link, item, answer and brief</span></div></details>'
     )
 
