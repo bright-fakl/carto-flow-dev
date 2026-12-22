@@ -81,6 +81,6 @@ near = np.flatnonzero(upper >= floor)               # the generators that can ow
 
 ## As built
 
-- About 45 lines in `_sphere_kernels.py` (compiled, parallel over the groups) and 3 in `sphere.py`; the numpy grouping runs once per solve (0.05 s for 92 697 samples).
-- A group is a 6 degree cell; a polar group is a thin slice of the cap. Any group size gives the same owners; the size only sets the speed (a few degrees is the best of those tried on the 177 case: the bound step costs one square root per generator and group).
+- About 45 lines in `_sphere_kernels.py` (compiled, parallel over the groups) and 3 in `sphere.py`; the numpy grouping runs once per solve (about 0.01 s for 92 697 samples).
+- A group is a 6 degree cell; a polar group is a thin slice of the cap. Any group size gives the same owners; the size only sets the speed. One owner search of the 177-country samples with random generators and weights takes 3.7, 1.9, 0.7 and 0.4 ms with cells of 2, 3, 6 and 12 degrees (bound step against samples tested); 6 degrees was chosen without trying other sizes in full runs.
 - Not verified: CI beyond the local run; the 3 to 10 times of the study estimate holds for the owner search (7 to 10 times at 177), not for the run (1.5 to 1.7 times at 177).
