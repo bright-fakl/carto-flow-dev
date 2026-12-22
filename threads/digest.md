@@ -19,21 +19,21 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 **symbol-tiles** (2 open)
 
-### D-11: 311: leave tilegram export of sphere layouts out of this issue?
+### D-11: 311: support sphere tilegrams, as an unfolded globe in the plane plus optional globe coordinates, in 3.0.0?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#311](https://github.com/bright-fakl/carto-flow/issues/311)
-- Recommendation: Yes: the format holds a flat lattice; a sphere grid is a format change.
+- Recommendation: Yes: the explicit lattice covers planar editing; only globe coordinates are new.
 - If unanswered: Do nothing until the reviewer answers.
-- If yes: The last step of 311 is plot_tiling on the sphere and the how-to fix; an issue for sphere tilegrams is drafted for the reviewer. Work starts with Start in the pane.
-- If no: The last step includes a sphere grid in the tilegram format, to be designed first.
-- Brief (start; full text on the thread page): to_tilegram raises on the sphere: a tilegram holds a lattice in a plane. Support needs a new lattice type in the format (icosahedral grid, rotation, tile centers) and readers that handle it. Also found: docs/how-to/globe-views.md still says that tile_count, group_by, compactness, components and pre_morph raise on the sphere; only offset and tilings other than the hexagon do (_on_sphere.unsupported_options).
+- If yes: The design of the export (net layout, the new field, reading a tilegram back) is written up for review first, then implemented with plot_tiling. Work starts with Start in the pane.
+- If no: Say what differs: another planar view, or after 3.0.0.
+- Brief (start; full text on the thread page): Reviewer, 2026-12-22: sphere tilegrams should also be supported in the editor, probably editing in the plane with a view of the globe. The format (tilegram.schema.json) has a periodic lattice and an explicit one: tile polygons plus edge pairs. to_tilegram raises on the sphere today.
 
-### D-12: 311: keep the tile layout on the plane with projection='auto', and close the issue after plot_tiling?
+### D-12: 311: turn on automatic sphere selection for tiles once tilegram export and plot_tiling work, as decided 2026-12-21?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#311](https://github.com/bright-fakl/carto-flow/issues/311)
-- Recommendation: Yes: the sphere stays an explicit choice while tilegram export needs a plane.
+- Recommendation: Yes: keep the earlier decision; its condition will be met.
 - If unanswered: Do nothing until the reviewer answers.
-- If yes: sphere_on_auto stays False; 311 closes with the last step. This replaces the plan to turn on automatic selection. Work starts with Start in the pane.
-- If no: Automatic sphere selection is part of the last step; say whether it waits for tilegram support.
-- Brief (start; full text on the thread page): Decided 2026-12-21 (issue 311): projection="auto" keeps tiles in the plane until tilegram export and plot_tiling work on the sphere; then sphere_on_auto is flipped. Flipping it changes default results for whole-earth da...
+- If yes: sphere_on_auto is turned on in the last step of 311, with a migration note; default results change for whole-earth data. Work starts with Start in the pane.
+- If no: The sphere stays an explicit choice for tiles.
+- Brief (start; full text on the thread page): projection="auto" keeps tiles in the plane today. The decision on issue 311 was to flip that when to_tilegram and plot_tiling work on the sphere. Depends on D-11.
 
 ## Threads
 
