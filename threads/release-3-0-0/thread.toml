@@ -281,18 +281,12 @@ date = 2026-12-22
 text = "Issue 380 closed (completed)."
 link = "issue:380"
 
-[[pending]]
+[[approvals]]
 id = "T-8"
-task = "Review and merge PR 395: expansion=None default for the packing layout"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:395"
-asked = 2026-12-22
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #395, expansion defaults to None in the packing layout, open (fix/packing-expansion-default into main).
-What it does: None means full expansion where possible; on the sphere, none when the symbols do not fit in a hemisphere, without a warning. A number above 0 still warns. PackingLayout.centroid keeps 0.0. Carries out D-9.
-What to check: report packing-expansion-default. Results bit-identical to main in 20 runs (five layouts, US states, Europe, Africa and the world on the sphere); only the default world sphere warning is gone. 2046 affected tests, doctests, mypy and pre-commit passed locally.
-CI: still running when this was written (quality, wheel smoke test and docstring examples passed).
-On "merge": verify all CI jobs passed on the head commit, then squash merge. No issue to close.
-'''
+approved = "2026-12-22T22:05:08Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 395: expansion=None default for the packing layout"
+action = "Review and merge PR 395: expansion=None default for the packing layout"
+pr = "pr:395"
+state = "approved"
