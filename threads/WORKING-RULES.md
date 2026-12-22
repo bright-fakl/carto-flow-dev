@@ -11,6 +11,9 @@ you need is not in a page, a PR, an issue or a report, treat it as not recorded 
   explicit decision, and nothing is merged automatically (no auto-merge, no merge on green CI).
 - In an agent session, work on an issue (implementation, tests, report, PR) is handed to a subagent. The coordinator
   session stays available to the reviewer and keeps the thread files and approvals up to date.
+- A decision asked of the reviewer is recorded as a pending question in a thread file when it is asked, with the
+  measurements in its brief or in a report. Chat carries the discussion and a pointer to the question, not the only
+  copy of it.
 - Whoever does the work (person or agent) proposes, implements, tests and reports. A recommendation is not a
   decision: it stays marked "recommended" in the thread file until the reviewer decides.
 

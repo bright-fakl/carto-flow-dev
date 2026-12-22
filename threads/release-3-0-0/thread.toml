@@ -130,6 +130,30 @@ Possible bit-identical speed-ups (not implemented or verified): near_pairs, coas
 '''
 link = "issue:235"
 
+[[pending]]
+id = "D-9"
+question = "Packing layout: make expansion=None the default, so that the sphere warning appears only for an explicit value?"
+short = "Yes: no result changes, and the misplaced warning goes away."
+recommendation = "Yes. None means full expansion where possible and, on the sphere, none when the symbols do not fit in a hemisphere, without a warning."
+on_yes = "A PR makes None the default, keeps the warning for an explicit value, updates the docstring and docs, adds a test and a report page."
+on_no = "Say which instead: keep 1.0 as it is, or make 0.0 the default."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+No issue exists; this is a PackingLayoutOptions default.
+
+Problem: expansion defaults to 1.0. A sphere packing run that needs to grow and does not fit in a hemisphere warns "expansion has no effect" although the caller passed nothing. Reproduced for world countries and world cities, not for Africa. The warning is correct and matches the docstring.
+
+Alternative, default 0.0: mean bearing error / neighbor pairs touching on population maps, expansion 1.0 to 0.0:
+- US states: 14.1 / 54% to 13.7 / 53%
+- Europe: 12.4 / 63% to 11.6 / 65%
+- Africa: 16.1 / 51% to 15.2 / 49%
+- Africa, sphere: 15.8 / 52% to 15.7 / 46%
+- world, sphere: unchanged (expansion is skipped there)
+It gives a simpler signature but changes results for no clear gain.
+'''
+default = "Do nothing until the reviewer answers."
+asked = 2026-12-22
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",

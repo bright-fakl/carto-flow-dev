@@ -1,6 +1,49 @@
 {
  "generated": "2026-12-22",
- "items": [],
+ "items": [
+  {
+   "id": "D-9",
+   "kind": "question",
+   "rank": 1,
+   "component": "release",
+   "components": [
+    "release",
+    "tooling"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
+    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
+    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
+    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
+    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
+    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
+    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
+    "394": "https://github.com/bright-fakl/carto-flow/pull/394"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "Packing layout: make expansion=None the default, so that the sphere warning appears only for an explicit value?",
+   "question": "Packing layout: make expansion=None the default, so that the sphere warning appears only for an explicit value?",
+   "recommendation": "Yes. None means full expansion where possible and, on the sphere, none when the symbols do not fit in a hemisphere, without a warning.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "A PR makes None the default, keeps the warning for an explicit value, updates the docstring and docs, adds a test and a report page.",
+   "on_no": "Say which instead: keep 1.0 as it is, or make 0.0 the default.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-22",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nNo issue exists; this is a PackingLayoutOptions default.\n\nProblem: expansion defaults to 1.0. A sphere packing run that needs to grow and does not fit in a hemisphere warns \"expansion has no effect\" although the caller passed nothing. Reproduced for world countries and world cities, not for Africa. The warning is correct and matches the docstring.\n\nAlternative, default 0.0: mean bearing error / neighbor pairs touching on population maps, expansion 1.0 to 0.0:\n- US states: 14.1 / 54% to 13.7 / 53%\n- Europe: 12.4 / 63% to 11.6 / 65%\n- Africa: 16.1 / 51% to 15.2 / 49%\n- Africa, sphere: 15.8 / 52% to 15.7 / 46%\n- world, sphere: unchanged (expansion is skipped there)\nIt gives a simpler signature but changes results for no clear gain."
+  }
+ ],
  "approved": [],
  "acted": [
   "D-1",
@@ -119,7 +162,7 @@
    "pr": null,
    "claim": null,
    "deferred_until": "",
-   "age_days": 1
+   "age_days": 2
   },
   {
    "number": 361,
@@ -381,14 +424,16 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "release",
     "tooling"
    ],
    "component": "release",
-   "open": [],
+   "open": [
+    "D-9"
+   ],
    "stale": false
   },
   {
