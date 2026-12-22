@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { Answered, Item, Outcome, Pending } from '../types'
+import type { Answered, Approval, Item, Outcome, Pending } from '../types'
 
 const PANE = 'carto-decisions'
 const RULES =
@@ -155,6 +155,28 @@ export const statusText = (pending: Pending | null): string | undefined => {
   return `${plural(decisions, 'decision')}, ${plural(tasks, 'task')}`
 }
 
+/** The header of the pane: the open items, the approved ones that wait for an action, what needs attention. */
+export const headerText = (pending: Pending | null): string => {
+  if (pending === null) {
+    return 'Decisions'
+  }
+  const parts: string[] = []
+  const open = statusText(pending)
+  if (open !== undefined) {
+    parts.push(open)
+  }
+  const approved = pending.approved?.length ?? 0
+  if (approved > 0) {
+    parts.push(`${approved} approved, waiting for action`)
+  }
+  const attention = pending.attention?.length ?? 0
+  if (attention > 0) {
+    parts.push(`${attention} need${attention === 1 ? 's' : ''} attention`)
+  }
+
+  return parts.join(', ') || 'Nothing open'
+}
+
 /** The short answer of `/carto-decisions`: the pane shows the items, so the chat gets one line. */
 export const commandText = (pending: Pending | null, error: string): string => {
   if (pending === null) {
@@ -196,7 +218,12 @@ export const parseAnswered = (log: string): Answered[] => {
   for (const record of log.split('\x1e')) {
     const [subject = '', body = ''] = record.split('\x1f')
     const head = subject.trim()
-    if (/^undo decisions? /.test(head)) {
+    if (/^approval [DT]-\d+: withdrawn/.test(head)) {
+      const id = /^approval ([DT]-\d+)/.exec(head)?.[1]
+      const keep = list.filter(one => one.id !== id)
+      list.length = 0
+      list.push(...keep)
+    } else if (/^undo decisions? /.test(head)) {
       const gone: string[] = head.match(/[DT]-\d+/g) ?? []
       const keep = list.filter(one => !gone.includes(one.id))
       list.length = 0
@@ -405,6 +432,14 @@ export const NEXT_STEPS: { match: RegExp; step: string }[] = [
     step: '',
   },
   {
+    match: /not delivered/,
+    step: 'The answers are recorded and listed under Approved. Press Tell again, or tell the agent yourself.',
+  },
+  {
+    match: /is not approved|is already in progress|cannot be withdrawn|is acted|Say what was done|Give the reason|original question/,
+    step: '',
+  },
+  {
     match: /rejected|non-fast-forward|fetch first/,
     step: 'Press Refresh, then Push again.',
   },
@@ -547,6 +582,159 @@ const setOutcome = ($: Dollar, id: string, outcome: Outcome | null) =>
     return outcome === null ? rest : { ...rest, [id]: outcome }
   })
 
+/** An answer that must be passed on to the hosting session. */
+export type Told = { id: string; verdict: string; comment: string }
+
+export const DEBOUNCE_MS = 5000
+const MAX_COMMENT = 300
+
+/** The reviewer's own comment on one line, control characters removed, cut to a fixed length. */
+export const cleanComment = (comment: string): string =>
+  // eslint-disable-next-line no-control-regex
+  comment.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_COMMENT)
+
+/**
+ * The one message that asks the hosting session to act on recorded answers.
+ *
+ * Only ids, verdicts and the reviewer's own comment go into it: never the
+ * brief, the recommendation or any text an agent wrote into the thread file.
+ * The session reads this message as coming from the reviewer, so text that an
+ * agent wrote must not travel through it (it would be an instruction nobody
+ * approved). The session reads the actions from the files in the checkout
+ * (digest.md and the thread file), where they are recorded and versioned.
+ */
+export const approvalsPrompt = (list: Told[]): string => {
+  const safe = list.filter(one => /^[DT]-\d+$/.test(one.id))
+  const verdict = (word: string) => (/^[A-Za-z][\w-]{0,19}$/.test(word) ? word : 'done')
+  const parts = safe.map(one => {
+    const comment = cleanComment(one.comment)
+
+    return comment === ''
+      ? `${one.id} ${verdict(one.verdict)}`
+      : `${one.id} ${verdict(one.verdict)} (comment: ${comment})`
+  })
+  const ids = safe.map(one => one.id).join(', ')
+
+  return (
+    `Approvals recorded: ${parts.join('; ')}. ` +
+    `Act on them as the thread files say (digest.md, items ${ids}), then run answer.py --acted for each; ` +
+    'for a PR task verify CI and mergeability first and tell the reviewer if it cannot be done.'
+  )
+}
+
+/** What waits to be told, and the one timer that sends it; both module-level so a reload or the session end can clear them. */
+const outbox: { items: Told[]; timer: Timer | null; failed: Told[] } = { items: [], timer: null, failed: [] }
+
+export const clearOutbox = (): void => {
+  outbox.timer?.cancel()
+  outbox.timer = null
+  outbox.items = []
+}
+
+/** Submits the message to the hosting session; an error row (with Tell again) when it did not go in. */
+export const tell = async ($: Dollar, list: Told[]): Promise<void> => {
+  if (list.length === 0) {
+    return
+  }
+  const message = approvalsPrompt(list)
+  let problem = ''
+  try {
+    const sent = await $.prompt.submit({ text: message })
+    if ('drop' in sent && typeof sent.drop === 'string') {
+      problem = `the session refused the message: ${sent.drop}`
+    }
+  } catch (error) {
+    problem = String(error).slice(0, 300)
+  }
+  if (problem === '') {
+    outbox.failed = []
+    await setOutcome($, '_tell', null)
+
+    return
+  }
+  outbox.failed = list
+  await setOutcome(
+    $,
+    '_tell',
+    failure(
+      `The message to the session was not delivered: ${problem}`,
+      'tell the session',
+      'prompt.submit',
+      `${problem}\n\n${message}`,
+    ),
+  )
+}
+
+/** Debounce: answers given within DEBOUNCE_MS of each other go out as one message. */
+const enqueue = ($: Dollar, told: Told): void => {
+  outbox.items = [...outbox.items.filter(one => one.id !== told.id), told]
+  outbox.timer?.cancel()
+  outbox.timer = $.clock.after(DEBOUNCE_MS, () => {
+    const list = outbox.items
+    outbox.items = []
+    outbox.timer = null
+    void tell($, list)
+  })
+}
+
+/** Approval commands (acted, withdraw) with the same error handling as an answer. */
+const approvalCommand = async (
+  $: Dollar,
+  cfg: Config,
+  id: string,
+  flag: '--acted' | '--withdraw',
+  words: string,
+): Promise<void> => {
+  const label = flag === '--acted' ? 'mark acted' : 'withdraw'
+  const argv = [
+    'python3',
+    'scripts/answer.py',
+    '--root',
+    cfg.repo,
+    ...(cfg.isOffline ? ['--offline'] : []),
+    flag,
+    id,
+    words.trim(),
+    ...(flag === '--acted' ? ['--who', 'reviewer'] : []),
+  ]
+  if (words.trim() === '') {
+    await setOutcome($, id, failure(flag === '--acted' ? 'Say what was done: the text is recorded.' : 'Give the reason: it is recorded in the timeline.', label, argv.join(' ')))
+
+    return
+  }
+  await setOutcome($, id, { isError: false, text: 'Recording...' })
+  try {
+    const ran = await $.process.run(argv, { cwd: cfg.repo, timeoutMs: 180000 })
+    if (ran.exitCode !== 0) {
+      await setOutcome(
+        $,
+        id,
+        failure(
+          tail(ran.stderr || ran.stdout) || `scripts/answer.py exited with ${ran.exitCode}`,
+          `${label} ${id}`,
+          argv.join(' '),
+          ran.stderr || ran.stdout,
+        ),
+      )
+      await load($, cfg)
+
+      return
+    }
+    await setOutcome($, id, null)
+    await update($, noting, list => list.filter(x => x !== `${flag.slice(2)}:${id}`))
+    $.ui.toast(flag === '--acted' ? `${id}: marked done` : `${id}: reopened as a question`)
+  } catch (error) {
+    await setOutcome(
+      $,
+      id,
+      failure(`scripts/answer.py did not run: ${String(error)}`.slice(0, 600), `${label} ${id}`, argv.join(' ')),
+    )
+
+    return
+  }
+  await load($, cfg)
+}
+
 const answer = async (
   $: Dollar,
   cfg: Config,
@@ -593,6 +781,11 @@ const answer = async (
     return
   }
   await load($, cfg)
+  // Only an answer that left an approval to act on is passed to the session; one closed at once needs nobody.
+  const kept = (await read($, data))?.approved?.some(a => a.id === one.id) === true
+  if (kept) {
+    enqueue($, { id: one.id, verdict, comment })
+  }
 }
 
 const undo = async ($: Dollar, cfg: Config, one: Answered): Promise<void> => {
@@ -781,6 +974,12 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
+  on('session.end', async ($, e, next) => {
+    clearOutbox()
+
+    return next(e)
+  })
+
   on('turn.complete', async ($, e, next) => {
     if (await read($, isActive)) {
       await load($, cfg)
@@ -849,11 +1048,7 @@ export const register: Register = (on, options) => {
 
     const header = (
       <Box gap={1}>
-        <Text bold>
-          {pending === null
-            ? 'Decisions'
-            : (statusText(pending) ?? 'Nothing open')}
-        </Text>
+        <Text bold>{headerText(pending)}</Text>
         <Button
           key="refresh"
           label="Refresh"
@@ -998,6 +1193,11 @@ export const register: Register = (on, options) => {
               Can be answered now; work starts after {waits.join(', ')}.
             </Text>
           )}
+          {one.kind === 'task' && (one.pr ?? '') !== '' && (
+            <Text dimColor>
+              Review, then press merge. An agent merges it and the card closes when GitHub shows it merged.
+            </Text>
+          )}
           {one.on_yes !== '' && (
             <Text dimColor>
               {one.kind === 'task' ? 'Then' : 'Yes'}: {one.on_yes}
@@ -1075,12 +1275,118 @@ export const register: Register = (on, options) => {
     }
 
     const groups = componentGroups(pending.items)
+    const approvedList = pending.approved ?? []
+    const attentionList = pending.attention ?? []
+
+    const approvedRow = (one: Approval) => {
+      const actedKey = `acted:${one.id}`
+      const withdrawKey = `withdraw:${one.id}`
+      const age = one.age_hours < 48 ? `${one.age_hours} h` : `${Math.floor(one.age_hours / 24)} d`
+      const state = one.state === 'in-progress' ? `in progress${one.started_by === '' ? '' : ` by ${one.started_by}`}` : 'approved'
+
+      return (
+        <Box key={`approved:${one.id}`} flexDirection="column">
+          <Box gap={1}>
+            <Text bold color={one.stale ? 'warning' : undefined}>
+              {one.id} {one.verdict} · {state} · {age}
+              {one.stale ? ' · stale' : ''}
+            </Text>
+          </Box>
+          <Text>{one.title.slice(0, 90)}</Text>
+          <Text dimColor>Missing: {one.missing}</Text>
+          {one.note !== '' && <Text>Note: {one.note}</Text>}
+          {one.action !== '' && <Text dimColor>Action: {one.action.slice(0, 120)}</Text>}
+          {(one.link as { url?: string }).url !== undefined && (
+            <Link
+              href={(one.link as { url: string }).url}
+              label={`${(one.link as { label: string }).label} (${(one.link as { state: string }).state})`}
+            />
+          )}
+          {note(one.id)}
+          {asking.includes(actedKey) && (
+            <Input
+              key={`actedtext:${one.id}`}
+              label="Done:"
+              placeholder="what was done (Enter records it)"
+              value={draft[actedKey] ?? ''}
+              submitLabel="mark acted"
+              onInput={value => update($, drafts, list => ({ ...list, [actedKey]: value }))}
+              onSubmit={value => approvalCommand($, cfg, one.id, '--acted', value)}
+            />
+          )}
+          {asking.includes(withdrawKey) && (
+            <Input
+              key={`withdrawtext:${one.id}`}
+              label="Withdraw because:"
+              placeholder="reason (Enter reopens the question)"
+              value={draft[withdrawKey] ?? ''}
+              submitLabel="withdraw"
+              onInput={value => update($, drafts, list => ({ ...list, [withdrawKey]: value }))}
+              onSubmit={value => approvalCommand($, cfg, one.id, '--withdraw', value)}
+            />
+          )}
+          <Box gap={1}>
+            <Button
+              key={`markacted:${one.id}`}
+              label="Mark acted"
+              dimColor
+              onPress={() => update($, noting, list => toggle(list, actedKey))}
+            />
+            <Button
+              key={`tellagain:${one.id}`}
+              label="Tell again"
+              dimColor
+              onPress={() => tell($, [{ id: one.id, verdict: one.verdict, comment: one.comment }])}
+            />
+            <Button
+              key={`withdraw:${one.id}`}
+              label="Withdraw"
+              dimColor
+              onPress={() => update($, noting, list => toggle(list, withdrawKey))}
+            />
+          </Box>
+        </Box>
+      )
+    }
 
     return (
       <Box flexDirection="column" gap={1}>
         {header}
         {ageLine}
         {pushRow}
+        {results._tell !== undefined && (
+          <Box flexDirection="column">
+            {note('_tell')}
+            {results._tell.isError && (
+              <Box gap={1}>
+                <Button
+                  key="tellagain"
+                  label="Tell again"
+                  onPress={() => tell($, outbox.failed)}
+                />
+              </Box>
+            )}
+          </Box>
+        )}
+        {attentionList.length > 0 && (
+          <Box flexDirection="column">
+            <Text bold color="warning">
+              Needs attention ({attentionList.length})
+            </Text>
+            {attentionList.map(one => (
+              <Box key={`attention:${one.id}:${one.text.slice(0, 20)}`} flexDirection="column">
+                <Text>{one.text}</Text>
+                <Text dimColor>Fix: {one.fix}</Text>
+              </Box>
+            ))}
+          </Box>
+        )}
+        {approvedList.length > 0 && (
+          <Box flexDirection="column" gap={1}>
+            <Text bold>Approved, waiting for action ({approvedList.length})</Text>
+            {approvedList.map(approvedRow)}
+          </Box>
+        )}
         <Text dimColor>
           Decision (yes or no), Recommended (proposed, not decided), Task (do it, then reply). {ORDER_RULE}
         </Text>

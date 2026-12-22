@@ -86,9 +86,17 @@ A thread (`threads/<slug>/thread.toml`) groups the issues, PRs and reports of on
 - The reviewer answers with the id: `D-3 yes`, `D-3 no, <comment>`, `T-2 merge`, in any chat or session. Whoever
   receives the answer carries out the brief and records it with `python3 scripts/answer.py D-3 yes "comment"` in this
   repository (see `threads/README.md`): a question moves from `[[pending]]` to `[[decisions]]` with the same id, a date,
-  `status = "decided"` and `by`; a finished task is removed from `[[pending]]` and noted in the thread's timeline (it is
-  not a decision).
-- Start a fresh session with `threads/digest.md` (generated): the open items, a line per thread, how to answer.
+  `status = "decided"` and `by`; a task is removed from `[[pending]]`; both get an approval until the action is recorded.
+- An answer means "approved", not "done". The digest lists approved items first ("Approved, waiting for action"). An agent
+  that receives an approval (a message "Approvals recorded: ..." or an item in the digest) acts on the action text recorded
+  in the digest or the `[[approvals]]` block, not on the current thread text. Claim it first
+  (`python3 scripts/answer.py --start D-3 "name"`; if someone else holds it, stop), do the work, verify the fact (a merge:
+  CI green and mergeable, then merged), and then record `python3 scripts/answer.py --acted D-3 "what was done"`. If it cannot
+  be done, record why with `--note D-3 "..."` and tell the reviewer; release the claim with `--release D-3`. A PR task
+  closes only when GitHub shows the PR merged. Never mark an item done without the fact.
+- At the start of a session read `threads/digest.md` (generated): Needs attention, approved items, the open items, a line per
+  thread, how to answer. Handle approved items that are older than 4 hours (marked stale) before new work. `python3
+  scripts/answer.py --check` lists everything that is out of sync, with the fix for each.
 - A decision has a date, a reason and a link to its source (a PR, an issue or a report). If no repository source states
   it but it was agreed in conversation, set `by = "from the working session"`, and save the supporting evidence in a
   report. A proposal not yet decided is `status = "recommended"`.

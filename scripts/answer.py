@@ -8,12 +8,25 @@
     python3 scripts/answer.py D-5 yes                    # confirm a recommendation
     python3 scripts/answer.py --undo D-1 T-2             # take back answers that are not pushed yet
 
+    python3 scripts/answer.py --acted D-3 "what was done"   # the approved action is done
+    python3 scripts/answer.py --start D-3 "agent name"      # claim an approved item (in progress)
+    python3 scripts/answer.py --release D-3                 # give a claim back
+    python3 scripts/answer.py --note D-3 "merge failed: ..."  # a note on the card of an approved item
+    python3 scripts/answer.py --withdraw D-3 "reason"       # reopen the question under the same id (not acted yet)
+    python3 scripts/answer.py --check                       # list every out-of-sync state; exit 1 if any
+
 What it does, with targeted text edits (the formatting and comments of the thread file stay as they are):
 
-- a question (D-n) moves from ``[[pending]]`` to ``[[decisions]]`` of its thread: status ``decided``, today's date,
-  ``by`` = reviewer (``--by`` changes it), the comment as the reason; the question, recommendation and brief are kept;
+- an answer means "approved", not "done". A question (D-n) moves from ``[[pending]]`` to ``[[decisions]]`` of its thread
+  (status ``decided``, today's date, ``by`` = reviewer (``--by`` changes it), the comment as the reason; the question,
+  recommendation and brief are kept). When the chosen "on" text asks for an action, an ``[[approvals]]`` block is added
+  as well, with a snapshot of that text and the time: the item then stays listed as "approved, waiting for action" until
+  ``--acted``. No action is needed (the item is closed at once) when the item has ``action = false``, when the "on" text
+  is empty, or when it starts with "do nothing", "no action", "leave as is" or "keep as is". Every task needs one;
 - a recommended decision (D-n with status ``recommended``) becomes ``decided`` (yes) or ``rejected`` (no);
-- a task (T-n) is removed from ``[[pending]]`` and noted in ``[[timeline]]`` (a finished task is not a decision);
+- a task (T-n) is removed from ``[[pending]]`` and becomes an approval. A task about a pull request of the thread
+  (``ref = "pr:N"``, else the first ``PR N`` of its text) is closed by the build when GitHub shows the PR merged, never by
+  the answer; any other task is closed by ``--acted``;
 - the build runs again and must pass, else nothing is changed;
 - only the thread file and the regenerated pages are added; one commit ("decision D-3: yes"); with ``--push`` it is pushed,
   otherwise the push command is printed. ``--assistant`` adds the co-author line.
@@ -25,6 +38,21 @@ the original ``[[pending]]`` block back where it was (after its former neighbor,
 Answers recorded after it stay. It refuses when the commit is pushed (reverse it with a new question), when the block
 was edited after the answer, when the id is not answered, and when the original block is not in the history. It adds a
 commit ("undo decision D-1"); it never resets or reverts.
+
+The recovery commands are idempotent (a second run changes nothing) and print what they did; they use the same options
+(``--offline``, ``--no-commit``, ``--push``, ``--assistant``):
+
+- ``--acted ID "what"``: the action is done: state ``done`` with who (``--who``, default agent), when and what. Refuses an
+  item that is not approved. For a PR task whose PR is not merged it records what was done and the card stays until GitHub
+  shows the merge (``--force`` closes it anyway, for a PR closed without a merge).
+- ``--start ID "who"`` claims an item (state ``in-progress``); a claim by someone else is refused unless ``--force``.
+  ``--release ID`` returns it to ``approved``.
+- ``--note ID "text"`` puts a note on the card (the latest note wins; the history has the older ones).
+- ``--withdraw ID "reason"`` reopens the question under the same id from its original block in git, pushed or not; the
+  approval stays in the timeline. Refused when the item is acted or its PR is merged: ask a new question instead.
+- ``--check`` prints every out-of-sync state with its fix and exits 1 if there is any: approved or in-progress items older
+  than the stale limit, PRs closed without a merge, open questions older than 14 days, ``pending.json`` out of date with
+  the thread files, answer commits not pushed. The first four also appear under "Needs attention" in the pages.
 
 Stdlib only.
 """
@@ -40,9 +68,13 @@ import tomllib
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_threads as bt  # noqa: E402
+
 ID_RE = re.compile(r"^[DT]-\d+$")
 ID_START = re.compile(r"^([DT]-\d+)\s+(.+)$", re.DOTALL)
 KEEP = ("question", "task", "recommendation", "brief")
+NO_ACTION_RE = re.compile(r"^\W*(do nothing|nothing|no action|leave (it )?as is|keep (it )?as is|no change)\b", re.IGNORECASE)
 CO_AUTHOR = "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 
 
@@ -161,6 +193,9 @@ def find_item(root: Path, pid: str) -> tuple[Path, dict, str]:
             if d.get("id") == pid:
                 found.append((path, d, "decision"))
     if not found:
+        got = find_approval(root, pid)
+        if got is not None:
+            raise AnswerError(f"{pid} is already approved ({got[1].get('state', 'approved')}); use --acted, --start, --note or --withdraw")
         raise AnswerError(f"{pid}: no such id in any thread file")
     path, entry, where = found[0]
     if where == "decision" and entry.get("status", "decided") != "recommended":
@@ -237,20 +272,47 @@ def apply_recommended(text: str, pid: str, verdict: str, comment: str, today: st
     return "\n".join(lines)
 
 
-def apply_task(text: str, entry: dict, pid: str, verdict: str, comment: str, today: str) -> str:
+def needs_action(entry: dict, pid: str, verdict: str) -> bool:
+    """Whether an answer must be followed by an action (see the module docstring)."""
+    if entry.get("action") is False:
+        return False
+    if pid.startswith("T-"):
+        return True
+    chosen = str(entry.get("on_yes" if verdict == "yes" else "on_no") or "").strip()
+    return bool(chosen) and not NO_ACTION_RE.match(chosen)
+
+
+def append_block(text: str, new: list[str]) -> str:
+    lines = text.split("\n")
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return "\n".join([*lines, "", *new, ""])
+
+
+def approval_block(entry: dict, pid: str, verdict: str, comment: str, stamp: str, by: str, pr: str) -> list[str]:
+    """The ``[[approvals]]`` block: a snapshot of the question and of the action text at answer time."""
+    if pid.startswith("T-"):
+        title, action = str(entry.get("task", "")), str(entry.get("on_yes") or entry.get("task", ""))
+    else:
+        title = str(entry.get("question", ""))
+        action = str(entry.get("on_yes" if verdict == "yes" else "on_no") or "")
+    new = ["[[approvals]]", f"id = {_toml_value(pid)}", f"approved = {_toml_value(stamp)}", f"verdict = {_toml_value(verdict)}",
+           f"by = {_toml_value(by)}", f"title = {_toml_value(title)}", f"action = {_toml_value(action)}"]
+    if comment:
+        new.append(f"comment = {_toml_value(comment)}")
+    if pr:
+        new.append(f"pr = {_toml_value(pr)}")
+    new.append('state = "approved"')
+    return new
+
+
+def apply_task(text: str, entry: dict, pid: str, verdict: str, comment: str, stamp: str, by: str, pr: str) -> str:
     lines = text.split("\n")
     start, end = _block_of(lines, "[[pending]]", pid)
     del lines[start:end]
     if start < len(lines) and start > 0 and not lines[start - 1].strip() and not lines[start].strip():
         del lines[start]
-    note = f"{pid} done ({verdict}): {entry.get('task', '')}" + (f" {comment}" if comment else "")
-    new = ["[[timeline]]", f"date = {today}", f"text = {_toml_value(note.strip())}"]
-    if entry.get("ref"):
-        new.append(f"link = {_toml_value(entry['ref'])}")
-    while lines and not lines[-1].strip():
-        lines.pop()
-    lines += ["", *new, ""]
-    return "\n".join(lines)
+    return append_block("\n".join(lines), approval_block(entry, pid, verdict, comment, stamp, by, pr))
 
 
 # ---------------------------------------------------------------------------
@@ -275,14 +337,19 @@ def _blocks_text(text: str) -> list[tuple[str, str]]:
     return [(head, "\n".join(lines[a:b])) for head, a, b in blocks(lines)]
 
 
-def _answer_block(text: str, pid: str, task: bool) -> str | None:
-    """The block an answer left in ``text``: the decision with the id, or the timeline note of a task."""
+def _answer_blocks(text: str, pid: str, task: bool) -> list[tuple[str, str]]:
+    """The blocks an answer left in ``text``: the decision with the id (questions), its approval, and for a task
+    answered before approvals existed the timeline note."""
+    out = []
     for head, block in _blocks_text(text):
-        if task and head == "[[timeline]]" and re.search(rf'^text\s*=\s*"{re.escape(pid)} done', block, re.M):
-            return block
-        if not task and head == "[[decisions]]" and re.search(rf'^id\s*=\s*"{re.escape(pid)}"\s*$', block, re.M):
-            return block
-    return None
+        has_id = re.search(rf'^id\s*=\s*"{re.escape(pid)}"\s*$', block, re.M)
+        if head == "[[approvals]]" and has_id:
+            out.append((head, block))
+        elif task and head == "[[timeline]]" and re.search(rf'^text\s*=\s*"{re.escape(pid)} done', block, re.M):
+            out.append((head, block))
+        elif not task and head == "[[decisions]]" and has_id:
+            out.append((head, block))
+    return out
 
 
 def find_answer_commit(root: Path, pid: str) -> tuple[str, str, str] | None:
@@ -331,23 +398,24 @@ def undo_one(root: Path, pid: str, texts: dict[Path, str]) -> tuple[Path, str]:
     path = root / name
     current = texts.get(path) or path.read_text(encoding="utf-8")
     after = _git(root, "show", f"{commit}:./{name}").stdout
-    recorded = _answer_block(after, pid, task)
-    now = _answer_block(current, pid, task)
-    if recorded is None or now is None:
+    recorded = _answer_blocks(after, pid, task)
+    now = _answer_blocks(current, pid, task)
+    if not recorded or not now:
         raise AnswerError(f"{pid}: the answer block is not in the thread file any more")
     if recorded != now:
-        raise AnswerError(f"{pid}: the answer was edited after it was recorded; change it by hand or ask a new question")
+        raise AnswerError(f"{pid}: the answer was edited after it was recorded (started, noted or acted); use --withdraw, or ask a new question")
     before_lines = _git(root, "show", f"{commit}^:./{name}").stdout.split("\n")
     start, _ = _block_of(before_lines, "[[pending]]", pid)
     prev = [t for t in blocks(before_lines) if t[2] <= start]
     prev_text = "\n".join(before_lines[prev[-1][1] : prev[-1][2]]) if prev else None
 
     lines = current.split("\n")
-    head = "[[timeline]]" if task else "[[decisions]]"
-    for h, a, b in blocks(lines):
-        if h == head and "\n".join(lines[a:b]) == now:
-            _remove_block(lines, a, b)
-            break
+    head = now[0][0]
+    for want_head, want_block in now:
+        for h, a, b in blocks(lines):
+            if h == want_head and "\n".join(lines[a:b]) == want_block:
+                _remove_block(lines, a, b)
+                break
     anchor = None
     if prev_text is not None:
         anchor = next((b for _, a, b in blocks(lines) if "\n".join(lines[a:b]) == prev_text), None)
@@ -357,6 +425,232 @@ def undo_one(root: Path, pid: str, texts: dict[Path, str]) -> tuple[Path, str]:
     _insert_after(lines, anchor, original.split("\n"))
     texts[path] = "\n".join(lines)
     return path, head
+
+
+# ---------------------------------------------------------------------------
+# Approvals: acted, start, release, note, withdraw, check
+# ---------------------------------------------------------------------------
+
+
+def find_approval(root: Path, pid: str) -> tuple[Path, dict] | None:
+    for path in sorted((root / "threads").glob("*/thread.toml")):
+        for a in tomllib.loads(path.read_text(encoding="utf-8")).get("approvals", []):
+            if a.get("id") == pid:
+                return path, a
+    return None
+
+
+def set_fields(text: str, pid: str, updates: dict[str, object]) -> str:
+    """Set (or, with None, remove) single-line fields of the approvals block of ``pid``; other lines stay."""
+    lines = text.split("\n")
+    start, end = _block_of(lines, "[[approvals]]", pid)
+    body = lines[start:end]
+    for key, value in updates.items():
+        idx = [n for n, ln in enumerate(body) if re.match(rf"^{key}\s*=", ln)]
+        if value is None:
+            for n in reversed(idx):
+                del body[n]
+        elif idx:
+            body[idx[0]] = f"{key} = {_toml_value(value)}"
+        else:
+            body.append(f"{key} = {_toml_value(value)}")
+    lines[start:end] = body
+    return "\n".join(lines)
+
+
+def github_item(root: Path, path: Path, approval: dict) -> "bt.Item | None":
+    """The pull request item of an approval with the state last cached (no network); None without a ``pr`` link."""
+    if not approval.get("pr"):
+        return None
+    threads = [t for t in bt.load_threads(root) if t.slug == path.parent.name]
+    cache = root / "threads" / bt.CACHE_NAME
+    gh = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
+    bt.attach_github(threads, gh)
+    return threads[0].item(str(approval["pr"])) if threads else None
+
+
+def stamp_now() -> str:
+    return bt.clock().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def rebuild_and_commit(root: Path, args: argparse.Namespace, texts: dict[Path, str], msg: str, body: str = "") -> int:
+    """Write ``texts``, rebuild (restoring the files when the build fails), commit the thread files and generated pages."""
+    originals = {p: p.read_text(encoding="utf-8") for p in texts}
+    try:
+        for path, text in texts.items():
+            tomllib.loads(text)
+            path.write_text(text, encoding="utf-8")
+        build = [sys.executable, str(Path(__file__).resolve().parent / "build_threads.py"), "--root", str(root)]
+        if args.offline:
+            build.append("--offline")
+        result = run(build, root, check=False)
+        if result.returncode != 0:
+            raise AnswerError("the build failed; nothing was changed:\n" + result.stderr.strip())
+    except (AnswerError, tomllib.TOMLDecodeError) as exc:
+        for path, text in originals.items():
+            path.write_text(text, encoding="utf-8")
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if args.no_commit:
+        return 0
+    paths = sorted(str(p.relative_to(root)) for p in texts)
+    paths += sorted(str(p.relative_to(root)) for p in (root / "threads").rglob("index.html"))
+    paths += ["threads/digest.md", "threads/pending.json"]
+    paths = [p for p in dict.fromkeys(paths) if (root / p).exists()]
+    full = msg + (f"\n\n{body}" if body else "") + (f"\n\n{CO_AUTHOR}" if args.assistant else "")
+    run(["git", "add", "--", *paths], root)
+    committed = run(["git", "commit", "-m", full, "--", *paths], root, check=False)
+    if committed.returncode != 0:
+        print("error: git commit failed:\n" + (committed.stdout + committed.stderr).strip(), file=sys.stderr)
+        return 1
+    print(f"committed: {msg}")
+    if args.push:
+        pushed = run(["git", "push"], root, check=False)
+        if pushed.returncode != 0:
+            print("error: git push failed:\n" + pushed.stderr.strip(), file=sys.stderr)
+            return 1
+        print("pushed")
+    else:
+        print("push with: git push")
+    return 0
+
+
+def _need_approval(root: Path, pid: str) -> tuple[Path, dict]:
+    if not ID_RE.match(pid):
+        raise AnswerError(f"expected an id such as D-3 or T-2, got {pid!r}")
+    got = find_approval(root, pid)
+    if got is None:
+        try:
+            find_item(root, pid)
+        except AnswerError:
+            raise AnswerError(f"{pid} is not approved (no approval recorded)") from None
+        raise AnswerError(f"{pid} is not approved: it is still an open item; answer it first")
+    return got
+
+
+def _id_and_text(tokens: list[str], what: str, required: bool = True) -> tuple[str, str]:
+    if not tokens:
+        raise AnswerError(f"{what}: give an id")
+    pid, text = tokens[0], " ".join(tokens[1:]).strip()
+    if required and not text:
+        raise AnswerError(f"{what}: give the text after the id")
+    return pid, text
+
+
+def approval_command(root: Path, args: argparse.Namespace) -> int:
+    """acted, start, release, note, withdraw: edit one approval; every one is a no-op when repeated."""
+    mode = args.mode
+    try:
+        pid, text = _id_and_text(args.answers, f"--{mode}", required=mode != "release")
+        if mode == "withdraw":
+            return withdraw(root, args, pid, text)
+        path, a = _need_approval(root, pid)
+        state = a.get("state", "approved")
+        stamp = stamp_now()
+        if mode == "acted":
+            if state == "done":
+                print(f"{pid} is already done ({a.get('acted_what', '')}); nothing changed")
+                return 0
+            item = github_item(root, path, a)
+            merged = item is not None and item.state == "merged"
+            if a.get("pr") and not merged and not args.force:
+                if a.get("acted_what") == text:
+                    print(f"{pid}: already recorded; it closes when GitHub shows PR {item.number if item else a['pr']} merged")
+                    return 0
+                updates: dict[str, object] = {"acted": stamp, "acted_by": args.who, "acted_what": text}
+                note = f"recorded; the card closes when GitHub shows {a['pr']} merged (--force closes it anyway)"
+            else:
+                updates = {"state": "done", "acted": stamp, "acted_by": args.who, "acted_what": text}
+                note = "done"
+            msg = f"approval {pid}: acted"
+        elif mode == "start":
+            if state == "done":
+                raise AnswerError(f"{pid} is already done")
+            if state == "in-progress":
+                if a.get("started_by") == text:
+                    print(f"{pid} is already in progress by {text}; nothing changed")
+                    return 0
+                if not args.force:
+                    raise AnswerError(f"{pid} is already in progress by {a.get('started_by', '?')} since {a.get('started', '?')}; use --force to take it over")
+            updates = {"state": "in-progress", "started": stamp, "started_by": text}
+            note, msg = f"in progress by {text}", f"approval {pid}: started by {text}"
+        elif mode == "release":
+            if state == "done":
+                raise AnswerError(f"{pid} is already done")
+            if state == "approved":
+                print(f"{pid} is not claimed; nothing changed")
+                return 0
+            updates = {"state": "approved", "started": None, "started_by": None}
+            note, msg = "released", f"approval {pid}: released"
+        else:  # note
+            if state == "done":
+                raise AnswerError(f"{pid} is already done")
+            if a.get("note") == text:
+                print(f"{pid}: the note is already recorded; nothing changed")
+                return 0
+            updates = {"note": text}
+            note, msg = "note recorded", f"approval {pid}: note"
+        new = set_fields(path.read_text(encoding="utf-8"), pid, updates)
+    except AnswerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    rc = rebuild_and_commit(root, args, {path: new}, msg, text if mode in {"acted", "note"} else "")
+    if rc == 0:
+        print(f"{pid}: {note}")
+    return rc
+
+
+def withdraw(root: Path, args: argparse.Namespace, pid: str, reason: str) -> int:
+    for path in sorted((root / "threads").glob("*/thread.toml")):
+        if _has_pending(path.read_text(encoding="utf-8"), pid):
+            print(f"{pid} is already open; nothing changed")
+            return 0
+    path, a = _need_approval(root, pid)
+    item = github_item(root, path, a)
+    if a.get("state") == "done" or (item is not None and item.state == "merged"):
+        raise AnswerError(f"{pid} is acted (done): it cannot be withdrawn; ask a new question instead")
+    found = find_answer_commit(root, pid)
+    if found is None:
+        raise AnswerError(f"{pid}: the original question is not in the history, so it cannot be reopened")
+    _, name, original = found
+    if root / name != path:
+        raise AnswerError(f"{pid}: the original question was in another file ({name})")
+    lines = path.read_text(encoding="utf-8").split("\n")
+    if pid.startswith("D-"):
+        for h, s0, e0 in blocks(lines):
+            if h == "[[decisions]]" and any(re.match(rf'^id\s*=\s*"{re.escape(pid)}"\s*$', ln) for ln in lines[s0:e0]):
+                _remove_block(lines, s0, e0)
+                break
+    s0, e0 = _block_of(lines, "[[approvals]]", pid)
+    _remove_block(lines, s0, e0)
+    pend = [b for h, _, b in blocks(lines) if h == "[[pending]]"]
+    anchor = pend[-1] if pend else max((b for _, _, b in blocks(lines)), default=len(lines))
+    _insert_after(lines, anchor, original.split("\n"))
+    today = args.date or bt.clock().date().isoformat()
+    note = f"{pid} approval withdrawn ({a.get('verdict', '')}, approved {str(a.get('approved', ''))[:10]}): {reason}"
+    new = append_block("\n".join(lines), ["[[timeline]]", f"date = {today}", f"text = {_toml_value(note)}"])
+    rc = rebuild_and_commit(root, args, {path: new}, f"approval {pid}: withdrawn", reason)
+    if rc == 0:
+        print(f"{pid}: reopened as an open question (the approval stays in the timeline)")
+    return rc
+
+
+def check_command(root: Path, args: argparse.Namespace) -> int:
+    """Every out-of-sync state: the build's findings plus the answer commits that are not pushed."""
+    ran = run([sys.executable, str(Path(__file__).resolve().parent / "build_threads.py"), "--root", str(root), "--check"], root, check=False)
+    lines = [ln for ln in ran.stdout.splitlines() if ln.strip() and ln != "nothing needs attention"]
+    if ran.returncode not in (0, 1):
+        print("error: the check could not run:\n" + ran.stderr.strip(), file=sys.stderr)
+        return 2
+    if _git(root, "rev-parse", "--verify", "-q", "@{u}").returncode == 0:
+        out = _git(root, "log", "@{u}..HEAD", "--format=%h %s", "--", "threads/*/thread.toml").stdout.strip().splitlines()
+        if out:
+            lines.append(f"- {len(out)} commit(s) that change thread files are not pushed ({'; '.join(out[:3])})\n    fix: git push")
+    if lines:
+        print("\n".join(lines))
+        return 1
+    print("nothing needs attention")
+    return 0
 
 
 # ---------------------------------------------------------------------------
@@ -430,15 +724,27 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-commit", action="store_true", help="edit and rebuild only")
     ap.add_argument("--offline", action="store_true", help="build from threads/.gh-cache.json")
     ap.add_argument("--undo", action="store_true", help="take back the answers of the given ids (not pushed yet)")
-    ap.add_argument("answers", nargs="+", help='ids with answers: D-3 yes "comment" | D-3 no, reason | T-2 merge')
+    for mode in ("acted", "start", "release", "note", "withdraw", "check"):
+        ap.add_argument(f"--{mode}", dest="mode", action="store_const", const=mode, help=f"approval command: {mode} (see the module text)")
+    ap.add_argument("--force", action="store_true", help="--start: take over a claim; --acted: close a PR task without a merge")
+    ap.add_argument("--who", default="agent", help="--acted: who did it (default: agent)")
+    ap.add_argument("answers", nargs="*", help='ids with answers: D-3 yes "comment" | D-3 no, reason | T-2 merge')
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
-    today = args.date or date.today().isoformat()
+    today = args.date or bt.clock().date().isoformat()
+    if args.mode == "check":
+        return check_command(root, args)
+    if args.mode:
+        return approval_command(root, args)
+    if not args.answers:
+        ap.error("give ids with answers, or one of --undo/--acted/--start/--release/--note/--withdraw/--check")
     if args.undo:
         return undo_main(root, args)
     try:
         answers = parse_answers(args.answers)
         plan = []
+        stamp = stamp_now()
+        slug_threads = {t.slug: t for t in bt.load_threads(root)}
         for pid, verdict, comment in answers:
             path, entry, where = find_item(root, pid)
             if pid.startswith("D-"):
@@ -454,9 +760,12 @@ def main(argv: list[str] | None = None) -> int:
             if where == "decision":
                 texts[path] = apply_recommended(texts[path], pid, verdict, comment, today, args.by)
             elif pid.startswith("T-"):
-                texts[path] = apply_task(texts[path], entry, pid, verdict, comment, today)
+                item = bt.pr_item(slug_threads[path.parent.name], entry)
+                texts[path] = apply_task(texts[path], entry, pid, verdict, comment, stamp, args.by, item.key if item else "")
             else:
                 texts[path] = apply_question(texts[path], entry, pid, verdict, comment, today, args.by)
+                if needs_action(entry, pid, verdict):
+                    texts[path] = append_block(texts[path], approval_block(entry, pid, verdict, comment, stamp, args.by, ""))
         for path, text in texts.items():
             tomllib.loads(text)  # must still parse
             path.write_text(text, encoding="utf-8")

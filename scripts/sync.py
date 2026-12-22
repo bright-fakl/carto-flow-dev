@@ -11,6 +11,9 @@ is finished the thread pages are rebuilt from the thread files with ``build_thre
 ("Rebuild thread pages after rebasing local answers", only the generated paths). A conflict in any other file
 (thread files, scripts) runs ``git rebase --abort`` and leaves everything as it was; git's text is printed.
 
+If re-applying the autostash conflicts only in generated files (rebuilt pages that were not committed), the committed copies
+are taken, the pages are rebuilt, and the stash (which still holds the old copies) is kept.
+
 It never pushes, resets or discards: uncommitted files of other sessions are kept by ``--autostash``.
 Exit 0: the checkout is current (or has no upstream); 1: it could not be brought up to date, with the reason printed.
 
@@ -99,6 +102,21 @@ def resolve_generated(root: Path) -> int:
     return steps
 
 
+def settle_autostash(root: Path) -> str:
+    """When re-applying the autostash left conflicts: if they are all in generated files (uncommitted rebuilt pages), take
+    the committed copies (the rebuild that follows regenerates them; the stash keeps the old ones). Else raise."""
+    files = conflicted(root)
+    if not files:
+        return ""
+    bad = [f for f in files if not is_generated(f)]
+    if bad:
+        raise SyncError("your uncommitted changes conflict with upstream in " + ", ".join(bad) + "; they are kept in `git stash list`")
+    taken = git(root, "checkout", "HEAD", "--", *files)
+    if taken.returncode != 0:
+        raise SyncError("could not resolve the stashed generated files: " + text_of(taken))
+    return "; uncommitted generated files conflicted and were rebuilt (the old copies are in `git stash list`)"
+
+
 def rebuild(root: Path, offline: bool, assistant: bool) -> str:
     build = [sys.executable, str(Path(__file__).resolve().parent / "build_threads.py"), "--root", str(root)]
     if offline:
@@ -124,6 +142,9 @@ def sync(root: Path, offline: bool = False, assistant: bool = False) -> str:
         return "no upstream branch: nothing to sync"
     pulled = git(root, "pull", "--rebase", "--autostash")
     if pulled.returncode == 0:
+        note = settle_autostash(root)
+        if note:
+            return "up to date" + note + "; " + rebuild(root, offline, assistant)
         return "up to date"
     if not rebase_in_progress(root):
         raise SyncError("git pull --rebase failed: " + text_of(pulled))
@@ -137,7 +158,8 @@ def sync(root: Path, offline: bool = False, assistant: bool = False) -> str:
     if rebase_in_progress(root):
         git(root, "rebase", "--abort")
         raise SyncError("the rebase did not finish; aborted:\n" + first)
-    report = rebuild(root, offline, assistant)
+    extra = settle_autostash(root)
+    report = rebuild(root, offline, assistant) + extra
     return f"rebased local answers onto upstream (generated-file conflicts resolved in {steps} step{'s' if steps != 1 else ''}); {report}"
 
 

@@ -142,16 +142,67 @@ build still passes, and commits only the thread file and the regenerated pages (
 with `--push`; otherwise it prints `git push`. `--by NAME` changes who decided (default: reviewer), `--assistant` adds the
 co-author line, `--offline` builds from the GitHub cache, `--no-commit` stops after the rebuild.
 
-- A question (`D-n`) moves from `[[pending]]` to `[[decisions]]` with the same id, today's date, `status = "decided"`,
-  `by`, the comment as `reason`; the question, recommendation and brief are kept for the record.
-- A recommended decision (`status = "recommended"`) becomes `decided` (yes) or `rejected` (no).
-- A task (`T-n`) is removed from `[[pending]]` and noted in `[[timeline]]`. A finished task is not a decision.
+- An answer means "approved", not "done". A question (`D-n`) moves from `[[pending]]` to `[[decisions]]` with the same id,
+  today's date, `status = "decided"`, `by`, the comment as `reason`; the question, recommendation and brief are kept for the
+  record. When the chosen "on" text asks for an action, an `[[approvals]]` block is added too (see below).
+- A recommended decision (`status = "recommended"`) becomes `decided` (yes) or `rejected` (no); it needs no action.
+- A task (`T-n`) is removed from `[[pending]]` and becomes an approval. It never closes at the answer.
 - An id that is unknown or already answered is refused; ids are never reused.
 
 To take back an answer that is not pushed yet: `python3 scripts/answer.py --undo D-3` (also `T-n`; several ids; same flags). It finds the
 commit that recorded the id, removes only that decision block (or task note), puts the original `[[pending]]` block back and adds a commit
 ("undo decision D-3"); answers recorded later stay. It refuses when the answer is pushed, was edited afterwards, is not answered, or has no
 original block in the history. The Decisions pane offers it as an Undo button.
+
+### Approved, in progress, done
+
+An approval is the state between the answer and the action:
+
+    [[approvals]]
+    id = "D-3"
+    approved = "2026-12-22T10:15:00Z"   # snapshot below: the "on" text, the comment and the title as they were at answer time
+    verdict = "yes"
+    by = "reviewer"
+    title = "..."
+    action = "..."
+    comment = "..."
+    pr = "pr:384"                        # only a PR task; the build reads the merge from GitHub
+    state = "approved"                   # approved | in-progress | done
+
+- **Action needed.** A task always needs one. A question needs one unless it has `action = false`, its chosen "on" text is
+  empty, or the text starts with "do nothing", "no action", "leave as is" or "keep as is"; such a question is closed at the
+  answer, as before.
+- **PR tasks.** A task with a verifiable PR (`ref = "pr:N"`, else the first `PR N` of its text, in both cases an item of the
+  thread) is closed by the build when GitHub shows the PR merged, with or without a click or a record; the timeline says "merged
+  on GitHub". Nothing is written to the thread file for that, and the PR task is closed only by that fact (`--acted` records
+  what was done and, without `--force`, does not close it). A PR closed without a merge is listed under Needs attention.
+  Other tasks, and questions, are closed by `--acted`.
+- **Listed first.** `digest.md`, the overview, the thread page and `pending.json` (`approved`, with `items` unchanged) show
+  "Approved, waiting for action (N)": the item, the age, what is missing (`PR 382 not merged`, `no action recorded`), the
+  recorded action text and the note. The actor uses the recorded text, not the current thread text. After `STALE_HOURS`
+  (4, in `build_threads.py`) an approved or in-progress item is marked stale and sorted first.
+- **Commands** (all repeatable; the same options as an answer: `--offline`, `--no-commit`, `--push`, `--assistant`):
+
+      python3 scripts/answer.py --start D-3 "agent-a"        # claim: in progress; another claimant is refused (--force takes over)
+      python3 scripts/answer.py --release D-3                # give the claim back
+      python3 scripts/answer.py --note D-3 "merge failed: ..."   # shown on the card; the latest note wins
+      python3 scripts/answer.py --acted D-3 "what was done" [--who NAME] [--force]
+      python3 scripts/answer.py --withdraw D-3 "reason"      # wrong verdict, pushed or not, not acted: reopens the question
+      python3 scripts/answer.py --check                      # every out-of-sync state; exit 1 if any
+
+  `--withdraw` rebuilds the original `[[pending]]` block from git, removes the decision and the approval and records the
+  withdrawn approval in the timeline; an acted item (or a merged PR) needs a new question. `--undo` still takes back an
+  unpushed, untouched answer, including its approval.
+- **Needs attention.** The top of the overview, `digest.md` and the pane list what the build can see is out of sync, each with
+  its fix command: approved or in-progress items older than the stale limit, PRs closed without a merge, questions open more than
+  14 days (`OPEN_WARN_DAYS`). The build prints them as warnings. `--check` lists these (reading the GitHub cache, writing nothing)
+  and also `pending.json` out of date with the thread files and answer commits that are not pushed; exit 1 if any.
+- **Fail closed.** If GitHub cannot be read the build uses the cache and says so; an item without data shows "state unknown".
+  Nothing flips to done or stale because of missing data. Building twice gives the same files (`THREADS_NOW` fixes the clock for
+  tests).
+- **Click to instruct.** In the Decisions pane a click records the answer and then asks the hosting session to act on it, with
+  one fixed-template message (ids, verdicts and the reviewer's comment only); see `mods/decisions-pane/README.md`. If the
+  message is lost the approval stays listed, goes stale and appears under Needs attention; `Tell again` repeats it.
 
 By hand the same edit is: change `[[pending]]` to `[[decisions]]`, replace `asked` by `date`, set `status`, `by`,
 `text` and `reason`. The build flags a pending entry whose PR or issue is already closed or merged.

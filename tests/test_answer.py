@@ -136,13 +136,15 @@ def test_assistant_flag_adds_the_co_author_line_and_by_is_changeable(ans, repo):
     assert d["by"] == "someone" and d["reason"] == "no comment given" and d["text"] == "Do A."
 
 
-def test_task_is_noted_in_the_timeline_not_recorded_as_decision(ans, repo):
+def test_task_becomes_an_approval_not_a_decision_and_waits_for_its_action(ans, repo):
     root, run = repo
     assert ans.main(["--root", str(root), "--offline", "T-1", "merge"]) == 0
     data = tomllib.loads((root / "threads/t/thread.toml").read_text())
     assert [p["id"] for p in data["pending"]] == ["D-1"]
     assert all(d.get("id") != "T-1" for d in data["decisions"])
-    assert "T-1 done (merge)" in data["timeline"][0]["text"]
+    a = data["approvals"][0]
+    assert (a["id"], a["verdict"], a["state"], a["pr"]) == ("T-1", "merge", "approved", "pr:1")
+    assert "timeline" not in data
     assert data["cold"]["done"] == ["x"]
 
 
