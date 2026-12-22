@@ -44,7 +44,13 @@ export type Pending = { generated: string; items: Item[]; threads: ThreadRow[] }
 
 export type Answered = { id: string; verdict: string; text: string }
 
-export type Outcome = { isError: boolean; text: string }
+export type Outcome = {
+  isError: boolean
+  text: string
+  action?: string
+  command?: string
+  full?: string
+}
 
 declare module 'claude-code' {
   interface PluginState {

@@ -10,7 +10,7 @@ an answer with one click. It depends on no agent or session: the buttons run `sc
   count of open items), the cards below it, in the order of `pending.json` (the order rule of `threads/README.md`, repeated in a
   legend line). One bordered card per open item, colored by kind (decision, recommended, task) with a kind label: kind label,
   id, "unblocks N", question or task, recommendation, what happens on yes and no, the default if unanswered, links to the PR or
-  issue (with its state) and the thread page, and a collapsible brief (full text); the buttons are the last row of the card.
+  issue (with its state) and the thread page, and a collapsible brief (full text, formatted like the web page: bold labels for "Label:" lines, bullets for list lines, paragraphs kept; URLs stay plain text; a **Copy brief** button); the buttons are the last row of the card.
 - Buttons:
   - **Yes** (questions) or **Done (merge)** (tasks; the word is the task's own reply word): runs
     `python3 scripts/answer.py --root <repoPath> [--offline] "D-3 yes"`. The result, or the error text of the script,
@@ -25,6 +25,24 @@ an answer with one click. It depends on no agent or session: the buttons run `sc
 - Status line entry: "N decisions, M tasks"; cleared when nothing is open. Updated at session start, after every
   turn, after every answer and on Refresh.
 - Slash command `/carto-decisions`: opens the pane and answers with one line (the number of open items).
+
+## Troubleshooting
+
+Every failure shows the script's text, one line saying what to do, and a **Copy details** button. The button runs `git status -sb` and `git log --oneline -5`
+in the checkout and puts one block on the clipboard (`$.ui.copy`; where a surface has no clipboard it goes into the prompt box, as Discuss does): what failed
+(the action and id), the whole error text, the command used, the two git outputs and the line "You can paste this into a session in the carto-flow-dev checkout."
+The lines are chosen from the script's text by one table, `NEXT_STEPS` in `hooks/register.tsx` (first match wins):
+
+| The text says | What to do |
+| --- | --- |
+| a conflict in a thread file ("not a generated file") | Nothing was changed. Ask an agent to resolve it; both versions are in git. |
+| autostash could not be re-applied | Nothing is lost: the changes are in `git stash list` in the checkout. Ask an agent. |
+| rebase needed more than N steps, `rebase --continue` failed, rebase did not finish | The rebase was aborted and nothing changed. Ask an agent. |
+| rebuild or build failed | The thread files are fine. Run `python3 scripts/build_threads.py --root <checkout>` to see the error, or ask an agent. |
+| an `answer.py` refusal (not answered, pushed, edited after, not in the history, ...) | none: the message says why |
+| push rejected | Press Refresh, then Push again. |
+| network or remote refusal (host, access, authentication) | Your answers are safe locally. Press Refresh later. |
+| anything else | Copy the details and ask an agent. |
 
 ## Undo
 

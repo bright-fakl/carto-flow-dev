@@ -2,6 +2,7 @@ import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
+import { parseBrief } from '../hooks/register'
 import type { Item, Pending } from '../types'
 
 const OPTIONS = { repoPath: '/data/dev', projectPaths: 'carto-flow' }
@@ -90,12 +91,16 @@ const engine = (
     git?: Record<string, { exitCode: number; stdout?: string; stderr?: string }>
     /** Called on every file read, to show what the order of calls was. */
     onRead?: () => void
+    /** false: the clipboard takes nothing (Copy falls back to the prompt box) */
+    copyOk?: boolean
   },
 ) => {
   const ran: (readonly string[])[] = []
   const statuses: (string | undefined)[] = []
   const registered: string[] = []
   const filled: string[] = []
+  const copied: string[] = []
+  const toasts: string[] = []
   on('fs.read', () => {
     state.onRead?.()
     if (state.json === null) {
@@ -143,7 +148,16 @@ const engine = (
 
     return { value: undefined }
   })
-  on('ui.toast', () => ({ value: undefined }))
+  on('ui.toast', (_, e) => {
+    toasts.push(e.text)
+
+    return { value: undefined }
+  })
+  on('ui.copy', (_, e) => {
+    copied.push(e.text)
+
+    return { value: state.copyOk === false ? { isCopied: false, reason: 'no-clipboard' as const } : { isCopied: true } }
+  })
   on('prompt.fill', (_, e) => {
     filled.push(e.text)
 
@@ -151,7 +165,7 @@ const engine = (
   })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
 
-  return { ran, statuses, registered, filled }
+  return { ran, statuses, registered, filled, copied, toasts }
 }
 
 const start = ($: Engine, cwd: string) =>
@@ -484,7 +498,7 @@ test('Push pulls first and then pushes; a rejected push shows the error', { opti
   seen.ran.length = 0
   await ui.press({ key: 'push' })
   expect(gitCalls(seen.ran)).not.toContain('push')
-  expect(await ui.find({ type: 'Text', text: /Not pushed: the pull failed/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Not pushed: the sync failed/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -593,5 +607,177 @@ test('the pull is one scripts/sync.py call, with --offline like the answer butto
   expect(seen.ran).toContainEqual(['python3', 'scripts/sync.py', '--root', '/data/dev', '--offline'])
   expect(seen.ran.some(argv => argv.includes('pull'))).toBe(false)
   expect(await ui.find({ type: 'Text', text: /sync failed/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+const syncFailure = async (
+  $: Engine,
+  on: On,
+  stderr: string,
+  extra: Record<string, { exitCode: number; stdout?: string; stderr?: string }> = {},
+) => {
+  const state = {
+    json: JSON.stringify(pending([D1])),
+    exit: 0,
+    stderr: '',
+    git: { [BEHIND]: { exitCode: 0, stdout: '1\n' }, [PULL]: { exitCode: 1, stderr }, ...extra },
+    copyOk: true,
+  }
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'refresh' })
+
+  return { ui, seen }
+}
+
+const STEPS: [string, string, RegExp][] = [
+  ['conflict in a thread file', 'error: conflict in threads/t/thread.toml (not a generated file): resolve it by hand', /Nothing was changed\. Ask an agent to resolve it; both versions are in git\./],
+  ['rebase too long', 'error: the rebase needed more than 50 steps; aborted', /The rebase was aborted and nothing changed\. Ask an agent\./],
+  ['rebase continue failed', 'error: git rebase --continue failed: boom', /The rebase was aborted and nothing changed/],
+  ['rebase did not finish', 'error: the rebase did not finish; aborted:', /The rebase was aborted and nothing changed/],
+  ['rebuild failed', 'error: the rebuild failed:\ntraceback', /The thread files are fine\. Run `python3 scripts\/build_threads\.py --root <checkout>`/],
+  ['autostash', 'error: git rebase --continue failed: Applying autostash resulted in conflicts', /Nothing is lost: the changes are in `git stash list`/],
+  ['network', "fatal: unable to access 'https://example.invalid/': Could not resolve host: example.invalid", /Your answers are safe locally\. Press Refresh later\./],
+  ['rejected', '! [rejected] main -> main (fetch first)', /Press Refresh, then Push again\./],
+  ['anything else', 'something odd happened', /Copy the details and ask an agent\./],
+]
+
+for (const [name, stderr, step] of STEPS) {
+  test(`error step: ${name}`, { options: OPTIONS }, async ($, on) => {
+    const { ui } = await syncFailure($, on, stderr)
+    expect(await ui.find({ type: 'Text', text: /sync failed/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: step })).toBeDefined()
+    expect(await ui.find({ key: 'details:_sync' })).toBeDefined()
+    await ui.unmount()
+  })
+}
+
+test('an answer.py refusal gets no extra line, a failed build does', { options: OPTIONS }, async ($, on) => {
+  const state = { json: JSON.stringify(pending([D1])), exit: 1, stderr: 'error: D-1 is pushed (commit abc): reversing it needs a new question', copyOk: true }
+  engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'yes:D-1' })
+  expect(await ui.find({ type: 'Text', text: /is pushed/ })).toBeDefined()
+  const steps = await ui.findAll({ type: 'Text', text: /Ask an agent|Copy the details|Press Refresh|safe locally|git stash list/ })
+  expect(steps).toHaveLength(0)
+  expect(await ui.find({ key: 'details:D-1' })).toBeDefined()
+
+  state.stderr = 'error: the build failed; nothing was changed:\nboom'
+  await ui.press({ key: 'yes:D-1' })
+  expect(await ui.find({ type: 'Text', text: /The thread files are fine/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a rejected push says to refresh and push again', { options: OPTIONS }, async ($, on) => {
+  const state = {
+    json: JSON.stringify(pending([D1])),
+    exit: 0,
+    stderr: '',
+    git: {
+      'rev-list --count @{u}..HEAD': { exitCode: 0, stdout: '1\n' },
+      [BEHIND]: { exitCode: 0, stdout: '0\n' },
+      [PULL]: { exitCode: 0 },
+      push: { exitCode: 1, stderr: '! [rejected] main -> main (fetch first)' },
+    } as Record<string, { exitCode: number; stdout?: string; stderr?: string }>,
+  }
+  engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'push' })
+  expect(await ui.find({ type: 'Text', text: /Press Refresh, then Push again\./ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Copy details runs git status and git log, then copies one block', { options: OPTIONS }, async ($, on) => {
+  const { ui, seen } = await syncFailure($, on, 'error: conflict in threads/t/thread.toml (not a generated file)', {
+    'status -sb': { exitCode: 0, stdout: '## main...origin/main [ahead 2, behind 1]\n M other.txt\n' },
+    'log --oneline -5': { exitCode: 0, stdout: 'abc1234 decision D-1: yes\n' },
+  })
+  seen.ran.length = 0
+  await ui.press({ key: 'details:_sync' })
+
+  const calls = gitCalls(seen.ran)
+  expect(calls).toEqual(['status -sb', 'log --oneline -5'])
+  expect(seen.copied).toHaveLength(1)
+  const block = seen.copied[0] ?? ''
+  expect(block).toContain('could not complete: sync (Refresh).')
+  expect(block).toContain('error: conflict in threads/t/thread.toml (not a generated file)')
+  expect(block).toContain('Command: python3 scripts/sync.py --root /data/dev')
+  expect(block).toContain('## main...origin/main [ahead 2, behind 1]')
+  expect(block).toContain('abc1234 decision D-1: yes')
+  expect(block.trim().endsWith('You can paste this into a session in the carto-flow-dev checkout.')).toBe(true)
+  expect(seen.toasts).toContain('Details copied')
+  await ui.unmount()
+})
+
+test('Copy details falls back to the prompt box without a clipboard', { options: OPTIONS }, async ($, on) => {
+  const state = { json: JSON.stringify(pending([D1])), exit: 1, stderr: 'error: boom', copyOk: false }
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'yes:D-1' })
+  await ui.press({ key: 'details:D-1' })
+  expect(seen.filled[0]).toContain('could not complete: answer D-1 yes.')
+  expect(seen.filled[0]).toContain('error: boom')
+  expect(seen.toasts.at(-1)).toContain('prompt box')
+  await ui.unmount()
+})
+
+const BRIEF = [
+  'Repositories: code a/b.',
+  'Issue: first line',
+  'second line',
+  'Steps:',
+  '- one',
+  '* two',
+  '',
+  'A plain paragraph, with a comma: not a label',
+  '',
+  '1. first',
+  '2. second',
+].join('\n')
+
+test('parseBrief follows the rule of the web page', () => {
+  const blocks = parseBrief(BRIEF)
+  expect(blocks[0]).toEqual({
+    type: 'rows',
+    rows: [
+      { label: 'Repositories', lines: ['code a/b.'], items: [] },
+      { label: 'Issue', lines: ['first line', 'second line'], items: [] },
+      { label: 'Steps', lines: [], items: ['one', 'two'] },
+    ],
+  })
+  expect(blocks[1]).toEqual({ type: 'para', lines: ['A plain paragraph, with a comma: not a label'] })
+  expect(blocks[2]).toEqual({ type: 'list', items: ['first', 'second'] })
+  expect(parseBrief('Just a plain sentence, no label or list.')).toEqual([])
+  expect(parseBrief('What it does (PR body): x')[0]).toMatchObject({ type: 'rows' })
+  expect(parseBrief('The sentence has far too many words to be a label here: x')).toEqual([])
+})
+
+test('the pane shows the brief with bold labels, bullets and a Copy brief button', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, { json: JSON.stringify(pending([item({ brief: BRIEF })])), exit: 0, stderr: '', copyOk: true })
+  await start($, PROJECT_CWD)
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await ui.press({ key: 'brief:D-1' })
+    const label = await ui.find({ type: 'Text', text: /^Repositories$/ })
+    expect(label).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /^ {2}• one$/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /^ {2}• second$/ })).toBeDefined()
+    await ui.press({ key: 'copybrief:D-1' })
+    expect(seen.copied.at(-1)).toBe(BRIEF)
+    await ui.press({ key: 'brief:D-1' }) // close it again: the state outlives a mount
+    await ui.unmount()
+  }
+})
+
+test('a brief with no structure stays one plain text', { options: OPTIONS }, async ($, on) => {
+  engine(on, { json: JSON.stringify(pending([item({ brief: 'Full brief text.' })])), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'brief:D-1' })
+  expect(await ui.find({ type: 'Text', text: /^Full brief text\.$/ })).toBeDefined()
   await ui.unmount()
 })

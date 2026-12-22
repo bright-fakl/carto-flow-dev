@@ -219,6 +219,125 @@ export const parseAnswered = (log: string): Answered[] => {
   return list
 }
 
+export type BriefBlock =
+  | { type: 'rows'; rows: { label: string; lines: string[]; items: string[] }[] }
+  | { type: 'para'; lines: string[] }
+  | { type: 'list'; items: string[] }
+
+const LABEL = /^([A-Z][A-Za-z]*(?: [A-Za-z/()-]+){0,5}):(?:\s+(\S.*))?$/
+const LISTED = /^\s*(?:[-*]|\d+[.)])\s+(\S.*)$/
+
+/**
+ * The line structure of a brief, the same rule as `brief_structured` in
+ * scripts/build_threads.py: "Label: text" lines (a capitalized label of at
+ * most 6 words) start a row, "- ", "* " and "1. " lines are list items (under
+ * a label of the same paragraph, else a list of their own), other lines go
+ * with the row above in the same paragraph or form a paragraph. Blank lines
+ * separate paragraphs. Empty when the text has no label and no list.
+ */
+export const parseBrief = (brief: string): BriefBlock[] => {
+  const out: BriefBlock[] = []
+  let rows: { label: string; lines: string[]; items: string[] }[] = []
+  let structured = false
+  const flushRows = () => {
+    if (rows.length > 0) {
+      out.push({ type: 'rows', rows })
+      rows = []
+    }
+  }
+  for (const para of brief.trim().split(/\n\s*\n/)) {
+    const loose: string[] = []
+    let items: string[] = []
+    let mine = 0
+    for (const line of para.split('\n')) {
+      if (line.trim() === '') {
+        continue
+      }
+      const listed = LISTED.exec(line)
+      const labeled = LABEL.exec(line.trim())
+      const row = rows.at(-1)
+      if (listed?.[1] !== undefined) {
+        structured = true
+        if (mine > 0 && row !== undefined) {
+          row.items.push(listed[1])
+        } else {
+          items.push(listed[1])
+        }
+      } else if (labeled?.[1] !== undefined) {
+        structured = true
+        if (items.length > 0) {
+          out.push({ type: 'list', items })
+          items = []
+        }
+        rows.push({ label: labeled[1], lines: labeled[2] ? [labeled[2]] : [], items: [] })
+        mine += 1
+      } else if (mine > 0 && row !== undefined && row.items.length === 0) {
+        row.lines.push(line.trim())
+      } else {
+        loose.push(line.trim())
+      }
+    }
+    if (items.length > 0) {
+      out.push({ type: 'list', items })
+    }
+    if (loose.length > 0) {
+      flushRows()
+      out.push({ type: 'para', lines: loose })
+    }
+  }
+  flushRows()
+
+  return structured ? out : []
+}
+
+/** An error outcome with what "Copy details" needs: the action, the command and the whole text. */
+const failure = (
+  text: string,
+  action: string,
+  command: string,
+  full = text,
+): Outcome => ({ isError: true, text, action, command, full: full.slice(-4000) })
+
+/**
+ * The one line under an error that says what to do, chosen from the text of
+ * the failing script. The first row that matches wins, so the order matters.
+ * An empty step means the message already says why (answer.py refusals).
+ */
+export const NEXT_STEPS: { match: RegExp; step: string }[] = [
+  {
+    match: /not a generated file|conflict in (?!generated)\S*thread\.toml/,
+    step: 'Nothing was changed. Ask an agent to resolve it; both versions are in git.',
+  },
+  {
+    match: /autostash/i,
+    step: 'Nothing is lost: the changes are in `git stash list` in the checkout. Ask an agent.',
+  },
+  {
+    match: /needed more than \d+ steps|rebase --continue failed|rebase did not finish/,
+    step: 'The rebase was aborted and nothing changed. Ask an agent.',
+  },
+  {
+    match: /rebuild failed|the build failed/,
+    step: 'The thread files are fine. Run `python3 scripts/build_threads.py --root <checkout>` to see the error, or ask an agent.',
+  },
+  {
+    match: /is not answered|is pushed|was edited after|not in the history|already answered|no such id|is answered with yes or no|is given twice|answer block is not|takes ids such as/,
+    step: '',
+  },
+  {
+    match: /rejected|non-fast-forward|fetch first/,
+    step: 'Press Refresh, then Push again.',
+  },
+  {
+    match: /Could not resolve host|unable to access|Connection (refused|timed out|reset)|Authentication failed|Permission denied|Could not read from remote|^fatal: unable|remote:/m,
+    step: 'Your answers are safe locally. Press Refresh later.',
+  },
+]
+const OTHER_STEP = 'Copy the details and ask an agent.'
+
+export const nextStep = (text: string): string =>
+  NEXT_STEPS.find(row => row.match.test(text))?.step ?? OTHER_STEP
+
 const load = async ($: Dollar, cfg: Config): Promise<void> => {
   let pending: Pending | null = null
   let error = ''
@@ -302,15 +421,22 @@ const pull = async ($: Dollar, cfg: Config): Promise<boolean> => {
 
       return true
     }
-    await setOutcome($, '_sync', {
-      isError: true,
-      text: `sync failed: ${tail(ran.stderr || ran.stdout) || `exit ${ran.exitCode}`}`,
-    })
+    await setOutcome(
+      $,
+      '_sync',
+      failure(
+        `sync failed: ${tail(ran.stderr || ran.stdout) || `exit ${ran.exitCode}`}`,
+        'sync (Refresh)',
+        argv.join(' '),
+        ran.stderr || ran.stdout,
+      ),
+    )
   } catch (error) {
-    await setOutcome($, '_sync', {
-      isError: true,
-      text: `sync did not run: ${String(error)}`.slice(0, 600),
-    })
+    await setOutcome(
+      $,
+      '_sync',
+      failure(`sync did not run: ${String(error)}`.slice(0, 600), 'sync (Refresh)', argv.join(' ')),
+    )
   }
 
   return false
@@ -361,10 +487,16 @@ const answer = async (
   try {
     const ran = await $.process.run(argv, { cwd: cfg.repo, timeoutMs: 180000 })
     if (ran.exitCode !== 0) {
-      await setOutcome($, one.id, {
-        isError: true,
-        text: tail(ran.stderr || ran.stdout) || `scripts/answer.py exited with ${ran.exitCode}`,
-      })
+      await setOutcome(
+        $,
+        one.id,
+        failure(
+          tail(ran.stderr || ran.stdout) || `scripts/answer.py exited with ${ran.exitCode}`,
+          `answer ${token}`,
+          argv.join(' '),
+          ran.stderr || ran.stdout,
+        ),
+      )
 
       return
     }
@@ -372,10 +504,11 @@ const answer = async (
     await update($, noting, list => list.filter(x => x !== one.id))
     $.ui.toast(`${one.id}: ${verdict} recorded`)
   } catch (error) {
-    await setOutcome($, one.id, {
-      isError: true,
-      text: `scripts/answer.py did not run: ${String(error)}`.slice(0, 600),
-    })
+    await setOutcome(
+      $,
+      one.id,
+      failure(`scripts/answer.py did not run: ${String(error)}`.slice(0, 600), `answer ${token}`, argv.join(' ')),
+    )
 
     return
   }
@@ -396,10 +529,16 @@ const undo = async ($: Dollar, cfg: Config, one: Answered): Promise<void> => {
   try {
     const ran = await $.process.run(argv, { cwd: cfg.repo, timeoutMs: 180000 })
     if (ran.exitCode !== 0) {
-      await setOutcome($, one.id, {
-        isError: true,
-        text: tail(ran.stderr || ran.stdout) || `scripts/answer.py exited with ${ran.exitCode}`,
-      })
+      await setOutcome(
+        $,
+        one.id,
+        failure(
+          tail(ran.stderr || ran.stdout) || `scripts/answer.py exited with ${ran.exitCode}`,
+          `undo ${one.id}`,
+          argv.join(' '),
+          ran.stderr || ran.stdout,
+        ),
+      )
       await load($, cfg)
 
       return
@@ -407,14 +546,80 @@ const undo = async ($: Dollar, cfg: Config, one: Answered): Promise<void> => {
     await setOutcome($, one.id, null)
     $.ui.toast(`${one.id}: answer undone`)
   } catch (error) {
-    await setOutcome($, one.id, {
-      isError: true,
-      text: `scripts/answer.py did not run: ${String(error)}`.slice(0, 600),
-    })
+    await setOutcome(
+      $,
+      one.id,
+      failure(`scripts/answer.py did not run: ${String(error)}`.slice(0, 600), `undo ${one.id}`, argv.join(' ')),
+    )
 
     return
   }
   await load($, cfg)
+}
+
+/**
+ * Puts text on the clipboard with `$.ui.copy`; where a surface has none, the
+ * text goes into the prompt box with `$.prompt.fill` as Discuss does. Returns
+ * where it went.
+ */
+const copyText = async ($: Dollar, text: string, surface: string): Promise<'clipboard' | 'prompt' | 'none'> => {
+  const copied = await $.ui.copy({ text, surface: surface as 'desktop' })
+  if (copied.isCopied) {
+    return 'clipboard'
+  }
+  const filled = await $.prompt.fill({ text, mode: 'replace' })
+
+  return filled.isFilled ? 'prompt' : 'none'
+}
+
+/** The block "Copy details" copies: what failed, the whole text, the state of the checkout, the commands. */
+export const detailsText = (
+  out: Outcome,
+  status: string,
+  log: string,
+): string =>
+  [
+    `The Decisions pane could not complete: ${out.action ?? 'an action'}.`,
+    '',
+    'Error:',
+    (out.full ?? out.text).trim(),
+    '',
+    `Command: ${out.command ?? 'not recorded'}`,
+    '',
+    'git status -sb:',
+    status.trim() || '(no output)',
+    '',
+    'git log --oneline -5:',
+    log.trim() || '(no output)',
+    '',
+    'You can paste this into a session in the carto-flow-dev checkout.',
+  ].join('\n')
+
+const copyDetails = async ($: Dollar, cfg: Config, id: string, out: Outcome, surface: string): Promise<void> => {
+  const output = async (argv: string[]): Promise<string> => {
+    try {
+      const ran = await git($, cfg, argv)
+
+      return ran.stdout || ran.stderr
+    } catch (error) {
+      return String(error)
+    }
+  }
+  const status = await output(['status', '-sb'])
+  const log = await output(['log', '--oneline', '-5'])
+  const where = await copyText($, detailsText(out, status, log), surface)
+  $.ui.toast(
+    where === 'clipboard'
+      ? 'Details copied'
+      : where === 'prompt'
+        ? 'No clipboard here: the details are in the prompt box'
+        : `Could not copy the details of ${id}`,
+  )
+}
+
+const copyBrief = async ($: Dollar, one: Item, surface: string): Promise<void> => {
+  const where = await copyText($, one.brief, surface)
+  $.ui.toast(where === 'clipboard' ? `${one.id}: brief copied` : where === 'prompt' ? 'The brief is in the prompt box' : 'Could not copy the brief')
 }
 
 const discuss = async ($: Dollar, one: Item, surface: string): Promise<void> => {
@@ -443,10 +648,7 @@ const discuss = async ($: Dollar, one: Item, surface: string): Promise<void> => 
 const push = async ($: Dollar, cfg: Config): Promise<void> => {
   await setOutcome($, '_push', { isError: false, text: 'Pulling, then pushing...' })
   if (!(await pull($, cfg))) {
-    await setOutcome($, '_push', {
-      isError: true,
-      text: 'Not pushed: the pull failed (see above).',
-    })
+    await setOutcome($, '_push', failure('Not pushed: the sync failed (see above).', 'push', 'git push'))
     await load($, cfg)
 
     return
@@ -458,13 +660,15 @@ const push = async ($: Dollar, cfg: Config): Promise<void> => {
       '_push',
       ran.exitCode === 0
         ? null
-        : { isError: true, text: `git push was rejected or failed: ${tail(ran.stderr || ran.stdout)}` },
+        : failure(
+            `git push was rejected or failed: ${tail(ran.stderr || ran.stdout)}`,
+            'push',
+            'git push',
+            ran.stderr || ran.stdout,
+          ),
     )
   } catch (error) {
-    await setOutcome($, '_push', {
-      isError: true,
-      text: `git push did not run: ${String(error)}`.slice(0, 600),
-    })
+    await setOutcome($, '_push', failure(`git push did not run: ${String(error)}`.slice(0, 600), 'push', 'git push'))
   }
   await load($, cfg)
 }
@@ -539,10 +743,27 @@ export const register: Register = (on, options) => {
     const note = (id: string) => {
       const out = results[id]
 
-      return out === undefined ? null : (
-        <Text color={out.isError ? 'error' : undefined} dimColor={!out.isError}>
-          {out.text}
-        </Text>
+      if (out === undefined) {
+        return null
+      }
+      if (!out.isError) {
+        return <Text dimColor>{out.text}</Text>
+      }
+      const step = nextStep(out.text)
+
+      return (
+        <Box key={`error:${id}`} flexDirection="column">
+          <Text color="error">{out.text}</Text>
+          {step !== '' && <Text dimColor>{step}</Text>}
+          <Box gap={1}>
+            <Button
+              key={`details:${id}`}
+              label="Copy details"
+              dimColor
+              onPress={press => copyDetails($, cfg, id, out, press.surface)}
+            />
+          </Box>
+        </Box>
       )
     }
 
@@ -592,6 +813,46 @@ export const register: Register = (on, options) => {
           {note('_sync')}
           <Text dimColor>{error || 'No data.'}</Text>
         </Box>
+      )
+    }
+
+    const briefTree = (brief: string) => {
+      const blocks = parseBrief(brief)
+      if (brief.trim() === '') {
+        return <Text>No brief recorded.</Text>
+      }
+      if (blocks.length === 0) {
+        return <Text>{brief}</Text>
+      }
+      const bullets = (items: string[], key: string) =>
+        items.map((item, n) => <Text key={`${key}:${n}`}>{`  • ${item}`}</Text>)
+
+      return blocks.map((block, n) =>
+        block.type === 'rows' ? (
+          <Box key={`brief:${n}`} flexDirection="column">
+            {block.rows.map((row, m) => (
+              <Box key={`row:${n}:${m}`} flexDirection="column">
+                <Text bold>{row.label}</Text>
+                <Box flexDirection="column" paddingLeft={2}>
+                  {row.lines.map((line, k) => (
+                    <Text key={`line:${k}`}>{line}</Text>
+                  ))}
+                  {bullets(row.items, `item:${n}:${m}`)}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        ) : block.type === 'list' ? (
+          <Box key={`brief:${n}`} flexDirection="column">
+            {bullets(block.items, `list:${n}`)}
+          </Box>
+        ) : (
+          <Box key={`brief:${n}`} flexDirection="column">
+            {block.lines.map((line, k) => (
+              <Text key={`para:${k}`}>{line}</Text>
+            ))}
+          </Box>
+        ),
       )
     }
 
@@ -660,8 +921,16 @@ export const register: Register = (on, options) => {
           </Box>
           {note(one.id)}
           {isOpen && (
-            <Box flexDirection="column">
-              <Text>{one.brief || 'No brief recorded.'}</Text>
+            <Box flexDirection="column" gap={0}>
+              {briefTree(one.brief)}
+              <Box gap={1}>
+                <Button
+                  key={`copybrief:${one.id}`}
+                  label="Copy brief"
+                  dimColor
+                  onPress={press => copyBrief($, one, press.surface)}
+                />
+              </Box>
             </Box>
           )}
           {isAsking && (
