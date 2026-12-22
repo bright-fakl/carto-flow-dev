@@ -92,15 +92,15 @@ text = "Run time of about 30 s for the 177 countries with premorph is accepted f
 reason = "Main takes 20 s but misses by up to 23 000 %. A faster solve is the subject of issue 385. The premorph test takes 3 to 5 s instead of 13 s on main."
 link = "pr:382"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-22
 id = "D-1"
-after = "T-1"
-short = "Yes. PR 2 takes the 177 countries from 35 s to about 12 s; PR 1 is worth about 3 %."
+status = "decided"
+by = "reviewer"
+text = "Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped."
+reason = "no comment given"
 question = "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?"
 recommendation = "Yes. PR 1 gains about 3 % of the 177 run and its value is inside PR 2. PR 2 takes the 177 countries from 35 s to about 12 s; nothing changes below about 100 regions."
-default = "Do nothing until the reviewer answers."
-on_yes = "Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped."
-on_no = "Build PR 1 (cleanups in _cells); whether PR 2 follows or is delayed is given in the reviewer's comment."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).
 Issue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.
@@ -122,18 +122,17 @@ On yes: implement PR 2 only, as in the study, follow-up section D "PR 2: the ker
 On no: build PR 1 (cleanups in _cells, about 25 lines in sphere.py plus one test: get_parts(land) and the STRtree built once, the cell built as one polygon; results unchanged to 1e-12; study value about 3 % of the 177 run). Whether PR 2 follows or is delayed is given in the reviewer's comment; if it is not, ask.
 If unanswered: do nothing.
 '''
-ref = "issue:385"
-asked = 2026-12-21
+link = "issue:385"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-22
 id = "D-2"
-after = "T-1"
-short = "Yes. The kernel is exact; 0.1 degrees costs no extra time."
+status = "decided"
+by = "reviewer"
+text = "The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees."
+reason = "no comment given"
 question = "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?"
 recommendation = "Yes. The kernel is exact; at 0.1 degrees the polygon's own area agrees with it to 2e-6 (p95) instead of 1e-4, for 1.75 times the vertices and no extra time. Keeping shapely's measure needs a polish pass that takes back about a third of the gain, on the less accurate measure."
-default = "Do nothing until the reviewer answers."
-on_yes = "The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees."
-on_no = "Keep shapely's measure of the delivered polygons (study option: a polish pass, which takes back about a third of the gain) and the cells at 0.5 degrees."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).
 Issue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.
@@ -150,18 +149,17 @@ On yes (part of PR 2, so it applies when PR 2 is built, see D-1): the reported e
 On no: keep shapely's measure of the delivered polygons for the reported error (study option: a polish pass on that measure, which takes back about a third of the gain) and the cells at 0.5 degrees (about 1e-4 p95 between the reported and the polygon's area).
 If unanswered: do nothing.
 '''
-ref = "issue:385"
-asked = 2026-12-21
+link = "issue:385"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-22
 id = "D-3"
-after = "T-1"
-short = "Yes, after PR 2: about 50 lines, 3 to 10 times on a 30 to 50 % step."
+status = "decided"
+by = "reviewer"
+text = "A third PR prunes the owner search after PR 2."
+reason = "no comment given"
 question = "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?"
 recommendation = "Yes, after PR 2: about 50 lines, 3 to 10 times on a step that is 30 to 50 % of the 177 run once the kernel is in."
-default = "Do nothing until the reviewer answers."
-on_yes = "A third PR prunes the owner search after PR 2."
-on_no = "No third PR; _owners stays as it is."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).
 Issue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.
@@ -178,8 +176,7 @@ On yes: after PR 2 is merged, open a separate PR with its own tests; the owners 
 On no: no third PR; _owners stays as it is.
 If unanswered: do nothing.
 '''
-ref = "issue:385"
-asked = 2026-12-21
+link = "issue:385"
 
 [[pending]]
 id = "D-4"
@@ -250,3 +247,30 @@ link = "issue:355"
 date = 2026-12-22
 text = "T-1 done (merge): Review PR 382 (dual solve on the sphere, #376) and merge it."
 link = "pr:382"
+
+[[approvals]]
+id = "D-1"
+approved = "2026-12-22T07:12:50Z"
+verdict = "yes"
+by = "reviewer"
+title = "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?"
+action = "Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped."
+state = "approved"
+
+[[approvals]]
+id = "D-2"
+approved = "2026-12-22T07:12:50Z"
+verdict = "yes"
+by = "reviewer"
+title = "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?"
+action = "The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees."
+state = "approved"
+
+[[approvals]]
+id = "D-3"
+approved = "2026-12-22T07:12:50Z"
+verdict = "yes"
+by = "reviewer"
+title = "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?"
+action = "A third PR prunes the owner search after PR 2."
+state = "approved"
