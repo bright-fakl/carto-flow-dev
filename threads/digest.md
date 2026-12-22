@@ -13,11 +13,19 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 76 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (2)
+## Waiting for you (3)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**release** (2 open)
+**release** (3 open)
+
+### D-8: 235: close the compaction run time issue as accepted for 3.0.0?
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#235](https://github.com/bright-fakl/carto-flow/issues/235)
+- Recommendation: Yes: default runs are faster; only strength 1 is slower.
+- If unanswered: Do nothing until the reviewer answers.
+- If yes: Close issue 235 with a comment giving the measured times.
+- If no: The issue stays open; say whether it is for 3.0.0 or later.
+- Brief (start; full text on the thread page): Issue: carto-flow #235, "compact_coverage: run time at strength 1 on large maps is above the previous algorithm". Measured 2026-12-22, seconds, before PR 233 to current main (best of 3, warm):
 
 ### T-6: Review and merge PR 393: remove the packing distance gate
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#393](https://github.com/bright-fakl/carto-flow/pull/393)
@@ -36,7 +44,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Open
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #393 (ready, CI running), #394 (ready, CI running); waiting: T-6, T-7
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #393 (ready, CI running), #394 (ready, CI running); waiting: D-8, T-6, T-7
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done

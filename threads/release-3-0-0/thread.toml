@@ -107,6 +107,29 @@ Removal changes results slightly, most on Europe (9.4 to 11.1 degrees).
 '''
 link = "issue:358"
 
+[[pending]]
+id = "D-8"
+question = "235: close the compaction run time issue as accepted for 3.0.0?"
+short = "Yes: default runs are faster; only strength 1 is slower."
+recommendation = "Yes. At default settings the current algorithm is faster on South America, US and Europe. The slowdown is at strength 1 only, at most 12.8 s, and no bit-identical speed-up found would remove it."
+on_yes = "Close issue 235 with a comment giving the measured times."
+on_no = "The issue stays open; say whether it is for 3.0.0 or later."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+Issue: carto-flow #235, "compact_coverage: run time at strength 1 on large maps is above the previous algorithm".
+
+Measured 2026-12-22, seconds, before PR 233 to current main (best of 3, warm):
+- default (strength 0.3, coast weight 30): South America 2.5 to 2.0, US 5.9 to 4.4, Europe 5.3 to 4.2
+- strength 1, coast weight 0: 2.5 to 2.7, 4.6 to 7.7, 2.2 to 7.2
+- strength 1, coast weight 30: 2.6 to 3.3, 5.3 to 7.1, 7.7 to 12.8
+The 14 s for South America in the issue was not reproduced (1.7 s).
+Quality: on the US and Europe at strength 1, compactness, lost neighbor pairs and junction angles are about the same as before; South America improves. New US strength 1 results have 1 to 3 small enclosed holes. The new algorithm was chosen for predictable behavior across parameter values (redesign study, not remeasured).
+Possible bit-identical speed-ups (not implemented or verified): near_pairs, coast_offset, island placement. They would not bring US and Europe back to the old times.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:235"
+asked = 2026-12-22
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",
