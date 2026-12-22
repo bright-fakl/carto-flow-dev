@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-6: Review and merge PR 393: remove the packing distance gate
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#393](https://github.com/bright-fakl/carto-flow/pull/393)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #393, "feat!: remove the distance gate of the packing topology force", open (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #393, "feat!: remove the distance gate of the packing topology force", open (fix/packing-remove-gate into main). What it does: removes the gate and PackingAdvancedOptions.topology_gate_distance (breaking; CHANGELOG and migration guide), adds tests/test_packing_topology.py. Closes #358. Carries out D-7.
 
 ## Threads
 
