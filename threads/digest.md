@@ -18,10 +18,11 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-3 (approved, yes 1 h ago): 385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?
+### D-3 (in-progress, yes under 1 h ago): 385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
 - Action to take (recorded when approved): A third PR prunes the owner search after PR 2.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator session; PR 3 agent started
 - Note: waits for PR 2 of issue 385 (kernel, in progress) to be merged; the third PR (owner search pruning) starts after that
 
 ## Waiting for you (0)
