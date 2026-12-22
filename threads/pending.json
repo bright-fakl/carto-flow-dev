@@ -1,6 +1,97 @@
 {
  "generated": "2026-12-22",
- "items": [],
+ "items": [
+  {
+   "id": "D-11",
+   "kind": "question",
+   "rank": 1,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "311: leave tilegram export of sphere layouts out of this issue?",
+   "question": "311: leave tilegram export of sphere layouts out of this issue?",
+   "recommendation": "Yes. Track it as a separate issue after 3.0.0. plot, to_geojson and save already work on the sphere.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "The last step of 311 is plot_tiling on the sphere and the how-to fix; an issue for sphere tilegrams is drafted for the reviewer. Work starts with Start in the pane.",
+   "on_no": "The last step includes a sphere grid in the tilegram format, to be designed first.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-22",
+   "link": {
+    "ref": "issue:311",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "label": "#311",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nto_tilegram raises on the sphere: a tilegram holds a lattice in a plane. Support needs a new lattice type in the format (icosahedral grid, rotation, tile centers) and readers that handle it.\nAlso found: docs/how-to/globe-views.md still says that tile_count, group_by, compactness, components and pre_morph raise on the sphere; only offset and tilings other than the hexagon do (_on_sphere.unsupported_options)."
+  },
+  {
+   "id": "D-12",
+   "kind": "question",
+   "rank": 2,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "311: keep the tile layout on the plane with projection='auto', and close the issue after plot_tiling?",
+   "question": "311: keep the tile layout on the plane with projection='auto', and close the issue after plot_tiling?",
+   "recommendation": "Yes. With auto selection, to_tilegram would fail for whole-earth data that works today.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "sphere_on_auto stays False; 311 closes with the last step. This replaces the plan to turn on automatic selection. Work starts with Start in the pane.",
+   "on_no": "Automatic sphere selection is part of the last step; say whether it waits for tilegram support.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-22",
+   "link": {
+    "ref": "issue:311",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "label": "#311",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow.\nDecided 2026-12-21 (issue 311): projection=\"auto\" keeps tiles in the plane until tilegram export and plot_tiling work on the sphere; then sphere_on_auto is flipped. Flipping it changes default results for whole-earth data."
+  }
+ ],
  "approved": [],
  "acted": [
   "D-1",
@@ -22,9 +113,9 @@
  ],
  "acted_text": {
   "T-1": "PR 382 merged",
-  "T-8": "PR 395 merged",
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
+  "T-8": "PR 395 merged",
   "T-5": "PR 388 merged"
  },
  "attention": [
@@ -383,15 +474,18 @@
   {
    "slug": "sphere-tiles",
    "title": "Tile layout on the sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "symbol-tiles",
     "sphere"
    ],
    "component": "symbol-tiles",
-   "open": [],
-   "stale": true
+   "open": [
+    "D-11",
+    "D-12"
+   ],
+   "stale": false
   },
   {
    "slug": "test-audit",
