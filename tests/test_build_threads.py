@@ -349,7 +349,7 @@ def test_group_order_by_number_of_dependent_items_direct_and_indirect(mod, tmp_p
     assert by_id["D-5"]["waits"] == ["T-2"] and not by_id["D-5"]["blocked"] and by_id["T-4"]["blocked"]
     # voronoi unblocks three items; flow is older but unblocks none
     assert groups(data) == ["voronoi", "sphere", "flow"] or groups(data)[0] == "voronoi"
-    assert "unblocks 3" in home and "can be answered now; work starts after" in home
+    assert ">unblocks T-3, D-5, T-4<" in home and "can be answered now; work starts after" in home
 
 
 def test_group_order_ties_by_oldest_item_then_alphabetical(mod, tmp_path):
@@ -441,3 +441,32 @@ def test_issue_field_formats_and_proposals(mod, tmp_path):
     assert mod.issue_numbers("see the notes") == []
     home, _ = report_build(mod, tmp_path, {"idea": ["kind: proposal", "issue: #385"], "plain": ["issue: 74 75"]}, {385: "CLOSED", 74: "CLOSED", 75: "CLOSED"})
     assert home.count("--set-status") == 2
+
+
+def test_unblocks_lists_the_dependent_ids_nearest_first_with_titles(mod, tmp_path):
+    a = thread("flow", pend("T-1", "2026-12-01"))
+    b = thread("voronoi", pend("T-2", "2026-12-02", 'after = "T-1"'), pend("D-3", "2026-12-03", 'after = "T-1"'))
+    c = thread("sphere", pend("T-4", "2026-12-04", 'after = "T-2"'))
+    data, home = build_many(mod, tmp_path, {"a": a, "b": b, "c": c})
+    by_id = {i["id"]: i for i in data["items"]}
+    ids = by_id["T-1"]["unblocks_ids"]
+    assert [x["id"] for x in ids] == ["T-2", "D-3", "T-4"]
+    assert [x["direct"] for x in ids if x["id"] in {"T-2", "D-3"}] == [True, True]
+    assert next(x for x in ids if x["id"] == "T-4")["direct"] is False
+    assert by_id["T-1"]["unblocks"] == 3 and all(x["title"] for x in ids)
+    assert by_id["T-2"]["unblocks_ids"][0]["id"] == "T-4"
+    assert by_id["T-4"]["unblocks_ids"] == []
+    assert ">unblocks T-2, D-3, T-4</span>" in home
+    assert "T-4: Do it." in home  # hover text
+    digest = (tmp_path / "threads" / "digest.md").read_text(encoding="utf-8")
+    assert "- Unblocks: " in digest and "T-4 (Do it.)" in digest
+
+
+def test_unblocks_shows_a_thread_that_waits_as_a_whole_once(mod, tmp_path):
+    a = 'title = "Blocker"\ncomponents = ["flow"]\nupdated = 2026-12-01\n' + pend("T-1", "2026-11-01")
+    b = 'title = "Waiting thread"\ncomponents = ["voronoi"]\nupdated = 2026-12-01\nafter = "a"\n' + pend("T-2") + pend("D-3")
+    data, home = build_many(mod, tmp_path, {"a": a, "b": b})
+    by_id = {i["id"]: i for i in data["items"]}
+    ids = by_id["T-1"]["unblocks_ids"]
+    assert ids == [{"id": "b", "title": "Waiting thread", "direct": True, "thread": True}]
+    assert by_id["T-1"]["unblocks"] == 2  # the count stays the number of items

@@ -83,6 +83,20 @@ export const isProjectDir = (
 const ORDER_RULE =
   'Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.'
 
+/** "unblocks D-4, T-3, D-6 +2": the first three ids that wait for the item, nearest first. */
+export const unblocksText = (one: Item): string => {
+  const list = one.unblocks_ids ?? []
+  if (list.length === 0) {
+    return (one.unblocks ?? 0) > 0 ? `unblocks ${one.unblocks}` : ''
+  }
+  const more = list.length - 3
+
+  return `unblocks ${list
+    .slice(0, 3)
+    .map(x => x.id)
+    .join(', ')}${more > 0 ? ` +${more}` : ''}`
+}
+
 const kindLabel = (one: Item): string =>
   one.kind === 'task' ? 'Task' : one.recommended_only ? 'Recommended' : 'Decision'
 
@@ -156,6 +170,8 @@ export const discussPrompt = (one: Item): string =>
     `Let's go through open item ${one.id} of the carto-flow threads (thread: ${one.thread_title}).`,
     `Item: ${one.title}`,
     one.recommendation && `Recommendation: ${one.recommendation}`,
+    (one.unblocks_ids ?? []).length > 0 &&
+      `Unblocks: ${(one.unblocks_ids ?? []).map(x => `${x.id} (${x.title})`).join('; ')}`,
     `Read threads/digest.md and the brief of ${one.id} in threads/pending.json in the threads checkout first, and the working rules (${RULES}).`,
     `Discuss it with me; do not answer it yourself. I record the answer with the Decisions pane or python3 scripts/answer.py ${one.id} <answer>.`,
   ]
@@ -589,8 +605,8 @@ export const register: Register = (on, options) => {
               {kindLabel(one)}
             </Text>
             <Text bold>{one.id}</Text>
-            {(one.unblocks ?? 0) > 0 && (
-              <Text dimColor>unblocks {one.unblocks}</Text>
+            {unblocksText(one) !== '' && (
+              <Text dimColor>{unblocksText(one)}</Text>
             )}
           </Box>
           <Text bold>{one.title}</Text>

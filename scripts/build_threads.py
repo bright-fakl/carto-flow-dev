@@ -862,19 +862,46 @@ def open_entries(ctx: Ctx) -> list[dict]:
                     dependents[id(x)].append(e)
 
     def closure(e: dict) -> dict[int, dict]:
+        """The items that wait for ``e``, directly or indirectly, nearest first (insertion order)."""
         seen: dict[int, dict] = {}
-        todo = list(dependents[id(e)])
-        while todo:
-            x = todo.pop()
-            if id(x) not in seen and x is not e:
-                seen[id(x)] = x
-                todo.extend(dependents[id(x)])
+        level = list(dependents[id(e)])
+        direct = True
+        while level:
+            nxt: list[dict] = []
+            for x in level:
+                if id(x) not in seen and x is not e:
+                    seen[id(x)] = x
+                    x.setdefault("_direct_of", set())
+                    if direct:
+                        x["_direct_of"].add(id(e))
+                    nxt.extend(dependents[id(x)])
+            level, direct = nxt, False
         return seen
+
+    def label(x: dict) -> str:
+        p = x["p"]
+        return str(p.get("task") or p.get("question") or p.get("text") or "")
+
+    def unblocked_list(e: dict, reach: dict[int, dict]) -> list[dict]:
+        """``{id, title, direct}`` per dependent, nearest first; the items of a thread that waits as a whole are one entry."""
+        out: list[dict] = []
+        seen_threads: set[str] = set()
+        for x in reach.values():
+            direct = id(e) in x["_direct_of"]
+            t = x["t"]
+            if t.after and t.after in x["waits"] and t is not e["t"]:
+                if t.slug not in seen_threads:
+                    seen_threads.add(t.slug)
+                    out.append({"id": t.slug, "title": t.title, "direct": direct, "thread": True})
+            else:
+                out.append({"id": x["id"], "title": label(x), "direct": direct})
+        return out
 
     groups: dict[str, dict] = {}
     for e in entries:
         reach = closure(e)
         e["unblocks"] = len(reach)
+        e["unblocks_ids"] = unblocked_list(e, reach)
         g = groups.setdefault(e["component"], {"items": [], "reach": {}, "priority": None})
         g["items"].append(e)
         g["reach"].update(reach)
@@ -944,7 +971,11 @@ def card_html(e: dict, ctx: Ctx, depth: int, full: bool, show_thread: bool) -> s
         meta = f'<span class="meta">{thread_link(t, depth)} {others}</span>'
     elif others:
         meta = f'<span class="meta">{others}</span>'
-    ub = f'<span class="tag unb" title="open items that wait for this one, directly or indirectly">unblocks {e["unblocks"]}</span>' if e["unblocks"] else ""
+    ub = ""
+    if e["unblocks"]:
+        shown = ", ".join(x["id"] for x in e["unblocks_ids"])
+        tip = "; ".join(f'{x["id"]}: {x["title"]}' for x in e["unblocks_ids"])
+        ub = f'<span class="tag unb" title="{esc("Waits for this one, nearest first. " + tip)}">unblocks {esc(shown)}</span>'
     head = f'<div class="ih"><span class="kind {kind}">{KIND_LABEL[kind]}</span>{id_tag(e["id"])}{ub}{meta}</div>'
     if kind == "rec":
         body = (
@@ -1094,6 +1125,7 @@ def build_pending_json(ctx: Ctx) -> dict:
                     "component": e["component"],
                     "components": e["components"],
                     "unblocks": e["unblocks"],
+                    "unblocks_ids": e["unblocks_ids"],
                     "waits": e["waits"],
                     "recommended_only": False,
                     "thread": t.slug,
@@ -1126,6 +1158,8 @@ def build_pending_json(ctx: Ctx) -> dict:
                         "component": e["component"],
                         "components": e["components"],
                         "unblocks": e["unblocks"],
+                        "unblocks_ids": e["unblocks_ids"],
+                    "unblocks_ids": e["unblocks_ids"],
                         "waits": e["waits"],
                         "recommended_only": True,
                         "thread": t.slug,
@@ -1202,7 +1236,7 @@ def build_digest(ctx: Ctx) -> str:
         L.append(f"### {pid}: {md_line(title)}")
         L.append(f"- Thread: [{t.title}]({PAGES_URL}threads/{t.slug}/){link}")
         if e["unblocks"]:
-            L.append(f"- Unblocks: {e['unblocks']} open item{'s' if e['unblocks'] != 1 else ''}")
+            L.append("- Unblocks: " + ", ".join(f"{x['id']} ({md_line(x['title'], 60)})" for x in e["unblocks_ids"]))
         if is_task:
             L.append(f"- Expected: {md_line(p.get('expect', 'not recorded'))}")
             if e["waits"]:

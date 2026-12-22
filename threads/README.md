@@ -102,8 +102,8 @@ Open items are shown in one order on the overview, the thread pages, `digest.md`
   (3) then the component whose items have the most open items depending on them, directly or indirectly (`after`);
   (4) then the one with the oldest open item; (5) then alphabetical.
 - Items in a component: decisions (D-n), then recommended-not-decided items, then tasks (T-n); blocked tasks last; each by the date asked (oldest first), then id.
-- `after` on an item or thread names an open id or a thread slug. A task with an open `after` is blocked. A question with an open `after` stays answerable ("can be answered now; work starts after T-1"). A blocked item shows its "after" note, a blocking one "unblocks N".
-- `pending.json` carries `rank`, `component`, `components`, `unblocks` and `waits` per item; the pane groups by `component` and needs no sorting of its own.
+- `after` on an item or thread names an open id or a thread slug. A task with an open `after` is blocked. A question with an open `after` stays answerable ("can be answered now; work starts after T-1"). A blocked item shows its "after" note, a blocking one "unblocks D-4, T-3" (the ids that wait for it, nearest first; a thread that waits as a whole shows its slug; the title of each is in the hover text and in the digest).
+- `pending.json` carries `rank`, `component`, `components`, `unblocks` (the count), `unblocks_ids` (`{id, title, direct}`, nearest first) and `waits` per item; the pane groups by `component` and needs no sorting of its own.
 
 ```toml
 [[pending]]

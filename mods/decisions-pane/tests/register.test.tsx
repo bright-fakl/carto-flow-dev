@@ -329,7 +329,7 @@ test('/carto-decisions opens the pane and answers with one line', { options: OPT
 
 test('cards are grouped by component, in the order of the data, with kind labels and buttons inside the card', { options: OPTIONS }, async ($, on) => {
   const items = [
-    item({ id: 'D-2', component: 'flow', rank: 1, unblocks: 1 }),
+    item({ id: 'D-2', component: 'flow', rank: 1, unblocks: 5, unblocks_ids: ['D-3', 'T-2', 'T-3', 'D-7', 'T-9'].map(id => ({ id, title: `Title of ${id}`, direct: true })) }),
     item({ id: 'D-9', component: 'flow', rank: 2, recommended_only: true }),
     item({ ...T1, id: 'T-1', component: 'flow', rank: 3 }),
     item({ ...T1, id: 'T-2', component: 'sphere', rank: 4, blocked: true, waits: ['T-1'], after: 'T-1' }),
@@ -353,7 +353,7 @@ test('cards are grouped by component, in the order of the data, with kind labels
       'Task', 'T-2',
       'Decision', 'D-3',
     ])
-    expect(await ui.find({ type: 'Text', text: /unblocks 1/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /^unblocks D-3, T-2, T-3 \+2$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Blocked until T-1/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Can be answered now; work starts after T-1/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Ordered by component/ })).toBeDefined()
@@ -560,5 +560,19 @@ test('without an upstream the list is empty', { options: OPTIONS }, async ($, on
   await start($, PROJECT_CWD)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(await ui.find({ type: 'Text', text: /Answered, not pushed/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('Discuss lists what the item unblocks', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, {
+    json: JSON.stringify(pending([item({ unblocks: 2, unblocks_ids: [{ id: 'T-2', title: 'Review PR 6', direct: true }, { id: 'D-3', title: 'Third?', direct: false }] })])),
+    exit: 0,
+    stderr: '',
+  })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'discuss:D-1' })
+  expect(seen.filled[0]).toContain('Unblocks: T-2 (Review PR 6); D-3 (Third?)')
+  expect(await ui.find({ type: 'Text', text: /^unblocks T-2, D-3$/ })).toBeDefined()
   await ui.unmount()
 })

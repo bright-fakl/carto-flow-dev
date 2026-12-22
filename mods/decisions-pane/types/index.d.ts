@@ -7,6 +7,7 @@ export type Item = {
   component: string
   components: string[]
   unblocks: number
+  unblocks_ids?: { id: string; title: string; direct: boolean; thread?: boolean }[]
   waits: string[]
   recommended_only: boolean
   thread: string
