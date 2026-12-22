@@ -27,7 +27,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-7: Review and merge PR 394: outline for sparse point input
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#394](https://github.com/bright-fakl/carto-flow/pull/394)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #394, "docs: outline for sparse points over several landmasses", open (docs/point-input-outline into main). What it does: documentation only. New how-to section and the boundary docstrings of create_symbol_cartogram and create_layout. Refs #380, which stays open for the warning.
 
 ## Threads
 

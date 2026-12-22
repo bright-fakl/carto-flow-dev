@@ -164,10 +164,10 @@ reply = "merge"
 ref = "pr:394"
 asked = 2026-12-22
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-7 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #394, "docs: outline for sparse points over several landmasses", open (docs/point-input-outline into main).
+What it does: documentation only. New how-to section and the boundary docstrings of create_symbol_cartogram and create_layout. Refs #380, which stays open for the warning.
+What to check: the figure in report point-input-outline and the wording of the how-to. Measured on 243 cities: with size_normalization="max", the mean latitude of the circles is 40.4 without an outline and 30.9 with land (points: 18.1). At the default "total" the continents do not contract; oversized symbols and overlaps are the main effect. The bundled outline drops 30 of the 243 cities.
+CI: still running when this was written (quality, wheel smoke test and docstring examples passed).
+On "T-7 merge": verify all CI jobs passed on the head commit, then squash merge; #380 stays open.
 '''
