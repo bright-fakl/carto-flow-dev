@@ -11,6 +11,7 @@
     "sphere"
    ],
    "unblocks": 0,
+   "unblocks_ids": [],
    "waits": [
     "T-1"
    ],
@@ -49,6 +50,7 @@
     "sphere"
    ],
    "unblocks": 0,
+   "unblocks_ids": [],
    "waits": [
     "T-1"
    ],
@@ -87,6 +89,7 @@
     "sphere"
    ],
    "unblocks": 0,
+   "unblocks_ids": [],
    "waits": [
     "T-1"
    ],
@@ -125,6 +128,7 @@
     "sphere"
    ],
    "unblocks": 0,
+   "unblocks_ids": [],
    "waits": [
     "T-1"
    ],
@@ -163,6 +167,7 @@
     "sphere"
    ],
    "unblocks": 0,
+   "unblocks_ids": [],
    "waits": [],
    "recommended_only": true,
    "thread": "voronoi-sphere",
@@ -199,6 +204,28 @@
     "sphere"
    ],
    "unblocks": 4,
+   "unblocks_ids": [
+    {
+     "id": "D-1",
+     "title": "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?",
+     "direct": true
+    },
+    {
+     "id": "D-2",
+     "title": "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?",
+     "direct": true
+    },
+    {
+     "id": "D-3",
+     "title": "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?",
+     "direct": true
+    },
+    {
+     "id": "D-4",
+     "title": "385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?",
+     "direct": true
+    }
+   ],
    "waits": [],
    "recommended_only": false,
    "thread": "voronoi-sphere",
@@ -235,6 +262,13 @@
     "sphere"
    ],
    "unblocks": 1,
+   "unblocks_ids": [
+    {
+     "id": "T-3",
+     "title": "Review PR 386 (pre_morph) and merge it after PR 384.",
+     "direct": true
+    }
+   ],
    "waits": [],
    "recommended_only": false,
    "thread": "sphere-tiles",
@@ -271,6 +305,7 @@
     "sphere"
    ],
    "unblocks": 0,
+   "unblocks_ids": [],
    "waits": [
     "T-2"
    ],

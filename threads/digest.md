@@ -55,7 +55,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 ### T-1: Review PR 382 (dual solve on the sphere, #376) and merge it.
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/) [#382](https://github.com/bright-fakl/carto-flow/pull/382)
-- Unblocks: 4 open items
+- Unblocks: D-1 (385: build PR 2 (numba kernel with the numba driver) and sk...), D-2 (385: report the kernel's exact area as the area error, and...), D-3 (385: prune the owner search of the relaxation (_owners) in...), D-4 (385: must PR 2 leave the Falkland-cell stall no worse than...)
 - Expected: Review, then say 'T-1 merge'.
 - Brief (start; full text on the thread page): PR: carto-flow #382, "fix: Voronoi cells of tiny regions on the sphere reach their areas (#376)", branch fix/voronoi-sphere-tiny-regions into main; it says "Fixes #376". Report: https://bright-fakl.github.io/carto-flow-... What it does (PR body): solves the sphere cell areas as an ascent on the concave dual (Levenberg-Marquardt steps, one-cell fits for cells off their target, offsets bounded by 8) and shares the ascent code and acceptance...
 
@@ -63,7 +63,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 ### T-2: Review PR 384 (components, coast term, orientation) and merge it.
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#384](https://github.com/bright-fakl/carto-flow/pull/384)
-- Unblocks: 1 open item
+- Unblocks: T-3 (Review PR 386 (pre_morph) and merge it after PR 384.)
 - Expected: Review, then say 'T-2 merge'.
 - Brief (start; full text on the thread page): PR: carto-flow #384, "feat: components, the coast term and a documented orientation for the tile layout on the sphere", draft, branch feat/sphere-tiles-pr4 into main; part of issue 311 (sphere mode for the tile layouts)... What it does (PR body): components="connected" and "spaced" on the sphere through the planar allocation (allocate_tiles with a rank callback and a sphere flag); a coast term for the annealing (_SphereProblem._coasts, La...
 
