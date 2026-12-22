@@ -685,7 +685,9 @@ def settle(threads: list[Thread], now: datetime) -> None:
             hours = max(0.0, (now - since).total_seconds() / 3600)
             problem = ""
             if item is None:
-                missing = "no action recorded" + ("" if not a.get("pr") else f" ({a['pr']} is not an item of the thread)")
+                missing = ("in progress, not yet recorded as done" if state == "in-progress" else "no action recorded") + (
+                    "" if not a.get("pr") else f" ({a['pr']} is not an item of the thread)"
+                )
                 if not a.get("pr") and pid.startswith("T-"):
                     missing += "; no verifiable link, so only `--acted` closes it"
             elif item.state == "closed":
