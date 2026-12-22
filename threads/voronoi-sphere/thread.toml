@@ -307,18 +307,12 @@ acted = "2026-12-22T07:58:05Z"
 acted_by = "reviewer"
 acted_what = "accepted by the reviewer after PR 387: the stall no longer reproduces; the remaining maximum-error differences are inside the stop tolerance or on an input that does not converge in either code"
 
-[[pending]]
+[[approvals]]
 id = "T-4"
-task = "Review PR 387 (numba spherical area kernel for the sphere Voronoi solve, #385) and merge it."
-expect = "Review, then say 'T-4 merge'."
-reply = "merge"
-ref = "pr:387"
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).
-PR: carto-flow #387, "numba spherical area kernel for the sphere Voronoi solve", draft, branch perf/voronoi-sphere-kernel into main; issue #385, PR 2 of the plan (decisions D-1, D-2; D-4 accepted by the reviewer). Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-kernel/ .
-What it does: a compiled loop over the cells returns the exact cell area on the land and the Hessian; the reported area error is the exact area and the delivered cells use 0.1 degree steps. Run time on the ladder: 50 random countries without premorph 25.9 s to 4.8 s, 100 random 58.6 s to 12.6 s, 177 countries with premorph 48.6 s to 20.8 s; small inputs about 1.1 times faster. Planar results are bit-identical (hash of three flat runs).
-What to check: the ladder table and the before/after cells with the input outline in the report; the maximum error per input is above the current code on four inputs, three inside the 0.25 % tolerance and one input that does not converge in either code (accepted in D-4); the kernel measure differs from the old shapely measure by about 1e-4 on coastal cells and about 1 % on a few polar cells from geodesic_area (documented in the report).
-CI: check that all 9 jobs pass on the head commit; mark the PR ready for review before merging.
-On "T-4 merge": merge PR 387 into main (squash, branch kept), then D-3 (the third PR, owner search pruning) can start: claim it with answer.py --start D-3 and start an agent. Issue 385 stays open until PR 3 is merged.
-If unanswered: do nothing.
-'''
+approved = "2026-12-22T08:12:16Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 387 (numba spherical area kernel for the sphere Voronoi solve, #385) and merge it."
+action = "Review PR 387 (numba spherical area kernel for the sphere Voronoi solve, #385) and merge it."
+pr = "pr:387"
+state = "approved"
