@@ -53,6 +53,8 @@ declare module 'claude-code' {
       expanded: Shaped<string[]>
       noting: Shaped<string[]>
       drafts: Shaped<Record<string, string>>
+      behind: Shaped<number | null>
+      syncing: Shaped<boolean>
       unpushed: Shaped<number>
     }
   }

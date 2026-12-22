@@ -82,13 +82,22 @@ const pending = (items: Item[]): Pending => ({
 /** The engine beneath the mod: a JSON file that can change, a process runner, the rest recorded. */
 const engine = (
   on: On,
-  state: { json: string | null; exit: number; stderr: string },
+  state: {
+    json: string | null
+    exit: number
+    stderr: string
+    /** Answers of git calls by their arguments; unlisted ones exit 1, except fetch. */
+    git?: Record<string, { exitCode: number; stdout?: string; stderr?: string }>
+    /** Called on every file read, to show what the order of calls was. */
+    onRead?: () => void
+  },
 ) => {
   const ran: (readonly string[])[] = []
   const statuses: (string | undefined)[] = []
   const registered: string[] = []
   const filled: string[] = []
   on('fs.read', () => {
+    state.onRead?.()
     if (state.json === null) {
       throw new Error('ENOENT')
     }
@@ -98,6 +107,20 @@ const engine = (
   on('process.run', (_, e) => {
     ran.push(e.argv)
     const isAnswer = e.argv.includes('scripts/answer.py')
+    if (e.argv[0] === 'git') {
+      const known = state.git?.[e.argv.slice(1).join(' ')]
+      const out = known ?? { exitCode: e.argv[1] === 'fetch' ? 0 : 1 }
+
+      return {
+        value: {
+          exitCode: out.exitCode,
+          stdout: out.stdout ?? '',
+          stderr: out.stderr ?? '',
+          isStdoutTruncated: false,
+          isStderrTruncated: false,
+        },
+      }
+    }
 
     return {
       value: {
@@ -149,6 +172,7 @@ test('inactive outside the configured paths', { options: OPTIONS }, async ($, on
   await start($, '/work/user/other-project')
 
   expect(seen.registered).toEqual([])
+  expect(seen.ran).toEqual([]) // no git, no script outside the project
   expect(seen.statuses.filter(one => one !== undefined)).toEqual([])
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(await ui.find({ type: 'Button', text: /Yes/ })).toBeUndefined()
@@ -350,4 +374,133 @@ test('the card is a bordered box in the colour of its kind, and the buttons are 
   expect(cards).toContain('"borderColor":"success"')
   expect(cards.indexOf('"key":"discuss:D-1"')).toBeLessThan(cards.indexOf('"key":"card:T-1"'))
   await ui.unmount()
+})
+
+const BEHIND = 'rev-list --count HEAD..@{u}'
+const PULL = 'pull --rebase --autostash'
+const gitCalls = (ran: (readonly string[])[]) =>
+  ran.filter(argv => argv[0] === 'git').map(argv => argv.slice(1).join(' '))
+
+test('Refresh fetches, pulls with rebase and autostash, then reads the file again', { options: OPTIONS }, async ($, on) => {
+  const state = {
+    json: JSON.stringify(pending([D1])),
+    exit: 0,
+    stderr: '',
+    git: { [BEHIND]: { exitCode: 0, stdout: '2\n' }, [PULL]: { exitCode: 0 } },
+    onRead: () => events.push('read'),
+  }
+  const events: string[] = []
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  events.length = 0
+  seen.ran.length = 0
+
+  state.json = JSON.stringify(pending([D1, T1]))
+  await ui.press({ key: 'refresh' })
+
+  const calls = gitCalls(seen.ran)
+  expect(calls.slice(0, 3)).toEqual(['fetch', BEHIND, PULL])
+  expect(calls.indexOf(PULL)).toBeLessThan(calls.indexOf('rev-list --count @{u}..HEAD'))
+  expect(events).toEqual(['read'])
+  expect(await ui.find({ type: 'Text', text: /Review PR 5/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /pending.json of 2026-12-21 · up to date with origin/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a failing pull shows git text, aborts the rebase and still reads the file', { options: OPTIONS }, async ($, on) => {
+  const state = {
+    json: JSON.stringify(pending([D1])),
+    exit: 0,
+    stderr: '',
+    git: {
+      [BEHIND]: { exitCode: 0, stdout: '3\n' },
+      [PULL]: { exitCode: 1, stderr: 'CONFLICT (content): Merge conflict in threads/x/thread.toml' },
+      'rebase --abort': { exitCode: 0 },
+    },
+    onRead: () => reads.push(1),
+  }
+  const reads: number[] = []
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  reads.length = 0
+  seen.ran.length = 0
+
+  await ui.press({ key: 'refresh' })
+
+  expect(gitCalls(seen.ran)).toContain('rebase --abort')
+  expect(reads.length).toBe(1)
+  expect(await ui.find({ type: 'Text', text: /git pull --rebase failed: .*CONFLICT/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /3 commits behind origin/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('the header says nothing about behind without an upstream, and one commit is singular', { options: OPTIONS }, async ($, on) => {
+  const state = { json: JSON.stringify(pending([D1])), exit: 0, stderr: '', git: {} as Record<string, { exitCode: number; stdout?: string }> }
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  seen.ran.length = 0
+
+  await ui.press({ key: 'refresh' })
+  expect(gitCalls(seen.ran)).not.toContain(PULL)
+  expect(await ui.find({ type: 'Text', text: /^pending.json of 2026-12-21$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /behind|up to date/ })).toBeUndefined()
+
+  state.git = { [BEHIND]: { exitCode: 0, stdout: '1\n' }, [PULL]: { exitCode: 1 } }
+  await ui.press({ key: 'refresh' })
+  expect(await ui.find({ type: 'Text', text: /1 commit behind origin/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Push pulls first and then pushes; a rejected push shows the error', { options: OPTIONS }, async ($, on) => {
+  const state = {
+    json: JSON.stringify(pending([D1])),
+    exit: 0,
+    stderr: '',
+    git: {
+      'rev-list --count @{u}..HEAD': { exitCode: 0, stdout: '1\n' },
+      [BEHIND]: { exitCode: 0, stdout: '0\n' },
+      [PULL]: { exitCode: 0 },
+      push: { exitCode: 1, stderr: '! [rejected] main -> main (fetch first)' },
+    } as Record<string, { exitCode: number; stdout?: string; stderr?: string }>,
+  }
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  seen.ran.length = 0
+
+  await ui.press({ key: 'push' })
+
+  const calls = gitCalls(seen.ran)
+  expect(calls.indexOf(PULL)).toBeGreaterThanOrEqual(0)
+  expect(calls.indexOf(PULL)).toBeLessThan(calls.indexOf('push'))
+  expect(await ui.find({ type: 'Text', text: /git push was rejected or failed: .*rejected/ })).toBeDefined()
+
+  // A failing pull stops before the push.
+  state.git[PULL] = { exitCode: 1, stderr: 'cannot pull' } as never
+  seen.ran.length = 0
+  await ui.press({ key: 'push' })
+  expect(gitCalls(seen.ran)).not.toContain('push')
+  expect(await ui.find({ type: 'Text', text: /Not pushed: the pull failed/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('at session start the file is read first, then pulled, then read again', { options: OPTIONS }, async ($, on) => {
+  const order: string[] = []
+  const state = {
+    json: JSON.stringify(pending([D1])),
+    exit: 0,
+    stderr: '',
+    git: { [BEHIND]: { exitCode: 0, stdout: '1\n' }, [PULL]: { exitCode: 0 } },
+    onRead: () => order.push('read'),
+  }
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.unmount()
+  const calls = gitCalls(seen.ran)
+  expect(calls).toContain(PULL)
+  expect(order.length).toBeGreaterThanOrEqual(2)
 })

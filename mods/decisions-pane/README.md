@@ -26,6 +26,19 @@ an answer with one click. It depends on no agent or session: the buttons run `sc
   turn, after every answer and on Refresh.
 - Slash command `/carto-decisions`: opens the pane and answers with one line (the number of open items).
 
+## Syncing with the repository
+
+Several agents may record answers in separate checkouts, so the pane keeps its checkout current:
+
+- **Refresh** (and once at session start, after the file is first shown) runs `git fetch`, then `git pull --rebase --autostash` in `repoPath`, then reads `threads/pending.json` again.
+  `--autostash` keeps uncommitted files of other sessions. A rebase that stops on a conflict is aborted (`git rebase --abort`).
+  A failing pull shows git's text under the header; the file is read anyway. Without an upstream branch nothing is pulled.
+- **Push** pulls the same way first, then runs `git push`; a failed pull stops before the push, a rejected push shows git's text.
+- The header line reads `pending.json of <date> · N commits behind origin` (`up to date with origin` at 0; nothing about origin without an upstream). The count is `git rev-list --count HEAD..@{u}` after the fetch; there is no timer and no fetch loop.
+- On the site, `.github/workflows/update.yml` also runs on a push to main that changes `threads/`, `scripts/`, `mods/` or the workflow, so a pushed answer reaches the pages within a minute.
+
+Limits: the mod never resolves a conflict and never runs a destructive git command. Two answers to the same item conflict in the thread file: the second pull fails, the rebase is aborted, and the error is shown; resolve it by hand in the checkout. It does not watch the disk or the remote: the numbers are as of the last session start, Refresh or Push.
+
 ## Data: `threads/pending.json`
 
 Written by `scripts/build_threads.py` beside `digest.md` (and so by `answer.py` and the update workflow): the open
@@ -49,7 +62,7 @@ Set them in the config menu (each is a row), or in `pluginConfigs` of the settin
 At `session.start` the mod compares the session's working directory with `repoPath` and `projectPaths`. It is active only
 inside the threads checkout or a configured project path. Otherwise it registers no command, sets no status text, and its pane hook
 passes to the engine's own drawing: nothing is visible. Names are prefixed `carto-`. The mod reads files only in `repoPath`
-and runs only `scripts/answer.py`, `git rev-list` and `git push` there.
+and runs only `scripts/answer.py` and the git commands `fetch`, `pull --rebase --autostash`, `rebase --abort`, `rev-list` and `push` there.
 
 ## Install from the marketplace
 

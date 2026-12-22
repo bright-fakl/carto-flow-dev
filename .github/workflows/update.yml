@@ -2,8 +2,17 @@ name: Update
 
 # Review status comes from the state of each PR on GitHub, so
 # the index goes stale when a PR is merged or closed. Rebuild it on a schedule,
-# on request, and when a project repository (carto-flow, isotile) sends a `pr-closed` dispatch event.
+# on request, when a project repository (carto-flow, isotile) sends a `pr-closed` dispatch event, and when
+# the thread files, scripts or mods change on main (an answer pushed from the Decisions pane). The commit
+# below is pushed with the default token, which does not start another run, so this cannot loop.
 on:
+  push:
+    branches: [main]
+    paths:
+      - "threads/**"
+      - "scripts/**"
+      - "mods/**"
+      - ".github/workflows/update.yml"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:

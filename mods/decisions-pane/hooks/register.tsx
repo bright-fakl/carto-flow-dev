@@ -30,6 +30,12 @@ const noting = atom({ plugin: 'carto-decisions', key: 'noting' } as const, [], {
 const drafts = atom({ plugin: 'carto-decisions', key: 'drafts' } as const, {}, {
   shape: 'drafts-1',
 })
+const behind = atom({ plugin: 'carto-decisions', key: 'behind' } as const, null, {
+  shape: 'behind-1',
+})
+const syncing = atom({ plugin: 'carto-decisions', key: 'syncing' } as const, false, {
+  shape: 'syncing-1',
+})
 const unpushed = atom({ plugin: 'carto-decisions', key: 'unpushed' } as const, 0, {
   shape: 'unpushed-1',
 })
@@ -107,6 +113,16 @@ const counts = (pending: Pending) => {
   return { decisions: pending.items.length - tasks, tasks }
 }
 
+/** The age line of the pane: the date of pending.json and the commits behind origin (nothing without an upstream). */
+export const ageText = (pending: Pending | null, late: number | null): string => {
+  const parts = [pending === null ? 'no pending.json' : `pending.json of ${pending.generated}`]
+  if (late !== null) {
+    parts.push(late === 0 ? 'up to date with origin' : `${late} commit${late === 1 ? '' : 's'} behind origin`)
+  }
+
+  return parts.join(' · ')
+}
+
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
 /** The one-line summary for the status line; undefined when nothing is open. */
@@ -176,6 +192,71 @@ const load = async ($: Dollar, cfg: Config): Promise<void> => {
   } catch {
     await update($, unpushed, () => 0)
   }
+}
+
+const git = ($: Dollar, cfg: Config, argv: string[], timeoutMs = 60000) =>
+  $.process.run(['git', ...argv], { cwd: cfg.repo, timeoutMs })
+
+/** Commits of the upstream not in HEAD; null when there is no upstream. */
+const countBehind = async ($: Dollar, cfg: Config): Promise<number | null> => {
+  try {
+    const ran = await git($, cfg, ['rev-list', '--count', 'HEAD..@{u}'])
+
+    return ran.exitCode === 0 ? Number.parseInt(ran.stdout, 10) || 0 : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * `git pull --rebase --autostash` in the checkout. Nothing destructive: the
+ * autostash keeps uncommitted files, and a rebase that stops is aborted. A
+ * conflict is never resolved here. Returns whether the checkout is current.
+ */
+const pull = async ($: Dollar, cfg: Config): Promise<boolean> => {
+  try {
+    const ran = await git($, cfg, ['pull', '--rebase', '--autostash'], 120000)
+    if (ran.exitCode === 0) {
+      await update($, outcomes, list => {
+        const { _sync: _gone, ...rest } = list
+        return rest
+      })
+      await update($, behind, () => 0)
+
+      return true
+    }
+    await git($, cfg, ['rebase', '--abort']).catch(() => undefined)
+    await setOutcome($, '_sync', {
+      isError: true,
+      text: `git pull --rebase failed: ${tail(ran.stderr || ran.stdout) || `exit ${ran.exitCode}`}`,
+    })
+  } catch (error) {
+    await setOutcome($, '_sync', {
+      isError: true,
+      text: `git pull did not run: ${String(error)}`.slice(0, 600),
+    })
+  }
+
+  return false
+}
+
+/**
+ * Fetch, pull when there is an upstream, then read the file again. A failing
+ * pull shows git's text and the file is read anyway.
+ */
+const sync = async ($: Dollar, cfg: Config): Promise<void> => {
+  await update($, syncing, () => true)
+  try {
+    await git($, cfg, ['fetch']).catch(() => undefined)
+    const ahead = await countBehind($, cfg)
+    await update($, behind, () => ahead)
+    if (ahead !== null) {
+      await pull($, cfg)
+    }
+  } finally {
+    await update($, syncing, () => false)
+  }
+  await load($, cfg)
 }
 
 const setOutcome = ($: Dollar, id: string, outcome: Outcome | null) =>
@@ -249,18 +330,24 @@ const discuss = async ($: Dollar, one: Item, surface: string): Promise<void> => 
 }
 
 const push = async ($: Dollar, cfg: Config): Promise<void> => {
-  await setOutcome($, '_push', { isError: false, text: 'Pushing...' })
-  try {
-    const ran = await $.process.run(['git', 'push'], {
-      cwd: cfg.repo,
-      timeoutMs: 60000,
+  await setOutcome($, '_push', { isError: false, text: 'Pulling, then pushing...' })
+  if (!(await pull($, cfg))) {
+    await setOutcome($, '_push', {
+      isError: true,
+      text: 'Not pushed: the pull failed (see above).',
     })
+    await load($, cfg)
+
+    return
+  }
+  try {
+    const ran = await git($, cfg, ['push'])
     await setOutcome(
       $,
       '_push',
       ran.exitCode === 0
         ? null
-        : { isError: true, text: tail(ran.stderr || ran.stdout) },
+        : { isError: true, text: `git push was rejected or failed: ${tail(ran.stderr || ran.stdout)}` },
     )
   } catch (error) {
     await setOutcome($, '_push', {
@@ -293,6 +380,8 @@ export const register: Register = (on, options) => {
     if (options.openPane === true) {
       void $.ui.open({ id: PANE, title: 'Decisions' })
     }
+    // The file is shown first; the pull and the second read follow.
+    void sync($, cfg).catch(() => undefined)
 
     return next(e)
   })
@@ -329,6 +418,8 @@ export const register: Register = (on, options) => {
     const asking = await read($, noting)
     const draft = await read($, drafts)
     const ahead = await read($, unpushed)
+    const late = await read($, behind)
+    const isSyncing = await read($, syncing)
 
     const toggle = (list: string[], id: string) =>
       list.includes(id) ? list.filter(x => x !== id) : [...list, id]
@@ -354,8 +445,18 @@ export const register: Register = (on, options) => {
           key="refresh"
           label="Refresh"
           dimColor
-          onPress={() => load($, cfg)}
+          onPress={() => sync($, cfg)}
         />
+      </Box>
+    )
+
+    const ageLine = (
+      <Box flexDirection="column">
+        <Text dimColor>
+          {isSyncing ? 'pulling... ' : ''}
+          {ageText(pending, late)}
+        </Text>
+        {note('_sync')}
       </Box>
     )
 
@@ -376,6 +477,7 @@ export const register: Register = (on, options) => {
       return (
         <Box flexDirection="column" gap={1}>
           {header}
+          {note('_sync')}
           <Text dimColor>{error || 'No data.'}</Text>
         </Box>
       )
@@ -499,6 +601,7 @@ export const register: Register = (on, options) => {
     return (
       <Box flexDirection="column" gap={1}>
         {header}
+        {ageLine}
         {pushRow}
         <Text dimColor>
           Decision (yes or no), Recommended (proposed, not decided), Task (do it, then reply). {ORDER_RULE}
@@ -514,7 +617,6 @@ export const register: Register = (on, options) => {
             {group.items.map(card)}
           </Box>
         ))}
-        <Text dimColor>Data of {pending.generated}.</Text>
       </Box>
     )
   })

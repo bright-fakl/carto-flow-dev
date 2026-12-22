@@ -128,6 +128,8 @@ The overview and the thread page show a copyable reply for each item (click it):
 its brief are enough for whoever picks it up; the reviewer does not need to know who that is. Whoever carries out the
 answer records it as below.
 
+The Decisions pane keeps its checkout current (`git pull --rebase --autostash` on Refresh, at session start and before a push) and shows the age of `pending.json` and the commits behind origin; see `mods/decisions-pane/README.md`.
+
 ### When an item is answered
 
 Run, in this repository, one command per message of the reviewer (several ids at once are fine):
