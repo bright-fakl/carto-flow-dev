@@ -71,13 +71,16 @@ done = false
 text = "Release 3.0.0 together with the web tool (issue 92, pending)."
 done = false
 
-[[pending]]
+
+[[decisions]]
+date = 2026-12-22
 id = "D-7"
+status = "decided"
+by = "reviewer"
+text = "A PR removes the gate and the option (breaking; CHANGELOG and migration guide), updates docs and tests, and adds a report page with before and after figures."
+reason = "no comment given"
 question = "358: remove the packing gate and the topology_gate_distance option?"
-short = "Yes: remove it; topology_weight already sets the strength."
 recommendation = "Yes. The gate has no measurable benefit on US states, Europe and Africa: no gate, the documented gate and tighter gates differ by about 2 degrees of mean bearing error with no consistent winner."
-on_yes = "A PR removes the gate and the option (breaking; CHANGELOG and migration guide), updates docs and tests, and adds a report page with before and after figures."
-on_no = "The option stays; next question is whether to fix the division by the radius sum or only document the current behavior."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 Issue: carto-flow #358, "Packing layout: topology_gate_distance never closes the gate" (in 3.0.0).
@@ -96,9 +99,7 @@ Cases built to leave neighbors far apart (US states with lognormal values, sigma
 Not measured: sphere layouts.
 Removal changes results slightly, most on Europe (9.4 to 11.1 degrees).
 '''
-default = "Do nothing until the reviewer answers."
-ref = "issue:358"
-asked = 2026-12-22
+link = "issue:358"
 
 [cold]
 done = [
@@ -118,3 +119,12 @@ risks = [
   "The step list is not checked against GitHub: it shows the date given in tasks_as_of.",
   "The audits are meant to run after all feature work, since refactors change tests and documentation.",
 ]
+
+[[approvals]]
+id = "D-7"
+approved = "2026-12-22T18:18:09Z"
+verdict = "yes"
+by = "reviewer"
+title = "358: remove the packing gate and the topology_gate_distance option?"
+action = "A PR removes the gate and the option (breaking; CHANGELOG and migration guide), updates docs and tests, and adds a report page with before and after figures."
+state = "approved"

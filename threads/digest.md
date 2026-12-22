@@ -13,19 +13,18 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 76 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (1)
+## Approved, waiting for action (1)
+
+The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
+
+### D-7 (approved, yes under 1 h ago): 358: remove the packing gate and the topology_gate_distance option?
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
+- Action to take (recorded when approved): A PR removes the gate and the option (breaking; CHANGELOG and migration guide), updates docs and tests, and adds a report page with before and after figures.
+- Missing: no action recorded
+
+## Waiting for you (0)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
-
-**release** (1 open)
-
-### D-7: 358: remove the packing gate and the topology_gate_distance option?
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#358](https://github.com/bright-fakl/carto-flow/issues/358)
-- Recommendation: Yes: remove it; topology_weight already sets the strength.
-- If unanswered: Do nothing until the reviewer answers.
-- If yes: A PR removes the gate and the option (breaking; CHANGELOG and migration guide), updates docs and tests, and adds a report page with before and after figures.
-- If no: The option stays; next question is whether to fix the division by the radius sum or only document the current behavior.
-- Brief (start; full text on the thread page): Issue: carto-flow #358, "Packing layout: topology_gate_distance never closes the gate" (in 3.0.0). What the gate is for: the topology force turns each pair of input neighbors toward its original direction. The gate fades that force with the gap between the two symbols: weight (1 - gap / topology_gate_distance) square...
 
 ## Threads
 
@@ -34,7 +33,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Open
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; waiting: D-7
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
