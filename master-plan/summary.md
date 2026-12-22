@@ -9,7 +9,7 @@ date: 2026-12-11
 related: remove-grid-mosaic-proposal, tilegram-format-proposal
 ---
 
-State on 2026-12-14. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place.
+State on 2026-12-22 for sections 1 and 2; the tables of section 3 and later date from 2026-12-14 where not marked. This page lists only what is still to be done. Completed work and decisions already made are at the end (sections 9 and 10). Nothing is merged without an explicit decision of the owner. The page is edited in place.
 
 ## How to read this page
 
@@ -19,17 +19,25 @@ State on 2026-12-14. This page lists only what is still to be done. Completed wo
 ## 1. Waiting for you
 
 - Say when the `tilegram-editor` repository starts (section 3, D3).
-- Clean-up confirmations (section 8).
 
 ## 2. Order to the release
 
 ```
-sphere follow-ups (G13 to G17), component scaling (H)
- -> symbol benchmarks, small documentation items
- -> migration guide and CHANGELOG review
- -> code audit (best practices: modularity, reuse, no duplication), test audit (every test adds value or is obsolete) and documentation audit (complete and accurate against the implementation), all before the 3.0.0 release
- -> comparison run -> release 3.0.0
+feature work (below)
+ -> web tool (#92)
+ -> code audit (#389), test audit (#390), documentation audit (#391)
+ -> flow comparison (#312)
+ -> benchmarks (#113; check #235)
+ -> migration guide and CHANGELOG review (#392)
+ -> Update Benchmarks workflow -> release 3.0.0
 ```
+
+Decided 2026-12-22, may be revisited:
+
+- **Feature work in 3.0.0:** [#311](https://github.com/bright-fakl/carto-flow/issues/311) tiles on the sphere (tilegram export and plotting, then automatic sphere selection), [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time, [#359](https://github.com/bright-fakl/carto-flow/issues/359) region collapsed to a point, [#358](https://github.com/bright-fakl/carto-flow/issues/358) packing gate distance, [#380](https://github.com/bright-fakl/carto-flow/issues/380) point input documentation.
+- **Later:** #361, #365, #381, #328 (PR 330 on hold), #90, #313, #317, #327, and the warning part of #380.
+
+The threads (../threads/) hold the current state of each topic.
 
 ## 3. Work to do
 
@@ -104,7 +112,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 
 ### F. After 3.0.0
 
-[#113](https://github.com/bright-fakl/carto-flow/issues/113) remaining benchmarks; [#313](https://github.com/bright-fakl/carto-flow/issues/313) extended comparison; [#90](https://github.com/bright-fakl/carto-flow/issues/90) anisotropy; [#79](https://github.com/bright-fakl/carto-flow/issues/79) rubber sheet.
+[#113](https://github.com/bright-fakl/carto-flow/issues/113) remaining benchmarks; [#313](https://github.com/bright-fakl/carto-flow/issues/313) extended comparison; [#90](https://github.com/bright-fakl/carto-flow/issues/90) anisotropy. [#79](https://github.com/bright-fakl/carto-flow/issues/79) rubber sheet: closed as not planned 2026-12-22.
 
 ## 4. Open issues, one line each
 

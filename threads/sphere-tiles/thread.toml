@@ -78,12 +78,11 @@ link = "pr:384"
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
-  "PR 384 (components, coast term, documented orientation) is open as a draft; PR 386 (pre_morph) is open as a draft and follows PR 384.",
+  "PR 384 (components, coast term, documented orientation) and PR 386 (pre_morph) are merged.",
 ]
 next = [
-  "T-2: review PR 384, then merge it. D-6 records the order: 384 first.",
-  "Merge main into the branch of PR 386 after PR 384 is merged (conflict lines named in the brief of T-2), then T-3: review and merge PR 386.",
-  "Not covered by PRs 384 and 386: the straight-line push on the sphere, a rotation chosen from the data, to_tilegram and plot_tiling for sphere lattices (PR 5 in the plan of PR 379), a tiling other than the hexagon, offset. Which of these are wanted for 3.0.0 is not recorded.",
+  "PR 5 of the plan of PR 379: to_tilegram and plot_tiling for sphere lattices, then turning on automatic sphere selection for the tile layout. In 3.0.0 (decided 2026-12-22, may be revisited).",
+  "Not covered and not decided: the straight-line push on the sphere, a rotation chosen from the data, a tiling other than the hexagon, offset.",
 ]
 reproduce = [
   "Calls and figures: reports sphere-tiles-components (PR 384) and sphere-tiles-premorph (PR 386); data from carto_flow.data.load_world() and load_us_states().",
@@ -92,7 +91,6 @@ reproduce = [
   "Tests: tests/test_symbol_cartogram_tiles_sphere.py and the other tile test files; doctests of the tile package.",
 ]
 risks = [
-  "PR 384 and PR 386 touch the same lines (_on_sphere.py, the TileLayout docstring, CHANGELOG): a small conflict is expected when the second is updated (PR 386 says so).",
   "The coast term changes the sphere results only slightly and not clearly for the better (neighbor pairs kept 0.737 to 0.744 on the world); keeping it is a choice the reviewer may revisit.",
   "The pre-morph warns when it stops before the areas reach their targets (n_iter=100); the layout then takes its targets from shapes that are off.",
   "Contiguous US needs tile_scale above 1 on the sphere (grid limit).",
