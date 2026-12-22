@@ -53,6 +53,14 @@ code.reply.copied{background:var(--donebg);color:var(--done)}
 .how b{color:var(--rev)}
 details.brief{margin:4px 0 2px}
 details.brief>summary{color:var(--rev);font-size:.86rem}
+div.bf{font-size:.86rem;background:var(--chip);border-radius:6px;padding:8px 10px;margin:4px 0}
+div.bf dl{display:grid;grid-template-columns:9rem 1fr;gap:5px 10px;margin:0;font-size:inherit}
+div.bf dt{color:var(--mut);font-weight:600}
+div.bf dd{margin:0;word-break:break-word}
+div.bf p{margin:6px 0}
+div.bf ul,div.bf ol{margin:2px 0 2px;padding-left:1.2rem}
+div.bf code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:0 3px}
+@media(max-width:560px){div.bf dl{grid-template-columns:1fr}div.bf dt{margin-top:4px}}
 pre.brief{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:.86rem;background:var(--chip);border-radius:6px;padding:8px 10px;margin:4px 0}
 button.cp{font-size:.78rem;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:5px;padding:1px 8px;cursor:pointer;margin-right:4px}
 button.cp.copied{background:var(--donebg);color:var(--done)}
