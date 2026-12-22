@@ -1,14 +1,16 @@
 # carto-decisions
 
 A Claude Code desktop mod: a "Decisions" pane for the thread system of this repository (`threads/`).
-It lists the open questions (D-n), tasks (T-n) and recommended-not-decided items, grouped by thread, and records
+It lists the open questions (D-n), tasks (T-n) and recommended-not-decided items, grouped by component, and records
 an answer with one click. It depends on no agent or session: the buttons run `scripts/answer.py` in a local checkout of this repository.
 
 ## What it does
 
-- Pane "Decisions" (open it with `/carto-decisions`, or set the option `openPane`). One card per open item:
-  id, question or task, recommendation, what happens on yes and no, the default if unanswered, links to the PR or
-  issue (with its state) and the thread page, and a collapsible brief (full text).
+- Pane "Decisions" (open it with `/carto-decisions`, or set the option `openPane`). A header per component (with the
+  count of open items), the cards below it, in the order of `pending.json` (the order rule of `threads/README.md`, repeated in a
+  legend line). One bordered card per open item, colored by kind (decision, recommended, task) with a kind label: kind label,
+  id, "unblocks N", question or task, recommendation, what happens on yes and no, the default if unanswered, links to the PR or
+  issue (with its state) and the thread page, and a collapsible brief (full text); the buttons are the last row of the card.
 - Buttons:
   - **Yes** (questions) or **Done (merge)** (tasks; the word is the task's own reply word): runs
     `python3 scripts/answer.py --root <repoPath> [--offline] "D-3 yes"`. The result, or the error text of the script,
@@ -27,7 +29,7 @@ an answer with one click. It depends on no agent or session: the buttons run `sc
 ## Data: `threads/pending.json`
 
 Written by `scripts/build_threads.py` beside `digest.md` (and so by `answer.py` and the update workflow): the open
-items with id, kind, thread, title, question, recommendation, default, on_yes, on_no, link and its state, stale flag, brief; and the
+items with id, kind, rank (display order), component and components, unblocks, waits, thread, title, question, recommendation, default, on_yes, on_no, link and its state, stale flag, brief; and the
 status line of every thread. The mod reads it from the local checkout; if it is missing the pane says so
 (run `python3 scripts/build_threads.py --root .` in the checkout, or pull after the update workflow ran).
 

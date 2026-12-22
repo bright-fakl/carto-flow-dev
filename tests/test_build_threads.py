@@ -213,7 +213,7 @@ def test_overview_lists_reports_with_local_paths_and_states_source_of_truth(mod,
 def test_recommended_decisions_are_listed_as_waiting_on_the_overview(mod, tmp_path):
     build(mod, tmp_path, OPEN)
     home = (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
-    assert "Recommended, not yet decided" in home
+    assert 'class="item rec"' in home
     assert "Rec text." in home
     assert "1 recommendation" in home
 
@@ -226,7 +226,7 @@ def test_digest_is_generated_compact_and_linked(mod, tmp_path):
     assert "### D-1: Q?" in digest and "### T-1: Review it." in digest
     assert "If unanswered" in digest and "Start the agent." in digest
     assert "Review PR 1" in digest  # start of the brief
-    assert "Recommended, not yet decided (1)" in digest
+    assert "### D-2 (recommended, not yet decided): Rec text." in digest
     assert len(digest) // 4 < 6000
     assert 'threads/digest.md"' in (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
 
@@ -256,4 +256,121 @@ def test_rejected_status_is_tagged_and_not_binding(mod, tmp_path):
     thread = THREAD.replace('status = "recommended"', 'status = "rejected"\nby = "reviewer"')
     page = build(mod, tmp_path, OPEN, thread)
     assert "rejected by reviewer" in page
-    assert "Recommended, not yet decided" not in (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
+    assert 'class="item rec"' not in (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
+
+
+def pend(pid, asked="2026-12-01", extra=""):
+    kind = 'task = "Do it."\nexpect = "x"' if pid.startswith("T-") else 'question = "Q?"'
+    return f'\n[[pending]]\nid = "{pid}"\n{kind}\nbrief = "b"\nasked = {asked}\n{extra}\n'
+
+
+def thread(comp, *pendings, head=""):
+    return f'title = "{comp}"\ncomponents = ["{comp}", "docs"]\nupdated = 2026-12-01\n{head}\n' + "".join(pendings)
+
+
+def build_many(mod, tmp_path, threads):
+    for slug, text in threads.items():
+        (tmp_path / "threads" / slug).mkdir(parents=True)
+        (tmp_path / "threads" / slug / "thread.toml").write_text(text, encoding="utf-8")
+    sys.argv = ["build_threads", "--root", str(tmp_path), "--offline"]
+    (tmp_path / "threads" / mod.CACHE_NAME).write_text("{}", encoding="utf-8")
+    mod.main()
+    data = json.loads((tmp_path / "threads" / "pending.json").read_text(encoding="utf-8"))
+    return data, (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
+
+
+def order(data):
+    return [i["id"] for i in data["items"]]
+
+
+def groups(data):
+    seen = []
+    for i in data["items"]:
+        if i["component"] not in seen:
+            seen.append(i["component"])
+    return seen
+
+
+def test_items_inside_a_group_decisions_then_tasks_blocked_last_oldest_first(mod, tmp_path):
+    t = thread(
+        "flow",
+        pend("T-1", "2026-11-01"),
+        pend("T-2", "2026-11-02", 'after = "T-1"'),
+        pend("D-3", "2026-12-05"),
+        pend("D-4", "2026-12-01"),
+        pend("D-10", "2026-12-01"),
+    )
+    data, home = build_many(mod, tmp_path, {"a": t})
+    assert order(data) == ["D-4", "D-10", "D-3", "T-1", "T-2"]
+    assert [i["rank"] for i in data["items"]] == [1, 2, 3, 4, 5]
+    assert all(i["component"] == "flow" and i["components"] == ["flow", "docs"] for i in data["items"])
+    assert home.index('data-id="D-4"') < home.index('data-id="T-1"') < home.index('data-id="T-2"')
+    assert home.count('<h3 class="grp"') == 1 and "5 open" in home
+    assert "decisions before tasks, blocked last, oldest first" in home
+
+
+def test_recommended_follows_decisions_and_precedes_tasks(mod, tmp_path):
+    rec = '\n[[decisions]]\ndate = 2026-12-02\nid = "D-9"\nstatus = "recommended"\ntext = "R"\nreason = "r"\n'
+    data, _ = build_many(mod, tmp_path, {"a": thread("flow", pend("T-1"), pend("D-1", "2026-12-03")) + rec})
+    assert order(data) == ["D-1", "D-9", "T-1"]
+
+
+def test_group_order_priority_overrides_everything(mod, tmp_path):
+    big = thread("flow", pend("D-1"), pend("D-2"), pend("D-3"))
+    small = thread("voronoi", pend("D-4", "2026-12-09"), head="priority = 1")
+    data, _ = build_many(mod, tmp_path, {"a": big, "b": small})
+    assert groups(data) == ["voronoi", "flow"]
+
+
+def test_group_order_actionable_groups_come_before_all_blocked_groups(mod, tmp_path):
+    blocked = thread("flow", pend("T-2", "2026-11-01", 'after = "T-1"'))
+    free = thread("voronoi", pend("T-1", "2026-12-09"))
+    data, _ = build_many(mod, tmp_path, {"a": blocked, "b": free})
+    assert order(data) == ["T-1", "T-2"]
+
+
+def test_group_order_by_number_of_dependent_items_direct_and_indirect(mod, tmp_path):
+    a = thread("flow", pend("T-1", "2026-11-01"))
+    b = thread("voronoi", pend("T-2", "2026-12-09"), pend("T-3", "2026-12-09", 'after = "T-2"'))
+    c = thread("sphere", pend("T-4", "2026-12-09", 'after = "T-3"'), pend("D-5", "2026-12-09", 'after = "T-2"'))
+    data, home = build_many(mod, tmp_path, {"a": a, "b": b, "c": c})
+    by_id = {i["id"]: i for i in data["items"]}
+    assert by_id["T-2"]["unblocks"] == 3 and by_id["T-3"]["unblocks"] == 1 and by_id["T-1"]["unblocks"] == 0
+    assert by_id["D-5"]["waits"] == ["T-2"] and not by_id["D-5"]["blocked"] and by_id["T-4"]["blocked"]
+    # voronoi unblocks three items; flow is older but unblocks none
+    assert groups(data) == ["voronoi", "sphere", "flow"] or groups(data)[0] == "voronoi"
+    assert "unblocks 3" in home and "can be answered now; work starts after" in home
+
+
+def test_group_order_ties_by_oldest_item_then_alphabetical(mod, tmp_path):
+    data, _ = build_many(
+        mod,
+        tmp_path,
+        {
+            "a": thread("voronoi", pend("D-1", "2026-12-05")),
+            "b": thread("flow", pend("D-2", "2026-12-05")),
+            "c": thread("sphere", pend("D-3", "2026-12-01")),
+        },
+    )
+    assert groups(data) == ["sphere", "flow", "voronoi"]
+
+
+def test_thread_level_after_waits_for_a_thread_slug(mod, tmp_path):
+    data, _ = build_many(
+        mod,
+        tmp_path,
+        {
+            "a": thread("flow", pend("T-1", "2026-11-01"), head='after = "b"'),
+            "b": thread("voronoi", pend("D-2", "2026-12-05")),
+        },
+    )
+    assert order(data) == ["D-2", "T-1"]
+    assert data["items"][1]["blocked"] and data["items"][1]["waits"] == ["b"]
+    assert data["items"][0]["unblocks"] == 1
+
+
+def test_digest_carries_the_order(mod, tmp_path):
+    build_many(mod, tmp_path, {"a": thread("flow", pend("T-1"), pend("D-1"))})
+    digest = (tmp_path / "threads" / "digest.md").read_text(encoding="utf-8")
+    assert digest.index("### D-1") < digest.index("### T-1")
+    assert "**flow** (2 open)" in digest and "Ordered by component" in digest

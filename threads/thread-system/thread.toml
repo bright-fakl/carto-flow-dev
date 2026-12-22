@@ -1,0 +1,75 @@
+title = "Thread system and workflow"
+summary = "How open items are tracked, ordered, shown and answered: the thread pages, the digest, answer.py and the Decisions pane."
+components = ["tooling"]
+type = "docs"
+release = "unassigned"
+updated = 2026-12-22
+
+[cold]
+done = ["Thread pages, digest.md, pending.json and scripts/answer.py.", "The Decisions pane mod (mods/decisions-pane).", "One display order and card layout on the pages and in the pane."]
+next = ["Nothing is open; add items here when the workflow changes."]
+reproduce = ["python3 scripts/build_threads.py --root . --offline, then open threads/index.html; pytest tests."]
+risks = ["The pane has not been seen in a running desktop session beyond its tests."]
+
+[[decisions]]
+date = 2026-12-21
+text = "Agents and sessions are not a dependency: everything needed to act on an item is in the repository (thread pages, briefs, working rules)."
+reason = "A chat or an agent can be gone when the item is picked up."
+status = "decided"
+by = "from the working session"
+
+[[decisions]]
+date = 2026-12-21
+text = "Open items have stable ids (D-n question, T-n task), never reused, and are answered by id in any chat or session, several per message."
+reason = "The id and its brief are enough for whoever picks it up."
+status = "decided"
+by = "from the working session"
+
+[[decisions]]
+date = 2026-12-21
+text = "An answer is recorded with scripts/answer.py, which edits the thread file, rebuilds the pages and commits locally; pushing is a separate step."
+reason = "One command keeps the thread file, the pages and pending.json in agreement."
+status = "decided"
+by = "from the working session"
+
+[[decisions]]
+date = 2026-12-21
+text = "threads/digest.md is the first file a fresh session reads."
+reason = "It is plain markdown and lists the open items, how to answer and the rules link in a few thousand tokens."
+status = "decided"
+by = "from the working session"
+
+[[decisions]]
+date = 2026-12-21
+text = "Decisions are reviewed as cards in a coordinator session; workers are short-lived and are started from briefs."
+reason = "A brief that stands alone keeps workers independent of the session that started them."
+status = "decided"
+by = "from the working session"
+
+[[decisions]]
+date = 2026-12-21
+text = "The Decisions pane mod answers through scripts/answer.py and stays inactive outside carto-flow (scope guard on the working directory)."
+reason = "It must not show anything in unrelated projects, and the repository stays the record."
+status = "decided"
+by = "from the working session"
+
+[[decisions]]
+date = 2026-12-22
+text = "The Decisions pane is installed at local scope (project, personal) from the carto-flow-dev marketplace, from a WSL terminal."
+reason = "The desktop app cannot change project plugin settings for WSL sessions: it reads its own Windows settings."
+status = "decided"
+by = "from the working session"
+
+[[decisions]]
+date = 2026-12-22
+text = "Open items are shown in one order on the overview, the thread pages, digest.md, pending.json and the pane: components ordered by priority if set, then those with actionable work before those where every item is blocked, then those that unblock the most open items, then the oldest item, then alphabetical; inside a component decisions, recommended items, tasks, blocked last, oldest first."
+reason = "Quick decisions and work that unblocks other work come first."
+status = "decided"
+by = "from the working session"
+
+[[decisions]]
+date = 2026-12-22
+text = "Open items are shown as cards: a colored stripe, a kind label (Decision, Recommended, Task) and the reply buttons inside the card; the pane groups the cards by component like the web pages."
+reason = "The kind and the owner of the buttons are clear at a glance."
+status = "decided"
+by = "from the working session"
