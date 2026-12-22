@@ -151,15 +151,15 @@ If unanswered: do nothing.
 '''
 link = "issue:385"
 
-[[decisions]]
-date = 2026-12-22
+[[pending]]
 id = "D-3"
-status = "decided"
-by = "reviewer"
-text = "A third PR prunes the owner search after PR 2."
-reason = "no comment given"
+after = "T-1"
+short = "Yes, after PR 2: about 50 lines, 3 to 10 times on a 30 to 50 % step."
 question = "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?"
 recommendation = "Yes, after PR 2: about 50 lines, 3 to 10 times on a step that is 30 to 50 % of the 177 run once the kernel is in."
+default = "Do nothing until the reviewer answers."
+on_yes = "A third PR prunes the owner search after PR 2."
+on_no = "No third PR; _owners stays as it is."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).
 Issue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.
@@ -176,7 +176,8 @@ On yes: after PR 2 is merged, open a separate PR with its own tests; the owners 
 On no: no third PR; _owners stays as it is.
 If unanswered: do nothing.
 '''
-link = "issue:385"
+ref = "issue:385"
+asked = 2026-12-21
 
 [[pending]]
 id = "D-4"
