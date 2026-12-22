@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Design of the thread system: reports, thread pages, decisions and the Decisions pane&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Design of the thread system: reports, thread pages, decisions and the Decisions pane&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Created</dt><dd>2026-12-22</dd>
+</dl>
+<p class="desc">&quot;Why the thread pages, ids, briefs, digest, answer command and desktop pane exist, what was considered, what went wrong, and the minimal kit to copy into another project.&quot;</p>
+<h1>Design of the thread system</h1>
+<p>This page records the design and the reasons behind it, so that another project can reuse the approach. It describes the state of 2026-12-22. The current rules for working in this repository are in <code>threads/WORKING-RULES.md</code>, and the data format is in <code>threads/README.md</code>. This page does not replace them.</p>
+<h2>The problem</h2>
+<ul><li>Work ran on many issues and pull requests at the same time, mostly through short-lived agents. The reviewer&#x27;s chat was one long thread in which all issues were interleaved, although the work has a tree shape: an issue has pull requests, follow-up issues, studies and decisions.</li><li>Code was produced faster than it could be reviewed. The bottleneck is the reviewer&#x27;s time and attention, not the number of agents.</li><li>The visual check reports (one page per pull request or study) hold the evidence of one change. They do not give an overview, the decisions with their reasons, or the history of an issue and its related issues.</li><li>The hand-maintained plan (one flat table) went stale: rows were appended and rarely corrected.</li><li>No agent or session can be assumed to exist when something has to be picked up: sessions end, context is compacted, agents cannot be resumed after a restart, and the assistant may not be the same one.</li></ul>
+<h2>Requirements that came out of this</h2>
+<ol><li>An overview of where things stand, and the means to revisit the timeline, the decisions and the related items of one issue quickly.</li><li>The reviewer acts on open items by answering short questions. The chat carries only the points that matter; details live in pages.</li><li>Nothing needed to act may depend on an agent or session: a fresh session, a fresh agent or the reviewer alone must be able to pick up any item.</li><li>Convenience: going through decisions interactively, with back and forth on an open question, must stay possible, at a token cost close to one session per working period and not one per decision.</li><li>The least possible hand-maintained state, so that it cannot go stale unnoticed.</li><li>Views by status, by component, by time, by release and by decision.</li><li>The interface decides whether this is an improvement. Judge it on real data before adopting it.</li></ol>
+<h2>Principles</h2>
+<ul><li><strong>The repository is the source of truth.</strong> Decisions, briefs, working rules and state are files under version control, published as static pages. Chat, scratch directories and an agent&#x27;s memory are not records.</li><li><strong>Generate what can be derived.</strong> Pull request state, CI result, merge dates, issue state, titles and labels come from GitHub at build time. Only decisions, pending questions and short notes are written by hand.</li><li><strong>Hand-written entries are append-only and dated,</strong> so they cannot become wrong, only incomplete. Incompleteness is made visible: a thread page warns when GitHub shows newer activity than the last hand-written entry, a pending question whose pull request or issue is closed is flagged, and an open pull request that belongs to no thread gets a badge.</li><li><strong>A fact without a source says &quot;not recorded&quot;.</strong> The system never invents a decision or a reason. A decision that exists only in the working session is tagged as such.</li><li><strong>Workers are short-lived and start from a brief.</strong> A task ends with a pull request, a report and a thread update. Discussion happens in a coordinator session, not with the worker that produced the question.</li><li><strong>The record comes before the action.</strong> Whoever receives an answer records it first.</li></ul>
+<h2>Architecture</h2>
+<table>
+<tr><th>Piece</th><th>What it is</th><th>Why</th></tr>
+<tr><td>Report pages</td><td>One folder per pull request or study with <code>summary.md</code> (frontmatter, figures, code)</td><td>Evidence of one change; stable URLs that issues and pull requests link to, so the folders are never moved</td></tr>
+<tr><td>Thread files</td><td>One <code>thread.toml</code> per issue tree: components, type, release, issues, pull requests, reports, decisions, pending items, a cold-start section, timeline notes</td><td>The tree structure of the work, and the only hand-written layer</td></tr>
+<tr><td>Generated pages</td><td>Overview, by component, timeline, by release, decision log, one page per thread</td><td>The same data, grouped differently, at no extra upkeep</td></tr>
+<tr><td>Pending items with ids</td><td>Questions <code>D-n</code> and tasks <code>T-n</code>, never reused, each with a recommendation, what happens on yes and on no, the default if unanswered, a dependency (<code>after</code>) and an action brief</td><td>A short reply such as <code>D-3 yes</code> is enough to act; the brief makes the item executable by anyone</td></tr>
+<tr><td>Action brief</td><td>Repositories, branch and pull request, evidence links, files, how to reproduce, acceptance conditions, link to the working rules</td><td>Replaces the memory of whoever asked</td></tr>
+<tr><td>Cold-start section</td><td>State derived from GitHub plus hand-written done, next, reproduce, risks and binding decisions</td><td>A new agent or person can continue a thread without the history</td></tr>
+<tr><td>Digest</td><td>A compact generated text file: how to answer, pending items, one line per thread</td><td>The first file a fresh session reads, a few thousand tokens</td></tr>
+<tr><td>Answer command</td><td>One script call records an answer, moves the item to the decision log, rebuilds and commits</td><td>Makes recording cheap, so it happens</td></tr>
+<tr><td>Working rules</td><td>One file in the repository for all agents</td><td>Rules in a scratch directory or in a memory file disappear</td></tr>
+<tr><td>Decisions pane</td><td>A desktop mod showing the open items as cards with buttons that call the answer command</td><td>Answering without a session, and with an overview in view</td></tr>
+</table>
+<p>The build runs in the same scheduled workflow as the report index, so the pages follow the state of GitHub within the hour. The thread build step may fail without blocking the report index.</p>
+<h2>The review workflow</h2>
+<ol><li>A worker finishes and leaves a pull request, a report and a thread update with its open questions and briefs.</li><li>The reviewer opens the overview or the pane and sees what waits, ordered by component, decisions first, blocked items last.</li><li>The reviewer answers by id, in any session or in the pane, or edits one line in the thread file. Several answers fit in one message.</li><li>The answer is recorded in the thread file (status decided, date, who decided) and committed. Until then it is not binding and the item stays open.</li><li>The next piece of work starts from the thread page and the brief. A coordinator session may start it, a person may paste the brief into a fresh session, or the pane&#x27;s Discuss button may open the conversation.</li></ol>
+<h2>Alternatives considered</h2>
+<ul><li><strong>One session per decision.</strong> Loses context each time and costs tokens. Replaced by batching decisions in one coordinator session, made safe by recording each answer as it is given.</li><li><strong>Resuming the agent that asked.</strong> Not reliable: agents are gone after a restart. The brief replaces this.</li><li><strong>Answering by comment on GitHub.</strong> Attractive because it needs no session and works from a phone. Not built; the builder could read comments of the reviewer&#x27;s account and mark items decided.</li><li><strong>Ids per thread.</strong> Global ids are shorter to type in a reply.</li><li><strong>Moving or renaming report folders into a tree.</strong> Would break published links. A metadata layer and generated views give the tree without moving anything.</li><li><strong>Rebuilding old closed threads.</strong> Only the skeleton can be recovered reliably (issue, pull requests, reports, dates, outcome). Reasons for decisions are recoverable only where an issue comment, pull request body or report states them. Active threads were filled in; closed ones appear as a line with links.</li><li><strong>Recording finished tasks as decisions.</strong> Rejected: a merge is visible from GitHub and the timeline.</li><li><strong>A live &quot;running agents&quot; list on a published page.</strong> Not derivable and goes stale at once. Kept to the chat.</li></ul>
+<h2>The Decisions pane (desktop mod)</h2>
+<ul><li>It reads a generated <code>pending.json</code> and shows cards grouped by component. Buttons call the answer command directly; Discuss fills the prompt box and leaves sending to the reviewer; a footer offers a push when recorded answers are ahead of the remote.</li><li>A scope guard keeps it inactive in any session outside the configured project folders, and every name is prefixed. Install it at the local (project, personal) scope.</li><li>Reading the working directory, running a process, a text input and filling the prompt are available in the API; a collapsible element is not, so the brief toggle is a button with state.</li></ul>
+<h2>What went wrong, and what to do differently</h2>
+<ul><li><strong>A silent guard is hard to debug.</strong> The mod stayed inactive with no message. Write the reason for an inactive state to the debug log.</li><li><strong>Option storage differs from the prose in the docs.</strong> Plugin options are stored under <code>pluginConfigs[&lt;plugin&gt;].options</code>, not directly under the plugin key; check the types file, not a prose line.</li><li><strong>Two copies of one plugin.</strong> A folder named in the environment and an installed copy of the same name conflict, and the installed one fails to load. Use one route.</li><li><strong>Split setups.</strong> With the desktop app on Windows and the CLI in WSL, the app keeps its own settings folder. Project-level plugin settings of a WSL session cannot be changed in the app, so install from a terminal inside WSL. The app showed no add-marketplace option in the version used; the CLI route worked.</li><li><strong>Evidence left in scratch directories.</strong> Prototype code and scripts behind figures were found only in session scratch folders. Save one-off scripts next to their report, keep prototypes that patch library code as a pushed branch or tag in the library repository, and keep reusable checks as development tools in the library repository.</li><li><strong>A recommendation recorded as a decision.</strong> An early draft listed an unanswered recommendation as decided. Decisions carry a status (decided, recommended, rejected) and who decided.</li><li><strong>Public repository hygiene.</strong> Reports and thread files are public: no local paths, logs, tracebacks, personal names or data of a private study. The builder warns about local and scratch paths in thread files and reports.</li><li><strong>Concurrent writers.</strong> The scheduled workflow commits generated files, so a local answer commit can meet a rejected push. Pull with rebase before pushing.</li></ul>
+<h2>The minimal kit for another project</h2>
+<ol><li>A repository that publishes static pages (GitHub Pages), with one folder per report and <code>summary.md</code> frontmatter (title, description, kind, topic, project, date; for pull requests also the number and branch).</li><li>A thread file per issue tree and a stdlib-only builder that queries GitHub once per repository and writes the overview, component, timeline, release, decision and thread pages, a digest and a machine-readable list of open items.</li><li>Ids for pending items, a recommendation and a default for each, and a brief that makes the item executable by someone with no other context.</li><li>An answer script that records an answer and commits it.</li><li>A working-rules file in the repository, referenced by every brief.</li><li>The scheduled workflow that rebuilds the pages, with the thread step allowed to fail.</li><li>Optionally the pane mod, installed per project, with a scope guard.</li></ol>
+<p>Start with the overview, one real thread page and the decision list, judge them on real data, and add the rest when they prove their worth.</p>
+<h2>Not verified</h2>
+<ul><li>The GitHub-comment answer route does not exist yet.</li><li>The pane was judged by the reviewer in the desktop app only; its layout could not be screenshotted in this work.</li><li>The token cost of the coordinator workflow was reasoned, not measured.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
