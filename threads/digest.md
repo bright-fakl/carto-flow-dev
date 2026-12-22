@@ -8,7 +8,7 @@ Reply with ids in any chat or session, several per message: `D-3 yes`, `D-4 no, 
 Record an answer in the repository with `python3 scripts/answer.py D-3 yes "comment"` (carto-flow-dev), then push.
 Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 
-## Needs attention (3)
+## Needs attention (2)
 
 - D-3: in progress by coordinator session; PR 3 agent started for 8 h without a result. Fix: `python3 scripts/answer.py --release D-3`
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
