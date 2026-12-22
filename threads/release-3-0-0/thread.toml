@@ -92,7 +92,8 @@ Measured on main, mean bearing error / neighbor pairs touching (US states withou
 - gate as documented, 2.5 radius sums: 14.1 / 57%, 10.0 / 68%, 17.0 / 54%
 - gate 0.25 radius sums: 16.0 / 57%, 11.4 / 68%, 18.3 / 56%
 The force itself matters: without it the errors are 26.0, 25.0 and 35.9 degrees. topology_weight (0 to 1, default 1) sets its strength. With the default weight no neighbor pair ends more than 2.5 radius sums apart on these maps.
-Not measured: sphere layouts, maps with widely separated groups.
+Cases built to leave neighbors far apart (US states with lognormal values, sigma 2 and 3, three seeds each; up to 19% of neighbor pairs end beyond 2.5 radius sums), mean over these, the population map and the world, error / touching: no gate 19.7 / 45.6%, gate 2.5 20.1 / 46.9%, gate 0.5 22.2 / 47.8%, no gate with topology_weight 0.75 21.2 / 47.9%, 0.5 22.7 / 48.4%. The gate trades direction for contact like a lower weight does.
+Not measured: sphere layouts.
 Removal changes results slightly, most on Europe (9.4 to 11.1 degrees).
 '''
 default = "Do nothing until the reviewer answers."
