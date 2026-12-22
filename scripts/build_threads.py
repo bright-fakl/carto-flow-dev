@@ -279,6 +279,7 @@ class Item:
     repo: str
     parent: str = ""  # "issue:355" within the thread
     note: str = ""
+    ignore: bool = False  # an open PR that needs no review task (the build does not ask for one)
     gh: dict = field(default_factory=dict)
 
     @property
@@ -414,6 +415,7 @@ def load_threads(root: Path) -> list[Thread]:
                     repo=entry.get("repo", DEFAULT_REPO),
                     parent=entry.get("parent", ""),
                     note=entry.get("note", ""),
+                    ignore=entry.get("ignore") is True,
                 )
             )
         t = Thread(
@@ -614,6 +616,8 @@ def derive(threads: list[Thread], reports: dict[str, dict], by_pr: dict) -> None
                 t.warnings.append(f"pending {p.get('id')}: ref {ref!r} is not an item of this thread")
             elif item is not None and not item.is_open and item.state != "unknown":
                 p["_closed"] = item.state
+            if re.search(r"\bTODO\b", str(p.get("brief", ""))):
+                t.warnings.append(f"pending {p.get('id')}: the brief still has TODO placeholders; fill them in before the reviewer reads it")
             if not str(p.get("brief", "")).strip():
                 t.warnings.append(f"pending {p.get('id')}: no action brief; a person or agent with no other context cannot act on it")
             if "owner" in p:
@@ -652,6 +656,21 @@ def pr_item(t: Thread, entry: dict) -> Item | None:
         return item
     m = re.search(r"\bPR #?(\d+)", str(entry.get("task") or entry.get("title") or ""))
     return next((i for i in t.items if i.kind == "pr" and m and i.number == int(m.group(1))), None)
+
+
+def has_review_task(t: Thread, item: Item) -> bool:
+    """Whether the thread has a task (open, approved, done, or answered before approvals existed) about the PR ``item``."""
+    for p in t.pending:
+        if str(p.get("id", "")).startswith("T-") and pr_item(t, p) is item:
+            return True
+    for a in t.approvals:
+        if str(a.get("id", "")).startswith("T-") and (a.get("pr") == item.key or pr_item(t, a) is item):
+            return True
+    for n in t.notes:
+        m = re.match(r"^(T-\d+) done \([^)]*\): (.*)$", str(n.get("text", "")), re.DOTALL)
+        if m and pr_item(t, {"id": m.group(1), "task": m.group(2), "ref": n.get("link", "")}) is item:
+            return True
+    return False
 
 
 def settle(threads: list[Thread], now: datetime) -> None:
@@ -727,6 +746,11 @@ def attention(threads: list[Thread], now: datetime) -> list[dict]:
     Stale approvals, pull requests closed without a merge, and questions open longer than ``OPEN_WARN_DAYS``."""
     out: list[dict] = []
     for t in threads:
+        for i in t.items:
+            # an open PR needs a review task; a PR whose state is unknown is not flagged (fail closed)
+            if i.kind == "pr" and i.state in {"open", "draft"} and not i.ignore and not has_review_task(t, i):
+                out.append({"id": i.key, "thread": t.slug, "text": f"PR {i.number} of {t.slug} has no review task",
+                            "fix": f'python3 scripts/answer.py --add-task pr:{i.number}   (or `ignore = true` on the item in threads/{t.slug}/thread.toml)'})
         for a in t.approved:
             pid = a["id"]
             if a["problem"] == "pr-closed":

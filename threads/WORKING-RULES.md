@@ -83,6 +83,11 @@ A thread (`threads/<slug>/thread.toml`) groups the issues, PRs and reports of on
   Ids are never reused. Each carries an action brief: what to do on yes and on no, where the code and evidence are,
   how to reproduce, and the acceptance conditions. A brief must be enough for a person or an agent that has no other
   context.
+- When you open a pull request, add its review task in the same change: put the PR into the thread as an item, then run
+  `python3 scripts/answer.py --add-task pr:N` (optionally with a title). It adds `T-n` with `ref = "pr:N"` and a brief
+  skeleton; replace every TODO line of the brief (repositories, PR, what it does, what to check, CI, what follows the merge).
+  The build lists an open PR without a review task under Needs attention, and warns while the brief still says TODO. A PR
+  that needs no review task has `ignore = true` on its `[[items]]` entry.
 - The reviewer answers with the id: `D-3 yes`, `D-3 no, <comment>`, `T-2 merge`, in any chat or session. Whoever
   receives the answer carries out the brief and records it with `python3 scripts/answer.py D-3 yes "comment"` in this
   repository (see `threads/README.md`): a question moves from `[[pending]]` to `[[decisions]]` with the same id, a date,

@@ -670,3 +670,81 @@ def test_a_pull_that_changes_the_builder_rebuilds_and_commits_the_pages(ans, sy,
     # nothing changed upstream: no new commit
     head = git(work, "rev-parse", "HEAD")
     assert sy.sync(work, offline=True) == "up to date" and git(work, "rev-parse", "HEAD") == head
+
+
+# ---------------------------------------------------------------------------
+# Every open pull request has a review task (the build check and --add-task)
+
+
+def add_item(root: Path, text: str, slug: str = "t") -> None:
+    p = root / "threads" / slug / "thread.toml"
+    body = p.read_text(encoding="utf-8")
+    p.write_text(body.replace("[[pending]]", text + "\n[[pending]]", 1), encoding="utf-8")
+
+
+def flagged(root: Path) -> list[str]:
+    return [x["text"] for x in pjson(root)["attention"] if "no review task" in x["text"]]
+
+
+def test_an_open_pr_without_a_review_task_is_flagged_with_its_fix(ans, world, capsys):
+    work, _, _ = world
+    add_item(work, "[[items]]\npr = 3\n")
+    write_cache(work, {1: pr(), 2: pr(), 3: pr()})
+    result = build(work, "--check")
+    assert result.returncode == 1 and "PR 3 of t has no review task" in result.stdout
+    assert "answer.py --add-task pr:3" in result.stdout
+    build(work)
+    assert flagged(work) == ["PR 3 of t has no review task"]  # PRs 1 and 2 have T-1 and T-3 (by ref and by text)
+    assert "PR 3 of t has no review task" in digest(work)
+    capsys.readouterr()
+    assert ans.main(["--root", str(work), "--offline", "--check"]) == 1
+    assert "PR 3 of t has no review task" in capsys.readouterr().out
+    write_cache(work, {1: pr(), 2: pr(), 3: pr() | {"isDraft": True}})
+    build(work)
+    assert flagged(work) == ["PR 3 of t has no review task"]  # a draft counts
+
+
+def test_no_finding_with_a_task_an_approval_a_done_task_ignore_or_a_closed_unknown_pr(ans, world):
+    work, _, _ = world
+    add_item(work, "[[items]]\npr = 3\nignore = true\n\n[[items]]\npr = 4\n\n[[items]]\npr = 5\n\n[[items]]\npr = 6\n")
+    write_cache(work, {1: pr(), 2: pr(), 3: pr(), 4: pr("MERGED", True), 5: pr("CLOSED")})  # 6: no data
+    build(work)
+    assert flagged(work) == []
+    # answered (approved) and recorded done: still covered
+    run(ans, work, "T-1", "merge")
+    run(ans, work, "--acted", "T-1", "merged by hand", "--force")
+    run(ans, work, "T-3", "merge")
+    build(work)
+    assert flagged(work) == []
+    assert {a["id"]: a["state"] for a in data(work)["approvals"]} == {"T-1": "done", "T-3": "approved"}
+
+
+def test_add_task_makes_a_unique_task_once_with_a_todo_brief_and_the_finding_goes(ans, world, capsys):
+    work, _, _ = world
+    other = work / "threads" / "u"
+    other.mkdir()
+    (other / "thread.toml").write_text(
+        'title = "U"\ncomponents = ["voronoi"]\nupdated = 2026-12-01\n\n[[items]]\npr = 7\n\n[[timeline]]\ndate = 2026-12-01\ntext = "T-9 done (x): y"\n\n[cold]\ndone = ["x"]\nnext = ["y"]\nreproduce = ["z"]\nrisks = ["w"]\n',
+        encoding="utf-8",
+    )
+    add_item(work, "[[items]]\npr = 3\n")
+    write_cache(work, {1: pr(), 2: pr(), 3: pr() | {"title": "Add the thing"}, 7: pr("MERGED", True)})
+    git(work, "add", "-A")
+    git(work, "commit", "-qm", "more")
+    capsys.readouterr()
+    assert run(ans, work, "--add-task", "pr:3") == 0
+    task = next(p for p in data(work)["pending"] if p.get("ref") == "pr:3")
+    assert task["id"] == "T-10"  # T-3 here, T-9 in the other thread
+    assert task["reply"] == "merge" and "Add the thing" in task["task"] and "TODO" in task["brief"]
+    assert flagged(work) == []
+    assert "T-10: the brief still has TODO placeholders" in build(work).stderr
+    assert git(work, "log", "-1", "--format=%s").strip().startswith("task T-10")
+    head = git(work, "rev-parse", "HEAD")
+    capsys.readouterr()
+    assert run(ans, work, "--add-task", "pr:3") == 1  # idempotent: a second call changes nothing
+    assert "already has a task" in capsys.readouterr().err and git(work, "rev-parse", "HEAD") == head
+    assert run(ans, work, "--add-task", "pr:99") == 1 and "not an item of any thread" in capsys.readouterr().err
+    assert run(ans, work, "--add-task", "pr:7") == 1 and "is merged" in capsys.readouterr().err
+    assert run(ans, work, "--add-task", "issue:3") == 1
+    # the task can be answered like any other
+    assert run(ans, work, "T-10", "merge") == 0 and flagged(work) == []

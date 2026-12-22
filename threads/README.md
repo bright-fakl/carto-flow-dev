@@ -30,6 +30,7 @@ reports = ["a-study-page"]           # reports that are no PR's (reports of link
 issue = 355                          # or pr = 373; repo = "bright-fakl/isotile" for another repository
 parent = "issue:355"                 # optional, nests the item in the tree
 note = "short"
+ignore = true                        # optional, for an open PR: it needs no review task (see below)
 ```
 
 ## Add a decision
@@ -197,6 +198,14 @@ An approval is the state between the answer and the action:
   its fix command: approved or in-progress items older than the stale limit, PRs closed without a merge, questions open more than
   14 days (`OPEN_WARN_DAYS`). The build prints them as warnings. `--check` lists these (reading the GitHub cache, writing nothing)
   and also `pending.json` out of date with the thread files and answer commits that are not pushed; exit 1 if any.
+- **Every open PR has a review task.** For each PR item that GitHub reports open (draft or not) the thread must have a task
+  (`T-n`) whose `ref` is `pr:N` (or whose text starts the PR rule: the first `PR N`), open, approved or done; otherwise
+  Needs attention says "PR N of <thread> has no review task". Merged and closed PRs, PRs with unknown state (GitHub not
+  reachable) and items with `ignore = true` are not flagged. `python3 scripts/answer.py --add-task pr:N ["title"]` adds the
+  task: id = next free `T-n` over all thread files, `reply = "merge"`, `ref = "pr:N"`, and a brief skeleton (Repositories, PR,
+  What it does, What to check, CI, On merge) whose placeholders say TODO; the build warns about TODO text in a pending brief
+  until it is filled in. It refuses a PR that already has a task, a merged or closed PR and a PR that is no thread item;
+  it commits like an answer (`--offline`, `--no-commit`, `--push`, `--assistant`).
 - **Fail closed.** If GitHub cannot be read the build uses the cache and says so; an item without data shows "state unknown".
   Nothing flips to done or stale because of missing data. Building twice gives the same files (`THREADS_NOW` fixes the clock for
   tests).

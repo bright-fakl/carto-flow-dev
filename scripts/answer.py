@@ -14,6 +14,7 @@
     python3 scripts/answer.py --note D-3 "merge failed: ..."  # a note on the card of an approved item
     python3 scripts/answer.py --withdraw D-3 "reason"       # reopen the question under the same id (not acted yet)
     python3 scripts/answer.py --check                       # list every out-of-sync state; exit 1 if any
+    python3 scripts/answer.py --add-task pr:387 ["title"]   # a review task for an open PR (skeleton brief with TODOs)
 
 What it does, with targeted text edits (the formatting and comments of the thread file stay as they are):
 
@@ -50,6 +51,10 @@ The recovery commands are idempotent (a second run changes nothing) and print wh
 - ``--note ID "text"`` puts a note on the card (the latest note wins; the history has the older ones).
 - ``--withdraw ID "reason"`` reopens the question under the same id from its original block in git, pushed or not; the
   approval stays in the timeline. Refused when the item is acted or its PR is merged: ask a new question instead.
+- ``--add-task pr:N ["title"]`` appends a review task ``T-n`` (the next free id over all thread files) to the thread that has the
+  PR as an item: ``ref = "pr:N"``, reply ``merge``, and a brief skeleton whose placeholders say TODO (the build warns until they
+  are filled in). It refuses when the PR already has a task (open, approved or done), is unknown to every thread, or is merged or
+  closed. The build lists an open PR with no review task under Needs attention (not for an item with ``ignore = true``).
 - ``--check`` prints every out-of-sync state with its fix and exits 1 if there is any: approved or in-progress items older
   than the stale limit, PRs closed without a merge, open questions older than 14 days, ``pending.json`` out of date with
   the thread files, answer commits not pushed. The first four also appear under "Needs attention" in the pages.
@@ -657,6 +662,61 @@ def withdraw(root: Path, args: argparse.Namespace, pid: str, reason: str) -> int
     return rc
 
 
+def next_task_id(root: Path) -> str:
+    """The next free T-n over every thread file (open, answered, decided, in the timeline): ids are never reused."""
+    top = 0
+    for path in (root / "threads").glob("*/thread.toml"):
+        for m in re.finditer(r"\bT-(\d+)\b", path.read_text(encoding="utf-8")):
+            top = max(top, int(m.group(1)))
+    return f"T-{top + 1}"
+
+
+def add_task(root: Path, args: argparse.Namespace) -> int:
+    """--add-task pr:N ["title"]: a review task with a skeleton brief."""
+    try:
+        if not args.answers or not re.fullmatch(r"pr:\d+", args.answers[0]):
+            raise AnswerError("--add-task: give the PR as pr:N, for example pr:387")
+        ref = args.answers[0]
+        threads = bt.load_threads(root)
+        cache = root / "threads" / bt.CACHE_NAME
+        bt.attach_github(threads, json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {})
+        owners = [(t, i) for t in threads for i in t.items if i.key == ref]
+        if not owners:
+            raise AnswerError(f"{ref} is not an item of any thread; add it to a thread file first")
+        if len(owners) > 1:
+            raise AnswerError(f"{ref} is an item of several threads ({', '.join(t.slug for t, _ in owners)}); add the task by hand")
+        t, item = owners[0]
+        if bt.has_review_task(t, item):
+            raise AnswerError(f"PR {item.number} already has a task in {t.slug}; nothing changed")
+        if item.state in {"merged", "closed"}:
+            raise AnswerError(f"PR {item.number} is {item.state}: it needs no review task")
+        pid = next_task_id(root)
+        title = " ".join(args.answers[1:]).strip() or f"Review PR {item.number}" + (f" ({item.gh['title']})" if item.gh.get("title") else "") + " and merge it."
+        known = f'PR: {item.label}, "{item.gh["title"]}", {item.state}' if item.gh.get("title") else "PR: TODO (number, title, branch, draft or ready)"
+        today = args.date or bt.clock().date().isoformat()
+        block = [
+            "[[pending]]", f"id = {_toml_value(pid)}", f"task = {_toml_value(title)}", 'expect = "Review, then press merge."',
+            'reply = "merge"', f"ref = {_toml_value(ref)}", f"asked = {today}", "brief = " + "'" * 3,
+            "Repositories: TODO (code repository, reports repository)", known + " (TODO: branch and base)",
+            "What it does: TODO (from the PR body)", "What to check: TODO (the figures, tests and numbers a reviewer needs)",
+            "CI: TODO (result; also shown on the page at build time)", f'On "{pid} merge": TODO (merge method, what follows, what not to touch)',
+            "'" * 3,
+        ]
+        path = root / "threads" / t.slug / "thread.toml"
+        lines = path.read_text(encoding="utf-8").split("\n")
+        pend = [b for h, _, b in blocks(lines) if h == "[[pending]]"]
+        anchor = pend[-1] if pend else max((b for _, _, b in blocks(lines)), default=len(lines))
+        _insert_after(lines, anchor, block)
+        text = "\n".join(lines)
+    except AnswerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    rc = rebuild_and_commit(root, args, {path: text}, f"task {pid}: review {ref}", title)
+    if rc == 0:
+        print(f"added {pid} for {ref} in {t.slug}; fill in the TODO lines of its brief")
+    return rc
+
+
 def check_command(root: Path, args: argparse.Namespace) -> int:
     """Every out-of-sync state: the build's findings plus the answer commits that are not pushed."""
     ran = run([sys.executable, str(Path(__file__).resolve().parent / "build_threads.py"), "--root", str(root), "--check"], root, check=False)
@@ -746,7 +806,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-commit", action="store_true", help="edit and rebuild only")
     ap.add_argument("--offline", action="store_true", help="build from threads/.gh-cache.json")
     ap.add_argument("--undo", action="store_true", help="take back the answers of the given ids (not pushed yet)")
-    for mode in ("acted", "start", "release", "note", "withdraw", "check"):
+    for mode in ("acted", "start", "release", "note", "withdraw", "check", "add-task"):
         ap.add_argument(f"--{mode}", dest="mode", action="store_const", const=mode, help=f"approval command: {mode} (see the module text)")
     ap.add_argument("--force", action="store_true", help="--start: take over a claim; --acted: close a PR task without a merge")
     ap.add_argument("--who", default="agent", help="--acted: who did it (default: agent)")
@@ -756,6 +816,8 @@ def main(argv: list[str] | None = None) -> int:
     today = args.date or bt.clock().date().isoformat()
     if args.mode == "check":
         return check_command(root, args)
+    if args.mode == "add-task":
+        return add_task(root, args)
     if args.mode:
         return approval_command(root, args)
     if not args.answers:
