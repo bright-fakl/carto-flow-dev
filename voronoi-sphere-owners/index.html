@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #388: Voronoi on the sphere - pruned owner search</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #388: Voronoi on the sphere - pruned owner search</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/388">https://github.com/bright-fakl/carto-flow/pull/388</a></dd>
+<dt>Branch</dt><dd>perf/voronoi-sphere-owners</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-22</dd>
+<dt>Before</dt><dd>origin/main @ cc6a268</dd>
+<dt>After</dt><dd>perf/voronoi-sphere-owners @ d74fac4</dd>
+<dt>Inputs</dt><dd>Natural Earth countries with a population (177) with and without premorph, 100 and 50 random countries, Europe, Africa, the 12 largest, continents</dd>
+</dl>
+<p class="desc">The owner search of the relaxation tests only the generators that can reach a group of nearby samples; the bound is exact, so the owners and the results are identical. Profile before, run time and evaluation counts before and after.</p>
+<p>Issue 385, PR 3 (decision D-3 of the voronoi-sphere thread). Study: <code>sphere-area-kernel-study</code>; PR 2: <code>voronoi-sphere-kernel</code>. The results are identical, so there is no before/after figure.</p>
+<h2>What changed</h2>
+<ul><li><code>_sphere_kernels.py</code>: <code>sample_blocks</code> groups the samples once per run by 6 degree cells of longitude and latitude and returns, per group, its middle and an angle around it that holds it. <code>owners</code> takes these groups: per group it keeps only the generators that can own a sample there, then finds the owner of each sample among them as before (first of equal values).</li><li><code>sphere.py</code>: <code>_owners</code> takes the groups; the relaxation computes them once.</li><li>The bound: with <code>c</code> a scaled generator (<code>|c| = exp(offset / 2)</code>), <code>u</code> the middle and <code>r</code> the angle of a group, every sample <code>s</code> of the group has <code>s.c</code> between <code>|c| cos(angle(u, c) + r)</code> and <code>|c| cos(max(angle(u, c) - r, 0))</code>. A generator whose upper value is below the largest lower value of any generator cannot own a sample of the group. The bound is exact; <code>r</code> carries 1e-9 rad for rounding. There is no tolerance in the result and no special case (poles, longitude 180, a single generator and zero-size groups follow from the formulas).</li><li>Planar code is unchanged: a hash of the cells of two flat runs (South America in EPSG:3857, default and <code>premorph=False</code>) is identical before and after.</li></ul>
+<h2>Evidence</h2>
+<h3>Profile before (origin/main, 2 threads)</h3>
+<p><code>_owners</code> is 630 calls, 92 697 samples for the 177 countries. Times are the minimum of 3 runs in one process; the total includes the flow morph for <code>premorph</code>.</p>
+<table>
+<tr><th>input</th><th>run</th><th><code>_owners</code></th><th>share of the run</th></tr>
+<tr><td>177, no premorph</td><td>9.55 s</td><td>4.70 s</td><td>49 %</td></tr>
+<tr><td>177, premorph</td><td>11.47 s</td><td>4.99 s</td><td>44 %</td></tr>
+<tr><td>100 random</td><td>6.05 s</td><td>1.51 s</td><td>25 %</td></tr>
+<tr><td>50 random</td><td>3.05 s</td><td>0.44 s</td><td>14 %</td></tr>
+<tr><td>Africa</td><td>2.25 s</td><td>1.14 s</td><td>51 %</td></tr>
+<tr><td>Europe</td><td>0.77 s</td><td>0.28 s</td><td>36 %</td></tr>
+<tr><td>12 largest</td><td>0.99 s</td><td>0.16 s</td><td>16 %</td></tr>
+<tr><td>continents</td><td>1.21 s</td><td>0.15 s</td><td>12 %</td></tr>
+</table>
+<p>Under cProfile the 177 run without premorph spends 4.25 of 9.9 s in <code>_owners</code> (43 %); with premorph 4.7 of 16.7 s (28 %, the profile slows the morph). The rest is the exact solve (<code>areas</code>, 3 to 4 s).</p>
+<h3>Time and evaluations, before and after</h3>
+<p>Same machine, each side in its own process, the two sides running at the same time with 2 threads each; minimum of 3 runs. <code>areas</code> is the number of calls of <code>_Land.areas</code> (full and single-cell evaluations), <code>owners</code> the number of owner searches.</p>
+<table>
+<tr><th>input</th><th>n</th><th>run before</th><th>run after</th><th><code>_owners</code> before</th><th><code>_owners</code> after</th><th>areas before / after</th><th>owners before / after</th><th>max / mean error (both)</th></tr>
+<tr><td>177, no premorph</td><td>177</td><td>9.55 s</td><td>5.50 s</td><td>4.70 s</td><td>0.64 s</td><td>20 585 / 20 585</td><td>630 / 630</td><td>0.217 / 0.0232</td></tr>
+<tr><td>177, premorph</td><td>177</td><td>11.47 s</td><td>7.07 s</td><td>4.99 s</td><td>0.51 s</td><td>9 623 / 9 623</td><td>630 / 630</td><td>0.130 / 0.0033</td></tr>
+<tr><td>100 random</td><td>100</td><td>6.05 s</td><td>4.79 s</td><td>1.51 s</td><td>0.26 s</td><td>30 802 / 30 802</td><td>630 / 630</td><td>0.069 / 0.0055</td></tr>
+<tr><td>50 random</td><td>50</td><td>3.05 s</td><td>2.66 s</td><td>0.44 s</td><td>0.11 s</td><td>15 979 / 15 979</td><td>630 / 630</td><td>0.248 / 0.0440</td></tr>
+<tr><td>Europe</td><td>39</td><td>0.77 s</td><td>0.68 s</td><td>0.28 s</td><td>0.11 s</td><td>57 / 57</td><td>630 / 630</td><td>0.235 / 0.0397</td></tr>
+<tr><td>Africa</td><td>51</td><td>2.25 s</td><td>1.42 s</td><td>1.14 s</td><td>0.31 s</td><td>5 / 5</td><td>630 / 630</td><td>0.163 / 0.0142</td></tr>
+<tr><td>12 largest</td><td>12</td><td>0.99 s</td><td>1.09 s</td><td>0.16 s</td><td>0.10 s</td><td>1 091 / 1 091</td><td>630 / 630</td><td>0.083 / 0.0212</td></tr>
+<tr><td>continents</td><td>6</td><td>1.21 s</td><td>1.39 s</td><td>0.15 s</td><td>0.23 s</td><td>14 / 14</td><td>630 / 630</td><td>666 / 117.9 (infeasible weights, same before)</td></tr>
+</table>
+<p>The owner search is 7 to 10 times faster on the 177 countries, 2 to 6 times on 40 to 100 regions. With 12 or fewer regions there is little to prune and the groups cost as much as they save; the differences in the run time of the small inputs (0.1 to 0.2 s either way) are within the run-to-run noise of this machine.</p>
+<h3>Identical results</h3>
+<p>Area errors per region, positions of the generators and the convergence history, before against after, for all eight inputs: maximum difference 0.0 (bit-identical). Evaluation counts identical (table).</p>
+<h3>Tests</h3>
+<ul><li><code>tests/test_voronoi_sphere.py</code>: the pruned search equals the brute-force argmax (<code>array_equal</code>) for 3 sample sets (random, the seam at longitude 180 with both poles, one pole) times 8 generator sets (random weights, weights at plus and minus 12 (cells near the limit of empty), equal weights, duplicate generators (exact ties), poles and the seam, a single generator, two generators, a generator that owns nothing) with group sizes of 6 degrees, 0.5 degrees and the whole sphere; a dense cover of the earth. With the bound loosened by 5 % of the generator size, 20 of these 25 tests fail.</li><li>All voronoi tests: 220 passed; mypy and pre-commit clean.</li></ul>
+<h2>Representative code</h2>
+<pre><code>for j in range(len(scaled)):
+    c = centers[g] . scaled[j] / size[j]            # cosine of the angle to the middle of the group
+    s = math.sqrt(1.0 - c * c)
+    upper[j] = size[j] * (c * cos_r + s * sin_r if c &lt;= cos_r else 1.0)
+    floor = max(floor, size[j] * (c * cos_r - s * sin_r if c &gt;= -cos_r else -1.0))
+near = np.flatnonzero(upper &gt;= floor)               # the generators that can own a sample of the group</code></pre>
+<h2>As built</h2>
+<ul><li>About 45 lines in <code>_sphere_kernels.py</code> (compiled, parallel over the groups) and 3 in <code>sphere.py</code>; the numpy grouping runs once per solve (about 0.01 s for 92 697 samples).</li><li>A group is a 6 degree cell; a polar group is a thin slice of the cap. Any group size gives the same owners; the size only sets the speed. One owner search of the 177-country samples with random generators and weights takes 3.7, 1.9, 0.7 and 0.4 ms with cells of 2, 3, 6 and 12 degrees (bound step against samples tested); 6 degrees was chosen without trying other sizes in full runs.</li><li>Not verified: CI beyond the local run; the 3 to 10 times of the study estimate holds for the owner search (7 to 10 times at 177), not for the run (1.5 to 1.7 times at 177).</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
