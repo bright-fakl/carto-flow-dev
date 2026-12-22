@@ -3,7 +3,7 @@ summary = "Completeness and accuracy of the documentation against the implementa
 components = ["docs", "release"]
 type = "audit"
 release = "3.0.0"
-updated = 2026-12-14
+updated = 2026-12-22
 
 [[tasks]]
 text = "Every public function, class, option and layout documented; signatures and defaults match."
@@ -11,4 +11,8 @@ done = false
 
 [[tasks]]
 text = "Examples and notebooks run; how-tos, explanations and reference agree with the code; CHANGELOG and migration guide agree."
+done = false
+
+[[tasks]]
+text = "Remove the leftover .ipynb_checkpoints folders under docs/ (untracked, local cleanup)."
 done = false
