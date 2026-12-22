@@ -36,7 +36,7 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): PR 2 must leave the Falkland-cell stall no worse than the current code on the test ladder.
 - Missing: no action recorded
 
-## Waiting for you (3)
+## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
@@ -53,11 +53,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review; once T-2 is done, say 'T-3 merge'.
 - After: T-2
 - Brief (start; full text on the thread page): PR: carto-flow #386, "feat: pre_morph for the tile layout on the sphere", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Repor... What it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection="sphere") with the tile counts as values and gives the layout its targets, outlines an...
-
-**voronoi** (1 open)
-
-### D-5 (recommended, not yet decided): Leave prescale_components as it is in PR 375 (not removed, not deprecated) and keep the tighter internal tolerance.
-- Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
 
 ## Threads
 
