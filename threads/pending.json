@@ -305,11 +305,11 @@
     "ref": "pr:382",
     "url": "https://github.com/bright-fakl/carto-flow/pull/382",
     "label": "#382",
-    "state": "open",
-    "ci": "pass"
+    "state": "merged",
+    "ci": ""
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
-   "stale": false,
+   "stale": true,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #382, \"fix: Voronoi cells of tiny regions on the sphere reach their areas (#376)\", branch fix/voronoi-sphere-tiny-regions into main; it says \"Fixes #376\". Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-tiny-regions/ . CI and size are shown on this page (read at build time).\nWhat it does (PR body): solves the sphere cell areas as an ascent on the concave dual (Levenberg-Marquardt steps, one-cell fits for cells off their target, offsets bounded by 8) and shares the ascent code and acceptance rule with the flat solve in voronoi_cartogram/_dual.py. 177 countries with premorph: mean 0.004 % and max 0.22 % error against 178 % and 23 282 % before, no cell above 10 % (21 before).\nWhat to review: the report figures (world before/after, error against target size); flat results change slightly, within area_error_tol (GDP 0.6 % against 0.05 %, random outlines 0.95 % against 0.59 %, tolerance 1 %); run time about 30 s for 177 countries with premorph (accepted, decision in this thread); the \"Not covered\" list of the PR body.\nReproduce: from carto_flow.data import load_world; world = load_world(); world = world[world.pop_est > 0].reset_index(drop=True); create_voronoi_cartogram(world, weights=\"pop_est\", projection=\"sphere\", premorph=True).\nOn \"T-1 merge\": merge PR 382 (the merge method follows the history of the repository; not recorded here). Merging closes issue 376 through \"Fixes #376\". Afterwards: move T-1 to the decisions of this thread (status decided, date, by), and any work on issue 385 starts from origin/main (see D-1 to D-4). Do not merge anything else.\nIf unanswered: do nothing."
   },
   {
@@ -547,7 +547,7 @@
     "D-4",
     "T-1"
    ],
-   "stale": false
+   "stale": true
   }
  ]
 }
