@@ -31,10 +31,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: no action recorded
 - Note: waits for PR 2 of issue 385 (kernel, in progress) to be merged; the third PR (owner search pruning) starts after that
 
-### D-4 (approved, yes under 1 h ago): 385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?
+### D-4 (in-progress, yes under 1 h ago): 385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
 - Action to take (recorded when approved): PR 2 must leave the Falkland-cell stall no worse than the current code on the test ladder.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator session; condition passed to the kernel PR agent
 
 ## Waiting for you (2)
 
