@@ -70,6 +70,37 @@ export const isProjectDir = (
   )
 }
 
+/** The same sentence as the web pages' legend (scripts/build_threads.py). */
+const ORDER_RULE =
+  'Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.'
+
+const kindLabel = (one: Item): string =>
+  one.kind === 'task' ? 'Task' : one.recommended_only ? 'Recommended' : 'Decision'
+
+const kindColor = (one: Item): 'success' | 'warning' | 'permission' =>
+  one.kind === 'task' ? 'success' : one.recommended_only ? 'warning' : 'permission'
+
+/**
+ * The items grouped by primary component. The builder already ordered the
+ * items and so the groups: a group is where its first item is.
+ */
+export const componentGroups = (
+  items: Item[],
+): { name: string; items: Item[] }[] => {
+  const groups: { name: string; items: Item[] }[] = []
+  for (const one of items) {
+    const name = one.component || 'other'
+    const group = groups.find(g => g.name === name)
+    if (group === undefined) {
+      groups.push({ name, items: [one] })
+    } else {
+      group.items.push(one)
+    }
+  }
+
+  return groups
+}
+
 const counts = (pending: Pending) => {
   const tasks = pending.items.filter(one => one.kind === 'task').length
 
@@ -354,12 +385,28 @@ export const register: Register = (on, options) => {
       const isOpen = open.includes(one.id)
       const isAsking = asking.includes(one.id)
       const yes = one.kind === 'task' ? one.reply || 'done' : 'yes'
+      const tone = kindColor(one)
+      const waits = one.waits ?? []
 
       return (
-        <Box key={`card:${one.id}`} flexDirection="column" gap={0}>
-          <Text bold>
-            {one.id} {one.title}
-          </Text>
+        <Box
+          key={`card:${one.id}`}
+          flexDirection="column"
+          gap={0}
+          borderStyle="round"
+          borderColor={tone}
+          paddingX={1}
+        >
+          <Box gap={1}>
+            <Text bold color={tone}>
+              {kindLabel(one)}
+            </Text>
+            <Text bold>{one.id}</Text>
+            {(one.unblocks ?? 0) > 0 && (
+              <Text dimColor>unblocks {one.unblocks}</Text>
+            )}
+          </Box>
+          <Text bold>{one.title}</Text>
           {one.stale && (
             <Text color="warning">
               The linked item is closed: resolve this entry.
@@ -372,7 +419,12 @@ export const register: Register = (on, options) => {
             <Text>Expected: {one.expect}</Text>
           )}
           {one.blocked && (
-            <Text color="warning">Blocked until {one.after} is done.</Text>
+            <Text color="warning">Blocked until {waits.join(', ') || one.after} is done.</Text>
+          )}
+          {!one.blocked && waits.length > 0 && (
+            <Text dimColor>
+              Can be answered now; work starts after {waits.join(', ')}.
+            </Text>
           )}
           {one.on_yes !== '' && (
             <Text dimColor>
@@ -392,7 +444,28 @@ export const register: Register = (on, options) => {
             )}
             <Link href={one.thread_url} label="thread page" />
           </Box>
-          <Box gap={1}>
+          {note(one.id)}
+          {isOpen && (
+            <Box flexDirection="column">
+              <Text>{one.brief || 'No brief recorded.'}</Text>
+            </Box>
+          )}
+          {isAsking && (
+            <Box gap={1}>
+              <Input
+                key={`reason:${one.id}`}
+                label="No, because:"
+                placeholder="reason (Enter records No; empty is fine)"
+                value={draft[one.id] ?? ''}
+                submitLabel="record No"
+                onInput={value =>
+                  update($, drafts, list => ({ ...list, [one.id]: value }))
+                }
+                onSubmit={value => answer($, cfg, one, 'no', value)}
+              />
+            </Box>
+          )}
+          <Box gap={1} justifyContent="flex-end">
             <Button
               key={`yes:${one.id}`}
               label={one.kind === 'task' ? `Done (${yes})` : 'Yes'}
@@ -417,50 +490,26 @@ export const register: Register = (on, options) => {
               onPress={() => update($, expanded, list => toggle(list, one.id))}
             />
           </Box>
-          {isAsking && (
-            <Box gap={1}>
-              <Input
-                key={`reason:${one.id}`}
-                label="No, because:"
-                placeholder="reason (Enter records No; empty is fine)"
-                value={draft[one.id] ?? ''}
-                submitLabel="record No"
-                onInput={value =>
-                  update($, drafts, list => ({ ...list, [one.id]: value }))
-                }
-                onSubmit={value => answer($, cfg, one, 'no', value)}
-              />
-            </Box>
-          )}
-          {note(one.id)}
-          {isOpen && (
-            <Box flexDirection="column">
-              <Text>{one.brief || 'No brief recorded.'}</Text>
-            </Box>
-          )}
         </Box>
       )
     }
 
-    const groups = pending.threads
-      .map(thread => ({
-        thread,
-        items: pending.items.filter(one => one.thread === thread.slug),
-      }))
-      .filter(group => group.items.length > 0)
+    const groups = componentGroups(pending.items)
 
     return (
       <Box flexDirection="column" gap={1}>
         {header}
         {pushRow}
+        <Text dimColor>
+          Decision (yes or no), Recommended (proposed, not decided), Task (do it, then reply). {ORDER_RULE}
+        </Text>
         {groups.length === 0 && (
           <Text dimColor>No open decisions or tasks.</Text>
         )}
         {groups.map(group => (
-          <Box key={`thread:${group.thread.slug}`} flexDirection="column" gap={1}>
+          <Box key={`component:${group.name}`} flexDirection="column" gap={1}>
             <Text bold color="suggestion">
-              {group.thread.title} ({group.thread.status_label}
-              {group.thread.stale ? ', changed since last update' : ''})
+              {group.name} ({group.items.length} open)
             </Text>
             {group.items.map(card)}
           </Box>

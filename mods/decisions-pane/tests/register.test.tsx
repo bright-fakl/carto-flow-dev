@@ -24,6 +24,11 @@ const PANE = {
 const item = (fields: Partial<Item>): Item => ({
   id: 'D-1',
   kind: 'question',
+  rank: 1,
+  component: 'flow',
+  components: ['flow'],
+  unblocks: 0,
+  waits: [],
   recommended_only: false,
   thread: 'demo',
   thread_title: 'Demo thread',
@@ -67,6 +72,7 @@ const pending = (items: Item[]): Pending => ({
       status: 'waiting',
       status_label: 'Waiting for you',
       components: [],
+      component: 'flow',
       open: items.map(one => one.id),
       stale: false,
     },
@@ -179,9 +185,9 @@ test('active inside the project: command, status line and cards', { options: OPT
   expect(seen.statuses.at(-1)).toBe('1 decision, 1 task')
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    expect(await ui.find({ type: 'Text', text: /D-1 Build the kernel/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /Build the kernel/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Recommendation: Yes/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /Demo thread/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /flow \(2 open\)/ })).toBeDefined()
     expect(await ui.find({ key: 'yes:T-1' })).toBeDefined()
     await ui.unmount()
   }
@@ -204,8 +210,8 @@ test('Yes runs answer.py; the card goes when the JSON no longer lists it', { opt
     '/data/dev',
     'D-1 yes',
   ])
-  expect(await ui.find({ type: 'Text', text: /D-1 Build the kernel/ })).toBeUndefined()
-  expect(await ui.find({ type: 'Text', text: /T-1 Review/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Build the kernel/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /Review PR 5/ })).toBeDefined()
   expect(seen.statuses.at(-1)).toBe('0 decisions, 1 task')
   await ui.unmount()
 })
@@ -235,7 +241,7 @@ test('a failing script shows its error on the card and keeps the card', { option
   await ui.press({ key: 'yes:D-1' })
 
   expect(await ui.find({ type: 'Text', text: /error: D-1 is unknown/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /D-1 Build the kernel/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Build the kernel/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -295,4 +301,53 @@ test('/carto-decisions opens the pane and answers with one line', { options: OPT
   })
 
   expect(ran.text).toBe('Decisions pane opened: 1 decision, 1 task open.')
+})
+
+test('cards are grouped by component, in the order of the data, with kind labels and buttons inside the card', { options: OPTIONS }, async ($, on) => {
+  const items = [
+    item({ id: 'D-2', component: 'flow', rank: 1, unblocks: 1 }),
+    item({ id: 'D-9', component: 'flow', rank: 2, recommended_only: true }),
+    item({ ...T1, id: 'T-1', component: 'flow', rank: 3 }),
+    item({ ...T1, id: 'T-2', component: 'sphere', rank: 4, blocked: true, waits: ['T-1'], after: 'T-1' }),
+    item({ id: 'D-3', component: 'sphere', rank: 5, waits: ['T-1'] }),
+  ]
+  const seen = engine(on, { json: JSON.stringify(pending(items)), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  expect(seen.registered).toEqual(['carto-decisions'])
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    const words = (await ui.findAll({ type: 'Text' }))
+      .map(one => one.text)
+      .filter(text => /^(Decision|Task|Recommended|D-\d|T-\d|\w+ \(\d open\))$/.test(text))
+    expect(words).toEqual([
+      'flow (3 open)',
+      'Decision', 'D-2',
+      'Recommended', 'D-9',
+      'Task', 'T-1',
+      'sphere (2 open)',
+      'Task', 'T-2',
+      'Decision', 'D-3',
+    ])
+    expect(await ui.find({ type: 'Text', text: /unblocks 1/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /Blocked until T-1/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /Can be answered now; work starts after T-1/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /Ordered by component/ })).toBeDefined()
+    // decisions get Yes and No, a task its own reply word
+    expect(await ui.find({ key: 'no:D-2' })).toBeDefined()
+    expect(await ui.find({ key: 'no:T-1' })).toBeUndefined()
+    expect((await ui.find({ key: 'yes:T-1' }))?.text).toBe('Done (merge)')
+    await ui.unmount()
+  }
+})
+
+test('the card is a bordered box in the colour of its kind, and the buttons are its last row', { options: OPTIONS }, async ($, on) => {
+  engine(on, { json: JSON.stringify(pending([D1, T1])), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const cards = JSON.stringify(await ui.drawn())
+  expect(cards).toContain('"borderColor":"permission"')
+  expect(cards).toContain('"borderColor":"success"')
+  expect(cards.indexOf('"key":"discuss:D-1"')).toBeLessThan(cards.indexOf('"key":"card:T-1"'))
+  await ui.unmount()
 })

@@ -94,6 +94,7 @@ link = "pr:382"
 
 [[pending]]
 id = "D-1"
+after = "T-1"
 short = "Yes. PR 2 takes the 177 countries from 35 s to about 12 s; PR 1 is worth about 3 %."
 question = "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?"
 recommendation = "Yes. PR 1 gains about 3 % of the 177 run and its value is inside PR 2. PR 2 takes the 177 countries from 35 s to about 12 s; nothing changes below about 100 regions."
@@ -126,6 +127,7 @@ asked = 2026-12-21
 
 [[pending]]
 id = "D-2"
+after = "T-1"
 short = "Yes. The kernel is exact; 0.1 degrees costs no extra time."
 question = "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?"
 recommendation = "Yes. The kernel is exact; at 0.1 degrees the polygon's own area agrees with it to 2e-6 (p95) instead of 1e-4, for 1.75 times the vertices and no extra time. Keeping shapely's measure needs a polish pass that takes back about a third of the gain, on the less accurate measure."
@@ -153,6 +155,7 @@ asked = 2026-12-21
 
 [[pending]]
 id = "D-3"
+after = "T-1"
 short = "Yes, after PR 2: about 50 lines, 3 to 10 times on a 30 to 50 % step."
 question = "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?"
 recommendation = "Yes, after PR 2: about 50 lines, 3 to 10 times on a step that is 30 to 50 % of the 177 run once the kernel is in."
@@ -180,6 +183,7 @@ asked = 2026-12-21
 
 [[pending]]
 id = "D-4"
+after = "T-1"
 short = "Yes: 1.41 % against 0.08 % now is the case to beat."
 question = "385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?"
 recommendation = "Yes. With the kernel one input (100 random countries, no premorph) stops with that cell at 1.41 % against 0.08 % now; the area curves agree, so it is the solver's fit tolerance and stall rule."

@@ -20,6 +20,8 @@ components = ["voronoi", "sphere"]   # flow voronoi proportional symbol-centroid
                                      # symbol-mosaic compaction geo-utils sphere docs tooling release
 type = "fix"                         # feature fix study audit docs
 release = "3.0.0"                    # 3.0.0 later unassigned
+priority = 1                         # optional; lower comes first; set it only where the reviewer asks
+after = "other-thread"               # optional; this thread's items wait for an id or a thread slug
 updated = 2026-12-21                 # bump it when you have checked the page
 related = ["other-thread"]           # optional; also parent = "slug"
 reports = ["a-study-page"]           # reports that are no PR's (reports of linked PRs are found by PR number)
@@ -88,6 +90,27 @@ asked = 2026-12-21
 answer and the rules link: it is the first thing a fresh session reads. The build warns if it exceeds about 6000 tokens.
 
 A task for a PR shows the PR link, its state, the CI result and the report link, all read at build time.
+
+### Order of the open items
+
+Open items are shown in one order on the overview, the thread pages, `digest.md`, `pending.json` and the Decisions pane:
+**ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.** The overview and the thread pages state this in the legend above the cards.
+
+- A component is the first entry of a thread's `components` (the primary one; the others are shown as small tags).
+- Components: (1) a thread's integer `priority` (lowest of its threads for a component; unset sorts last) overrides the rest;
+  (2) a component with at least one actionable item comes before one whose items are all blocked;
+  (3) then the component whose items have the most open items depending on them, directly or indirectly (`after`);
+  (4) then the one with the oldest open item; (5) then alphabetical.
+- Items in a component: decisions (D-n), then recommended-not-decided items, then tasks (T-n); blocked tasks last; each by the date asked (oldest first), then id.
+- `after` on an item or thread names an open id or a thread slug. A task with an open `after` is blocked. A question with an open `after` stays answerable ("can be answered now; work starts after T-1"). A blocked item shows its "after" note, a blocking one "unblocks N".
+- `pending.json` carries `rank`, `component`, `components`, `unblocks` and `waits` per item; the pane groups by `component` and needs no sorting of its own.
+
+```toml
+[[pending]]
+id = "D-3"
+question = "..."
+after = "T-1"                        # the work starts after T-1 is done; the question can be answered now
+```
 
 ### The action brief
 

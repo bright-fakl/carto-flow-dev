@@ -12,6 +12,13 @@ you need is not in a page, a PR, an issue or a report, treat it as not recorded 
 - Whoever does the work (person or agent) proposes, implements, tests and reports. A recommendation is not a
   decision: it stays marked "recommended" in the thread file until the reviewer decides.
 
+## Open items in the thread files
+
+- Put the primary component first in a thread's `components`; the display groups by it.
+- Set `after` on a pending item when it depends on another open item or thread (an id or a thread slug); a task waits, a question stays answerable.
+- Never set `priority` on a thread unless the reviewer asked for it.
+- The order rule is in `threads/README.md`; do not order items by hand in the thread file.
+
 ## Code
 
 - Find the root cause. No workarounds, tricks or patches that only suit the data in the issue, and no special

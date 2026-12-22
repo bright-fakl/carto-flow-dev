@@ -3,6 +3,11 @@ export type Link = { ref: string; url: string; label: string; state: string; ci:
 export type Item = {
   id: string
   kind: 'question' | 'task'
+  rank: number
+  component: string
+  components: string[]
+  unblocks: number
+  waits: string[]
   recommended_only: boolean
   thread: string
   thread_title: string
@@ -29,6 +34,7 @@ export type ThreadRow = {
   status: string
   status_label: string
   components: string[]
+  component: string
   open: string[]
   stale: boolean
 }
