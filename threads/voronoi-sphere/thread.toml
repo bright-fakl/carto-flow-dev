@@ -92,15 +92,15 @@ text = "Run time of about 30 s for the 177 countries with premorph is accepted f
 reason = "Main takes 20 s but misses by up to 23 000 %. A faster solve is the subject of issue 385. The premorph test takes 3 to 5 s instead of 13 s on main."
 link = "pr:382"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-22
 id = "D-1"
-after = "T-1"
-short = "Yes. PR 2 takes the 177 countries from 35 s to about 12 s; PR 1 is worth about 3 %."
+status = "decided"
+by = "reviewer"
+text = "Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped."
+reason = "no comment given"
 question = "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?"
 recommendation = "Yes. PR 1 gains about 3 % of the 177 run and its value is inside PR 2. PR 2 takes the 177 countries from 35 s to about 12 s; nothing changes below about 100 regions."
-default = "Do nothing until the reviewer answers."
-on_yes = "Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped."
-on_no = "Build PR 1 (cleanups in _cells); whether PR 2 follows or is delayed is given in the reviewer's comment."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).
 Issue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.
@@ -122,8 +122,7 @@ On yes: implement PR 2 only, as in the study, follow-up section D "PR 2: the ker
 On no: build PR 1 (cleanups in _cells, about 25 lines in sphere.py plus one test: get_parts(land) and the STRtree built once, the cell built as one polygon; results unchanged to 1e-12; study value about 3 % of the 177 run). Whether PR 2 follows or is delayed is given in the reviewer's comment; if it is not, ask.
 If unanswered: do nothing.
 '''
-ref = "issue:385"
-asked = 2026-12-21
+link = "issue:385"
 
 [[pending]]
 id = "D-2"
