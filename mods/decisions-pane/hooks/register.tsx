@@ -1270,7 +1270,10 @@ export const register: Register = (on, options) => {
         <Box flexDirection="column">
           <Box gap={1}>
             <Text>
-              {ahead} recorded answer{ahead === 1 ? '' : 's'} not pushed
+              {ahead} commit{ahead === 1 ? '' : 's'} not pushed
+              {recorded.length > 0
+                ? ` (${recorded.length} answer${recorded.length === 1 ? '' : 's'})`
+                : ''}
             </Text>
             <Button key="push" label="Push" onPress={() => push($, cfg)} />
           </Box>
