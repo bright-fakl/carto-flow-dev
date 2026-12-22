@@ -66,11 +66,31 @@ text = "morph_pieces warns on both domains when the pre-morph does not converge 
 reason = "The layout then takes its targets from shapes that are off; the message names MorphOptions(n_iter=...). Plane and sphere share one function with the same defaults (n_iter=100)."
 link = "pr:386"
 
+[[decisions]]
+date = 2026-12-21
+id = "D-6"
+status = "decided"
+by = "reviewer"
+text = "Merge PR 384 first, then rebase PR 386."
+reason = "Both touch _on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options, so the first to merge leaves a small rebase in the other. The merge of 384 follows its review (T-2)."
+link = "pr:384"
+
 [[pending]]
-id = "384-before-386"
-short = "Yes. Both touch the same lines, so one small rebase."
-question = "Merge PR 384 first, then rebase PR 386?"
-recommendation = "Yes. Both touch _on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options, so the first to merge leaves a small rebase in the other."
-default = "384 first, once reviewed (decided)"
+id = "T-2"
+task = "Review PR 384 (components, coast term, orientation) and merge it."
+expect = "Review, then say 'T-2 merge'."
+reply = "merge"
+owner = "reviewer"
+on_yes = "PR 384 is merged, then the assistant rebases PR 386 onto main."
 ref = "pr:384"
+asked = 2026-12-21
+
+[[pending]]
+id = "T-3"
+task = "Review PR 386 (pre_morph) and merge it after PR 384."
+expect = "Review; once T-2 is done, say 'T-3 merge'."
+reply = "merge"
+owner = "reviewer"
+after = "T-2"
+ref = "pr:386"
 asked = 2026-12-21

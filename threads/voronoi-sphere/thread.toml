@@ -58,8 +58,11 @@ link = "pr:375"
 
 [[decisions]]
 date = 2026-12-21
-text = "Leave prescale_components as it is in PR 375 (not removed, not deprecated). A tighter internal tolerance is also left as is."
-reason = "prescale_components: it no longer matters for the areas of the final fit (PR 375). Tolerance: not recorded in the PR or the report."
+id = "D-5"
+status = "recommended"
+by = "assistant"
+text = "Leave prescale_components as it is in PR 375 (not removed, not deprecated) and keep the tighter internal tolerance."
+reason = "prescale_components no longer matters for the areas of the final fit (PR 375, which states it is neither removed nor deprecated). Tolerance: not recorded in the PR or the report."
 link = "pr:375"
 
 [[decisions]]
@@ -77,49 +80,74 @@ link = "pr:382"
 [[decisions]]
 date = 2026-12-21
 text = "The flat and sphere solves share the ascent code and one acceptance rule (gradient along the step); flat results change slightly, within the tolerance."
-reason = "Reviewer prefers shared code even when the results are similar, not identical. All flat inputs still converge. Revival of empty cells by one-cell fits was tried on the flat side: similar errors, 1.5 to 2 times slower, so not shared."
+status = "decided"
+by = "from the working session"
+reason = "Shared code is preferred even when the results are similar, not identical. All flat inputs still converge. Revival of empty cells by one-cell fits was tried on the flat side: similar errors, 1.5 to 2 times slower, so not shared."
 link = "pr:382"
 
 [[decisions]]
 date = 2026-12-21
+status = "decided"
+by = "from the working session"
 text = "Run time of about 30 s for the 177 countries with premorph is accepted for PR 382; the test cost is brought down."
 reason = "Main takes 20 s but misses by up to 23 000 %. A faster solve is the subject of issue 385. The premorph test takes 3 to 5 s instead of 13 s on main."
 link = "pr:382"
 
 [[pending]]
-id = "385-pr-split"
+id = "D-1"
 short = "Yes. PR 2 takes the 177 countries from 35 s to about 12 s; PR 1 is worth about 3 %."
 question = "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?"
 recommendation = "Yes. PR 1 gains about 3 % of the 177 run and its value is inside PR 2. PR 2 takes the 177 countries from 35 s to about 12 s; nothing changes below about 100 regions."
-default = "not recorded"
+default = "Do nothing until the reviewer answers."
+owner = "assistant"
+on_yes = "Start the numba kernel PR 2 agent (issue 385); PR 1 is skipped."
+on_no = "Build PR 1 first, then PR 2."
 ref = "issue:385"
 asked = 2026-12-21
 
 [[pending]]
-id = "385-measure"
+id = "D-2"
 short = "Yes. The kernel is exact; 0.1 degrees costs no extra time."
 question = "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?"
 recommendation = "Yes. The kernel is exact; at 0.1 degrees the polygon's own area agrees with it to 2e-6 (p95) instead of 1e-4, for 1.75 times the vertices and no extra time. Keeping shapely's measure needs a polish pass that takes back about a third of the gain, on the less accurate measure."
-default = "not recorded"
+default = "Do nothing until the reviewer answers."
+owner = "assistant"
+on_yes = "The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees."
+on_no = "Keep shapely's measure, with a polish pass that takes back about a third of the gain."
 ref = "issue:385"
 asked = 2026-12-21
 
 [[pending]]
-id = "385-owners"
+id = "D-3"
 short = "Yes, after PR 2: about 50 lines, 3 to 10 times on a 30 to 50 % step."
 question = "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?"
 recommendation = "Yes, after PR 2: about 50 lines, 3 to 10 times on a step that is 30 to 50 % of the 177 run once the kernel is in."
-default = "not recorded"
+default = "Do nothing until the reviewer answers."
+owner = "assistant"
+on_yes = "A third PR prunes the owner search after PR 2."
+on_no = "No third PR; _owners stays as it is."
 ref = "issue:385"
 asked = 2026-12-21
 
 [[pending]]
-id = "385-falkland"
+id = "D-4"
 short = "Yes: 1.41 % against 0.08 % now is the case to beat."
 question = "385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?"
 recommendation = "Yes. With the kernel one input (100 random countries, no premorph) stops with that cell at 1.41 % against 0.08 % now; the area curves agree, so it is the solver's fit tolerance and stall rule."
-default = "not recorded"
+default = "Do nothing until the reviewer answers."
+owner = "assistant"
+on_yes = "PR 2 must leave the Falkland-cell stall no worse than the current code on the test ladder."
+on_no = "PR 2 may leave the stall as it is."
 ref = "issue:385"
+asked = 2026-12-21
+
+[[pending]]
+id = "T-1"
+task = "Review PR 382 (dual solve on the sphere, #376) and merge it."
+expect = "Review, then say 'T-1 merge'."
+reply = "merge"
+owner = "reviewer"
+ref = "pr:382"
 asked = 2026-12-21
 
 [[timeline]]

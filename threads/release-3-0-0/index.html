@@ -42,6 +42,17 @@ h3{font-size:1rem;margin:1rem 0 .3rem}
 .q .qq{font-weight:600}
 .q .rec{margin:2px 0 1px}
 .nw{white-space:nowrap}
+.tag.st-rec{background:var(--waitbg);color:var(--wait)}
+.tag.st-dec{background:var(--donebg);color:var(--done)}
+.tag.st-by{background:transparent;border:1px solid var(--line)}
+.tag.id{background:var(--revbg);color:var(--rev);font-weight:700;font-size:.78rem}
+code.reply{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:0 6px;cursor:copy;white-space:nowrap}
+code.reply.copied{background:var(--donebg);color:var(--done)}
+.how{background:var(--revbg);color:var(--fg);border-radius:8px;padding:8px 12px;margin:8px 0 10px;font-size:.9rem}
+.how b{color:var(--rev)}
+.act{margin:3px 0 0;font-size:.9rem}
+.act .mut{margin-right:3px}
+.q.task .qq{font-weight:600}
 .q dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
 .q dt{color:var(--mut)}.q dd{margin:0}
 @media(max-width:560px){.q dl{grid-template-columns:1fr}.q dt{margin-top:3px}}
@@ -103,4 +114,15 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 <div class="day">2026-10-10</div>
 <div class="ev" data-f data-comps=" release tooling " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/113">issue</a></span><span class="tm">20:27</span><span>Issue #113 opened: Expand benchmarks and performance pages to the other cartograms </span></div>
 </details>
-</main></body></html>
+</main>
+<script>
+document.querySelectorAll('code.reply').forEach(function(c){
+  c.title='Click to copy';
+  c.addEventListener('click',function(){
+    var t=c.textContent;
+    if(navigator.clipboard){navigator.clipboard.writeText(t);}
+    c.classList.add('copied');setTimeout(function(){c.classList.remove('copied');},900);
+  });
+});
+</script>
+</body></html>

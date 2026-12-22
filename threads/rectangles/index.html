@@ -42,6 +42,17 @@ h3{font-size:1rem;margin:1rem 0 .3rem}
 .q .qq{font-weight:600}
 .q .rec{margin:2px 0 1px}
 .nw{white-space:nowrap}
+.tag.st-rec{background:var(--waitbg);color:var(--wait)}
+.tag.st-dec{background:var(--donebg);color:var(--done)}
+.tag.st-by{background:transparent;border:1px solid var(--line)}
+.tag.id{background:var(--revbg);color:var(--rev);font-weight:700;font-size:.78rem}
+code.reply{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:0 6px;cursor:copy;white-space:nowrap}
+code.reply.copied{background:var(--donebg);color:var(--done)}
+.how{background:var(--revbg);color:var(--fg);border-radius:8px;padding:8px 12px;margin:8px 0 10px;font-size:.9rem}
+.how b{color:var(--rev)}
+.act{margin:3px 0 0;font-size:.9rem}
+.act .mut{margin-right:3px}
+.q.task .qq{font-weight:600}
 .q dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
 .q dt{color:var(--mut)}.q dd{margin:0}
 @media(max-width:560px){.q dl{grid-template-columns:1fr}.q dt{margin-top:3px}}
@@ -87,10 +98,10 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 <p class="small mut">all issues closed, all PRs merged or closed. Last hand-written update 2026-12-21.</p>
 <p class="small">follow-ups: <a href="../../threads/rectangles-followups/index.html">Rectangles: ellipses and the sphere</a> · related: <a href="../../threads/rectangles-followups/index.html">Rectangles: ellipses and the sphere</a></p>
 <h2>Decided <span class="n">4</span></h2><div class="card">
-<div class="dec"><span class="d">2026-12-21</span>shape stays on the layout; the ratio is the data argument aspect of create_layout, resolved by the caller like group_by; layouts declare supports_aspect.<div class="why"><b>Why:</b> Presets cannot carry the ratio. One rule in check_aspect_support instead of layout names in callers. · <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a></div></div>
-<div class="dec"><span class="d">2026-12-21</span>Push rule between overlapping boxes is an option with three values: axis (default), axis_min, line.<div class="why"><b>Why:</b> All three were measured and are valid; circles ignore it (identical positions on US states and Europe). · <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a></div></div>
-<div class="dec"><span class="d">2026-12-21</span>aspect also takes a column name, an array, or &quot;geometry&quot;, &quot;bbox&quot;, &quot;moments&quot;; the geometry-derived values raise for point input.<div class="why"><b>Why:</b> Elongated regions (Chile, Norway, Italy) are poorly represented by one ratio. Points have no geometry to measure. · <a href="https://github.com/bright-fakl/carto-flow/issues/164">#164</a></div></div>
-<div class="dec"><span class="d">2026-12-21</span>Rectangles raise on the sphere for now.<div class="why"><b>Why:</b> Axis-aligned boxes need common axes, which symbols drawn north-up in their own projections do not have (issue 365). · <a href="https://github.com/bright-fakl/carto-flow/issues/365">#365</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span> shape stays on the layout; the ratio is the data argument aspect of create_layout, resolved by the caller like group_by; layouts declare supports_aspect.<div class="why"><b>Why:</b> Presets cannot carry the ratio. One rule in check_aspect_support instead of layout names in callers. · <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span> Push rule between overlapping boxes is an option with three values: axis (default), axis_min, line.<div class="why"><b>Why:</b> All three were measured and are valid; circles ignore it (identical positions on US states and Europe). · <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span> aspect also takes a column name, an array, or &quot;geometry&quot;, &quot;bbox&quot;, &quot;moments&quot;; the geometry-derived values raise for point input.<div class="why"><b>Why:</b> Elongated regions (Chile, Norway, Italy) are poorly represented by one ratio. Points have no geometry to measure. · <a href="https://github.com/bright-fakl/carto-flow/issues/164">#164</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span> Rectangles raise on the sphere for now.<div class="why"><b>Why:</b> Axis-aligned boxes need common axes, which symbols drawn north-up in their own projections do not have (issue 365). · <a href="https://github.com/bright-fakl/carto-flow/issues/365">#365</a></div></div>
 </div>
 <h2>Issues, pull requests and reports</h2>
 <div class="card"><ul class="tree"><li><span class="badge b-done">closed</span> <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a> Rectangles with one aspect ratio in the centroid and packing layouts  <span class="mut small">one aspect ratio</span><ul class="tree"><li><span class="badge b-done">merged</span> <a href="https://github.com/bright-fakl/carto-flow/pull/378">#378</a> feat: rectangles with one aspect ratio in the centroid and packing layouts · <a href="../../rectangle-symbols-pr2/index.html" title="Rectangles with one aspect ratio in the centroid and packing layouts">report</a> </li></ul></li><li><span class="badge b-done">closed</span> <a href="https://github.com/bright-fakl/carto-flow/issues/164">#164</a> Rectangles with a per-region aspect ratio in the centroid and packing layouts  <span class="mut small">ratio per region</span><ul class="tree"><li><span class="badge b-done">merged</span> <a href="https://github.com/bright-fakl/carto-flow/pull/383">#383</a> feat: rectangles with an aspect ratio per region in the centroid and packing layouts · <a href="../../rectangle-aspects/index.html" title="Rectangles with an aspect ratio per region in the centroid and packing layouts">report</a> </li></ul></li><li><span class="badge b-open">exploration</span> <a href="../../rectangle-symbols-study/index.html" title="Rectangles in the centroid and packing layouts">Rectangles in the centroid and packing layouts</a> <span class="mut small">2026-12-20</span></li></ul></div>
@@ -115,4 +126,15 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 <div class="ev" data-f data-comps=" symbol-centroid symbol-packing " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/163">issue</a></span><span class="tm">16:27</span><span>Issue #163 opened: Rectangles with one aspect ratio in the centroid and packing layouts </span></div>
 <div class="ev" data-f data-comps=" symbol-centroid symbol-packing " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/164">issue</a></span><span class="tm">16:27</span><span>Issue #164 opened: Rectangles with a per-region aspect ratio in the centroid and packing layouts </span></div>
 </details>
-</main></body></html>
+</main>
+<script>
+document.querySelectorAll('code.reply').forEach(function(c){
+  c.title='Click to copy';
+  c.addEventListener('click',function(){
+    var t=c.textContent;
+    if(navigator.clipboard){navigator.clipboard.writeText(t);}
+    c.classList.add('copied');setTimeout(function(){c.classList.remove('copied');},900);
+  });
+});
+</script>
+</body></html>

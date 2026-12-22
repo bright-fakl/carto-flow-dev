@@ -39,28 +39,67 @@ date = 2026-12-21
 text = "What was decided."
 reason = "Why."
 link = "pr:373"                      # pr:N, issue:N, report:slug or a URL
+status = "decided"                   # decided (default) or recommended
+by = "reviewer"                      # reviewer, or "from the working session" if no repository source states it
+id = "D-5"                           # only for entries that had an id (see below)
 ```
 
-## Add a question for the reviewer
+`status = "recommended"` marks a proposal of the assistant that the reviewer has not decided; it is shown with a
+tag and the reply line of its id. `by = "from the working session"` shows a tag for decisions that come from the
+conversation and not from a PR, issue or report; leave `by` out where it is not known.
+
+## Open items: questions (D-n) and tasks (T-n)
+
+Everything the reviewer has to act on is a `[[pending]]` block with a short id. Ids are never reused: take the
+next free ones from the footer of the overview (the build also warns about a duplicate or a malformed id).
+`D-n` is a question, `T-n` a task for the reviewer.
 
 ```toml
 [[pending]]
-id = "short-id"
+id = "D-7"
 question = "The question."
 short = "One-line recommendation for the overview."
 recommendation = "Recommendation with the numbers."
-default = "What happens if unanswered, or not recorded"
+on_yes = "What happens on yes, for example: start the numba kernel PR 2 agent."
+on_no = "What happens on no (optional)."
+owner = "assistant"                  # who acts after the answer: assistant or reviewer
+default = "Do nothing until the reviewer answers."   # only if a default is recorded; otherwise leave it out
 ref = "pr:384"                       # an item of this thread
+asked = 2026-12-21
+
+[[pending]]
+id = "T-4"
+task = "Review PR 384 and merge it."
+expect = "Review, then say 'T-4 merge'."
+reply = "merge"                      # the word after the id (default: done)
+owner = "reviewer"
+after = "T-3"                        # optional: blocked until that id is done
+on_yes = "What follows the reply (optional)."
+ref = "pr:384"
 asked = 2026-12-21
 ```
 
-When it is answered, delete the `[[pending]]` block and add a `[[decisions]]` block. The build flags a
-question whose PR or issue is closed or merged.
+A task for a PR shows the PR link, its state, the CI result and the report link, all read at build time.
+
+### How the reviewer answers
+
+The overview and the thread page show a copyable reply for each item (click it): `D-3 yes`,
+`D-3 no, <comment>`, `T-2 merge`. The reviewer writes them in the chat, several in one message. The assistant
+routes each answer to the agent concerned, or starts a new one; the reviewer does not need to know agent names.
+An answer is recorded by the assistant in the thread file as below.
+
+### When an item is answered
+
+Move the block from `[[pending]]` to `[[decisions]]` with the same id: change `[[pending]]` to `[[decisions]]`,
+replace `asked` by `date`, set `status = "decided"` and `by`, and use the answer as `text` (and `reason`). The item
+leaves the overview and stays in the decision log and the thread timeline under the same id. For a task, the
+entry says what was done ("PR 384 merged"). The build flags a pending entry whose PR or issue is already closed
+or merged, so that no finished item stays open.
 
 ## What is generated and what is checked
 
 - From GitHub at build time: title, state, merge and close dates, CI result, size, draft; every open PR of the main repository (a PR in no thread is marked "no thread").
 - From the report pages: title and date. Reports of a linked PR are found by the `pr:` field of their `summary.md`.
-- Derived: thread status (waiting if a question is open, else in review if a PR is open, else open if an issue or step is open, else done), timeline, counts, the release view.
+- Derived: thread status (waiting if a question or task is open, else in review if a PR is open, else open if an issue or step is open, else done), timeline, counts, the release view.
 - A thread page warns when GitHub or a report shows activity on a later day than the last hand-written entry (`updated`, a decision, a question or a note), and when it has no GitHub item to check.
 - `[[tasks]]` (steps without a GitHub item) are not checked; they show the date given in `tasks_as_of`.

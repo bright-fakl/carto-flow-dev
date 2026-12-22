@@ -66,6 +66,9 @@ VIEWS = (
 )
 RESERVED = {"components", "timeline", "releases", "decisions"}
 CACHE_NAME = ".gh-cache.json"
+ID_RE = re.compile(r"^([DT])-(\d+)$")
+DECISION_STATUS = ("decided", "recommended")
+SESSION = "from the working session"
 RECENT_DAYS = 7
 
 CSS = """
@@ -109,6 +112,17 @@ h3{font-size:1rem;margin:1rem 0 .3rem}
 .q .qq{font-weight:600}
 .q .rec{margin:2px 0 1px}
 .nw{white-space:nowrap}
+.tag.st-rec{background:var(--waitbg);color:var(--wait)}
+.tag.st-dec{background:var(--donebg);color:var(--done)}
+.tag.st-by{background:transparent;border:1px solid var(--line)}
+.tag.id{background:var(--revbg);color:var(--rev);font-weight:700;font-size:.78rem}
+code.reply{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:0 6px;cursor:copy;white-space:nowrap}
+code.reply.copied{background:var(--donebg);color:var(--done)}
+.how{background:var(--revbg);color:var(--fg);border-radius:8px;padding:8px 12px;margin:8px 0 10px;font-size:.9rem}
+.how b{color:var(--rev)}
+.act{margin:3px 0 0;font-size:.9rem}
+.act .mut{margin-right:3px}
+.q.task .qq{font-weight:600}
 .q dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
 .q dt{color:var(--mut)}.q dd{margin:0}
 @media(max-width:560px){.q dl{grid-template-columns:1fr}.q dt{margin-top:3px}}
@@ -145,6 +159,19 @@ ul.tree li{margin:3px 0;padding-left:6px}
 .bar i{display:block;height:100%;background:#2e9e44}
 details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 .foot{margin-top:2.2rem;color:var(--mut);font-size:.8rem}
+"""
+
+COPY_JS = """
+<script>
+document.querySelectorAll('code.reply').forEach(function(c){
+  c.title='Click to copy';
+  c.addEventListener('click',function(){
+    var t=c.textContent;
+    if(navigator.clipboard){navigator.clipboard.writeText(t);}
+    c.classList.add('copied');setTimeout(function(){c.classList.remove('copied');},900);
+  });
+});
+</script>
 """
 
 FILTER_JS = """
@@ -442,10 +469,19 @@ def derive(threads: list[Thread], reports: dict[str, dict], by_pr: dict) -> None
         for p in t.pending:
             ref = p.get("ref", "")
             item = t.item(ref)
+            if not ID_RE.match(str(p.get("id", ""))):
+                t.warnings.append(f"pending entry {p.get('id')!r}: the id must look like D-1 (question) or T-1 (task)")
             if ref and item is None:
                 t.warnings.append(f"pending {p.get('id')}: ref {ref!r} is not an item of this thread")
             elif item is not None and not item.is_open and item.state != "unknown":
                 p["_closed"] = item.state
+            if p.get("after") and not ID_RE.match(str(p["after"])):
+                t.warnings.append(f"pending {p.get('id')}: after={p['after']!r} is not an id")
+        for d in t.decisions:
+            if d.get("status", "decided") not in DECISION_STATUS:
+                t.warnings.append(f"decision of {d.get('date')}: unknown status {d.get('status')!r}")
+            if d.get("id") and not ID_RE.match(str(d["id"])):
+                t.warnings.append(f"decision {d['id']!r}: the id must look like D-1 or T-1")
         live = t.pending
         if t.status_override in {"hold", "done"}:
             t.status = t.status_override
@@ -457,6 +493,37 @@ def derive(threads: list[Thread], reports: dict[str, dict], by_pr: dict) -> None
             t.status = "open"
         else:
             t.status = "done"
+
+
+def check_ids(threads: list[Thread]) -> None:
+    """Ids are unique over all threads, pending and decided: an id is never reused."""
+    seen: dict[str, str] = {}
+    for t in threads:
+        for where, entries in (("pending", t.pending), ("decisions", t.decisions)):
+            for e in entries:
+                i = str(e.get("id", ""))
+                if not i:
+                    continue
+                if i in seen:
+                    t.warnings.append(f"id {i} is used twice ({seen[i]} and {t.slug}/{where}); ids are never reused")
+                seen[i] = f"{t.slug}/{where}"
+    pending_ids = {str(p.get("id")) for t in threads for p in t.pending}
+    for t in threads:
+        for p in t.pending:
+            if p.get("after") and p["after"] not in seen:
+                t.warnings.append(f"pending {p.get('id')}: after={p['after']} is not a known id")
+            p["_blocked"] = bool(p.get("after")) and p["after"] in pending_ids
+
+
+def next_ids(threads: list[Thread]) -> tuple[str, str]:
+    """The next free question id and task id."""
+    top = {"D": 0, "T": 0}
+    for t in threads:
+        for e in (*t.pending, *t.decisions):
+            m = ID_RE.match(str(e.get("id", "")))
+            if m:
+                top[m.group(1)] = max(top[m.group(1)], int(m.group(2)))
+    return f"D-{top['D'] + 1}", f"T-{top['T'] + 1}"
 
 
 def reports_of(t: Thread, by_pr: dict) -> list[str]:
@@ -530,7 +597,7 @@ def page(title: str, body: str, depth: int, active: str = "", extra_js: str = ""
 <nav class="top"><span class="brand">Threads</span>{nav}<a class="all" href="{r}index.html">All reports</a></nav>
 <main>
 {body}
-</main>{extra_js}</body></html>
+</main>{extra_js}{COPY_JS}</body></html>
 """
 
 
@@ -601,34 +668,93 @@ def age_text(days: int) -> str:
     return "today" if days == 0 else f"{days} d"
 
 
+def id_tag(i: object) -> str:
+    return f'<span class="tag id">{esc(i)}</span>' if i else ""
+
+
+def reply_codes(p: dict) -> str:
+    """The copyable one-line replies of a pending entry."""
+    i = esc(p.get("id", ""))
+    if str(p.get("id", "")).startswith("T-"):
+        return f'<code class="reply">{i} {esc(p.get("reply", "done"))}</code>'
+    return f'<code class="reply">{i} yes</code> <code class="reply">{i} no, &lt;comment&gt;</code>'
+
+
+def ci_text(g: dict) -> str:
+    ci = pr_ci(g)
+    return f'<span class="ci {ci}"></span>' + {"pass": "CI passing", "fail": "CI failing", "wait": "CI running"}.get(ci, "no CI result")
+
+
+def task_html(t: Thread, p: dict, ctx: Ctx, depth: int, flag: str, about: str) -> str:
+    item = t.item(p.get("ref", ""))
+    facts = []
+    if item is not None and item.kind == "pr":
+        facts.append(item_link(item) + " " + state_badge(item))
+        if item.is_open:
+            facts.append(ci_text(item.gh))
+        facts.append(pr_report_links(item.repo, item.number, ctx, depth))
+    elif item is not None:
+        facts.append(ref_link(t, p.get("ref", "")))
+    blocked = ""
+    if p.get("_blocked"):
+        blocked = f'<div class="small"><span class="badge b-hold">blocked</span> after {id_tag(p["after"])} is done</div>'
+    elif p.get("after"):
+        blocked = f'<div class="small mut">after {id_tag(p["after"])} (done)</div>'
+    expect = esc(p.get("expect", ""))
+    return (
+        f'<div class="q task">{flag}<div class="qq">{id_tag(p.get("id"))} {esc(p.get("task", ""))}</div>'
+        f'<div class="small">{" · ".join(facts)}</div>{blocked}'
+        f'<div class="act"><span class="mut">Expected:</span> {expect} <span class="mut">Reply:</span> {reply_codes(p)}</div>'
+        + (f'<div class="act"><span class="mut">Then:</span> {esc(p["on_yes"])}</div>' if p.get("on_yes") else "")
+        + f'<div class="small mut">{about}</div></div>'
+    )
+
+
 def pending_card(t: Thread, ctx: Ctx, depth: int, show_thread: bool = True) -> str:
-    """Pending questions of a thread. On the overview (``show_thread``) each is two lines; on the thread page it is complete."""
+    """Pending questions and tasks of a thread. On the overview (``show_thread``) each is short; on the thread page it is complete."""
     rows = []
     for p in t.pending:
         closed = p.get("_closed")
         flag = (
-            f'<div class="warn bad">{esc(p["ref"])} is {esc(closed)}: resolve this entry (move it to decisions) or remove it.</div>'
+            f'<div class="warn bad">{esc(p.get("id", ""))}: {esc(p["ref"])} is {esc(closed)}: resolve this entry '
+            "(move it to decisions) or remove it.</div>"
             if closed
             else ""
         )
-        default = p.get("default", "not recorded")
         about = f'{ref_link(t, p.get("ref", ""))}' + (
             f' · asked {esc(p["asked"])} ({age_text(age_days(p["asked"], ctx.now))})' if p.get("asked") else ""
         )
+        if str(p.get("id", "")).startswith("T-"):
+            asked = f'asked {esc(p["asked"])} ({age_text(age_days(p["asked"], ctx.now))})' if p.get("asked") else ""
+            rows.append(task_html(t, p, ctx, depth, flag, asked))
+            continue
+        default = p.get("default", "")
+        yes = f'<span class="mut">If yes:</span> {esc(p["on_yes"])}' if p.get("on_yes") else ""
+        no = f' <span class="mut">If no:</span> {esc(p["on_no"])}' if p.get("on_no") else ""
+        owner = f' <span class="mut small">(then {esc(p["owner"])} acts)</span>' if p.get("owner") else ""
         if show_thread:
             rec = esc(p.get("short") or p.get("recommendation", "not recorded"))
-            dflt = f' <span class="mut small">· if unanswered: {esc(default)}</span>' if default != "not recorded" else ""
+            dflt = f' <span class="mut small">· if unanswered: {esc(default)}</span>' if default else ""
             rows.append(
-                f'<div class="q">{flag}<div class="qq">{esc(p.get("question", ""))}</div>'
+                f'<div class="q">{flag}<div class="qq">{id_tag(p.get("id"))} {esc(p.get("question", ""))}</div>'
                 f'<div class="rec"><span class="mut">Recommend:</span> {rec}{dflt}</div>'
+                f'<div class="act">{yes}{no}{owner}</div>'
+                f'<div class="act"><span class="mut">Reply:</span> {reply_codes(p)}</div>'
                 f'<div class="small mut">{about}</div></div>'
             )
         else:
+            dl = f'<dt>Recommendation</dt><dd>{esc(p.get("recommendation", "not recorded"))}</dd>'
+            if p.get("on_yes"):
+                dl += f'<dt>If yes</dt><dd>{esc(p["on_yes"])}</dd>'
+            if p.get("on_no"):
+                dl += f'<dt>If no</dt><dd>{esc(p["on_no"])}</dd>'
+            if p.get("owner"):
+                dl += f'<dt>Then acts</dt><dd>{esc(p["owner"])}</dd>'
+            if default:
+                dl += f'<dt>If unanswered</dt><dd>{esc(default)}</dd>'
+            dl += f'<dt>About</dt><dd>{about}</dd><dt>Reply</dt><dd>{reply_codes(p)}</dd>'
             rows.append(
-                f'<div class="q">{flag}<div class="qq">{esc(p.get("question", ""))}</div><dl>'
-                f'<dt>Recommendation</dt><dd>{esc(p.get("recommendation", "not recorded"))}</dd>'
-                f'<dt>If unanswered</dt><dd>{esc(default)}</dd>'
-                f'<dt>About</dt><dd>{about}</dd></dl></div>'
+                f'<div class="q">{flag}<div class="qq">{id_tag(p.get("id"))} {esc(p.get("question", ""))}</div><dl>{dl}</dl></div>'
             )
     head = (
         f'<div class="hd"><span class="ttl">{thread_link(t, depth)}</span>{comp_tags(t.components)}'
@@ -637,6 +763,29 @@ def pending_card(t: Thread, ctx: Ctx, depth: int, show_thread: bool = True) -> s
         else ""
     )
     return f'<div class="card wait">{head}{"".join(rows)}</div>'
+
+
+def decision_html(d: dict, ctx: Ctx, depth: int, extra: str = "") -> str:
+    """One decision: date, id, status tag, who decided, text, reason, source."""
+    tags = id_tag(d.get("id"))
+    if d.get("status") == "recommended":
+        tags += '<span class="tag st-rec">recommended, not decided</span>'
+    else:
+        by = d.get("by", "")
+        if by == SESSION:
+            tags += f'<span class="tag st-by">{esc(SESSION)}</span>'
+        elif by:
+            tags += f'<span class="tag st-dec">decided by {esc(by)}</span>'
+    reason = d.get("reason", "")
+    why = f"<b>Why:</b> {esc(reason or 'not recorded')}"
+    link = decision_link(d.get("link", ""), ctx, depth)
+    reply = ""
+    if d.get("status") == "recommended" and d.get("id"):
+        reply = f' · <span class="mut">Reply:</span> <code class="reply">{esc(d["id"])} yes</code> <code class="reply">{esc(d["id"])} no, &lt;comment&gt;</code>'
+    return (
+        f'<span class="d">{esc(d["date"] or "undated")}</span>{tags} {esc(d["text"])}{extra}'
+        f'<div class="why">{why}{" · " + link if link else ""}{reply}</div>'
+    )
 
 
 def size_text(g: dict) -> str:
@@ -657,7 +806,8 @@ def pr_report_links(repo: str, number: int, ctx: Ctx, depth: int, extra: list[st
 
 def build_overview(ctx: Ctx) -> str:
     waiting = [t for t in ctx.threads if t.pending]
-    n_q = sum(len(t.pending) for t in waiting)
+    n_q = sum(1 for t in waiting for p in t.pending if not str(p.get("id", "")).startswith("T-"))
+    n_t = sum(len(t.pending) for t in waiting) - n_q
     # open PRs: those in threads, plus every open PR of the main repository
     in_thread: dict[int, Thread] = {}
     for t in ctx.threads:
@@ -679,12 +829,18 @@ def build_overview(ctx: Ctx) -> str:
 
     parts = [f"<h1>Overview</h1>"]
     parts.append(
-        f'<p class="lead">{n_q} decision{"s" if n_q != 1 else ""} waiting for you · {len(open_rows)} open PR'
+        f'<p class="lead">{n_q} question{"s" if n_q != 1 else ""} and {n_t} task{"s" if n_t != 1 else ""} waiting for you · {len(open_rows)} open PR'
         f'{"s" if len(open_rows) != 1 else ""} · {len(done_rows)} item{"s" if len(done_rows) != 1 else ""} done in the last '
         f"{RECENT_DAYS} days</p>"
     )
 
-    parts.append(f'<h2>Waiting for you <span class="n">{n_q}</span></h2>')
+    parts.append(
+        '<div class="how"><b>How to answer.</b> Reply in the chat with the id, several per message: '
+        "<code>D-3 yes</code>, <code>D-4 no, use 5 instead</code>, <code>T-2 merge</code>. "
+        "The assistant routes each answer to the agent concerned or starts a new one; you do not need to know agent names. "
+        "Click a reply line below to copy it.</div>"
+    )
+    parts.append(f'<h2>Waiting for you <span class="n">{n_q + n_t}</span></h2>')
     if waiting:
         for t in waiting:
             parts.append(pending_card(t, ctx, 1))
@@ -702,7 +858,8 @@ def build_overview(ctx: Ctx) -> str:
         rep = pr_report_links(DEFAULT_REPO, num, ctx, 1)
         pend = ""
         if t and any(p.get("ref") == f"pr:{num}" for p in t.pending):
-            pend = ' <span class="badge b-waiting">decision waiting</span>'
+            ids = ", ".join(str(p["id"]) for p in t.pending if p.get("ref") == f"pr:{num}")
+            pend = f' <span class="badge b-waiting">waiting for you: {esc(ids)}</span>'
         rows.append(
             f'<tr><td><a href="https://github.com/{DEFAULT_REPO}/pull/{num}">#{num}</a></td>'
             f'<td>{esc(g["title"])}{pend}</td><td>{who}</td>'
@@ -730,7 +887,7 @@ def build_overview(ctx: Ctx) -> str:
     n_reports = len(ctx.reports)
     linked = sum(1 for s in ctx.reports if ctx.tag_linked(s)) + len({s for t in ctx.threads for s in t.reports})
     parts.append(
-        f'<p class="foot">{len(ctx.threads)} threads cover {linked} of {n_reports} reports. '
+        f'<p class="foot">{len(ctx.threads)} threads cover {linked} of {n_reports} reports. Next free ids: {" and ".join(next_ids(ctx.threads))}. '
         f'Built {esc(ctx.now.astimezone(ctx.tz).strftime("%Y-%m-%d"))}; GitHub state is read at build time.</p>'
     )
     return page("Threads: overview", "\n".join(parts), 1, "index.html")
@@ -747,7 +904,7 @@ def thread_row(t: Thread, depth: int, ctx: Ctx) -> str:
     if t.tasks:
         bits.append(f"tasks {sum(bool(k.get('done')) for k in t.tasks)}/{len(t.tasks)}")
     if t.pending:
-        bits.append(f"{len(t.pending)} decision{'s' if len(t.pending) != 1 else ''} waiting")
+        bits.append("waiting for you: " + ", ".join(str(x.get("id", "?")) for x in t.pending))
     return (
         f'<div class="row"><span class="ttl">{thread_link(t, depth)}<div class="mut small">{esc(t.summary)}</div></span>'
         f'{status_badge(t.status)}<span class="meta">{esc(" · ".join(bits))}</span>'
@@ -824,10 +981,12 @@ def all_events(ctx: Ctx, t: Thread) -> list[dict]:
             add(d + " 00:00", "report", f"Report published: {meta.get('title', slug)}", f"report:{slug}")
     for d in t.decisions:
         if d["date"]:
-            add(d["date"] + " 00:00", "decision", f"Decided: {d['text']}", d.get("link", ""))
+            verb = "Recommended (not decided)" if d.get("status") == "recommended" else "Decided"
+            add(d["date"] + " 00:00", "decision", f"{verb}: {d['text']}", d.get("link", ""))
     for p in t.pending:
         if p["asked"]:
-            add(p["asked"] + " 00:00", "decision", f"Question to you: {p['question']}", p.get("ref", ""))
+            what = f"Task for you {p.get('id', '')}: {p.get('task', '')}" if str(p.get("id", "")).startswith("T-") else f"Question to you {p.get('id', '')}: {p.get('question', '')}"
+            add(p["asked"] + " 00:00", "decision", what, p.get("ref", ""))
     for n in t.notes:
         if n["date"]:
             add(n["date"] + " 00:00", "note", n["text"], n.get("link", ""))
@@ -912,15 +1071,15 @@ def build_decisions(ctx: Ctx) -> str:
     chips_c = "".join(f'<a class="chip" href="#" data-set="comp" data-val="{c}">{esc(c)}</a>' for c in comps)
     out = [
         "<h1>Decisions</h1>",
-        f'<p class="lead">{len(rows)} decisions with their reasons, newest first. "not recorded" means no source states it.</p>',
+        f'<p class="lead">{len(rows)} entries with their reasons, newest first. "not recorded" means no source states it. '
+        'Entries tagged "recommended" are not decided; answer them with their id.</p>',
         f'<div class="chips">{chips_c}</div><div class="card">',
     ]
     for _, d, t in rows:
         out.append(
-            f'<div class="dec" data-f data-comps="{esc(comps_attr(t.components))}"><span class="d">{esc(d["date"] or "undated")}</span>'
-            f'{esc(d["text"])} <span class="small">{comp_tags(t.components)}</span>'
-            f'<div class="why"><b>Why:</b> {esc(d.get("reason", "not recorded"))} · {thread_link(t, 2)} · '
-            f'{decision_link(d.get("link", ""), ctx, 2)}</div></div>'
+            f'<div class="dec" data-f data-comps="{esc(comps_attr(t.components))}">'
+            f'{decision_html(d, ctx, 2, " " + comp_tags(t.components))}'
+            f'<div class="why">{thread_link(t, 2)}</div></div>'
         )
     out.append("</div>")
     return page("Threads: decisions", "\n".join(out), 2, "decisions/index.html", FILTER_JS)
@@ -937,7 +1096,9 @@ def tree_html(t: Thread, ctx: Ctx) -> str:
             slugs = ctx.by_pr.get((i.repo, i.number), [])
             rep = "".join(f" · {report_link(s, ctx, 2, 'report')}" for s in slugs)
         pend = (
-            '<span class="badge b-waiting">decision waiting</span>' if any(p.get("ref") == i.key for p in t.pending) else ""
+            "".join(
+                f'<span class="badge b-waiting">waiting for you: {esc(p.get("id", ""))}</span>' for p in t.pending if p.get("ref") == i.key
+            )
         )
         note = f' <span class="mut small">{esc(i.note)}</span>' if i.note else ""
         extra = ""
@@ -1021,17 +1182,13 @@ def build_thread_page(t: Thread, ctx: Ctx) -> str:
         out.append(f'<p class="small">{" · ".join(rel)}</p>')
 
     if t.pending:
-        out.append(f'<h2>Needs your decision <span class="n">{len(t.pending)}</span></h2>')
+        out.append(f'<h2>Needs your answer <span class="n">{len(t.pending)}</span></h2>')
         out.append(pending_card(t, ctx, 2, show_thread=False))
 
     if t.decisions:
         out.append(f'<h2>Decided <span class="n">{len(t.decisions)}</span></h2><div class="card">')
         for d in sorted(t.decisions, key=lambda d: d["date"] or "0000", reverse=True):
-            out.append(
-                f'<div class="dec"><span class="d">{esc(d["date"] or "undated")}</span>{esc(d["text"])}'
-                f'<div class="why"><b>Why:</b> {esc(d.get("reason", "not recorded"))}'
-                f'{" · " + decision_link(d.get("link", ""), ctx, 2) if d.get("link") else ""}</div></div>'
-            )
+            out.append(f'<div class="dec">{decision_html(d, ctx, 2)}</div>')
         out.append("</div>")
 
     if t.items or t.reports:
@@ -1097,6 +1254,7 @@ def main() -> None:
 
     reports, by_pr = read_report_meta(root)
     derive(threads, reports, by_pr)
+    check_ids(threads)
     ctx = Ctx(threads, reports, by_pr, gh, tz, datetime.now(timezone.utc), root)
 
     out = root / "threads"
