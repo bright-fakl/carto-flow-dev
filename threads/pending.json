@@ -25,14 +25,14 @@
    "recommended_only": false,
    "thread": "release-3-0-0",
    "thread_title": "Release 3.0.0: remaining steps",
-   "title": "358: make the packing gate distance relative to the radius sum, as documented?",
-   "question": "358: make the packing gate distance relative to the radius sum, as documented?",
-   "recommendation": "Yes. The fix is one line and makes the option do what the docs say. The effect is small: touching neighbor pairs +0 to +3 points, mean bearing error +0.0 to +1.0 degrees (US states, Europe, Africa).",
+   "title": "358: remove the packing gate and the topology_gate_distance option?",
+   "question": "358: remove the packing gate and the topology_gate_distance option?",
+   "recommendation": "Yes. The gate has no measurable benefit on US states, Europe and Africa: no gate, the documented gate and tighter gates differ by about 2 degrees of mean bearing error with no consistent winner.",
    "default_if_unanswered": "Do nothing until the reviewer answers.",
    "expect": "",
    "reply": "",
-   "on_yes": "A PR divides the gap by the radius sum, adds a test, a CHANGELOG entry and a report page with before and after figures.",
-   "on_no": "The docstrings and the explanation page describe the gap as a distance in normalized coordinates and say that the default does not close the gate; results do not change.",
+   "on_yes": "A PR removes the gate and the option (breaking; CHANGELOG and migration guide), updates docs and tests, and adds a report page with before and after figures.",
+   "on_no": "The option stays; next question is whether to fix the division by the radius sum or only document the current behavior.",
    "after": "",
    "blocked": false,
    "asked": "2026-12-22",
@@ -45,7 +45,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nIssue: carto-flow #358, \"Packing layout: topology_gate_distance never closes the gate\" (in 3.0.0).\nCause: _compute_forces in src/carto_flow/symbol_cartogram/layouts/packing/_simulator.py weighs the topology force by 1 - gap / topology_gate_distance. The gap is in normalized coordinates (US states: layout 0.85 across, median radius sum 0.083), so with the default 2.5 no weight reaches zero. The docstrings and docs/explanations/symbol-cartogram-circle-packing.md give the distance in sums of radii.\n\nQuestion: divide the gap by the radius sum (the value \"touch\" of the pair in the code), keeping the default 2.5?\n\nMeasured on main, default PackingLayout, current against divided (neighbor pairs are input regions within 2 km; touching means a gap below 0.1 radius sums):\n- US states without Alaska and Hawaii, by population: touching 55% to 57%, mean bearing error 14.1 to 14.1 degrees.\n- Europe without Russia: touching 68% to 68%, bearing error 9.4 to 10.0 degrees.\n- Africa: touching 51% to 54%, bearing error 16.0 to 17.0 degrees.\nNo overlaps either way; run time unchanged. The figure was sent in the working session and is not published; the PR would carry it.\nNot measured: other gate values, sphere layouts, other maps."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nIssue: carto-flow #358, \"Packing layout: topology_gate_distance never closes the gate\" (in 3.0.0).\n\nWhat the gate is for: the topology force turns each pair of input neighbors toward its original direction. The gate fades that force with the gap between the two symbols: weight (1 - gap / topology_gate_distance) squared, zero beyond the distance. _compute_forces in src/carto_flow/symbol_cartogram/layouts/packing/_simulator.py compares the gap in normalized coordinates, not in sums of radii as documented, so the average weight today is 0.98 (1.00 is no gate).\n\nQuestion: remove the gate and PackingLayoutOptions / advanced option topology_gate_distance (present in 2.0.0)?\n\nMeasured on main, mean bearing error / neighbor pairs touching (US states without Alaska and Hawaii by population; Europe without Russia; Africa):\n- current: 14.1 / 55%, 9.4 / 68%, 16.0 / 51%\n- no gate: 14.1 / 53%, 11.1 / 65%, 16.1 / 51%\n- gate as documented, 2.5 radius sums: 14.1 / 57%, 10.0 / 68%, 17.0 / 54%\n- gate 0.25 radius sums: 16.0 / 57%, 11.4 / 68%, 18.3 / 56%\nThe force itself matters: without it the errors are 26.0, 25.0 and 35.9 degrees. topology_weight (0 to 1, default 1) sets its strength. With the default weight no neighbor pair ends more than 2.5 radius sums apart on these maps.\nNot measured: sphere layouts, maps with widely separated groups.\nRemoval changes results slightly, most on Europe (9.4 to 11.1 degrees)."
   }
  ],
  "approved": [],

@@ -19,13 +19,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 **release** (1 open)
 
-### D-7: 358: make the packing gate distance relative to the radius sum, as documented?
+### D-7: 358: remove the packing gate and the topology_gate_distance option?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#358](https://github.com/bright-fakl/carto-flow/issues/358)
-- Recommendation: Yes: fix the code; packing results change slightly.
+- Recommendation: Yes: remove it; topology_weight already sets the strength.
 - If unanswered: Do nothing until the reviewer answers.
-- If yes: A PR divides the gap by the radius sum, adds a test, a CHANGELOG entry and a report page with before and after figures.
-- If no: The docstrings and the explanation page describe the gap as a distance in normalized coordinates and say that the default does not close the gate; results do not change.
-- Brief (start; full text on the thread page): Issue: carto-flow #358, "Packing layout: topology_gate_distance never closes the gate" (in 3.0.0). Cause: _compute_forces in src/carto_flow/symbol_cartogram/layouts/packing/_simulator.py weighs the topology force by 1 - gap / topology_gate_distance. The gap is in normalized coordinates (US states: layout 0.85 across,...
+- If yes: A PR removes the gate and the option (breaking; CHANGELOG and migration guide), updates docs and tests, and adds a report page with before and after figures.
+- If no: The option stays; next question is whether to fix the division by the radius sum or only document the current behavior.
+- Brief (start; full text on the thread page): Issue: carto-flow #358, "Packing layout: topology_gate_distance never closes the gate" (in 3.0.0). What the gate is for: the topology force turns each pair of input neighbors toward its original direction. The gate fades that force with the gap between the two symbols: weight (1 - gap / topology_gate_distance) square...
 
 ## Threads
 
