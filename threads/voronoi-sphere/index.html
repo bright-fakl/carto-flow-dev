@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thread: Voronoi cartogram on the sphere</title><style>
+:root{color-scheme:light dark;--bg:#fafafa;--fg:#1a1a1a;--mut:#6a6a72;--card:#fff;--line:#e0e0e0;--link:#0645ad;
+--wait:#8a5a00;--waitbg:#fff4d6;--rev:#1d4f91;--revbg:#e3eefb;--open:#4a4a5a;--openbg:#ececf1;--done:#2f6b2f;--donebg:#e4f2e4;
+--bad:#a32020;--badbg:#fbe4e4;--chip:#f0f0f4}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a1a;--fg:#eee;--mut:#9a9aa4;--card:#242424;--line:#3a3a3a;--link:#7fb3ff;
+--wait:#e0b050;--waitbg:#3a3015;--rev:#8fbaf0;--revbg:#1b2c44;--open:#b4b4c4;--openbg:#2c2c34;--done:#8fbf8f;--donebg:#1d301d;
+--bad:#f09090;--badbg:#401c1c;--chip:#2e2e36}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);line-height:1.45;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px}
+a{color:var(--link)}
+nav.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+nav.top .brand{font-weight:700;margin-right:10px}
+nav.top a{padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--fg);font-size:.9rem}
+nav.top a:hover{background:var(--chip)}
+nav.top a.on{background:var(--revbg);color:var(--rev);font-weight:600}
+nav.top a.all{margin-left:auto;color:var(--mut)}
+main{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:1.45rem;margin:.6rem 0 .2rem}
+h2{font-size:1.1rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--line);display:flex;align-items:baseline;gap:8px}
+h2 .n{font-size:.8rem;font-weight:600;color:var(--mut)}
+h3{font-size:1rem;margin:1rem 0 .3rem}
+.lead{color:var(--mut);margin:.1rem 0 .6rem}
+.mut{color:var(--mut)}
+.small{font-size:.82rem}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.76rem;font-weight:600;white-space:nowrap;vertical-align:1px}
+.b-waiting{background:var(--waitbg);color:var(--wait)}.b-review{background:var(--revbg);color:var(--rev)}
+.b-open,.b-hold{background:var(--openbg);color:var(--open)}.b-done{background:var(--donebg);color:var(--done)}
+.b-bad{background:var(--badbg);color:var(--bad)}
+.tag{display:inline-block;padding:0 7px;margin:0 3px 0 0;border-radius:4px;font-size:.72rem;background:var(--chip);color:var(--mut);white-space:nowrap}
+.tag.rel{background:transparent;border:1px solid var(--line)}
+.ci{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#999}
+.ci.pass{background:#2e9e44}.ci.fail{background:#d33}.ci.wait{background:#e0a020}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.card.wait{border-left:4px solid #d98c00}
+.card .hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:4px}
+.card .hd .ttl{font-weight:600}
+.q{padding:7px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:none}
+.q .qq{font-weight:600}
+.q .rec{margin:2px 0 1px}
+.nw{white-space:nowrap}
+.q dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
+.q dt{color:var(--mut)}.q dd{margin:0}
+@media(max-width:560px){.q dl{grid-template-columns:1fr}.q dt{margin-top:3px}}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+table.t th,table.t td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font-size:.76rem;color:var(--mut);background:var(--chip);font-weight:600}
+table.t tr:last-child td{border-bottom:none}
+.scroll{overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:baseline;padding:6px 10px;border-bottom:1px solid var(--line)}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rows .row:last-child{border-bottom:none}
+.row .ttl{flex:1 1 280px;min-width:0}
+.row .meta{color:var(--mut);font-size:.82rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:.4rem 0 .8rem}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:2px 10px;border-radius:14px;font-size:.82rem;cursor:pointer;text-decoration:none}
+.chip.on{background:var(--revbg);color:var(--rev);border-color:var(--rev)}
+.chip .c{color:var(--mut);margin-left:4px}
+.warn{background:var(--waitbg);color:var(--wait);border-radius:6px;padding:6px 10px;margin:8px 0;font-size:.88rem}
+.warn.bad{background:var(--badbg);color:var(--bad)}
+.dec{padding:7px 0;border-bottom:1px solid var(--line)}
+.dec:last-child{border-bottom:none}
+.dec .d{color:var(--mut);font-size:.8rem;margin-right:8px;white-space:nowrap}
+.dec .why{color:var(--mut);font-size:.88rem;margin-top:1px}
+.dec .why b{font-weight:600}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:20px;border-left:1px solid var(--line)}
+ul.tree{padding-left:0;border-left:none}
+ul.tree li{margin:3px 0;padding-left:6px}
+.day{font-weight:600;font-size:.85rem;color:var(--mut);margin:14px 0 2px}
+.ev{display:flex;gap:8px;align-items:baseline;padding:2px 0;font-size:.9rem}
+.ev .tm{flex:0 0 2.6rem;color:var(--mut);font-size:.78rem}
+.ev .k{flex:0 0 4.6rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+.ev.hide{display:none}
+.bar{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;margin:4px 0 8px;max-width:420px}
+.bar i{display:block;height:100%;background:#2e9e44}
+details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
+.foot{margin-top:2.2rem;color:var(--mut);font-size:.8rem}
+</style></head><body>
+<nav class="top"><span class="brand">Threads</span><a href="../../threads/index.html" class="">Overview</a><a href="../../threads/components/index.html" class="">By component</a><a href="../../threads/timeline/index.html" class="">Timeline</a><a href="../../threads/releases/index.html" class="">By release</a><a href="../../threads/decisions/index.html" class="">Decisions</a><a class="all" href="../../index.html">All reports</a></nav>
+<main>
+<h1>Voronoi cartogram on the sphere</h1>
+<div><span class="badge b-waiting">Waiting for you</span> <span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">fix</span><span class="tag rel">3.0.0</span></div>
+<p class="lead">Areas of the Voronoi cartogram on the sphere and in flat maps of separate landmasses: causes, solver fixes, run time.</p>
+<p class="small mut">open PR <a href="https://github.com/bright-fakl/carto-flow/pull/382">#382</a> (CI passing); open issue <a href="https://github.com/bright-fakl/carto-flow/issues/376">#376</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a>. Last hand-written update 2026-12-21.</p>
+<p class="small">related: <a href="../../threads/sphere-tiles/index.html">Tile layout on the sphere</a>, <a href="../../threads/flow-sphere-defects/index.html">Flow cartogram on the sphere: tiny and collapsed regions</a></p>
+<h2>Needs your decision <span class="n">4</span></h2>
+<div class="card wait"><div class="q"><div class="qq">385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?</div><dl><dt>Recommendation</dt><dd>Yes. PR 1 gains about 3 % of the 177 run and its value is inside PR 2. PR 2 takes the 177 countries from 35 s to about 12 s; nothing changes below about 100 regions.</dd><dt>If unanswered</dt><dd>not recorded</dd><dt>About</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a> <span class="badge b-waiting">open</span> · asked 2026-12-21 (1 d)</dd></dl></div><div class="q"><div class="qq">385: report the kernel&#x27;s exact area as the area error, and build the delivered cells at 0.1 degrees?</div><dl><dt>Recommendation</dt><dd>Yes. The kernel is exact; at 0.1 degrees the polygon&#x27;s own area agrees with it to 2e-6 (p95) instead of 1e-4, for 1.75 times the vertices and no extra time. Keeping shapely&#x27;s measure needs a polish pass that takes back about a third of the gain, on the less accurate measure.</dd><dt>If unanswered</dt><dd>not recorded</dd><dt>About</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a> <span class="badge b-waiting">open</span> · asked 2026-12-21 (1 d)</dd></dl></div><div class="q"><div class="qq">385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?</div><dl><dt>Recommendation</dt><dd>Yes, after PR 2: about 50 lines, 3 to 10 times on a step that is 30 to 50 % of the 177 run once the kernel is in.</dd><dt>If unanswered</dt><dd>not recorded</dd><dt>About</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a> <span class="badge b-waiting">open</span> · asked 2026-12-21 (1 d)</dd></dl></div><div class="q"><div class="qq">385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?</div><dl><dt>Recommendation</dt><dd>Yes. With the kernel one input (100 random countries, no premorph) stops with that cell at 1.41 % against 0.08 % now; the area curves agree, so it is the solver&#x27;s fit tolerance and stall rule.</dd><dt>If unanswered</dt><dd>not recorded</dd><dt>About</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a> <span class="badge b-waiting">open</span> · asked 2026-12-21 (1 d)</dd></dl></div></div>
+<h2>Decided <span class="n">7</span></h2><div class="card">
+<div class="dec"><span class="d">2026-12-21</span>No automatic premorph for land that only one generator reaches; the warning is the remedy. Issue 355 closed as a limit of the method.<div class="why"><b>Why:</b> Cells are bounded by great circles: land more than 90 degrees from all generators but one stays with that one, whatever the factors are (Oceania keeps 7.7 times its target). The same land converges in an equal-area plane and with premorph=True (0.12 %). · <a href="https://github.com/bright-fakl/carto-flow/issues/355">#355</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span>Fix the flat solve (issue 360) by maximizing the concave dual function, not by tuning the Newton step.<div class="why"><b>Why:</b> On outlines of separate parts the Hessian has near-null directions, so the Newton step is the size of the map and nearly every trial step is rejected. The offsets exist for any outline and the problem is a concave maximization. Random outlines of separate parts: 40 of 40 converge, against 1 of 40 on main. · <a href="https://github.com/bright-fakl/carto-flow/pull/375">#375</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span>Leave prescale_components as it is in PR 375 (not removed, not deprecated). A tighter internal tolerance is also left as is.<div class="why"><b>Why:</b> prescale_components: it no longer matters for the areas of the final fit (PR 375). Tolerance: not recorded in the PR or the report. · <a href="https://github.com/bright-fakl/carto-flow/pull/375">#375</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span>premorph stays an option on the sphere.<div class="why"><b>Why:</b> The continents reach 0.12 % with premorph and 118 % without (PR 373). Without it, cells can keep land that must change hands between landmasses. · <a href="https://github.com/bright-fakl/carto-flow/pull/373">#373</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span>Solve the sphere cell areas by the same dual formulation (PR 382).<div class="why"><b>Why:</b> The area of a cell with a tiny target is flat in its own offset until a neighbor&#x27;s boundary reaches its land, then rises steeply (plateau and cliff). Newton cannot move a cell with a zero derivative row. 177 countries with premorph: 21 cells off by more than 10 % before, none after. · <a href="https://github.com/bright-fakl/carto-flow/pull/382">#382</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span>The flat and sphere solves share the ascent code and one acceptance rule (gradient along the step); flat results change slightly, within the tolerance.<div class="why"><b>Why:</b> Reviewer prefers shared code even when the results are similar, not identical. All flat inputs still converge. Revival of empty cells by one-cell fits was tried on the flat side: similar errors, 1.5 to 2 times slower, so not shared. · <a href="https://github.com/bright-fakl/carto-flow/pull/382">#382</a></div></div>
+<div class="dec"><span class="d">2026-12-21</span>Run time of about 30 s for the 177 countries with premorph is accepted for PR 382; the test cost is brought down.<div class="why"><b>Why:</b> Main takes 20 s but misses by up to 23 000 %. A faster solve is the subject of issue 385. The premorph test takes 3 to 5 s instead of 13 s on main. · <a href="https://github.com/bright-fakl/carto-flow/pull/382">#382</a></div></div>
+</div>
+<h2>Issues, pull requests and reports</h2>
+<div class="card"><ul class="tree"><li><span class="badge b-done">closed</span> <a href="https://github.com/bright-fakl/carto-flow/issues/355">#355</a> Voronoi cartogram on the sphere misses the target areas of the world&#x27;s continents  <span class="mut small">continents miss their areas without premorph</span><ul class="tree"><li><span class="badge b-done">merged</span> <a href="https://github.com/bright-fakl/carto-flow/pull/356">#356</a> feat: premorph in Voronoi cartograms on the sphere · <a href="../../sphere-voronoi-premorph/index.html" title="premorph in Voronoi cartograms on the sphere">report</a>  <span class="mut small">premorph= on the sphere (context)</span></li><li><span class="badge b-done">merged</span> <a href="https://github.com/bright-fakl/carto-flow/pull/373">#373</a> fix: the sphere Voronoi warning names land that only one generator reaches · <a href="../../voronoi-sphere-targets/index.html" title="Voronoi on the sphere - land that only one generator reaches">report</a>  <span class="mut small">warning names land that only one generator reaches</span></li></ul></li><li><span class="badge b-done">closed</span> <a href="https://github.com/bright-fakl/carto-flow/issues/360">#360</a> Weighted Voronoi cartogram of the world&#x27;s countries misses the target areas in a flat projection  <span class="mut small">flat map of separate landmasses: cells collapse</span><ul class="tree"><li><span class="badge b-done">merged</span> <a href="https://github.com/bright-fakl/carto-flow/pull/375">#375</a> fix: weighted Voronoi offsets converge on outlines of separate parts · <a href="../../voronoi-flat-targets/index.html" title="Weighted Voronoi cartograms on an outline of separate parts">report</a>  <span class="mut small">dual maximization for the power offsets</span></li></ul></li><li><span class="badge b-waiting">open</span> <a href="https://github.com/bright-fakl/carto-flow/issues/376">#376</a> Voronoi cartogram on the sphere: tiny regions keep cells that are too large, with premorph  <span class="mut small">tiny regions keep cells that are too large</span><ul class="tree"><li><span class="badge b-review">open</span> <a href="https://github.com/bright-fakl/carto-flow/pull/382">#382</a> fix: Voronoi cells of tiny regions on the sphere reach their areas (#376) <span class="small"><span class="ci pass"></span>CI passing</span> · <a href="../../voronoi-sphere-tiny-regions/index.html" title="Voronoi on the sphere - tiny regions reach their areas">report</a>  <span class="mut small">dual solve on the sphere, shared with the flat solve</span></li><li><span class="badge b-waiting">open</span> <a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a> Numba spherical polygon area kernel for the sphere Voronoi solve <span class="badge b-waiting">decision waiting</span> <span class="mut small">numba area kernel: study done, PR not started</span></li></ul></li><li><span class="badge b-open">exploration</span> <a href="../../sphere-area-kernel-study/index.html" title="A numba kernel for the area of a spherical cell clipped to the land">A numba kernel for the area of a spherical cell clipped to the land</a> <span class="mut small">2026-12-21</span></li></ul></div>
+<h2>Timeline <span class="n">31 events</span></h2>
+<details><summary>Show the timeline</summary>
+<div class="day">2026-12-21</div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/355">issue</a></span><span class="tm">23:05</span><span>Issue #355 closed: Voronoi cartogram on the sphere misses the target areas of the world&#x27;s continents </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/385">issue</a></span><span class="tm">23:05</span><span>Issue #385 opened: Numba spherical polygon area kernel for the sphere Voronoi solve </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/382">PR</a></span><span class="tm">18:35</span><span>PR #382 opened: fix: Voronoi cells of tiny regions on the sphere reach their areas (#376) </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/360">issue</a></span><span class="tm">17:57</span><span>Issue #360 closed: Weighted Voronoi cartogram of the world&#x27;s countries misses the target areas in a flat projection </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/375">PR</a></span><span class="tm">17:57</span><span>PR #375 merged: fix: weighted Voronoi offsets converge on outlines of separate parts </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/373">PR</a></span><span class="tm">16:44</span><span>PR #373 merged: fix: the sphere Voronoi warning names land that only one generator reaches </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/376">issue</a></span><span class="tm">07:38</span><span>Issue #376 opened: Voronoi cartogram on the sphere: tiny regions keep cells that are too large, with premorph </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/375">PR</a></span><span class="tm">07:35</span><span>PR #375 opened: fix: weighted Voronoi offsets converge on outlines of separate parts </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/373">PR</a></span><span class="tm">07:19</span><span>PR #373 opened: fix: the sphere Voronoi warning names land that only one generator reaches </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/356">PR</a></span><span class="tm">01:52</span><span>PR #356 merged: feat: premorph in Voronoi cartograms on the sphere </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="report"><span class="k">report</span><span class="tm"></span><span>Report published: A numba kernel for the area of a spherical cell clipped to the land · <a href="../../sphere-area-kernel-study/index.html" title="A numba kernel for the area of a spherical cell clipped to the land">report</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="report"><span class="k">report</span><span class="tm"></span><span>Report published: Voronoi on the sphere - land that only one generator reaches · <a href="../../voronoi-sphere-targets/index.html" title="Voronoi on the sphere - land that only one generator reaches">report</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="report"><span class="k">report</span><span class="tm"></span><span>Report published: Weighted Voronoi cartograms on an outline of separate parts · <a href="../../voronoi-flat-targets/index.html" title="Weighted Voronoi cartograms on an outline of separate parts">report</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="report"><span class="k">report</span><span class="tm"></span><span>Report published: Voronoi on the sphere - tiny regions reach their areas · <a href="../../voronoi-sphere-tiny-regions/index.html" title="Voronoi on the sphere - tiny regions reach their areas">report</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: No automatic premorph for land that only one generator reaches; the warning is the remedy. Issue 355 closed as a limit of the method. · <a href="https://github.com/bright-fakl/carto-flow/issues/355">#355</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Fix the flat solve (issue 360) by maximizing the concave dual function, not by tuning the Newton step. · <a href="https://github.com/bright-fakl/carto-flow/pull/375">#375</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Leave prescale_components as it is in PR 375 (not removed, not deprecated). A tighter internal tolerance is also left as is. · <a href="https://github.com/bright-fakl/carto-flow/pull/375">#375</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: premorph stays an option on the sphere. · <a href="https://github.com/bright-fakl/carto-flow/pull/373">#373</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Solve the sphere cell areas by the same dual formulation (PR 382). · <a href="https://github.com/bright-fakl/carto-flow/pull/382">#382</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: The flat and sphere solves share the ascent code and one acceptance rule (gradient along the step); flat results change slightly, within the tolerance. · <a href="https://github.com/bright-fakl/carto-flow/pull/382">#382</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Run time of about 30 s for the 177 countries with premorph is accepted for PR 382; the test cost is brought down. · <a href="https://github.com/bright-fakl/carto-flow/pull/382">#382</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Question to you: 385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)? · <a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Question to you: 385: report the kernel&#x27;s exact area as the area error, and build the delivered cells at 0.1 degrees? · <a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Question to you: 385: prune the owner search of the relaxation (_owners) in a third PR after PR 2? · <a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Question to you: 385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder? · <a href="https://github.com/bright-fakl/carto-flow/issues/385">#385</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="note"><span class="k">note</span><span class="tm"></span><span>Issue 355 closed as a limit of the method; issue 376 tracks the tiny regions. · <a href="https://github.com/bright-fakl/carto-flow/issues/355">#355</a> </span></div>
+<div class="day">2026-12-20</div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/360">issue</a></span><span class="tm">20:11</span><span>Issue #360 opened: Weighted Voronoi cartogram of the world&#x27;s countries misses the target areas in a flat projection </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/356">PR</a></span><span class="tm">19:29</span><span>PR #356 opened: feat: premorph in Voronoi cartograms on the sphere </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/355">issue</a></span><span class="tm">18:38</span><span>Issue #355 opened: Voronoi cartogram on the sphere misses the target areas of the world&#x27;s continents </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="report"><span class="k">report</span><span class="tm"></span><span>Report published: premorph in Voronoi cartograms on the sphere · <a href="../../sphere-voronoi-premorph/index.html" title="premorph in Voronoi cartograms on the sphere">report</a> </span></div>
+<div class="ev" data-f data-comps=" voronoi sphere " data-kind="note"><span class="k">note</span><span class="tm"></span><span>Issue 360 traced to a boundary of separate pieces: boundary=&quot;bbox&quot; converges. Same situation as 355 on the sphere, so the causes may not be shared (continents converge flat but not on the sphere; countries the other way). · <a href="https://github.com/bright-fakl/carto-flow/issues/360">#360</a> </span></div>
+</details>
+</main></body></html>

@@ -1,0 +1,76 @@
+title = "Tile layout on the sphere"
+summary = "Tiles layout with projection=\"sphere\": one tile per region, then counts and groups, then components and pre_morph."
+components = ["symbol-tiles", "sphere"]
+type = "feature"
+release = "3.0.0"
+related = ["voronoi-sphere"]
+updated = 2026-12-21
+
+[[items]]
+issue = 311
+note = "sphere mode for the tile layouts"
+
+[[items]]
+pr = 370
+parent = "issue:311"
+note = "one tile per region"
+
+[[items]]
+pr = 379
+parent = "issue:311"
+note = "tile_count, group_by, compactness"
+
+[[items]]
+pr = 384
+parent = "issue:311"
+note = "components, coast term, orientation"
+
+[[items]]
+pr = 386
+parent = "pr:384"
+note = "pre_morph; rebases after 384"
+
+[[decisions]]
+date = 2026-12-21
+text = "One tile per region on an icosahedral hexagon grid (12 pentagons, one on each pole), areas equalized by Lloyd relaxation."
+reason = "With projection=\"auto\" the tile layout used the Equal Earth projection for whole-earth data, which distorts tiles and splits regions at longitude 180. Other tilings: not recorded in PR 370."
+link = "pr:370"
+
+[[decisions]]
+date = 2026-12-21
+text = "The sphere reuses the planar allocation, transport and repair functions through small hooks (edge_distance, rank, close, match_members)."
+reason = "Planar results stay bit-identical: 33 of 33 planar cases give the same hashes before and after."
+link = "pr:379"
+
+[[decisions]]
+date = ""
+text = "Fixed icosahedron with vertices at the poles; rotation turns the grid about the polar axis."
+reason = "Date and reason not recorded; PR 384 says \"already as decided\" and adds tests and wording."
+link = "pr:384"
+
+[[decisions]]
+date = 2026-12-21
+text = "The straight-line push of the annealing stays off on the sphere."
+reason = "The lattice has no direction shared by all tiles. On the plane, switching it off changes nothing measurable (pairs kept 0.723 against 0.723 for the world)."
+link = "pr:384"
+
+[[decisions]]
+date = 2026-12-21
+text = "pre_morph raises ValueError for point input, on the plane and the sphere."
+reason = "All tile counts would be zero. One check at the top of TileLayout.compute."
+link = "pr:386"
+
+[[decisions]]
+date = 2026-12-21
+text = "morph_pieces warns on both domains when the pre-morph does not converge (status stalled or completed). Results are unchanged."
+reason = "The layout then takes its targets from shapes that are off; the message names MorphOptions(n_iter=...). Plane and sphere share one function with the same defaults (n_iter=100)."
+link = "pr:386"
+
+[[pending]]
+id = "384-before-386"
+short = "Yes. Both touch the same lines, so one small rebase."
+question = "Merge PR 384 first, then rebase PR 386?"
+recommendation = "Yes. Both touch _on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options, so the first to merge leaves a small rebase in the other."
+default = "384 first, once reviewed (decided)"
+ref = "pr:384"
+asked = 2026-12-21

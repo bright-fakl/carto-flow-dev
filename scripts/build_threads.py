@@ -1,0 +1,1118 @@
+#!/usr/bin/env python3
+"""Build the thread pages and views under ``<root>/threads/``.
+
+A thread is one small TOML file, ``threads/<slug>/thread.toml``: a unit of work that spans
+issues, pull requests and reports. See ``threads/README.md`` for the fields.
+
+Hand-written: the decisions (append-only, dated, with the reason), the pending questions,
+the thread's grouping (components, release, items) and optional notes. Read from GitHub at
+build time: titles, state, merge and close dates, CI result, size. Read from the report
+pages: title and date. Everything else (status, timeline, counts, the stale check) is derived.
+
+Views: overview (waiting, in review, recently done), by component, timeline, by release,
+decision log, and one page per thread. Stdlib only (Python 3.11+ for ``tomllib``).
+
+Usage:
+    python3 scripts/build_threads.py --root .              # reads GitHub through `gh`
+    python3 scripts/build_threads.py --root . --offline    # reads threads/.gh-cache.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import subprocess
+import sys
+import time
+import tomllib
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+DEFAULT_REPO = "bright-fakl/carto-flow"
+COMPONENTS = {
+    "flow": "Flow cartogram",
+    "voronoi": "Voronoi cartogram",
+    "proportional": "Proportional cartogram",
+    "symbol-centroid": "Symbols: centroid layout",
+    "symbol-packing": "Symbols: packing layout",
+    "symbol-tiles": "Symbols: tiles layout",
+    "symbol-mosaic": "Symbols: mosaic layout",
+    "compaction": "Compaction",
+    "geo-utils": "Geo utilities",
+    "sphere": "Sphere",
+    "docs": "Documentation",
+    "tooling": "Tooling",
+    "release": "Release",
+}
+TYPES = ("feature", "fix", "study", "audit", "docs")
+RELEASES = ("3.0.0", "later", "unassigned")
+STATUS_ORDER = ("waiting", "review", "open", "hold", "done")
+STATUS_LABEL = {
+    "waiting": "Waiting for you",
+    "review": "In review",
+    "open": "Open",
+    "hold": "On hold",
+    "done": "Done",
+}
+VIEWS = (
+    ("index.html", "Overview"),
+    ("components/index.html", "By component"),
+    ("timeline/index.html", "Timeline"),
+    ("releases/index.html", "By release"),
+    ("decisions/index.html", "Decisions"),
+)
+RESERVED = {"components", "timeline", "releases", "decisions"}
+CACHE_NAME = ".gh-cache.json"
+RECENT_DAYS = 7
+
+CSS = """
+:root{color-scheme:light dark;--bg:#fafafa;--fg:#1a1a1a;--mut:#6a6a72;--card:#fff;--line:#e0e0e0;--link:#0645ad;
+--wait:#8a5a00;--waitbg:#fff4d6;--rev:#1d4f91;--revbg:#e3eefb;--open:#4a4a5a;--openbg:#ececf1;--done:#2f6b2f;--donebg:#e4f2e4;
+--bad:#a32020;--badbg:#fbe4e4;--chip:#f0f0f4}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a1a;--fg:#eee;--mut:#9a9aa4;--card:#242424;--line:#3a3a3a;--link:#7fb3ff;
+--wait:#e0b050;--waitbg:#3a3015;--rev:#8fbaf0;--revbg:#1b2c44;--open:#b4b4c4;--openbg:#2c2c34;--done:#8fbf8f;--donebg:#1d301d;
+--bad:#f09090;--badbg:#401c1c;--chip:#2e2e36}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);line-height:1.45;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px}
+a{color:var(--link)}
+nav.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+nav.top .brand{font-weight:700;margin-right:10px}
+nav.top a{padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--fg);font-size:.9rem}
+nav.top a:hover{background:var(--chip)}
+nav.top a.on{background:var(--revbg);color:var(--rev);font-weight:600}
+nav.top a.all{margin-left:auto;color:var(--mut)}
+main{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:1.45rem;margin:.6rem 0 .2rem}
+h2{font-size:1.1rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--line);display:flex;align-items:baseline;gap:8px}
+h2 .n{font-size:.8rem;font-weight:600;color:var(--mut)}
+h3{font-size:1rem;margin:1rem 0 .3rem}
+.lead{color:var(--mut);margin:.1rem 0 .6rem}
+.mut{color:var(--mut)}
+.small{font-size:.82rem}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.76rem;font-weight:600;white-space:nowrap;vertical-align:1px}
+.b-waiting{background:var(--waitbg);color:var(--wait)}.b-review{background:var(--revbg);color:var(--rev)}
+.b-open,.b-hold{background:var(--openbg);color:var(--open)}.b-done{background:var(--donebg);color:var(--done)}
+.b-bad{background:var(--badbg);color:var(--bad)}
+.tag{display:inline-block;padding:0 7px;margin:0 3px 0 0;border-radius:4px;font-size:.72rem;background:var(--chip);color:var(--mut);white-space:nowrap}
+.tag.rel{background:transparent;border:1px solid var(--line)}
+.ci{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#999}
+.ci.pass{background:#2e9e44}.ci.fail{background:#d33}.ci.wait{background:#e0a020}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.card.wait{border-left:4px solid #d98c00}
+.card .hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:4px}
+.card .hd .ttl{font-weight:600}
+.q{padding:7px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:none}
+.q .qq{font-weight:600}
+.q .rec{margin:2px 0 1px}
+.nw{white-space:nowrap}
+.q dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
+.q dt{color:var(--mut)}.q dd{margin:0}
+@media(max-width:560px){.q dl{grid-template-columns:1fr}.q dt{margin-top:3px}}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+table.t th,table.t td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font-size:.76rem;color:var(--mut);background:var(--chip);font-weight:600}
+table.t tr:last-child td{border-bottom:none}
+.scroll{overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:baseline;padding:6px 10px;border-bottom:1px solid var(--line)}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rows .row:last-child{border-bottom:none}
+.row .ttl{flex:1 1 280px;min-width:0}
+.row .meta{color:var(--mut);font-size:.82rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:.4rem 0 .8rem}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:2px 10px;border-radius:14px;font-size:.82rem;cursor:pointer;text-decoration:none}
+.chip.on{background:var(--revbg);color:var(--rev);border-color:var(--rev)}
+.chip .c{color:var(--mut);margin-left:4px}
+.warn{background:var(--waitbg);color:var(--wait);border-radius:6px;padding:6px 10px;margin:8px 0;font-size:.88rem}
+.warn.bad{background:var(--badbg);color:var(--bad)}
+.dec{padding:7px 0;border-bottom:1px solid var(--line)}
+.dec:last-child{border-bottom:none}
+.dec .d{color:var(--mut);font-size:.8rem;margin-right:8px;white-space:nowrap}
+.dec .why{color:var(--mut);font-size:.88rem;margin-top:1px}
+.dec .why b{font-weight:600}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:20px;border-left:1px solid var(--line)}
+ul.tree{padding-left:0;border-left:none}
+ul.tree li{margin:3px 0;padding-left:6px}
+.day{font-weight:600;font-size:.85rem;color:var(--mut);margin:14px 0 2px}
+.ev{display:flex;gap:8px;align-items:baseline;padding:2px 0;font-size:.9rem}
+.ev .tm{flex:0 0 2.6rem;color:var(--mut);font-size:.78rem}
+.ev .k{flex:0 0 4.6rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+.ev.hide{display:none}
+.bar{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;margin:4px 0 8px;max-width:420px}
+.bar i{display:block;height:100%;background:#2e9e44}
+details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
+.foot{margin-top:2.2rem;color:var(--mut);font-size:.8rem}
+"""
+
+FILTER_JS = """
+<script>
+(function(){
+  var state={comp:'',kind:''};
+  function apply(){
+    document.querySelectorAll('[data-f]').forEach(function(el){
+      var c=el.getAttribute('data-comps')||'', k=el.getAttribute('data-kind')||'';
+      var ok=(!state.comp||c.indexOf(' '+state.comp+' ')>=0)&&(!state.kind||k===state.kind);
+      el.classList.toggle('hide',!ok); el.hidden=!ok;
+    });
+    document.querySelectorAll('.day').forEach(function(d){
+      var n=d.nextElementSibling,vis=false;
+      while(n&&!n.classList.contains('day')){if(!n.hidden)vis=true;n=n.nextElementSibling;}
+      d.hidden=!vis;
+    });
+  }
+  document.querySelectorAll('.chip[data-set]').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.preventDefault();
+      var key=b.getAttribute('data-set'),val=b.getAttribute('data-val');
+      state[key]=(state[key]===val)?'':val;
+      document.querySelectorAll('.chip[data-set="'+key+'"]').forEach(function(x){
+        x.classList.toggle('on',x.getAttribute('data-val')===state[key]&&state[key]!=='');});
+      apply();
+    });
+  });
+})();
+</script>
+"""
+
+
+def esc(text: object) -> str:
+    return html.escape(str(text), quote=True)
+
+
+# ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Item:
+    kind: str  # "issue" or "pr"
+    number: int
+    repo: str
+    parent: str = ""  # "issue:355" within the thread
+    note: str = ""
+    gh: dict = field(default_factory=dict)
+
+    @property
+    def key(self) -> str:
+        return f"{self.kind}:{self.number}"
+
+    @property
+    def url(self) -> str:
+        return f"https://github.com/{self.repo}/{'pull' if self.kind == 'pr' else 'issues'}/{self.number}"
+
+    @property
+    def label(self) -> str:
+        prefix = "" if self.repo == DEFAULT_REPO else self.repo.split("/")[-1]
+        return f"{prefix}#{self.number}"
+
+    @property
+    def title(self) -> str:
+        return self.gh.get("title") or "(not loaded from GitHub)"
+
+    @property
+    def state(self) -> str:
+        """open, draft, merged, closed, or unknown."""
+        g = self.gh
+        if not g:
+            return "unknown"
+        if self.kind == "pr":
+            if g.get("merged"):
+                return "merged"
+            if g.get("state") == "OPEN":
+                return "draft" if g.get("isDraft") else "open"
+            return "closed"
+        return "open" if g.get("state") == "OPEN" else "closed"
+
+    @property
+    def is_open(self) -> bool:
+        return self.state in {"open", "draft"}
+
+    @property
+    def done_at(self) -> str:
+        return self.gh.get("mergedAt") or self.gh.get("closedAt") or ""
+
+
+@dataclass
+class Thread:
+    slug: str
+    title: str
+    summary: str
+    components: list[str]
+    type: str
+    release: str
+    items: list[Item]
+    reports: list[str]
+    parent: str
+    related: list[str]
+    status_override: str
+    updated: str
+    decisions: list[dict]
+    pending: list[dict]
+    notes: list[dict]
+    tasks: list[dict]
+    tasks_as_of: str
+    # derived
+    status: str = "open"
+    warnings: list[str] = field(default_factory=list)
+
+    def item(self, key: str) -> Item | None:
+        return next((i for i in self.items if i.key == key), None)
+
+    @property
+    def open_prs(self) -> list[Item]:
+        return [i for i in self.items if i.kind == "pr" and i.is_open]
+
+    @property
+    def open_issues(self) -> list[Item]:
+        return [i for i in self.items if i.kind == "issue" and i.is_open]
+
+
+def _norm_date(value: object) -> str:
+    if isinstance(value, (date, datetime)):
+        return value.strftime("%Y-%m-%d")
+    return str(value or "")
+
+
+def load_threads(root: Path) -> list[Thread]:
+    threads = []
+    for path in sorted((root / "threads").glob("*/thread.toml")):
+        slug = path.parent.name
+        with path.open("rb") as handle:
+            raw = tomllib.load(handle)
+        items = []
+        for entry in raw.get("items", []):
+            kind = "pr" if "pr" in entry else "issue"
+            items.append(
+                Item(
+                    kind=kind,
+                    number=int(entry[kind]),
+                    repo=entry.get("repo", DEFAULT_REPO),
+                    parent=entry.get("parent", ""),
+                    note=entry.get("note", ""),
+                )
+            )
+        t = Thread(
+            slug=slug,
+            title=raw["title"],
+            summary=raw.get("summary", ""),
+            components=list(raw.get("components", [])),
+            type=raw.get("type", "feature"),
+            release=raw.get("release", "unassigned"),
+            items=items,
+            reports=list(raw.get("reports", [])),
+            parent=raw.get("parent", ""),
+            related=list(raw.get("related", [])),
+            status_override=raw.get("status", ""),
+            updated=_norm_date(raw.get("updated", "")),
+            decisions=[{**d, "date": _norm_date(d.get("date", ""))} for d in raw.get("decisions", [])],
+            pending=[{**p, "asked": _norm_date(p.get("asked", ""))} for p in raw.get("pending", [])],
+            notes=[{**n, "date": _norm_date(n.get("date", ""))} for n in raw.get("timeline", [])],
+            tasks=list(raw.get("tasks", [])),
+            tasks_as_of=_norm_date(raw.get("tasks_as_of", "")),
+        )
+        if slug in RESERVED:
+            t.warnings.append(f"slug {slug!r} is reserved")
+        for comp in t.components:
+            if comp not in COMPONENTS:
+                t.warnings.append(f"unknown component {comp!r}")
+        if t.type not in TYPES:
+            t.warnings.append(f"unknown type {t.type!r}")
+        if t.release not in RELEASES:
+            t.warnings.append(f"unknown release {t.release!r}")
+        threads.append(t)
+    return threads
+
+
+# ---------------------------------------------------------------------------
+# GitHub
+# ---------------------------------------------------------------------------
+
+_PR_FIELDS = """title state isDraft merged createdAt closedAt mergedAt updatedAt
+  additions deletions changedFiles baseRefName headRefName
+  commits(last:1){nodes{commit{committedDate statusCheckRollup{state}}}}"""
+_ITEM_FIELDS = "__typename ... on Issue { title state createdAt closedAt updatedAt } ... on PullRequest { " + _PR_FIELDS + " }"
+
+
+def _graphql(owner: str, name: str, numbers: list[int], open_prs: bool) -> dict:
+    parts = [f"n{n}: issueOrPullRequest(number: {n}) {{ {_ITEM_FIELDS} }}" for n in sorted(set(numbers))]
+    if open_prs:
+        parts.append(
+            "openprs: pullRequests(states: OPEN, first: 60, orderBy:{field:CREATED_AT, direction:DESC}) "
+            "{ nodes { number " + _PR_FIELDS + " } }"
+        )
+    query = f'query {{ repository(owner: "{owner}", name: "{name}") {{ {" ".join(parts)} }} }}'
+    proc = subprocess.run(  # noqa: S603
+        ["gh", "api", "graphql", "-f", f"query={query}"],  # noqa: S607
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError("gh api graphql failed")
+    return json.loads(proc.stdout)["data"]["repository"]
+
+
+def fetch_github(threads: list[Thread]) -> dict:
+    """``{repo: {"items": {number: data}, "open_prs": [data]}}``; one GraphQL call per repository."""
+    wanted: dict[str, list[int]] = {}
+    for t in threads:
+        for i in t.items:
+            wanted.setdefault(i.repo, []).append(i.number)
+    wanted.setdefault(DEFAULT_REPO, [])
+    out: dict = {}
+    for repo, numbers in wanted.items():
+        owner, name = repo.split("/")
+        data = _graphql(owner, name, numbers, open_prs=(repo == DEFAULT_REPO))
+        out[repo] = {
+            "items": {k[1:]: v for k, v in data.items() if re.fullmatch(r"n\d+", k) and v},
+            "open_prs": (data.get("openprs") or {}).get("nodes", []),
+        }
+    return out
+
+
+def attach_github(threads: list[Thread], gh: dict) -> None:
+    for t in threads:
+        for i in t.items:
+            i.gh = gh.get(i.repo, {}).get("items", {}).get(str(i.number), {})
+
+
+def pr_ci(data: dict) -> str:
+    nodes = (data.get("commits") or {}).get("nodes") or []
+    rollup = ((nodes[0].get("commit") or {}).get("statusCheckRollup") or {}) if nodes else {}
+    state = rollup.get("state", "")
+    return {"SUCCESS": "pass", "FAILURE": "fail", "ERROR": "fail", "PENDING": "wait", "EXPECTED": "wait"}.get(state, "")
+
+
+def last_commit(data: dict) -> str:
+    nodes = (data.get("commits") or {}).get("nodes") or []
+    return ((nodes[0].get("commit") or {}).get("committedDate") or "") if nodes else ""
+
+
+# ---------------------------------------------------------------------------
+# Reports
+# ---------------------------------------------------------------------------
+
+
+def read_report_meta(root: Path) -> tuple[dict[str, dict], dict[tuple[str, int], list[str]]]:
+    """Frontmatter of every report (title, date, kind, pr, url) and the reports of each PR."""
+    meta: dict[str, dict] = {}
+    by_pr: dict[tuple[str, int], list[str]] = {}
+    for summary in sorted(root.glob("*/summary.md")):
+        slug = summary.parent.name
+        with summary.open(encoding="utf-8") as handle:
+            head = handle.read(3000)
+        if not head.startswith("---"):
+            continue
+        block = head.split("---", 2)[1] if head.count("---") >= 2 else ""
+        data = {}
+        for line in block.splitlines():
+            key, sep, value = line.partition(":")
+            if sep and key.strip() in {"title", "date", "kind", "pr", "url", "status"}:
+                data[key.strip()] = value.strip().strip("\"'")
+        meta[slug] = data
+        if data.get("pr", "").isdigit():
+            m = re.match(r"https?://github\.com/([\w.-]+/[\w.-]+)/pull/", data.get("url", ""))
+            repo = m.group(1) if m else DEFAULT_REPO
+            by_pr.setdefault((repo, int(data["pr"])), []).append(slug)
+    return meta, by_pr
+
+
+# ---------------------------------------------------------------------------
+# Derivation
+# ---------------------------------------------------------------------------
+
+
+def derive(threads: list[Thread], reports: dict[str, dict], by_pr: dict) -> None:
+    by_slug = {t.slug: t for t in threads}
+    for t in threads:
+        for ref in [t.parent, *t.related]:
+            if ref and ref not in by_slug:
+                t.warnings.append(f"unknown thread {ref!r}")
+        for slug in t.reports:
+            if slug not in reports:
+                t.warnings.append(f"unknown report {slug!r}")
+        for i in t.items:
+            if i.parent and t.item(i.parent) is None:
+                t.warnings.append(f"parent {i.parent!r} of {i.key} is not an item of this thread")
+        for p in t.pending:
+            ref = p.get("ref", "")
+            item = t.item(ref)
+            if ref and item is None:
+                t.warnings.append(f"pending {p.get('id')}: ref {ref!r} is not an item of this thread")
+            elif item is not None and not item.is_open and item.state != "unknown":
+                p["_closed"] = item.state
+        live = t.pending
+        if t.status_override in {"hold", "done"}:
+            t.status = t.status_override
+        elif live:
+            t.status = "waiting"
+        elif t.open_prs:
+            t.status = "review"
+        elif t.open_issues or any(not k.get("done") for k in t.tasks):
+            t.status = "open"
+        else:
+            t.status = "done"
+
+
+def reports_of(t: Thread, by_pr: dict) -> list[str]:
+    out = list(t.reports)
+    for i in t.items:
+        if i.kind == "pr":
+            for slug in by_pr.get((i.repo, i.number), []):
+                if slug not in out:
+                    out.append(slug)
+    return out
+
+
+def last_updated(t: Thread) -> str:
+    dates = [t.updated, *(d["date"] for d in t.decisions), *(p["asked"] for p in t.pending), *(n["date"] for n in t.notes)]
+    return max((d for d in dates if d), default="")
+
+
+def github_activity(t: Thread, reports: dict, by_pr: dict, tz) -> tuple[str, str]:
+    """Latest GitHub or report activity (date, what)."""
+    best, what = "", ""
+    for i in t.items:
+        g = i.gh
+        stamps = [g.get("createdAt"), g.get("closedAt"), g.get("mergedAt")]
+        stamps.append(last_commit(g) if i.kind == "pr" else g.get("updatedAt"))
+        for s in filter(None, stamps):
+            day = fmt_dt(s, tz)[:10]
+            if day > best:
+                best, what = day, f"{i.label}"
+    for slug in reports_of(t, by_pr):
+        d = reports.get(slug, {}).get("date", "")[:10]
+        if d > best:
+            best, what = d, f"report {slug}"
+    return best, what
+
+
+def fmt_dt(stamp: str, tz) -> str:
+    if not stamp:
+        return ""
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(tz).strftime("%Y-%m-%d %H:%M")
+
+
+# ---------------------------------------------------------------------------
+# HTML helpers
+# ---------------------------------------------------------------------------
+
+
+class Ctx:
+    def __init__(self, threads, reports, by_pr, gh, tz, now, root):
+        self.threads = threads
+        self.by_slug = {t.slug: t for t in threads}
+        self.reports = reports
+        self.by_pr = by_pr
+        self.gh = gh
+        self.tz = tz
+        self.now = now
+        self.root = root
+
+    def tag_linked(self, slug: str) -> bool:
+        return any(i.kind == "pr" for t in self.threads for i in t.items if slug in self.by_pr.get((i.repo, i.number), []))
+
+
+def page(title: str, body: str, depth: int, active: str = "", extra_js: str = "") -> str:
+    r = "../" * depth
+    nav = "".join(
+        f'<a href="{r}threads/{href}" class="{"on" if href == active else ""}">{esc(label)}</a>' for href, label in VIEWS
+    )
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(title)}</title><style>{CSS}</style></head><body>
+<nav class="top"><span class="brand">Threads</span>{nav}<a class="all" href="{r}index.html">All reports</a></nav>
+<main>
+{body}
+</main>{extra_js}</body></html>
+"""
+
+
+def comp_tags(comps: list[str]) -> str:
+    return "".join(f'<span class="tag" title="{esc(COMPONENTS.get(c, c))}">{esc(c)}</span>' for c in comps)
+
+
+def comps_attr(comps: list[str]) -> str:
+    return " " + " ".join(comps) + " "
+
+
+def status_badge(status: str) -> str:
+    return f'<span class="badge b-{status}">{esc(STATUS_LABEL[status])}</span>'
+
+
+def state_badge(item: Item) -> str:
+    s = item.state
+    cls = {"merged": "done", "closed": "open" if item.kind == "pr" else "done", "open": "review", "draft": "open"}.get(s, "open")
+    if item.kind == "issue" and s == "open":
+        cls = "waiting"
+    text = {"merged": "merged", "closed": "closed", "open": "open", "draft": "draft", "unknown": "?"}[s]
+    return f'<span class="badge b-{cls}">{text}</span>'
+
+
+def thread_link(t: Thread, depth: int) -> str:
+    return f'<a href="{"../" * depth}threads/{esc(t.slug)}/index.html">{esc(t.title)}</a>'
+
+
+def item_link(i: Item) -> str:
+    return f'<a href="{esc(i.url)}">{esc(i.label)}</a>'
+
+
+def report_link(slug: str, ctx: Ctx, depth: int, label: str = "") -> str:
+    title = ctx.reports.get(slug, {}).get("title", slug)
+    return f'<a href="{"../" * depth}{esc(slug)}/index.html" title="{esc(title)}">{esc(label or slug)}</a>'
+
+
+def age_days(stamp: str, now: datetime) -> int:
+    if not stamp:
+        return 0
+    s = stamp if "T" in stamp else stamp + "T00:00:00+00:00"
+    return max(0, (now - datetime.fromisoformat(s.replace("Z", "+00:00"))).days)
+
+
+def ref_link(t: Thread, ref: str) -> str:
+    item = t.item(ref)
+    if item is None:
+        return esc(ref)
+    return f"{item_link(item)} {state_badge(item)}"
+
+
+def decision_link(link: str, ctx: Ctx, depth: int) -> str:
+    """``pr:373``, ``issue:355``, ``report:slug`` or a URL."""
+    if not link:
+        return ""
+    kind, _, rest = link.partition(":")
+    if kind in {"pr", "issue"} and rest.isdigit():
+        i = Item(kind, int(rest), DEFAULT_REPO)
+        return f'<a href="{esc(i.url)}">{esc(i.label)}</a>'
+    if kind == "report":
+        return report_link(rest, ctx, depth, f"report {rest}")
+    if link.startswith("https://"):
+        return f'<a href="{esc(link)}">source</a>'
+    return esc(link)
+
+
+def age_text(days: int) -> str:
+    return "today" if days == 0 else f"{days} d"
+
+
+def pending_card(t: Thread, ctx: Ctx, depth: int, show_thread: bool = True) -> str:
+    """Pending questions of a thread. On the overview (``show_thread``) each is two lines; on the thread page it is complete."""
+    rows = []
+    for p in t.pending:
+        closed = p.get("_closed")
+        flag = (
+            f'<div class="warn bad">{esc(p["ref"])} is {esc(closed)}: resolve this entry (move it to decisions) or remove it.</div>'
+            if closed
+            else ""
+        )
+        default = p.get("default", "not recorded")
+        about = f'{ref_link(t, p.get("ref", ""))}' + (
+            f' · asked {esc(p["asked"])} ({age_text(age_days(p["asked"], ctx.now))})' if p.get("asked") else ""
+        )
+        if show_thread:
+            rec = esc(p.get("short") or p.get("recommendation", "not recorded"))
+            dflt = f' <span class="mut small">· if unanswered: {esc(default)}</span>' if default != "not recorded" else ""
+            rows.append(
+                f'<div class="q">{flag}<div class="qq">{esc(p.get("question", ""))}</div>'
+                f'<div class="rec"><span class="mut">Recommend:</span> {rec}{dflt}</div>'
+                f'<div class="small mut">{about}</div></div>'
+            )
+        else:
+            rows.append(
+                f'<div class="q">{flag}<div class="qq">{esc(p.get("question", ""))}</div><dl>'
+                f'<dt>Recommendation</dt><dd>{esc(p.get("recommendation", "not recorded"))}</dd>'
+                f'<dt>If unanswered</dt><dd>{esc(default)}</dd>'
+                f'<dt>About</dt><dd>{about}</dd></dl></div>'
+            )
+    head = (
+        f'<div class="hd"><span class="ttl">{thread_link(t, depth)}</span>{comp_tags(t.components)}'
+        f'<span class="mut small">{len(t.pending)} open</span></div>'
+        if show_thread
+        else ""
+    )
+    return f'<div class="card wait">{head}{"".join(rows)}</div>'
+
+
+def size_text(g: dict) -> str:
+    if not g:
+        return ""
+    return f'+{g.get("additions", 0)} -{g.get("deletions", 0)} · {g.get("changedFiles", 0)} files'
+
+
+def pr_report_links(repo: str, number: int, ctx: Ctx, depth: int, extra: list[str] | None = None) -> str:
+    slugs = list(ctx.by_pr.get((repo, number), []))
+    return " ".join(report_link(s, ctx, depth, "report") for s in slugs[:2]) or '<span class="mut">no report</span>'
+
+
+# ---------------------------------------------------------------------------
+# Views
+# ---------------------------------------------------------------------------
+
+
+def build_overview(ctx: Ctx) -> str:
+    waiting = [t for t in ctx.threads if t.pending]
+    n_q = sum(len(t.pending) for t in waiting)
+    # open PRs: those in threads, plus every open PR of the main repository
+    in_thread: dict[int, Thread] = {}
+    for t in ctx.threads:
+        for i in t.items:
+            if i.kind == "pr" and i.repo == DEFAULT_REPO:
+                in_thread[i.number] = t
+    open_rows = []
+    for g in ctx.gh.get(DEFAULT_REPO, {}).get("open_prs", []):
+        open_rows.append((g, in_thread.get(g["number"])))
+    open_rows.sort(key=lambda r: r[0]["createdAt"], reverse=True)
+
+    cutoff = RECENT_DAYS
+    done_rows = []
+    for t in ctx.threads:
+        for i in t.items:
+            if i.state in {"merged", "closed"} and i.done_at and age_days(i.done_at, ctx.now) <= cutoff:
+                done_rows.append((i.done_at, i, t))
+    done_rows.sort(key=lambda r: r[0], reverse=True)
+
+    parts = [f"<h1>Overview</h1>"]
+    parts.append(
+        f'<p class="lead">{n_q} decision{"s" if n_q != 1 else ""} waiting for you · {len(open_rows)} open PR'
+        f'{"s" if len(open_rows) != 1 else ""} · {len(done_rows)} item{"s" if len(done_rows) != 1 else ""} done in the last '
+        f"{RECENT_DAYS} days</p>"
+    )
+
+    parts.append(f'<h2>Waiting for you <span class="n">{n_q}</span></h2>')
+    if waiting:
+        for t in waiting:
+            parts.append(pending_card(t, ctx, 1))
+    else:
+        parts.append('<p class="mut">Nothing is waiting.</p>')
+
+    parts.append(f'<h2>In review <span class="n">{len(open_rows)}</span></h2>')
+    rows = []
+    for g, t in open_rows:
+        num = g["number"]
+        ci = pr_ci(g)
+        ci_label = {"pass": "passing", "fail": "failing", "wait": "running"}.get(ci, "no result")
+        who = thread_link(t, 1) if t else '<span class="badge b-bad">no thread</span>'
+        draft = "draft" if g.get("isDraft") else "ready"
+        rep = pr_report_links(DEFAULT_REPO, num, ctx, 1)
+        pend = ""
+        if t and any(p.get("ref") == f"pr:{num}" for p in t.pending):
+            pend = ' <span class="badge b-waiting">decision waiting</span>'
+        rows.append(
+            f'<tr><td><a href="https://github.com/{DEFAULT_REPO}/pull/{num}">#{num}</a></td>'
+            f'<td>{esc(g["title"])}{pend}</td><td>{who}</td>'
+            f'<td class="nw"><span class="ci {ci}"></span>{ci_label}</td><td class="small nw">{esc(size_text(g))}</td>'
+            f'<td>{draft}</td><td class="small nw">{age_text(age_days(g["createdAt"], ctx.now))}</td><td>{rep}</td></tr>'
+        )
+    parts.append(
+        '<div class="scroll"><table class="t"><thead><tr><th>PR</th><th>Title</th><th>Thread</th><th>CI</th><th>Size</th>'
+        "<th>State</th><th>Open</th><th>Report</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>"
+        if rows
+        else '<p class="mut">No open PRs.</p>'
+    )
+
+    parts.append(f'<h2>Recently done <span class="n">last {RECENT_DAYS} days</span></h2>')
+    rows = []
+    for _, i, t in done_rows[:20]:
+        rows.append(
+            f'<div class="row"><span class="meta">{esc(fmt_dt(i.done_at, ctx.tz)[:10])}</span> {state_badge(i)}'
+            f'<span class="ttl">{item_link(i)} {esc(i.title)}</span><span>{thread_link(t, 1)}</span></div>'
+        )
+    parts.append(f'<div class="rows">{"".join(rows)}</div>' if rows else '<p class="mut">Nothing yet.</p>')
+    if len(done_rows) > 20:
+        parts.append(f'<p class="small mut">{len(done_rows) - 20} more in the <a href="timeline/index.html">timeline</a>.</p>')
+
+    n_reports = len(ctx.reports)
+    linked = sum(1 for s in ctx.reports if ctx.tag_linked(s)) + len({s for t in ctx.threads for s in t.reports})
+    parts.append(
+        f'<p class="foot">{len(ctx.threads)} threads cover {linked} of {n_reports} reports. '
+        f'Built {esc(ctx.now.astimezone(ctx.tz).strftime("%Y-%m-%d"))}; GitHub state is read at build time.</p>'
+    )
+    return page("Threads: overview", "\n".join(parts), 1, "index.html")
+
+
+def thread_row(t: Thread, depth: int, ctx: Ctx) -> str:
+    prs = [i for i in t.items if i.kind == "pr"]
+    iss = [i for i in t.items if i.kind == "issue"]
+    bits = []
+    if iss:
+        bits.append(f"issues {sum(not i.is_open for i in iss)}/{len(iss)} closed")
+    if prs:
+        bits.append(f"PRs {sum(i.state == 'merged' for i in prs)}/{len(prs)} merged")
+    if t.tasks:
+        bits.append(f"tasks {sum(bool(k.get('done')) for k in t.tasks)}/{len(t.tasks)}")
+    if t.pending:
+        bits.append(f"{len(t.pending)} decision{'s' if len(t.pending) != 1 else ''} waiting")
+    return (
+        f'<div class="row"><span class="ttl">{thread_link(t, depth)}<div class="mut small">{esc(t.summary)}</div></span>'
+        f'{status_badge(t.status)}<span class="meta">{esc(" · ".join(bits))}</span>'
+        f'<span>{comp_tags(t.components)}<span class="tag rel">{esc(t.release)}</span></span></div>'
+    )
+
+
+def build_components(ctx: Ctx) -> str:
+    parts = ["<h1>By component</h1>", '<p class="lead">A thread appears under every component it touches.</p>']
+    chips = []
+    blocks = []
+    for comp, name in COMPONENTS.items():
+        members = [t for t in ctx.threads if comp in t.components]
+        if not members:
+            continue
+        counts = {s: sum(t.status == s for t in members) for s in STATUS_ORDER}
+        summary = ", ".join(f"{counts[s]} {STATUS_LABEL[s].lower()}" for s in STATUS_ORDER if counts[s])
+        chips.append(f'<a class="chip" href="#{comp}">{esc(name)}<span class="c">{len(members)}</span></a>')
+        block = [f'<h2 id="{comp}">{esc(name)} <span class="n">{esc(summary)}</span></h2>']
+        active = [t for t in members if t.status != "done"]
+        done = [t for t in members if t.status == "done"]
+        active.sort(key=lambda t: STATUS_ORDER.index(t.status))
+        if active:
+            block.append(f'<div class="rows">{"".join(thread_row(t, 1, ctx) for t in active)}</div>')
+        if done:
+            block.append(
+                f'<details><summary>{len(done)} done</summary><div class="rows">'
+                f'{"".join(thread_row(t, 1, ctx) for t in done)}</div></details>'
+            )
+        blocks.append("\n".join(block))
+    parts.append(f'<div class="chips">{"".join(chips)}</div>')
+    parts.extend(blocks)
+    return page("Threads: by component", "\n".join(parts), 2, "components/index.html")
+
+
+def all_events(ctx: Ctx, t: Thread) -> list[dict]:
+    ev = []
+
+    def add(stamp, kind, text, link=""):
+        ev.append({"stamp": stamp, "date": stamp[:10], "kind": kind, "text": text, "link": link, "thread": t})
+
+    for i in t.items:
+        g = i.gh
+        if not g:
+            continue
+        name = "PR" if i.kind == "pr" else "Issue"
+        ev.append(
+            {
+                "stamp": fmt_dt(g["createdAt"], ctx.tz),
+                "date": fmt_dt(g["createdAt"], ctx.tz)[:10],
+                "kind": i.kind,
+                "text": f"{name} {i.label} opened: {i.title}",
+                "link": i.url,
+                "thread": t,
+            }
+        )
+        if i.state in {"merged", "closed"} and i.done_at:
+            verb = "merged" if i.state == "merged" else "closed"
+            stamp = fmt_dt(i.done_at, ctx.tz)
+            ev.append(
+                {
+                    "stamp": stamp,
+                    "date": stamp[:10],
+                    "kind": i.kind,
+                    "text": f"{name} {i.label} {verb}: {i.title}",
+                    "link": i.url,
+                    "thread": t,
+                }
+            )
+    for slug in reports_of(t, ctx.by_pr):
+        meta = ctx.reports.get(slug)
+        if meta and meta.get("date"):
+            d = meta["date"][:10]
+            add(d + " 00:00", "report", f"Report published: {meta.get('title', slug)}", f"report:{slug}")
+    for d in t.decisions:
+        if d["date"]:
+            add(d["date"] + " 00:00", "decision", f"Decided: {d['text']}", d.get("link", ""))
+    for p in t.pending:
+        if p["asked"]:
+            add(p["asked"] + " 00:00", "decision", f"Question to you: {p['question']}", p.get("ref", ""))
+    for n in t.notes:
+        if n["date"]:
+            add(n["date"] + " 00:00", "note", n["text"], n.get("link", ""))
+    return ev
+
+
+def event_row(e: dict, ctx: Ctx, depth: int, show_thread: bool) -> str:
+    t = e["thread"]
+    link = e["link"]
+    text = esc(e["text"])
+    kind_label = {"pr": "PR", "issue": "issue", "report": "report", "decision": "decision", "note": "note"}[e["kind"]]
+    if link.startswith("https://github.com"):
+        kind_cell = f'<a href="{esc(link)}">{kind_label}</a>'
+    else:
+        kind_cell = kind_label
+        if link.startswith("report:"):
+            text = f'{text} · {report_link(link[7:], ctx, depth, "report")}'
+        elif link:
+            text = f"{text} · {decision_link(link, ctx, depth)}"
+    clock = e["stamp"][11:16] if e["stamp"][11:16] != "00:00" else ""
+    who = f'<span class="small">{thread_link(t, depth)} {comp_tags(t.components)}</span>' if show_thread else ""
+    return (
+        f'<div class="ev" data-f data-comps="{esc(comps_attr(t.components))}" data-kind="{e["kind"]}">'
+        f'<span class="k">{kind_cell}</span><span class="tm">{clock}</span><span>{text} {who}</span></div>'
+    )
+
+
+def build_timeline(ctx: Ctx) -> str:
+    events = [e for t in ctx.threads for e in all_events(ctx, t)]
+    events.sort(key=lambda e: e["stamp"], reverse=True)
+    comps = [c for c in COMPONENTS if any(c in t.components for t in ctx.threads)]
+    chips_c = "".join(f'<a class="chip" href="#" data-set="comp" data-val="{c}">{esc(c)}</a>' for c in comps)
+    chips_k = "".join(
+        f'<a class="chip" href="#" data-set="kind" data-val="{k}">{lab}</a>'
+        for k, lab in (("pr", "PRs"), ("issue", "issues"), ("report", "reports"), ("decision", "decisions"), ("note", "notes"))
+    )
+    out = ["<h1>Timeline</h1>", f'<p class="lead">{len(events)} events across {len(ctx.threads)} threads, newest first.</p>']
+    out.append(f'<div class="chips">{chips_k}</div><div class="chips">{chips_c}</div>')
+    day = None
+    for e in events:
+        if e["date"] != day:
+            day = e["date"]
+            out.append(f'<div class="day">{esc(day)}</div>')
+        out.append(event_row(e, ctx, 2, True))
+    return page("Threads: timeline", "\n".join(out), 2, "timeline/index.html", FILTER_JS)
+
+
+def build_releases(ctx: Ctx) -> str:
+    out = ["<h1>By release</h1>"]
+    for rel in RELEASES:
+        members = [t for t in ctx.threads if t.release == rel]
+        if not members:
+            continue
+        done = [t for t in members if t.status == "done"]
+        remaining = [t for t in members if t.status != "done"]
+        remaining.sort(key=lambda t: STATUS_ORDER.index(t.status))
+        pct = round(100 * len(done) / len(members))
+        label = {"unassigned": "No release recorded", "later": "After 3.0.0", "3.0.0": "3.0.0"}[rel]
+        out.append(f'<h2>{esc(label)} <span class="n">{len(remaining)} remaining, {len(done)} done</span></h2>')
+        out.append(f'<div class="bar" title="{pct}% of threads done"><i style="width:{pct}%"></i></div>')
+        if remaining:
+            out.append(f'<div class="rows">{"".join(thread_row(t, 2, ctx) for t in remaining)}</div>')
+        if done:
+            out.append(
+                f'<details><summary>{len(done)} done</summary><div class="rows">'
+                f'{"".join(thread_row(t, 2, ctx) for t in done)}</div></details>'
+            )
+    out.append(
+        '<p class="foot">Release and status are per thread. A thread whose merged work ships in 3.0.0 but whose follow-ups do not '
+        "is split in two threads.</p>"
+    )
+    return page("Threads: by release", "\n".join(out), 2, "releases/index.html")
+
+
+def build_decisions(ctx: Ctx) -> str:
+    rows = []
+    for t in ctx.threads:
+        for d in t.decisions:
+            rows.append((d["date"] or "0000", d, t))
+    rows.sort(key=lambda r: r[0], reverse=True)
+    comps = [c for c in COMPONENTS if any(c in t.components for t in ctx.threads)]
+    chips_c = "".join(f'<a class="chip" href="#" data-set="comp" data-val="{c}">{esc(c)}</a>' for c in comps)
+    out = [
+        "<h1>Decisions</h1>",
+        f'<p class="lead">{len(rows)} decisions with their reasons, newest first. "not recorded" means no source states it.</p>',
+        f'<div class="chips">{chips_c}</div><div class="card">',
+    ]
+    for _, d, t in rows:
+        out.append(
+            f'<div class="dec" data-f data-comps="{esc(comps_attr(t.components))}"><span class="d">{esc(d["date"] or "undated")}</span>'
+            f'{esc(d["text"])} <span class="small">{comp_tags(t.components)}</span>'
+            f'<div class="why"><b>Why:</b> {esc(d.get("reason", "not recorded"))} · {thread_link(t, 2)} · '
+            f'{decision_link(d.get("link", ""), ctx, 2)}</div></div>'
+        )
+    out.append("</div>")
+    return page("Threads: decisions", "\n".join(out), 2, "decisions/index.html", FILTER_JS)
+
+
+def tree_html(t: Thread, ctx: Ctx) -> str:
+    children: dict[str, list[Item]] = {}
+    for i in t.items:
+        children.setdefault(i.parent, []).append(i)
+
+    def node(i: Item) -> str:
+        rep = ""
+        if i.kind == "pr":
+            slugs = ctx.by_pr.get((i.repo, i.number), [])
+            rep = "".join(f" · {report_link(s, ctx, 2, 'report')}" for s in slugs)
+        pend = (
+            '<span class="badge b-waiting">decision waiting</span>' if any(p.get("ref") == i.key for p in t.pending) else ""
+        )
+        note = f' <span class="mut small">{esc(i.note)}</span>' if i.note else ""
+        extra = ""
+        if i.kind == "pr" and i.is_open:
+            ci = pr_ci(i.gh)
+            extra = f' <span class="small"><span class="ci {ci}"></span>{ {"pass": "CI passing", "fail": "CI failing", "wait": "CI running"}.get(ci, "no CI result") }</span>'
+        sub = "".join(node(c) for c in children.get(i.key, []))
+        sub = f'<ul class="tree">{sub}</ul>' if sub else ""
+        return (
+            f'<li>{state_badge(i)} {item_link(i)} {esc(i.title)}{extra}{rep} {pend}{note}{sub}</li>'
+        )
+
+    roots = "".join(node(i) for i in children.get("", []))
+    loose = [s for s in t.reports if s not in {x for i in t.items for x in ctx.by_pr.get((i.repo, i.number), [])}]
+    loose_html = "".join(
+        f'<li><span class="badge b-open">{esc(ctx.reports.get(s, {}).get("kind", "report"))}</span> '
+        f'{report_link(s, ctx, 2, ctx.reports.get(s, {}).get("title", s))}'
+        f' <span class="mut small">{esc(ctx.reports.get(s, {}).get("date", ""))}</span></li>'
+        for s in loose
+    )
+    return f'<ul class="tree">{roots}{loose_html}</ul>'
+
+
+def build_thread_page(t: Thread, ctx: Ctx) -> str:
+    out = [f"<h1>{esc(t.title)}</h1>"]
+    chips = f'{status_badge(t.status)} {comp_tags(t.components)}<span class="tag rel">{esc(t.type)}</span><span class="tag rel">{esc(t.release)}</span>'
+    out.append(f"<div>{chips}</div>")
+    out.append(f'<p class="lead">{esc(t.summary)}</p>')
+
+    # status line
+    bits = []
+    if t.open_prs:
+        bits.append(
+            "open PR "
+            + ", ".join(
+                f'{item_link(i)} ({ {"pass": "CI passing", "fail": "CI failing", "wait": "CI running"}.get(pr_ci(i.gh), "no CI result") }'
+                f'{", draft" if i.state == "draft" else ""})'
+                for i in t.open_prs
+            )
+        )
+    if t.open_issues:
+        bits.append("open issue " + ", ".join(item_link(i) for i in t.open_issues))
+    if t.tasks:
+        bits.append(f"{sum(not k.get('done') for k in t.tasks)} of {len(t.tasks)} steps open")
+    if not bits and t.status == "done":
+        bits.append("all issues closed, all PRs merged or closed")
+    lu = last_updated(t)
+    out.append(
+        f'<p class="small mut">{"; ".join(bits)}. Last hand-written update {esc(lu or "never")}.</p>'
+    )
+
+    # stale check
+    act, what = github_activity(t, ctx.reports, ctx.by_pr, ctx.tz)
+    if t.items or t.reports:
+        if act and lu and act > lu:
+            out.append(
+                f'<div class="warn">Newer than this page: {esc(what)} on {esc(act)}, after the last update on {esc(lu)}. '
+                "Check the decisions and questions below.</div>"
+            )
+    if not t.items:
+        out.append(
+            '<div class="warn">No GitHub item is linked, so the build cannot detect changes here. Check it by hand.</div>'
+        )
+    if any(not i.gh for i in t.items):
+        out.append('<div class="warn bad">Some GitHub data could not be loaded; titles and states may be missing.</div>')
+    for w in t.warnings:
+        out.append(f'<div class="warn bad">Data problem: {esc(w)}</div>')
+
+    # relations to other threads
+    rel = []
+    if t.parent and t.parent in ctx.by_slug:
+        rel.append(f"part of {thread_link(ctx.by_slug[t.parent], 2)}")
+    kids = [x for x in ctx.threads if x.parent == t.slug]
+    if kids:
+        rel.append("follow-ups: " + ", ".join(thread_link(k, 2) for k in kids))
+    others = [ctx.by_slug[s] for s in t.related if s in ctx.by_slug]
+    others += [x for x in ctx.threads if t.slug in x.related and x not in others]
+    if others:
+        rel.append("related: " + ", ".join(thread_link(o, 2) for o in others))
+    if rel:
+        out.append(f'<p class="small">{" · ".join(rel)}</p>')
+
+    if t.pending:
+        out.append(f'<h2>Needs your decision <span class="n">{len(t.pending)}</span></h2>')
+        out.append(pending_card(t, ctx, 2, show_thread=False))
+
+    if t.decisions:
+        out.append(f'<h2>Decided <span class="n">{len(t.decisions)}</span></h2><div class="card">')
+        for d in sorted(t.decisions, key=lambda d: d["date"] or "0000", reverse=True):
+            out.append(
+                f'<div class="dec"><span class="d">{esc(d["date"] or "undated")}</span>{esc(d["text"])}'
+                f'<div class="why"><b>Why:</b> {esc(d.get("reason", "not recorded"))}'
+                f'{" · " + decision_link(d.get("link", ""), ctx, 2) if d.get("link") else ""}</div></div>'
+            )
+        out.append("</div>")
+
+    if t.items or t.reports:
+        out.append('<h2>Issues, pull requests and reports</h2>')
+        out.append(f'<div class="card">{tree_html(t, ctx)}</div>')
+
+    if t.tasks:
+        out.append(
+            f'<h2>Steps <span class="n">as listed {esc(t.tasks_as_of or "(date not recorded)")}; not checked against GitHub</span></h2><div class="card"><ul class="tree">'
+        )
+        for k in t.tasks:
+            box = '<span class="badge b-done">done</span>' if k.get("done") else '<span class="badge b-open">open</span>'
+            out.append(f"<li>{box} {esc(k['text'])}</li>")
+        out.append("</ul></div>")
+
+    events = sorted(all_events(ctx, t), key=lambda e: e["stamp"], reverse=True)
+    out.append(f'<h2>Timeline <span class="n">{len(events)} events</span></h2>')
+    out.append('<details><summary>Show the timeline</summary>')
+    day = None
+    for e in events:
+        if e["date"] != day:
+            day = e["date"]
+            out.append(f'<div class="day">{esc(day)}</div>')
+        out.append(event_row(e, ctx, 2, False))
+    out.append("</details>")
+    return page(f"Thread: {t.title}", "\n".join(out), 2)
+
+
+# ---------------------------------------------------------------------------
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--root", default=".")
+    ap.add_argument("--offline", action="store_true", help=f"read threads/{CACHE_NAME} instead of GitHub")
+    args = ap.parse_args()
+    root = Path(args.root).resolve()
+    started = time.perf_counter()
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from build_visual_checks_index import display_timezone
+
+        tz = display_timezone() or timezone.utc
+    except Exception:  # noqa: BLE001
+        tz = timezone.utc
+
+    threads = load_threads(root)
+    if not threads:
+        raise SystemExit(f"No threads/*/thread.toml under {root}")
+    cache = root / "threads" / CACHE_NAME
+    gh: dict = {}
+    if args.offline:
+        gh = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
+    else:
+        try:
+            gh = fetch_github(threads)
+            cache.write_text(json.dumps(gh), encoding="utf-8")
+        except (OSError, RuntimeError, subprocess.SubprocessError, ValueError, KeyError) as exc:
+            print(f"warning: GitHub unavailable ({exc.__class__.__name__}); using the cache if present", file=sys.stderr)
+            gh = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
+    attach_github(threads, gh)
+
+    reports, by_pr = read_report_meta(root)
+    derive(threads, reports, by_pr)
+    ctx = Ctx(threads, reports, by_pr, gh, tz, datetime.now(timezone.utc), root)
+
+    out = root / "threads"
+    for sub in ("components", "timeline", "releases", "decisions"):
+        (out / sub).mkdir(exist_ok=True)
+    (out / "index.html").write_text(build_overview(ctx), encoding="utf-8")
+    (out / "components" / "index.html").write_text(build_components(ctx), encoding="utf-8")
+    (out / "timeline" / "index.html").write_text(build_timeline(ctx), encoding="utf-8")
+    (out / "releases" / "index.html").write_text(build_releases(ctx), encoding="utf-8")
+    (out / "decisions" / "index.html").write_text(build_decisions(ctx), encoding="utf-8")
+    for t in threads:
+        (out / t.slug / "index.html").write_text(build_thread_page(t, ctx), encoding="utf-8")
+        for w in t.warnings:
+            print(f"warning: thread {t.slug}: {w}", file=sys.stderr)
+    print(f"Wrote {len(threads) + 5} thread pages in {time.perf_counter() - started:.2f} s")
+
+
+if __name__ == "__main__":
+    main()

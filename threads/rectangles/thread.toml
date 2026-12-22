@@ -1,0 +1,48 @@
+title = "Rectangles in the centroid and packing layouts"
+summary = "shape=\"rectangle\" with one aspect ratio, then one ratio per region."
+components = ["symbol-centroid", "symbol-packing"]
+type = "feature"
+release = "3.0.0"
+related = ["rectangles-followups"]
+updated = 2026-12-21
+reports = ["rectangle-symbols-study"]
+
+[[items]]
+issue = 163
+note = "one aspect ratio"
+
+[[items]]
+pr = 378
+parent = "issue:163"
+
+[[items]]
+issue = 164
+note = "ratio per region"
+
+[[items]]
+pr = 383
+parent = "issue:164"
+
+[[decisions]]
+date = 2026-12-21
+text = "shape stays on the layout; the ratio is the data argument aspect of create_layout, resolved by the caller like group_by; layouts declare supports_aspect."
+reason = "Presets cannot carry the ratio. One rule in check_aspect_support instead of layout names in callers."
+link = "issue:163"
+
+[[decisions]]
+date = 2026-12-21
+text = "Push rule between overlapping boxes is an option with three values: axis (default), axis_min, line."
+reason = "All three were measured and are valid; circles ignore it (identical positions on US states and Europe)."
+link = "issue:163"
+
+[[decisions]]
+date = 2026-12-21
+text = "aspect also takes a column name, an array, or \"geometry\", \"bbox\", \"moments\"; the geometry-derived values raise for point input."
+reason = "Elongated regions (Chile, Norway, Italy) are poorly represented by one ratio. Points have no geometry to measure."
+link = "issue:164"
+
+[[decisions]]
+date = 2026-12-21
+text = "Rectangles raise on the sphere for now."
+reason = "Axis-aligned boxes need common axes, which symbols drawn north-up in their own projections do not have (issue 365)."
+link = "issue:365"

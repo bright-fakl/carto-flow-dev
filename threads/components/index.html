@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Threads: by component</title><style>
+:root{color-scheme:light dark;--bg:#fafafa;--fg:#1a1a1a;--mut:#6a6a72;--card:#fff;--line:#e0e0e0;--link:#0645ad;
+--wait:#8a5a00;--waitbg:#fff4d6;--rev:#1d4f91;--revbg:#e3eefb;--open:#4a4a5a;--openbg:#ececf1;--done:#2f6b2f;--donebg:#e4f2e4;
+--bad:#a32020;--badbg:#fbe4e4;--chip:#f0f0f4}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a1a;--fg:#eee;--mut:#9a9aa4;--card:#242424;--line:#3a3a3a;--link:#7fb3ff;
+--wait:#e0b050;--waitbg:#3a3015;--rev:#8fbaf0;--revbg:#1b2c44;--open:#b4b4c4;--openbg:#2c2c34;--done:#8fbf8f;--donebg:#1d301d;
+--bad:#f09090;--badbg:#401c1c;--chip:#2e2e36}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);line-height:1.45;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px}
+a{color:var(--link)}
+nav.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+nav.top .brand{font-weight:700;margin-right:10px}
+nav.top a{padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--fg);font-size:.9rem}
+nav.top a:hover{background:var(--chip)}
+nav.top a.on{background:var(--revbg);color:var(--rev);font-weight:600}
+nav.top a.all{margin-left:auto;color:var(--mut)}
+main{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:1.45rem;margin:.6rem 0 .2rem}
+h2{font-size:1.1rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--line);display:flex;align-items:baseline;gap:8px}
+h2 .n{font-size:.8rem;font-weight:600;color:var(--mut)}
+h3{font-size:1rem;margin:1rem 0 .3rem}
+.lead{color:var(--mut);margin:.1rem 0 .6rem}
+.mut{color:var(--mut)}
+.small{font-size:.82rem}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.76rem;font-weight:600;white-space:nowrap;vertical-align:1px}
+.b-waiting{background:var(--waitbg);color:var(--wait)}.b-review{background:var(--revbg);color:var(--rev)}
+.b-open,.b-hold{background:var(--openbg);color:var(--open)}.b-done{background:var(--donebg);color:var(--done)}
+.b-bad{background:var(--badbg);color:var(--bad)}
+.tag{display:inline-block;padding:0 7px;margin:0 3px 0 0;border-radius:4px;font-size:.72rem;background:var(--chip);color:var(--mut);white-space:nowrap}
+.tag.rel{background:transparent;border:1px solid var(--line)}
+.ci{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#999}
+.ci.pass{background:#2e9e44}.ci.fail{background:#d33}.ci.wait{background:#e0a020}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.card.wait{border-left:4px solid #d98c00}
+.card .hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:4px}
+.card .hd .ttl{font-weight:600}
+.q{padding:7px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:none}
+.q .qq{font-weight:600}
+.q .rec{margin:2px 0 1px}
+.nw{white-space:nowrap}
+.q dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
+.q dt{color:var(--mut)}.q dd{margin:0}
+@media(max-width:560px){.q dl{grid-template-columns:1fr}.q dt{margin-top:3px}}
+table.t{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+table.t th,table.t td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font-size:.76rem;color:var(--mut);background:var(--chip);font-weight:600}
+table.t tr:last-child td{border-bottom:none}
+.scroll{overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:baseline;padding:6px 10px;border-bottom:1px solid var(--line)}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rows .row:last-child{border-bottom:none}
+.row .ttl{flex:1 1 280px;min-width:0}
+.row .meta{color:var(--mut);font-size:.82rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:.4rem 0 .8rem}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:2px 10px;border-radius:14px;font-size:.82rem;cursor:pointer;text-decoration:none}
+.chip.on{background:var(--revbg);color:var(--rev);border-color:var(--rev)}
+.chip .c{color:var(--mut);margin-left:4px}
+.warn{background:var(--waitbg);color:var(--wait);border-radius:6px;padding:6px 10px;margin:8px 0;font-size:.88rem}
+.warn.bad{background:var(--badbg);color:var(--bad)}
+.dec{padding:7px 0;border-bottom:1px solid var(--line)}
+.dec:last-child{border-bottom:none}
+.dec .d{color:var(--mut);font-size:.8rem;margin-right:8px;white-space:nowrap}
+.dec .why{color:var(--mut);font-size:.88rem;margin-top:1px}
+.dec .why b{font-weight:600}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:20px;border-left:1px solid var(--line)}
+ul.tree{padding-left:0;border-left:none}
+ul.tree li{margin:3px 0;padding-left:6px}
+.day{font-weight:600;font-size:.85rem;color:var(--mut);margin:14px 0 2px}
+.ev{display:flex;gap:8px;align-items:baseline;padding:2px 0;font-size:.9rem}
+.ev .tm{flex:0 0 2.6rem;color:var(--mut);font-size:.78rem}
+.ev .k{flex:0 0 4.6rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+.ev.hide{display:none}
+.bar{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;margin:4px 0 8px;max-width:420px}
+.bar i{display:block;height:100%;background:#2e9e44}
+details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
+.foot{margin-top:2.2rem;color:var(--mut);font-size:.8rem}
+</style></head><body>
+<nav class="top"><span class="brand">Threads</span><a href="../../threads/index.html" class="">Overview</a><a href="../../threads/components/index.html" class="on">By component</a><a href="../../threads/timeline/index.html" class="">Timeline</a><a href="../../threads/releases/index.html" class="">By release</a><a href="../../threads/decisions/index.html" class="">Decisions</a><a class="all" href="../../index.html">All reports</a></nav>
+<main>
+<h1>By component</h1>
+<p class="lead">A thread appears under every component it touches.</p>
+<div class="chips"><a class="chip" href="#flow">Flow cartogram<span class="c">1</span></a><a class="chip" href="#voronoi">Voronoi cartogram<span class="c">2</span></a><a class="chip" href="#symbol-centroid">Symbols: centroid layout<span class="c">2</span></a><a class="chip" href="#symbol-packing">Symbols: packing layout<span class="c">2</span></a><a class="chip" href="#symbol-tiles">Symbols: tiles layout<span class="c">1</span></a><a class="chip" href="#geo-utils">Geo utilities<span class="c">1</span></a><a class="chip" href="#sphere">Sphere<span class="c">4</span></a><a class="chip" href="#docs">Documentation<span class="c">1</span></a><a class="chip" href="#tooling">Tooling<span class="c">1</span></a><a class="chip" href="#release">Release<span class="c">4</span></a></div>
+<h2 id="flow">Flow cartogram <span class="n">1 open</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/flow-sphere-defects/index.html">Flow cartogram on the sphere: tiny and collapsed regions</a><div class="mut small">A region of tiny weight is not shrunk to its target; a region collapsed to a point fails the flow and Voronoi cartograms.</div></span><span class="badge b-open">Open</span><span class="meta">issues 0/2 closed</span><span><span class="tag" title="Flow cartogram">flow</span><span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">unassigned</span></span></div></div>
+<h2 id="voronoi">Voronoi cartogram <span class="n">1 waiting for you, 1 open</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/voronoi-sphere/index.html">Voronoi cartogram on the sphere</a><div class="mut small">Areas of the Voronoi cartogram on the sphere and in flat maps of separate landmasses: causes, solver fixes, run time.</div></span><span class="badge b-waiting">Waiting for you</span><span class="meta">issues 2/4 closed · PRs 3/4 merged · 4 decisions waiting</span><span><span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">3.0.0</span></span></div><div class="row"><span class="ttl"><a href="../threads/flow-sphere-defects/index.html">Flow cartogram on the sphere: tiny and collapsed regions</a><div class="mut small">A region of tiny weight is not shrunk to its target; a region collapsed to a point fails the flow and Voronoi cartograms.</div></span><span class="badge b-open">Open</span><span class="meta">issues 0/2 closed</span><span><span class="tag" title="Flow cartogram">flow</span><span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">unassigned</span></span></div></div>
+<h2 id="symbol-centroid">Symbols: centroid layout <span class="n">1 open, 1 done</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/rectangles-followups/index.html">Rectangles: ellipses and the sphere</a><div class="mut small">Ellipses with one aspect ratio; oriented boxes so that rectangles work on the sphere.</div></span><span class="badge b-open">Open</span><span class="meta">issues 0/2 closed</span><span><span class="tag" title="Symbols: centroid layout">symbol-centroid</span><span class="tag" title="Symbols: packing layout">symbol-packing</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">unassigned</span></span></div></div>
+<details><summary>1 done</summary><div class="rows"><div class="row"><span class="ttl"><a href="../threads/rectangles/index.html">Rectangles in the centroid and packing layouts</a><div class="mut small">shape=&quot;rectangle&quot; with one aspect ratio, then one ratio per region.</div></span><span class="badge b-done">Done</span><span class="meta">issues 2/2 closed · PRs 2/2 merged</span><span><span class="tag" title="Symbols: centroid layout">symbol-centroid</span><span class="tag" title="Symbols: packing layout">symbol-packing</span><span class="tag rel">3.0.0</span></span></div></div></details>
+<h2 id="symbol-packing">Symbols: packing layout <span class="n">1 open, 1 done</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/rectangles-followups/index.html">Rectangles: ellipses and the sphere</a><div class="mut small">Ellipses with one aspect ratio; oriented boxes so that rectangles work on the sphere.</div></span><span class="badge b-open">Open</span><span class="meta">issues 0/2 closed</span><span><span class="tag" title="Symbols: centroid layout">symbol-centroid</span><span class="tag" title="Symbols: packing layout">symbol-packing</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">unassigned</span></span></div></div>
+<details><summary>1 done</summary><div class="rows"><div class="row"><span class="ttl"><a href="../threads/rectangles/index.html">Rectangles in the centroid and packing layouts</a><div class="mut small">shape=&quot;rectangle&quot; with one aspect ratio, then one ratio per region.</div></span><span class="badge b-done">Done</span><span class="meta">issues 2/2 closed · PRs 2/2 merged</span><span><span class="tag" title="Symbols: centroid layout">symbol-centroid</span><span class="tag" title="Symbols: packing layout">symbol-packing</span><span class="tag rel">3.0.0</span></span></div></div></details>
+<h2 id="symbol-tiles">Symbols: tiles layout <span class="n">1 waiting for you</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/sphere-tiles/index.html">Tile layout on the sphere</a><div class="mut small">Tiles layout with projection=&quot;sphere&quot;: one tile per region, then counts and groups, then components and pre_morph.</div></span><span class="badge b-waiting">Waiting for you</span><span class="meta">issues 0/1 closed · PRs 2/4 merged · 1 decision waiting</span><span><span class="tag" title="Symbols: tiles layout">symbol-tiles</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">3.0.0</span></span></div></div>
+<h2 id="geo-utils">Geo utilities <span class="n">1 open</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/code-audit/index.html">Code audit before 3.0.0</a><div class="mut small">Best practices across the packages; findings with proposed refactors, verified by bit-identical results.</div></span><span class="badge b-open">Open</span><span class="meta">tasks 0/2</span><span><span class="tag" title="Release">release</span><span class="tag" title="Geo utilities">geo-utils</span><span class="tag rel">3.0.0</span></span></div></div>
+<h2 id="sphere">Sphere <span class="n">2 waiting for you, 2 open</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/sphere-tiles/index.html">Tile layout on the sphere</a><div class="mut small">Tiles layout with projection=&quot;sphere&quot;: one tile per region, then counts and groups, then components and pre_morph.</div></span><span class="badge b-waiting">Waiting for you</span><span class="meta">issues 0/1 closed · PRs 2/4 merged · 1 decision waiting</span><span><span class="tag" title="Symbols: tiles layout">symbol-tiles</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">3.0.0</span></span></div><div class="row"><span class="ttl"><a href="../threads/voronoi-sphere/index.html">Voronoi cartogram on the sphere</a><div class="mut small">Areas of the Voronoi cartogram on the sphere and in flat maps of separate landmasses: causes, solver fixes, run time.</div></span><span class="badge b-waiting">Waiting for you</span><span class="meta">issues 2/4 closed · PRs 3/4 merged · 4 decisions waiting</span><span><span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">3.0.0</span></span></div><div class="row"><span class="ttl"><a href="../threads/flow-sphere-defects/index.html">Flow cartogram on the sphere: tiny and collapsed regions</a><div class="mut small">A region of tiny weight is not shrunk to its target; a region collapsed to a point fails the flow and Voronoi cartograms.</div></span><span class="badge b-open">Open</span><span class="meta">issues 0/2 closed</span><span><span class="tag" title="Flow cartogram">flow</span><span class="tag" title="Voronoi cartogram">voronoi</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">unassigned</span></span></div><div class="row"><span class="ttl"><a href="../threads/rectangles-followups/index.html">Rectangles: ellipses and the sphere</a><div class="mut small">Ellipses with one aspect ratio; oriented boxes so that rectangles work on the sphere.</div></span><span class="badge b-open">Open</span><span class="meta">issues 0/2 closed</span><span><span class="tag" title="Symbols: centroid layout">symbol-centroid</span><span class="tag" title="Symbols: packing layout">symbol-packing</span><span class="tag" title="Sphere">sphere</span><span class="tag rel">unassigned</span></span></div></div>
+<h2 id="docs">Documentation <span class="n">1 open</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/docs-audit/index.html">Documentation audit before 3.0.0</a><div class="mut small">Completeness and accuracy of the documentation against the implementation.</div></span><span class="badge b-open">Open</span><span class="meta">tasks 0/2</span><span><span class="tag" title="Documentation">docs</span><span class="tag" title="Release">release</span><span class="tag rel">3.0.0</span></span></div></div>
+<h2 id="tooling">Tooling <span class="n">1 open</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/release-3-0-0/index.html">Release 3.0.0: remaining steps</a><div class="mut small">Steps between the feature work and the release, from the master plan of 2026-12-14.</div></span><span class="badge b-open">Open</span><span class="meta">issues 0/3 closed · tasks 0/4</span><span><span class="tag" title="Release">release</span><span class="tag" title="Tooling">tooling</span><span class="tag rel">3.0.0</span></span></div></div>
+<h2 id="release">Release <span class="n">4 open</span></h2>
+<div class="rows"><div class="row"><span class="ttl"><a href="../threads/code-audit/index.html">Code audit before 3.0.0</a><div class="mut small">Best practices across the packages; findings with proposed refactors, verified by bit-identical results.</div></span><span class="badge b-open">Open</span><span class="meta">tasks 0/2</span><span><span class="tag" title="Release">release</span><span class="tag" title="Geo utilities">geo-utils</span><span class="tag rel">3.0.0</span></span></div><div class="row"><span class="ttl"><a href="../threads/docs-audit/index.html">Documentation audit before 3.0.0</a><div class="mut small">Completeness and accuracy of the documentation against the implementation.</div></span><span class="badge b-open">Open</span><span class="meta">tasks 0/2</span><span><span class="tag" title="Documentation">docs</span><span class="tag" title="Release">release</span><span class="tag rel">3.0.0</span></span></div><div class="row"><span class="ttl"><a href="../threads/release-3-0-0/index.html">Release 3.0.0: remaining steps</a><div class="mut small">Steps between the feature work and the release, from the master plan of 2026-12-14.</div></span><span class="badge b-open">Open</span><span class="meta">issues 0/3 closed · tasks 0/4</span><span><span class="tag" title="Release">release</span><span class="tag" title="Tooling">tooling</span><span class="tag rel">3.0.0</span></span></div><div class="row"><span class="ttl"><a href="../threads/test-audit/index.html">Test audit before 3.0.0</a><div class="mut small">Every test either guards a behavior or is obsolete; removals only with approval.</div></span><span class="badge b-open">Open</span><span class="meta">tasks 0/2</span><span><span class="tag" title="Release">release</span><span class="tag rel">3.0.0</span></span></div></div>
+</main></body></html>

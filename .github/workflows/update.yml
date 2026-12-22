@@ -35,6 +35,13 @@ jobs:
         run: |
           python3 scripts/build_visual_checks_index.py --root .
 
+      - name: Rebuild the thread pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VISUAL_CHECKS_TZ: America/New_York
+        run: |
+          python3 scripts/build_threads.py --root .
+
       - name: Commit and publish if anything changed
         env:
           GH_TOKEN: ${{ github.token }}

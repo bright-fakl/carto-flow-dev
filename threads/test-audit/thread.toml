@@ -1,0 +1,14 @@
+title = "Test audit before 3.0.0"
+summary = "Every test either guards a behavior or is obsolete; removals only with approval."
+components = ["release"]
+type = "audit"
+release = "3.0.0"
+updated = 2026-12-14
+
+[[tasks]]
+text = "Classify each test: guards a behavior (fails on a plausible regression) or obsolete (duplicate, internal detail, asserts a defect)."
+done = false
+
+[[tasks]]
+text = "Propose removals; no deletion without approval."
+done = false

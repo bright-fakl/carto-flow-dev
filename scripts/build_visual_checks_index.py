@@ -828,7 +828,7 @@ DEFAULT_REPO = "bright-fakl/carto-flow"
 ROOT_VARIABLE = "VISUAL_CHECKS_ROOT"
 TIMEZONE_VARIABLE = "VISUAL_CHECKS_TZ"
 REPO_ROOT = Path(__file__).resolve().parent.parent
-NON_PAGE_DIRECTORIES = {"scripts", "tests", "__pycache__"}
+NON_PAGE_DIRECTORIES = {"scripts", "tests", "__pycache__", "threads"}
 
 
 def display_timezone() -> tzinfo | None:
@@ -1274,6 +1274,7 @@ def build_index_page(
     if counts["parked"]:
         parts.append(f"{counts['parked']} deferred")
     lead = f"<p>{', '.join(parts)}. Newest first; click a column heading to re-sort.</p>"
+    lead += '<p><a href="./threads/index.html">Threads: overview, components, timeline, releases, decisions</a></p>'
     body = "<h1>Visual checks</h1>\n" + lead + "\n" + _filter_controls(pr_dirs) + table + SORT_SCRIPT
     return _page_shell("Visual checks", body)
 

@@ -1,0 +1,15 @@
+title = "Flow cartogram on the sphere: tiny and collapsed regions"
+summary = "A region of tiny weight is not shrunk to its target; a region collapsed to a point fails the flow and Voronoi cartograms."
+components = ["flow", "voronoi", "sphere"]
+type = "fix"
+release = "unassigned"
+related = ["voronoi-sphere"]
+updated = 2026-12-20
+
+[[items]]
+issue = 361
+note = "Antarctica stays 9.7 times its target after a converged morph"
+
+[[items]]
+issue = 359
+note = "polygon collapsed to a point with weight 0"

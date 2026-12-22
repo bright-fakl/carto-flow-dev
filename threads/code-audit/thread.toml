@@ -1,0 +1,14 @@
+title = "Code audit before 3.0.0"
+summary = "Best practices across the packages; findings with proposed refactors, verified by bit-identical results."
+components = ["release", "geo-utils"]
+type = "audit"
+release = "3.0.0"
+updated = 2026-12-14
+
+[[tasks]]
+text = "Modularity, overengineering (options and hooks with one user, layers that only forward), duplication between layouts, planar and sphere paths, layering, public versus internal API, naming, dead code, function size, error handling."
+done = false
+
+[[tasks]]
+text = "Runs before the test and documentation audits, since refactors change both; needs all feature work."
+done = false
