@@ -3,30 +3,36 @@
  "items": [],
  "approved": [
   {
-   "id": "D-3",
-   "kind": "question",
+   "id": "T-5",
+   "kind": "task",
    "thread": "voronoi-sphere",
    "thread_title": "Voronoi cartogram on the sphere",
-   "title": "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?",
-   "verdict": "yes",
+   "title": "Review PR 388 and merge it.",
+   "verdict": "merge",
    "comment": "",
-   "approved": "2026-12-22T07:12:50Z",
-   "state": "in-progress",
-   "started_by": "coordinator session; PR 3 agent started",
-   "action": "A third PR prunes the owner search after PR 2.",
-   "missing": "in progress, not yet recorded as done",
+   "approved": "2026-12-22T16:29:56Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review PR 388 and merge it.",
+   "missing": "PR 388 not merged",
    "problem": "",
-   "note": "waits for PR 2 of issue 385 (kernel, in progress) to be merged; the third PR (owner search pruning) starts after that",
+   "note": "Not merged yet: CI still running on 8ba3631 (3 of 9 jobs passed, none failed).",
    "acted_what": "",
-   "stale": true,
-   "age_hours": 8,
-   "link": {},
+   "stale": false,
+   "age_hours": 0,
+   "link": {
+    "ref": "pr:388",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/388",
+    "label": "#388",
+    "state": "draft"
+   },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/"
   }
  ],
  "acted": [
   "D-1",
   "D-2",
+  "D-3",
   "D-4",
   "T-1",
   "T-2",
@@ -37,13 +43,6 @@
   "T-1": "PR 382 merged"
  },
  "attention": [
-  {
-   "id": "D-3",
-   "thread": "voronoi-sphere",
-   "text": "D-3: in progress by coordinator session; PR 3 agent started for 8 h without a result",
-   "fix": "python3 scripts/answer.py --release D-3",
-   "scope": "decisions"
-  },
   {
    "id": "issue:328",
    "thread": "",
@@ -80,6 +79,21 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 5
+  },
+  {
+   "number": 385,
+   "title": "Numba spherical polygon area kernel for the sphere Voronoi solve",
+   "labels": [],
+   "created": "2026-12-21",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/385",
+   "thread": "voronoi-sphere",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
+   "component": "voronoi",
+   "state": "has-pr",
+   "pr": 388,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
   },
   {
    "number": 113,
@@ -202,14 +216,16 @@
    "age_days": 0
   },
   {
-   "number": 385,
-   "title": "Numba spherical polygon area kernel for the sphere Voronoi solve",
-   "labels": [],
-   "created": "2026-12-21",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/385",
-   "thread": "voronoi-sphere",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
-   "component": "voronoi",
+   "number": 389,
+   "title": "Code audit before 3.0.0",
+   "labels": [
+    "enhancement"
+   ],
+   "created": "2026-12-22",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/389",
+   "thread": "code-audit",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/",
+   "component": "release",
    "state": "tracked",
    "pr": null,
    "claim": null,
@@ -356,74 +372,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 0
-  },
-  {
-   "number": 389,
-   "title": "Code audit before 3.0.0",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-22",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/389",
-   "thread": "",
-   "thread_url": "",
-   "component": "other",
-   "state": "untracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 390,
-   "title": "Test audit before 3.0.0",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-22",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/390",
-   "thread": "",
-   "thread_url": "",
-   "component": "other",
-   "state": "untracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 391,
-   "title": "Documentation audit before 3.0.0",
-   "labels": [
-    "documentation"
-   ],
-   "created": "2026-12-22",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/391",
-   "thread": "",
-   "thread_url": "",
-   "component": "other",
-   "state": "untracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 392,
-   "title": "Migration guide and CHANGELOG review before 3.0.0",
-   "labels": [
-    "documentation"
-   ],
-   "created": "2026-12-22",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/392",
-   "thread": "",
-   "thread_url": "",
-   "component": "other",
-   "state": "untracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   }
  ],
  "threads": [
@@ -438,7 +386,7 @@
    ],
    "component": "release",
    "open": [],
-   "stale": false
+   "stale": true
   },
   {
    "slug": "docs-audit",
@@ -547,8 +495,8 @@
   {
    "slug": "voronoi-sphere",
    "title": "Voronoi cartogram on the sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "review",
+   "status_label": "In review",
    "components": [
     "voronoi",
     "sphere"
