@@ -6,6 +6,7 @@
     python3 scripts/answer.py T-2 merge                  # a task is done
     python3 scripts/answer.py D-1 yes T-1 merge          # several ids in one call
     python3 scripts/answer.py D-5 yes                    # confirm a recommendation
+    python3 scripts/answer.py --undo D-1 T-2             # take back answers that are not pushed yet
 
 What it does, with targeted text edits (the formatting and comments of the thread file stay as they are):
 
@@ -16,6 +17,14 @@ What it does, with targeted text edits (the formatting and comments of the threa
 - the build runs again and must pass, else nothing is changed;
 - only the thread file and the regenerated pages are added; one commit ("decision D-3: yes"); with ``--push`` it is pushed,
   otherwise the push command is printed. ``--assistant`` adds the co-author line.
+
+``--undo`` takes back answers one block at a time, never the whole file: it finds the commit that recorded each id (the
+history of the thread files), requires that the commit is not on the upstream branch (without an upstream every
+commit counts as not pushed), removes the decision block (or the timeline note of a task) from the current file and puts
+the original ``[[pending]]`` block back where it was (after its former neighbor, else after the last pending block).
+Answers recorded after it stay. It refuses when the commit is pushed (reverse it with a new question), when the block
+was edited after the answer, when the id is not answered, and when the original block is not in the history. It adds a
+commit ("undo decision D-1"); it never resets or reverts.
 
 Stdlib only.
 """
@@ -166,6 +175,15 @@ def _block_of(lines: list[str], header: str, pid: str) -> tuple[int, int]:
     raise AnswerError(f"{pid}: block {header} not found in the text")
 
 
+def _remove_block(lines: list[str], start: int, end: int) -> None:
+    """Delete a block and the blank line it leaves behind."""
+    del lines[start:end]
+    if start < len(lines) and start > 0 and not lines[start - 1].strip() and not lines[start].strip():
+        del lines[start]
+    while len(lines) > 1 and not lines[-1].strip() and not lines[-2].strip():
+        lines.pop()
+
+
 def _insert_after(lines: list[str], index: int, new: list[str]) -> None:
     tail = [""] if index < len(lines) and lines[index].strip() else []
     lines[index:index] = ["", *new, *tail]
@@ -236,12 +254,170 @@ def apply_task(text: str, entry: dict, pid: str, verdict: str, comment: str, tod
 
 
 # ---------------------------------------------------------------------------
+# Undo
+# ---------------------------------------------------------------------------
+
+
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=root, text=True, capture_output=True, check=False)
+
+
+def _has_pending(text: str, pid: str) -> bool:
+    try:
+        _block_of(text.split("\n"), "[[pending]]", pid)
+    except AnswerError:
+        return False
+    return True
+
+
+def _blocks_text(text: str) -> list[tuple[str, str]]:
+    lines = text.split("\n")
+    return [(head, "\n".join(lines[a:b])) for head, a, b in blocks(lines)]
+
+
+def _answer_block(text: str, pid: str, task: bool) -> str | None:
+    """The block an answer left in ``text``: the decision with the id, or the timeline note of a task."""
+    for head, block in _blocks_text(text):
+        if task and head == "[[timeline]]" and re.search(rf'^text\s*=\s*"{re.escape(pid)} done', block, re.M):
+            return block
+        if not task and head == "[[decisions]]" and re.search(rf'^id\s*=\s*"{re.escape(pid)}"\s*$', block, re.M):
+            return block
+    return None
+
+
+def find_answer_commit(root: Path, pid: str) -> tuple[str, str, str] | None:
+    """(commit, thread file relative to root, text of the original pending block) of the newest commit that moved
+    the pending block ``pid`` out of a thread file; None when the history has none."""
+    # `git log -S/-G` would miss the answer commit: the id line is unchanged context in the diff.
+    log = _git(root, "log", "-n", "500", "--name-only", "--relative", "--format=commit %H", "--", "threads/*/thread.toml")
+    commit = ""
+    for line in log.stdout.splitlines():
+        if line.startswith("commit "):
+            commit = line.split()[1]
+            continue
+        name = line.strip()
+        if not name or not commit:
+            continue
+        before = _git(root, "show", f"{commit}^:./{name}")
+        after = _git(root, "show", f"{commit}:./{name}")
+        if before.returncode != 0 or after.returncode != 0:
+            continue
+        if _has_pending(before.stdout, pid) and not _has_pending(after.stdout, pid):
+            lines = before.stdout.split("\n")
+            start, end = _block_of(lines, "[[pending]]", pid)
+            return commit, name, "\n".join(lines[start:end])
+    return None
+
+
+def is_pushed(root: Path, commit: str) -> bool:
+    """Whether the commit is on the upstream branch; without an upstream nothing is pushed."""
+    if _git(root, "rev-parse", "--verify", "-q", "@{u}").returncode != 0:
+        return False
+    return _git(root, "merge-base", "--is-ancestor", commit, "@{u}").returncode == 0
+
+
+def undo_one(root: Path, pid: str, texts: dict[Path, str]) -> tuple[Path, str]:
+    """Undo one answer in ``texts`` (thread file -> current text); returns (file, kind of entry)."""
+    task = pid.startswith("T-")
+    for path in sorted((root / "threads").glob("*/thread.toml")):
+        if _has_pending(texts.get(path) or path.read_text(encoding="utf-8"), pid):
+            raise AnswerError(f"{pid} is not answered: it is still an open item")
+    found = find_answer_commit(root, pid)
+    if found is None:
+        raise AnswerError(f"{pid}: the original block is not in the history (an answer written by hand cannot be undone)")
+    commit, name, original = found
+    if is_pushed(root, commit):
+        raise AnswerError(f"{pid} is pushed (commit {commit[:8]}): reversing it needs a new question, not an undo")
+    path = root / name
+    current = texts.get(path) or path.read_text(encoding="utf-8")
+    after = _git(root, "show", f"{commit}:./{name}").stdout
+    recorded = _answer_block(after, pid, task)
+    now = _answer_block(current, pid, task)
+    if recorded is None or now is None:
+        raise AnswerError(f"{pid}: the answer block is not in the thread file any more")
+    if recorded != now:
+        raise AnswerError(f"{pid}: the answer was edited after it was recorded; change it by hand or ask a new question")
+    before_lines = _git(root, "show", f"{commit}^:./{name}").stdout.split("\n")
+    start, _ = _block_of(before_lines, "[[pending]]", pid)
+    prev = [t for t in blocks(before_lines) if t[2] <= start]
+    prev_text = "\n".join(before_lines[prev[-1][1] : prev[-1][2]]) if prev else None
+
+    lines = current.split("\n")
+    head = "[[timeline]]" if task else "[[decisions]]"
+    for h, a, b in blocks(lines):
+        if h == head and "\n".join(lines[a:b]) == now:
+            _remove_block(lines, a, b)
+            break
+    anchor = None
+    if prev_text is not None:
+        anchor = next((b for _, a, b in blocks(lines) if "\n".join(lines[a:b]) == prev_text), None)
+    if anchor is None:
+        pend = [b for h, _, b in blocks(lines) if h == "[[pending]]"]
+        anchor = pend[-1] if pend else max((b for _, _, b in blocks(lines)), default=len(lines))
+    _insert_after(lines, anchor, original.split("\n"))
+    texts[path] = "\n".join(lines)
+    return path, head
+
+
+# ---------------------------------------------------------------------------
 # Driver
 # ---------------------------------------------------------------------------
 
 
 def run(cmd: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=check)
+
+
+def undo_main(root: Path, args: argparse.Namespace) -> int:
+    ids = args.answers
+    try:
+        if any(not ID_RE.match(i) for i in ids) or len(set(ids)) != len(ids):
+            raise AnswerError("--undo takes ids such as D-1 or T-2, each once")
+        originals: dict[Path, str] = {}
+        texts: dict[Path, str] = {}
+        files = []
+        for pid in ids:
+            path, _ = undo_one(root, pid, texts)
+            originals.setdefault(path, path.read_text(encoding="utf-8"))
+            files.append(path)
+        for path, text in texts.items():
+            tomllib.loads(text)
+            path.write_text(text, encoding="utf-8")
+        build = [sys.executable, str(Path(__file__).resolve().parent / "build_threads.py"), "--root", str(root)]
+        if args.offline:
+            build.append("--offline")
+        result = run(build, root, check=False)
+        if result.returncode != 0:
+            for path, text in originals.items():
+                path.write_text(text, encoding="utf-8")
+            raise AnswerError("the build failed; nothing was changed:\n" + result.stderr.strip())
+    except AnswerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print("undone " + ", ".join(ids))
+    if args.no_commit:
+        return 0
+    paths = sorted({str(p.relative_to(root)) for p in files})
+    paths += sorted(str(p.relative_to(root)) for p in (root / "threads").rglob("index.html"))
+    paths += ["threads/digest.md", "threads/pending.json"]
+    paths = [p for p in dict.fromkeys(paths) if (root / p).exists()]
+    msg = ("undo decisions " if len(ids) > 1 else "undo decision ") + ", ".join(ids)
+    full = msg + (f"\n\n{CO_AUTHOR}" if args.assistant else "")
+    run(["git", "add", "--", *paths], root)
+    committed = run(["git", "commit", "-m", full, "--", *paths], root, check=False)
+    if committed.returncode != 0:
+        print("error: git commit failed:\n" + (committed.stdout + committed.stderr).strip(), file=sys.stderr)
+        return 1
+    print(f"committed: {msg}")
+    if args.push:
+        pushed = run(["git", "push"], root, check=False)
+        if pushed.returncode != 0:
+            print("error: git push failed:\n" + pushed.stderr.strip(), file=sys.stderr)
+            return 1
+        print("pushed")
+    else:
+        print("push with: git push")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -253,10 +429,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--push", action="store_true", help="push after committing (default: print the command)")
     ap.add_argument("--no-commit", action="store_true", help="edit and rebuild only")
     ap.add_argument("--offline", action="store_true", help="build from threads/.gh-cache.json")
+    ap.add_argument("--undo", action="store_true", help="take back the answers of the given ids (not pushed yet)")
     ap.add_argument("answers", nargs="+", help='ids with answers: D-3 yes "comment" | D-3 no, reason | T-2 merge')
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
     today = args.date or date.today().isoformat()
+    if args.undo:
+        return undo_main(root, args)
     try:
         answers = parse_answers(args.answers)
         plan = []

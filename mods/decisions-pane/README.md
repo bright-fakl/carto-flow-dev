@@ -26,6 +26,16 @@ an answer with one click. It depends on no agent or session: the buttons run `sc
   turn, after every answer and on Refresh.
 - Slash command `/carto-decisions`: opens the pane and answers with one line (the number of open items).
 
+## Undo
+
+Under the cards the pane lists "Answered, not pushed": the answers in the commits ahead of the upstream
+(`git log --reverse @{u}..HEAD`: the subject and body of the commits `answer.py` wrote; nothing is stored in a data file), with an **Undo**
+button per id. Undo runs `python3 scripts/answer.py --root <repoPath> [--offline] --undo D-1` and reloads. The script takes back only that
+id: the decision block (or the timeline note of a task) is removed and the original `[[pending]]` block comes back; later answers stay. It adds a commit
+and never resets or reverts. It refuses, and the pane shows the reason, when the answer is pushed (reverse it with a new question), when the block
+was edited after the answer, when the id is not answered or the original block is not in the history; an answer to a recommended decision
+(status change in place) cannot be undone. Without an upstream branch the list is empty.
+
 ## Syncing with the repository
 
 Several agents may record answers in separate checkouts, so the pane keeps its checkout current:

@@ -17,6 +17,7 @@ you need is not in a page, a PR, an issue or a report, treat it as not recorded 
 - Put the primary component first in a thread's `components`; the display groups by it.
 - Set `after` on a pending item when it depends on another open item or thread (an id or a thread slug); a task waits, a question stays answerable.
 - Never set `priority` on a thread unless the reviewer asked for it.
+- A pushed answer is reversed with a new question, not undone (`answer.py --undo` only works before the push).
 - The order rule is in `threads/README.md`; do not order items by hand in the thread file.
 
 ## Report status

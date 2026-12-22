@@ -248,7 +248,7 @@ test('a task is answered with its own reply word', { options: OPTIONS }, async (
 
   await ui.press({ key: 'yes:T-1' })
 
-  expect(seen.ran.at(-2)?.at(-1)).toBe('T-1 merge')
+  expect(seen.ran.findLast(argv => argv.includes('scripts/answer.py'))?.at(-1)).toBe('T-1 merge')
   await ui.unmount()
 })
 
@@ -279,7 +279,7 @@ test('No asks for a reason and passes it to the script', { options: OPTIONS }, a
   state.json = JSON.stringify(pending([]))
   await ui.input({ key: 'reason:D-1', text: 'use 0.5' })
 
-  expect(seen.ran.at(-2)?.at(-1)).toBe('D-1 no, use 0.5')
+  expect(seen.ran.findLast(argv => argv.includes('scripts/answer.py'))?.at(-1)).toBe('D-1 no, use 0.5')
   expect(await ui.find({ type: 'Text', text: /No open decisions/ })).toBeDefined()
   await ui.unmount()
 })
@@ -503,4 +503,62 @@ test('at session start the file is read first, then pulled, then read again', { 
   const calls = gitCalls(seen.ran)
   expect(calls).toContain(PULL)
   expect(order.length).toBeGreaterThanOrEqual(2)
+})
+
+const LOG = [
+  '\x1edecision D-1: yes\x1fD-1: Build the kernel?\n',
+  '\x1edecisions D-2: no, T-1: merge\x1fD-2: Second?\nT-1: Review PR 5 and merge it.\n',
+  '\x1eundo decision D-2\x1f',
+].join('')
+
+test('answered, not pushed: the list is read from git and Undo runs answer.py --undo', { options: OPTIONS }, async ($, on) => {
+  const state = {
+    json: JSON.stringify(pending([D1])),
+    exit: 0,
+    stderr: '',
+    git: { 'log --reverse --format=%x1e%s%x1f%b @{u}..HEAD': { exitCode: 0, stdout: LOG } } as Record<string, { exitCode: number; stdout?: string; stderr?: string }>,
+  }
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+
+  expect(await ui.find({ type: 'Text', text: /Answered, not pushed \(2\)/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /D-1 yes · Build the kernel\?/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /T-1 merge · Review PR 5/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /D-2/ })).toBeUndefined() // undone in a later commit
+  expect(await ui.find({ key: 'undo:D-1' })).toBeDefined()
+
+  // The script moves the answer back; the next read of the log no longer lists it.
+  state.git['log --reverse --format=%x1e%s%x1f%b @{u}..HEAD'] = { exitCode: 0, stdout: LOG + '\x1eundo decision D-1\x1f' }
+  seen.ran.length = 0
+  await ui.press({ key: 'undo:D-1' })
+  expect(seen.ran).toContainEqual(['python3', 'scripts/answer.py', '--root', '/data/dev', '--undo', 'D-1'])
+  expect(await ui.find({ key: 'undo:D-1' })).toBeUndefined()
+  expect(await ui.find({ key: 'undo:T-1' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a refused undo shows the script error and keeps the row', { options: OPTIONS }, async ($, on) => {
+  const state = {
+    json: JSON.stringify(pending([D1])),
+    exit: 1,
+    stderr: 'error: D-1 is pushed (commit abc): reversing it needs a new question, not an undo',
+    git: { 'log --reverse --format=%x1e%s%x1f%b @{u}..HEAD': { exitCode: 0, stdout: LOG } } as Record<string, { exitCode: number; stdout?: string; stderr?: string }>,
+  }
+  engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+
+  await ui.press({ key: 'undo:D-1' })
+  expect(await ui.find({ type: 'Text', text: /is pushed .* new question/ })).toBeDefined()
+  expect(await ui.find({ key: 'undo:D-1' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('without an upstream the list is empty', { options: OPTIONS }, async ($, on) => {
+  engine(on, { json: JSON.stringify(pending([D1])), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /Answered, not pushed/ })).toBeUndefined()
+  await ui.unmount()
 })

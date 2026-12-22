@@ -41,6 +41,8 @@ export type ThreadRow = {
 
 export type Pending = { generated: string; items: Item[]; threads: ThreadRow[] }
 
+export type Answered = { id: string; verdict: string; text: string }
+
 export type Outcome = { isError: boolean; text: string }
 
 declare module 'claude-code' {
@@ -53,6 +55,7 @@ declare module 'claude-code' {
       expanded: Shaped<string[]>
       noting: Shaped<string[]>
       drafts: Shaped<Record<string, string>>
+      answered: Shaped<Answered[]>
       behind: Shaped<number | null>
       syncing: Shaped<boolean>
       unpushed: Shaped<number>

@@ -148,6 +148,11 @@ co-author line, `--offline` builds from the GitHub cache, `--no-commit` stops af
 - A task (`T-n`) is removed from `[[pending]]` and noted in `[[timeline]]`. A finished task is not a decision.
 - An id that is unknown or already answered is refused; ids are never reused.
 
+To take back an answer that is not pushed yet: `python3 scripts/answer.py --undo D-3` (also `T-n`; several ids; same flags). It finds the
+commit that recorded the id, removes only that decision block (or task note), puts the original `[[pending]]` block back and adds a commit
+("undo decision D-3"); answers recorded later stay. It refuses when the answer is pushed, was edited afterwards, is not answered, or has no
+original block in the history. The Decisions pane offers it as an Undo button.
+
 By hand the same edit is: change `[[pending]]` to `[[decisions]]`, replace `asked` by `date`, set `status`, `by`,
 `text` and `reason`. The build flags a pending entry whose PR or issue is already closed or merged.
 

@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Item, Outcome, Pending } from '../types'
+import type { Answered, Item, Outcome, Pending } from '../types'
 
 const PANE = 'carto-decisions'
 const RULES =
@@ -35,6 +35,9 @@ const behind = atom({ plugin: 'carto-decisions', key: 'behind' } as const, null,
 })
 const syncing = atom({ plugin: 'carto-decisions', key: 'syncing' } as const, false, {
   shape: 'syncing-1',
+})
+const answered = atom({ plugin: 'carto-decisions', key: 'answered' } as const, [], {
+  shape: 'answered-1',
 })
 const unpushed = atom({ plugin: 'carto-decisions', key: 'unpushed' } as const, 0, {
   shape: 'unpushed-1',
@@ -165,6 +168,41 @@ const tail = (output: string): string => {
   return lines.slice(-6).join('\n').slice(-600)
 }
 
+/**
+ * The answers in the commits ahead of the upstream, oldest first, from
+ * `git log --reverse --format=%x1e%s%x1f%b @{u}..HEAD`: the subject of an
+ * answer commit is "decision D-1: yes" (several: "decisions D-1: yes, T-2:
+ * merge"), its body has a line "D-1: <question>"; an "undo decision D-1"
+ * commit removes the id again.
+ */
+export const parseAnswered = (log: string): Answered[] => {
+  const list: Answered[] = []
+  for (const record of log.split('\x1e')) {
+    const [subject = '', body = ''] = record.split('\x1f')
+    const head = subject.trim()
+    if (/^undo decisions? /.test(head)) {
+      const gone: string[] = head.match(/[DT]-\d+/g) ?? []
+      const keep = list.filter(one => !gone.includes(one.id))
+      list.length = 0
+      list.push(...keep)
+    } else if (/^decisions? /.test(head)) {
+      const texts = new Map<string, string>()
+      for (const line of body.split('\n')) {
+        const m = /^([DT]-\d+): (.*)$/.exec(line.trim())
+        if (m?.[1] !== undefined) {
+          texts.set(m[1], m[2] ?? '')
+        }
+      }
+      for (const m of head.matchAll(/([DT]-\d+): ([^\s,]+)/g)) {
+        const id = m[1] ?? ''
+        list.push({ id, verdict: m[2] ?? '', text: texts.get(id) ?? '' })
+      }
+    }
+  }
+
+  return list
+}
+
 const load = async ($: Dollar, cfg: Config): Promise<void> => {
   let pending: Pending | null = null
   let error = ''
@@ -191,6 +229,17 @@ const load = async ($: Dollar, cfg: Config): Promise<void> => {
     )
   } catch {
     await update($, unpushed, () => 0)
+  }
+  try {
+    const log = await $.process.run(
+      ['git', 'log', '--reverse', '--format=%x1e%s%x1f%b', '@{u}..HEAD'],
+      { cwd: cfg.repo },
+    )
+    await update($, answered, () =>
+      log.exitCode === 0 ? parseAnswered(log.stdout) : [],
+    )
+  } catch {
+    await update($, answered, () => [])
   }
 }
 
@@ -295,6 +344,41 @@ const answer = async (
     await setOutcome($, one.id, null)
     await update($, noting, list => list.filter(x => x !== one.id))
     $.ui.toast(`${one.id}: ${verdict} recorded`)
+  } catch (error) {
+    await setOutcome($, one.id, {
+      isError: true,
+      text: `scripts/answer.py did not run: ${String(error)}`.slice(0, 600),
+    })
+
+    return
+  }
+  await load($, cfg)
+}
+
+const undo = async ($: Dollar, cfg: Config, one: Answered): Promise<void> => {
+  await setOutcome($, one.id, { isError: false, text: 'Undoing...' })
+  const argv = [
+    'python3',
+    'scripts/answer.py',
+    '--root',
+    cfg.repo,
+    ...(cfg.isOffline ? ['--offline'] : []),
+    '--undo',
+    one.id,
+  ]
+  try {
+    const ran = await $.process.run(argv, { cwd: cfg.repo, timeoutMs: 180000 })
+    if (ran.exitCode !== 0) {
+      await setOutcome($, one.id, {
+        isError: true,
+        text: tail(ran.stderr || ran.stdout) || `scripts/answer.py exited with ${ran.exitCode}`,
+      })
+      await load($, cfg)
+
+      return
+    }
+    await setOutcome($, one.id, null)
+    $.ui.toast(`${one.id}: answer undone`)
   } catch (error) {
     await setOutcome($, one.id, {
       isError: true,
@@ -419,6 +503,7 @@ export const register: Register = (on, options) => {
     const draft = await read($, drafts)
     const ahead = await read($, unpushed)
     const late = await read($, behind)
+    const recorded = await read($, answered)
     const isSyncing = await read($, syncing)
 
     const toggle = (list: string[], id: string) =>
@@ -617,6 +702,28 @@ export const register: Register = (on, options) => {
             {group.items.map(card)}
           </Box>
         ))}
+        {recorded.length > 0 && (
+          <Box flexDirection="column">
+            <Text bold>Answered, not pushed ({recorded.length})</Text>
+            {recorded.map(one => (
+              <Box key={`answered:${one.id}`} flexDirection="column">
+                <Box gap={1}>
+                  <Text>
+                    {one.id} {one.verdict}
+                    {one.text === '' ? '' : ` · ${one.text.slice(0, 70)}`}
+                  </Text>
+                  <Button
+                    key={`undo:${one.id}`}
+                    label="Undo"
+                    dimColor
+                    onPress={() => undo($, cfg, one)}
+                  />
+                </Box>
+                {note(one.id)}
+              </Box>
+            ))}
+          </Box>
+        )}
       </Box>
     )
   })

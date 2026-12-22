@@ -190,3 +190,119 @@ def test_no_commit_and_parse_forms(ans, repo):
     assert ans.main(["--root", str(root), "--offline", "--no-commit", "D-1", "yes"]) == 0
     assert len(run("log", "--oneline").stdout.splitlines()) == 2
     assert "M" in run("status", "--short").stdout
+
+
+EXTRA = """
+[[pending]]
+id = "D-4"
+question = "Q4?"
+on_yes = "Do 4."
+brief = "b4"
+asked = 2026-12-01
+
+[[pending]]
+id = "D-5"
+question = "Q5?"
+on_yes = "Do 5."
+brief = "b5"
+asked = 2026-12-01
+"""
+
+
+def undo_repo(repo):
+    root, run = repo
+    path = root / "threads/t/thread.toml"
+    text = path.read_text(encoding="utf-8")
+    head, cold = text.split("\n[cold]\n")
+    path.write_text(head + EXTRA + "\n[cold]\n" + cold, encoding="utf-8")
+    run("add", "-A")
+    run("commit", "-qm", "more items")
+    return root, run, path
+
+
+def pending_block(text, pid):
+    lines = text.split("\n")
+    for head, a, b in sys.modules["answer"].blocks(lines):
+        if head == "[[pending]]" and f'id = "{pid}"' in lines[a:b]:
+            return "\n".join(lines[a:b])
+    return None
+
+
+def test_undo_restores_one_block_and_keeps_later_answers(ans, repo):
+    root, run, path = undo_repo(repo)
+    original = path.read_text(encoding="utf-8")
+    d1_before = pending_block(original, "D-1")
+    assert ans.main(["--root", str(root), "--offline", "D-1", "yes"]) == 0
+    assert ans.main(["--root", str(root), "--offline", "D-4", "no,", "later"]) == 0
+    assert ans.main(["--root", str(root), "--offline", "D-5", "yes"]) == 0
+    assert ans.main(["--root", str(root), "--offline", "--undo", "D-1"]) == 0
+    text = path.read_text(encoding="utf-8")
+    assert pending_block(text, "D-1") == d1_before  # byte for byte
+    data = tomllib.loads(text)
+    assert [p["id"] for p in data["pending"]][0] == "D-1"
+    answered = {d["id"]: d for d in data["decisions"] if d.get("id")}
+    assert "D-1" not in answered and answered["D-4"]["reason"] == "later" and answered["D-5"]["status"] == "decided"
+    assert run("log", "-1", "--format=%s").stdout.strip() == "undo decision D-1"
+    files = last_files(run)
+    assert "threads/t/thread.toml" in files and "other.txt" not in files
+    pend = json.loads((root / "threads/pending.json").read_text())
+    assert "D-1" in {i["id"] for i in pend["items"]}
+
+
+def test_undo_of_the_only_answer_restores_the_file(ans, repo):
+    root, run, path = undo_repo(repo)
+    before = path.read_text(encoding="utf-8")
+    assert ans.main(["--root", str(root), "--offline", "D-1", "yes"]) == 0
+    assert ans.main(["--root", str(root), "--offline", "--undo", "D-1"]) == 0
+    assert path.read_text(encoding="utf-8") == before
+
+
+def test_undo_a_task(ans, repo):
+    root, run, path = undo_repo(repo)
+    t1 = pending_block(path.read_text(encoding="utf-8"), "T-1")
+    assert ans.main(["--root", str(root), "--offline", "T-1", "merge"]) == 0
+    assert ans.main(["--root", str(root), "--offline", "--undo", "T-1"]) == 0
+    text = path.read_text(encoding="utf-8")
+    assert pending_block(text, "T-1") == t1
+    assert "timeline" not in tomllib.loads(text)
+
+
+def test_undo_two_ids_in_one_commit(ans, repo):
+    root, run, path = undo_repo(repo)
+    assert ans.main(["--root", str(root), "--offline", "D-1 yes"]) == 0
+    assert ans.main(["--root", str(root), "--offline", "T-1 merge"]) == 0
+    assert ans.main(["--root", str(root), "--offline", "--undo", "D-1", "T-1"]) == 0
+    assert run("log", "-1", "--format=%s").stdout.strip() == "undo decisions D-1, T-1"
+
+
+def test_undo_is_refused_when_pushed_and_allowed_when_only_later_commits_are_unpushed(ans, repo, tmp_path_factory, capsys):
+    root, run, path = undo_repo(repo)
+    remote = tmp_path_factory.mktemp("remote")
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+    run("remote", "add", "origin", str(remote))
+    assert ans.main(["--root", str(root), "--offline", "D-1", "yes"]) == 0
+    run("push", "-q", "-u", "origin", "HEAD")
+    assert ans.main(["--root", str(root), "--offline", "D-4", "yes"]) == 0
+    capsys.readouterr()
+    before = path.read_text(encoding="utf-8")
+    assert ans.main(["--root", str(root), "--offline", "--undo", "D-1"]) == 1
+    err = capsys.readouterr().err
+    assert "is pushed" in err and "new question" in err
+    assert path.read_text(encoding="utf-8") == before
+    assert ans.main(["--root", str(root), "--offline", "--undo", "D-4"]) == 0
+    assert tomllib.loads(path.read_text())["pending"][-1]["id"] in {"D-4", "D-5"}
+
+
+def test_undo_is_refused_when_the_block_was_edited_not_answered_or_not_in_history(ans, repo, capsys):
+    root, run, path = undo_repo(repo)
+    assert ans.main(["--root", str(root), "--offline", "D-1", "yes"]) == 0
+    path.write_text(path.read_text(encoding="utf-8").replace('reason = "no comment given"', 'reason = "changed by hand"'), encoding="utf-8")
+    capsys.readouterr()
+    assert ans.main(["--root", str(root), "--offline", "--undo", "D-1"]) == 1
+    assert "edited after" in capsys.readouterr().err
+    assert ans.main(["--root", str(root), "--offline", "--undo", "D-4"]) == 1
+    assert "not answered" in capsys.readouterr().err
+    assert ans.main(["--root", str(root), "--offline", "--undo", "D-3"]) == 1  # decided by hand before the history
+    assert "not in the history" in capsys.readouterr().err
+    assert ans.main(["--root", str(root), "--offline", "--undo", "X"]) == 1
+    assert run("log", "-1", "--format=%s").stdout.strip() == "decision D-1: yes"
