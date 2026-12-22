@@ -130,13 +130,15 @@ Possible bit-identical speed-ups (not implemented or verified): near_pairs, coas
 '''
 link = "issue:235"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-22
 id = "D-9"
+status = "decided"
+by = "reviewer"
+text = "A PR makes None the default, keeps the warning for an explicit value, updates the docstring and docs, adds a test and a report page."
+reason = "no comment given"
 question = "Packing layout: make expansion=None the default, so that the sphere warning appears only for an explicit value?"
-short = "Yes: no result changes, and the misplaced warning goes away."
 recommendation = "Yes. None means full expansion where possible and, on the sphere, none when the symbols do not fit in a hemisphere, without a warning."
-on_yes = "A PR makes None the default, keeps the warning for an explicit value, updates the docstring and docs, adds a test and a report page."
-on_no = "Say which instead: keep 1.0 as it is, or make 0.0 the default."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 No issue exists; this is a PackingLayoutOptions default.
@@ -151,8 +153,6 @@ Alternative, default 0.0: mean bearing error / neighbor pairs touching on popula
 - world, sphere: unchanged (expansion is skipped there)
 It gives a simpler signature but changes results for no clear gain.
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-22
 
 [cold]
 done = [
@@ -228,3 +228,12 @@ state = "approved"
 acted = "2026-12-22T19:19:25Z"
 acted_by = "agent"
 acted_what = "PR 394 squash merged after all 9 CI jobs passed; issue 380 stays open for the warning"
+
+[[approvals]]
+id = "D-9"
+approved = "2026-12-22T20:53:30Z"
+verdict = "yes"
+by = "reviewer"
+title = "Packing layout: make expansion=None the default, so that the sphere warning appears only for an explicit value?"
+action = "A PR makes None the default, keeps the warning for an explicit value, updates the docstring and docs, adds a test and a report page."
+state = "approved"
