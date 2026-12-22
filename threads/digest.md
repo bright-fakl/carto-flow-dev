@@ -8,7 +8,7 @@ Reply with ids in any chat or session, several per message: `D-3 yes`, `D-4 no, 
 Record an answer in the repository with `python3 scripts/answer.py D-3 yes "comment"` (carto-flow-dev), then push.
 Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 
-## Waiting for you (6)
+## Waiting for you (7)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
@@ -26,7 +26,15 @@ Ordered by component (priority if set, then components with unblocked work, then
 - After: T-2
 - Brief (start; full text on the thread page): PR: carto-flow #386, "feat: pre_morph for the tile layout on the sphere", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Repor... What it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection="sphere") with the tile counts as values and gives the layout its targets, outlines an...
 
-**voronoi** (4 open)
+**voronoi** (5 open)
+
+### D-1: 385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?
+- Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/) [#385](https://github.com/bright-fakl/carto-flow/issues/385)
+- Recommendation: Yes. PR 2 takes the 177 countries from 35 s to about 12 s; PR 1 is worth about 3 %.
+- If unanswered: Do nothing until the reviewer answers.
+- If yes: Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped.
+- If no: Build PR 1 (cleanups in _cells); whether PR 2 follows or is delayed is given in the reviewer's comment.
+- Brief (start; full text on the thread page): Issue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, ne... Evidence: study page https://bright-fakl.github.io/carto-flow-dev/sphere-area-kernel-study/ (summary.md; the follow-up sections A to E supersede the earlier sections 4, 5 and 7) and the report of PR 382 https://bright-f...
 
 ### D-2: 385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/) [#385](https://github.com/bright-fakl/carto-flow/issues/385)
@@ -66,4 +74,4 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #384 (draft, CI passing), #386 (draft, CI passing); waiting: T-2, T-3
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
-- [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Waiting for you; waiting: D-2, D-3, D-4
+- [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Waiting for you; waiting: D-1, D-2, D-3, D-4

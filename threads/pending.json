@@ -100,9 +100,57 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #386, \"feat: pre_morph for the tile layout on the sphere\", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-premorph/ . CI result and size are shown on this page.\nWhat it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection=\"sphere\") with the tile counts as values and gives the layout its targets, outlines and transport cost from the deformed shapes; plane and sphere call one function with the same default options (MorphOptions(n_iter=100)). pre_morph raises ValueError for point input on both. morph_pieces warns on both domains when the morph does not end as converged (status stalled or completed); results unchanged.\nWhat to check: 24 runs give identical tile outlines and assignments on main and on the branch; world (without Antarctica), Europe (without Russia), US states (tile_scale=3) and East Asia/Oceania across longitude 180: every region gets its tiles (figures in the report); morph time about 1 s for 176 regions; tests (103 passed for the tile-layout and sphere symbol files), doctests of the tiles package, mypy, pre-commit.\nReproduce: from carto_flow.symbol_cartogram import TileLayout; create_symbol_cartogram(world, \"pop_est\", layout=TileLayout(pre_morph=True), projection=\"sphere\", tile_count=\"tiles\") with world from carto_flow.data.load_world().\nNot covered (PR body): contiguous US needs tile_scale above 1 on the sphere (existing grid limit).\nOn \"T-3 merge\": only after T-2 is done and main is merged into the branch of PR 386 (see the brief of T-2). Merge PR 386 into main (merge method follows the history of the repository; not recorded here). Afterwards: move T-3 to the decisions of this thread; issue 311 stays open until its remaining parts are done (which ones: not recorded beyond the \"not covered\" lists of the PRs).\nIf unanswered: do nothing."
   },
   {
-   "id": "D-2",
+   "id": "D-1",
    "kind": "question",
    "rank": 3,
+   "component": "voronoi",
+   "components": [
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "355": "https://github.com/bright-fakl/carto-flow/issues/355",
+    "356": "https://github.com/bright-fakl/carto-flow/pull/356",
+    "360": "https://github.com/bright-fakl/carto-flow/issues/360",
+    "373": "https://github.com/bright-fakl/carto-flow/pull/373",
+    "375": "https://github.com/bright-fakl/carto-flow/pull/375",
+    "376": "https://github.com/bright-fakl/carto-flow/issues/376",
+    "382": "https://github.com/bright-fakl/carto-flow/pull/382",
+    "385": "https://github.com/bright-fakl/carto-flow/issues/385"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "voronoi-sphere",
+   "thread_title": "Voronoi cartogram on the sphere",
+   "title": "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?",
+   "question": "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?",
+   "recommendation": "Yes. PR 1 gains about 3 % of the 177 run and its value is inside PR 2. PR 2 takes the 177 countries from 35 s to about 12 s; nothing changes below about 100 regions.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped.",
+   "on_no": "Build PR 1 (cleanups in _cells); whether PR 2 follows or is delayed is given in the reviewer's comment.",
+   "after": "T-1",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "issue:385",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/385",
+    "label": "#385",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).\nIssue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.\nEvidence: study page https://bright-fakl.github.io/carto-flow-dev/sphere-area-kernel-study/ (summary.md; the follow-up sections A to E supersede the earlier sections 4, 5 and 7) and the report of PR 382 https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-tiny-regions/.\nCode: src/carto_flow/voronoi_cartogram/sphere.py (_solve_exact, _cells, _owners), voronoi_cartogram/_dual.py; new file voronoi_cartogram/_sphere_kernels.py; tests in tests/test_voronoi_sphere.py.\nReproduce the slow case: load_world() from carto_flow.data, keep rows with pop_est > 0 (177 countries), create_voronoi_cartogram(world, weights=\"pop_est\", projection=\"sphere\", premorph=True); about 30 s on PR 382 (report call, section Result).\nThe prototype files named in the study (kern.py, kbd.py, kdrv.py, kpatch.py, ladder.py, t8.py to t15.py) are not stored in any repository; where they are is not recorded. The study page describes the design and shows code excerpts: re-implement from it, or ask the reviewer.\n\nQuestion: build PR 2 (the kernel with the numba driver over cells) and skip PR 1 (cleanups in _cells)?\n\nOn yes: implement PR 2 only, as in the study, follow-up section D \"PR 2: the kernel\".\n- Files: voronoi_cartogram/_sphere_kernels.py (about +330 lines: authalic map and spherical triangle, ring areas, cell_land_area with the crossing scan and Hessian flags, land preparation arrays, numba loop over cells), voronoi_cartogram/sphere.py (about +60 / -20: land prepared once per solve; evaluate and the single-cell fit go through it; shapely cells built once at the end of each solve), tests/test_voronoi_sphere_kernel.py (about 150 lines), CHANGELOG entry (performance).\n- Tests listed in the study: partition of the land by random generator sets with weights (poles, longitude 180; 1e-9 relative); agreement with the shapely cell area (2e-3 relative above 1e-3 sr, 1e-4 against a 0.05-degree reference); land with holes and multipolygons across 180; whole-earth land and a land band over all longitudes; single region, empty cells, zero weights through the pipeline; Hessian against the current one; ellipsoid measure against geodesic_area; end to end errors of the 177 premorph run below the tolerance.\n- Report: wall time, evaluation counts and area errors for the 177 (with and without premorph), 100 and 50 random countries, Europe and Africa; cells side by side with the input outline.\n- Study numbers to compare against: 177 premorph 30.6 s to 16.3 s, 177 no premorph 30.1 s to 9.6 s, 100 random countries no premorph 40.2 s to 5.7 s.\n- Known risks (study): solver path dependence (262 full evaluations against 126 in the 177 premorph run), numba compile time, fixed crossing buffers of 4096 per edge, land flattened at 0.5 degrees.\n- Acceptance: D-2 and D-4 apply to this PR when they are answered; if they are still open, do nothing until they are (the default).\n\nOn no: build PR 1 (cleanups in _cells, about 25 lines in sphere.py plus one test: get_parts(land) and the STRtree built once, the cell built as one polygon; results unchanged to 1e-12; study value about 3 % of the 177 run). Whether PR 2 follows or is delayed is given in the reviewer's comment; if it is not, ask.\nIf unanswered: do nothing."
+  },
+  {
+   "id": "D-2",
+   "kind": "question",
+   "rank": 4,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -150,7 +198,7 @@
   {
    "id": "D-3",
    "kind": "question",
-   "rank": 4,
+   "rank": 5,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -198,7 +246,7 @@
   {
    "id": "D-4",
    "kind": "question",
-   "rank": 5,
+   "rank": 6,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -246,7 +294,7 @@
   {
    "id": "D-5",
    "kind": "question",
-   "rank": 6,
+   "rank": 7,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -431,6 +479,7 @@
    ],
    "component": "voronoi",
    "open": [
+    "D-1",
     "D-2",
     "D-3",
     "D-4"
