@@ -34,7 +34,7 @@ feature work (below)
 
 Decided 2026-12-22, may be revisited:
 
-- **Feature work in 3.0.0:** [#311](https://github.com/bright-fakl/carto-flow/issues/311) tiles on the sphere (tilegram export and plotting, then automatic sphere selection), [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time (closed 2026-12-22), [#359](https://github.com/bright-fakl/carto-flow/issues/359) region collapsed to a point, [#358](https://github.com/bright-fakl/carto-flow/issues/358) packing gate distance (done 2026-12-22), [#380](https://github.com/bright-fakl/carto-flow/issues/380) point input documentation (done 2026-12-22).
+- **Feature work in 3.0.0:** [#311](https://github.com/bright-fakl/carto-flow/issues/311) tiles on the sphere (tilegram export and plotting, then automatic sphere selection), [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time (closed 2026-12-22), [#359](https://github.com/bright-fakl/carto-flow/issues/359) region collapsed to a point, [#358](https://github.com/bright-fakl/carto-flow/issues/358) packing gate distance (done 2026-12-22), [#380](https://github.com/bright-fakl/carto-flow/issues/380) point input documentation (done 2026-12-22). Also: `expansion=None` default of the packing layout ([PR 395](https://github.com/bright-fakl/carto-flow/pull/395)).
 - **Later:** #361, #365, #381, #328 (PR 330 on hold), #90, #313, #317, #327, and the warning part of #380.
 
 The threads (../threads/) hold the current state of each topic.

@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-8: Review and merge PR 395: expansion=None default for the packing layout
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#395](https://github.com/bright-fakl/carto-flow/pull/395)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #395, "fix: default the packing expansion to None", open (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #395, expansion defaults to None in the packing layout, open (fix/packing-expansion-default into main). What it does: None means full expansion where possible; on the sphere, none when the symbols do not fit in a hemisphere, without a warning. A number above 0 still warns. PackingLayout.centroid keeps 0.0. Carries out D-9.
 
 ## Threads
 

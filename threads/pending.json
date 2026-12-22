@@ -48,7 +48,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #395, \"fix: default the packing expansion to None\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-8 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #395, expansion defaults to None in the packing layout, open (fix/packing-expansion-default into main).\nWhat it does: None means full expansion where possible; on the sphere, none when the symbols do not fit in a hemisphere, without a warning. A number above 0 still warns. PackingLayout.centroid keeps 0.0. Carries out D-9.\nWhat to check: report packing-expansion-default. Results bit-identical to main in 20 runs (five layouts, US states, Europe, Africa and the world on the sphere); only the default world sphere warning is gone. 2046 affected tests, doctests, mypy and pre-commit passed locally.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge. No issue to close."
   }
  ],
  "approved": [],
