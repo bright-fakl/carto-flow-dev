@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #394: Point input - pass an outline of the land for sparse points</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #394: Point input - pass an outline of the land for sparse points</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/394">https://github.com/bright-fakl/carto-flow/pull/394</a></dd>
+<dt>Branch</dt><dd>docs/point-input-outline</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-22</dd>
+<dt>Before</dt><dd>main @ 34ad6f6</dd>
+<dt>After</dt><dd>docs/point-input-outline @ 8e36e7e</dd>
+<dt>Inputs</dt><dd>243 bundled world cities sized by population, packing layout on the sphere, with and without the bundled country outlines</dd>
+</dl>
+<p class="desc">Without an outline, neighbor edges cross the oceans and symbols are sized for the whole earth. The point input how-to and the boundary docstrings now say to pass one.</p>
+<h2>Change</h2>
+<p>Documentation only. The layouts are unchanged; the figure compares two ways of calling them.</p>
+<h2>Measurements</h2>
+<p>The mean latitude of the input points is 18.1 (all 243) and 19.7 (the 213 inside the country outlines).</p>
+<table>
+<tr><th>size_normalization</th><th>boundary</th><th>circles</th><th>mean latitude</th><th>median distance from the point</th><th>mean separation of pairs more than 60 degrees apart (input about 100)</th></tr>
+<tr><td>&quot;max&quot;</td><td>whole earth</td><td>243</td><td>40.4</td><td>25.1 degrees</td><td>51</td></tr>
+<tr><td>&quot;max&quot;</td><td>land</td><td>213</td><td>30.9</td><td>13.6 degrees</td><td>80</td></tr>
+<tr><td>&quot;total&quot; (default)</td><td>whole earth</td><td>243</td><td>8.1</td><td>20.5 degrees</td><td>107</td></tr>
+<tr><td>&quot;total&quot; (default)</td><td>land</td><td>213</td><td>22.8</td><td>6.8 degrees</td><td>94</td></tr>
+</table>
+<p>The contraction of the continents appears with &quot;max&quot;. With the default &quot;total&quot; the symbols sized for the whole earth overlap (367 pairs) and the continents do not contract.</p>
+<h2>Which effect comes from the neighbor edges</h2>
+<p>The same symbol sizes with different neighbor pairs, without an outline:</p>
+<table>
+<tr><th>size_normalization</th><th>neighbor pairs</th><th>median distance from the point</th></tr>
+<tr><td>&quot;max&quot;</td><td>as computed</td><td>25.1 degrees</td></tr>
+<tr><td>&quot;max&quot;</td><td>none</td><td>2.3 degrees</td></tr>
+<tr><td>&quot;total&quot;</td><td>as computed</td><td>20.5 degrees</td></tr>
+<tr><td>&quot;total&quot;</td><td>none</td><td>18.3 degrees</td></tr>
+</table>
+<p>With small symbols the edges cause the movement. With the default sizes the size of the symbols does.</p>
+<h2>Points outside the outline</h2>
+<p>The country outlines are coarse: 30 of the 243 cities lie outside them and are left out. A buffer of 1 degree keeps 9 of them. A buffer of 3 degrees keeps 15 and adds edges up to 74 degrees long.</p>
+<div class="figure">
+<img src="point-input-outline.png" alt="Input points, the layout without an outline and with the land outline. Red crosses: cities left out.">
+<p class="caption">Input points, the layout without an outline and with the land outline. Red crosses: cities left out.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
