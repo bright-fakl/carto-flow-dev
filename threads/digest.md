@@ -15,13 +15,13 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 ### D-1 (in-progress, yes under 1 h ago): 385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
 - Action to take (recorded when approved): Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
 - In progress by: coordinator session; kernel PR agent started
 
 ### D-2 (in-progress, yes under 1 h ago): 385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
 - Action to take (recorded when approved): The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
 - In progress by: coordinator session; part of the kernel PR agent's scope
 
 ### D-3 (approved, yes under 1 h ago): 385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?
