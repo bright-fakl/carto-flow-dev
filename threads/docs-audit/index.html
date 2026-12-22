@@ -81,7 +81,9 @@ h3.grp .n{font-size:.8rem;font-weight:600;color:var(--mut)}
 .item .ih{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .item .ih .meta{margin-left:auto;font-size:.82rem;color:var(--mut)}
 .kind{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--kc,var(--dec))}
-.kind.decision{color:var(--dec)}.kind.task{color:var(--tsk)}.kind.rec{color:var(--wait)}
+.kind.decision{color:var(--dec)}.kind.task{color:var(--tsk)}.kind.rec{color:var(--wait)}.kind.appr{color:var(--rev)}
+.item.appr{--kc:var(--rev)}.item.appr.stale{border-left-color:var(--bad)}.item.appr .miss{color:var(--wait);font-size:.9rem}
+.tag.stale{background:var(--badbg);color:var(--bad)}.attn li{margin:3px 0}.attn code{font-size:.82rem}
 .item .qq{font-weight:600;margin:3px 0}
 .item details.brief{margin-top:6px}
 .item .cf{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
@@ -132,6 +134,7 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 <p class="small mut">2 of 2 steps open. Last hand-written update 2026-12-14.</p>
 <div class="warn">No GitHub item is linked, so the build cannot detect changes here. Check it by hand.</div>
 <h2>Picking this up cold</h2><div class="card"><dl class="cold"><div class="warn bad">Not written yet: the hand-written parts (done, next, reproduce, risks) are missing.</div><dt>Current state</dt><dd><span class="mut">no GitHub item</span></dd><dt>Done</dt><dd><span class="mut">not recorded</span></dd><dt>Next</dt><dd><span class="mut">not recorded</span></dd><dt>Reproduce</dt><dd><span class="mut">not recorded</span></dd><dt>Open risks</dt><dd><span class="mut">not recorded</span></dd><dt>Binding decisions</dt><dd><span class="mut">none recorded</span></dd><dt>Reports</dt><dd><span class="mut">none</span></dd><dt>Open items</dt><dd><span class="mut">none</span></dd></dl><p class="small mut">Working rules: <a href="https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md">WORKING-RULES.md</a>. Everything above is in repositories; if a step needs something not listed, it is not recorded.</p></div>
+
 <h2>Steps <span class="n">as listed (date not recorded); not checked against GitHub</span></h2><div class="card"><ul class="tree">
 <li><span class="badge b-open">open</span> Every public function, class, option and layout documented; signatures and defaults match.</li>
 <li><span class="badge b-open">open</span> Examples and notebooks run; how-tos, explanations and reference agree with the code; CHANGELOG and migration guide agree.</li>

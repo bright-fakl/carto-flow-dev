@@ -2,9 +2,107 @@
  "generated": "2026-12-22",
  "items": [
   {
+   "id": "T-2",
+   "kind": "task",
+   "rank": 1,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 1,
+   "unblocks_ids": [
+    {
+     "id": "T-3",
+     "title": "Review PR 386 (pre_morph) and merge it after PR 384.",
+     "direct": true
+    }
+   ],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
+   },
+   "pr": "pr:384",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review PR 384 (components, coast term, orientation) and merge it.",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then say 'T-2 merge'.",
+   "reply": "merge",
+   "on_yes": "PR 384 is merged; main is then merged into the branch of PR 386.",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "pr:384",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "label": "#384",
+    "state": "draft",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #384, \"feat: components, the coast term and a documented orientation for the tile layout on the sphere\", draft, branch feat/sphere-tiles-pr4 into main; part of issue 311 (sphere mode for the tile layouts). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-components/ . CI result and size are shown on this page (read at build time).\nWhat it does (PR body): components=\"connected\" and \"spaced\" on the sphere through the planar allocation (allocate_tiles with a rank callback and a sphere flag); a coast term for the annealing (_SphereProblem._coasts, Lattice.tangent); documented orientation (fixed icosahedron with vertices at the poles, rotation about the polar axis). The straight-line push of the annealing stays off on the sphere.\nStill not covered (PR body): pre_morph (PR 386), the straight push on the sphere, a rotation chosen from the data, to_tilegram and plot_tiling for sphere lattices.\nWhat to check: planar results bit-identical to main (33 runs); sphere results with tile_count, group_by and compactness bit-identical (7 runs); before/after figures with the input outline (world, US states, Europe, Oceania/Russia/Japan across longitude 180); the coast term is small and not clearly better or worse (neighbor pairs kept 0.737 to 0.744 on the world); tests tests/test_symbol_cartogram_tiles_sphere.py and the other tile test files, doctests of the tile package, mypy, pre-commit.\nOn \"T-2 merge\": mark the draft ready for review if it is still a draft, then merge PR 384 into main (merge method follows the history of the repository; not recorded here). Then PR 386 must be updated, as decided in D-6 (merge 384 first): PR 386 and 384 both touch layouts/tiles/_on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options; the conflict is the line that lists pre_morph among the unsupported options (386 removes it). Check out feat/sphere-tiles-premorph, bring origin/main in, resolve those lines, run the tile-layout and sphere symbol tests, mypy and pre-commit (twice), push. D-6 says not to rebase PR 386 (no force push): merge origin/main into the branch of PR 386 and resolve those lines. Then T-3 is next. Do not merge PR 386.\nIf unanswered: do nothing."
+  },
+  {
+   "id": "T-3",
+   "kind": "task",
+   "rank": 2,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
+   },
+   "pr": "pr:386",
+   "waits": [
+    "T-2"
+   ],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review PR 386 (pre_morph) and merge it after PR 384.",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review; once T-2 is done, say 'T-3 merge'.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "T-2",
+   "blocked": true,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "pr:386",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "label": "#386",
+    "state": "draft",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #386, \"feat: pre_morph for the tile layout on the sphere\", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-premorph/ . CI result and size are shown on this page.\nWhat it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection=\"sphere\") with the tile counts as values and gives the layout its targets, outlines and transport cost from the deformed shapes; plane and sphere call one function with the same default options (MorphOptions(n_iter=100)). pre_morph raises ValueError for point input on both. morph_pieces warns on both domains when the morph does not end as converged (status stalled or completed); results unchanged.\nWhat to check: 24 runs give identical tile outlines and assignments on main and on the branch; world (without Antarctica), Europe (without Russia), US states (tile_scale=3) and East Asia/Oceania across longitude 180: every region gets its tiles (figures in the report); morph time about 1 s for 176 regions; tests (103 passed for the tile-layout and sphere symbol files), doctests of the tiles package, mypy, pre-commit.\nReproduce: from carto_flow.symbol_cartogram import TileLayout; create_symbol_cartogram(world, \"pop_est\", layout=TileLayout(pre_morph=True), projection=\"sphere\", tile_count=\"tiles\") with world from carto_flow.data.load_world().\nNot covered (PR body): contiguous US needs tile_scale above 1 on the sphere (existing grid limit).\nOn \"T-3 merge\": only after T-2 is done and main is merged into the branch of PR 386 (see the brief of T-2). Merge PR 386 into main (merge method follows the history of the repository; not recorded here). Afterwards: move T-3 to the decisions of this thread; issue 311 stays open until its remaining parts are done (which ones: not recorded beyond the \"not covered\" lists of the PRs).\nIf unanswered: do nothing."
+  },
+  {
    "id": "D-1",
    "kind": "question",
-   "rank": 1,
+   "rank": 3,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -22,9 +120,8 @@
     "382": "https://github.com/bright-fakl/carto-flow/pull/382",
     "385": "https://github.com/bright-fakl/carto-flow/issues/385"
    },
-   "waits": [
-    "T-1"
-   ],
+   "pr": "",
+   "waits": [],
    "recommended_only": false,
    "thread": "voronoi-sphere",
    "thread_title": "Voronoi cartogram on the sphere",
@@ -53,7 +150,7 @@
   {
    "id": "D-2",
    "kind": "question",
-   "rank": 2,
+   "rank": 4,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -71,9 +168,8 @@
     "382": "https://github.com/bright-fakl/carto-flow/pull/382",
     "385": "https://github.com/bright-fakl/carto-flow/issues/385"
    },
-   "waits": [
-    "T-1"
-   ],
+   "pr": "",
+   "waits": [],
    "recommended_only": false,
    "thread": "voronoi-sphere",
    "thread_title": "Voronoi cartogram on the sphere",
@@ -102,7 +198,7 @@
   {
    "id": "D-3",
    "kind": "question",
-   "rank": 3,
+   "rank": 5,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -120,9 +216,8 @@
     "382": "https://github.com/bright-fakl/carto-flow/pull/382",
     "385": "https://github.com/bright-fakl/carto-flow/issues/385"
    },
-   "waits": [
-    "T-1"
-   ],
+   "pr": "",
+   "waits": [],
    "recommended_only": false,
    "thread": "voronoi-sphere",
    "thread_title": "Voronoi cartogram on the sphere",
@@ -151,7 +246,7 @@
   {
    "id": "D-4",
    "kind": "question",
-   "rank": 4,
+   "rank": 6,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -169,9 +264,8 @@
     "382": "https://github.com/bright-fakl/carto-flow/pull/382",
     "385": "https://github.com/bright-fakl/carto-flow/issues/385"
    },
-   "waits": [
-    "T-1"
-   ],
+   "pr": "",
+   "waits": [],
    "recommended_only": false,
    "thread": "voronoi-sphere",
    "thread_title": "Voronoi cartogram on the sphere",
@@ -200,7 +294,7 @@
   {
    "id": "D-5",
    "kind": "question",
-   "rank": 5,
+   "rank": 7,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -243,172 +337,10 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
    "stale": false,
    "brief": "prescale_components no longer matters for the areas of the final fit (PR 375, which states it is neither removed nor deprecated). Tolerance: not recorded in the PR or the report."
-  },
-  {
-   "id": "T-1",
-   "kind": "task",
-   "rank": 6,
-   "component": "voronoi",
-   "components": [
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 4,
-   "unblocks_ids": [
-    {
-     "id": "D-1",
-     "title": "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?",
-     "direct": true
-    },
-    {
-     "id": "D-2",
-     "title": "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?",
-     "direct": true
-    },
-    {
-     "id": "D-3",
-     "title": "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?",
-     "direct": true
-    },
-    {
-     "id": "D-4",
-     "title": "385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?",
-     "direct": true
-    }
-   ],
-   "refs": {
-    "355": "https://github.com/bright-fakl/carto-flow/issues/355",
-    "356": "https://github.com/bright-fakl/carto-flow/pull/356",
-    "360": "https://github.com/bright-fakl/carto-flow/issues/360",
-    "373": "https://github.com/bright-fakl/carto-flow/pull/373",
-    "375": "https://github.com/bright-fakl/carto-flow/pull/375",
-    "376": "https://github.com/bright-fakl/carto-flow/issues/376",
-    "382": "https://github.com/bright-fakl/carto-flow/pull/382",
-    "385": "https://github.com/bright-fakl/carto-flow/issues/385"
-   },
-   "waits": [],
-   "recommended_only": false,
-   "thread": "voronoi-sphere",
-   "thread_title": "Voronoi cartogram on the sphere",
-   "title": "Review PR 382 (dual solve on the sphere, #376) and merge it.",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then say 'T-1 merge'.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-21",
-   "link": {
-    "ref": "pr:382",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/382",
-    "label": "#382",
-    "state": "merged",
-    "ci": ""
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
-   "stale": true,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #382, \"fix: Voronoi cells of tiny regions on the sphere reach their areas (#376)\", branch fix/voronoi-sphere-tiny-regions into main; it says \"Fixes #376\". Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-tiny-regions/ . CI and size are shown on this page (read at build time).\nWhat it does (PR body): solves the sphere cell areas as an ascent on the concave dual (Levenberg-Marquardt steps, one-cell fits for cells off their target, offsets bounded by 8) and shares the ascent code and acceptance rule with the flat solve in voronoi_cartogram/_dual.py. 177 countries with premorph: mean 0.004 % and max 0.22 % error against 178 % and 23 282 % before, no cell above 10 % (21 before).\nWhat to review: the report figures (world before/after, error against target size); flat results change slightly, within area_error_tol (GDP 0.6 % against 0.05 %, random outlines 0.95 % against 0.59 %, tolerance 1 %); run time about 30 s for 177 countries with premorph (accepted, decision in this thread); the \"Not covered\" list of the PR body.\nReproduce: from carto_flow.data import load_world; world = load_world(); world = world[world.pop_est > 0].reset_index(drop=True); create_voronoi_cartogram(world, weights=\"pop_est\", projection=\"sphere\", premorph=True).\nOn \"T-1 merge\": merge PR 382 (the merge method follows the history of the repository; not recorded here). Merging closes issue 376 through \"Fixes #376\". Afterwards: move T-1 to the decisions of this thread (status decided, date, by), and any work on issue 385 starts from origin/main (see D-1 to D-4). Do not merge anything else.\nIf unanswered: do nothing."
-  },
-  {
-   "id": "T-2",
-   "kind": "task",
-   "rank": 7,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 1,
-   "unblocks_ids": [
-    {
-     "id": "T-3",
-     "title": "Review PR 386 (pre_morph) and merge it after PR 384.",
-     "direct": true
-    }
-   ],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
-   },
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review PR 384 (components, coast term, orientation) and merge it.",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then say 'T-2 merge'.",
-   "reply": "merge",
-   "on_yes": "PR 384 is merged; main is then merged into the branch of PR 386.",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-21",
-   "link": {
-    "ref": "pr:384",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "label": "#384",
-    "state": "draft",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #384, \"feat: components, the coast term and a documented orientation for the tile layout on the sphere\", draft, branch feat/sphere-tiles-pr4 into main; part of issue 311 (sphere mode for the tile layouts). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-components/ . CI result and size are shown on this page (read at build time).\nWhat it does (PR body): components=\"connected\" and \"spaced\" on the sphere through the planar allocation (allocate_tiles with a rank callback and a sphere flag); a coast term for the annealing (_SphereProblem._coasts, Lattice.tangent); documented orientation (fixed icosahedron with vertices at the poles, rotation about the polar axis). The straight-line push of the annealing stays off on the sphere.\nStill not covered (PR body): pre_morph (PR 386), the straight push on the sphere, a rotation chosen from the data, to_tilegram and plot_tiling for sphere lattices.\nWhat to check: planar results bit-identical to main (33 runs); sphere results with tile_count, group_by and compactness bit-identical (7 runs); before/after figures with the input outline (world, US states, Europe, Oceania/Russia/Japan across longitude 180); the coast term is small and not clearly better or worse (neighbor pairs kept 0.737 to 0.744 on the world); tests tests/test_symbol_cartogram_tiles_sphere.py and the other tile test files, doctests of the tile package, mypy, pre-commit.\nOn \"T-2 merge\": mark the draft ready for review if it is still a draft, then merge PR 384 into main (merge method follows the history of the repository; not recorded here). Then PR 386 must be updated, as decided in D-6 (merge 384 first): PR 386 and 384 both touch layouts/tiles/_on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options; the conflict is the line that lists pre_morph among the unsupported options (386 removes it). Check out feat/sphere-tiles-premorph, bring origin/main in, resolve those lines, run the tile-layout and sphere symbol tests, mypy and pre-commit (twice), push. D-6 says not to rebase PR 386 (no force push): merge origin/main into the branch of PR 386 and resolve those lines. Then T-3 is next. Do not merge PR 386.\nIf unanswered: do nothing."
-  },
-  {
-   "id": "T-3",
-   "kind": "task",
-   "rank": 8,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
-   },
-   "waits": [
-    "T-2"
-   ],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review PR 386 (pre_morph) and merge it after PR 384.",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review; once T-2 is done, say 'T-3 merge'.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "T-2",
-   "blocked": true,
-   "asked": "2026-12-21",
-   "link": {
-    "ref": "pr:386",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "label": "#386",
-    "state": "draft",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #386, \"feat: pre_morph for the tile layout on the sphere\", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-premorph/ . CI result and size are shown on this page.\nWhat it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection=\"sphere\") with the tile counts as values and gives the layout its targets, outlines and transport cost from the deformed shapes; plane and sphere call one function with the same default options (MorphOptions(n_iter=100)). pre_morph raises ValueError for point input on both. morph_pieces warns on both domains when the morph does not end as converged (status stalled or completed); results unchanged.\nWhat to check: 24 runs give identical tile outlines and assignments on main and on the branch; world (without Antarctica), Europe (without Russia), US states (tile_scale=3) and East Asia/Oceania across longitude 180: every region gets its tiles (figures in the report); morph time about 1 s for 176 regions; tests (103 passed for the tile-layout and sphere symbol files), doctests of the tiles package, mypy, pre-commit.\nReproduce: from carto_flow.symbol_cartogram import TileLayout; create_symbol_cartogram(world, \"pop_est\", layout=TileLayout(pre_morph=True), projection=\"sphere\", tile_count=\"tiles\") with world from carto_flow.data.load_world().\nNot covered (PR body): contiguous US needs tile_scale above 1 on the sphere (existing grid limit).\nOn \"T-3 merge\": only after T-2 is done and main is merged into the branch of PR 386 (see the brief of T-2). Merge PR 386 into main (merge method follows the history of the repository; not recorded here). Afterwards: move T-3 to the decisions of this thread; issue 311 stays open until its remaining parts are done (which ones: not recorded beyond the \"not covered\" lists of the PRs).\nIf unanswered: do nothing."
   }
  ],
+ "approved": [],
+ "attention": [],
  "threads": [
   {
    "slug": "code-audit",
@@ -544,8 +476,7 @@
     "D-1",
     "D-2",
     "D-3",
-    "D-4",
-    "T-1"
+    "D-4"
    ],
    "stale": true
   }
