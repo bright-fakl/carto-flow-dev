@@ -178,15 +178,15 @@ If unanswered: do nothing.
 '''
 link = "issue:385"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-22
 id = "D-4"
-after = "T-1"
-short = "Yes: 1.41 % against 0.08 % now is the case to beat."
+status = "decided"
+by = "reviewer"
+text = "PR 2 must leave the Falkland-cell stall no worse than the current code on the test ladder."
+reason = "no comment given"
 question = "385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?"
 recommendation = "Yes. With the kernel one input (100 random countries, no premorph) stops with that cell at 1.41 % against 0.08 % now; the area curves agree, so it is the solver's fit tolerance and stall rule."
-default = "Do nothing until the reviewer answers."
-on_yes = "PR 2 must leave the Falkland-cell stall no worse than the current code on the test ladder."
-on_no = "PR 2 may leave the stall as it is."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).
 Issue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.
@@ -203,8 +203,7 @@ On yes: PR 2 is accepted only if, on the ladder inputs (the table in follow-up s
 On no: PR 2 may leave the stall as it is; state it under "Not covered" in the PR.
 If unanswered: do nothing.
 '''
-ref = "issue:385"
-asked = 2026-12-21
+link = "issue:385"
 
 [cold]
 done = [
@@ -280,3 +279,12 @@ title = "385: prune the owner search of the relaxation (_owners) in a third PR a
 action = "A third PR prunes the owner search after PR 2."
 state = "approved"
 note = "waits for PR 2 of issue 385 (kernel, in progress) to be merged; the third PR (owner search pruning) starts after that"
+
+[[approvals]]
+id = "D-4"
+approved = "2026-12-22T07:25:27Z"
+verdict = "yes"
+by = "reviewer"
+title = "385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?"
+action = "PR 2 must leave the Falkland-cell stall no worse than the current code on the test ladder."
+state = "approved"
