@@ -4,6 +4,9 @@
     python3 scripts/issues.py --start 391 "name"        # claim an issue (state in-progress)
     python3 scripts/issues.py --release 391             # give the claim back
     python3 scripts/issues.py --done 391 "what"         # the work is done (the issue itself is closed on GitHub)
+    python3 scripts/issues.py --track 391 --thread slug  # the issue becomes an item of a thread
+    python3 scripts/issues.py --defer 391 [--days 30]    # hide the "untracked too long" finding until then
+    python3 scripts/issues.py --close 391 --reason "not planned" [--yes]   # close on GitHub; without --yes only print the plan
     python3 scripts/issues.py new "Title" --body "text" [--body-file F] [--thread slug|new:slug] [--component c] [--label x] [--start]
     python3 scripts/issues.py new ... --yes             # really create it (without --yes: only print the draft)
 
@@ -28,6 +31,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -46,8 +50,27 @@ def _toml_str(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+def read_state(root: Path) -> dict:
+    """The whole of threads/issues.toml: claims, deferred findings, closed issues."""
+    raw = bt._issue_state(root)
+    return {
+        "claims": bt.load_claims(root),
+        "deferred": bt.load_deferred(root),
+        "closed": [c for c in raw.get("closed", []) if isinstance(c.get("issue"), int)],
+    }
+
+
+def state_text(state: dict) -> str:
+    out = claims_text(state["claims"]).rstrip("\n").split("\n")
+    for number in sorted(state["deferred"]):
+        out += ["", "[[deferred]]", f"issue = {number}", f"until = {_toml_str(state['deferred'][number])}"]
+    for c in state["closed"]:
+        out += ["", "[[closed]]", f"issue = {c['issue']}", f"reason = {_toml_str(str(c.get('reason', '')))}", f"date = {_toml_str(str(c.get('date', '')))}"]
+    return "\n".join(out) + "\n"
+
+
 def claims_text(claims: dict[int, dict]) -> str:
-    out = ["# Claims on open issues; written by scripts/issues.py (do not edit by hand)"]
+    out = ["# Claims, deferred findings and closed issues; written by scripts/issues.py (do not edit by hand)"]
     for number in sorted(claims):
         c = claims[number]
         out += ["", "[[claims]]", f"issue = {number}", f"state = {_toml_str(c['state'])}", f"by = {_toml_str(c['by'])}", f"since = {_toml_str(c['since'])}"]
@@ -84,7 +107,8 @@ def claim_command(root: Path, args: argparse.Namespace) -> int:
             raise ans.AnswerError(f"--{args.mode}: give the issue number")
         number = int(args.rest[0].lstrip("#"))
         text_arg = " ".join(args.rest[1:]).strip()
-        claims = bt.load_claims(root)
+        state = read_state(root)
+        claims = state["claims"]
         old = claims.get(number)
         stamp = ans.stamp_now()
         if args.mode == "start":
@@ -120,7 +144,98 @@ def claim_command(root: Path, args: argparse.Namespace) -> int:
     except ans.AnswerError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    return ans.rebuild_and_commit(root, args, {path: claims_text(claims)}, msg)
+    return ans.rebuild_and_commit(root, args, {path: state_text(state)}, msg)
+
+
+def track_command(root: Path, args: argparse.Namespace) -> int:
+    """--track N --thread slug: the issue becomes an item of the thread."""
+    try:
+        number = _number(args)
+        known_issue(root, number)
+        if not args.thread or args.thread.startswith("new:"):
+            raise ans.AnswerError("--track needs --thread <slug> of an existing thread")
+        path = find_thread(root, args.thread)
+        for t in bt.load_threads(root):
+            if any(i.kind == "issue" and i.number == number and i.repo == bt.DEFAULT_REPO for i in t.items):
+                if t.slug == args.thread:
+                    print(f"issue {number}: already an item of {t.slug}; nothing changed")
+                    return 0
+                raise ans.AnswerError(f"issue {number} is already an item of thread {t.slug}")
+        text = add_item(path.read_text(encoding="utf-8"), number)
+    except ans.AnswerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return ans.rebuild_and_commit(root, args, {path: text}, f"issue {number}: tracked in {args.thread}")
+
+
+def defer_command(root: Path, args: argparse.Namespace) -> int:
+    """--defer N [--days D]: hide the "untracked too long" finding until today + D days."""
+    try:
+        number = _number(args)
+        known_issue(root, number)
+        if args.days < 1 or args.days > 365:
+            raise ans.AnswerError("--days must be between 1 and 365")
+        until = (bt.clock().date() + timedelta(days=args.days)).isoformat()
+        state = read_state(root)
+        if state["deferred"].get(number) == until:
+            print(f"issue {number}: already deferred until {until}; nothing changed")
+            return 0
+        state["deferred"][number] = until
+        path = root / "threads" / bt.CLAIMS_FILE
+    except ans.AnswerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return ans.rebuild_and_commit(root, args, {path: state_text(state)}, f"issue {number}: finding deferred until {until}")
+
+
+def close_command(root: Path, args: argparse.Namespace) -> int:
+    """--close N --reason R [--yes]: close the issue on GitHub (without --yes only print what would happen)."""
+    try:
+        number = _number(args)
+        reason = args.reason.strip()
+        if reason not in {"not planned", "completed"}:
+            raise ans.AnswerError('--reason must be "not planned" or "completed"')
+        known_issue(root, number)
+        state = read_state(root)
+        if any(c["issue"] == number for c in state["closed"]):
+            print(f"issue {number}: already recorded as closed; nothing changed")
+            return 0
+        owner = next((t for t in bt.load_threads(root) if any(i.kind == "issue" and i.number == number and i.repo == bt.DEFAULT_REPO for i in t.items)), None)
+        plan = f"gh issue close {number} -R {bt.DEFAULT_REPO} --reason \"{reason}\"" + (f"; timeline note in thread {owner.slug}" if owner else "")
+        if not args.yes:
+            print(f"Would run: {plan}\nNothing was changed. Run the same command with --yes to close the issue.")
+            return 0
+        today = args.date or bt.clock().date().isoformat()
+    except ans.AnswerError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    try:
+        done = subprocess.run(["gh", "issue", "close", str(number), "-R", bt.DEFAULT_REPO, "--reason", reason], capture_output=True, text=True, check=False, timeout=120)  # noqa: S603, S607
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"error: gh could not run ({exc.__class__.__name__}); nothing was changed", file=sys.stderr)
+        return 1
+    if done.returncode != 0:
+        print("error: gh issue close failed; nothing was changed:\n" + done.stderr.strip(), file=sys.stderr)
+        return 1
+    print(f"closed issue #{number} ({reason})")
+    state["claims"].pop(number, None)
+    state["deferred"].pop(number, None)
+    state["closed"].append({"issue": number, "reason": reason, "date": today})
+    texts = {root / "threads" / bt.CLAIMS_FILE: state_text(state)}
+    if owner is not None:
+        path = root / "threads" / owner.slug / "thread.toml"
+        text = path.read_text(encoding="utf-8").rstrip("\n")
+        texts[path] = text + f'\n\n[[timeline]]\ndate = {today}\ntext = {_toml_str(f"Issue {number} closed ({reason}).")}\nlink = "issue:{number}"\n'
+    rc = ans.rebuild_and_commit(root, args, texts, f"issue {number}: closed ({reason})")
+    if rc:
+        print(f"the issue #{number} is closed on GitHub; record it by hand", file=sys.stderr)
+    return rc
+
+
+def _number(args: argparse.Namespace) -> int:
+    if not args.rest or not args.rest[0].lstrip("#").isdigit():
+        raise ans.AnswerError(f"--{args.mode}: give the issue number")
+    return int(args.rest[0].lstrip("#"))
 
 
 def find_thread(root: Path, slug: str) -> Path:
@@ -224,9 +339,9 @@ def new_command(root: Path, args: argparse.Namespace) -> int:
         elif path is not None:
             texts[path] = add_item(path.read_text(encoding="utf-8"), number)
         if args.start:
-            claims = bt.load_claims(root)
-            claims[number] = {"state": "in-progress", "by": args.who, "since": ans.stamp_now(), "what": ""}
-            texts[root / "threads" / bt.CLAIMS_FILE] = claims_text(claims)
+            state = read_state(root)
+            state["claims"][number] = {"state": "in-progress", "by": args.who, "since": ans.stamp_now(), "what": ""}
+            texts[root / "threads" / bt.CLAIMS_FILE] = state_text(state)
     except (ans.AnswerError, OSError) as exc:
         print(f"error: the issue exists but the thread file was not changed ({exc}); add `issue = {number}` by hand", file=sys.stderr)
         return 1
@@ -247,7 +362,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-commit", action="store_true")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--force", action="store_true", help="--start: take over a claim of someone else")
-    for mode in ("start", "release", "done"):
+    ap.add_argument("--days", type=int, default=30, help="--defer: for how many days (default 30)")
+    ap.add_argument("--reason", default="", help='--close: "not planned" or "completed"')
+    for mode in ("start", "release", "done", "track", "defer", "close"):
         ap.add_argument(f"--{mode}", dest="mode", action="store_const", const=mode)
     ap.add_argument("--title", default="", help="new: the title (instead of the positional argument)")
     ap.add_argument("--body", default="")
@@ -264,6 +381,12 @@ def main(argv: list[str] | None = None) -> int:
         args.start = args.mode == "start"  # in `new`, --start claims the new issue
         args.rest = args.rest[1:]
         return new_command(root, args)
+    if args.mode == "track":
+        return track_command(root, args)
+    if args.mode == "defer":
+        return defer_command(root, args)
+    if args.mode == "close":
+        return close_command(root, args)
     if args.mode:
         return claim_command(root, args)
     ap.error('use --start N "who", --release N, --done N "what", or new "title"')

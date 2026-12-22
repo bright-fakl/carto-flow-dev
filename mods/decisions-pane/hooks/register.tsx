@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { Answered, Approval, Issue, Item, Outcome, Pending } from '../types'
+import type { Answered, Approval, Attention, Issue, Item, Outcome, Pending } from '../types'
 
 const PANE = 'carto-decisions'
 const RULES =
@@ -56,8 +56,8 @@ const paused = atom({ plugin: 'carto-decisions', key: 'paused' } as const, false
 const tab = atom({ plugin: 'carto-decisions', key: 'tab' } as const, 'decisions', {
   shape: 'tab-1',
 })
-const confirming = atom({ plugin: 'carto-decisions', key: 'confirming' } as const, 0, {
-  shape: 'confirming-1',
+const confirming = atom({ plugin: 'carto-decisions', key: 'confirming' } as const, '', {
+  shape: 'confirming-2',
 })
 const quick = atom(
   { plugin: 'carto-decisions', key: 'quick' } as const,
@@ -237,6 +237,9 @@ export const canUndo = (row: AnswerRow): boolean => {
   return one === undefined || (one.state === 'approved' && one.note === '' && one.acted_what === '')
 }
 
+/** A finding about an open issue: listed on the Issues tab only. */
+export const isIssueFinding = (one: Attention): boolean => one.scope === 'issues' || one.id.startsWith('issue:')
+
 /** The header of the pane: the open items, the approved ones that wait for an action, what needs attention. */
 export const headerText = (pending: Pending | null, answered?: number): string => {
   if (pending === null) {
@@ -251,7 +254,7 @@ export const headerText = (pending: Pending | null, answered?: number): string =
   if (approved > 0) {
     parts.push(answered === undefined ? `${approved} approved, waiting for action` : `${approved} answered`)
   }
-  const attention = pending.attention?.length ?? 0
+  const attention = (pending.attention ?? []).filter(one => !isIssueFinding(one)).length
   if (attention > 0) {
     parts.push(`${attention} need${attention === 1 ? 's' : ''} attention`)
   }
@@ -282,6 +285,18 @@ export const discussPrompt = (one: Item): string =>
     .filter(Boolean)
     .join('\n')
 
+/** The border color and the label of each issue state (the legend names them). */
+const STATE_COLOR = {
+  'in-progress': 'success',
+  'has-pr': 'permission',
+  tracked: 'suggestion',
+  untracked: 'warning',
+} as const
+const STATE_LABEL = { 'in-progress': 'in progress', 'has-pr': 'has PR', tracked: 'tracked', untracked: 'untracked' } as const
+
+export const ISSUE_LEGEND =
+  'tracked: in a thread of carto-flow-dev; untracked: in no thread; in progress: claimed; has PR: an open PR closes it'
+
 /** The issue states in the order of the Issues tab. */
 export const ISSUE_ORDER = ['in-progress', 'has-pr', 'tracked', 'untracked']
 
@@ -309,7 +324,7 @@ export const issueGroups = (issues: Issue[]): { name: string; items: Issue[] }[]
 export const tabCounts = (pending: Pending | null) => ({
   decisions: pending?.items.length ?? 0,
   issues: pending?.issues?.length ?? 0,
-  issueAttention: (pending?.attention ?? []).filter(one => one.id.startsWith('issue:')).length,
+  issueAttention: (pending?.attention ?? []).filter(isIssueFinding).length,
 })
 
 const issueNumbers = (numbers: number[]): number[] => [
@@ -1236,7 +1251,7 @@ const tellStarts = async ($: Dollar, numbers: number[]): Promise<void> => {
 const startIssue = async ($: Dollar, cfg: Config, one: Issue): Promise<void> => {
   running += 1
   try {
-    await update($, confirming, () => 0)
+    await update($, confirming, () => '')
     const out = await issuesRun($, cfg, `issue:${one.number}`, `start issue ${one.number}`, ['--start', String(one.number), 'reviewer'])
     if (out === null) {
       return
@@ -1270,12 +1285,61 @@ const releaseIssue = async ($: Dollar, cfg: Config, one: Issue): Promise<void> =
 }
 
 /** First press of Start asks for a second one; the question lapses after 10 seconds. */
-const askStart = async ($: Dollar, number: number): Promise<void> => {
+const askConfirm = async ($: Dollar, key: string): Promise<void> => {
   confirmTimer?.cancel()
-  await update($, confirming, () => number)
+  await update($, confirming, () => key)
   confirmTimer = $.clock.after(10000, () => {
-    void update($, confirming, () => 0)
+    void update($, confirming, () => '')
   })
+}
+
+const SLUG = /^[a-z0-9][a-z0-9-]*$/
+
+/** Track in thread: the issue becomes an item of the thread (issues.py --track). */
+const trackIssue = async ($: Dollar, cfg: Config, number: number, slug: string): Promise<void> => {
+  running += 1
+  try {
+    const name = slug.trim()
+    if (!SLUG.test(name)) {
+      await setOutcome($, `finding:${number}`, failure('Give the slug of an existing thread, for example sphere-tiles.', 'track the issue', 'issues.py --track'))
+
+      return
+    }
+    if ((await issuesRun($, cfg, `finding:${number}`, `track issue ${number}`, ['--track', String(number), '--thread', name])) !== null) {
+      await update($, noting, list => list.filter(x => x !== `track:${number}`))
+      $.ui.toast(`Issue ${number}: added to thread ${name}`)
+      await load($, cfg)
+    }
+  } finally {
+    running -= 1
+  }
+}
+
+/** Defer 30 days: the finding is hidden until then (issues.py --defer). */
+const deferIssue = async ($: Dollar, cfg: Config, number: number): Promise<void> => {
+  running += 1
+  try {
+    if ((await issuesRun($, cfg, `finding:${number}`, `defer issue ${number}`, ['--defer', String(number), '--days', '30'])) !== null) {
+      $.ui.toast(`Issue ${number}: finding deferred for 30 days`)
+      await load($, cfg)
+    }
+  } finally {
+    running -= 1
+  }
+}
+
+/** Close, not planned: after the second press (issues.py --close ... --yes). */
+const closeIssue = async ($: Dollar, cfg: Config, number: number): Promise<void> => {
+  running += 1
+  try {
+    await update($, confirming, () => '')
+    if ((await issuesRun($, cfg, `finding:${number}`, `close issue ${number}`, ['--close', String(number), '--reason', 'not planned', '--yes'])) !== null) {
+      $.ui.toast(`Issue ${number}: closed (not planned)`)
+      await load($, cfg)
+    }
+  } finally {
+    running -= 1
+  }
 }
 
 /** Quick add, step 1: the draft as issues.py prints it (nothing is created). */
@@ -1713,12 +1777,13 @@ export const register: Register = (on, options) => {
     }
 
     const groups = componentGroups(pending.items)
-    const attentionList = pending.attention ?? []
+    const attentionList = (pending.attention ?? []).filter(one => !isIssueFinding(one))
+    const issueFindings = (pending.attention ?? []).filter(isIssueFinding)
     const counted = tabCounts(pending)
 
     const pick = (which: 'decisions' | 'issues') => {
       confirmTimer?.cancel()
-      void update($, confirming, () => 0)
+      void update($, confirming, () => '')
 
       return update($, tab, () => which)
     }
@@ -1735,33 +1800,90 @@ export const register: Register = (on, options) => {
       </Box>
     )
 
+    const hint = `Threads: ${pending.threads.map(t => `${t.slug} (${t.component})`).join(', ')}`
+
+    const findingBox = (one: Attention) => {
+      const number = one.issue ?? 0
+      const id = `finding:${number}`
+      const key = `track:${number}`
+      const suggested = one.suggested_thread ?? ''
+      const asksSlug = asking.includes(key) || (one.kind === 'open-pr' && suggested === '')
+
+      return (
+        <Box key={`finding:${one.id}`} flexDirection="column" borderStyle="round" borderColor="warning" paddingX={1}>
+          <Text color="warning">{one.text}</Text>
+          {note(id)}
+          {asksSlug && (
+            <Box flexDirection="column">
+              <Input
+                key={`trackinput:${number}`}
+                label="Thread:"
+                placeholder="slug of an existing thread (Enter adds the issue)"
+                value={draft[key] ?? ''}
+                submitLabel="track"
+                onInput={value => update($, drafts, list => ({ ...list, [key]: value }))}
+                onSubmit={value => trackIssue($, cfg, number, value)}
+              />
+              <Text dimColor>{hint}</Text>
+            </Box>
+          )}
+          <Box gap={1}>
+            {one.kind === 'open-pr' && suggested !== '' && (
+              <Button key={`addthread:${number}`} label="Add to thread" onPress={() => trackIssue($, cfg, number, suggested)} />
+            )}
+            {one.kind === 'open-pr' && suggested !== '' && <Text dimColor>{`its PR is in thread ${suggested}`}</Text>}
+            {one.kind === 'untracked' && (
+              <Button
+                key={`track:${number}`}
+                label="Track in thread"
+                onPress={() => update($, noting, list => toggle(list, key))}
+              />
+            )}
+            {one.kind === 'untracked' && (
+              <Button key={`defer:${number}`} label="Defer 30 days" onPress={() => deferIssue($, cfg, number)} />
+            )}
+            {one.kind === 'untracked' && (
+              <Button
+                key={`close:${number}`}
+                label={askStartFor === `close:${number}` ? 'Confirm close' : 'Close, not planned'}
+                dimColor
+                onPress={() => (askStartFor === `close:${number}` ? closeIssue($, cfg, number) : askConfirm($, `close:${number}`))}
+              />
+            )}
+          </Box>
+        </Box>
+      )
+    }
+
     const issueRow = (one: Issue) => {
       const id = `issue:${one.number}`
       const claim = one.claim
       const isClaimed = claim !== null && (claim.state === 'in-progress' || claim.state === 'approved')
-      const tone = one.state === 'in-progress' ? 'success' : one.state === 'untracked' ? 'warning' : 'permission'
+      const tone = STATE_COLOR[one.state]
 
       return (
-        <Box key={`issue:${one.number}`} flexDirection="column">
+        <Box key={`issue:${one.number}`} flexDirection="column" borderStyle="round" borderColor={tone} paddingX={1}>
           <Box gap={1}>
             <Link href={one.url} label={`#${one.number}`} />
-            <Text bold>{one.title}</Text>
+            <Text bold color={tone}>
+              {STATE_LABEL[one.state]}
+            </Text>
           </Box>
+          <Text bold>{one.title}</Text>
           <Box gap={1}>
-            <Text color={tone}>{one.state}</Text>
-            <Text dimColor>{`${one.age_days} d`}</Text>
-            {one.labels.length > 0 && <Text dimColor>{one.labels.join(', ')}</Text>}
+            <Text dimColor>{[one.labels.join(', '), `${one.age_days} d`].filter(x => x !== '').join(' · ')}</Text>
             {one.thread !== '' && <Link href={one.thread_url} label={`thread ${one.thread}`} />}
             {one.pr !== null && <Link href={`https://github.com/bright-fakl/carto-flow/pull/${one.pr}`} label={`PR #${one.pr}`} />}
             {isClaimed && <Text dimColor>{`claimed by ${claim.by}`}</Text>}
+            {one.deferred_until !== '' && <Text dimColor>{`deferred until ${one.deferred_until}`}</Text>}
           </Box>
           {note(id)}
           <Box gap={1}>
             {!isClaimed && (
               <Button
                 key={`start:${one.number}`}
-                label={askStartFor === one.number ? 'Confirm start' : 'Start'}
-                onPress={() => (askStartFor === one.number ? startIssue($, cfg, one) : askStart($, one.number))}
+                label={askStartFor === `start:${one.number}` ? 'Confirm start' : 'Start'}
+                onPress={() => (askStartFor === `start:${one.number}` ? startIssue($, cfg, one) : askConfirm($, `start:${one.number}`))}
               />
             )}
             <Button
@@ -1779,6 +1901,7 @@ export const register: Register = (on, options) => {
 
     const issuesBody = (
       <Box flexDirection="column" gap={1}>
+        <Text dimColor>{ISSUE_LEGEND}</Text>
         <Box gap={1}>
           <Button
             key="newissue"
@@ -1838,12 +1961,7 @@ export const register: Register = (on, options) => {
             </Box>
           </Box>
         )}
-        {attentionList.filter(one => one.id.startsWith('issue:')).map(one => (
-          <Box key={`issueattention:${one.id}`} flexDirection="column">
-            <Text color="warning">{one.text}</Text>
-            <Text dimColor>Fix: {one.fix}</Text>
-          </Box>
-        ))}
+        {issueFindings.map(findingBox)}
         <Text dimColor>
           Start claims the issue and tells the session (press twice). Discuss fills the prompt box.
         </Text>

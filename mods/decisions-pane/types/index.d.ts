@@ -77,9 +77,19 @@ export type Issue = {
   pr: number | null
   claim: { state: string; by: string; since: string; what: string } | null
   age_days: number
+  deferred_until: string
 }
 
-export type Attention = { id: string; thread: string; text: string; fix: string }
+export type Attention = {
+  id: string
+  thread: string
+  text: string
+  fix: string
+  scope?: 'issues' | 'decisions'
+  kind?: 'open-pr' | 'untracked'
+  issue?: number
+  suggested_thread?: string
+}
 
 export type Pending = {
   generated: string
@@ -120,7 +130,7 @@ declare module 'claude-code' {
       syncedAt: Shaped<string>
       paused: Shaped<boolean>
       tab: Shaped<'decisions' | 'issues'>
-      confirming: Shaped<number>
+      confirming: Shaped<string>
       quick: Shaped<{ isOpen: boolean; preview: string; argv: string[] }>
     }
   }
