@@ -1592,28 +1592,6 @@ export const register: Register = (on, options) => {
         {header}
         {ageLine}
         {pushRow}
-        {recorded.length > 0 && (
-          <Box flexDirection="column">
-            <Text bold>Answered, not pushed ({recorded.length})</Text>
-            {recorded.map(one => (
-              <Box key={`answered:${one.id}`} flexDirection="column">
-                <Box gap={1}>
-                  <Text>
-                    {one.id} {one.verdict}
-                    {one.text === '' ? '' : ` · ${one.text.slice(0, 70)}`}
-                  </Text>
-                  <Button
-                    key={`undo:${one.id}`}
-                    label="Undo"
-                    dimColor
-                    onPress={() => undo($, cfg, one)}
-                  />
-                </Box>
-                {note(one.id)}
-              </Box>
-            ))}
-          </Box>
-        )}
         {results._tell !== undefined && (
           <Box flexDirection="column">
             {note('_tell')}

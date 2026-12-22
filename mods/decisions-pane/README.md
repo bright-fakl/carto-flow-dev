@@ -21,7 +21,7 @@ an answer with one click. It depends on no agent or session: the buttons run `sc
     prompt box the text goes to the clipboard.
   - **Brief** shows or hides the brief; **Refresh** re-reads the data.
 - `answer.py` commits locally and does not push. When the checkout has commits not pushed, the pane shows
-  "N commits not pushed (M answers)" with a **Push** button (`git push` in the checkout).
+  "N recorded answers not pushed" with a **Push** button (`git push` in the checkout).
 - Status line entry: "N decisions, M tasks"; cleared when nothing is open. Updated at session start, after every
   turn, after every answer and on Refresh.
 - Slash command `/carto-decisions`: opens the pane and answers with one line (the number of open items).
