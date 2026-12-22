@@ -75,6 +75,39 @@ text = "Merge PR 384 first, then merge main into the branch of PR 386 (it is not
 reason = "Both touch _on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options, so the first to merge leaves a small conflict to resolve in the other. The merge of 384 follows its review (T-2)."
 link = "pr:384"
 
+[[pending]]
+id = "D-11"
+question = "311: leave tilegram export of sphere layouts out of this issue?"
+short = "Yes: the format holds a flat lattice; a sphere grid is a format change."
+recommendation = "Yes. Track it as a separate issue after 3.0.0. plot, to_geojson and save already work on the sphere."
+on_yes = "The last step of 311 is plot_tiling on the sphere and the how-to fix; an issue for sphere tilegrams is drafted for the reviewer. Work starts with Start in the pane."
+on_no = "The last step includes a sphere grid in the tilegram format, to be designed first."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+to_tilegram raises on the sphere: a tilegram holds a lattice in a plane. Support needs a new lattice type in the format (icosahedral grid, rotation, tile centers) and readers that handle it.
+Also found: docs/how-to/globe-views.md still says that tile_count, group_by, compactness, components and pre_morph raise on the sphere; only offset and tilings other than the hexagon do (_on_sphere.unsupported_options).
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:311"
+asked = 2026-12-22
+action = false
+
+[[pending]]
+id = "D-12"
+question = "311: keep the tile layout on the plane with projection='auto', and close the issue after plot_tiling?"
+short = "Yes: the sphere stays an explicit choice while tilegram export needs a plane."
+recommendation = "Yes. With auto selection, to_tilegram would fail for whole-earth data that works today."
+on_yes = "sphere_on_auto stays False; 311 closes with the last step. This replaces the plan to turn on automatic selection. Work starts with Start in the pane."
+on_no = "Automatic sphere selection is part of the last step; say whether it waits for tilegram support."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Decided 2026-12-21 (issue 311): projection="auto" keeps tiles in the plane until tilegram export and plot_tiling work on the sphere; then sphere_on_auto is flipped. Flipping it changes default results for whole-earth data.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:311"
+asked = 2026-12-22
+action = false
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
