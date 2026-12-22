@@ -1,6 +1,56 @@
 {
  "generated": "2026-12-22",
- "items": [],
+ "items": [
+  {
+   "id": "T-8",
+   "kind": "task",
+   "rank": 1,
+   "component": "release",
+   "components": [
+    "release",
+    "tooling"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
+    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
+    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
+    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
+    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
+    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
+    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
+    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
+    "395": "https://github.com/bright-fakl/carto-flow/pull/395"
+   },
+   "pr": "pr:395",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "Review and merge PR 395: expansion=None default for the packing layout",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-22",
+   "link": {
+    "ref": "pr:395",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/395",
+    "label": "#395",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #395, \"fix: default the packing expansion to None\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-8 merge\": TODO (merge method, what follows, what not to touch)"
+  }
+ ],
  "approved": [],
  "acted": [
   "D-1",
@@ -26,13 +76,6 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
-  {
-   "id": "pr:395",
-   "thread": "release-3-0-0",
-   "text": "PR 395 of release-3-0-0 has no review task",
-   "fix": "python3 scripts/answer.py --add-task pr:395   (or `ignore = true` on the item in threads/release-3-0-0/thread.toml)",
-   "scope": "decisions"
-  },
   {
    "id": "issue:328",
    "thread": "",
@@ -375,14 +418,16 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "review",
-   "status_label": "In review",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "release",
     "tooling"
    ],
    "component": "release",
-   "open": [],
+   "open": [
+    "T-8"
+   ],
    "stale": false
   },
   {
