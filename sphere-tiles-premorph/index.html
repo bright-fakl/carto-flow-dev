@@ -127,6 +127,8 @@ create_symbol_cartogram(world, &quot;pop_est&quot;, layout=TileLayout(pre_morph=
 <p>24 runs (planar and sphere, with and without tile_count, rotation, compactness, planar <code>pre_morph=True</code> and <code>False</code>), hash of the tile outlines and assignments, <code>main</code> against this branch, 1 numba thread: all 24 hashes equal (<code>ident_main.txt</code>, <code>ident_branch.txt</code>).</p>
 <h2>Parity with the plane, warning, point input</h2>
 <p>Both domains call <code>morph_pieces</code> (<code>tiles/_premorph.py</code>): same options, weights, <code>make_valid</code>, fallback, warnings, metric. The sphere differs in the input conversion (<code>from_plane</code>, crs 4326, <code>projection=&quot;sphere&quot;</code>) only. Neither domain warns when the morph stops at <code>n_iter</code> without converging (status <code>completed</code>). <code>pre_morph</code> raises <code>ValueError</code> for point input on both domains. Identity: 24 runs equal to main after the refactor.</p>
+<h2>Warning when the morph stops early</h2>
+<p><code>morph_pieces</code> warns on both domains when the flow status is not converged (stalled or completed), with the error of the best iterate and the remedy <code>MorphOptions(n_iter=...)</code>. Default runs (<code>n_iter=100</code>) on world, Europe, US and the Pacific set do not warn, on the plane (<code>projection=&quot;auto&quot;</code>) or the sphere. Results unchanged (24 identity runs equal).</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
