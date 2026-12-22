@@ -524,3 +524,9 @@ def test_brief_escaping_and_fallback(mod, tmp_path):
     labeled = THREAD.replace('brief = "Repo X, branch Y. On yes do A; on no do B."', 'brief = "Repositories: code x/y.\\nOn yes: do A."')
     page = build(mod, tmp_path / "b", OPEN, labeled)
     assert '<div class="bf">' in page and "<summary>Action brief</summary>" in page and "Copy prompt (yes)" in page
+
+
+def test_pending_json_items_carry_the_urls_of_the_threads_items_for_the_pane(mod, tmp_path):
+    build(mod, tmp_path, OPEN)
+    data = json.loads((tmp_path / "threads" / "pending.json").read_text(encoding="utf-8"))
+    assert data["items"] and all(i["refs"] == {"1": "https://github.com/bright-fakl/carto-flow/pull/1"} for i in data["items"])

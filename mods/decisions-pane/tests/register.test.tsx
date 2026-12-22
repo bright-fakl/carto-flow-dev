@@ -2,7 +2,7 @@ import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
-import { parseBrief } from '../hooks/register'
+import { parseBrief, segments } from '../hooks/register'
 import type { Item, Pending } from '../types'
 
 const OPTIONS = { repoPath: '/data/dev', projectPaths: 'carto-flow' }
@@ -780,4 +780,54 @@ test('a brief with no structure stays one plain text', { options: OPTIONS }, asy
   await ui.press({ key: 'brief:D-1' })
   expect(await ui.find({ type: 'Text', text: /^Full brief text\.$/ })).toBeDefined()
   await ui.unmount()
+})
+
+const REFS = { '384': 'https://github.com/bright-fakl/carto-flow/pull/384', '311': 'https://github.com/bright-fakl/carto-flow/issues/311' }
+
+test('segments: URLs with trailing punctuation, owner/repo#N, named repositories', () => {
+  expect(segments('Report: https://x.example/a/b/. Next (see https://y.example/c), ok', {})).toEqual([
+    { text: 'Report: ' },
+    { text: 'https://x.example/a/b/', href: 'https://x.example/a/b/' },
+    { text: '. Next (see ' },
+    { text: 'https://y.example/c', href: 'https://y.example/c' },
+    { text: '), ok' },
+  ])
+  expect(segments('bright-fakl/isotile#9 and carto-flow #5, isotile #7', {})).toEqual([
+    { text: 'bright-fakl/isotile#9', href: 'https://github.com/bright-fakl/isotile/issues/9' },
+    { text: ' and ' },
+    { text: 'carto-flow #5', href: 'https://github.com/bright-fakl/carto-flow/issues/5' },
+    { text: ', ' },
+    { text: 'isotile #7', href: 'https://github.com/bright-fakl/isotile/issues/7' },
+  ])
+})
+
+test('segments: PR N, issue N and #N link only when the thread has the number', () => {
+  expect(segments('PRs 384 and 400, issue 311, #311 and #5; PR 2 is planned', REFS)).toEqual([
+    { text: 'PRs ' },
+    { text: '384', href: REFS['384'] },
+    { text: ' and 400, issue ' },
+    { text: '311', href: REFS['311'] },
+    { text: ', ' },
+    { text: '#311', href: REFS['311'] },
+    { text: ' and #5; PR 2 is planned' },
+  ])
+  expect(segments('PR 384 and issue 311', {})).toEqual([{ text: 'PR 384 and issue 311' }])
+  expect(segments('no links here, 35 s/12 s', REFS)).toEqual([{ text: 'no links here, 35 s/12 s' }])
+})
+
+test('the brief shows Links inline in its text lines and bullets', { options: OPTIONS }, async ($, on) => {
+  const brief = 'Evidence: study https://x.example/a/ and PR 384.\nSteps:\n- see #311\n- plain'
+  engine(on, { json: JSON.stringify(pending([item({ brief, refs: REFS })])), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await ui.press({ key: 'brief:D-1' })
+    const links = await ui.findAll({ type: 'Link' })
+    const hrefs = links.map(one => one.text)
+    expect(hrefs).toEqual(expect.arrayContaining(['https://x.example/a/', '384', '#311']))
+    expect(await ui.find({ type: 'Text', text: /study .*https:\/\/x\.example\/a\/.* and PR .*384/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /^ {2}• plain$/ })).toBeDefined()
+    await ui.press({ key: 'brief:D-1' })
+    await ui.unmount()
+  }
 })

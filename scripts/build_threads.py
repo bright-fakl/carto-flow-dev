@@ -1234,6 +1234,14 @@ def md_line(text: object, limit: int = 0) -> str:
     return out if not limit or len(out) <= limit else out[: limit - 1].rstrip() + "..."
 
 
+def refs_of(t: Thread) -> dict[str, str]:
+    """``{number: url}`` of the items of the thread whose number is unique: what a brief's ``PR 384`` or ``#311`` points to."""
+    by_number: dict[int, set[str]] = {}
+    for i in t.items:
+        by_number.setdefault(i.number, set()).add(i.url)
+    return {str(n): next(iter(urls)) for n, urls in sorted(by_number.items()) if len(urls) == 1}
+
+
 def build_pending_json(ctx: Ctx) -> dict:
     """threads/pending.json: the open items and the thread status lines, for tools that must not parse TOML."""
     items = []
@@ -1257,6 +1265,7 @@ def build_pending_json(ctx: Ctx) -> dict:
                     "components": e["components"],
                     "unblocks": e["unblocks"],
                     "unblocks_ids": e["unblocks_ids"],
+                    "refs": refs_of(t),
                     "waits": e["waits"],
                     "recommended_only": False,
                     "thread": t.slug,
@@ -1290,7 +1299,7 @@ def build_pending_json(ctx: Ctx) -> dict:
                         "components": e["components"],
                         "unblocks": e["unblocks"],
                         "unblocks_ids": e["unblocks_ids"],
-                    "unblocks_ids": e["unblocks_ids"],
+                        "refs": refs_of(t),
                         "waits": e["waits"],
                         "recommended_only": True,
                         "thread": t.slug,

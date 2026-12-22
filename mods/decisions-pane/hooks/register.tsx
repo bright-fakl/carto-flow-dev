@@ -219,6 +219,86 @@ export const parseAnswered = (log: string): Answered[] => {
   return list
 }
 
+export type Segment = { text: string; href?: string }
+
+const REPO_NAMES: Record<string, string> = {
+  'carto-flow': 'bright-fakl/carto-flow',
+  'carto-flow-dev': 'bright-fakl/carto-flow-dev',
+  isotile: 'bright-fakl/isotile',
+}
+const REFERENCE =
+  /(https?:\/\/[^\s<>"')\]]+)|([\w.-]+\/[\w.-]+#\d+)|\b(carto-flow-dev|carto-flow|isotile) #(\d+)|\b(PRs?|issues?) (\d+(?:(?:,| and|, and) \d+)*)|(?<![\w/&])#(\d+)/g
+
+/**
+ * One line cut into plain text and link segments, as the web page links a
+ * brief: URLs (trailing punctuation stays outside), `owner/repo#N`,
+ * `carto-flow #N` (also carto-flow-dev and isotile), and `PR N`, `issue N`,
+ * `#N` only when `refs` (number to URL: the items of the thread) has N.
+ */
+export const segments = (line: string, refs: Record<string, string>): Segment[] => {
+  const out: Segment[] = []
+  let pos = 0
+  const plain = (text: string) => {
+    if (text !== '') {
+      const last = out.at(-1)
+      if (last !== undefined && last.href === undefined) {
+        last.text += text
+      } else {
+        out.push({ text })
+      }
+    }
+  }
+  for (const m of line.matchAll(REFERENCE)) {
+    plain(line.slice(pos, m.index))
+    pos = (m.index ?? 0) + m[0].length
+    if (m[1] !== undefined) {
+      const url = m[1].replace(/[.,;:]+$/, '')
+      out.push({ text: url, href: url })
+      plain(m[1].slice(url.length))
+    } else if (m[2] !== undefined) {
+      const [repo = '', num = ''] = m[2].split('#')
+      out.push({ text: m[2], href: `https://github.com/${repo}/issues/${num}` })
+    } else if (m[3] !== undefined) {
+      out.push({
+        text: m[0],
+        href: `https://github.com/${REPO_NAMES[m[3]] ?? m[3]}/issues/${m[4] ?? ''}`,
+      })
+    } else if (m[5] !== undefined) {
+      plain(`${m[5]} `)
+      let at = 0
+      const list = m[6] ?? ''
+      for (const n of list.matchAll(/\d+/g)) {
+        plain(list.slice(at, n.index))
+        const href = refs[n[0]]
+        if (href === undefined) {
+          plain(n[0])
+        } else {
+          out.push({ text: n[0], href })
+        }
+        at = (n.index ?? 0) + n[0].length
+      }
+    } else {
+      const href = refs[m[7] ?? '']
+      if (href === undefined) {
+        plain(m[0])
+      } else {
+        out.push({ text: m[0], href })
+      }
+    }
+  }
+  plain(line.slice(pos))
+
+  return out
+}
+
+/** The thread's numbers with their URLs; the item's own link is added when the data has no `refs`. */
+const itemRefs = (one: Item): Record<string, string> => {
+  const own = one.link as { url?: string; label?: string }
+  const mine = own.url !== undefined && own.label !== undefined ? { [own.label.replace(/^#/, '')]: own.url } : {}
+
+  return { ...mine, ...(one.refs ?? {}) }
+}
+
 export type BriefBlock =
   | { type: 'rows'; rows: { label: string; lines: string[]; items: string[] }[] }
   | { type: 'para'; lines: string[] }
@@ -816,7 +896,28 @@ export const register: Register = (on, options) => {
       )
     }
 
-    const briefTree = (brief: string) => {
+    // Text and Link are both inline: a line with links is one Text holding strings and Links.
+    const inline = (line: string, refs: Record<string, string>, key: string, lead = '') => {
+      const parts = segments(line, refs)
+      if (!parts.some(part => part.href !== undefined)) {
+        return <Text key={key}>{lead + line}</Text>
+      }
+
+      return (
+        <Text key={key}>
+          {lead}
+          {parts.map((part, n) =>
+            part.href === undefined ? (
+              part.text
+            ) : (
+              <Link key={`${key}:${n}`} href={part.href} label={part.text} />
+            ),
+          )}
+        </Text>
+      )
+    }
+
+    const briefTree = (brief: string, refs: Record<string, string>) => {
       const blocks = parseBrief(brief)
       if (brief.trim() === '') {
         return <Text>No brief recorded.</Text>
@@ -825,7 +926,7 @@ export const register: Register = (on, options) => {
         return <Text>{brief}</Text>
       }
       const bullets = (items: string[], key: string) =>
-        items.map((item, n) => <Text key={`${key}:${n}`}>{`  • ${item}`}</Text>)
+        items.map((item, n) => inline(item, refs, `${key}:${n}`, '  • '))
 
       return blocks.map((block, n) =>
         block.type === 'rows' ? (
@@ -834,9 +935,7 @@ export const register: Register = (on, options) => {
               <Box key={`row:${n}:${m}`} flexDirection="column">
                 <Text bold>{row.label}</Text>
                 <Box flexDirection="column" paddingLeft={2}>
-                  {row.lines.map((line, k) => (
-                    <Text key={`line:${k}`}>{line}</Text>
-                  ))}
+                  {row.lines.map((line, k) => inline(line, refs, `line:${n}:${m}:${k}`))}
                   {bullets(row.items, `item:${n}:${m}`)}
                 </Box>
               </Box>
@@ -848,9 +947,7 @@ export const register: Register = (on, options) => {
           </Box>
         ) : (
           <Box key={`brief:${n}`} flexDirection="column">
-            {block.lines.map((line, k) => (
-              <Text key={`para:${k}`}>{line}</Text>
-            ))}
+            {block.lines.map((line, k) => inline(line, refs, `para:${n}:${k}`))}
           </Box>
         ),
       )
@@ -922,7 +1019,7 @@ export const register: Register = (on, options) => {
           {note(one.id)}
           {isOpen && (
             <Box flexDirection="column" gap={0}>
-              {briefTree(one.brief)}
+              {briefTree(one.brief, itemRefs(one))}
               <Box gap={1}>
                 <Button
                   key={`copybrief:${one.id}`}

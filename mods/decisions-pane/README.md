@@ -10,7 +10,7 @@ an answer with one click. It depends on no agent or session: the buttons run `sc
   count of open items), the cards below it, in the order of `pending.json` (the order rule of `threads/README.md`, repeated in a
   legend line). One bordered card per open item, colored by kind (decision, recommended, task) with a kind label: kind label,
   id, "unblocks N", question or task, recommendation, what happens on yes and no, the default if unanswered, links to the PR or
-  issue (with its state) and the thread page, and a collapsible brief (full text, formatted like the web page: bold labels for "Label:" lines, bullets for list lines, paragraphs kept; URLs stay plain text; a **Copy brief** button); the buttons are the last row of the card.
+  issue (with its state) and the thread page, and a collapsible brief (full text, formatted like the web page: bold labels for "Label:" lines, bullets for list lines, paragraphs kept; URLs, `owner/repo#N`, `carto-flow #N` and `PR N` / `issue N` / `#N` of the thread's items are links (inline `Link` elements; `pending.json` carries a `refs` map of the thread's numbers to URLs); a **Copy brief** button); the buttons are the last row of the card.
 - Buttons:
   - **Yes** (questions) or **Done (merge)** (tasks; the word is the task's own reply word): runs
     `python3 scripts/answer.py --root <repoPath> [--offline] "D-3 yes"`. The result, or the error text of the script,
