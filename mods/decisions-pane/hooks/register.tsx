@@ -274,31 +274,42 @@ const countBehind = async ($: Dollar, cfg: Config): Promise<number | null> => {
 }
 
 /**
- * `git pull --rebase --autostash` in the checkout. Nothing destructive: the
- * autostash keeps uncommitted files, and a rebase that stops is aborted. A
- * conflict is never resolved here. Returns whether the checkout is current.
+ * `python3 scripts/sync.py` in the checkout: `git pull --rebase --autostash`;
+ * when the rebase stops only on generated files (pages, digest, pending.json)
+ * it takes upstream's copies, finishes the rebase and rebuilds the pages; any
+ * other conflict aborts the rebase and leaves everything as it was. Nothing is
+ * pushed or discarded. Returns whether the checkout is current.
  */
 const pull = async ($: Dollar, cfg: Config): Promise<boolean> => {
+  const argv = [
+    'python3',
+    'scripts/sync.py',
+    '--root',
+    cfg.repo,
+    ...(cfg.isOffline ? ['--offline'] : []),
+  ]
   try {
-    const ran = await git($, cfg, ['pull', '--rebase', '--autostash'], 120000)
+    const ran = await $.process.run(argv, { cwd: cfg.repo, timeoutMs: 300000 })
     if (ran.exitCode === 0) {
       await update($, outcomes, list => {
         const { _sync: _gone, ...rest } = list
         return rest
       })
       await update($, behind, () => 0)
+      if (ran.stdout.includes('generated-file conflicts')) {
+        $.ui.toast('Rebased local answers; generated files rebuilt')
+      }
 
       return true
     }
-    await git($, cfg, ['rebase', '--abort']).catch(() => undefined)
     await setOutcome($, '_sync', {
       isError: true,
-      text: `git pull --rebase failed: ${tail(ran.stderr || ran.stdout) || `exit ${ran.exitCode}`}`,
+      text: `sync failed: ${tail(ran.stderr || ran.stdout) || `exit ${ran.exitCode}`}`,
     })
   } catch (error) {
     await setOutcome($, '_sync', {
       isError: true,
-      text: `git pull did not run: ${String(error)}`.slice(0, 600),
+      text: `sync did not run: ${String(error)}`.slice(0, 600),
     })
   }
 
