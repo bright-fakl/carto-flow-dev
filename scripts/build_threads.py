@@ -976,7 +976,7 @@ def prompt_for(t: Thread, p: dict, answer: str) -> str:
     what = p.get("task") or p.get("question", "")
     lines = [
         "You are picking up an open item of the carto-flow project. Nothing else is assumed to be known to you:",
-        f"the thread page, the linked pull requests, issues and reports are the source of truth.",
+        "the thread page, the linked pull requests, issues and reports are the source of truth.",
         f"Working rules (read first): {RULES_URL}",
         f"Thread page: {PAGES_URL}threads/{t.slug}/",
         f"Item {p.get('id', '')}: {what}",
@@ -1749,7 +1749,7 @@ def build_overview(ctx: Ctx) -> str:
                 done_rows.append((i.done_at, i, t))
     done_rows.sort(key=lambda r: r[0], reverse=True)
 
-    parts = [f"<h1>Overview</h1>"]
+    parts = ["<h1>Overview</h1>"]
     parts.append(
         f'<p class="lead">{n_q} question{"s" if n_q != 1 else ""}, {n_t} task{"s" if n_t != 1 else ""} and {len(recs_all(ctx))} recommendation{"s" if len(recs_all(ctx)) != 1 else ""} waiting for you · {len(open_rows)} open PR'
         f'{"s" if len(open_rows) != 1 else ""} · {len(done_rows)} item{"s" if len(done_rows) != 1 else ""} done in the last '
