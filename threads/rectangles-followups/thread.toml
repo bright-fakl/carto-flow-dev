@@ -13,3 +13,20 @@ note = "ellipses with a uniform ratio; open design point on the pair geometry"
 [[items]]
 issue = 365
 note = "oriented boxes; not prototyped, size not estimated"
+
+[cold]
+done = [
+  "Both issues are filed with their design reasoning (issue 381 and issue 365); no PR exists and no decision is recorded beyond what the issues state.",
+]
+next = [
+  "Issue 381 (ellipses with a uniform ratio): its own PR after the rectangles (PR 378). Open design point: the pair geometry is a circle in coordinates stretched by the ratio, so push rules and the packing contact reaction (which expects unit normals) have to handle it. Whether circle and ellipse, square and rectangle become one shape each with aspect always valid is not recorded.",
+  "Issue 365 (oriented boxes on the sphere): proposal is oriented boxes in the local frame of each pair with a separating-axis test. Not prototyped; the size is not estimated.",
+]
+reproduce = [
+  "Today shape=\"rectangle\" raises on the sphere, and projection=\"auto\" with geographic world data goes to the sphere and therefore raises (issue 365).",
+  "Design background and measurements: reports rectangle-symbols-study, rectangle-symbols-pr2 and rectangle-aspects.",
+]
+risks = [
+  "Per-region ratios stay with rectangles: for ellipses with different ratios there is no common stretch; the contact needs a root find per pair and iteration and the contact normal differs from the center line (issue 381).",
+  "Rotated ellipses make the pair test a quartic (issue 381).",
+]

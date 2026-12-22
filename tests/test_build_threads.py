@@ -208,3 +208,37 @@ def test_overview_lists_reports_with_local_paths_and_states_source_of_truth(mod,
     assert "mention a scratch directory or a local path" in home
     assert "source of truth" in home
     assert "any chat or session" in home
+
+
+def test_recommended_decisions_are_listed_as_waiting_on_the_overview(mod, tmp_path):
+    build(mod, tmp_path, OPEN)
+    home = (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
+    assert "Recommended, not yet decided" in home
+    assert "Rec text." in home
+    assert "1 recommendation" in home
+
+
+def test_digest_is_generated_compact_and_linked(mod, tmp_path):
+    build(mod, tmp_path, OPEN)
+    digest = (tmp_path / "threads" / "digest.md").read_text(encoding="utf-8")
+    assert digest.startswith("# Threads digest")
+    assert "scripts/answer.py" in digest and "WORKING-RULES.md" in digest
+    assert "### D-1: Q?" in digest and "### T-1: Review it." in digest
+    assert "If unanswered" in digest and "Start the agent." in digest
+    assert "Review PR 1" in digest  # start of the brief
+    assert "Recommended, not yet decided (1)" in digest
+    assert len(digest) // 4 < 6000
+    assert 'threads/digest.md"' in (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")
+
+
+def test_digest_over_the_limit_warns(mod, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(mod, "DIGEST_WARN_TOKENS", 10)
+    build(mod, tmp_path, OPEN)
+    assert "digest.md is about" in capsys.readouterr().err
+
+
+def test_rejected_status_is_tagged_and_not_binding(mod, tmp_path):
+    thread = THREAD.replace('status = "recommended"', 'status = "rejected"\nby = "reviewer"')
+    page = build(mod, tmp_path, OPEN, thread)
+    assert "rejected by reviewer" in page
+    assert "Recommended, not yet decided" not in (tmp_path / "threads" / "index.html").read_text(encoding="utf-8")

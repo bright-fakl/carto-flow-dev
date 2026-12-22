@@ -13,3 +13,21 @@ note = "Antarctica stays 9.7 times its target after a converged morph"
 [[items]]
 issue = 359
 note = "polygon collapsed to a point with weight 0"
+
+[cold]
+done = [
+  "Both issues are filed with reproducing code (issue 361 and issue 359); neither has a PR or a recorded decision.",
+]
+next = [
+  "Issue 361: the cause is not investigated (the issue says so); start from the grid test in the issue: grid=512 leaves Antarctica at 8.9 times its target.",
+  "Issue 359: the flow cartogram raises ValueError (ring without area on the sphere) and the Voronoi cartogram raises GEOSException for a polygon collapsed to a point with weight 0. The design of the fix is not recorded.",
+  "The Voronoi cartogram part of both is tracked with the Voronoi sphere thread (issue 376, PR 382).",
+]
+reproduce = [
+  "Issue 361: the code in the issue (load_world, MorphOptions.preset_balanced().copy_with(n_iter=1500, component_scaling=\"flow\"), create_flow_cartogram(..., projection=\"sphere\")); Antarctica ends about 9.7 times its target.",
+  "Issue 359: the three-region example in the issue (two boxes and a polygon collapsed to the point (5, 20), weight 0) with projection=\"sphere\".",
+]
+risks = [
+  "With premorph, a Voronoi cell that shares no boundary with others keeps the area of its morphed region, so Antarctica's cell is also 9.7 times its target (issue 361).",
+  "The Falkland Islands also stay more than 10 % off after the morph (issue 361).",
+]

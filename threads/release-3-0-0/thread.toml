@@ -33,3 +33,22 @@ done = false
 [[tasks]]
 text = "Release 3.0.0 together with the web tool (issue 92, pending)."
 done = false
+
+[cold]
+done = [
+  "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",
+]
+next = [
+  "Issue 113: benchmarks and performance pages for the other cartograms (Voronoi, proportional, symbol); symbol benchmarks on tiles remain.",
+  "Issue 235: compact_coverage run time at strength 1 on large maps is above the previous algorithm.",
+  "Issue 312: complete the flow cartogram comparison: US counties results, a shape distortion measure, a feature table, a strengths and weaknesses summary, and a decision on the fast flow solver of Gastner, Seguy and More (2018).",
+  "Then, in order (master plan, section 2): migration guide and CHANGELOG review, the code, test and documentation audits (threads code-audit, test-audit, docs-audit), the Update Benchmarks workflow, and the 3.0.0 release together with the web tool (issue 92, pending).",
+]
+reproduce = [
+  "The steps and their order: report master-plan (state of 2026-12-14); the issue bodies of 113, 235 and 312 hold the details.",
+  "Comparison harness for issue 312: benchmarks/comparison/ in carto-flow; the benchmarks workflow is .github/workflows/benchmarks.yml.",
+]
+risks = [
+  "The step list is not checked against GitHub: it shows the date given in tasks_as_of (2026-12-14).",
+  "The audits are meant to run after all feature work, since refactors change tests and documentation.",
+]

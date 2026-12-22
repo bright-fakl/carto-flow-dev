@@ -63,11 +63,13 @@ VIEWS = (
     ("timeline/index.html", "Timeline"),
     ("releases/index.html", "By release"),
     ("decisions/index.html", "Decisions"),
+    ("digest.md", "Digest"),
 )
 RESERVED = {"components", "timeline", "releases", "decisions"}
 CACHE_NAME = ".gh-cache.json"
 ID_RE = re.compile(r"^([DT])-(\d+)$")
-DECISION_STATUS = ("decided", "recommended")
+DECISION_STATUS = ("decided", "recommended", "rejected")
+DIGEST_WARN_TOKENS = 6000
 SESSION = "from the working session"
 PAGES_URL = "https://bright-fakl.github.io/carto-flow-dev/"
 RULES_URL = "https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md"
@@ -846,6 +848,8 @@ def decision_html(d: dict, ctx: Ctx, depth: int, extra: str = "") -> str:
     tags = id_tag(d.get("id"))
     if d.get("status") == "recommended":
         tags += '<span class="tag st-rec">recommended, not decided</span>'
+    elif d.get("status") == "rejected":
+        tags += f'<span class="tag st-by">rejected by {esc(d.get("by") or "reviewer")}</span>'
     else:
         by = d.get("by", "")
         if by == SESSION:
@@ -854,6 +858,12 @@ def decision_html(d: dict, ctx: Ctx, depth: int, extra: str = "") -> str:
             tags += f'<span class="tag st-dec">decided by {esc(by)}</span>'
     reason = d.get("reason", "")
     why = f"<b>Why:</b> {esc(reason or 'not recorded')}"
+    if d.get("question"):
+        why = f"<b>Question:</b> {esc(d['question'])}<br>" + why
+    if d.get("answer"):
+        why += f"<br><b>Reviewer's comment:</b> {esc(d['answer'])}"
+    if d.get("recommendation"):
+        why += f"<br><b>Recommendation was:</b> {esc(d['recommendation'])}"
     link = decision_link(d.get("link", ""), ctx, depth)
     reply = ""
     if d.get("status") == "recommended" and d.get("id"):
@@ -878,6 +888,76 @@ def pr_report_links(repo: str, number: int, ctx: Ctx, depth: int, extra: list[st
 # ---------------------------------------------------------------------------
 # Views
 # ---------------------------------------------------------------------------
+
+
+def recs_all(ctx: Ctx) -> list:
+    return [d for t in ctx.threads for d in t.decisions if d.get("status") == "recommended"]
+
+
+def md_line(text: object, limit: int = 0) -> str:
+    out = " ".join(str(text).split())
+    return out if not limit or len(out) <= limit else out[: limit - 1].rstrip() + "..."
+
+
+def build_digest(ctx: Ctx) -> str:
+    """threads/digest.md: plain markdown, the first thing a fresh session reads."""
+    L = [
+        "# Threads digest",
+        "",
+        f"Generated {ctx.now.astimezone(ctx.tz).strftime('%Y-%m-%d')} from the thread files and GitHub. "
+        f"Source of truth: the thread pages ({PAGES_URL}threads/) and the working rules.",
+        "",
+        "## How to answer",
+        "",
+        "Reply with ids in any chat or session, several per message: `D-3 yes`, `D-4 no, <comment>`, `T-2 merge`.",
+        "Record an answer in the repository with `python3 scripts/answer.py D-3 yes \"comment\"` (carto-flow-dev), then push.",
+        f"Working rules: {RULES_URL}",
+        "",
+    ]
+    items = [(t, p) for t in ctx.threads for p in t.pending]
+    L += [f"## Waiting for you ({len(items)})", ""]
+    for t, p in items:
+        pid = p.get("id", "?")
+        is_task = str(pid).startswith("T-")
+        title = p.get("task") if is_task else p.get("question")
+        item = t.item(p.get("ref", ""))
+        link = f" [{item.label}]({item.url})" if item is not None else ""
+        L.append(f"### {pid}: {md_line(title)}")
+        L.append(f"- Thread: [{t.title}]({PAGES_URL}threads/{t.slug}/){link}")
+        if is_task:
+            L.append(f"- Expected: {md_line(p.get('expect', 'not recorded'))}")
+            if p.get("after"):
+                L.append(f"- After: {p['after']}")
+        else:
+            L.append(f"- Recommendation: {md_line(p.get('short') or p.get('recommendation', 'not recorded'))}")
+            L.append(f"- If unanswered: {md_line(p.get('default') or 'not recorded')}")
+            if p.get("on_yes"):
+                L.append(f"- If yes: {md_line(p['on_yes'])}")
+            if p.get("on_no"):
+                L.append(f"- If no: {md_line(p['on_no'])}")
+        lines = [ln for ln in str(p.get("brief", "")).splitlines() if ln.strip() and not ln.startswith("Repositories:")][:2]
+        if lines:
+            L.append("- Brief (start; full text on the thread page): " + " ".join(md_line(x, 220) for x in lines))
+        L.append("")
+    recs = [(t, d) for t in ctx.threads for d in t.decisions if d.get("status") == "recommended"]
+    if recs:
+        L += [f"## Recommended, not yet decided ({len(recs)})", ""]
+        for t, d in recs:
+            L.append(f"- {d.get('id', '(no id)')}: {md_line(d['text'], 300)} ([{t.title}]({PAGES_URL}threads/{t.slug}/))")
+        L.append("")
+    L += ["## Threads", ""]
+    for t in ctx.threads:
+        prs = []
+        for i in t.open_prs:
+            prs.append(f"{i.label} ({'draft' if i.state == 'draft' else 'ready'}, {'CI ' + {'pass': 'passing', 'fail': 'failing', 'wait': 'running'}.get(pr_ci(i.gh), 'no result')})")
+        bits = [STATUS_LABEL[t.status]]
+        if prs:
+            bits.append("open " + ", ".join(prs))
+        if t.pending:
+            bits.append("waiting: " + ", ".join(str(x.get("id", "?")) for x in t.pending))
+        L.append(f"- [{t.title}]({PAGES_URL}threads/{t.slug}/): " + "; ".join(bits))
+    L.append("")
+    return "\n".join(L)
 
 
 def build_overview(ctx: Ctx) -> str:
@@ -905,7 +985,7 @@ def build_overview(ctx: Ctx) -> str:
 
     parts = [f"<h1>Overview</h1>"]
     parts.append(
-        f'<p class="lead">{n_q} question{"s" if n_q != 1 else ""} and {n_t} task{"s" if n_t != 1 else ""} waiting for you · {len(open_rows)} open PR'
+        f'<p class="lead">{n_q} question{"s" if n_q != 1 else ""}, {n_t} task{"s" if n_t != 1 else ""} and {len(recs_all(ctx))} recommendation{"s" if len(recs_all(ctx)) != 1 else ""} waiting for you · {len(open_rows)} open PR'
         f'{"s" if len(open_rows) != 1 else ""} · {len(done_rows)} item{"s" if len(done_rows) != 1 else ""} done in the last '
         f"{RECENT_DAYS} days</p>"
     )
@@ -917,12 +997,26 @@ def build_overview(ctx: Ctx) -> str:
         f'These pages and the <a href="{RULES_URL}">working rules</a> are the source of truth. '
         "Click a reply line to copy it; each brief has a button that copies a prompt for a fresh agent.</div>"
     )
+    recs = [(t, d) for t in ctx.threads for d in t.decisions if d.get("status") == "recommended"]
     parts.append(f'<h2>Waiting for you <span class="n">{n_q + n_t}</span></h2>')
     if waiting:
         for t in waiting:
             parts.append(pending_card(t, ctx, 1))
     else:
         parts.append('<p class="mut">Nothing is waiting.</p>')
+    if recs:
+        parts.append(f'<h3>Recommended, not yet decided <span class="n small mut">{len(recs)}</span></h3><div class="card">')
+        for t, d in recs:
+            i = esc(d.get("id", ""))
+            codes = (
+                f'<code class="reply">{i} yes</code> <code class="reply">{i} no, &lt;comment&gt;</code>' if d.get("id") else ""
+            )
+            parts.append(
+                f'<div class="q">{id_tag(d.get("id"))} {esc(d["text"])}'
+                f'<div class="small mut">{thread_link(t, 1)} · {decision_link(d.get("link", ""), ctx, 1)} · recommended {esc(d["date"])}</div>'
+                f'<div class="act"><span class="mut">Reply:</span> {codes}</div></div>'
+            )
+        parts.append("</div>")
 
     parts.append(f'<h2>In review <span class="n">{len(open_rows)}</span></h2>')
     rows = []
@@ -1393,6 +1487,11 @@ def main() -> None:
     (out / "timeline" / "index.html").write_text(build_timeline(ctx), encoding="utf-8")
     (out / "releases" / "index.html").write_text(build_releases(ctx), encoding="utf-8")
     (out / "decisions" / "index.html").write_text(build_decisions(ctx), encoding="utf-8")
+    digest = build_digest(ctx)
+    (out / "digest.md").write_text(digest, encoding="utf-8")
+    est = len(digest) // 4
+    if est > DIGEST_WARN_TOKENS:
+        print(f"warning: digest.md is about {est} tokens (limit {DIGEST_WARN_TOKENS}); shorten the briefs' first lines or the recommendations", file=sys.stderr)
     for t in threads:
         (out / t.slug / "index.html").write_text(build_thread_page(t, ctx), encoding="utf-8")
         for w in t.warnings:

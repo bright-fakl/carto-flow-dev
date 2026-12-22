@@ -71,8 +71,11 @@ A thread (`threads/<slug>/thread.toml`) groups the issues, PRs and reports of on
   how to reproduce, and the acceptance conditions. A brief must be enough for a person or an agent that has no other
   context.
 - The reviewer answers with the id: `D-3 yes`, `D-3 no, <comment>`, `T-2 merge`, in any chat or session. Whoever
-  receives the answer carries out the brief and records it: the entry moves from `[[pending]]` to `[[decisions]]` with
-  the same id, a date, `status = "decided"` and `by`.
+  receives the answer carries out the brief and records it with `python3 scripts/answer.py D-3 yes "comment"` in this
+  repository (see `threads/README.md`): a question moves from `[[pending]]` to `[[decisions]]` with the same id, a date,
+  `status = "decided"` and `by`; a finished task is removed from `[[pending]]` and noted in the thread's timeline (it is
+  not a decision).
+- Start a fresh session with `threads/digest.md` (generated): the open items, a line per thread, how to answer.
 - A decision has a date, a reason and a link to its source (a PR, an issue or a report). If no repository source states
   it but it was agreed in conversation, set `by = "from the working session"`, and save the supporting evidence in a
   report. A proposal not yet decided is `status = "recommended"`.
