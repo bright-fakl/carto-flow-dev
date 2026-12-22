@@ -14,22 +14,9 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #79 has been in no thread for 78 days. Fix: `add `issue = 79` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)`
 - issue #90 has been in no thread for 75 days. Fix: `add `issue = 90` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)`
 
-## Approved, waiting for action (4)
+## Approved, waiting for action (2)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
-
-### D-1 (in-progress, yes 1 h ago): 385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?
-- Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
-- Action to take (recorded when approved): Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped.
-- Missing: in progress, not yet recorded as done
-- In progress by: coordinator session; kernel PR agent started
-
-### D-2 (in-progress, yes 1 h ago): 385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?
-- Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
-- Action to take (recorded when approved): The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees.
-- Missing: in progress, not yet recorded as done
-- In progress by: coordinator session; part of the kernel PR agent's scope
-- Note: covered by the kernel PR agent (issue 385 PR 2), running; done when the PR report shows the exact area error and 0.1 degree cells
 
 ### D-3 (approved, yes 1 h ago): 385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
@@ -37,12 +24,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: no action recorded
 - Note: waits for PR 2 of issue 385 (kernel, in progress) to be merged; the third PR (owner search pruning) starts after that
 
-### D-4 (in-progress, yes 1 h ago): 385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?
-- Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
-- Action to take (recorded when approved): PR 2 must leave the Falkland-cell stall no worse than the current code on the test ladder.
-- Missing: in progress, not yet recorded as done
-- In progress by: coordinator session; condition passed to the kernel PR agent
-- Note: PR 387: the 1.41 % stall does not reproduce, but the maximum area error per input is above the current code on four inputs (3 inside the 0.25 % tolerance, one non-converging input 62.7 vs 38.8 %); condition not met literally; needs the reviewer's reading
+### T-4 (approved, merge under 1 h ago): Review PR 387 (numba spherical area kernel for the sphere Voronoi solve, #385) and merge it.
+- Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/) [#387](https://github.com/bright-fakl/carto-flow/pull/387)
+- Action to take (recorded when approved): Review PR 387 (numba spherical area kernel for the sphere Voronoi solve, #385) and merge it.
+- Missing: PR 387 not merged
+- Note: PR 387: tests-and-type-check on Python 3.10 failed (mypy, one reassignment in _sphere_kernels.py); fixed and pushed; CI rerunning; merge after all 9 jobs pass
 
 ## Waiting for you (0)
 
@@ -59,4 +45,4 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
-- [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Open
+- [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): In review; open #387 (ready, CI running)
