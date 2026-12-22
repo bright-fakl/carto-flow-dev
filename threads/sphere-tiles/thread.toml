@@ -76,24 +76,6 @@ reason = "Both touch _on_sphere.py, the TileLayout docstring and the CHANGELOG l
 link = "pr:384"
 
 [[pending]]
-id = "T-2"
-task = "Review PR 384 (components, coast term, orientation) and merge it."
-expect = "Review, then say 'T-2 merge'."
-reply = "merge"
-on_yes = "PR 384 is merged; main is then merged into the branch of PR 386."
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: carto-flow #384, "feat: components, the coast term and a documented orientation for the tile layout on the sphere", draft, branch feat/sphere-tiles-pr4 into main; part of issue 311 (sphere mode for the tile layouts). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-components/ . CI result and size are shown on this page (read at build time).
-What it does (PR body): components="connected" and "spaced" on the sphere through the planar allocation (allocate_tiles with a rank callback and a sphere flag); a coast term for the annealing (_SphereProblem._coasts, Lattice.tangent); documented orientation (fixed icosahedron with vertices at the poles, rotation about the polar axis). The straight-line push of the annealing stays off on the sphere.
-Still not covered (PR body): pre_morph (PR 386), the straight push on the sphere, a rotation chosen from the data, to_tilegram and plot_tiling for sphere lattices.
-What to check: planar results bit-identical to main (33 runs); sphere results with tile_count, group_by and compactness bit-identical (7 runs); before/after figures with the input outline (world, US states, Europe, Oceania/Russia/Japan across longitude 180); the coast term is small and not clearly better or worse (neighbor pairs kept 0.737 to 0.744 on the world); tests tests/test_symbol_cartogram_tiles_sphere.py and the other tile test files, doctests of the tile package, mypy, pre-commit.
-On "T-2 merge": mark the draft ready for review if it is still a draft, then merge PR 384 into main (merge method follows the history of the repository; not recorded here). Then PR 386 must be updated, as decided in D-6 (merge 384 first): PR 386 and 384 both touch layouts/tiles/_on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options; the conflict is the line that lists pre_morph among the unsupported options (386 removes it). Check out feat/sphere-tiles-premorph, bring origin/main in, resolve those lines, run the tile-layout and sphere symbol tests, mypy and pre-commit (twice), push. D-6 says not to rebase PR 386 (no force push): merge origin/main into the branch of PR 386 and resolve those lines. Then T-3 is next. Do not merge PR 386.
-If unanswered: do nothing.
-'''
-ref = "pr:384"
-asked = 2026-12-21
-
-[[pending]]
 id = "T-3"
 task = "Review PR 386 (pre_morph) and merge it after PR 384."
 expect = "Review; once T-2 is done, say 'T-3 merge'."
@@ -134,3 +116,13 @@ risks = [
   "The pre-morph warns when it stops before the areas reach their targets (n_iter=100); the layout then takes its targets from shapes that are off.",
   "Contiguous US needs tile_scale above 1 on the sphere (grid limit).",
 ]
+
+[[approvals]]
+id = "T-2"
+approved = "2026-12-22T07:58:06Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 384 (components, coast term, orientation) and merge it."
+action = "PR 384 is merged; main is then merged into the branch of PR 386."
+pr = "pr:384"
+state = "approved"
