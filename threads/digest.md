@@ -10,9 +10,9 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 ## Needs attention (3)
 
-- issue #328 has an open PR (#330) but is in no thread. Fix: `add `issue = 328` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)`
-- issue #79 has been in no thread for 78 days. Fix: `add `issue = 79` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)`
-- issue #90 has been in no thread for 75 days. Fix: `add `issue = 90` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)`
+- issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
+- issue #79 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 79 --thread <slug> (or --defer 79, or --close 79 --reason "not planned" --yes)`
+- issue #90 has been in no thread for 75 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
 ## Approved, waiting for action (1)
 

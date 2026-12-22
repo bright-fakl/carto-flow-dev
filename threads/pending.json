@@ -40,20 +40,32 @@
   {
    "id": "issue:328",
    "thread": "",
-   "text": "issue #328 has an open PR (#330) but is in no thread",
-   "fix": "add `issue = 328` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)"
+   "scope": "issues",
+   "issue": 328,
+   "kind": "open-pr",
+   "suggested_thread": "",
+   "fix": "python3 scripts/issues.py --track 328 --thread <slug>",
+   "text": "issue #328 has an open PR (#330) but is in no thread"
   },
   {
    "id": "issue:79",
    "thread": "",
-   "text": "issue #79 has been in no thread for 78 days",
-   "fix": "add `issue = 79` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)"
+   "scope": "issues",
+   "issue": 79,
+   "kind": "untracked",
+   "suggested_thread": "",
+   "fix": "python3 scripts/issues.py --track 79 --thread <slug> (or --defer 79, or --close 79 --reason \"not planned\" --yes)",
+   "text": "issue #79 has been in no thread for 78 days"
   },
   {
    "id": "issue:90",
    "thread": "",
-   "text": "issue #90 has been in no thread for 75 days",
-   "fix": "add `issue = 90` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)"
+   "scope": "issues",
+   "issue": 90,
+   "kind": "untracked",
+   "suggested_thread": "",
+   "fix": "python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason \"not planned\" --yes)",
+   "text": "issue #90 has been in no thread for 75 days"
   }
  ],
  "issues": [
@@ -69,6 +81,7 @@
    "state": "has-pr",
    "pr": 330,
    "claim": null,
+   "deferred_until": "",
    "age_days": 5
   },
   {
@@ -83,6 +96,7 @@
    "state": "tracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 72
   },
   {
@@ -97,6 +111,7 @@
    "state": "tracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 13
   },
   {
@@ -111,6 +126,7 @@
    "state": "tracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 6
   },
   {
@@ -125,6 +141,7 @@
    "state": "tracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 6
   },
   {
@@ -139,6 +156,7 @@
    "state": "tracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 1
   },
   {
@@ -153,6 +171,7 @@
    "state": "tracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 1
   },
   {
@@ -167,6 +186,7 @@
    "state": "tracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 1
   },
   {
@@ -181,6 +201,7 @@
    "state": "tracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 0
   },
   {
@@ -195,6 +216,7 @@
    "state": "tracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 0
   },
   {
@@ -211,6 +233,7 @@
    "state": "untracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 78
   },
   {
@@ -225,6 +248,7 @@
    "state": "untracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 75
   },
   {
@@ -239,6 +263,7 @@
    "state": "untracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 6
   },
   {
@@ -253,6 +278,7 @@
    "state": "untracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 5
   },
   {
@@ -267,6 +293,7 @@
    "state": "untracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 5
   },
   {
@@ -281,6 +308,7 @@
    "state": "untracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 1
   },
   {
@@ -295,6 +323,7 @@
    "state": "untracked",
    "pr": null,
    "claim": null,
+   "deferred_until": "",
    "age_days": 0
   }
  ],
