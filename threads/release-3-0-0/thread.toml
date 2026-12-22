@@ -154,13 +154,15 @@ Alternative, default 0.0: mean bearing error / neighbor pairs touching on popula
 It gives a simpler signature but changes results for no clear gain.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-22
 id = "D-10"
+status = "decided"
+by = "reviewer"
+text = "Close issue 380 as completed, with a comment saying the documentation is in PR 394 and the warning is not planned."
+reason = "no comment given"
 question = "380: close the issue and drop the warning about long neighbor edges?"
-short = "Yes: the documentation is done, and the warning would miss the default case."
 recommendation = "Yes. At the default size_normalization the continents do not contract, so a long-edge warning addresses only size_normalization=max, and its threshold is not calibrated."
-on_yes = "Close issue 380 as completed, with a comment saying the documentation is in PR 394 and the warning is not planned."
-on_no = "Say which instead: a new issue for the warning, after 3.0.0, and close 380; or keep 380 open and mark it deferred."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 Issue: carto-flow #380, "Point input: document the outline for sparse points and warn about long neighbor edges".
@@ -168,9 +170,7 @@ Issue: carto-flow #380, "Point input: document the outline for sparse points and
 Done: the documentation (PR 394, report point-input-outline). Left: only the warning, which was set to "later".
 Measured on 243 world cities: with size_normalization="max" the neighbor edges cause the contraction; with the default "total" the main cause is symbol size, and removing all edges lowers the median move only from 20.5 to 18.3 degrees.
 '''
-default = "Do nothing until the reviewer answers."
-ref = "issue:380"
-asked = 2026-12-22
+link = "issue:380"
 
 [cold]
 done = [
@@ -257,3 +257,12 @@ action = "A PR makes None the default, keeps the warning for an explicit value, 
 state = "in-progress"
 started = "2026-12-22T20:53:46Z"
 started_by = "coordinator session (subagent)"
+
+[[approvals]]
+id = "D-10"
+approved = "2026-12-22T21:08:21Z"
+verdict = "yes"
+by = "reviewer"
+title = "380: close the issue and drop the warning about long neighbor edges?"
+action = "Close issue 380 as completed, with a comment saying the documentation is in PR 394 and the warning is not planned."
+state = "approved"

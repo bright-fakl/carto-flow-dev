@@ -1,55 +1,6 @@
 {
  "generated": "2026-12-22",
- "items": [
-  {
-   "id": "D-10",
-   "kind": "question",
-   "rank": 1,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "380: close the issue and drop the warning about long neighbor edges?",
-   "question": "380: close the issue and drop the warning about long neighbor edges?",
-   "recommendation": "Yes. At the default size_normalization the continents do not contract, so a long-edge warning addresses only size_normalization=max, and its threshold is not calibrated.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "Close issue 380 as completed, with a comment saying the documentation is in PR 394 and the warning is not planned.",
-   "on_no": "Say which instead: a new issue for the warning, after 3.0.0, and close 380; or keep 380 open and mark it deferred.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-22",
-   "link": {
-    "ref": "issue:380",
-    "url": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "label": "#380",
-    "state": "open",
-    "ci": ""
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nIssue: carto-flow #380, \"Point input: document the outline for sparse points and warn about long neighbor edges\".\n\nDone: the documentation (PR 394, report point-input-outline). Left: only the warning, which was set to \"later\".\nMeasured on 243 world cities: with size_normalization=\"max\" the neighbor edges cause the contraction; with the default \"total\" the main cause is symbol size, and removing all edges lowers the median move only from 20.5 to 18.3 degrees."
-  }
- ],
+ "items": [],
  "approved": [
   {
    "id": "D-9",
@@ -64,6 +15,27 @@
    "started_by": "coordinator session (subagent)",
    "action": "A PR makes None the default, keeps the warning for an explicit value, updates the docstring and docs, adds a test and a report page.",
    "missing": "in progress, not yet recorded as done",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
+  },
+  {
+   "id": "D-10",
+   "kind": "question",
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "380: close the issue and drop the warning about long neighbor edges?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-22T21:08:21Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Close issue 380 as completed, with a comment saying the documentation is in PR 394 and the warning is not planned.",
+   "missing": "no action recorded",
    "problem": "",
    "note": "",
    "acted_what": "",
@@ -452,16 +424,14 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "release",
     "tooling"
    ],
    "component": "release",
-   "open": [
-    "D-10"
-   ],
+   "open": [],
    "stale": false
   },
   {
