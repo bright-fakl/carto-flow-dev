@@ -155,9 +155,9 @@ h3.grp .n{font-size:.8rem;font-weight:600;color:var(--mut)}
 .item .cf{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .item .cf .lab{margin-right:auto;font-size:.78rem;color:var(--mut)}
 .item .cf code.reply{border-color:var(--kc);color:var(--kc);font-weight:600;padding:1px 9px}
-.q dl,.qb dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
-.q dt,.qb dt{color:var(--mut)}.q dd,.qb dd{margin:0}
-@media(max-width:560px){.q dl,.qb dl{grid-template-columns:1fr}.q dt,.qb dt{margin-top:3px}}
+.q dl,.qb dl,.item dl{display:grid;grid-template-columns:8.5rem 1fr;gap:1px 8px;margin:3px 0 0;font-size:.9rem}
+.q dt,.qb dt,.item dt{color:var(--mut)}.q dd,.qb dd,.item dd{margin:0}
+@media(max-width:560px){.q dl,.qb dl,.item dl{grid-template-columns:1fr}.q dt,.qb dt,.item dt{margin-top:3px}}
 table.t{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 table.t th,table.t td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 table.t th{font-size:.76rem;color:var(--mut);background:var(--chip);font-weight:600}
@@ -1629,15 +1629,16 @@ def build_thread_page(t: Thread, ctx: Ctx) -> str:
 
     out.append(cold_html(t, ctx))
 
-    if t.pending:
-        mine = [e for e in open_entries(ctx) if e["t"] is t and e["kind"] != "rec"]
+    mine = [e for e in open_entries(ctx) if e["t"] is t]
+    if mine:
         out.append(f'<h2>Needs your answer <span class="n">{len(mine)}</span></h2>')
         out.append(legend_html())
         out.append(pending_cards(mine, ctx, 2, full=True, grouped=False))
 
-    if t.decisions:
-        out.append(f'<h2>Decided <span class="n">{len(t.decisions)}</span></h2><div class="card">')
-        for d in sorted(t.decisions, key=lambda d: d["date"] or "0000", reverse=True):
+    decided = [d for d in t.decisions if d.get("status") != "recommended"]
+    if decided:
+        out.append(f'<h2>Decided <span class="n">{len(decided)}</span></h2><div class="card">')
+        for d in sorted(decided, key=lambda d: d["date"] or "0000", reverse=True):
             out.append(f'<div class="dec">{decision_html(d, ctx, 2)}</div>')
         out.append("</div>")
 

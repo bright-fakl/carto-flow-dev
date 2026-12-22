@@ -131,10 +131,20 @@ def test_if_unanswered_only_with_a_recorded_default(mod, tmp_path):
 
 def test_decision_status_and_by_tags(mod, tmp_path):
     page = build(mod, tmp_path, OPEN)
-    assert "recommended, not decided" in page
+    assert '<div class="item rec" data-id="D-2">' in page
     assert '<span class="tag st-by">from the working session</span>' in page
     assert "decided by reviewer" in page
-    assert page.count("recommended, not decided") == 1
+    assert "recommended, not decided" not in page
+
+
+def test_recommended_is_a_card_among_the_open_items_and_not_counted_as_decided(mod, tmp_path):
+    page = build(mod, tmp_path, OPEN)
+    assert '<h2>Needs your answer <span class="n">3</span></h2>' in page
+    assert '<h2>Decided <span class="n">2</span></h2>' in page
+    assert page.index('data-id="D-2"') < page.index("<h2>Decided")
+    only = THREAD.split("[[pending]]")[0] + "[[decisions]]" + THREAD.split("[[decisions]]", 1)[1]
+    page = build(mod, tmp_path / "b", OPEN, only)
+    assert '<h2>Needs your answer <span class="n">1</span></h2>' in page
 
 
 def test_task_after_is_blocked_until_done(mod, tmp_path):
