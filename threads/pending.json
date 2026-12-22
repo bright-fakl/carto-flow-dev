@@ -1,56 +1,6 @@
 {
  "generated": "2026-12-22",
- "items": [
-  {
-   "id": "T-8",
-   "kind": "task",
-   "rank": 1,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
-    "395": "https://github.com/bright-fakl/carto-flow/pull/395"
-   },
-   "pr": "pr:395",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Review and merge PR 395: expansion=None default for the packing layout",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-22",
-   "link": {
-    "ref": "pr:395",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/395",
-    "label": "#395",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #395, expansion defaults to None in the packing layout, open (fix/packing-expansion-default into main).\nWhat it does: None means full expansion where possible; on the sphere, none when the symbols do not fit in a hemisphere, without a warning. A number above 0 still warns. PackingLayout.centroid keeps 0.0. Carries out D-9.\nWhat to check: report packing-expansion-default. Results bit-identical to main in 20 runs (five layouts, US states, Europe, Africa and the world on the sphere); only the default world sphere warning is gone. 2046 affected tests, doctests, mypy and pre-commit passed locally.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge. No issue to close."
-  }
- ],
+ "items": [],
  "approved": [],
  "acted": [
   "D-1",
@@ -67,10 +17,12 @@
   "T-4",
   "T-5",
   "T-6",
-  "T-7"
+  "T-7",
+  "T-8"
  ],
  "acted_text": {
   "T-1": "PR 382 merged",
+  "T-8": "PR 395 merged",
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
   "T-5": "PR 388 merged"
@@ -418,16 +370,14 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "release",
     "tooling"
    ],
    "component": "release",
-   "open": [
-    "T-8"
-   ],
+   "open": [],
    "stale": false
   },
   {
