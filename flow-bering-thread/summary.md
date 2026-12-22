@@ -1,12 +1,16 @@
 ---
 title: The thread across the Bering Strait is drag from the other side
 description: A landmass across narrow water keeps a large weight in the blend, also on land. Fading others by the ratio of distances removes the thread on the sphere; it is a change to the merged flat blend too.
+related: flow-combined-prescale-study
+outcome: "Closed by the reviewer: part of the experiments on combining component scaling with the flow morph (see flow-combined-prescale-study); no separate follow-up."
 kind: exploration
 topic: flow
 project: carto-flow
 date: 2026-12-14 23:00
 before: main @ b4e8e59 and the sphere prototype
 inputs: world countries on the sphere and flat, South-East Asia, US states, contiguous US, Hawaii counties
+status: no-action
+closed: 2026-12-22 00:10
 ---
 
 ## Cause
