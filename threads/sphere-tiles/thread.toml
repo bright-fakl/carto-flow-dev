@@ -75,25 +75,6 @@ text = "Merge PR 384 first, then merge main into the branch of PR 386 (it is not
 reason = "Both touch _on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options, so the first to merge leaves a small conflict to resolve in the other. The merge of 384 follows its review (T-2)."
 link = "pr:384"
 
-[[pending]]
-id = "T-3"
-task = "Review PR 386 (pre_morph) and merge it after PR 384."
-expect = "Review; once T-2 is done, say 'T-3 merge'."
-reply = "merge"
-after = "T-2"
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: carto-flow #386, "feat: pre_morph for the tile layout on the sphere", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-premorph/ . CI result and size are shown on this page.
-What it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection="sphere") with the tile counts as values and gives the layout its targets, outlines and transport cost from the deformed shapes; plane and sphere call one function with the same default options (MorphOptions(n_iter=100)). pre_morph raises ValueError for point input on both. morph_pieces warns on both domains when the morph does not end as converged (status stalled or completed); results unchanged.
-What to check: 24 runs give identical tile outlines and assignments on main and on the branch; world (without Antarctica), Europe (without Russia), US states (tile_scale=3) and East Asia/Oceania across longitude 180: every region gets its tiles (figures in the report); morph time about 1 s for 176 regions; tests (103 passed for the tile-layout and sphere symbol files), doctests of the tiles package, mypy, pre-commit.
-Reproduce: from carto_flow.symbol_cartogram import TileLayout; create_symbol_cartogram(world, "pop_est", layout=TileLayout(pre_morph=True), projection="sphere", tile_count="tiles") with world from carto_flow.data.load_world().
-Not covered (PR body): contiguous US needs tile_scale above 1 on the sphere (existing grid limit).
-On "T-3 merge": only after T-2 is done and main is merged into the branch of PR 386 (see the brief of T-2). Merge PR 386 into main (merge method follows the history of the repository; not recorded here). Afterwards: move T-3 to the decisions of this thread; issue 311 stays open until its remaining parts are done (which ones: not recorded beyond the "not covered" lists of the PRs).
-If unanswered: do nothing.
-'''
-ref = "pr:386"
-asked = 2026-12-21
-
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
@@ -125,4 +106,14 @@ by = "reviewer"
 title = "Review PR 384 (components, coast term, orientation) and merge it."
 action = "PR 384 is merged; main is then merged into the branch of PR 386."
 pr = "pr:384"
+state = "approved"
+
+[[approvals]]
+id = "T-3"
+approved = "2026-12-22T07:58:51Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 386 (pre_morph) and merge it after PR 384."
+action = "Review PR 386 (pre_morph) and merge it after PR 384."
+pr = "pr:386"
 state = "approved"
