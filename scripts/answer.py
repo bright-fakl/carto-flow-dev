@@ -402,6 +402,8 @@ def undo_one(root: Path, pid: str, texts: dict[Path, str]) -> tuple[Path, str]:
     now = _answer_blocks(current, pid, task)
     if not recorded or not now:
         raise AnswerError(f"{pid}: the answer block is not in the thread file any more")
+    if any(h == "[[approvals]]" and re.search(r'^state\s*=\s*"done"', b, re.M) for h, b in now):
+        raise AnswerError(f"{pid} is acted (done): it cannot be undone; ask a new question instead")
     if recorded != now:
         raise AnswerError(f"{pid}: the answer was edited after it was recorded (started, noted or acted); use --withdraw, or ask a new question")
     before_lines = _git(root, "show", f"{commit}^:./{name}").stdout.split("\n")

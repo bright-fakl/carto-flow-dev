@@ -155,8 +155,41 @@ export const statusText = (pending: Pending | null): string | undefined => {
   return `${plural(decisions, 'decision')}, ${plural(tasks, 'task')}`
 }
 
+/** One row of the Answered list: an approval that is not done, an answer not pushed, or both (joined on the id). */
+export type AnswerRow = { id: string; approval?: Approval; recorded?: Answered; isActed: boolean }
+
+/** The union of the live approvals and the answers not pushed; an item in both appears once, approvals first. */
+export const answeredRows = (pending: Pending, recorded: Answered[]): AnswerRow[] => {
+  const acted = new Set(pending.acted ?? [])
+  const rows: AnswerRow[] = (pending.approved ?? []).map(approval => ({
+    id: approval.id,
+    approval,
+    recorded: recorded.find(one => one.id === approval.id),
+    isActed: false,
+  }))
+  const seen = new Set(rows.map(row => row.id))
+  for (const one of recorded) {
+    if (!seen.has(one.id)) {
+      seen.add(one.id)
+      rows.push({ id: one.id, recorded: one, isActed: acted.has(one.id) })
+    }
+  }
+
+  return rows
+}
+
+/** Whether `answer.py --undo` accepts the item: not pushed, and no approval or a plain one (no claim, note or action). */
+export const canUndo = (row: AnswerRow): boolean => {
+  if (row.recorded === undefined || row.isActed) {
+    return false
+  }
+  const one = row.approval
+
+  return one === undefined || (one.state === 'approved' && one.note === '' && one.acted_what === '')
+}
+
 /** The header of the pane: the open items, the approved ones that wait for an action, what needs attention. */
-export const headerText = (pending: Pending | null): string => {
+export const headerText = (pending: Pending | null, answered?: number): string => {
   if (pending === null) {
     return 'Decisions'
   }
@@ -165,9 +198,9 @@ export const headerText = (pending: Pending | null): string => {
   if (open !== undefined) {
     parts.push(open)
   }
-  const approved = pending.approved?.length ?? 0
+  const approved = answered ?? pending.approved?.length ?? 0
   if (approved > 0) {
-    parts.push(`${approved} approved, waiting for action`)
+    parts.push(answered === undefined ? `${approved} approved, waiting for action` : `${approved} answered`)
   }
   const attention = pending.attention?.length ?? 0
   if (attention > 0) {
@@ -1048,7 +1081,7 @@ export const register: Register = (on, options) => {
 
     const header = (
       <Box gap={1}>
-        <Text bold>{headerText(pending)}</Text>
+        <Text bold>{pending === null ? headerText(null) : headerText(pending, answeredRows(pending, recorded).length)}</Text>
         <Button
           key="refresh"
           label="Refresh"
@@ -1275,75 +1308,109 @@ export const register: Register = (on, options) => {
     }
 
     const groups = componentGroups(pending.items)
-    const approvedList = pending.approved ?? []
     const attentionList = pending.attention ?? []
 
-    const approvedRow = (one: Approval) => {
-      const actedKey = `acted:${one.id}`
-      const withdrawKey = `withdraw:${one.id}`
-      const age = one.age_hours < 48 ? `${one.age_hours} h` : `${Math.floor(one.age_hours / 24)} d`
-      const state = one.state === 'in-progress' ? `in progress${one.started_by === '' ? '' : ` by ${one.started_by}`}` : 'approved'
+    // One list: the answers that wait for an action or are not pushed, one row per id (see answerRows).
+    const answerRows = answeredRows(pending, recorded)
+
+    const answeredRow = (row: AnswerRow) => {
+      const one = row.approval
+      const mine = row.recorded
+      const actedKey = `acted:${row.id}`
+      const withdrawKey = `withdraw:${row.id}`
+      const age =
+        one === undefined ? '' : one.age_hours < 48 ? `${one.age_hours} h` : `${Math.floor(one.age_hours / 24)} d`
+      const state =
+        one === undefined
+          ? row.isActed
+            ? 'acted'
+            : 'no action needed'
+          : one.state === 'in-progress'
+            ? `in progress${one.started_by === '' ? '' : ` by ${one.started_by}`}`
+            : one.note !== ''
+              ? 'approved, noted'
+              : 'approved'
+      const verdict = one?.verdict ?? mine?.verdict ?? ''
+      const title = (one?.title ?? mine?.text ?? '').slice(0, 90)
+      const isActed = row.isActed || (one?.acted_what ?? '') !== ''
+      const undoable = canUndo(row)
 
       return (
-        <Box key={`approved:${one.id}`} flexDirection="column">
+        <Box key={`answered:${row.id}`} flexDirection="column">
           <Box gap={1}>
-            <Text bold color={one.stale ? 'warning' : undefined}>
-              {one.id} {one.verdict} · {state} · {age}
-              {one.stale ? ' · stale' : ''}
+            <Text bold color={one?.stale === true ? 'warning' : undefined}>
+              {row.id} {verdict} · {state}
+              {age === '' ? '' : ` · ${age}`}
+              {one?.stale === true ? ' · stale' : ''}
             </Text>
+            {mine !== undefined && <Text dimColor>not pushed</Text>}
           </Box>
-          <Text>{one.title.slice(0, 90)}</Text>
-          <Text dimColor>Missing: {one.missing}</Text>
-          {one.note !== '' && <Text>Note: {one.note}</Text>}
-          {one.action !== '' && <Text dimColor>Action: {one.action.slice(0, 120)}</Text>}
-          {(one.link as { url?: string }).url !== undefined && (
+          {title !== '' && <Text>{title}</Text>}
+          {one !== undefined && <Text dimColor>Missing: {one.missing}</Text>}
+          {one !== undefined && one.note !== '' && <Text>Note: {one.note}</Text>}
+          {one !== undefined && one.action !== '' && <Text dimColor>Action: {one.action.slice(0, 120)}</Text>}
+          {one !== undefined && (one.link as { url?: string }).url !== undefined && (
             <Link
               href={(one.link as { url: string }).url}
               label={`${(one.link as { label: string }).label} (${(one.link as { state: string }).state})`}
             />
           )}
-          {note(one.id)}
-          {asking.includes(actedKey) && (
+          {mine !== undefined && !undoable && (
+            <Text dimColor>
+              {isActed ? 'acted: needs a new question' : 'in progress or noted: use Withdraw instead of Undo'}
+            </Text>
+          )}
+          {note(row.id)}
+          {one !== undefined && asking.includes(actedKey) && (
             <Input
-              key={`actedtext:${one.id}`}
+              key={`actedtext:${row.id}`}
               label="Done:"
               placeholder="what was done (Enter records it)"
               value={draft[actedKey] ?? ''}
               submitLabel="mark acted"
               onInput={value => update($, drafts, list => ({ ...list, [actedKey]: value }))}
-              onSubmit={value => approvalCommand($, cfg, one.id, '--acted', value)}
+              onSubmit={value => approvalCommand($, cfg, row.id, '--acted', value)}
             />
           )}
-          {asking.includes(withdrawKey) && (
+          {one !== undefined && asking.includes(withdrawKey) && (
             <Input
-              key={`withdrawtext:${one.id}`}
+              key={`withdrawtext:${row.id}`}
               label="Withdraw because:"
               placeholder="reason (Enter reopens the question)"
               value={draft[withdrawKey] ?? ''}
               submitLabel="withdraw"
               onInput={value => update($, drafts, list => ({ ...list, [withdrawKey]: value }))}
-              onSubmit={value => approvalCommand($, cfg, one.id, '--withdraw', value)}
+              onSubmit={value => approvalCommand($, cfg, row.id, '--withdraw', value)}
             />
           )}
           <Box gap={1}>
-            <Button
-              key={`markacted:${one.id}`}
-              label="Mark acted"
-              dimColor
-              onPress={() => update($, noting, list => toggle(list, actedKey))}
-            />
-            <Button
-              key={`tellagain:${one.id}`}
-              label="Tell again"
-              dimColor
-              onPress={() => tell($, [{ id: one.id, verdict: one.verdict, comment: one.comment }])}
-            />
-            <Button
-              key={`withdraw:${one.id}`}
-              label="Withdraw"
-              dimColor
-              onPress={() => update($, noting, list => toggle(list, withdrawKey))}
-            />
+            {undoable && mine !== undefined && (
+              <Button key={`undo:${row.id}`} label="Undo" dimColor onPress={() => undo($, cfg, mine)} />
+            )}
+            {one !== undefined && (
+              <Button
+                key={`tellagain:${row.id}`}
+                label="Tell again"
+                dimColor
+                onPress={() => tell($, [{ id: row.id, verdict: one.verdict, comment: one.comment }])}
+              />
+            )}
+            {one !== undefined && (
+              <Button
+                key={`markacted:${row.id}`}
+                label="Mark acted"
+                dimColor
+                onPress={() => update($, noting, list => toggle(list, actedKey))}
+              />
+            )}
+            {one !== undefined && !isActed && (
+              <Button
+                key={`withdraw:${row.id}`}
+                label="Withdraw"
+                dimColor
+                onPress={() => update($, noting, list => toggle(list, withdrawKey))}
+              />
+            )}
           </Box>
         </Box>
       )
@@ -1381,10 +1448,10 @@ export const register: Register = (on, options) => {
             ))}
           </Box>
         )}
-        {approvedList.length > 0 && (
+        {answerRows.length > 0 && (
           <Box flexDirection="column" gap={1}>
-            <Text bold>Approved, waiting for action ({approvedList.length})</Text>
-            {approvedList.map(approvedRow)}
+            <Text bold>Answered ({answerRows.length})</Text>
+            {answerRows.map(answeredRow)}
           </Box>
         )}
         <Text dimColor>
@@ -1401,28 +1468,6 @@ export const register: Register = (on, options) => {
             {group.items.map(card)}
           </Box>
         ))}
-        {recorded.length > 0 && (
-          <Box flexDirection="column">
-            <Text bold>Answered, not pushed ({recorded.length})</Text>
-            {recorded.map(one => (
-              <Box key={`answered:${one.id}`} flexDirection="column">
-                <Box gap={1}>
-                  <Text>
-                    {one.id} {one.verdict}
-                    {one.text === '' ? '' : ` · ${one.text.slice(0, 70)}`}
-                  </Text>
-                  <Button
-                    key={`undo:${one.id}`}
-                    label="Undo"
-                    dimColor
-                    onPress={() => undo($, cfg, one)}
-                  />
-                </Box>
-                {note(one.id)}
-              </Box>
-            ))}
-          </Box>
-        )}
       </Box>
     )
   })

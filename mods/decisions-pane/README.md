@@ -59,14 +59,21 @@ reads the actions from `digest.md` and the thread file. Answers given within fiv
 (one timer, cleared when the session ends). An answer that needs no action (the item closes at once) sends nothing.
 A task card about a PR says: "Review, then press merge. An agent merges it and the card closes when GitHub shows it merged."
 
-The pane lists "Approved, waiting for action (N)" (from `pending.json`): the item, the verdict, approved or in progress (and by
-whom), the age, stale after 4 hours, what is missing (`PR 382 not merged`), the note an agent recorded, and the action text recorded
-at answer time. Buttons: **Mark acted** (asks what was done, runs `answer.py --acted`), **Tell again** (submits the message for that
+The pane's "Answered (N)" list (see Undo below; the approvals come from `pending.json`) shows the age, stale after 4 hours, what is
+missing (`PR 382 not merged`), the note an agent recorded, and the action text recorded at answer time. Buttons: **Mark acted** (asks what was done, runs `answer.py --acted`), **Tell again** (submits the message for that
 item again), **Withdraw** (asks for a reason, runs `answer.py --withdraw`; the question is reopened under the same id; refused once
 acted). "Needs attention (N)" lists what the build found out of sync, each with its fix command; the header counts both. If the
 message cannot be submitted, an error row says so and has a Tell again button; nothing is lost because the approval is in the file.
 
 ## Undo
+
+One list, "Answered (N)", under the Push row: one row per id that is approved and not done, or answered and not pushed (joined on the id; the
+header counts it). A row shows the id, verdict, question, state (approved, approved noted, in progress by X, acted, no action needed), age,
+stale flag, what is missing, the note, the recorded action, a dim "not pushed" tag and the PR link. Buttons, all one style: **Undo**
+(only where `answer.py --undo` accepts it: not pushed, and no approval or a plain one without claim, note or acted), **Tell again**,
+**Mark acted** and **Withdraw** (these three only with an approval; Withdraw not for acted items). A row that cannot be undone says
+"in progress or noted: use Withdraw instead of Undo" or "acted: needs a new question". A decision that needed no action shows
+"no action needed" with Undo while it is not pushed. A row leaves the list when it is pushed and done. "Needs attention" stays separate.
 
 Under the cards the pane lists "Answered, not pushed": the answers in the commits ahead of the upstream
 (`git log --reverse @{u}..HEAD`: the subject and body of the commits `answer.py` wrote; nothing is stored in a data file), with an **Undo**

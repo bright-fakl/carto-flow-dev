@@ -3,7 +3,9 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
 import {
+  answeredRows,
   approvalsPrompt,
+  canUndo,
   cleanComment,
   headerText,
   nextStep,
@@ -559,9 +561,11 @@ test('answered, not pushed: the list is read from git and Undo runs answer.py --
   await start($, PROJECT_CWD)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
 
-  expect(await ui.find({ type: 'Text', text: /Answered, not pushed \(2\)/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /D-1 yes · Build the kernel\?/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /T-1 merge · Review PR 5/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Answered \(2\)/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /D-1 yes · no action needed/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Build the kernel\?/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /T-1 merge · no action needed/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /not pushed/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /D-2/ })).toBeUndefined() // undone in a later commit
   expect(await ui.find({ key: 'undo:D-1' })).toBeDefined()
 
@@ -914,6 +918,7 @@ test('headerText counts open, approved and attention', () => {
   expect(headerText(withApproved([D1], [approval({})], [{ id: 'D-1', thread: 'demo', text: 't', fix: 'f' }]))).toBe(
     '1 decision, 0 tasks, 1 approved, waiting for action, 1 needs attention',
   )
+  expect(headerText(withApproved([], [approval({})]), 3)).toBe('3 answered')
 })
 
 test('parseAnswered drops an id whose approval was withdrawn', () => {
@@ -1015,10 +1020,10 @@ test('the approved list shows state, age, what is missing, the note and the butt
   await start($, PROJECT_CWD)
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    expect(await ui.find({ type: 'Text', text: /2 approved, waiting for action, 1 needs attention/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /2 answered, 1 needs attention/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Needs attention \(1\)/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Fix: python3 scripts\/answer.py --acted T-1/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /T-1 merge · approved · 6 h · stale/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /T-1 merge · approved, noted · 6 h · stale/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Missing: PR 5 not merged/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Note: merge failed: conflicts/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /D-2 yes · in progress by agent-a · 1 h/ })).toBeDefined()
@@ -1077,4 +1082,71 @@ test('a task about a PR says that an agent merges it and the card closes when Gi
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(await ui.find({ type: 'Text', text: /Review, then press merge\. An agent merges it and the card closes when GitHub shows it merged\./ })).toBeDefined()
   await ui.unmount()
+})
+
+const LOG4 = [
+  '\x1edecisions D-1: yes, D-2: yes, D-3: yes, D-4: yes\x1fD-1: One?\nD-2: Two?\nD-3: Three?\nD-4: Four?\n',
+  '\x1edecision D-5: yes\x1fD-5: Five?\n',
+].join('')
+
+test('one Answered list: Undo only where answer.py --undo accepts it, one row per id', { options: OPTIONS }, async ($, on) => {
+  const list = [
+    approval({ id: 'D-1' }),
+    approval({ id: 'D-2', state: 'in-progress', started_by: 'agent-a' }),
+    approval({ id: 'D-3', note: 'merge failed' }),
+    approval({ id: 'D-4', kind: 'task', acted_what: 'asked an agent', missing: 'PR 5 not merged' }),
+  ]
+  const state = {
+    json: JSON.stringify({ ...withApproved([], list), acted: ['D-6', 'D-9'] }),
+    exit: 0,
+    stderr: '',
+    git: { 'log --reverse --format=%x1e%s%x1f%b @{u}..HEAD': { exitCode: 0, stdout: LOG4 + '\x1edecision D-6: yes\x1fD-6: Six?\n' } } as Record<string, { exitCode: number; stdout?: string; stderr?: string }>,
+  }
+  engine(on, state)
+  await start($, PROJECT_CWD)
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect(await ui.find({ type: 'Text', text: /Answered \(6\)/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /Answered, not pushed|Approved, waiting for action/ })).toBeUndefined()
+    expect(await ui.find({ key: 'undo:D-1' })).toBeDefined() // plain approval, not pushed
+    for (const id of ['D-2', 'D-3', 'D-4', 'D-6']) {
+      expect(await ui.find({ key: `undo:${id}` })).toBeUndefined()
+    }
+    expect(await ui.find({ key: 'undo:D-5' })).toBeDefined() // closed at once, not pushed
+    expect(await ui.find({ type: 'Text', text: /D-5 yes · no action needed/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /D-6 yes · acted/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /D-2 yes · in progress by agent-a/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /D-3 yes · approved, noted/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /in progress or noted: use Withdraw/ })).toBeDefined()
+    expect((await ui.findAll({ type: 'Text', text: /acted: needs a new question/ })).length).toBe(2)
+    // buttons per state
+    expect(await ui.find({ key: 'withdraw:D-4' })).toBeUndefined() // not for acted items
+    expect(await ui.find({ key: 'withdraw:D-2' })).toBeDefined()
+    for (const id of ['D-1', 'D-2', 'D-3', 'D-4']) {
+      expect(await ui.find({ key: `tellagain:${id}` })).toBeDefined()
+      expect(await ui.find({ key: `markacted:${id}` })).toBeDefined()
+    }
+    for (const id of ['D-5', 'D-6']) {
+      expect(await ui.find({ key: `tellagain:${id}` })).toBeUndefined() // no approval: only Undo (or nothing)
+      expect(await ui.find({ key: `withdraw:${id}` })).toBeUndefined()
+    }
+    expect((await ui.findAll({ type: 'Text', text: /D-1 yes/ })).length).toBe(1) // one row, not two
+    expect(await ui.find({ type: 'Text', text: /D-9/ })).toBeUndefined() // acted and pushed: gone
+    await ui.unmount()
+  }
+})
+
+test('answeredRows joins approvals and unpushed answers on the id', () => {
+  const rows = answeredRows(
+    { ...withApproved([], [approval({ id: 'D-1' }), approval({ id: 'D-2' })]), acted: ['D-4'] },
+    [
+      { id: 'D-2', verdict: 'yes', text: '' },
+      { id: 'D-3', verdict: 'no', text: '' },
+      { id: 'D-4', verdict: 'yes', text: '' },
+    ],
+  )
+  expect(rows.map(row => row.id)).toEqual(['D-1', 'D-2', 'D-3', 'D-4'])
+  expect(rows.map(row => row.recorded !== undefined)).toEqual([false, true, true, true])
+  expect(rows.map(canUndo)).toEqual([false, true, true, false])
+  expect(rows.map(row => row.isActed)).toEqual([false, false, false, true])
 })

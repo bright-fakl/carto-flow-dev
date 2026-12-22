@@ -70,6 +70,7 @@ export type Pending = {
   generated: string
   items: Item[]
   approved?: Approval[]
+  acted?: string[]
   attention?: Attention[]
   threads: ThreadRow[]
 }

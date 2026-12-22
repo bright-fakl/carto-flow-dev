@@ -1581,6 +1581,7 @@ def build_pending_json(ctx: Ctx) -> dict:
         "generated": ctx.now.astimezone(ctx.tz).strftime("%Y-%m-%d"),
         "items": items,
         "approved": approved,
+        "acted": sorted({str(c["id"]) for t in ctx.threads for c in t.closed if c.get("id")}),
         "attention": attention_all(ctx),
         "threads": threads,
     }

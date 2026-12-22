@@ -412,6 +412,26 @@ def test_undo_takes_back_an_unpushed_approval_and_refuses_after_a_claim(ans, wor
     assert run(ans, work, "--undo", "D-1") == 1
 
 
+def test_undo_of_an_acted_item_says_to_ask_a_new_question(ans, world, capsys):
+    work, _, _ = world
+    run(ans, work, "D-1", "yes")
+    run(ans, work, "--acted", "D-1", "done it")
+    capsys.readouterr()
+    assert run(ans, work, "--undo", "D-1") == 1
+    assert "ask a new question" in capsys.readouterr().err
+    run(ans, work, "T-2", "done")
+    run(ans, work, "--start", "T-2", "agent-a")
+    assert run(ans, work, "--undo", "T-2") == 1
+    assert "use --withdraw" in capsys.readouterr().err
+
+
+def test_pending_json_lists_the_acted_ids(ans, world):
+    work, _, _ = world
+    run(ans, work, "D-1", "yes")
+    run(ans, work, "--acted", "D-1", "done it")
+    assert "D-1" in pjson(work)["acted"]
+
+
 def test_a_stale_in_progress_claim_is_listed_with_its_release_command(ans, world, monkeypatch):
     work, _, _ = world
     run(ans, work, "D-1", "yes")
