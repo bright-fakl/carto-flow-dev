@@ -12,10 +12,11 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-1 (approved, yes under 1 h ago): 385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?
+### D-1 (in-progress, yes under 1 h ago): 385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
 - Action to take (recorded when approved): Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped.
 - Missing: no action recorded
+- In progress by: coordinator session; kernel PR agent started
 
 ### D-2 (approved, yes under 1 h ago): 385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
