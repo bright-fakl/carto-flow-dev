@@ -124,15 +124,15 @@ If unanswered: do nothing.
 '''
 link = "issue:385"
 
-[[decisions]]
-date = 2026-12-22
+[[pending]]
 id = "D-2"
-status = "decided"
-by = "reviewer"
-text = "The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees."
-reason = "no comment given"
+after = "T-1"
+short = "Yes. The kernel is exact; 0.1 degrees costs no extra time."
 question = "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?"
 recommendation = "Yes. The kernel is exact; at 0.1 degrees the polygon's own area agrees with it to 2e-6 (p95) instead of 1e-4, for 1.75 times the vertices and no extra time. Keeping shapely's measure needs a polish pass that takes back about a third of the gain, on the less accurate measure."
+default = "Do nothing until the reviewer answers."
+on_yes = "The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees."
+on_no = "Keep shapely's measure of the delivered polygons (study option: a polish pass, which takes back about a third of the gain) and the cells at 0.5 degrees."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).
 Issue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.
@@ -149,7 +149,8 @@ On yes (part of PR 2, so it applies when PR 2 is built, see D-1): the reported e
 On no: keep shapely's measure of the delivered polygons for the reported error (study option: a polish pass on that measure, which takes back about a third of the gain) and the cells at 0.5 degrees (about 1e-4 p95 between the reported and the polygon's area).
 If unanswered: do nothing.
 '''
-link = "issue:385"
+ref = "issue:385"
+asked = 2026-12-21
 
 [[pending]]
 id = "D-3"

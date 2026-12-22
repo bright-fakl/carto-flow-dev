@@ -100,9 +100,57 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #386, \"feat: pre_morph for the tile layout on the sphere\", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-premorph/ . CI result and size are shown on this page.\nWhat it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection=\"sphere\") with the tile counts as values and gives the layout its targets, outlines and transport cost from the deformed shapes; plane and sphere call one function with the same default options (MorphOptions(n_iter=100)). pre_morph raises ValueError for point input on both. morph_pieces warns on both domains when the morph does not end as converged (status stalled or completed); results unchanged.\nWhat to check: 24 runs give identical tile outlines and assignments on main and on the branch; world (without Antarctica), Europe (without Russia), US states (tile_scale=3) and East Asia/Oceania across longitude 180: every region gets its tiles (figures in the report); morph time about 1 s for 176 regions; tests (103 passed for the tile-layout and sphere symbol files), doctests of the tiles package, mypy, pre-commit.\nReproduce: from carto_flow.symbol_cartogram import TileLayout; create_symbol_cartogram(world, \"pop_est\", layout=TileLayout(pre_morph=True), projection=\"sphere\", tile_count=\"tiles\") with world from carto_flow.data.load_world().\nNot covered (PR body): contiguous US needs tile_scale above 1 on the sphere (existing grid limit).\nOn \"T-3 merge\": only after T-2 is done and main is merged into the branch of PR 386 (see the brief of T-2). Merge PR 386 into main (merge method follows the history of the repository; not recorded here). Afterwards: move T-3 to the decisions of this thread; issue 311 stays open until its remaining parts are done (which ones: not recorded beyond the \"not covered\" lists of the PRs).\nIf unanswered: do nothing."
   },
   {
-   "id": "D-3",
+   "id": "D-2",
    "kind": "question",
    "rank": 3,
+   "component": "voronoi",
+   "components": [
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "355": "https://github.com/bright-fakl/carto-flow/issues/355",
+    "356": "https://github.com/bright-fakl/carto-flow/pull/356",
+    "360": "https://github.com/bright-fakl/carto-flow/issues/360",
+    "373": "https://github.com/bright-fakl/carto-flow/pull/373",
+    "375": "https://github.com/bright-fakl/carto-flow/pull/375",
+    "376": "https://github.com/bright-fakl/carto-flow/issues/376",
+    "382": "https://github.com/bright-fakl/carto-flow/pull/382",
+    "385": "https://github.com/bright-fakl/carto-flow/issues/385"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "voronoi-sphere",
+   "thread_title": "Voronoi cartogram on the sphere",
+   "title": "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?",
+   "question": "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?",
+   "recommendation": "Yes. The kernel is exact; at 0.1 degrees the polygon's own area agrees with it to 2e-6 (p95) instead of 1e-4, for 1.75 times the vertices and no extra time. Keeping shapely's measure needs a polish pass that takes back about a third of the gain, on the less accurate measure.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees.",
+   "on_no": "Keep shapely's measure of the delivered polygons (study option: a polish pass, which takes back about a third of the gain) and the cells at 0.5 degrees.",
+   "after": "T-1",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "issue:385",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/385",
+    "label": "#385",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).\nIssue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.\nEvidence: study page https://bright-fakl.github.io/carto-flow-dev/sphere-area-kernel-study/ (summary.md; the follow-up sections A to E supersede the earlier sections 4, 5 and 7) and the report of PR 382 https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-tiny-regions/.\nCode: src/carto_flow/voronoi_cartogram/sphere.py (_solve_exact, _cells, _owners), voronoi_cartogram/_dual.py; new file voronoi_cartogram/_sphere_kernels.py; tests in tests/test_voronoi_sphere.py.\nReproduce the slow case: load_world() from carto_flow.data, keep rows with pop_est > 0 (177 countries), create_voronoi_cartogram(world, weights=\"pop_est\", projection=\"sphere\", premorph=True); about 30 s on PR 382 (report call, section Result).\nThe prototype files named in the study (kern.py, kbd.py, kdrv.py, kpatch.py, ladder.py, t8.py to t15.py) are not stored in any repository; where they are is not recorded. The study page describes the design and shows code excerpts: re-implement from it, or ask the reviewer.\n\nQuestion: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?\n\nBackground (study, follow-up section E): when the ellipsoid refinement is accepted, the reported area errors are already the solver's own shares, so the choice is which area the kernel reports and how fine the delivered polygons are. At a cell step of 0.1 degrees the polygon's own area agrees with the kernel to 2e-6 (p95) instead of 1e-4, with 1.75 times the vertices (31 k to 54 k on 177 countries) and about 0.2 s build time. Tiny polar cells stay about 1 % apart because of the edge convention near the pole, not the resolution.\n\nOn yes (part of PR 2, so it applies when PR 2 is built, see D-1): the reported error is the kernel's exact area of the exact cell, documented in the docstring (behavior only); the final _cells call builds the delivered polygons at a 0.1-degree step (the step of ring in that call only). Test: kernel area against geodesic_area of the delivered polygon within 2e-6 at p95 and for every cell above 1e-3 sr on the 177 start state.\nOn no: keep shapely's measure of the delivered polygons for the reported error (study option: a polish pass on that measure, which takes back about a third of the gain) and the cells at 0.5 degrees (about 1e-4 p95 between the reported and the polygon's area).\nIf unanswered: do nothing."
+  },
+  {
+   "id": "D-3",
+   "kind": "question",
+   "rank": 4,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -150,7 +198,7 @@
   {
    "id": "D-4",
    "kind": "question",
-   "rank": 4,
+   "rank": 5,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -198,7 +246,7 @@
   {
    "id": "D-5",
    "kind": "question",
-   "rank": 5,
+   "rank": 6,
    "component": "voronoi",
    "components": [
     "voronoi",
@@ -383,6 +431,7 @@
    ],
    "component": "voronoi",
    "open": [
+    "D-2",
     "D-3",
     "D-4"
    ],
