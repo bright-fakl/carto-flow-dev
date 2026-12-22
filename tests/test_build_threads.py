@@ -531,3 +531,15 @@ def test_pending_json_items_carry_the_urls_of_the_threads_items_for_the_pane(mod
     build(mod, tmp_path, OPEN)
     data = json.loads((tmp_path / "threads" / "pending.json").read_text(encoding="utf-8"))
     assert data["items"] and all(i["refs"] == {"1": "https://github.com/bright-fakl/carto-flow/pull/1"} for i in data["items"])
+
+
+def test_a_task_answered_in_the_old_format_whose_pr_is_merged_counts_as_acted(mod, tmp_path):
+    old = THREAD.replace('[[pending]]\nid = "T-1"', '[[timeline]]\ndate = 2026-12-02\ntext = "T-1 done (merge): Review PR 1 and merge it."\n\n[[pending]]\nid = "X-0"\ntask = "x"\nbrief = "x"\n\n[[pending]]\nid = "T-1"')
+    merged = {"title": "x", "state": "MERGED", "merged": True, "createdAt": "2026-12-01T00:00:00Z", "mergedAt": "2026-12-05T12:00:00Z"}
+    build(mod, tmp_path, merged, old)
+    data = json.loads((tmp_path / "threads" / "pending.json").read_text(encoding="utf-8"))
+    assert "T-1" in data["acted"] and data["acted_text"]["T-1"] == "PR 1 merged"
+    open_state = {"title": "x", "state": "OPEN", "merged": False, "createdAt": "2026-12-01T00:00:00Z"}
+    other = tmp_path / "o"
+    build(mod, other, open_state, old)
+    assert "T-1" not in json.loads((other / "threads" / "pending.json").read_text(encoding="utf-8"))["acted"]

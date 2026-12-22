@@ -11,6 +11,10 @@ is finished the thread pages are rebuilt from the thread files with ``build_thre
 ("Rebuild thread pages after rebasing local answers", only the generated paths). A conflict in any other file
 (thread files, scripts) runs ``git rebase --abort`` and leaves everything as it was; git's text is printed.
 
+After a successful pull that changed anything under ``scripts/`` or ``threads/``, the pages are rebuilt with
+``build_threads.py`` (``--offline`` as given) and the generated paths are committed only if they changed
+("Rebuild thread pages after pull"); this keeps ``pending.json`` in step with a builder that was updated by the pull.
+
 If re-applying the autostash conflicts only in generated files (rebuilt pages that were not committed), the committed copies
 are taken, the pages are rebuilt, and the stash (which still holds the old copies) is kept.
 
@@ -40,6 +44,7 @@ GENERATED = (
 )
 MAX_STEPS = 50
 COMMIT_MESSAGE = "Rebuild thread pages after rebasing local answers"
+PULL_MESSAGE = "Rebuild thread pages after pull"
 CO_AUTHOR = "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 
 
@@ -117,7 +122,7 @@ def settle_autostash(root: Path) -> str:
     return "; uncommitted generated files conflicted and were rebuilt (the old copies are in `git stash list`)"
 
 
-def rebuild(root: Path, offline: bool, assistant: bool) -> str:
+def rebuild(root: Path, offline: bool, assistant: bool, subject: str = COMMIT_MESSAGE) -> str:
     build = [sys.executable, str(Path(__file__).resolve().parent / "build_threads.py"), "--root", str(root)]
     if offline:
         build.append("--offline")
@@ -129,7 +134,7 @@ def rebuild(root: Path, offline: bool, assistant: bool) -> str:
     if not paths:
         return "pages are current"
     git(root, "add", "--", *paths)
-    message = COMMIT_MESSAGE + (f"\n\n{CO_AUTHOR}" if assistant else "")
+    message = subject + (f"\n\n{CO_AUTHOR}" if assistant else "")
     committed = git(root, "commit", "-m", message, "--", *paths)
     if committed.returncode != 0:
         raise SyncError("git commit failed: " + text_of(committed))
@@ -140,11 +145,15 @@ def sync(root: Path, offline: bool = False, assistant: bool = False) -> str:
     """Returns a one-line report; raises SyncError."""
     if git(root, "rev-parse", "--verify", "-q", "@{u}").returncode != 0:
         return "no upstream branch: nothing to sync"
+    before = git(root, "rev-parse", "HEAD").stdout.strip()
     pulled = git(root, "pull", "--rebase", "--autostash")
     if pulled.returncode == 0:
         note = settle_autostash(root)
-        if note:
-            return "up to date" + note + "; " + rebuild(root, offline, assistant)
+        after = git(root, "rev-parse", "HEAD").stdout.strip()
+        changed = bool(before and after != before and git(root, "diff", "--name-only", before, after, "--", "scripts", "threads").stdout.split())
+        if note or changed:
+            # the pulled builder or thread files may differ from what the committed pages were built with
+            return ("pulled" if changed else "up to date") + note + "; " + rebuild(root, offline, assistant, PULL_MESSAGE)
         return "up to date"
     if not rebase_in_progress(root):
         raise SyncError("git pull --rebase failed: " + text_of(pulled))

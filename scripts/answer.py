@@ -383,6 +383,24 @@ def is_pushed(root: Path, commit: str) -> bool:
     return _git(root, "merge-base", "--is-ancestor", commit, "@{u}").returncode == 0
 
 
+def _refuse_when_pr_merged(root: Path, path: Path, pid: str, original: str) -> None:
+    """A task whose PR is merged (or whose state is not known, fail closed) is acted: undoing it would make no sense."""
+    try:
+        entry = tomllib.loads(original)["pending"][0]
+    except (tomllib.TOMLDecodeError, KeyError, IndexError):
+        return
+    threads = [t for t in bt.load_threads(root) if t.slug == path.parent.name]
+    if not threads:
+        return
+    cache = root / "threads" / bt.CACHE_NAME
+    bt.attach_github(threads, json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {})
+    item = bt.pr_item(threads[0], entry)
+    if item is not None and item.state == "merged":
+        raise AnswerError(f"{pid}: the PR is merged; it cannot be undone (ask a new question instead)")
+    if item is not None and item.state == "unknown":
+        raise AnswerError(f"{pid}: the state of PR {item.number} is not known (GitHub data missing), so the undo is refused; refresh and try again")
+
+
 def undo_one(root: Path, pid: str, texts: dict[Path, str]) -> tuple[Path, str]:
     """Undo one answer in ``texts`` (thread file -> current text); returns (file, kind of entry)."""
     task = pid.startswith("T-")
@@ -396,6 +414,8 @@ def undo_one(root: Path, pid: str, texts: dict[Path, str]) -> tuple[Path, str]:
     if is_pushed(root, commit):
         raise AnswerError(f"{pid} is pushed (commit {commit[:8]}): reversing it needs a new question, not an undo")
     path = root / name
+    if task:
+        _refuse_when_pr_merged(root, path, pid, original)
     current = texts.get(path) or path.read_text(encoding="utf-8")
     after = _git(root, "show", f"{commit}:./{name}").stdout
     recorded = _answer_blocks(after, pid, task)

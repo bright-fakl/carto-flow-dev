@@ -635,3 +635,38 @@ def test_random_sequences_keep_the_invariants(ans, sy, tmp_path_factory, monkeyp
     # the sequences really reached every recovery path
     for key in ("answer", "--undo", "--withdraw", "--start", "--release", "--acted", "--note"):
         assert totals.get(key, 0) >= 15, (key, totals)
+
+
+def test_undo_of_a_task_whose_pr_is_merged_is_refused_and_so_when_the_state_is_unknown(ans, world, capsys):
+    work, _, _ = world
+    run(ans, work, "T-1", "merge")
+    write_cache(work, {1: pr("MERGED", True), 2: pr()})
+    capsys.readouterr()
+    assert run(ans, work, "--undo", "T-1") == 1
+    assert "the PR is merged; it cannot be undone" in capsys.readouterr().err
+    write_cache(work, {2: pr()})  # no data for PR 1: fail closed
+    assert run(ans, work, "--undo", "T-1") == 1
+    assert "is not known" in capsys.readouterr().err
+    write_cache(work, {1: pr(), 2: pr()})
+    assert run(ans, work, "--undo", "T-1") == 0
+
+
+def test_a_pull_that_changes_the_builder_rebuilds_and_commits_the_pages(ans, sy, world):
+    work, wf, _ = world
+    # upstream changes a file under scripts/ (a stand-in for a new builder) without rebuilding the pages
+    (wf / "scripts").mkdir(exist_ok=True)
+    (wf / "scripts" / "note.txt").write_text("changed\n", encoding="utf-8")
+    p = wf / "threads/t/thread.toml"
+    p.write_text(p.read_text(encoding="utf-8").replace('question = "Q1?"', 'question = "Q1 reworded?"'), encoding="utf-8")
+    git(wf, "add", "-A")
+    git(wf, "commit", "-qm", "reword and script change")
+    git(wf, "push", "-q")
+    assert "Q1 reworded" not in pjson(work)["items"][0]["question"]
+    report = sy.sync(work, offline=True)
+    assert report.startswith("pulled") and "committed the rebuilt pages" in report
+    assert any(i["question"] == "Q1 reworded?" for i in pjson(work)["items"])
+    assert git(work, "log", "-1", "--format=%s") .strip() == "Rebuild thread pages after pull"
+    assert git(work, "status", "--short").strip() == ""
+    # nothing changed upstream: no new commit
+    head = git(work, "rev-parse", "HEAD")
+    assert sy.sync(work, offline=True) == "up to date" and git(work, "rev-parse", "HEAD") == head

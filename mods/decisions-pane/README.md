@@ -83,6 +83,21 @@ and never resets or reverts. It refuses, and the pane shows the reason, when the
 was edited after the answer, when the id is not answered or the original block is not in the history; an answer to a recommended decision
 (status change in place) cannot be undone. Without an upstream branch the list is empty.
 
+## Automatic refresh
+
+Two timers (`$.clock.every`), started at session start in a project directory only, cleared at `session.end` and when the mod is not
+active. Tier 1 (`refreshSeconds`) is a local read: `pending.json` and `git rev-list` / `git log` for the unpushed answers; no fetch,
+no pull, no writes. Tier 2 (`syncMinutes`) is the Refresh button: `scripts/sync.py`, then the same read. Both skip a tick while a
+command runs (answer, undo, push, sync, tell, mark acted, withdraw), while a reason, note or text is being typed, and while
+another timed run is still going (one guard, no overlap). After a failed sync the sync tier stops until Refresh is pressed
+and the pane says "automatic sync paused after a failure; press Refresh"; the local tier goes on. The pane state is written only
+when the data changed (no redraw otherwise). The header line reads `pending.json of <date> · refreshed hh:mm · synced hh:mm`
+(local 24 h time, from the last read and the last successful sync).
+
+It does not fetch or pull on its own more often than `syncMinutes`, does not run while the session is closed (no timers outside
+a running session), does not retry a failed sync by itself, and does not rebuild anything locally: a pull that changes `scripts/`
+or `threads/` makes `sync.py` rebuild the pages and commit them ("Rebuild thread pages after pull") only if they changed.
+
 ## Syncing with the repository
 
 Several agents may record answers in separate checkouts, so the pane keeps its checkout current:
@@ -113,6 +128,8 @@ status line of every thread; `approved` (the approved items waiting for action, 
 | `repoPath` | empty | Absolute path of the local checkout of this repository. Empty: the mod stays inactive. |
 | `projectPaths` | `carto-flow` | Comma-separated directory names or absolute paths. A name matches a folder of that name anywhere in the session's working directory path (`carto-flow` matches `/work/carto-flow/src`, not `carto-flow-dev`). |
 | `offline` | off | Pass `--offline` to `answer.py` (build from the cached GitHub data). |
+| `refreshSeconds` | 30 | Tier 1 of the automatic refresh: every this many seconds the pane re-reads `threads/pending.json` and the unpushed answer commits from the checkout. 0 = off. |
+| `syncMinutes` | 5 | Tier 2: every this many minutes the pane does what Refresh does (`scripts/sync.py`, then a re-read). 0 = off. |
 | `openPane` | off | Open the pane at session start. |
 
 Set them in the config menu (each is a row), or in `pluginConfigs` of the settings.

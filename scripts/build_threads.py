@@ -348,6 +348,7 @@ class Thread:
     status: str = "open"
     warnings: list[str] = field(default_factory=list)
     approved: list[dict] = field(default_factory=list)  # live approvals (not done), see settle()
+    merged_notes: dict[str, str] = field(default_factory=dict)  # tasks answered before approvals existed whose PR is merged
     closed: list[dict] = field(default_factory=list)  # approvals recorded as done and items closed by a merged PR
 
     def item(self, key: str) -> Item | None:
@@ -663,6 +664,13 @@ def settle(threads: list[Thread], now: datetime) -> None:
     for t in threads:
         keep = []
         t.closed = []
+        t.merged_notes = {}
+        for n in t.notes:  # a task answered in the old format: its timeline note names the task text
+            m = re.match(r"^(T-\d+) done \([^)]*\): (.*)$", str(n.get("text", "")), re.DOTALL)
+            if m:
+                item = pr_item(t, {"id": m.group(1), "task": m.group(2), "ref": n.get("link", "")})
+                if item is not None and item.state == "merged":
+                    t.merged_notes[m.group(1)] = f"PR {item.number} merged"
         for p in t.pending:
             item = pr_item(t, p)
             if item is not None and item.state == "merged":
@@ -1581,7 +1589,11 @@ def build_pending_json(ctx: Ctx) -> dict:
         "generated": ctx.now.astimezone(ctx.tz).strftime("%Y-%m-%d"),
         "items": items,
         "approved": approved,
-        "acted": sorted({str(c["id"]) for t in ctx.threads for c in t.closed if c.get("id")}),
+        "acted": sorted({str(c["id"]) for t in ctx.threads for c in t.closed if c.get("id")} | {i for t in ctx.threads for i in t.merged_notes}),
+        "acted_text": {
+            **{i: x for t in ctx.threads for i, x in t.merged_notes.items()},
+            **{str(c["id"]): f"PR {c['by_github'].number} merged" for t in ctx.threads for c in t.closed if c.get("id") and "by_github" in c},
+        },
         "attention": attention_all(ctx),
         "threads": threads,
     }

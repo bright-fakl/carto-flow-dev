@@ -128,7 +128,7 @@ The overview and the thread page show a copyable reply for each item (click it):
 its brief are enough for whoever picks it up; the reviewer does not need to know who that is. Whoever carries out the
 answer records it as below.
 
-The Decisions pane keeps its checkout current (`python3 scripts/sync.py`: `git pull --rebase --autostash` on Refresh, at session start and before a push; if the rebase stops only on generated files — the pages, `digest.md`, `pending.json` — it takes upstream's copies, finishes the rebase, rebuilds the pages and commits them; a conflict in a thread file aborts and leaves everything as it was) and shows the age of `pending.json` and the commits behind origin; see `mods/decisions-pane/README.md`, which also has the Troubleshooting table: what each error in the pane means, what to do, and the Copy details button.
+The Decisions pane keeps its checkout current (automatically: a local re-read every 30 s and a sync every 5 min, see its README; `python3 scripts/sync.py`: `git pull --rebase --autostash` on Refresh, at session start and before a push; if the rebase stops only on generated files — the pages, `digest.md`, `pending.json` — it takes upstream's copies, finishes the rebase, rebuilds the pages and commits them; after a pull that changed `scripts/` or `threads/` it rebuilds the pages too and commits them if they changed; a conflict in a thread file aborts and leaves everything as it was) and shows the age of `pending.json` and the commits behind origin; see `mods/decisions-pane/README.md`, which also has the Troubleshooting table: what each error in the pane means, what to do, and the Copy details button.
 
 ### When an item is answered
 
