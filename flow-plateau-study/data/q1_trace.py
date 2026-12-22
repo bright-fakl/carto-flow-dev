@@ -2,7 +2,7 @@
 import json
 import sys
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import *
 
 name = sys.argv[1] if len(sys.argv) > 1 else "states"
@@ -57,5 +57,5 @@ out["curve"] = dict(it=list(range(1, n + 1, 50)), max=[float(x) for x in mx[::50
                     run_best_l1=[float(x) for x in np.minimum.accumulate(lag)[::50]],
                     run_best_l1_max=[float(mx[np.argmin(lag[: i + 1])]) for i in range(0, n, 50)],
                     run_best_max=[float(x) for x in np.minimum.accumulate(mx)[::50]], frac=c.fracs[::50], share=c.shares[::50])
-json.dump(out, open(f"/home/fakl/carto-flow-dev/flow-plateau-study/data/q1_{name}.json", "w"))
+json.dump(out, open(f"~/carto-flow-dev/flow-plateau-study/data/q1_{name}.json", "w"))
 print(json.dumps({k: v for k, v in out.items() if k != "curve"}, indent=1)[:6000])

@@ -22,7 +22,7 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/tile-quality")
+sys.path.insert(0, "~/carto-flow-dev/tile-quality")
 import harness as H  # noqa: E402
 
 from carto_flow.symbol_cartogram import TileLayout, create_symbol_cartogram  # noqa: E402

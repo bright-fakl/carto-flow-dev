@@ -11,7 +11,7 @@ import proto  # noqa: E402
 from carto_flow.compaction import engine  # noqa: E402
 from carto_flow.compaction.mesh import build_mesh  # noqa: E402
 
-DATA = "/home/fakl/carto-flow/.claude/worktrees/agent-a78b8d8a48017a7dd/study3/data/data.pkl"
+DATA = "~/carto-flow/.claude/worktrees/agent-a78b8d8a48017a7dd/study3/data/data.pkl"
 g = list(shapely.force_2d(np.asarray(pickle.load(open(DATA, "rb"))["sa"].geometry.values, dtype=object)))
 mesh = build_mesh(g)
 targets = shapely.area(np.asarray(g, dtype=object))

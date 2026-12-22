@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, "src")
 
 SUBDIR = os.environ.get("PROFILE_SUBDIR", "after")
-OUT = Path(f"/home/fakl/carto-flow/visual_checks/pr-mosaic-performance/profiles/{SUBDIR}")
+OUT = Path(f"~/carto-flow/visual_checks/pr-mosaic-performance/profiles/{SUBDIR}")
 OUT.mkdir(parents=True, exist_ok=True)
 
 

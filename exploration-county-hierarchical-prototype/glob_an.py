@@ -1,6 +1,6 @@
 import warnings; warnings.filterwarnings("ignore")
 import geopandas as gpd, numpy as np, shapely
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 g=gpd.read_parquet(f"{S}/cty/counties_prepared.parquet"); pop=g["pop"].to_numpy(float)
 for grid in (1024,2048):
     o=np.array(gpd.read_parquet(f"{S}/glob_{grid}_orig.parquet").geometry.values,dtype=object)

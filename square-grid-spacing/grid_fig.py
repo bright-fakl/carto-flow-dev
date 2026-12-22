@@ -1,6 +1,6 @@
 import json, geopandas as gpd, numpy as np, shapely, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 fig,axs=plt.subplots(1,3,figsize=(16,5),gridspec_kw={"width_ratios":[1,1,1]})
 for k,(lab,col) in enumerate([("before","tab:red"),("after","tab:blue")]):
     d=json.load(open(f"{S}/gf_{'old' if k==0 else 'new'}.json")); its=sorted(map(int,d)); axs[0].plot(its,[d[str(i)] for i in its],color=col,label=lab)
@@ -12,4 +12,4 @@ for ax,tag,lab in zip(axs[1:],("old","new"),("before","after")):
     if inv.any(): g[inv].plot(ax=ax,color="tab:red",edgecolor="k",linewidth=0.3)
     ax.set_xlim(cx-R,cx+R); ax.set_ylim(cy-R,cy+R); ax.set_aspect("equal"); ax.axis("off")
     ax.set_title(f"{lab}: iteration 11\n{int(inv.sum())} invalid polygons (red)",fontsize=10)
-fig.tight_layout(); fig.savefig("/home/fakl/carto-flow-dev/square-grid-spacing/fig_invalid.png",dpi=110)
+fig.tight_layout(); fig.savefig("~/carto-flow-dev/square-grid-spacing/fig_invalid.png",dpi=110)

@@ -15,4 +15,4 @@ def straight(self, *a, **kw):
 
 isotile.IsohedralTiling.fill_region = straight
 sys.argv = ["tree_probe.py", *sys.argv[1:]]
-exec(open("/home/fakl/carto-flow-dev/isotile-adoption-pin-bump-pr/tree_probe.py").read())
+exec(open("~/carto-flow-dev/isotile-adoption-pin-bump-pr/tree_probe.py").read())

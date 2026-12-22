@@ -1,6 +1,6 @@
 import warnings,sys; warnings.filterwarnings("ignore")
 import numpy as np, shapely
-sys.path.insert(0,"/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad")
+sys.path.insert(0,"$SCRATCH")
 import expect as E
 from carto_flow.flow_cartogram import MorphOptions
 for name,grids in (("AZ",[128,256,512,1024]),("states",[256,1024]),("districts",[256,1024]),("counties",[1024]),("districts lognormal2",[256,1024])):

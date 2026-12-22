@@ -1,7 +1,7 @@
 import warnings; warnings.filterwarnings("ignore")
 import geopandas as gpd, numpy as np, shapely, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 g=gpd.read_parquet(f"{S}/cty/counties_prepared.parquet"); pop=g["pop"].to_numpy(float)
 fig,axs=plt.subplots(1,2,figsize=(15,6))
 for ax,grid in zip(axs,(1024,2048)):

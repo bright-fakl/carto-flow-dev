@@ -1,5 +1,5 @@
 import sys, pickle
-D = "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/adaptive/"
+D = "$SCRATCH/adaptive/"
 RATIO = {  # recompute cost / step cost, measured
     ("states", 256): 12.0, ("states", 512): 24.2, ("states", 1024): 70.9,
     ("districts", 256): 20.9, ("districts", 512): 23.1, ("districts", 1024): 46.8,

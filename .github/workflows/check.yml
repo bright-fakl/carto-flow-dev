@@ -31,6 +31,14 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
 
+      - name: Check for local paths
+        run: |
+          # This repository is public: pages, scripts and data must not carry paths of a machine.
+          if git grep -nIE '/home/[a-z][a-z0-9_-]*/|/Users/[A-Za-z]+/|/tmp/claude-[0-9]' -- . ':!tests' ':!scripts' ':!.github'; then
+            echo "Local paths found; write ~ or $SCRATCH instead."
+            exit 1
+          fi
+
       - name: Check file sizes
         run: |
           # GitHub rejects files over 100 MB and Pages sites should stay under 1 GB.

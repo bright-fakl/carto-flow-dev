@@ -25,7 +25,7 @@ differs.
 Serve the docs and read the two new pages:
 
 ```
-cd /home/fakl/carto-flow && uv run mkdocs serve
+cd ~/carto-flow && uv run mkdocs serve
 ```
 
 Then open <http://127.0.0.1:8000/carto-flow/changelog/> and

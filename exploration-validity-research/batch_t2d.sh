@@ -1,5 +1,5 @@
 #!/bin/bash
-cd /tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad/validity
+cd $SCRATCH/validity
 r() { local label=$1 ds=$2; shift 2; env "$@" LABEL=$label ./run.sh runall.py $ds 1000 2>&1 | tail -1 | cut -c1-1400; }
 C="STOPR=3 MINLEN=1e-6 SKIPS=1"
 r t2d_cseg10000_base coarse CSEG=10000 HOOK=none

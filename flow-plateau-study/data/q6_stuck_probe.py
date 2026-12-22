@@ -1,5 +1,5 @@
 import os, sys
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data"); sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data"); sys.path.insert(0, os.path.dirname(__file__))
 from harness import load, MorphOptions, create_flow_cartogram
 import carto_flow.flow_cartogram.stepsize as ss
 from carto_flow.flow_cartogram.density import compute_density_field_from_geometries as dens

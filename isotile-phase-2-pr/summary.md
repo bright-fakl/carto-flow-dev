@@ -14,7 +14,7 @@ after: bright-fakl/isotile main at e13ff84 (PR 3, merged; last branch head 8bd00
 inputs: tactile 0.1.0, Python 3.10.18 locally, numpy 2.2.6, scipy 1.15.3, shapely 2.1.2 (test only), matplotlib (docs group and tests); CI on Linux (3.10 to 3.13), macOS and Windows. Random draws seeded; single runs.
 ---
 
-`fig.py <output dir>` draws figures 1 to 3. `evidence_fit.py` (validity against tiling, 5 amplitudes x 81 types x 3 draws) and `evidence_checker.py` (the polyline test against GEOS `is_valid`) are the exploration runs behind the numbers; run them from this directory with `uv run --project /home/fakl/isotile-phase2 python evidence_fit.py 0`.
+`fig.py <output dir>` draws figures 1 to 3. `evidence_fit.py` (validity against tiling, 5 amplitudes x 81 types x 3 draws) and `evidence_checker.py` (the polyline test against GEOS `is_valid`) are the exploration runs behind the numbers; run them from this directory with `uv run --project ~/isotile-phase2 python evidence_fit.py 0`.
 
 figure: fig1_presets.png — Six of the 15 tiling presets with curved edges, tiles colored by the coloring of the type.
 

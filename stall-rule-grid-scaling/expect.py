@@ -4,7 +4,7 @@ import carto_flow.data as data
 from carto_flow.flow_cartogram import MorphOptions
 from carto_flow.flow_cartogram import algorithm as alg
 from carto_flow.flow_cartogram.stepsize import StepController
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 cty=gpd.read_parquet(f"{S}/cty/acs_county.parquet")
 st=data.load_us_census().reset_index(drop=True); di=data.load_us_census(level="congressional_district").reset_index(drop=True)
 rng=np.random.default_rng(0)

@@ -35,7 +35,7 @@ from shapely.geometry import Polygon
 from shapely import STRtree
 polys = [Polygon(P) for (a, b, k), P in tiles(ih, R=35 if False else 20)]
 t0 = time.perf_counter()
-sys_path = "/home/fakl/carto-flow/src"
+sys_path = "~/carto-flow/src"
 import sys; sys.path.insert(0, sys_path)
 from carto_flow.symbol_cartogram.tiling import _compute_adjacency_matrices
 _compute_adjacency_matrices(polys, tol=1e-6)

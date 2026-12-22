@@ -1,7 +1,7 @@
 """Shared code of the tile design study: maps, existing layouts, reference morph, measures.
 
 Prototype only; carto-flow is not modified. Run from the tiles worktree with
-PYTHONPATH=/home/fakl/carto-flow-dev/tile-rules-prototype.
+PYTHONPATH=~/carto-flow-dev/tile-rules-prototype.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import shapely
 from shapely import affinity
 
 HERE = Path(__file__).parent
-sys.path.insert(0, "/home/fakl/carto-flow-dev/tile-rules-prototype")
+sys.path.insert(0, "~/carto-flow-dev/tile-rules-prototype")
 warnings.filterwarnings("ignore")
 import rules2 as R  # noqa: E402
 from scipy.sparse import csr_array  # noqa: E402

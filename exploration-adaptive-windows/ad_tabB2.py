@@ -1,8 +1,8 @@
 import sys, json, collections, numpy as np
-sys.path.insert(0, '/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad/validity')
+sys.path.insert(0, '$SCRATCH/validity')
 import ad_parse
 rss = {}
-for l in open('/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad/validity/out/protocol.jsonl'):
+for l in open('$SCRATCH/validity/out/protocol.jsonl'):
     r = json.loads(l); rss[r['proto']] = r['rss_mb']
 def agg(paths, keyfn, extra_cols=()):
     d = {}

@@ -3,7 +3,7 @@ import geopandas as gpd, numpy as np, shapely
 from carto_flow.flow_cartogram import MorphOptions
 from carto_flow.flow_cartogram.algorithm import morph_geometries
 warnings.filterwarnings("ignore")
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 grid=int(sys.argv[1]); n=int(sys.argv[2]); start=sys.argv[3]
 g=gpd.read_parquet(f"{S}/cty/counties_prepared.parquet"); pop=g["pop"].to_numpy(float); st=g.STATEFP.to_numpy()
 geo=np.array((gpd.read_parquet(f"{S}/h_512_512_1024_s1.parquet") if start=="s1" else g).geometry.values,dtype=object)

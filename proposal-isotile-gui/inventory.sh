@@ -1,7 +1,7 @@
 #!/bin/bash
 # Inventory of the dependencies of isohedral-tiling-ui at eb7b79e on carto-flow, tactile and private attributes.
 # Run: GUI=<checkout or git archive of eb7b79e> bash inventory.sh > inventory.txt
-GUI=${GUI:-/home/fakl/isohedral-tiling-ui}
+GUI=${GUI:-~/isohedral-tiling-ui}
 cd "$GUI/src/isohedral_tiling_ui" || exit 1
 echo "== lines per module =="
 wc -l state.py app.py __init__.py components/*.py utils/*.py | sed 's/^ *//'

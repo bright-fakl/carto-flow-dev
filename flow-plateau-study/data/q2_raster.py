@@ -1,7 +1,7 @@
 """Q2: compare the rasterized area with the polygon area per region at the end of a floor=1e-5 run on the districts."""
 import sys
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import *
 from carto_flow.flow_cartogram.density import compute_density_field_from_geometries
 

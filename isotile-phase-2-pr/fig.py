@@ -1,6 +1,6 @@
 """Figures for the isotile phase 2 report.
 
-    uv run --project /home/fakl/isotile-phase2 --group docs python fig.py <output dir>
+    uv run --project ~/isotile-phase2 --group docs python fig.py <output dir>
 """
 import sys
 from pathlib import Path

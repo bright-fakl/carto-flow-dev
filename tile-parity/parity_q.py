@@ -1,5 +1,5 @@
 import sys, json, warnings
-sys.path.insert(0, '/home/fakl/carto-flow-dev/tile-quality')
+sys.path.insert(0, '~/carto-flow-dev/tile-quality')
 import harness as H
 from carto_flow.symbol_cartogram import GridBasedLayout, MosaicLayout
 warnings.filterwarnings('ignore')

@@ -2,7 +2,7 @@
 import json
 import sys
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import *
 from carto_flow.data import load_us_census
 
@@ -26,4 +26,4 @@ for key, kw in {
     rows[key] = dict(n_run=len(E), seconds=r["seconds"], best_max_log2=float(E[b].max()), best_max_pct=r["max_pct"], top=top.tolist(),
                      top_err=[float(E[b][i]) for i in top], median=float(np.median(E[b])), p99=float(np.percentile(E[b], 99)))
     print(key, rows[key], flush=True)
-json.dump(rows, open("/home/fakl/carto-flow-dev/flow-plateau-study/data/q2_floor_variants.json", "w"))
+json.dump(rows, open("~/carto-flow-dev/flow-plateau-study/data/q2_floor_variants.json", "w"))

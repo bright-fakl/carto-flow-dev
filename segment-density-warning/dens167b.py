@@ -2,7 +2,7 @@ import warnings,time; warnings.filterwarnings("ignore")
 import geopandas as gpd, numpy as np, shapely
 from carto_flow.geo_utils import densify_coverage
 from carto_flow.flow_cartogram import MorphOptions, CartogramWorkflow
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 g0=gpd.read_parquet(f"{S}/cty/acs_county.parquet")
 for seg in (2000,500):
     g=g0 if seg is None else densify_coverage(g0,max_segment_length=seg)

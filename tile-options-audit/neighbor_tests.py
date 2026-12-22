@@ -1,6 +1,6 @@
 import sys, warnings, numpy as np, shapely
 warnings.simplefilter("ignore")
-sys.path.insert(0,"/home/fakl/carto-flow-dev/tile-quality"); sys.argv=["x","--none"]
+sys.path.insert(0,"~/carto-flow-dev/tile-quality"); sys.argv=["x","--none"]
 import harness as H
 from carto_flow.geo_utils.adjacency import find_adjacent_pairs, find_bordering_pairs
 for name in ["states","europe","africa","asia","s-america","n-america","cd:Illinois"]:

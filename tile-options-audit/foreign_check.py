@@ -1,5 +1,5 @@
 import sys, os, json, numpy as np
-sys.path.insert(0,"/home/fakl/carto-flow-dev/tile-quality")
+sys.path.insert(0,"~/carto-flow-dev/tile-quality")
 sys.argv=["x","--none"]
 import harness as H
 from carto_flow.symbol_cartogram import TileLayout

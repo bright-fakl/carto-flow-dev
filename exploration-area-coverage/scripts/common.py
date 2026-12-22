@@ -19,7 +19,7 @@ from carto_flow.flow_cartogram.anisotropy import DirectionalTensor
 from carto_flow.flow_cartogram.stall import StallMonitor, cycle_length
 
 warnings.filterwarnings("ignore")
-SP = "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/"
+SP = "$SCRATCH/"
 COUNTIES = SP + "counties_prepared.parquet"
 
 COV_NAME = {None: "center", 2: "s2", 4: "s4", 8: "s8", "exact": "exact"}

@@ -1,7 +1,7 @@
 """Q2: trace the two stuck California districts at floor 1e-5, recompute_every 10."""
 import sys
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import *
 
 gdf = load("districts")

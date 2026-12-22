@@ -2,7 +2,7 @@
 from __future__ import annotations
 import sys
 from pathlib import Path
-sys.path.insert(0, "/home/fakl/carto-flow/visual_checks/mosaic-options-sweep")
+sys.path.insert(0, "~/carto-flow/visual_checks/mosaic-options-sweep")
 import inputs as IN  # noqa: E402
 
 case, morph = sys.argv[1], sys.argv[2] == "1"

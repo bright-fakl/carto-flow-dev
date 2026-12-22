@@ -1,6 +1,6 @@
 #!/bin/bash
 # repeated timings on a quiet machine: input x method x 3 repeats, n_iter 3000, records in protocol.jsonl (proto t)
-cd /tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad/validity
+cd $SCRATCH/validity
 export PROTO=t
 run() { # input-label dataset method rep
   local lab=$1 ds=$2 m=$3 rep=$4

@@ -1,5 +1,5 @@
 import sys, warnings, pickle, numpy as np
-sys.path.insert(0,'/home/fakl/carto-flow-dev/tile-layout-pr')
+sys.path.insert(0,'~/carto-flow-dev/tile-layout-pr')
 warnings.filterwarnings('ignore')
 from scipy.spatial import cKDTree
 import compare as C

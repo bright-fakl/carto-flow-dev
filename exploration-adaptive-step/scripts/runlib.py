@@ -11,7 +11,7 @@ import warnings
 
 import numpy as np
 
-WT = os.environ.get("CF_SRC", "/home/fakl/carto-flow/.claude/worktrees/agent-ab5bf2668bfc3a4df/src")
+WT = os.environ.get("CF_SRC", "~/carto-flow/.claude/worktrees/agent-ab5bf2668bfc3a4df/src")
 sys.path.insert(0, WT)
 os.environ.setdefault("NUMBA_NUM_THREADS", "4")
 warnings.filterwarnings("ignore")
@@ -25,7 +25,7 @@ assert WT in alg.__file__, alg.__file__
 
 COUNTIES = os.environ.get(
     "CF_COUNTIES",
-    "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/counties_prepared.parquet",
+    "$SCRATCH/counties_prepared.parquet",
 )
 
 # Cost of one field recompute in plain steps (adaptive-recompute-experiment, scripts/costs.py).

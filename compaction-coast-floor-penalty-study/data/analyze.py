@@ -12,7 +12,7 @@ import numpy as np
 import shapely
 
 H = os.path.dirname(os.path.abspath(__file__))
-DATA = "/home/fakl/carto-flow/.claude/worktrees/agent-a78b8d8a48017a7dd/study3/data/data.pkl"
+DATA = "~/carto-flow/.claude/worktrees/agent-a78b8d8a48017a7dd/study3/data/data.pkl"
 D = pickle.load(open(DATA, "rb"))
 NAMECOL = {"sa": "name", "us": "State Abbreviation", "eu": "name"}
 

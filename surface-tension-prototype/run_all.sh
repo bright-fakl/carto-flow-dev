@@ -5,7 +5,7 @@ mkdir -p data/logs
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 for d in us europe africa ny; do
   for o in fixed pull free; do
-    timeout 3000 uv run --project /home/fakl/carto-flow python -u run.py $d $o > data/logs/${d}_${o}.log 2>&1 &
+    timeout 3000 uv run --project ~/carto-flow python -u run.py $d $o > data/logs/${d}_${o}.log 2>&1 &
   done
 done
 wait

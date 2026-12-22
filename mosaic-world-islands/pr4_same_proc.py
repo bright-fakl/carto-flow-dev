@@ -17,7 +17,7 @@ from dataclasses import fields
 
 import numpy as np
 
-sys.path.insert(0, "/home/fakl/carto-flow/visual_checks/mosaic-options-sweep")
+sys.path.insert(0, "~/carto-flow/visual_checks/mosaic-options-sweep")
 import inputs as IN  # noqa: E402
 
 BASE = "/tmp/pr4base/_assignment.py"

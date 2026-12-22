@@ -2,7 +2,7 @@ import warnings,time,sys,os; warnings.filterwarnings("ignore")
 import geopandas as gpd, numpy as np, shapely
 import carto_flow.data as data
 from carto_flow.flow_cartogram import MorphOptions, CartogramWorkflow
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 cty=gpd.read_parquet(f"{S}/cty/acs_county.parquet")
 sets={"states":(data.load_us_census().reset_index(drop=True),"Population"),"districts":(data.load_us_census(level="congressional_district").reset_index(drop=True),"Population"),"counties":(cty,"pop")}
 for name,r0,L in [("states",64,3),("states",32,5),("districts",128,3),("districts",64,4),("districts",32,5),("counties",512,3),("counties",256,4),("counties",128,5),("counties",64,6)]:

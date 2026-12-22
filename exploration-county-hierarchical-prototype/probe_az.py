@@ -2,7 +2,7 @@ import warnings; warnings.filterwarnings("ignore")
 import geopandas as gpd, numpy as np, shapely
 from carto_flow.flow_cartogram import MorphOptions
 from carto_flow.flow_cartogram.algorithm import morph_geometries
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 g=gpd.read_parquet(f"{S}/cty/counties_prepared.parquet")
 s1=gpd.read_parquet(f"{S}/h_512_512_1024_s1.parquet")
 for st in ["04","08","53"]:

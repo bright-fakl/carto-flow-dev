@@ -8,7 +8,7 @@ status: led-to
 related: exploration-quadtree-windows, exploration-carried-points, exploration-invalid-regions-field, exploration-adaptive-densification, exploration-county-error-relation, exploration-stall-lagging-regions
 date: 2026-10-19 18:00
 before: main @ 06d4ff0
-after: scratch worktree /home/fakl/cf-validity with hooks in algorithm.py (algorithm_hooks_vw.patch, includes the quadtree hook); not a PR
+after: scratch worktree ~/cf-validity with hooks in algorithm.py (algorithm_hooks_vw.patch, includes the quadtree hook); not a PR
 inputs: 3,108 counties (population) at max_segment_length 1000, congressional districts (432) at 1000, and the coarse county input (simplify_coverage tolerance 4000, 43 k vertices); ladder with min_resolution and levels auto, n_iter 1000, area_scale 1e-6, one run per row unless stated (the dynamics are chaotic and numba parallel kernels add run-to-run noise).
 closed: 2026-10-26 02:02
 ---

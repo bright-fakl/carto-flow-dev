@@ -12,4 +12,4 @@ for tag, kw in (("grid256_n2000", dict(grid=256, n_iter=2000, stall_patience=Non
     out[tag] = dict(status=c.status.value, iterations=int(c.niterations), zero_area=float(a[zi]), max_log=float(c.last.errors.max_log_error),
                     others=float(np.delete(np.abs(c.last.errors.log_errors), zi).max()), invalid=[int(i) for i in c.invalid_regions])
     print(tag, out[tag], flush=True)
-json.dump(out, open("/home/fakl/carto-flow-dev/zero-value-handling-study/data/q1_texas_long.json", "w"))
+json.dump(out, open("~/carto-flow-dev/zero-value-handling-study/data/q1_texas_long.json", "w"))

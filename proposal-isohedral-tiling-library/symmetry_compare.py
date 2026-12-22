@@ -1,7 +1,7 @@
 """Compare the two edge-curve symmetry rules: carto-flow's IsohedralTiling._enforce_edge_symmetry and the UI's
 enforce_curve_symmetry (isohedral-tiling-ui, utils/symmetry.py), plus the three spline interpolations.
 
-Run: ``uv run --project /home/fakl/carto-flow python symmetry_compare.py``
+Run: ``uv run --project ~/carto-flow python symmetry_compare.py``
 """
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ import numpy as np
 from carto_flow.symbol_cartogram.tiling import IsohedralTiling
 from tactile import EdgeShape
 
-UI_SYMMETRY = "/home/fakl/isohedral-tiling-ui/src/isohedral_tiling_ui/utils/symmetry.py"
-UI_SPLINE = "/home/fakl/isohedral-tiling-ui/src/isohedral_tiling_ui/utils/spline_cache.py"
+UI_SYMMETRY = "~/isohedral-tiling-ui/src/isohedral_tiling_ui/utils/symmetry.py"
+UI_SPLINE = "~/isohedral-tiling-ui/src/isohedral_tiling_ui/utils/spline_cache.py"
 
 
 def load(path: str, name: str):

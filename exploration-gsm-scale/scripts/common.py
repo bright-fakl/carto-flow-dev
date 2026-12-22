@@ -16,7 +16,7 @@ from carto_flow.flow_cartogram import MorphOptions, morph_gdf
 from carto_flow.flow_cartogram.anisotropy import DirectionalTensor
 from carto_flow.flow_cartogram.velocity import VelocityComputerFFTW
 
-COUNTIES = "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/counties_prepared.parquet"
+COUNTIES = "$SCRATCH/counties_prepared.parquet"
 # one field recompute (rasterize + FFT) in plain advection steps (adaptive-recompute page)
 RATIO = {("states", 128): 9, ("states", 256): 12, ("states", 512): 24, ("states", 1024): 71,
          ("districts", 128): 18, ("districts", 256): 21, ("districts", 512): 23, ("districts", 1024): 47,

@@ -2,7 +2,7 @@ from common import *
 import warnings
 import geopandas as gpd
 warnings.filterwarnings("ignore")
-SP = "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/"
+SP = "$SCRATCH/"
 cases = {"states": (data.load_us_census(population=True).reset_index(drop=True), "Population"),
          "districts": (data.load_us_census(level='congressional_district').reset_index(drop=True), "Population"),
          "counties": (gpd.read_parquet(SP + "counties_prepared.parquet"), "total_votes")}

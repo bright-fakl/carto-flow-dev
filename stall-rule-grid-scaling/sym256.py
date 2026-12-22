@@ -3,7 +3,7 @@ import geopandas as gpd, numpy as np, shapely
 import carto_flow.data as data
 from carto_flow.flow_cartogram import MorphOptions, CartogramWorkflow
 from carto_flow.flow_cartogram import algorithm as alg
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 cty=gpd.read_parquet(f"{S}/cty/acs_county.parquet")
 sets={"states":(data.load_us_census().reset_index(drop=True),"Population"),"districts":(data.load_us_census(level="congressional_district").reset_index(drop=True),"Population"),"counties":(cty,"pop")}
 rules={"none":lambda mi,res:mi,"one-way":lambda mi,res:mi*min(1.0,256/res),"symmetric":lambda mi,res:mi*256/res}

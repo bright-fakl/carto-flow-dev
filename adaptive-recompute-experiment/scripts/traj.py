@@ -1,5 +1,5 @@
 import pickle, sys
-D = "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/adaptive/"
+D = "$SCRATCH/adaptive/"
 case, grid = sys.argv[1], int(sys.argv[2])
 res = pickle.load(open(D + f"out_{case}_{grid}.pkl", "rb"))
 lo, hi = int(sys.argv[3]), int(sys.argv[4])

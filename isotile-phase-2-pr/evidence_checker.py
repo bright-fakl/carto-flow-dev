@@ -1,6 +1,6 @@
 """Sampled polyline test against the certified clearance test and GEOS on random curved prototiles.
 
-    cd /home/fakl/isotile-phase2 && uv run python /home/fakl/carto-flow-dev/isotile-phase-2-pr/evidence_checker.py <seed>
+    cd ~/isotile-phase2 && uv run python ~/carto-flow-dev/isotile-phase-2-pr/evidence_checker.py <seed>
 
 Random draws as in evidence_fit.py (81 types, amplitudes 0.1 to 2.0, 4 draws each). The sampled test is the
 polyline test of the first version of the PR (tests/sampled_check.py, at the default sampling).
@@ -10,8 +10,8 @@ import sys
 import numpy as np
 import shapely
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/isotile-phase-2-pr")
-sys.path.insert(0, "/home/fakl/isotile-phase2")
+sys.path.insert(0, "~/carto-flow-dev/isotile-phase-2-pr")
+sys.path.insert(0, "~/isotile-phase2")
 from evidence_fit import trial
 from tests.sampled_check import check_outline
 

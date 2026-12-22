@@ -33,7 +33,7 @@ elif case == "controls":
             k = f"{level}-{lag}"; res[k] = ladder(gdf, lag, "check", 500); r = res[k]; save()
             print(k, round(r["time"], 1), r["total_iter"], [(l["grid"], l["status"][:4], l["niter"]) for l in r["levels"]], {a: round(b, 3) for a, b in r["final"].items()}, flush=True)
 else:
-    sys.path.insert(0, "/home/fakl/carto-flow-wt-177b/tests")
+    sys.path.insert(0, "~/carto-flow-wt-177b/tests")
     from test_flow_validity import strip_scene
     for seed in (3, 7, 11, 19, 23, 31):
         polys, vals = strip_scene(seed)

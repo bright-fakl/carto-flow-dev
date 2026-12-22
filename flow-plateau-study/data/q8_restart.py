@@ -4,7 +4,7 @@ import json, os
 from pathlib import Path
 import carto_flow.flow_cartogram.stepsize as ss
 here = Path(__file__).resolve().parent
-src = Path("/home/fakl/carto-flow-dev/flow-plateau-study/data/q7_case_set.py").read_text()
+src = Path("~/carto-flow-dev/flow-plateau-study/data/q7_case_set.py").read_text()
 ns = {"__file__": str(here / "q7.py"), "__name__": "q7"}
 s = src.split("\ncases = []")[0]
 assert "n_iter=300" in s

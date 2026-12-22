@@ -86,7 +86,7 @@
 <dt>Created</dt><dd>2026-10-20 12:00</dd>
 <dt>Closed</dt><dd>2026-10-26 02:02</dd>
 <dt>Before</dt><dd>main @ 06d4ff0</dd>
-<dt>After</dt><dd>scratch worktree /home/fakl/cf-validity with hooks in algorithm.py; not a PR</dd>
+<dt>After</dt><dd>scratch worktree ~/cf-validity with hooks in algorithm.py; not a PR</dd>
 <dt>Inputs</dt><dd>counties (1 km), districts, raw coarse counties (43 k vertices), mid2000 and mid3000 (see exploration-quadtree-optimized), ladder with min_resolution and levels auto, area_scale 1e-6, n_iter 1000 or 3000, perturbations over dt 0.16 to 0.24 and max_segment_length 800 to 1200. Mostly single runs; the accuracy at the 1,000-iteration budget is chaotic (two quadtree runs without any inversion gave 5.84 % and 10.79 %).</dd>
 </dl>
 <p class="desc">The inverted fan triangles of the quadtree mesh come from leaves squeezed into a sliver with a reflex corner, where the mean of the corners leaves the kernel of the leaf; placing the center in the kernel, rebuilding the mesh after a fix and limiting the nodes of unresolved leaves gives 0 inversions and 0 invalid polygons in 128 runs, and the substeps never repaired an inversion. No adaptive check interval for the validated windows (distance, segment length, backoff) beat a fixed 10 to 20 windows with a byte budget; frequent checks hurt. The quadtree needs no window parameter: rebuilding when a fix was needed or a triangle area falls below a ratio gives 9 to 12 rebuilds and 0 invalid on all five inputs.</p>

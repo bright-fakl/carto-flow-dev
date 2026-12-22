@@ -2,7 +2,7 @@
 import json
 import sys
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import *
 
 gdf = load("districts")

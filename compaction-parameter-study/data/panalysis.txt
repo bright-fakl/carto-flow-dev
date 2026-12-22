@@ -23,16 +23,16 @@ C     us cut=False rho=-1.00 mono5%=0.80 flips= 1 IoU=0.982 IoUmin=0.69 lost=[0,
 C     eu cut=True  rho=-1.00 mono5%=0.56 flips= 6 IoU=0.963 IoUmin=0.40 lost=[0, 0, 0, 0, 0, 1, 2, 2] borders=[15641, 15166, 14665, 14037, 13322, 12227, 11695, 11120] comp=[0.72, 0.73, 0.73, 0.74, 0.74, 0.74, 0.73, 0.73] disp=[0.07, 0.08, 0.08, 0.09, 0.1, 0.12, 0.14, 0.15] err=2e-08 hol=0 t=6.2
 C     eu cut=False rho=-1.00 mono5%=0.58 flips= 6 IoU=0.964 IoUmin=0.41 lost=[0, 0, 0, 0, 0, 1, 2, 2] borders=[15748, 15347, 14803, 14048, 13329, 12351, 11703, 11144] comp=[0.71, 0.72, 0.73, 0.74, 0.74, 0.74, 0.73, 0.73] disp=[0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.14, 0.15] err=2e-08 hol=0 t=4.6
 Traceback (most recent call last):
-  File "/tmp/claude-1000/-home-fakl-carto-flow/a4f4b6b8-a5b8-41b3-a495-be719f1058ba/scratchpad/study/panalyze.py", line 36, in <module>
+  File "$SCRATCH/study/panalyze.py", line 36, in <module>
     print(row(case, cut, None, "base"))
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/claude-1000/-home-fakl-carto-flow/a4f4b6b8-a5b8-41b3-a495-be719f1058ba/scratchpad/study/panalyze.py", line 16, in row
+  File "$SCRATCH/study/panalyze.py", line 16, in row
     nr = [g(nk(k)) for k in vs]
           ^^^^^^^^
-  File "/tmp/claude-1000/-home-fakl-carto-flow/a4f4b6b8-a5b8-41b3-a495-be719f1058ba/scratchpad/study/panalyze.py", line 11, in <lambda>
+  File "$SCRATCH/study/panalyze.py", line 11, in <lambda>
     g = lambda k: A.get(case, "stk", stickiness=k, old=False, cut=cut)
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/claude-1000/-home-fakl-carto-flow/a4f4b6b8-a5b8-41b3-a495-be719f1058ba/scratchpad/study/analyze.py", line 12, in get
+  File "$SCRATCH/study/analyze.py", line 12, in get
     m, w = R[key][0]
            ~^^^^^
 KeyError: ('sa', 'stk', (('cut', True), ('old', False), ('stickiness', 0.98)))

@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad/validity')
+import sys; sys.path.insert(0,'$SCRATCH/validity')
 import ad_parse
 d={}
 for f in sys.argv[1:]: d.update(ad_parse.load(f))

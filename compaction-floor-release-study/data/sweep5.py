@@ -14,7 +14,7 @@ from multiprocessing import Pool  # noqa: E402
 
 H = os.path.dirname(os.path.abspath(__file__))
 OUT = H + "/data/runs"
-DATA = "/home/fakl/carto-flow/.claude/worktrees/agent-a78b8d8a48017a7dd/study3/data/data.pkl"
+DATA = "~/carto-flow/.claude/worktrees/agent-a78b8d8a48017a7dd/study3/data/data.pkl"
 VARIANTS_SA = [("lin", 1.0), ("lin", 2.0), ("quad", 8.0), ("quad", 32.0)]
 VARIANTS_SMALL = [("lin", 1.0), ("quad", 32.0)]
 SA_SETTINGS = [(1.0, 0.0), (1.0, 3.0), (0.6, 30.0)]

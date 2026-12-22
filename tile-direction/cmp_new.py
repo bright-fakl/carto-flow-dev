@@ -25,4 +25,4 @@ for name in new:
         same = np.mean(c.L[key] == c.L["b"])
         print(f"{name:10s} {key:6s} same-as-b {same:.2f} holes {d['enclosed']} boxed {d['boxed']} side {d['side_lost']} tips {d['tip_lost']} touch {d['touch']:.2f} false {d['false']} far {d['far']} rules {d['rules']} refs {' '.join(close)}", flush=True)
     store[name] = c.cells
-pickle.dump(store, open("/home/fakl/carto-flow-dev/tile-direction/new_cells.pkl", "wb"))
+pickle.dump(store, open("~/carto-flow-dev/tile-direction/new_cells.pkl", "wb"))

@@ -2,7 +2,7 @@ import sys, pickle, warnings, os
 from common import *
 import geopandas as gpd
 warnings.filterwarnings("ignore")
-SP = "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/"
+SP = "$SCRATCH/"
 case, grid = sys.argv[1], int(sys.argv[2])
 pols = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] != "all" else list(POLICIES)
 out = SP + f"adaptive/out_{case}_{grid}.pkl"

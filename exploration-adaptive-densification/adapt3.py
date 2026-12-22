@@ -1,5 +1,5 @@
 import warnings,time,sys; warnings.filterwarnings("ignore")
-sys.path.insert(0,"/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad")
+sys.path.insert(0,"$SCRATCH")
 import numpy as np, shapely, geopandas as gpd
 from scipy.spatial import cKDTree
 import carto_flow.data as data

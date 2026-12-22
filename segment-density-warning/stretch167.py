@@ -2,7 +2,7 @@ import warnings; warnings.filterwarnings("ignore")
 import geopandas as gpd, numpy as np, shapely
 import carto_flow.data as data
 from carto_flow.geo_utils import densify_coverage
-S="/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad"
+S="$SCRATCH"
 cty=gpd.read_parquet(f"{S}/cty/acs_county.parquet")
 sets={"states":(data.load_us_census(),"Population"),"districts":(data.load_us_census(level="congressional_district"),"Population"),"counties pop":(cty,"pop"),"counties white":(cty,"white"),"counties hisp":(cty,"hisp")}
 def seglens(geoms):

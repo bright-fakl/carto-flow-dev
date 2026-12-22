@@ -1,5 +1,5 @@
 #!/bin/bash
-cd /tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad/validity
+cd $SCRATCH/validity
 export PROTO=${PROTO:-q1}
 for cfg in ${CONFIGS:-dt0.16 dt0.18 dt0.20 dt0.22 dt0.24 msl800 msl1200}; do
   unset MSL MORPH_OPTS

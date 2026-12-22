@@ -2,7 +2,7 @@
 import json
 import sys
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import *
 
 gdf = load("districts")
@@ -16,4 +16,4 @@ for kw in [dict(recompute_every=10), dict(recompute_every=8), dict(recompute_eve
     row = dict(options=kw, iterations=n, seconds=r["seconds"], max_pct=r["max_pct"], frac_end=Base.log.fracs[-1], top2=[int(i) for i in np.argsort(-E[-1])[:2]])
     rows.append(row)
     print(row, flush=True)
-json.dump(rows, open("/home/fakl/carto-flow-dev/flow-plateau-study/data/q2_recompute.json", "w"))
+json.dump(rows, open("~/carto-flow-dev/flow-plateau-study/data/q2_recompute.json", "w"))

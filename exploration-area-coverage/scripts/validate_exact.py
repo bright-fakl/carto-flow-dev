@@ -11,7 +11,7 @@ from carto_flow.flow_cartogram.density import compute_density_field_from_geometr
 from carto_flow.flow_cartogram.grid import Grid
 
 warnings.filterwarnings("ignore")
-SP = "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/"
+SP = "$SCRATCH/"
 
 
 def clip_field(geoms, vals, grid):

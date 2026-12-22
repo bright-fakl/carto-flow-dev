@@ -1,6 +1,6 @@
 """All runs of pwo3_run.py: totals per remedy setting (raw inverted triangles, survivors, invalid polygons)."""
 import sys, json, glob, collections
-sys.path.insert(0, '/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad/validity')
+sys.path.insert(0, '$SCRATCH/validity')
 import ad_parse
 A = "results/"
 jobs = {}

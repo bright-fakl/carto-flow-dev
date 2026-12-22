@@ -16,7 +16,7 @@ from carto_flow.flow_cartogram.density import compute_density_field_from_geometr
 from carto_flow.flow_cartogram.grid import Grid
 
 warnings.filterwarnings("ignore")
-SP = "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/"
+SP = "$SCRATCH/"
 sets = {
     "states": lambda: (data.load_us_census(population=True).reset_index(drop=True), "Population"),
     "districts": lambda: (data.load_us_census(level="congressional_district").reset_index(drop=True), "Population"),

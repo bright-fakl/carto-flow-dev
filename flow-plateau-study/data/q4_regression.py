@@ -3,7 +3,7 @@ import json
 import shapely
 import sys
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import *
 
 ctls = {
@@ -39,4 +39,4 @@ for ds in sys.argv[1:]:
                        max_pct=float(err.max() * 100), mean_pct=float(err.mean() * 100), min_frac=float(min(c.fracs)), identical_to_base=same)
             rows.append(row)
             print(row, flush=True)
-json.dump(rows, open("/home/fakl/carto-flow-dev/flow-plateau-study/data/q4_regression_" + "_".join(sys.argv[1:]) + ".json", "w"))
+json.dump(rows, open("~/carto-flow-dev/flow-plateau-study/data/q4_regression_" + "_".join(sys.argv[1:]) + ".json", "w"))

@@ -2,7 +2,7 @@
 import sys, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-sys.path.insert(0, "/home/fakl/carto-flow/tests")
+sys.path.insert(0, "~/carto-flow/tests")
 from test_style_accessibility import simulate, VISIONS, STYLES, categorical_colors, OVERLAYS, to_rgb, mpl
 out = sys.argv[1]
 fig, axs = plt.subplots(len(VISIONS), 2, figsize=(11, 6.6))

@@ -1,6 +1,6 @@
 import pickle, sys
 import numpy as np
-D = "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/adaptive/"
+D = "$SCRATCH/adaptive/"
 grid = int(sys.argv[1]); ratio = {256: 47.5, 512: 28.5}[grid]
 res = pickle.load(open(D + f"out_counties_{grid}.pkl", "rb"))
 print(f"counties {grid}: best score within a budget (recomputes R / iterations I / cost units C)")

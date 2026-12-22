@@ -3,9 +3,9 @@
 # main_src: archive of carto-flow main at 0ef643c (src/); branch_src: the branch of the pull request.
 # Runs one after the other with nothing else running; wall times are single runs.
 set -e
-SP=/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad
-D=/home/fakl/carto-flow-dev/isotile-adoption-pin-bump-pr
-W=/home/fakl/carto-flow/.claude/worktrees/agent-aa4901a28886b4ddd
+SP=$SCRATCH
+D=~/carto-flow-dev/isotile-adoption-pin-bump-pr
+W=~/carto-flow/.claude/worktrees/agent-aa4901a28886b4ddd
 cd /tmp
 PYTHONPATH=$SP/mainsrc/src $SP/venv_old/bin/python $D/layout_cases.py run oldpin $SP/L_old.pkl > $D/layouts_oldpin.log 2>&1
 PYTHONPATH=$SP/mainsrc/src $SP/venv_new/bin/python $D/layout_cases.py run newpin $SP/L_new.pkl > $D/layouts_newpin.log 2>&1

@@ -2,7 +2,7 @@
 import json
 import sys
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import *
 
 name = sys.argv[1]
@@ -64,4 +64,4 @@ for key in which:
     res_all[key] = dict(seconds=r["seconds"], per_cap=row, final=r, frac_end=float(fr[-1]), share_end=float(share[-200:].mean()))
     print(key, f"time {r['seconds']:.1f}s", " ".join(f"{c}:{row[c]['best_max_pct']:.2e}/{row[c]['last_max_pct']:.1e}" for c in row),
           f"frac_end {fr[-1]:.4g} share {share[-200:].mean():.2f}", flush=True)
-    json.dump(res_all[key], open(f"/home/fakl/carto-flow-dev/flow-plateau-study/data/screen_{name}_{key.replace('/', '_')}.json", "w"))
+    json.dump(res_all[key], open(f"~/carto-flow-dev/flow-plateau-study/data/screen_{name}_{key.replace('/', '_')}.json", "w"))

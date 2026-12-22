@@ -1,5 +1,5 @@
 #!/bin/bash
-cd /tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad
+cd $SCRATCH
 i=1
 while true; do
   l=$(sed -n "${i}p" adlogs/queue.txt)

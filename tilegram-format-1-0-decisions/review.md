@@ -253,8 +253,8 @@ PR 247 and PR 250, files `tests/test_symbol_cartogram_*tilegram*.py`: PR 247: 50
 
 ## Files
 
-- Stand-alone reader/editor: /tmp/claude-1000/-home-fakl-carto-flow/8dfb0fb5-45f2-4549-b983-14b57d7046ea/scratchpad/tilegram/work/tgedit.py
-- Producers: /tmp/claude-1000/-home-fakl-carto-flow/8dfb0fb5-45f2-4549-b983-14b57d7046ea/scratchpad/tilegram/work/produce.py
-- Round-trip matrix: /tmp/claude-1000/-home-fakl-carto-flow/8dfb0fb5-45f2-4549-b983-14b57d7046ea/scratchpad/tilegram/work/matrix.py
-- Edit cases: /tmp/claude-1000/-home-fakl-carto-flow/8dfb0fb5-45f2-4549-b983-14b57d7046ea/scratchpad/tilegram/work/edits.py
-- from_tilegram cases: /tmp/claude-1000/-home-fakl-carto-flow/8dfb0fb5-45f2-4549-b983-14b57d7046ea/scratchpad/tilegram/work/fromtg.py
+- Stand-alone reader/editor: $SCRATCH/tilegram/work/tgedit.py
+- Producers: $SCRATCH/tilegram/work/produce.py
+- Round-trip matrix: $SCRATCH/tilegram/work/matrix.py
+- Edit cases: $SCRATCH/tilegram/work/edits.py
+- from_tilegram cases: $SCRATCH/tilegram/work/fromtg.py

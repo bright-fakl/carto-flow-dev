@@ -1,5 +1,5 @@
 import os, sys
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import load, MorphOptions, create_flow_cartogram
 import carto_flow.flow_cartogram.stepsize as ss
 import numpy as np, time

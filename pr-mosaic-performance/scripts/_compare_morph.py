@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import shapely
 
-base = Path("/home/fakl/carto-flow/visual_checks/pr-mosaic-performance/bitcheck")
+base = Path("~/carto-flow/visual_checks/pr-mosaic-performance/bitcheck")
 for cfg in ["states_morph", "districts_morph", "districts_grouped_morph"]:
     b = json.loads((base / "before" / f"{cfg}.json").read_text())
     a = json.loads((base / "after" / f"{cfg}.json").read_text())

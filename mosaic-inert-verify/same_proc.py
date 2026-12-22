@@ -12,10 +12,10 @@ from dataclasses import fields
 
 import numpy as np
 
-sys.path.insert(0, "/home/fakl/carto-flow/visual_checks/mosaic-options-sweep")
+sys.path.insert(0, "~/carto-flow/visual_checks/mosaic-options-sweep")
 import inputs as IN  # noqa: E402
 
-BASE = "/home/fakl/carto-flow/.claude/worktrees/mosaic-baseline/src/carto_flow/symbol_cartogram/layouts/mosaic/_assignment.py"
+BASE = "~/carto-flow/.claude/worktrees/mosaic-baseline/src/carto_flow/symbol_cartogram/layouts/mosaic/_assignment.py"
 
 from carto_flow.symbol_cartogram import create_layout  # noqa: E402
 from carto_flow.symbol_cartogram.layouts.mosaic import _assignment as M  # noqa: E402

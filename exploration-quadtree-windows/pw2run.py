@@ -1,6 +1,6 @@
 import warnings,time,sys; warnings.filterwarnings("ignore")
 import numpy as np, shapely
-sys.path.insert(0,"/tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad")
+sys.path.insert(0,"$SCRATCH")
 import carto_flow, carto_flow.data as data
 from carto_flow.flow_cartogram import MorphOptions, CartogramWorkflow
 import carto_flow.flow_cartogram.algorithm as alg

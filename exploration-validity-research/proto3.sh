@@ -1,6 +1,6 @@
 #!/bin/bash
 # fixed-schedule protocol: per-level iteration counts, stall rule off
-cd /tmp/claude-1000/-home-fakl-carto-flow/ede8c6da-5d47-4428-a510-9e1f1953f075/scratchpad/validity
+cd $SCRATCH/validity
 export PROTO=p3 SCHED=${SCHED:-600,150,400}
 for cfg in ${CONFIGS:-dt0.16 dt0.18 dt0.20 dt0.22 dt0.24}; do
   export MORPH_OPTS="{\"dt\":${cfg#dt}}"

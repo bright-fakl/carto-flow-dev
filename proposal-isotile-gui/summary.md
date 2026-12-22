@@ -70,10 +70,10 @@ Commands (a scratch venv; the three source trees are not modified):
 
 ```
 S=<scratch directory>
-git -C /home/fakl/isohedral-tiling-ui archive eb7b79e | tar -x -C $S/gui
-git -C /home/fakl/isotile archive origin/main | tar -x -C $S/isotile
+git -C ~/isohedral-tiling-ui archive eb7b79e | tar -x -C $S/gui
+git -C ~/isotile archive origin/main | tar -x -C $S/isotile
 uv venv --python 3.12 $S/venv
-uv pip install --python $S/venv/bin/python -e $S/isotile -e /home/fakl/carto-flow panel bokeh svgwrite matplotlib shapely pytest
+uv pip install --python $S/venv/bin/python -e $S/isotile -e ~/carto-flow panel bokeh svgwrite matplotlib shapely pytest
 GUI_SRC=$S/gui/src $S/venv/bin/python api_checks.py > api_checks.txt      # the other scripts the same way
 $S/venv/bin/python -m pytest test_editor_model.py -q
 GUI=$S/gui bash deps_measure.sh > deps_measure.txt

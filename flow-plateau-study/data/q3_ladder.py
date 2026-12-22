@@ -2,7 +2,7 @@
 import json
 import sys
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/flow-plateau-study/data")
+sys.path.insert(0, "~/carto-flow-dev/flow-plateau-study/data")
 from harness import *
 
 ds = sys.argv[1]
@@ -31,4 +31,4 @@ for name, cfg in CONFIGS.items():
         print(ds, name, cap, f"{r['seconds']:.2f}s", f"max {r['max_pct']:.2e}%", "ran", r["iterations_run"], flush=True)
         if r["iterations_run"] < cap:  # converged: larger caps give the same run
             break
-json.dump(out, open(f"/home/fakl/carto-flow-dev/flow-plateau-study/data/q3_ladder_{ds}.json", "w"), indent=1)
+json.dump(out, open(f"~/carto-flow-dev/flow-plateau-study/data/q3_ladder_{ds}.json", "w"), indent=1)

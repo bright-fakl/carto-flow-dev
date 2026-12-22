@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, "/home/fakl/carto-flow-dev/tile-quality")
+sys.path.insert(0, "~/carto-flow-dev/tile-quality")
 import harness as H  # noqa: E402
 
 mode, path, *names = sys.argv[1:]

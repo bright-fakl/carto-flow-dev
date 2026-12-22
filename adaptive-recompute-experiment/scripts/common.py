@@ -1,5 +1,5 @@
 import sys, time, json, numpy as np
-sys.path.insert(0, "/home/fakl/carto-flow/.claude/worktrees/agent-a26a9a5577467ffc5/src")
+sys.path.insert(0, "~/carto-flow/.claude/worktrees/agent-a26a9a5577467ffc5/src")
 import carto_flow.data as data
 import carto_flow.flow_cartogram.algorithm as alg
 from carto_flow.flow_cartogram import MorphOptions, morph_gdf

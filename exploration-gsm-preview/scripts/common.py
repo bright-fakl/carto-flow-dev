@@ -18,7 +18,7 @@ from carto_flow.flow_cartogram.velocity import VelocityComputerFFTW
 
 COUNTIES = os.environ.get(
     "COUNTIES_PARQUET",
-    "/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/counties_prepared.parquet",
+    "$SCRATCH/counties_prepared.parquet",
 )
 # one field recompute (rasterize + FFT) in units of plain advection steps (exploration-adaptive-recompute page)
 COST_RATIO = {("states", 128): 9.2, ("states", 256): 12.0, ("districts", 256): 20.9, ("counties", 256): 47.5}

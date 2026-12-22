@@ -11,7 +11,7 @@ import lib2
 import numpy as np
 import shapely
 
-PREV = "/home/fakl/carto-flow/.claude/worktrees/agent-a4f4882d5ed6f9db1/study2/data/sweep_ZC2_{}.pkl"
+PREV = "~/carto-flow/.claude/worktrees/agent-a4f4882d5ed6f9db1/study2/data/sweep_ZC2_{}.pkl"
 
 
 def line(tag, m):

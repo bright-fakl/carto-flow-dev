@@ -19,7 +19,7 @@ Files in this directory:
 | File | Content |
 |---|---|
 | [spike.py](spike.py), [spike2.py](spike2.py) | first spike: adjacency table independent of parameters, timing |
-| [bright-fakl/isotile @ 097ae26](https://github.com/bright-fakl/isotile/tree/097ae26) | package `isotile_proto` (core), `tests/`, `bench.py`; the prototype now lives in this repository, local clone `/home/fakl/isotile` |
+| [bright-fakl/isotile @ 097ae26](https://github.com/bright-fakl/isotile/tree/097ae26) | package `isotile_proto` (core), `tests/`, `bench.py`; the prototype now lives in this repository, local clone `~/isotile` |
 | [bench_output.txt](bench_output.txt) | output of `bench.py` |
 | [mapping_evidence.py](mapping_evidence.py), [mapping_evidence.txt](mapping_evidence.txt) | carto-flow's four tiling families against the prototype (section 3) |
 | [curve_adjacency.py](curve_adjacency.py), [curve_adjacency.txt](curve_adjacency.txt) | custom edge curves and validity repair against the lattice table, 81 types (section 4) |
@@ -28,10 +28,10 @@ Files in this directory:
 Commands (run from this directory; the package needs only numpy and scipy, the tests also tactile, the evidence scripts carto-flow):
 
 ```
-cd /home/fakl/isotile && uv run --project /home/fakl/carto-flow python -m pytest
-PYTHONPATH=/home/fakl/isotile uv run --project /home/fakl/carto-flow python mapping_evidence.py
-PYTHONPATH=/home/fakl/isotile uv run --project /home/fakl/carto-flow python curve_adjacency.py
-PYTHONPATH=prototype uv run --project /home/fakl/carto-flow python /home/fakl/isotile/bench.py 1000 10000
+cd ~/isotile && uv run --project ~/carto-flow python -m pytest
+PYTHONPATH=~/isotile uv run --project ~/carto-flow python mapping_evidence.py
+PYTHONPATH=~/isotile uv run --project ~/carto-flow python curve_adjacency.py
+PYTHONPATH=prototype uv run --project ~/carto-flow python ~/isotile/bench.py 1000 10000
 ```
 
 ## 1. Results in short

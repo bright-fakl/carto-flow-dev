@@ -93,17 +93,17 @@
 <table>
 <tr><th>File</th><th>Content</th></tr>
 <tr><td><a href="spike.py">spike.py</a>, <a href="spike2.py">spike2.py</a></td><td>first spike: adjacency table independent of parameters, timing</td></tr>
-<tr><td><a href="https://github.com/bright-fakl/isotile/tree/097ae26">bright-fakl/isotile @ 097ae26</a></td><td>package <code>isotile_proto</code> (core), <code>tests/</code>, <code>bench.py</code>; the prototype now lives in this repository, local clone <code>/home/fakl/isotile</code></td></tr>
+<tr><td><a href="https://github.com/bright-fakl/isotile/tree/097ae26">bright-fakl/isotile @ 097ae26</a></td><td>package <code>isotile_proto</code> (core), <code>tests/</code>, <code>bench.py</code>; the prototype now lives in this repository, local clone <code>~/isotile</code></td></tr>
 <tr><td><a href="bench_output.txt">bench_output.txt</a></td><td>output of <code>bench.py</code></td></tr>
 <tr><td><a href="mapping_evidence.py">mapping_evidence.py</a>, <a href="mapping_evidence.txt">mapping_evidence.txt</a></td><td>carto-flow&#x27;s four tiling families against the prototype (section 3)</td></tr>
 <tr><td><a href="curve_adjacency.py">curve_adjacency.py</a>, <a href="curve_adjacency.txt">curve_adjacency.txt</a></td><td>custom edge curves and validity repair against the lattice table, 81 types (section 4)</td></tr>
 <tr><td><a href="symmetry_compare.py">symmetry_compare.py</a>, <a href="symmetry_compare.txt">symmetry_compare.txt</a></td><td>carto-flow&#x27;s and the UI&#x27;s symmetry and spline code compared (section 8.1)</td></tr>
 </table>
 <p>Commands (run from this directory; the package needs only numpy and scipy, the tests also tactile, the evidence scripts carto-flow):</p>
-<pre><code>cd /home/fakl/isotile &amp;&amp; uv run --project /home/fakl/carto-flow python -m pytest
-PYTHONPATH=/home/fakl/isotile uv run --project /home/fakl/carto-flow python mapping_evidence.py
-PYTHONPATH=/home/fakl/isotile uv run --project /home/fakl/carto-flow python curve_adjacency.py
-PYTHONPATH=prototype uv run --project /home/fakl/carto-flow python /home/fakl/isotile/bench.py 1000 10000</code></pre>
+<pre><code>cd ~/isotile &amp;&amp; uv run --project ~/carto-flow python -m pytest
+PYTHONPATH=~/isotile uv run --project ~/carto-flow python mapping_evidence.py
+PYTHONPATH=~/isotile uv run --project ~/carto-flow python curve_adjacency.py
+PYTHONPATH=prototype uv run --project ~/carto-flow python ~/isotile/bench.py 1000 10000</code></pre>
 <h2>1. Results in short</h2>
 <table>
 <tr><th>Question</th><th>Result</th></tr>

@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PY = "/home/fakl/carto-flow/.venv/bin/python"
+PY = "~/carto-flow/.venv/bin/python"
 SRC = {"base": ROOT / "measurements/c7/base/src", "patch": ROOT / "src"}
 OUT = ROOT / "measurements/c7/data/voronoi_runs.jsonl"
 CONT = ["europe", "africa", "asia", "south_america", "north_america"]

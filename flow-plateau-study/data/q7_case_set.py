@@ -1,6 +1,6 @@
 import json, os, sys, time, warnings
 import numpy as np
-sys.path.insert(0, "/home/fakl/carto-flow-dev/adaptive-step-control")
+sys.path.insert(0, "~/carto-flow-dev/adaptive-step-control")
 warnings.filterwarnings("ignore")
 import shapely
 from carto_flow import data

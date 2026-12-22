@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path("/home/fakl/carto-flow/visual_checks/mosaic-options-sweep")))
+sys.path.insert(0, str(Path("~/carto-flow/visual_checks/mosaic-options-sweep")))
 import inputs as IN  # noqa: E402
 
 

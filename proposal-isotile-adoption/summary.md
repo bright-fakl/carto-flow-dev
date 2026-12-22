@@ -9,7 +9,7 @@ status: led-to
 related: proposal-isohedral-tiling-library, isotile-phase-1-pr, isotile-phase-2-pr, isotile-step-0-pr, isotile-adoption-step-1-pr, isotile-adoption-step-2-pr, isotile-adoption-step-3-pr, carto-flow-194-grid-orientation-cost-pr, isotile-offset-pr, isotile-curved-cover-pr, isotile-adoption-pin-bump-pr, proposal-isotile-gui
 date: 2026-10-27 18:30
 updated: 2026-10-29 13:14
-inputs: carto-flow main at a126c0d; isotile origin/main at a66ed7a (phases 1, 1.5, 2 and the notify workflow; the local clone /home/fakl/isotile is on the branch docs-skeleton, so a git archive of origin/main was used); isohedral-tiling-ui main at eb7b79e (read only); tactile 0.1.0; Python 3.12.3, numpy 2.5.4, scipy 1.18.1, shapely 2.2.0 (GEOS 3.14.1), uv 0.8.17 in a scratch venv (carto-flow installed editable from the checkout, isotile from the archive); 16-core WSL2 machine with other jobs running, timings are single runs (best of 3 where stated), seeds fixed. The timings of the profile of `generate`, of the isotile speedups, of `perf_wrapper` and of the layouts in section 5.4 were taken while an energy-saving setting made the machine about 2 times slower, so their absolute seconds are about 2 times too high; the ratios between current code and isotile hold. The mosaic timing was repeated after disabling the setting (`mosaic_time_rerun.txt`, section 6). The prototype wrappers were written into a copy of the carto-flow sources, never into the checkout.
+inputs: carto-flow main at a126c0d; isotile origin/main at a66ed7a (phases 1, 1.5, 2 and the notify workflow; the local clone ~/isotile is on the branch docs-skeleton, so a git archive of origin/main was used); isohedral-tiling-ui main at eb7b79e (read only); tactile 0.1.0; Python 3.12.3, numpy 2.5.4, scipy 1.18.1, shapely 2.2.0 (GEOS 3.14.1), uv 0.8.17 in a scratch venv (carto-flow installed editable from the checkout, isotile from the archive); 16-core WSL2 machine with other jobs running, timings are single runs (best of 3 where stated), seeds fixed. The timings of the profile of `generate`, of the isotile speedups, of `perf_wrapper` and of the layouts in section 5.4 were taken while an energy-saving setting made the machine about 2 times slower, so their absolute seconds are about 2 times too high; the ratios between current code and isotile hold. The mosaic timing was repeated after disabling the setting (`mosaic_time_rerun.txt`, section 6). The prototype wrappers were written into a copy of the carto-flow sources, never into the checkout.
 closed: 2026-12-06 00:31
 ---
 
@@ -74,10 +74,10 @@ Commands (a scratch venv; the carto-flow checkout is not modified):
 
 ```
 uv venv --python 3.12 venv
-uv pip install --python venv/bin/python -e /home/fakl/carto-flow -e <git archive of isotile origin/main>
+uv pip install --python venv/bin/python -e ~/carto-flow -e <git archive of isotile origin/main>
 venv/bin/python poc_compare.py > poc_compare.txt                            # the other scripts the same way
-venv/bin/python wrapper_proto.py /home/fakl/carto-flow <copy dir>           # then PYTHONPATH=<copy dir>/src
-cd /home/fakl/carto-flow && venv/bin/python <this directory>/make_figures.py
+venv/bin/python wrapper_proto.py ~/carto-flow <copy dir>           # then PYTHONPATH=<copy dir>/src
+cd ~/carto-flow && venv/bin/python <this directory>/make_figures.py
 ```
 
 ## Results in short

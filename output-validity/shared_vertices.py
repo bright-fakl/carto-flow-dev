@@ -5,7 +5,7 @@ from carto_flow import data
 from carto_flow.flow_cartogram import MorphOptions, morph_gdf
 DISTRICTS = data.load_us_census(population=True, level="congressional_district").reset_index(drop=True)
 MIN = data.load_us_census(population=True, race=True, simplify=1000); MIN["Minorities"] = MIN[["Black or African American","Asian","Hispanic or Latino"]].sum(axis=1)
-COUNTIES = gpd.read_parquet("/tmp/claude-1000/-home-fakl-carto-flow/1d808732-154c-4811-8451-b398efcea29f/scratchpad/counties_prepared.parquet")
+COUNTIES = gpd.read_parquet("$SCRATCH/counties_prepared.parquet")
 def parts(g): return list(g.geoms) if hasattr(g, "geoms") else [g]
 def rings(g):
     for p in parts(g):

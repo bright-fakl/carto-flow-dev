@@ -10,7 +10,7 @@ import numpy as np
 import shapely
 from scipy.stats import spearmanr
 
-PREV = "/home/fakl/carto-flow/.claude/worktrees/agent-a4f4882d5ed6f9db1/study2/data/sweep_ZC2_{}.pkl"
+PREV = "~/carto-flow/.claude/worktrees/agent-a4f4882d5ed6f9db1/study2/data/sweep_ZC2_{}.pkl"
 K = [0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0]
 CONFIGS = ["s03c30", "s04c30", "s08c30", "s1c30", "s1c3", "s1c0"]
 
