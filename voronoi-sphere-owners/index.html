@@ -85,13 +85,13 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-22</dd>
 <dt>Before</dt><dd>origin/main @ cc6a268</dd>
-<dt>After</dt><dd>perf/voronoi-sphere-owners @ d74fac4</dd>
+<dt>After</dt><dd>perf/voronoi-sphere-owners @ 8ba3631</dd>
 <dt>Inputs</dt><dd>Natural Earth countries with a population (177) with and without premorph, 100 and 50 random countries, Europe, Africa, the 12 largest, continents</dd>
 </dl>
 <p class="desc">The owner search of the relaxation tests only the generators that can reach a group of nearby samples; the bound is exact, so the owners and the results are identical. Profile before, run time and evaluation counts before and after.</p>
 <p>Issue 385, PR 3 (decision D-3 of the voronoi-sphere thread). Study: <code>sphere-area-kernel-study</code>; PR 2: <code>voronoi-sphere-kernel</code>. The results are identical, so there is no before/after figure.</p>
 <h2>What changed</h2>
-<ul><li><code>_sphere_kernels.py</code>: <code>sample_blocks</code> groups the samples once per run by 6 degree cells of longitude and latitude and returns, per group, its middle and an angle around it that holds it. <code>owners</code> takes these groups: per group it keeps only the generators that can own a sample there, then finds the owner of each sample among them as before (first of equal values).</li><li><code>sphere.py</code>: <code>_owners</code> takes the groups; the relaxation computes them once.</li><li>The bound: with <code>c</code> a scaled generator (<code>|c| = exp(offset / 2)</code>), <code>u</code> the middle and <code>r</code> the angle of a group, every sample <code>s</code> of the group has <code>s.c</code> between <code>|c| cos(angle(u, c) + r)</code> and <code>|c| cos(max(angle(u, c) - r, 0))</code>. A generator whose upper value is below the largest lower value of any generator cannot own a sample of the group. The bound is exact; <code>r</code> carries 1e-9 rad for rounding. There is no tolerance in the result and no special case (poles, longitude 180, a single generator and zero-size groups follow from the formulas).</li><li>Planar code is unchanged: a hash of the cells of two flat runs (South America in EPSG:3857, default and <code>premorph=False</code>) is identical before and after.</li></ul>
+<ul><li><code>_sphere_kernels.py</code>: <code>sample_blocks</code> groups the samples once per run by 8 degree cells of longitude and latitude and returns, per group, its middle and an angle around it that holds it. <code>owners</code> takes these groups: per group it keeps only the generators that can own a sample there, then finds the owner of each sample among them as before (first of equal values).</li><li><code>sphere.py</code>: <code>_owners</code> takes the groups; the relaxation computes them once.</li><li>The bound: with <code>c</code> a scaled generator (<code>|c| = exp(offset / 2)</code>), <code>u</code> the middle and <code>r</code> the angle of a group, every sample <code>s</code> of the group has <code>s.c</code> between <code>|c| cos(angle(u, c) + r)</code> and <code>|c| cos(max(angle(u, c) - r, 0))</code>. A generator whose upper value is below the largest lower value of any generator cannot own a sample of the group. The bound is exact; <code>r</code> carries 1e-9 rad for rounding. There is no tolerance in the result and no special case (poles, longitude 180, a single generator and zero-size groups follow from the formulas).</li><li>Planar code is unchanged: a hash of the cells of two flat runs (South America in EPSG:3857, default and <code>premorph=False</code>) is identical before and after.</li></ul>
 <h2>Evidence</h2>
 <h3>Profile before (origin/main, 2 threads)</h3>
 <p><code>_owners</code> is 630 calls, 92 697 samples for the 177 countries. Times are the minimum of 3 runs in one process; the total includes the flow morph for <code>premorph</code>.</p>
@@ -108,23 +108,41 @@
 </table>
 <p>Under cProfile the 177 run without premorph spends 4.25 of 9.9 s in <code>_owners</code> (43 %); with premorph 4.7 of 16.7 s (28 %, the profile slows the morph). The rest is the exact solve (<code>areas</code>, 3 to 4 s).</p>
 <h3>Time and evaluations, before and after</h3>
-<p>Same machine, each side in its own process, the two sides running at the same time with 2 threads each; minimum of 3 runs. <code>areas</code> is the number of calls of <code>_Land.areas</code> (full and single-cell evaluations), <code>owners</code> the number of owner searches.</p>
+<p>Same machine, each side in its own process, the two sides running at the same time with 2 threads each; minimum of 3 runs. <code>areas</code> is the number of calls of <code>_Land.areas</code> (full and single-cell evaluations), <code>owners</code> the number of owner searches. These run times come from a later run than the profile above.</p>
 <table>
 <tr><th>input</th><th>n</th><th>run before</th><th>run after</th><th><code>_owners</code> before</th><th><code>_owners</code> after</th><th>areas before / after</th><th>owners before / after</th><th>max / mean error (both)</th></tr>
-<tr><td>177, no premorph</td><td>177</td><td>9.55 s</td><td>5.50 s</td><td>4.70 s</td><td>0.64 s</td><td>20 585 / 20 585</td><td>630 / 630</td><td>0.217 / 0.0232</td></tr>
-<tr><td>177, premorph</td><td>177</td><td>11.47 s</td><td>7.07 s</td><td>4.99 s</td><td>0.51 s</td><td>9 623 / 9 623</td><td>630 / 630</td><td>0.130 / 0.0033</td></tr>
-<tr><td>100 random</td><td>100</td><td>6.05 s</td><td>4.79 s</td><td>1.51 s</td><td>0.26 s</td><td>30 802 / 30 802</td><td>630 / 630</td><td>0.069 / 0.0055</td></tr>
-<tr><td>50 random</td><td>50</td><td>3.05 s</td><td>2.66 s</td><td>0.44 s</td><td>0.11 s</td><td>15 979 / 15 979</td><td>630 / 630</td><td>0.248 / 0.0440</td></tr>
-<tr><td>Europe</td><td>39</td><td>0.77 s</td><td>0.68 s</td><td>0.28 s</td><td>0.11 s</td><td>57 / 57</td><td>630 / 630</td><td>0.235 / 0.0397</td></tr>
-<tr><td>Africa</td><td>51</td><td>2.25 s</td><td>1.42 s</td><td>1.14 s</td><td>0.31 s</td><td>5 / 5</td><td>630 / 630</td><td>0.163 / 0.0142</td></tr>
-<tr><td>12 largest</td><td>12</td><td>0.99 s</td><td>1.09 s</td><td>0.16 s</td><td>0.10 s</td><td>1 091 / 1 091</td><td>630 / 630</td><td>0.083 / 0.0212</td></tr>
-<tr><td>continents</td><td>6</td><td>1.21 s</td><td>1.39 s</td><td>0.15 s</td><td>0.23 s</td><td>14 / 14</td><td>630 / 630</td><td>666 / 117.9 (infeasible weights, same before)</td></tr>
+<tr><td>177, no premorph</td><td>177</td><td>8.23 s</td><td>4.98 s</td><td>4.05 s</td><td>0.42 s</td><td>20 585 / 20 585</td><td>630 / 630</td><td>0.217 / 0.0232</td></tr>
+<tr><td>177, premorph</td><td>177</td><td>9.95 s</td><td>6.58 s</td><td>4.17 s</td><td>0.46 s</td><td>9 623 / 9 623</td><td>630 / 630</td><td>0.130 / 0.0033</td></tr>
+<tr><td>100 random</td><td>100</td><td>5.09 s</td><td>4.20 s</td><td>1.29 s</td><td>0.20 s</td><td>30 802 / 30 802</td><td>630 / 630</td><td>0.069 / 0.0055</td></tr>
+<tr><td>50 random</td><td>50</td><td>2.52 s</td><td>2.40 s</td><td>0.45 s</td><td>0.10 s</td><td>15 979 / 15 979</td><td>630 / 630</td><td>0.248 / 0.0440</td></tr>
+<tr><td>Europe</td><td>39</td><td>0.96 s</td><td>0.78 s</td><td>0.35 s</td><td>0.13 s</td><td>57 / 57</td><td>630 / 630</td><td>0.235 / 0.0397</td></tr>
+<tr><td>Africa</td><td>51</td><td>1.98 s</td><td>1.43 s</td><td>1.09 s</td><td>0.31 s</td><td>5 / 5</td><td>630 / 630</td><td>0.163 / 0.0142</td></tr>
+<tr><td>12 largest</td><td>12</td><td>0.96 s</td><td>0.97 s</td><td>0.15 s</td><td>0.11 s</td><td>1 091 / 1 091</td><td>630 / 630</td><td>0.083 / 0.0212</td></tr>
+<tr><td>continents</td><td>6</td><td>1.59 s</td><td>1.62 s</td><td>0.20 s</td><td>0.21 s</td><td>14 / 14</td><td>630 / 630</td><td>666 / 117.9 (infeasible weights, same before)</td></tr>
 </table>
-<p>The owner search is 7 to 10 times faster on the 177 countries, 2 to 6 times on 40 to 100 regions. With 12 or fewer regions there is little to prune and the groups cost as much as they save; the differences in the run time of the small inputs (0.1 to 0.2 s either way) are within the run-to-run noise of this machine.</p>
+<p>The owner search is about 9 to 10 times faster on the 177 countries and 3 to 7 times on 39 to 100 regions. With 12 or fewer regions there is little to prune, and the run time does not change beyond noise.</p>
 <h3>Identical results</h3>
 <p>Area errors per region, positions of the generators and the convergence history, before against after, for all eight inputs: maximum difference 0.0 (bit-identical). Evaluation counts identical (table).</p>
 <h3>Tests</h3>
-<ul><li><code>tests/test_voronoi_sphere.py</code>: the pruned search equals the brute-force argmax (<code>array_equal</code>) for 3 sample sets (random, the seam at longitude 180 with both poles, one pole) times 8 generator sets (random weights, weights at plus and minus 12 (cells near the limit of empty), equal weights, duplicate generators (exact ties), poles and the seam, a single generator, two generators, a generator that owns nothing) with group sizes of 6 degrees, 0.5 degrees and the whole sphere; a dense cover of the earth. With the bound loosened by 5 % of the generator size, 20 of these 25 tests fail.</li><li>All voronoi tests: 220 passed; mypy and pre-commit clean.</li></ul>
+<ul><li><code>tests/test_voronoi_sphere.py</code>: the pruned search equals the brute-force argmax (<code>array_equal</code>) for 3 sample sets (random, the seam at longitude 180 with both poles, one pole) times 8 generator sets (random weights, weights at plus and minus 12 (cells near the limit of empty), equal weights, duplicate generators (exact ties), poles and the seam, a single generator, two generators, a generator that owns nothing) with group sizes of 8 degrees, 0.5 degrees and the whole sphere; a dense cover of the earth. With the bound loosened by 5 % of the generator size, 20 of these 25 tests fail.</li><li>All voronoi tests: 220 passed; mypy and pre-commit clean.</li></ul>
+<h3>Cell size</h3>
+<p>The size of the cells sets only the speed: the owners are the same at any size. The 630 owner searches of real runs were replayed at each size (2 threads, best of 4, grouping included). Time relative to the best size of each input:</p>
+<table>
+<tr><th>input</th><th>4°</th><th>6°</th><th>8°</th><th>10°</th><th>12°</th><th>15°</th></tr>
+<tr><td>world, 177</td><td>2.01</td><td>1.28</td><td>1.04</td><td>1.00</td><td>1.03</td><td>1.12</td></tr>
+<tr><td>world, 177 premorph</td><td>1.68</td><td>1.12</td><td>1.00</td><td>1.08</td><td>1.14</td><td>1.34</td></tr>
+<tr><td>world, 100</td><td>1.89</td><td>1.29</td><td>1.05</td><td>1.00</td><td>1.07</td><td>1.06</td></tr>
+<tr><td>world, 50</td><td>1.65</td><td>1.21</td><td>1.05</td><td>1.02</td><td>1.00</td><td>1.04</td></tr>
+<tr><td>Africa, 51</td><td>1.00</td><td>1.27</td><td>1.51</td><td>1.92</td><td>2.55</td><td>2.91</td></tr>
+<tr><td>Europe, 39</td><td>1.11</td><td>1.00</td><td>1.17</td><td>1.26</td><td>1.44</td><td>1.75</td></tr>
+<tr><td>12 largest</td><td>1.26</td><td>1.07</td><td>1.02</td><td>1.00</td><td>1.02</td><td>1.03</td></tr>
+<tr><td>continents, 6</td><td>1.40</td><td>1.17</td><td>1.13</td><td>1.10</td><td>1.04</td><td>1.02</td></tr>
+<tr><td>177, resolution 200</td><td>3.94</td><td>2.22</td><td>1.50</td><td>1.20</td><td>1.08</td><td>1.00</td></tr>
+<tr><td>177, resolution 800</td><td>1.24</td><td>1.00</td><td>1.07</td><td>1.11</td><td>1.24</td><td>1.49</td></tr>
+<tr><td>average</td><td>1.72</td><td>1.26</td><td>1.15</td><td>1.17</td><td>1.26</td><td>1.38</td></tr>
+<tr><td>worst</td><td>3.94</td><td>2.22</td><td>1.51</td><td>1.92</td><td>2.55</td><td>2.91</td></tr>
+</table>
+<p>8 degrees has the lowest average and the lowest worst case. The best size depends on the input, from 4 degrees (Africa, dense samples on a compact area) to 15 degrees (resolution 200) and beyond (continents). The size is not adapted to the input: after the pruning the owner search is about a tenth of the run.</p>
 <h2>Representative code</h2>
 <pre><code>for j in range(len(scaled)):
     c = centers[g] . scaled[j] / size[j]            # cosine of the angle to the middle of the group
@@ -133,7 +151,7 @@
     floor = max(floor, size[j] * (c * cos_r - s * sin_r if c &gt;= -cos_r else -1.0))
 near = np.flatnonzero(upper &gt;= floor)               # the generators that can own a sample of the group</code></pre>
 <h2>As built</h2>
-<ul><li>About 45 lines in <code>_sphere_kernels.py</code> (compiled, parallel over the groups) and 3 in <code>sphere.py</code>; the numpy grouping runs once per solve (about 0.01 s for 92 697 samples).</li><li>A group is a 6 degree cell; a polar group is a thin slice of the cap. Any group size gives the same owners; the size only sets the speed. One owner search of the 177-country samples with random generators and weights takes 3.7, 1.9, 0.7 and 0.4 ms with cells of 2, 3, 6 and 12 degrees (bound step against samples tested); 6 degrees was chosen without trying other sizes in full runs.</li><li>Not verified: CI beyond the local run; the 3 to 10 times of the study estimate holds for the owner search (7 to 10 times at 177), not for the run (1.5 to 1.7 times at 177).</li></ul>
+<ul><li>About 45 lines in <code>_sphere_kernels.py</code> (compiled, parallel over the groups) and 3 in <code>sphere.py</code>; the numpy grouping runs once per solve (about 0.01 s for 92 697 samples).</li><li>A group is an 8 degree cell; a polar group is a thin slice of the cap.</li><li>The 3 to 10 times of the study estimate holds for the owner search (9 to 10 times at 177), not for the run (1.5 to 1.7 times at 177).</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
