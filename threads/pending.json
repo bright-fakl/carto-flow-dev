@@ -1,29 +1,7 @@
 {
  "generated": "2026-12-22",
  "items": [],
- "approved": [
-  {
-   "id": "D-9",
-   "kind": "question",
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Packing layout: make expansion=None the default, so that the sphere warning appears only for an explicit value?",
-   "verdict": "yes",
-   "comment": "",
-   "approved": "2026-12-22T20:53:30Z",
-   "state": "in-progress",
-   "started_by": "coordinator session (subagent)",
-   "action": "A PR makes None the default, keeps the warning for an explicit value, updates the docstring and docs, adds a test and a report page.",
-   "missing": "in progress, not yet recorded as done",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -32,6 +10,7 @@
   "D-4",
   "D-7",
   "D-8",
+  "D-9",
   "T-1",
   "T-2",
   "T-3",
@@ -47,6 +26,13 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
+  {
+   "id": "pr:395",
+   "thread": "release-3-0-0",
+   "text": "PR 395 of release-3-0-0 has no review task",
+   "fix": "python3 scripts/answer.py --add-task pr:395   (or `ignore = true` on the item in threads/release-3-0-0/thread.toml)",
+   "scope": "decisions"
+  },
   {
    "id": "issue:328",
    "thread": "",
@@ -389,8 +375,8 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "open",
-   "status_label": "Open",
+   "status": "review",
+   "status_label": "In review",
    "components": [
     "release",
     "tooling"

@@ -33,6 +33,9 @@ issue = 380
 [[items]]
 pr = 394
 
+[[items]]
+pr = 395
+
 [[tasks]]
 text = "Feature work in 3.0.0, before the code audit: issue 311 (tiles on the sphere), issue 235 (compaction run time, closed), issue 359 (region collapsed to a point), issue 358 (packing gate distance, done), issue 380 (point input documentation, closed). Decided 2026-12-22, may be revisited."
 done = false
@@ -254,9 +257,12 @@ verdict = "yes"
 by = "reviewer"
 title = "Packing layout: make expansion=None the default, so that the sphere warning appears only for an explicit value?"
 action = "A PR makes None the default, keeps the warning for an explicit value, updates the docstring and docs, adds a test and a report page."
-state = "in-progress"
+state = "done"
 started = "2026-12-22T20:53:46Z"
 started_by = "coordinator session (subagent)"
+acted = "2026-12-22T21:16:31Z"
+acted_by = "agent"
+acted_what = "PR 395 opened: expansion defaults to None; report packing-expansion-default"
 
 [[approvals]]
 id = "D-10"
