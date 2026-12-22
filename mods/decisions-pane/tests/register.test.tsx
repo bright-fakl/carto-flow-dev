@@ -1395,6 +1395,7 @@ const issue = (fields: Partial<Issue>): Issue => ({
   pr: null,
   claim: null,
   age_days: 20,
+  deferred_until: '',
   ...fields,
 })
 
@@ -1582,13 +1583,98 @@ test('Cancel in Quick add drops the draft and runs nothing more', { options: OPT
   await ui.unmount()
 })
 
-test('findings about issues show on the Issues tab', { options: OPTIONS }, async ($, on) => {
-  const attention = [{ id: 'issue:10', thread: '', text: 'issue #10 has been in no thread for 40 days', fix: 'add it' }]
-  engine(on, { json: JSON.stringify(withIssues(ISSUES, attention)), exit: 0, stderr: '' })
+const FINDINGS = [
+  { id: 'issue:20', thread: '', scope: 'issues', kind: 'open-pr', issue: 20, suggested_thread: 'demo', text: 'issue #20 has an open PR (#50) but is in no thread', fix: 'python3 scripts/issues.py --track 20 --thread demo' },
+  { id: 'issue:21', thread: '', scope: 'issues', kind: 'open-pr', issue: 21, suggested_thread: '', text: 'issue #21 has an open PR (#51) but is in no thread', fix: 'x' },
+  { id: 'issue:22', thread: '', scope: 'issues', kind: 'untracked', issue: 22, suggested_thread: '', text: 'issue #22 has been in no thread for 45 days', fix: 'y' },
+  { id: 'T-9', thread: 'demo', scope: 'decisions', text: 'T-9: approved 30 h ago, not acted', fix: 'z' },
+] as Pending['attention']
+
+test('findings about issues are on the Issues tab only; the Decisions tab keeps the others', { options: OPTIONS }, async ($, on) => {
+  engine(on, { json: JSON.stringify(withIssues(ISSUES, FINDINGS)), exit: 0, stderr: '' })
   await start($, PROJECT_CWD)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect(await ui.find({ key: 'tab:issues', text: /1 need attention/ })).toBeDefined()
+  expect(await ui.find({ key: 'tab:issues', text: /3 need attention/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Needs attention \(1\)/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /T-9: approved/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /issue #22/ })).toBeUndefined()
   await ui.press({ key: 'tab:issues' })
-  expect(await ui.find({ type: 'Text', text: /no thread for 40 days/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /issue #22 has been in no thread/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /T-9: approved/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('the header counts only the findings of the Decisions tab', () => {
+  expect(headerText(withIssues(ISSUES, FINDINGS))).toContain('1 needs attention')
+})
+
+test('Add to thread tracks the issue in the suggested thread', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, { json: JSON.stringify(withIssues(ISSUES, FINDINGS)), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  expect(await ui.find({ key: 'trackinput:20' })).toBeUndefined()
+  await ui.press({ key: 'addthread:20' })
+  expect(seen.ran).toContainEqual(['python3', 'scripts/issues.py', '--root', '/data/dev', '--track', '20', '--thread', 'demo'])
+  await ui.unmount()
+})
+
+test('without a suggestion the finding asks for the slug and lists the threads', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, { json: JSON.stringify(withIssues(ISSUES, FINDINGS)), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  expect(await ui.find({ key: 'addthread:21' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /Threads: demo \(flow\)/ })).toBeDefined()
+  await ui.input({ key: 'trackinput:21', text: 'Not A Slug' })
+  expect(seen.ran.some(argv => argv.includes('--track'))).toBe(false)
+  expect(await ui.find({ type: 'Text', text: /slug of an existing thread/ })).toBeDefined()
+  await ui.input({ key: 'trackinput:21', text: 'demo' })
+  expect(seen.ran).toContainEqual(['python3', 'scripts/issues.py', '--root', '/data/dev', '--track', '21', '--thread', 'demo'])
+  await ui.unmount()
+})
+
+test('an untracked finding: Track in thread asks for a slug, Defer runs --defer, Close needs two presses', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, { json: JSON.stringify(withIssues(ISSUES, FINDINGS)), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  expect(await ui.find({ key: 'trackinput:22' })).toBeUndefined()
+  await ui.press({ key: 'track:22' })
+  await ui.input({ key: 'trackinput:22', text: 'demo' })
+  expect(seen.ran).toContainEqual(['python3', 'scripts/issues.py', '--root', '/data/dev', '--track', '22', '--thread', 'demo'])
+  await ui.press({ key: 'defer:22' })
+  expect(seen.ran).toContainEqual(['python3', 'scripts/issues.py', '--root', '/data/dev', '--defer', '22', '--days', '30'])
+
+  await ui.press({ key: 'close:22' })
+  expect(seen.ran.some(argv => argv.includes('--close'))).toBe(false)
+  expect(await ui.find({ key: 'close:22', text: /Confirm close/ })).toBeDefined()
+  await seen.clock.advance(10000)
+  expect(await ui.find({ key: 'close:22', text: /Confirm close/ })).toBeUndefined()
+  await ui.press({ key: 'close:22' })
+  await ui.press({ key: 'close:22' })
+  expect(seen.ran).toContainEqual(['python3', 'scripts/issues.py', '--root', '/data/dev', '--close', '22', '--reason', 'not planned', '--yes'])
+  await ui.unmount()
+})
+
+test('a failing finding action shows the error under the finding', { options: OPTIONS }, async ($, on) => {
+  engine(on, { json: JSON.stringify(withIssues(ISSUES, FINDINGS)), exit: 1, stderr: 'error: thread nope does not exist' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  await ui.press({ key: 'addthread:20' })
+  expect(await ui.find({ type: 'Text', text: /does not exist/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('rows are bordered boxes with a state label, the legend on top and a deferred tag', { options: OPTIONS }, async ($, on) => {
+  engine(on, { json: JSON.stringify(withIssues([...ISSUES, issue({ number: 15, title: 'Later', deferred_until: '2027-01-20' })])), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  expect(await ui.find({ type: 'Text', text: /tracked: in a thread of carto-flow-dev; untracked: in no thread; in progress: claimed/ })).toBeDefined()
+  expect(await ui.find({ type: 'Box', key: 'issue:10' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /deferred until 2027-01-20/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^untracked$/ })).toBeDefined()
   await ui.unmount()
 })

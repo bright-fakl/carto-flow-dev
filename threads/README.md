@@ -226,6 +226,12 @@ labels, creation date; never the body; stale cache data is used when GitHub is u
 `pending.json`, the pages, the pane or the commands. Needs attention lists an issue with an open PR but no thread item, and
 an untracked issue older than 30 days (`UNTRACKED_WARN_DAYS`).
 
+`tracked` means the issue is an item (`issue = N`) of a thread of carto-flow-dev; `untracked` means it is in no thread. An open
+issue should be in a thread once someone works on it or a PR closes it, which is why the two findings exist. Every attention
+entry in `pending.json` has a `scope` (`issues` or `decisions`); the pane lists the issue findings on the Issues tab only, the
+digest, the overview and the pages list all of them. An issue finding also has `kind` (`open-pr`, `untracked`), `issue` and
+`suggested_thread` (the thread that holds the PR of an `open-pr` finding, else empty), and its `fix` is a command.
+
 Claims are `[[claims]]` blocks in `threads/issues.toml` (one file for tracked and untracked issues; written whole by
 `scripts/issues.py`): `issue`, `state` (`in-progress` or `done`), `by`, `since`, `what`. All commands are idempotent and take
 `--root --offline --no-commit --push --assistant`:
@@ -234,6 +240,10 @@ Claims are `[[claims]]` blocks in `threads/issues.toml` (one file for tracked an
 python3 scripts/issues.py --start 391 "name"     # claim (refused when someone else holds it, unless --force)
 python3 scripts/issues.py --release 391          # give the claim back
 python3 scripts/issues.py --done 391 "what"      # record the work as done
+python3 scripts/issues.py --track 391 --thread slug      # add `issue = 391` to the thread (refuses an unknown slug)
+python3 scripts/issues.py --defer 391 [--days 30]        # hide the "untracked too long" finding until then (`[[deferred]]` in issues.toml)
+python3 scripts/issues.py --close 391 --reason "not planned" [--yes]   # without --yes it prints the plan only; with --yes it runs
+                                                          # `gh issue close`, records `[[closed]]` and a timeline note in the thread
 python3 scripts/issues.py new "Title" --body "text" [--body-file F] [--thread slug | new:slug --component c] [--label x] [--start]
 python3 scripts/issues.py new ... --yes          # without --yes only the draft is printed and nothing is created
 ```

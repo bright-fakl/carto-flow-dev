@@ -113,8 +113,15 @@ state, age, the thread and PR links, and who claimed it. Buttons:
 - `New issue` fills the prompt box (does not submit) with the starter for a discussion with an agent, which creates the issue
   only after the reviewer confirmed the draft (`scripts/issues.py new ... --yes`). `Quick add`: a title and a one-line body, then
   the draft that the command prints without `--yes`, then `Create` (runs it with `--yes`) or `Cancel`. It has no component choice.
-- Findings about issues (an open PR but no thread, untracked for more than 30 days) are listed on this tab and counted on its
-  button; they also stay in the Needs attention list of the Decisions tab.
+- **States.** `tracked`: the issue is an item of a thread of carto-flow-dev; `untracked`: it is in no thread; `in progress`: it is
+  claimed (Start); `has PR`: an open PR closes it. A legend line at the top says so; each row is a bordered box whose color
+  follows the state, with the title, a dim line (labels, age, thread and PR links, claimant, "deferred until"), then the buttons.
+- **Findings** (an open PR but no thread; untracked for more than 30 days) are listed at the top of this tab, counted on its button,
+  and not in the Needs attention list of the Decisions tab (`scope: "issues"` in `pending.json`). Each has its fix as buttons:
+  `Add to thread` (`issues.py --track N --thread <slug>`, the slug of the thread that holds the PR; without one the finding
+  asks for the slug and lists the threads), `Track in thread` (asks for the slug), `Defer 30 days` (`--defer N`: hides the finding
+  until then; the issue stays in the list), `Close, not planned` (second press `Confirm close` within 10 s;
+  `--close N --reason "not planned" --yes`).
 
 ## Syncing with the repository
 

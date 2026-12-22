@@ -566,15 +566,28 @@ def attach_github(threads: list[Thread], gh: dict) -> None:
             i.gh = gh.get(i.repo, {}).get("items", {}).get(str(i.number), {})
 
 
-def load_claims(root: Path) -> dict[int, dict]:
-    """``threads/issues.toml``: one ``[[claims]]`` block per issue (``issue``, ``state``, ``by``, ``since``, ``what``)."""
+def _issue_state(root: Path) -> dict:
     path = root / "threads" / CLAIMS_FILE
     if not path.exists():
         return {}
     try:
-        raw = tomllib.loads(path.read_text(encoding="utf-8"))
+        return tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError):
         return {}
+
+
+def load_deferred(root: Path) -> dict[int, str]:
+    """``[[deferred]]`` blocks of ``threads/issues.toml``: issue number -> ``YYYY-MM-DD`` until which its finding is hidden."""
+    return {
+        int(d["issue"]): _norm_date(d.get("until", ""))
+        for d in _issue_state(root).get("deferred", [])
+        if isinstance(d.get("issue"), int) and d["issue"] not in EXCLUDED_ISSUES and d.get("until")
+    }
+
+
+def load_claims(root: Path) -> dict[int, dict]:
+    """``threads/issues.toml``: one ``[[claims]]`` block per issue (``issue``, ``state``, ``by``, ``since``, ``what``)."""
+    raw = _issue_state(root)
     return {
         int(c["issue"]): {k: str(c.get(k, "")) for k in ("state", "by", "since", "what")}
         for c in raw.get("claims", [])
@@ -631,6 +644,7 @@ def issue_rows(ctx: "Ctx") -> list[dict]:
                 "state": state,
                 "pr": prs.get(num),
                 "claim": claim,
+                "deferred_until": ctx.deferred.get(num, "") if ctx.deferred.get(num, "") > ctx.now.date().isoformat() else "",
                 "age_days": max(0, (ctx.now - created).days) if created else 0,
             }
         )
@@ -644,11 +658,16 @@ def issue_attention(ctx: "Ctx") -> list[dict]:
     out = []
     for r in issue_rows(ctx):
         n = r["number"]
-        fix = f"add `issue = {n}` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)"
+        base = {"id": f"issue:{n}", "thread": "", "scope": "issues", "issue": n}
         if r["pr"] and not r["thread"]:
-            out.append({"id": f"issue:{n}", "thread": "", "text": f"issue #{n} has an open PR (#{r['pr']}) but is in no thread", "fix": fix})
-        elif not r["thread"] and r["age_days"] > UNTRACKED_WARN_DAYS:
-            out.append({"id": f"issue:{n}", "thread": "", "text": f"issue #{n} has been in no thread for {r['age_days']} days", "fix": fix})
+            holder = next((t.slug for t in ctx.threads for i in t.items if i.kind == "pr" and i.repo == DEFAULT_REPO and i.number == r["pr"]), "")
+            fix_cmd = f"python3 scripts/issues.py --track {n} --thread {holder or '<slug>'}"
+            out.append({**base, "kind": "open-pr", "suggested_thread": holder, "fix": fix_cmd,
+                        "text": f"issue #{n} has an open PR (#{r['pr']}) but is in no thread"})
+        elif not r["thread"] and r["age_days"] > UNTRACKED_WARN_DAYS and not r["deferred_until"]:
+            out.append({**base, "kind": "untracked", "suggested_thread": "",
+                        "fix": f"python3 scripts/issues.py --track {n} --thread <slug> (or --defer {n}, or --close {n} --reason \"not planned\" --yes)",
+                        "text": f"issue #{n} has been in no thread for {r['age_days']} days"})
     return out
 
 
@@ -982,6 +1001,7 @@ class Ctx:
         self.now = now
         self.root = root
         self.claims = load_claims(root)
+        self.deferred = load_deferred(root)
         self.hygiene = scan_reports(root)
 
     def tag_linked(self, slug: str) -> bool:
@@ -1458,7 +1478,7 @@ def approved_all(ctx: Ctx) -> list[dict]:
 
 
 def attention_all(ctx: Ctx) -> list[dict]:
-    return attention(ctx.threads, ctx.now) + issue_attention(ctx)
+    return [{**f, "scope": f.get("scope", "decisions")} for f in attention(ctx.threads, ctx.now)] + issue_attention(ctx)
 
 
 STATE_LABEL = {"approved": "approved, waiting", "in-progress": "in progress"}
