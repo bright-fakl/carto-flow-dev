@@ -98,35 +98,14 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #394, \"docs: outline for sparse points over several landmasses\", open (docs/point-input-outline into main).\nWhat it does: documentation only. New how-to section and the boundary docstrings of create_symbol_cartogram and create_layout. Refs #380, which stays open for the warning.\nWhat to check: the figure in report point-input-outline and the wording of the how-to. Measured on 243 cities: with size_normalization=\"max\", the mean latitude of the circles is 40.4 without an outline and 30.9 with land (points: 18.1). At the default \"total\" the continents do not contract; oversized symbols and overlaps are the main effect. The bundled outline drops 30 of the 243 cities.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nOn \"T-7 merge\": verify all CI jobs passed on the head commit, then squash merge; #380 stays open."
   }
  ],
- "approved": [
-  {
-   "id": "D-8",
-   "kind": "question",
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "235: close the compaction run time issue as accepted for 3.0.0?",
-   "verdict": "yes",
-   "comment": "",
-   "approved": "2026-12-22T18:59:56Z",
-   "state": "approved",
-   "started_by": "",
-   "action": "Close issue 235 with a comment giving the measured times.",
-   "missing": "no action recorded",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-2",
   "D-3",
   "D-4",
   "D-7",
+  "D-8",
   "T-1",
   "T-2",
   "T-3",
