@@ -25,7 +25,7 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - In progress by: coordinator session; part of the kernel PR agent's scope
 - Note: covered by the kernel PR agent (issue 385 PR 2), running; done when the PR report shows the exact area error and 0.1 degree cells
 
-### D-3 (approved, yes under 1 h ago): 385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?
+### D-3 (approved, yes 1 h ago): 385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
 - Action to take (recorded when approved): A third PR prunes the owner search after PR 2.
 - Missing: no action recorded
@@ -56,7 +56,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
-- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #386 (draft, CI passing); waiting: T-3
+- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #386 (draft, CI running); waiting: T-3
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
 - [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Open
