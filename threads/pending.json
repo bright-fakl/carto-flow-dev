@@ -1,0 +1,349 @@
+{
+ "generated": "2026-12-21",
+ "items": [
+  {
+   "id": "T-2",
+   "kind": "task",
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review PR 384 (components, coast term, orientation) and merge it.",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then say 'T-2 merge'.",
+   "reply": "merge",
+   "on_yes": "PR 384 is merged; main is then merged into the branch of PR 386.",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "pr:384",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "label": "#384",
+    "state": "draft",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #384, \"feat: components, the coast term and a documented orientation for the tile layout on the sphere\", draft, branch feat/sphere-tiles-pr4 into main; part of issue 311 (sphere mode for the tile layouts). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-components/ . CI result and size are shown on this page (read at build time).\nWhat it does (PR body): components=\"connected\" and \"spaced\" on the sphere through the planar allocation (allocate_tiles with a rank callback and a sphere flag); a coast term for the annealing (_SphereProblem._coasts, Lattice.tangent); documented orientation (fixed icosahedron with vertices at the poles, rotation about the polar axis). The straight-line push of the annealing stays off on the sphere.\nStill not covered (PR body): pre_morph (PR 386), the straight push on the sphere, a rotation chosen from the data, to_tilegram and plot_tiling for sphere lattices.\nWhat to check: planar results bit-identical to main (33 runs); sphere results with tile_count, group_by and compactness bit-identical (7 runs); before/after figures with the input outline (world, US states, Europe, Oceania/Russia/Japan across longitude 180); the coast term is small and not clearly better or worse (neighbor pairs kept 0.737 to 0.744 on the world); tests tests/test_symbol_cartogram_tiles_sphere.py and the other tile test files, doctests of the tile package, mypy, pre-commit.\nOn \"T-2 merge\": mark the draft ready for review if it is still a draft, then merge PR 384 into main (merge method follows the history of the repository; not recorded here). Then PR 386 must be updated, as decided in D-6 (merge 384 first): PR 386 and 384 both touch layouts/tiles/_on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options; the conflict is the line that lists pre_morph among the unsupported options (386 removes it). Check out feat/sphere-tiles-premorph, bring origin/main in, resolve those lines, run the tile-layout and sphere symbol tests, mypy and pre-commit (twice), push. D-6 says not to rebase PR 386 (no force push): merge origin/main into the branch of PR 386 and resolve those lines. Then T-3 is next. Do not merge PR 386.\nIf unanswered: do nothing."
+  },
+  {
+   "id": "T-3",
+   "kind": "task",
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review PR 386 (pre_morph) and merge it after PR 384.",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review; once T-2 is done, say 'T-3 merge'.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "T-2",
+   "blocked": true,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "pr:386",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "label": "#386",
+    "state": "draft",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #386, \"feat: pre_morph for the tile layout on the sphere\", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-premorph/ . CI result and size are shown on this page.\nWhat it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection=\"sphere\") with the tile counts as values and gives the layout its targets, outlines and transport cost from the deformed shapes; plane and sphere call one function with the same default options (MorphOptions(n_iter=100)). pre_morph raises ValueError for point input on both. morph_pieces warns on both domains when the morph does not end as converged (status stalled or completed); results unchanged.\nWhat to check: 24 runs give identical tile outlines and assignments on main and on the branch; world (without Antarctica), Europe (without Russia), US states (tile_scale=3) and East Asia/Oceania across longitude 180: every region gets its tiles (figures in the report); morph time about 1 s for 176 regions; tests (103 passed for the tile-layout and sphere symbol files), doctests of the tiles package, mypy, pre-commit.\nReproduce: from carto_flow.symbol_cartogram import TileLayout; create_symbol_cartogram(world, \"pop_est\", layout=TileLayout(pre_morph=True), projection=\"sphere\", tile_count=\"tiles\") with world from carto_flow.data.load_world().\nNot covered (PR body): contiguous US needs tile_scale above 1 on the sphere (existing grid limit).\nOn \"T-3 merge\": only after T-2 is done and main is merged into the branch of PR 386 (see the brief of T-2). Merge PR 386 into main (merge method follows the history of the repository; not recorded here). Afterwards: move T-3 to the decisions of this thread; issue 311 stays open until its remaining parts are done (which ones: not recorded beyond the \"not covered\" lists of the PRs).\nIf unanswered: do nothing."
+  },
+  {
+   "id": "D-1",
+   "kind": "question",
+   "recommended_only": false,
+   "thread": "voronoi-sphere",
+   "thread_title": "Voronoi cartogram on the sphere",
+   "title": "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?",
+   "question": "385: build PR 2 (numba kernel with the numba driver) and skip PR 1 (cleanups in _cells)?",
+   "recommendation": "Yes. PR 1 gains about 3 % of the 177 run and its value is inside PR 2. PR 2 takes the 177 countries from 35 s to about 12 s; nothing changes below about 100 regions.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "Build PR 2 (numba kernel with the numba driver) for issue 385; PR 1 is skipped.",
+   "on_no": "Build PR 1 (cleanups in _cells); whether PR 2 follows or is delayed is given in the reviewer's comment.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "issue:385",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/385",
+    "label": "#385",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).\nIssue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.\nEvidence: study page https://bright-fakl.github.io/carto-flow-dev/sphere-area-kernel-study/ (summary.md; the follow-up sections A to E supersede the earlier sections 4, 5 and 7) and the report of PR 382 https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-tiny-regions/.\nCode: src/carto_flow/voronoi_cartogram/sphere.py (_solve_exact, _cells, _owners), voronoi_cartogram/_dual.py; new file voronoi_cartogram/_sphere_kernels.py; tests in tests/test_voronoi_sphere.py.\nReproduce the slow case: load_world() from carto_flow.data, keep rows with pop_est > 0 (177 countries), create_voronoi_cartogram(world, weights=\"pop_est\", projection=\"sphere\", premorph=True); about 30 s on PR 382 (report call, section Result).\nThe prototype files named in the study (kern.py, kbd.py, kdrv.py, kpatch.py, ladder.py, t8.py to t15.py) are not stored in any repository; where they are is not recorded. The study page describes the design and shows code excerpts: re-implement from it, or ask the reviewer.\n\nQuestion: build PR 2 (the kernel with the numba driver over cells) and skip PR 1 (cleanups in _cells)?\n\nOn yes: implement PR 2 only, as in the study, follow-up section D \"PR 2: the kernel\".\n- Files: voronoi_cartogram/_sphere_kernels.py (about +330 lines: authalic map and spherical triangle, ring areas, cell_land_area with the crossing scan and Hessian flags, land preparation arrays, numba loop over cells), voronoi_cartogram/sphere.py (about +60 / -20: land prepared once per solve; evaluate and the single-cell fit go through it; shapely cells built once at the end of each solve), tests/test_voronoi_sphere_kernel.py (about 150 lines), CHANGELOG entry (performance).\n- Tests listed in the study: partition of the land by random generator sets with weights (poles, longitude 180; 1e-9 relative); agreement with the shapely cell area (2e-3 relative above 1e-3 sr, 1e-4 against a 0.05-degree reference); land with holes and multipolygons across 180; whole-earth land and a land band over all longitudes; single region, empty cells, zero weights through the pipeline; Hessian against the current one; ellipsoid measure against geodesic_area; end to end errors of the 177 premorph run below the tolerance.\n- Report: wall time, evaluation counts and area errors for the 177 (with and without premorph), 100 and 50 random countries, Europe and Africa; cells side by side with the input outline.\n- Study numbers to compare against: 177 premorph 30.6 s to 16.3 s, 177 no premorph 30.1 s to 9.6 s, 100 random countries no premorph 40.2 s to 5.7 s.\n- Known risks (study): solver path dependence (262 full evaluations against 126 in the 177 premorph run), numba compile time, fixed crossing buffers of 4096 per edge, land flattened at 0.5 degrees.\n- Acceptance: D-2 and D-4 apply to this PR when they are answered; if they are still open, do nothing until they are (the default).\n\nOn no: build PR 1 (cleanups in _cells, about 25 lines in sphere.py plus one test: get_parts(land) and the STRtree built once, the cell built as one polygon; results unchanged to 1e-12; study value about 3 % of the 177 run). Whether PR 2 follows or is delayed is given in the reviewer's comment; if it is not, ask.\nIf unanswered: do nothing."
+  },
+  {
+   "id": "D-2",
+   "kind": "question",
+   "recommended_only": false,
+   "thread": "voronoi-sphere",
+   "thread_title": "Voronoi cartogram on the sphere",
+   "title": "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?",
+   "question": "385: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?",
+   "recommendation": "Yes. The kernel is exact; at 0.1 degrees the polygon's own area agrees with it to 2e-6 (p95) instead of 1e-4, for 1.75 times the vertices and no extra time. Keeping shapely's measure needs a polish pass that takes back about a third of the gain, on the less accurate measure.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "The kernel's exact area is reported as the area error and the cells are built at 0.1 degrees.",
+   "on_no": "Keep shapely's measure of the delivered polygons (study option: a polish pass, which takes back about a third of the gain) and the cells at 0.5 degrees.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "issue:385",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/385",
+    "label": "#385",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).\nIssue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.\nEvidence: study page https://bright-fakl.github.io/carto-flow-dev/sphere-area-kernel-study/ (summary.md; the follow-up sections A to E supersede the earlier sections 4, 5 and 7) and the report of PR 382 https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-tiny-regions/.\nCode: src/carto_flow/voronoi_cartogram/sphere.py (_solve_exact, _cells, _owners), voronoi_cartogram/_dual.py; new file voronoi_cartogram/_sphere_kernels.py; tests in tests/test_voronoi_sphere.py.\nReproduce the slow case: load_world() from carto_flow.data, keep rows with pop_est > 0 (177 countries), create_voronoi_cartogram(world, weights=\"pop_est\", projection=\"sphere\", premorph=True); about 30 s on PR 382 (report call, section Result).\nThe prototype files named in the study (kern.py, kbd.py, kdrv.py, kpatch.py, ladder.py, t8.py to t15.py) are not stored in any repository; where they are is not recorded. The study page describes the design and shows code excerpts: re-implement from it, or ask the reviewer.\n\nQuestion: report the kernel's exact area as the area error, and build the delivered cells at 0.1 degrees?\n\nBackground (study, follow-up section E): when the ellipsoid refinement is accepted, the reported area errors are already the solver's own shares, so the choice is which area the kernel reports and how fine the delivered polygons are. At a cell step of 0.1 degrees the polygon's own area agrees with the kernel to 2e-6 (p95) instead of 1e-4, with 1.75 times the vertices (31 k to 54 k on 177 countries) and about 0.2 s build time. Tiny polar cells stay about 1 % apart because of the edge convention near the pole, not the resolution.\n\nOn yes (part of PR 2, so it applies when PR 2 is built, see D-1): the reported error is the kernel's exact area of the exact cell, documented in the docstring (behavior only); the final _cells call builds the delivered polygons at a 0.1-degree step (the step of ring in that call only). Test: kernel area against geodesic_area of the delivered polygon within 2e-6 at p95 and for every cell above 1e-3 sr on the 177 start state.\nOn no: keep shapely's measure of the delivered polygons for the reported error (study option: a polish pass on that measure, which takes back about a third of the gain) and the cells at 0.5 degrees (about 1e-4 p95 between the reported and the polygon's area).\nIf unanswered: do nothing."
+  },
+  {
+   "id": "D-3",
+   "kind": "question",
+   "recommended_only": false,
+   "thread": "voronoi-sphere",
+   "thread_title": "Voronoi cartogram on the sphere",
+   "title": "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?",
+   "question": "385: prune the owner search of the relaxation (_owners) in a third PR after PR 2?",
+   "recommendation": "Yes, after PR 2: about 50 lines, 3 to 10 times on a step that is 30 to 50 % of the 177 run once the kernel is in.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "A third PR prunes the owner search after PR 2.",
+   "on_no": "No third PR; _owners stays as it is.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "issue:385",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/385",
+    "label": "#385",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).\nIssue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.\nEvidence: study page https://bright-fakl.github.io/carto-flow-dev/sphere-area-kernel-study/ (summary.md; the follow-up sections A to E supersede the earlier sections 4, 5 and 7) and the report of PR 382 https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-tiny-regions/.\nCode: src/carto_flow/voronoi_cartogram/sphere.py (_solve_exact, _cells, _owners), voronoi_cartogram/_dual.py; new file voronoi_cartogram/_sphere_kernels.py; tests in tests/test_voronoi_sphere.py.\nReproduce the slow case: load_world() from carto_flow.data, keep rows with pop_est > 0 (177 countries), create_voronoi_cartogram(world, weights=\"pop_est\", projection=\"sphere\", premorph=True); about 30 s on PR 382 (report call, section Result).\nThe prototype files named in the study (kern.py, kbd.py, kdrv.py, kpatch.py, ladder.py, t8.py to t15.py) are not stored in any repository; where they are is not recorded. The study page describes the design and shows code excerpts: re-implement from it, or ask the reviewer.\n\nQuestion: prune the owner search of the relaxation (_owners) in a third PR after PR 2?\n\nBackground (study, follow-up section D, optional third item): after the kernel, _owners is the largest remaining step (about 5 s of 9.6 s for 177 countries without premorph, 5 s of 16 s with). It is the argmax of dot products of 92 697 samples with 177 weighted generators, 630 calls. Exact pruning is not a kd-tree (weights make it a power diagram in a lifted space). Proposed: candidates are the previous owner and its Delaunay neighbors, with an exact brute-force pass every few steps. Not prototyped; estimate 3 to 10 times on _owners (177 without premorph from 9.6 s to about 5 s, with premorph from 16 s to 12 s), about 50 lines.\n\nOn yes: after PR 2 is merged, open a separate PR with its own tests; the owners must equal the brute-force result at the checks; report before/after times on the inputs above. Do not start before PR 2 is merged.\nOn no: no third PR; _owners stays as it is.\nIf unanswered: do nothing."
+  },
+  {
+   "id": "D-4",
+   "kind": "question",
+   "recommended_only": false,
+   "thread": "voronoi-sphere",
+   "thread_title": "Voronoi cartogram on the sphere",
+   "title": "385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?",
+   "question": "385: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?",
+   "recommendation": "Yes. With the kernel one input (100 random countries, no premorph) stops with that cell at 1.41 % against 0.08 % now; the area curves agree, so it is the solver's fit tolerance and stall rule.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "PR 2 must leave the Falkland-cell stall no worse than the current code on the test ladder.",
+   "on_no": "PR 2 may leave the stall as it is.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "issue:385",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/385",
+    "label": "#385",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (public pages at https://bright-fakl.github.io/carto-flow-dev/).\nIssue: carto-flow #385, numba spherical polygon area kernel for the sphere Voronoi solve (open). Related: #376 and PR 382 (branch fix/voronoi-sphere-tiny-regions, open; its merge is task T-1). Until PR 382 is merged, new work starts from that branch; afterwards from origin/main.\nEvidence: study page https://bright-fakl.github.io/carto-flow-dev/sphere-area-kernel-study/ (summary.md; the follow-up sections A to E supersede the earlier sections 4, 5 and 7) and the report of PR 382 https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-tiny-regions/.\nCode: src/carto_flow/voronoi_cartogram/sphere.py (_solve_exact, _cells, _owners), voronoi_cartogram/_dual.py; new file voronoi_cartogram/_sphere_kernels.py; tests in tests/test_voronoi_sphere.py.\nReproduce the slow case: load_world() from carto_flow.data, keep rows with pop_est > 0 (177 countries), create_voronoi_cartogram(world, weights=\"pop_est\", projection=\"sphere\", premorph=True); about 30 s on PR 382 (report call, section Result).\nThe prototype files named in the study (kern.py, kbd.py, kdrv.py, kpatch.py, ladder.py, t8.py to t15.py) are not stored in any repository; where they are is not recorded. The study page describes the design and shows code excerpts: re-implement from it, or ask the reviewer.\n\nQuestion: must PR 2 leave the Falkland-cell stall no worse than the current code on the test ladder?\n\nBackground (study, follow-up section E, last paragraph): with the kernel, one input (100 random countries, no premorph) stops with the Falkland Islands cell (target 6e-7) at 1.41 % against 0.08 % for the current code; the other cells and the mean are fine (mean 0.019 %). The kernel and shapely area curves of that cell agree and are smooth, so the cause is the solver (fit tolerance and stall rule on a cell with a window of 1e-3 in w). It appears in either code on other inputs. The seed and the country list of that input are not recorded in the study.\n\nOn yes: PR 2 is accepted only if, on the ladder inputs (the table in follow-up section C), the maximum area error of no cell is worse than the current code's on the same input, in particular on that 100-country input; look into the fit tolerance and stall rule of the single-cell fit before merging. Applies when PR 2 is built (D-1).\nOn no: PR 2 may leave the stall as it is; state it under \"Not covered\" in the PR.\nIf unanswered: do nothing."
+  },
+  {
+   "id": "T-1",
+   "kind": "task",
+   "recommended_only": false,
+   "thread": "voronoi-sphere",
+   "thread_title": "Voronoi cartogram on the sphere",
+   "title": "Review PR 382 (dual solve on the sphere, #376) and merge it.",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then say 'T-1 merge'.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "pr:382",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/382",
+    "label": "#382",
+    "state": "open",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #382, \"fix: Voronoi cells of tiny regions on the sphere reach their areas (#376)\", branch fix/voronoi-sphere-tiny-regions into main; it says \"Fixes #376\". Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-sphere-tiny-regions/ . CI and size are shown on this page (read at build time).\nWhat it does (PR body): solves the sphere cell areas as an ascent on the concave dual (Levenberg-Marquardt steps, one-cell fits for cells off their target, offsets bounded by 8) and shares the ascent code and acceptance rule with the flat solve in voronoi_cartogram/_dual.py. 177 countries with premorph: mean 0.004 % and max 0.22 % error against 178 % and 23 282 % before, no cell above 10 % (21 before).\nWhat to review: the report figures (world before/after, error against target size); flat results change slightly, within area_error_tol (GDP 0.6 % against 0.05 %, random outlines 0.95 % against 0.59 %, tolerance 1 %); run time about 30 s for 177 countries with premorph (accepted, decision in this thread); the \"Not covered\" list of the PR body.\nReproduce: from carto_flow.data import load_world; world = load_world(); world = world[world.pop_est > 0].reset_index(drop=True); create_voronoi_cartogram(world, weights=\"pop_est\", projection=\"sphere\", premorph=True).\nOn \"T-1 merge\": merge PR 382 (the merge method follows the history of the repository; not recorded here). Merging closes issue 376 through \"Fixes #376\". Afterwards: move T-1 to the decisions of this thread (status decided, date, by), and any work on issue 385 starts from origin/main (see D-1 to D-4). Do not merge anything else.\nIf unanswered: do nothing."
+  },
+  {
+   "id": "D-5",
+   "kind": "question",
+   "recommended_only": true,
+   "thread": "voronoi-sphere",
+   "thread_title": "Voronoi cartogram on the sphere",
+   "title": "Leave prescale_components as it is in PR 375 (not removed, not deprecated) and keep the tighter internal tolerance.",
+   "question": "Leave prescale_components as it is in PR 375 (not removed, not deprecated) and keep the tighter internal tolerance.",
+   "recommendation": "Leave prescale_components as it is in PR 375 (not removed, not deprecated) and keep the tighter internal tolerance.",
+   "default_if_unanswered": "",
+   "expect": "",
+   "reply": "",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-21",
+   "link": {
+    "ref": "pr:375",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/375",
+    "label": "#375",
+    "state": "merged",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/",
+   "stale": false,
+   "brief": "prescale_components no longer matters for the areas of the final fit (PR 375, which states it is neither removed nor deprecated). Tolerance: not recorded in the PR or the report."
+  }
+ ],
+ "threads": [
+  {
+   "slug": "code-audit",
+   "title": "Code audit before 3.0.0",
+   "status": "open",
+   "status_label": "Open",
+   "components": [
+    "release",
+    "geo-utils"
+   ],
+   "open": [],
+   "stale": false
+  },
+  {
+   "slug": "docs-audit",
+   "title": "Documentation audit before 3.0.0",
+   "status": "open",
+   "status_label": "Open",
+   "components": [
+    "docs",
+    "release"
+   ],
+   "open": [],
+   "stale": false
+  },
+  {
+   "slug": "flow-sphere-defects",
+   "title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "status": "open",
+   "status_label": "Open",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "open": [],
+   "stale": false
+  },
+  {
+   "slug": "rectangles",
+   "title": "Rectangles in the centroid and packing layouts",
+   "status": "done",
+   "status_label": "Done",
+   "components": [
+    "symbol-centroid",
+    "symbol-packing"
+   ],
+   "open": [],
+   "stale": false
+  },
+  {
+   "slug": "rectangles-followups",
+   "title": "Rectangles: ellipses and the sphere",
+   "status": "open",
+   "status_label": "Open",
+   "components": [
+    "symbol-centroid",
+    "symbol-packing",
+    "sphere"
+   ],
+   "open": [],
+   "stale": false
+  },
+  {
+   "slug": "release-3-0-0",
+   "title": "Release 3.0.0: remaining steps",
+   "status": "open",
+   "status_label": "Open",
+   "components": [
+    "release",
+    "tooling"
+   ],
+   "open": [],
+   "stale": true
+  },
+  {
+   "slug": "sphere-tiles",
+   "title": "Tile layout on the sphere",
+   "status": "waiting",
+   "status_label": "Waiting for you",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "open": [
+    "T-2",
+    "T-3"
+   ],
+   "stale": false
+  },
+  {
+   "slug": "test-audit",
+   "title": "Test audit before 3.0.0",
+   "status": "open",
+   "status_label": "Open",
+   "components": [
+    "release"
+   ],
+   "open": [],
+   "stale": false
+  },
+  {
+   "slug": "voronoi-sphere",
+   "title": "Voronoi cartogram on the sphere",
+   "status": "waiting",
+   "status_label": "Waiting for you",
+   "components": [
+    "voronoi",
+    "sphere"
+   ],
+   "open": [
+    "D-1",
+    "D-2",
+    "D-3",
+    "D-4",
+    "T-1"
+   ],
+   "stale": false
+  }
+ ]
+}
