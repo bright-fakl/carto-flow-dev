@@ -98,6 +98,24 @@ It does not fetch or pull on its own more often than `syncMinutes`, does not run
 a running session), does not retry a failed sync by itself, and does not rebuild anything locally: a pull that changes `scripts/`
 or `threads/` makes `sync.py` rebuild the pages and commit them ("Rebuild thread pages after pull") only if they changed.
 
+## Issues tab
+
+The header has two buttons, `Decisions (N)` and `Issues (M)`; the selected one is bold and the choice is kept for the session.
+The Decisions tab is the list above. The Issues tab lists the open issues of `pending.json` (`issues`), grouped by component
+and ordered in progress, has a PR, tracked, untracked (oldest first in a state). A row has the number (a link), title, labels,
+state, age, the thread and PR links, and who claimed it. Buttons:
+
+- `Start` needs a second press (`Confirm start`; it lapses after 10 s, or when another issue, `Discuss` or a tab is chosen).
+  The second press runs `scripts/issues.py --start N reviewer` and, after the 5 s debounce shared by several starts, submits one
+  fixed message to the session (`Start work on issue N: ...`, only the number). If the message is refused, `Tell again` appears; the claim
+  stays and `Release` takes it back.
+- `Discuss` fills the prompt box with a fixed prompt about the issue number (no issue text). `Release` runs `--release N`.
+- `New issue` fills the prompt box (does not submit) with the starter for a discussion with an agent, which creates the issue
+  only after the reviewer confirmed the draft (`scripts/issues.py new ... --yes`). `Quick add`: a title and a one-line body, then
+  the draft that the command prints without `--yes`, then `Create` (runs it with `--yes`) or `Cancel`. It has no component choice.
+- Findings about issues (an open PR but no thread, untracked for more than 30 days) are listed on this tab and counted on its
+  button; they also stay in the Needs attention list of the Decisions tab.
+
 ## Syncing with the repository
 
 Several agents may record answers in separate checkouts, so the pane keeps its checkout current:

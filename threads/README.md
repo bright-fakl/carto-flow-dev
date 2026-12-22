@@ -216,6 +216,35 @@ An approval is the state between the answer and the action:
 By hand the same edit is: change `[[pending]]` to `[[decisions]]`, replace `asked` by `date`, set `status`, `by`,
 `text` and `reason`. The build flags a pending entry whose PR or issue is already closed or merged.
 
+## Open issues (the Issues tab)
+
+`pending.json` has `issues`: every OPEN issue of the main repository, from the one GraphQL call of the build (number, title,
+labels, creation date; never the body; stale cache data is used when GitHub is unreachable). Each row has `state`
+(`in-progress`: claimed; `has-pr`: an open PR closes it or is a child of its thread item; `tracked`: a thread item;
+`untracked`: in no thread), `component` (the thread's first component, else a label that names a component, else `other`),
+`thread`, `pr`, `claim` and `age_days`. Issues in `EXCLUDED_ISSUES` (`build_threads.py`) appear nowhere: not in
+`pending.json`, the pages, the pane or the commands. Needs attention lists an issue with an open PR but no thread item, and
+an untracked issue older than 30 days (`UNTRACKED_WARN_DAYS`).
+
+Claims are `[[claims]]` blocks in `threads/issues.toml` (one file for tracked and untracked issues; written whole by
+`scripts/issues.py`): `issue`, `state` (`in-progress` or `done`), `by`, `since`, `what`. All commands are idempotent and take
+`--root --offline --no-commit --push --assistant`:
+
+```
+python3 scripts/issues.py --start 391 "name"     # claim (refused when someone else holds it, unless --force)
+python3 scripts/issues.py --release 391          # give the claim back
+python3 scripts/issues.py --done 391 "what"      # record the work as done
+python3 scripts/issues.py new "Title" --body "text" [--body-file F] [--thread slug | new:slug --component c] [--label x] [--start]
+python3 scripts/issues.py new ... --yes          # without --yes only the draft is printed and nothing is created
+```
+
+`new` creates the issue with `gh issue create -R bright-fakl/carto-flow` only with `--yes`, adds `issue = N` as an item to
+the thread (`new:<slug>` writes a thread skeleton whose TODO lines are to be filled in) and records the claim with
+`--start`. It refuses an empty title or body, a local path, an e-mail address and the excluded issue or its study. The flow
+for a new issue: discuss it with an agent, which shows the draft in chat; after the reviewer confirms, the agent runs the
+command with `--yes`. In the pane, `New issue` fills the prompt box with that starter; `Quick add` takes a title and a
+one-line body, shows the draft the command prints, and `Create` runs it with `--yes`.
+
 ## Picking this up cold
 
 Every thread with open work has a `[cold]` table; the page shows it as "Picking this up cold", with the derived

@@ -64,6 +64,21 @@ export type Approval = {
   thread_url: string
 }
 
+export type Issue = {
+  number: number
+  title: string
+  labels: string[]
+  created: string
+  url: string
+  thread: string
+  thread_url: string
+  component: string
+  state: 'in-progress' | 'has-pr' | 'tracked' | 'untracked'
+  pr: number | null
+  claim: { state: string; by: string; since: string; what: string } | null
+  age_days: number
+}
+
 export type Attention = { id: string; thread: string; text: string; fix: string }
 
 export type Pending = {
@@ -73,6 +88,7 @@ export type Pending = {
   acted?: string[]
   acted_text?: Record<string, string>
   attention?: Attention[]
+  issues?: Issue[]
   threads: ThreadRow[]
 }
 
@@ -103,6 +119,9 @@ declare module 'claude-code' {
       refreshedAt: Shaped<string>
       syncedAt: Shaped<string>
       paused: Shaped<boolean>
+      tab: Shaped<'decisions' | 'issues'>
+      confirming: Shaped<number>
+      quick: Shaped<{ isOpen: boolean; preview: string; argv: string[] }>
     }
   }
 }

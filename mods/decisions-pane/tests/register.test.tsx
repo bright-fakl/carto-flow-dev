@@ -7,13 +7,18 @@ import {
   approvalsPrompt,
   canUndo,
   cleanComment,
+  discussIssuePrompt,
   headerText,
+  issueGroups,
+  NEW_ISSUE_PROMPT,
   nextStep,
   parseAnswered,
   parseBrief,
   segments,
+  startPrompt,
+  tabCounts,
 } from '../hooks/register'
-import type { Approval, Item, Pending } from '../types'
+import type { Approval, Issue, Item, Pending } from '../types'
 
 const OPTIONS = { repoPath: '/data/dev', projectPaths: 'carto-flow' }
 const PROJECT_CWD = '/work/user/carto-flow/src'
@@ -97,6 +102,8 @@ const engine = (
     json: string | null
     exit: number
     stderr: string
+    /** Output of a command of answer.py or issues.py. */
+    stdout?: string
     /** Answers of git calls by their arguments; unlisted ones exit 1, except fetch. */
     git?: Record<string, { exitCode: number; stdout?: string; stderr?: string }>
     /** Called on every file read, to show what the order of calls was. */
@@ -144,7 +151,7 @@ const engine = (
     if (e.argv.includes('scripts/answer.py')) {
       await state.gate
     }
-    const isAnswer = e.argv.includes('scripts/answer.py')
+    const isAnswer = e.argv.includes('scripts/answer.py') || e.argv.includes('scripts/issues.py')
     if (e.argv[0] === 'git' || e.argv.includes('scripts/sync.py')) {
       const known = state.git?.[e.argv[0] === 'git' ? e.argv.slice(1).join(' ') : 'sync.py']
       const out = known ?? { exitCode: e.argv[1] === 'fetch' ? 0 : 1 }
@@ -163,7 +170,7 @@ const engine = (
     return {
       value: {
         exitCode: isAnswer ? state.exit : 1,
-        stdout: '',
+        stdout: isAnswer ? (state.stdout ?? '') : '',
         stderr: isAnswer ? state.stderr : '',
         isStdoutTruncated: false,
         isStderrTruncated: false,
@@ -1372,5 +1379,216 @@ test('a task closed by GitHub shows "acted: PR 5 merged" and no Undo', { options
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(await ui.find({ type: 'Text', text: /acted: PR 5 merged/ })).toBeDefined()
   expect(await ui.find({ key: 'undo:T-7' })).toBeUndefined()
+  await ui.unmount()
+})
+
+const issue = (fields: Partial<Issue>): Issue => ({
+  number: 10,
+  title: 'Slow kernel',
+  labels: ['performance'],
+  created: '2026-12-01',
+  url: 'https://github.com/bright-fakl/carto-flow/issues/10',
+  thread: '',
+  thread_url: '',
+  component: 'flow',
+  state: 'untracked',
+  pr: null,
+  claim: null,
+  age_days: 20,
+  ...fields,
+})
+
+const ISSUES = [
+  issue({ number: 10, state: 'untracked', age_days: 40 }),
+  issue({ number: 11, title: 'Tracked one', state: 'tracked', thread: 'demo', thread_url: 'https://example.invalid/t/', age_days: 5 }),
+  issue({ number: 12, title: 'Has a PR', state: 'has-pr', pr: 50, component: 'sphere', age_days: 9 }),
+  issue({
+    number: 13,
+    title: 'Claimed one',
+    state: 'in-progress',
+    claim: { state: 'in-progress', by: 'ann', since: '2026-12-22T09:00:00Z', what: '' },
+    age_days: 2,
+  }),
+]
+
+const withIssues = (list: Issue[], attention: Pending['attention'] = []): Pending => ({
+  ...pending([D1]),
+  issues: list,
+  attention,
+})
+
+test('issueGroups: component groups ordered in-progress, has-pr, tracked, untracked; oldest first in a state', () => {
+  const groups = issueGroups([...ISSUES, issue({ number: 14, state: 'untracked', age_days: 90 })])
+  expect(groups.map(g => g.name)).toEqual(['flow', 'sphere'])
+  expect(groups[0]?.items.map(one => one.number)).toEqual([13, 11, 14, 10])
+})
+
+test('tabCounts counts open items, issues and the findings about issues', () => {
+  const attention = [
+    { id: 'issue:10', thread: '', text: 'issue #10 has been in no thread for 40 days', fix: 'x' },
+    { id: 'T-1', thread: 't', text: 'other', fix: 'y' },
+  ]
+  expect(tabCounts(withIssues(ISSUES, attention))).toEqual({ decisions: 1, issues: 4, issueAttention: 1 })
+  expect(tabCounts(null)).toEqual({ decisions: 0, issues: 0, issueAttention: 0 })
+})
+
+test('the start and discuss messages hold only numbers and fixed text', () => {
+  expect(startPrompt([7])).toBe(
+    'Start work on issue 7: read the issue and its thread; if it has no thread, add it to one (or start one); ' +
+      'if the approach is unclear, put it as one question D-n and wait; otherwise start. Record progress with answer.py/issues.py.',
+  )
+  expect(startPrompt([7, 9, 7, -1, 1.5])).toContain('issues 7, 9')
+  expect(discussIssuePrompt(7)).toContain('issue 7')
+  expect(NEW_ISSUE_PROMPT).toContain('python3 scripts/issues.py new ... --yes')
+})
+
+test('tabs: Decisions is the default, Issues lists rows grouped by component with the right buttons', { options: OPTIONS }, async ($, on) => {
+  engine(on, { json: JSON.stringify(withIssues(ISSUES)), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'tab:decisions' })).toBeDefined()
+  expect(await ui.find({ key: 'tab:issues' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Build the kernel/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Slow kernel/ })).toBeUndefined()
+
+  await ui.press({ key: 'tab:issues' })
+  expect(await ui.find({ type: 'Text', text: /Build the kernel/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /flow \(3 open\)/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /sphere \(1 open\)/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /claimed by ann/ })).toBeDefined()
+  expect(await ui.find({ key: 'start:10' })).toBeDefined()
+  expect(await ui.find({ key: 'discussissue:10' })).toBeDefined()
+  expect(await ui.find({ key: 'release:10' })).toBeUndefined()
+  expect(await ui.find({ key: 'start:13' })).toBeUndefined() // claimed: Release instead of Start
+  expect(await ui.find({ key: 'release:13' })).toBeDefined()
+  expect(await ui.find({ key: 'newissue' })).toBeDefined()
+
+  await ui.press({ key: 'tab:decisions' })
+  expect(await ui.find({ type: 'Text', text: /Build the kernel/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('Start needs a second press, claims the issue and sends one fixed message after five seconds', { options: OPTIONS }, async ($, on) => {
+  const state = { json: JSON.stringify(withIssues(ISSUES)), exit: 0, stderr: '' }
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+
+  await ui.press({ key: 'start:10' })
+  expect(seen.ran.some(argv => argv.includes('scripts/issues.py'))).toBe(false)
+  expect(await ui.find({ key: 'start:10', text: /Confirm start/ })).toBeDefined()
+
+  await ui.press({ key: 'start:10' })
+  expect(seen.ran).toContainEqual(['python3', 'scripts/issues.py', '--root', '/data/dev', '--start', '10', 'reviewer'])
+  expect(seen.submitted).toEqual([])
+  await seen.clock.advance(5000)
+  expect(seen.submitted).toEqual([startPrompt([10])])
+  expect(seen.submitted[0]).not.toContain('Slow kernel')
+  await ui.unmount()
+})
+
+test('the Start question lapses after ten seconds and another click resets it', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, { json: JSON.stringify(withIssues(ISSUES)), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  await ui.press({ key: 'start:10' })
+  await seen.clock.advance(10000)
+  expect(await ui.find({ key: 'start:10', text: /Confirm start/ })).toBeUndefined()
+  await ui.press({ key: 'start:10' })
+  await ui.press({ key: 'start:11' })
+  expect(await ui.find({ key: 'start:10', text: /Confirm start/ })).toBeUndefined()
+  expect(await ui.find({ key: 'start:11', text: /Confirm start/ })).toBeDefined()
+  await ui.press({ key: 'tab:decisions' })
+  await ui.press({ key: 'tab:issues' })
+  expect(await ui.find({ key: 'start:11', text: /Confirm start/ })).toBeUndefined()
+  expect(seen.ran.some(argv => argv.includes('scripts/issues.py'))).toBe(false)
+  await ui.unmount()
+})
+
+test('a failed claim shows the error with its next step and sends nothing; a refused message offers Tell again', { options: OPTIONS }, async ($, on) => {
+  const state = { json: JSON.stringify(withIssues(ISSUES)), exit: 1, stderr: 'error: issue 10 is claimed by bob' }
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  await ui.press({ key: 'start:10' })
+  await ui.press({ key: 'start:10' })
+  expect(await ui.find({ type: 'Text', text: /claimed by bob/ })).toBeDefined()
+  await seen.clock.advance(6000)
+  expect(seen.submitted).toEqual([])
+  await ui.unmount()
+})
+
+test('a start message the session refuses leaves the claim and offers Tell again', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, { json: JSON.stringify(withIssues(ISSUES)), exit: 0, stderr: '', submit: 'drop' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  await ui.press({ key: 'start:10' })
+  await ui.press({ key: 'start:10' })
+  await seen.clock.advance(5000)
+  expect(await ui.find({ type: 'Text', text: /start message was not delivered/ })).toBeDefined()
+  await ui.press({ key: 'tellissues' })
+  expect(seen.submitted).toHaveLength(2)
+  await ui.unmount()
+})
+
+test('Release runs issues.py --release; Discuss and New issue fill the box without submitting', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, { json: JSON.stringify(withIssues(ISSUES)), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  await ui.press({ key: 'release:13' })
+  expect(seen.ran).toContainEqual(['python3', 'scripts/issues.py', '--root', '/data/dev', '--release', '13'])
+  await ui.press({ key: 'discussissue:10' })
+  expect(seen.filled.at(-1)).toBe(discussIssuePrompt(10))
+  await ui.press({ key: 'newissue' })
+  expect(seen.filled.at(-1)).toBe(NEW_ISSUE_PROMPT)
+  await seen.clock.advance(10000)
+  expect(seen.submitted).toEqual([])
+  await ui.unmount()
+})
+
+test('Quick add shows the draft without --yes and creates only after Create', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, { json: JSON.stringify(withIssues(ISSUES)), exit: 0, stderr: '', stdout: 'Title: New thing\nNothing was created.' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  await ui.press({ key: 'quickadd' })
+  await ui.input({ key: 'quick:title', text: 'New thing' })
+  await ui.input({ key: 'quick:body', text: 'It should work.' })
+  const preview = ['python3', 'scripts/issues.py', '--root', '/data/dev', 'new', '--title=New thing', '--body=It should work.']
+  expect(seen.ran).toContainEqual(preview)
+  expect(seen.ran.some(argv => argv.includes('--yes'))).toBe(false)
+  expect(await ui.find({ type: 'Text', text: /Nothing was created/ })).toBeDefined()
+  await ui.press({ key: 'quick:create' })
+  expect(seen.ran).toContainEqual([...preview, '--yes'])
+  await ui.unmount()
+})
+
+test('Cancel in Quick add drops the draft and runs nothing more', { options: OPTIONS }, async ($, on) => {
+  const seen = engine(on, { json: JSON.stringify(withIssues(ISSUES)), exit: 0, stderr: '', stdout: 'Title: T' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'tab:issues' })
+  await ui.press({ key: 'quickadd' })
+  await ui.input({ key: 'quick:title', text: 'T' })
+  await ui.input({ key: 'quick:body', text: 'B' })
+  await ui.press({ key: 'quick:cancel' })
+  expect(await ui.find({ key: 'quick:create' })).toBeUndefined()
+  expect(seen.ran.some(argv => argv.includes('--yes'))).toBe(false)
+  await ui.unmount()
+})
+
+test('findings about issues show on the Issues tab', { options: OPTIONS }, async ($, on) => {
+  const attention = [{ id: 'issue:10', thread: '', text: 'issue #10 has been in no thread for 40 days', fix: 'add it' }]
+  engine(on, { json: JSON.stringify(withIssues(ISSUES, attention)), exit: 0, stderr: '' })
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'tab:issues', text: /1 need attention/ })).toBeDefined()
+  await ui.press({ key: 'tab:issues' })
+  expect(await ui.find({ type: 'Text', text: /no thread for 40 days/ })).toBeDefined()
   await ui.unmount()
 })

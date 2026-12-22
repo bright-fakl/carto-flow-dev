@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { Answered, Approval, Item, Outcome, Pending } from '../types'
+import type { Answered, Approval, Issue, Item, Outcome, Pending } from '../types'
 
 const PANE = 'carto-decisions'
 const RULES =
@@ -52,6 +52,18 @@ const syncedAt = atom({ plugin: 'carto-decisions', key: 'syncedAt' } as const, '
 const paused = atom({ plugin: 'carto-decisions', key: 'paused' } as const, false, {
   shape: 'paused-1',
 })
+
+const tab = atom({ plugin: 'carto-decisions', key: 'tab' } as const, 'decisions', {
+  shape: 'tab-1',
+})
+const confirming = atom({ plugin: 'carto-decisions', key: 'confirming' } as const, 0, {
+  shape: 'confirming-1',
+})
+const quick = atom(
+  { plugin: 'carto-decisions', key: 'quick' } as const,
+  { isOpen: false, preview: '', argv: [] },
+  { shape: 'quick-1' },
+)
 
 type Dollar = EngineInterface
 
@@ -269,6 +281,66 @@ export const discussPrompt = (one: Item): string =>
   ]
     .filter(Boolean)
     .join('\n')
+
+/** The issue states in the order of the Issues tab. */
+export const ISSUE_ORDER = ['in-progress', 'has-pr', 'tracked', 'untracked']
+
+/** The open issues grouped by component: in-progress, has-pr, tracked, untracked; within a state the oldest first. */
+export const issueGroups = (issues: Issue[]): { name: string; items: Issue[] }[] => {
+  const rank = (one: Issue) => ISSUE_ORDER.indexOf(one.state)
+  const sorted = [...issues].sort(
+    (a, b) => rank(a) - rank(b) || b.age_days - a.age_days || a.number - b.number,
+  )
+  const groups: { name: string; items: Issue[] }[] = []
+  for (const one of sorted) {
+    const name = one.component || 'other'
+    const group = groups.find(g => g.name === name)
+    if (group === undefined) {
+      groups.push({ name, items: [one] })
+    } else {
+      group.items.push(one)
+    }
+  }
+
+  return groups
+}
+
+/** The numbers of the Issues tab and the Decisions tab: open items, open issues, findings about issues. */
+export const tabCounts = (pending: Pending | null) => ({
+  decisions: pending?.items.length ?? 0,
+  issues: pending?.issues?.length ?? 0,
+  issueAttention: (pending?.attention ?? []).filter(one => one.id.startsWith('issue:')).length,
+})
+
+const issueNumbers = (numbers: number[]): number[] => [
+  ...new Set(numbers.filter(n => Number.isInteger(n) && n > 0)),
+]
+
+/** The fixed message that "Start" submits: only the issue numbers go into it, never issue text. */
+export const startPrompt = (numbers: number[]): string => {
+  const list = issueNumbers(numbers)
+  const one = list.length === 1
+
+  return (
+    `Start work on ${one ? `issue ${list[0]}` : `issues ${list.join(', ')} (one at a time)`}: ` +
+    `read the ${one ? 'issue' : 'issues'} and ${one ? 'its' : 'their'} thread; ` +
+    `if ${one ? 'it has' : 'one has'} no thread, add ${one ? 'it' : 'it'} to one (or start one); ` +
+    'if the approach is unclear, put it as one question D-n and wait; otherwise start. ' +
+    'Record progress with answer.py/issues.py.'
+  )
+}
+
+/** What "Discuss" puts in the prompt box for an issue: the number only. */
+export const discussIssuePrompt = (number: number): string =>
+  `Let's discuss issue ${number} of bright-fakl/carto-flow before any work starts. ` +
+  `Read it (gh issue view ${number} -R bright-fakl/carto-flow) and its thread in the threads checkout, ` +
+  'then ask me what is unclear. Do not start work; if we decide to, I press Start in the Decisions pane.'
+
+/** What "New issue" puts in the prompt box (not submitted). */
+export const NEW_ISSUE_PROMPT =
+  "I want to open a new issue. Let's discuss it first: ask me what you need to know, propose a title, " +
+  'description, component and thread, show me the draft, and only after I confirm create it with ' +
+  '`python3 scripts/issues.py new ... --yes` in carto-flow-dev.'
 
 const tail = (output: string): string => {
   const lines = output.trim().split('\n')
@@ -974,11 +1046,14 @@ const copyBrief = async ($: Dollar, one: Item, surface: string): Promise<void> =
   $.ui.toast(where === 'clipboard' ? `${one.id}: brief copied` : where === 'prompt' ? 'The brief is in the prompt box' : 'Could not copy the brief')
 }
 
-const discuss = async ($: Dollar, one: Item, surface: string): Promise<void> => {
-  const prompt = discussPrompt(one)
+const discuss = async ($: Dollar, one: Item, surface: string): Promise<void> =>
+  fillPrompt($, one.id, discussPrompt(one), surface)
+
+/** Puts a prompt in the box (not submitted); on the clipboard when there is no box. */
+const fillPrompt = async ($: Dollar, id: string, prompt: string, surface: string): Promise<void> => {
   const filled = await $.prompt.fill({ text: prompt, mode: 'replace' })
   if (filled.isFilled) {
-    await setOutcome($, one.id, {
+    await setOutcome($, id, {
       isError: false,
       text: 'The prompt is in the box: read it, then send.',
     })
@@ -989,7 +1064,7 @@ const discuss = async ($: Dollar, one: Item, surface: string): Promise<void> => 
     text: prompt,
     surface: surface as 'desktop',
   })
-  await setOutcome($, one.id, {
+  await setOutcome($, id, {
     isError: !copied.isCopied,
     text: copied.isCopied
       ? 'No prompt box here: the prompt is on the clipboard.'
@@ -1081,6 +1156,165 @@ export const tell = async ($: Dollar, list: Told[]): Promise<void> => {
   }
 }
 
+/** scripts/issues.py with the given arguments; false (and an error row under `id`) when it fails. */
+const issuesRun = async ($: Dollar, cfg: Config, id: string, label: string, args: string[]): Promise<string | null> => {
+  const argv = ['python3', 'scripts/issues.py', '--root', cfg.repo, ...(cfg.isOffline ? ['--offline'] : []), ...args]
+  try {
+    const ran = await $.process.run(argv, { cwd: cfg.repo, timeoutMs: 180000 })
+    if (ran.exitCode !== 0) {
+      await setOutcome(
+        $,
+        id,
+        failure(tail(ran.stderr || ran.stdout) || `scripts/issues.py exited with ${ran.exitCode}`, label, argv.join(' '), ran.stderr || ran.stdout),
+      )
+      await load($, cfg)
+
+      return null
+    }
+    await setOutcome($, id, null)
+
+    return ran.stdout
+  } catch (error) {
+    await setOutcome($, id, failure(`scripts/issues.py did not run: ${String(error)}`.slice(0, 600), label, argv.join(' ')))
+
+    return null
+  }
+}
+
+/** Issues whose Start message waits for the debounce, and the one timer that sends it. */
+const issueBox: { numbers: number[]; timer: Timer | null; failed: number[] } = { numbers: [], timer: null, failed: [] }
+let confirmTimer: Timer | null = null
+
+export const clearIssueBox = (): void => {
+  issueBox.timer?.cancel()
+  issueBox.timer = null
+  issueBox.numbers = []
+  confirmTimer?.cancel()
+  confirmTimer = null
+}
+
+const tellStartsRaw = async ($: Dollar, numbers: number[]): Promise<void> => {
+  const list = issueNumbers(numbers)
+  if (list.length === 0) {
+    return
+  }
+  const message = startPrompt(list)
+  let problem = ''
+  try {
+    const sent = await $.prompt.submit({ text: message })
+    if ('drop' in sent && typeof sent.drop === 'string') {
+      problem = `the session refused the message: ${sent.drop}`
+    }
+  } catch (error) {
+    problem = String(error).slice(0, 300)
+  }
+  issueBox.failed = problem === '' ? [] : list
+  await setOutcome(
+    $,
+    '_issues',
+    problem === ''
+      ? null
+      : failure(
+          `The start message was not delivered: ${problem}. The claim is recorded; press Tell again, or Release the issue.`,
+          'tell the session',
+          'prompt.submit',
+          `${problem}\n\n${message}`,
+        ),
+  )
+}
+
+const tellStarts = async ($: Dollar, numbers: number[]): Promise<void> => {
+  running += 1
+  try {
+    await tellStartsRaw($, numbers)
+  } finally {
+    running -= 1
+  }
+}
+
+/** Start: the claim is recorded first; the message follows after the debounce (several starts go as one). */
+const startIssue = async ($: Dollar, cfg: Config, one: Issue): Promise<void> => {
+  running += 1
+  try {
+    await update($, confirming, () => 0)
+    const out = await issuesRun($, cfg, `issue:${one.number}`, `start issue ${one.number}`, ['--start', String(one.number), 'reviewer'])
+    if (out === null) {
+      return
+    }
+    issueBox.numbers = [...issueBox.numbers.filter(n => n !== one.number), one.number]
+    issueBox.timer?.cancel()
+    issueBox.timer = $.clock.after(DEBOUNCE_MS, () => {
+      const list = issueBox.numbers
+      issueBox.numbers = []
+      issueBox.timer = null
+      void tellStarts($, list)
+    })
+    $.ui.toast(`Issue ${one.number}: claimed; the session is told in a moment`)
+    await load($, cfg)
+  } finally {
+    running -= 1
+  }
+}
+
+const releaseIssue = async ($: Dollar, cfg: Config, one: Issue): Promise<void> => {
+  running += 1
+  try {
+    if ((await issuesRun($, cfg, `issue:${one.number}`, `release issue ${one.number}`, ['--release', String(one.number)])) !== null) {
+      issueBox.numbers = issueBox.numbers.filter(n => n !== one.number)
+      $.ui.toast(`Issue ${one.number}: claim released`)
+      await load($, cfg)
+    }
+  } finally {
+    running -= 1
+  }
+}
+
+/** First press of Start asks for a second one; the question lapses after 10 seconds. */
+const askStart = async ($: Dollar, number: number): Promise<void> => {
+  confirmTimer?.cancel()
+  await update($, confirming, () => number)
+  confirmTimer = $.clock.after(10000, () => {
+    void update($, confirming, () => 0)
+  })
+}
+
+/** Quick add, step 1: the draft as issues.py prints it (nothing is created). */
+const quickPreview = async ($: Dollar, cfg: Config, bodyText: string): Promise<void> => {
+  running += 1
+  try {
+    const title = ((await read($, drafts))['quick:title'] ?? '').trim()
+    const body = bodyText.trim()
+    if (title === '' || body === '') {
+      await setOutcome($, '_quick', failure('Give a title and a one-line body.', 'preview the issue', 'issues.py new'))
+
+      return
+    }
+    const args = ['new', `--title=${title}`, `--body=${body}`]
+    const out = await issuesRun($, cfg, '_quick', 'preview the issue', args)
+    if (out !== null) {
+      await update($, quick, () => ({ isOpen: true, preview: out.trim(), argv: args }))
+    }
+  } finally {
+    running -= 1
+  }
+}
+
+/** Quick add, step 2: the same command with --yes. */
+const quickCreate = async ($: Dollar, cfg: Config, args: string[]): Promise<void> => {
+  running += 1
+  try {
+    const out = await issuesRun($, cfg, '_quick', 'create the issue', [...args, '--yes'])
+    if (out !== null) {
+      await update($, quick, () => ({ isOpen: false, preview: '', argv: [] }))
+      await update($, drafts, list => ({ ...list, 'quick:title': '', 'quick:body': '' }))
+      $.ui.toast(out.trim().split('\n')[0] || 'Issue created')
+      await load($, cfg)
+    }
+  } finally {
+    running -= 1
+  }
+}
+
 /** Refresh button: clears a pause, then syncs. */
 const refresh = async ($: Dollar, cfg: Config): Promise<void> => {
   await update($, paused, () => false)
@@ -1167,6 +1401,7 @@ export const register: Register = (on, options) => {
 
   on('session.end', async ($, e, next) => {
     clearOutbox()
+    clearIssueBox()
     stopTimers()
 
     return next(e)
@@ -1210,6 +1445,9 @@ export const register: Register = (on, options) => {
     const stamped = await read($, refreshedAt)
     const synced = await read($, syncedAt)
     const isPaused = await read($, paused)
+    const tabNow = await read($, tab)
+    const askStartFor = await read($, confirming)
+    const quickNow = await read($, quick)
 
     const toggle = (list: string[], id: string) =>
       list.includes(id) ? list.filter(x => x !== id) : [...list, id]
@@ -1476,6 +1714,150 @@ export const register: Register = (on, options) => {
 
     const groups = componentGroups(pending.items)
     const attentionList = pending.attention ?? []
+    const counted = tabCounts(pending)
+
+    const pick = (which: 'decisions' | 'issues') => {
+      confirmTimer?.cancel()
+      void update($, confirming, () => 0)
+
+      return update($, tab, () => which)
+    }
+
+    const tabs = (
+      <Box gap={1}>
+        <Button key="tab:decisions" label={`Decisions (${counted.decisions})`} onPress={() => pick('decisions')}>
+          {tabNow === 'decisions' ? <Text bold>{`Decisions (${counted.decisions})`}</Text> : <Text dimColor>{`Decisions (${counted.decisions})`}</Text>}
+        </Button>
+        <Button key="tab:issues" label={`Issues (${counted.issues})`} onPress={() => pick('issues')}>
+          {tabNow === 'issues' ? <Text bold>{`Issues (${counted.issues})`}</Text> : <Text dimColor>{`Issues (${counted.issues})`}</Text>}
+          {counted.issueAttention > 0 && <Text color="warning">{` ${counted.issueAttention} need attention`}</Text>}
+        </Button>
+      </Box>
+    )
+
+    const issueRow = (one: Issue) => {
+      const id = `issue:${one.number}`
+      const claim = one.claim
+      const isClaimed = claim !== null && (claim.state === 'in-progress' || claim.state === 'approved')
+      const tone = one.state === 'in-progress' ? 'success' : one.state === 'untracked' ? 'warning' : 'permission'
+
+      return (
+        <Box key={`issue:${one.number}`} flexDirection="column">
+          <Box gap={1}>
+            <Link href={one.url} label={`#${one.number}`} />
+            <Text bold>{one.title}</Text>
+          </Box>
+          <Box gap={1}>
+            <Text color={tone}>{one.state}</Text>
+            <Text dimColor>{`${one.age_days} d`}</Text>
+            {one.labels.length > 0 && <Text dimColor>{one.labels.join(', ')}</Text>}
+            {one.thread !== '' && <Link href={one.thread_url} label={`thread ${one.thread}`} />}
+            {one.pr !== null && <Link href={`https://github.com/bright-fakl/carto-flow/pull/${one.pr}`} label={`PR #${one.pr}`} />}
+            {isClaimed && <Text dimColor>{`claimed by ${claim.by}`}</Text>}
+          </Box>
+          {note(id)}
+          <Box gap={1}>
+            {!isClaimed && (
+              <Button
+                key={`start:${one.number}`}
+                label={askStartFor === one.number ? 'Confirm start' : 'Start'}
+                onPress={() => (askStartFor === one.number ? startIssue($, cfg, one) : askStart($, one.number))}
+              />
+            )}
+            <Button
+              key={`discussissue:${one.number}`}
+              label="Discuss"
+              onPress={press => fillPrompt($, id, discussIssuePrompt(one.number), press.surface)}
+            />
+            {isClaimed && (
+              <Button key={`release:${one.number}`} label="Release" dimColor onPress={() => releaseIssue($, cfg, one)} />
+            )}
+          </Box>
+        </Box>
+      )
+    }
+
+    const issuesBody = (
+      <Box flexDirection="column" gap={1}>
+        <Box gap={1}>
+          <Button
+            key="newissue"
+            label="New issue"
+            onPress={press => fillPrompt($, '_new', NEW_ISSUE_PROMPT, press.surface)}
+          />
+          <Button
+            key="quickadd"
+            label={quickNow.isOpen ? 'Close quick add' : 'Quick add'}
+            dimColor
+            onPress={() => update($, quick, q => ({ isOpen: !q.isOpen, preview: '', argv: [] }))}
+          />
+        </Box>
+        {note('_new')}
+        {quickNow.isOpen && (
+          <Box flexDirection="column">
+            <Input
+              key="quick:title"
+              label="Title:"
+              placeholder="one line"
+              value={draft['quick:title'] ?? ''}
+              submitLabel="keep"
+              onInput={value => update($, drafts, list => ({ ...list, 'quick:title': value }))}
+              onSubmit={value => update($, drafts, list => ({ ...list, 'quick:title': value }))}
+            />
+            <Input
+              key="quick:body"
+              label="Body:"
+              placeholder="one line; Enter shows the draft"
+              value={draft['quick:body'] ?? ''}
+              submitLabel="preview"
+              onInput={value => update($, drafts, list => ({ ...list, 'quick:body': value }))}
+              onSubmit={value => quickPreview($, cfg, value)}
+            />
+            {quickNow.preview !== '' && (
+              <Box flexDirection="column">
+                <Text>{quickNow.preview}</Text>
+                <Box gap={1}>
+                  <Button key="quick:create" label="Create" onPress={() => quickCreate($, cfg, quickNow.argv)} />
+                  <Button
+                    key="quick:cancel"
+                    label="Cancel"
+                    dimColor
+                    onPress={() => update($, quick, q => ({ ...q, preview: '', argv: [] }))}
+                  />
+                </Box>
+              </Box>
+            )}
+            {note('_quick')}
+          </Box>
+        )}
+        {results._issues !== undefined && (
+          <Box flexDirection="column">
+            {note('_issues')}
+            <Box gap={1}>
+              <Button key="tellissues" label="Tell again" onPress={() => tellStarts($, issueBox.failed)} />
+            </Box>
+          </Box>
+        )}
+        {attentionList.filter(one => one.id.startsWith('issue:')).map(one => (
+          <Box key={`issueattention:${one.id}`} flexDirection="column">
+            <Text color="warning">{one.text}</Text>
+            <Text dimColor>Fix: {one.fix}</Text>
+          </Box>
+        ))}
+        <Text dimColor>
+          Start claims the issue and tells the session (press twice). Discuss fills the prompt box.
+        </Text>
+        {(pending.issues ?? []).length === 0 && <Text dimColor>No open issues in the list.</Text>}
+        {issueGroups(pending.issues ?? []).map(group => (
+          <Box key={`issuegroup:${group.name}`} flexDirection="column" gap={1}>
+            <Text bold color="suggestion">
+              {group.name} ({group.items.length} open)
+            </Text>
+            {group.items.map(issueRow)}
+          </Box>
+        ))}
+      </Box>
+    )
 
     // One list: the answers that wait for an action or are not pushed, one row per id (see answerRows).
     const answerRows = answeredRows(pending, recorded)
@@ -1587,10 +1969,23 @@ export const register: Register = (on, options) => {
       )
     }
 
+    if (tabNow === 'issues') {
+      return (
+        <Box flexDirection="column" gap={1}>
+          {header}
+          {ageLine}
+          {tabs}
+          {pushRow}
+          {issuesBody}
+        </Box>
+      )
+    }
+
     return (
       <Box flexDirection="column" gap={1}>
         {header}
         {ageLine}
+        {tabs}
         {pushRow}
         {results._tell !== undefined && (
           <Box flexDirection="column">

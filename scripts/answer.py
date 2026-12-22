@@ -502,7 +502,7 @@ def stamp_now() -> str:
 
 def rebuild_and_commit(root: Path, args: argparse.Namespace, texts: dict[Path, str], msg: str, body: str = "") -> int:
     """Write ``texts``, rebuild (restoring the files when the build fails), commit the thread files and generated pages."""
-    originals = {p: p.read_text(encoding="utf-8") for p in texts}
+    originals = {p: (p.read_text(encoding="utf-8") if p.exists() else None) for p in texts}
     try:
         for path, text in texts.items():
             tomllib.loads(text)
@@ -515,7 +515,10 @@ def rebuild_and_commit(root: Path, args: argparse.Namespace, texts: dict[Path, s
             raise AnswerError("the build failed; nothing was changed:\n" + result.stderr.strip())
     except (AnswerError, tomllib.TOMLDecodeError) as exc:
         for path, text in originals.items():
-            path.write_text(text, encoding="utf-8")
+            if text is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_text(text, encoding="utf-8")
         print(f"error: {exc}", file=sys.stderr)
         return 1
     if args.no_commit:

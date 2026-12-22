@@ -79,6 +79,11 @@ DIGEST_WARN_TOKENS = 6000
 STALE_HOURS = 4  # an approved or in-progress item older than this is marked stale and sorted first
 OPEN_WARN_DAYS = 14  # an open question older than this is listed under needs attention
 APPROVAL_STATES = ("approved", "in-progress", "done")
+# issues that appear in no generated file, no pending.json and no pane (the build never reads their text)
+EXCLUDED_ISSUES = {92}
+UNTRACKED_WARN_DAYS = 30  # an open issue in no thread for longer than this is listed under needs attention
+CLAIM_STATES = ("approved", "in-progress", "done")
+CLAIMS_FILE = "issues.toml"
 SESSION = "from the working session"
 PAGES_URL = "https://bright-fakl.github.io/carto-flow-dev/"
 RULES_URL = "https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md"
@@ -408,6 +413,8 @@ def load_threads(root: Path) -> list[Thread]:
         items = []
         for entry in raw.get("items", []):
             kind = "pr" if "pr" in entry else "issue"
+            if kind == "issue" and entry.get("issue") in EXCLUDED_ISSUES and not entry.get("repo"):
+                continue
             items.append(
                 Item(
                     kind=kind,
@@ -469,12 +476,17 @@ _PR_FIELDS = """title state isDraft merged createdAt closedAt mergedAt updatedAt
 _ITEM_FIELDS = "__typename ... on Issue { title state createdAt closedAt updatedAt } ... on PullRequest { " + _PR_FIELDS + " }"
 
 
-def _graphql(owner: str, name: str, numbers: list[int], open_prs: bool) -> dict:
+def _graphql(owner: str, name: str, numbers: list[int], open_prs: bool, open_issues: bool = False) -> dict:
     parts = [f"n{n}: issueOrPullRequest(number: {n}) {{ {_ITEM_FIELDS} }}" for n in sorted(set(numbers))]
     if open_prs:
         parts.append(
             "openprs: pullRequests(states: OPEN, first: 60, orderBy:{field:CREATED_AT, direction:DESC}) "
-            "{ nodes { number " + _PR_FIELDS + " } }"
+            "{ nodes { number " + _PR_FIELDS + " closingIssuesReferences(first:5){nodes{number}} } }"
+        )
+    if open_issues:  # no bodies: they can contain anything
+        parts.append(
+            "openissues: issues(states: OPEN, first: 100, orderBy:{field:CREATED_AT, direction:DESC}) "
+            "{ nodes { number title createdAt url labels(first:8){nodes{name}} } }"
         )
     query = f'query {{ repository(owner: "{owner}", name: "{name}") {{ {" ".join(parts)} }} }}'
     proc = subprocess.run(  # noqa: S603
@@ -535,10 +547,15 @@ def fetch_github(threads: list[Thread], extra: list[int] | None = None) -> dict:
     out: dict = {}
     for repo, numbers in wanted.items():
         owner, name = repo.split("/")
-        data = _graphql(owner, name, numbers, open_prs=(repo == DEFAULT_REPO))
+        data = _graphql(owner, name, numbers, open_prs=(repo == DEFAULT_REPO), open_issues=(repo == DEFAULT_REPO))
         out[repo] = {
             "items": {k[1:]: v for k, v in data.items() if re.fullmatch(r"n\d+", k) and v},
             "open_prs": (data.get("openprs") or {}).get("nodes", []),
+            "open_issues": [
+                {**n, "labels": [x["name"] for x in (n.get("labels") or {}).get("nodes", [])]}
+                for n in (data.get("openissues") or {}).get("nodes", [])
+                if n.get("number") not in EXCLUDED_ISSUES
+            ],
         }
     return out
 
@@ -547,6 +564,92 @@ def attach_github(threads: list[Thread], gh: dict) -> None:
     for t in threads:
         for i in t.items:
             i.gh = gh.get(i.repo, {}).get("items", {}).get(str(i.number), {})
+
+
+def load_claims(root: Path) -> dict[int, dict]:
+    """``threads/issues.toml``: one ``[[claims]]`` block per issue (``issue``, ``state``, ``by``, ``since``, ``what``)."""
+    path = root / "threads" / CLAIMS_FILE
+    if not path.exists():
+        return {}
+    try:
+        raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return {}
+    return {
+        int(c["issue"]): {k: str(c.get(k, "")) for k in ("state", "by", "since", "what")}
+        for c in raw.get("claims", [])
+        if isinstance(c.get("issue"), int) and c.get("state") in CLAIM_STATES and c["issue"] not in EXCLUDED_ISSUES
+    }
+
+
+def issue_rows(ctx: "Ctx") -> list[dict]:
+    """The open issues of the main repository for the pane: no bodies, issues of EXCLUDED_ISSUES left out.
+
+    state: in-progress (claimed), has-pr (an open PR closes it or is a child of its thread item), tracked (a thread item),
+    untracked (in no thread)."""
+    repo = ctx.gh.get(DEFAULT_REPO, {})
+    prs = {}  # issue number -> open PR number
+    for n in repo.get("open_prs", []):
+        for ref in ((n.get("closingIssuesReferences") or {}).get("nodes") or []):
+            prs.setdefault(ref.get("number"), n.get("number"))
+    owner: dict[int, Thread] = {}
+    for t in ctx.threads:
+        for i in t.items:
+            if i.kind == "issue" and i.repo == DEFAULT_REPO:
+                owner.setdefault(i.number, t)
+                for c in t.items:
+                    if c.kind == "pr" and c.parent == i.key and c.is_open and c.repo == DEFAULT_REPO:
+                        prs.setdefault(i.number, c.number)
+    rows = []
+    for n in repo.get("open_issues", []):
+        num = n.get("number")
+        if not isinstance(num, int) or num in EXCLUDED_ISSUES:
+            continue
+        t = owner.get(num)
+        claim = ctx.claims.get(num)
+        labels = [str(x) for x in n.get("labels", [])]
+        if claim and claim["state"] in {"approved", "in-progress"}:
+            state = "in-progress"
+        elif prs.get(num):
+            state = "has-pr"
+        elif t is not None:
+            state = "tracked"
+        else:
+            state = "untracked"
+        created = parse_stamp(n.get("createdAt", ""))
+        comp = (t.components[0] if t is not None and t.components else "") or next((x for x in labels if x in COMPONENTS), "") or "other"
+        rows.append(
+            {
+                "number": num,
+                "title": str(n.get("title", "")),
+                "labels": labels,
+                "created": created.strftime("%Y-%m-%d") if created else "",
+                "url": f"https://github.com/{DEFAULT_REPO}/issues/{num}",
+                "thread": t.slug if t is not None else "",
+                "thread_url": f"{PAGES_URL}threads/{t.slug}/" if t is not None else "",
+                "component": comp,
+                "state": state,
+                "pr": prs.get(num),
+                "claim": claim,
+                "age_days": max(0, (ctx.now - created).days) if created else 0,
+            }
+        )
+    order = {"in-progress": 0, "has-pr": 1, "tracked": 2, "untracked": 3}
+    rows.sort(key=lambda r: (order[r["state"]], -r["age_days"], r["number"]))
+    return rows
+
+
+def issue_attention(ctx: "Ctx") -> list[dict]:
+    """An open issue with an open PR but no thread item; an issue in no thread for more than UNTRACKED_WARN_DAYS."""
+    out = []
+    for r in issue_rows(ctx):
+        n = r["number"]
+        fix = f"add `issue = {n}` to an [[items]] entry of a thread file under threads/ (or start a thread with scripts/issues.py new --thread new:<slug>)"
+        if r["pr"] and not r["thread"]:
+            out.append({"id": f"issue:{n}", "thread": "", "text": f"issue #{n} has an open PR (#{r['pr']}) but is in no thread", "fix": fix})
+        elif not r["thread"] and r["age_days"] > UNTRACKED_WARN_DAYS:
+            out.append({"id": f"issue:{n}", "thread": "", "text": f"issue #{n} has been in no thread for {r['age_days']} days", "fix": fix})
+    return out
 
 
 def pr_ci(data: dict) -> str:
@@ -878,6 +981,7 @@ class Ctx:
         self.tz = tz
         self.now = now
         self.root = root
+        self.claims = load_claims(root)
         self.hygiene = scan_reports(root)
 
     def tag_linked(self, slug: str) -> bool:
@@ -1354,7 +1458,7 @@ def approved_all(ctx: Ctx) -> list[dict]:
 
 
 def attention_all(ctx: Ctx) -> list[dict]:
-    return attention(ctx.threads, ctx.now)
+    return attention(ctx.threads, ctx.now) + issue_attention(ctx)
 
 
 STATE_LABEL = {"approved": "approved, waiting", "in-progress": "in progress"}
@@ -1619,6 +1723,7 @@ def build_pending_json(ctx: Ctx) -> dict:
             **{str(c["id"]): f"PR {c['by_github'].number} merged" for t in ctx.threads for c in t.closed if c.get("id") and "by_github" in c},
         },
         "attention": attention_all(ctx),
+        "issues": issue_rows(ctx),
         "threads": threads,
     }
 
@@ -2247,7 +2352,7 @@ def render_all(ctx: Ctx) -> dict[str, str]:
 
 def comparable_pending(data: dict) -> dict:
     """pending.json without what changes with the clock alone: the date and the ages of the approved items."""
-    out = {k: v for k, v in data.items() if k not in {"generated", "attention"}}
+    out = {k: v for k, v in data.items() if k not in {"generated", "attention", "issues"}}
     out["approved"] = [{k: v for k, v in a.items() if k not in {"age_hours", "stale", "problem", "missing"}} for a in data.get("approved", [])]
     return out
 

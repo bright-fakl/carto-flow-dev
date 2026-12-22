@@ -88,6 +88,11 @@ A thread (`threads/<slug>/thread.toml`) groups the issues, PRs and reports of on
   skeleton; replace every TODO line of the brief (repositories, PR, what it does, what to check, CI, what follows the merge).
   The build lists an open PR without a review task under Needs attention, and warns while the brief still says TODO. A PR
   that needs no review task has `ignore = true` on its `[[items]]` entry.
+- Issues: agents never create an issue without first showing the reviewer the draft (title, body, labels, thread) in chat and
+  getting a confirmation. They use `python3 scripts/issues.py new ...` (without `--yes` it only prints the draft; run it with
+  `--yes` after the confirmation) so that the issue is added to a thread, and never put local paths, e-mail addresses or the
+  excluded issue (see `EXCLUDED_ISSUES`) into the text. Work on an issue is claimed with `scripts/issues.py --start N "name"`
+  and recorded with `--done N "what"`; an issue with an open PR belongs in a thread.
 - The reviewer answers with the id: `D-3 yes`, `D-3 no, <comment>`, `T-2 merge`, in any chat or session. Whoever
   receives the answer carries out the brief and records it with `python3 scripts/answer.py D-3 yes "comment"` in this
   repository (see `threads/README.md`): a question moves from `[[pending]]` to `[[decisions]]` with the same id, a date,
