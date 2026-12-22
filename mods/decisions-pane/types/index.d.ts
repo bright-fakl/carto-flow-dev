@@ -8,6 +8,7 @@ export type Item = {
   components: string[]
   unblocks: number
   refs?: Record<string, string>
+  pr?: string
   unblocks_ids?: { id: string; title: string; direct: boolean; thread?: boolean }[]
   waits: string[]
   recommended_only: boolean
@@ -41,7 +42,37 @@ export type ThreadRow = {
   stale: boolean
 }
 
-export type Pending = { generated: string; items: Item[]; threads: ThreadRow[] }
+export type Approval = {
+  id: string
+  kind: 'question' | 'task'
+  thread: string
+  thread_title: string
+  title: string
+  verdict: string
+  comment: string
+  approved: string
+  state: 'approved' | 'in-progress'
+  started_by: string
+  action: string
+  missing: string
+  problem: string
+  note: string
+  acted_what: string
+  stale: boolean
+  age_hours: number
+  link: { ref: string; url: string; label: string; state: string } | Record<string, never>
+  thread_url: string
+}
+
+export type Attention = { id: string; thread: string; text: string; fix: string }
+
+export type Pending = {
+  generated: string
+  items: Item[]
+  approved?: Approval[]
+  attention?: Attention[]
+  threads: ThreadRow[]
+}
 
 export type Answered = { id: string; verdict: string; text: string }
 

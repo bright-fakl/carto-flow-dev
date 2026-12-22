@@ -15,6 +15,11 @@ decision log, and one page per thread. Stdlib only (Python 3.11+ for ``tomllib``
 Usage:
     python3 scripts/build_threads.py --root .              # reads GitHub through `gh`
     python3 scripts/build_threads.py --root . --offline    # reads threads/.gh-cache.json
+    python3 scripts/build_threads.py --root . --check      # writes nothing; lists what needs attention, exit 1 if any
+
+An answer means "approved", not "done": an answered item that needs an action stays listed as "approved, waiting for
+action" (``[[approvals]]`` in the thread file) until it is acted. A task whose pull request is merged on GitHub closes by
+itself (derived at build time, nothing is written). ``THREADS_NOW`` (ISO time) replaces the clock, for tests.
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
 import subprocess
 import sys
@@ -70,6 +76,9 @@ CACHE_NAME = ".gh-cache.json"
 ID_RE = re.compile(r"^([DT])-(\d+)$")
 DECISION_STATUS = ("decided", "recommended", "rejected")
 DIGEST_WARN_TOKENS = 6000
+STALE_HOURS = 4  # an approved or in-progress item older than this is marked stale and sorted first
+OPEN_WARN_DAYS = 14  # an open question older than this is listed under needs attention
+APPROVAL_STATES = ("approved", "in-progress", "done")
 SESSION = "from the working session"
 PAGES_URL = "https://bright-fakl.github.io/carto-flow-dev/"
 RULES_URL = "https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md"
@@ -157,7 +166,9 @@ h3.grp .n{font-size:.8rem;font-weight:600;color:var(--mut)}
 .item .ih{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .item .ih .meta{margin-left:auto;font-size:.82rem;color:var(--mut)}
 .kind{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--kc,var(--dec))}
-.kind.decision{color:var(--dec)}.kind.task{color:var(--tsk)}.kind.rec{color:var(--wait)}
+.kind.decision{color:var(--dec)}.kind.task{color:var(--tsk)}.kind.rec{color:var(--wait)}.kind.appr{color:var(--rev)}
+.item.appr{--kc:var(--rev)}.item.appr.stale{border-left-color:var(--bad)}.item.appr .miss{color:var(--wait);font-size:.9rem}
+.tag.stale{background:var(--badbg);color:var(--bad)}.attn li{margin:3px 0}.attn code{font-size:.82rem}
 .item .qq{font-weight:600;margin:3px 0}
 .item details.brief{margin-top:6px}
 .item .cf{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
@@ -332,9 +343,12 @@ class Thread:
     cold: dict
     priority: int | None
     after: str
+    approvals: list[dict] = field(default_factory=list)
     # derived
     status: str = "open"
     warnings: list[str] = field(default_factory=list)
+    approved: list[dict] = field(default_factory=list)  # live approvals (not done), see settle()
+    closed: list[dict] = field(default_factory=list)  # approvals recorded as done and items closed by a merged PR
 
     def item(self, key: str) -> Item | None:
         return next((i for i in self.items if i.key == key), None)
@@ -352,6 +366,35 @@ def _norm_date(value: object) -> str:
     if isinstance(value, (date, datetime)):
         return value.strftime("%Y-%m-%d")
     return str(value or "")
+
+
+def _stamp_text(value: object) -> str:
+    if isinstance(value, datetime):
+        return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if value.tzinfo else value.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return str(value or "")
+
+
+def parse_stamp(value: object) -> datetime | None:
+    """An ISO date or time (``Z`` allowed) as an aware UTC datetime; None when empty or unreadable."""
+    text = _stamp_text(value)
+    if not text:
+        return None
+    try:
+        got = datetime.fromisoformat(text.replace("Z", "+00:00") if "T" in text else text + "T00:00:00+00:00")
+    except ValueError:
+        return None
+    return got if got.tzinfo else got.replace(tzinfo=timezone.utc)
+
+
+def clock() -> datetime:
+    """Now (UTC); ``THREADS_NOW`` replaces it."""
+    return parse_stamp(os.environ.get("THREADS_NOW", "")) or datetime.now(timezone.utc)
+
+
+def ago(hours: float) -> str:
+    if hours < 1:
+        return "under 1 h"
+    return f"{int(hours)} h" if hours < 48 else f"{int(hours // 24)} d"
 
 
 def load_threads(root: Path) -> list[Thread]:
@@ -393,6 +436,7 @@ def load_threads(root: Path) -> list[Thread]:
             cold=dict(raw.get("cold", {})),
             priority=raw.get("priority") if isinstance(raw.get("priority"), int) else None,
             after=str(raw.get("after", "")),
+            approvals=[{**a, "approved": _stamp_text(a.get("approved", ""))} for a in raw.get("approvals", [])],
         )
         if "priority" in raw and t.priority is None:
             t.warnings.append("priority must be an integer (lower comes first)")
@@ -597,20 +641,121 @@ def derive(threads: list[Thread], reports: dict[str, dict], by_pr: dict) -> None
             t.status = "done"
 
 
+def pr_item(t: Thread, entry: dict) -> Item | None:
+    """The pull request a task is about, when the thread can verify it: ``ref = "pr:N"``, else the first ``PR N`` of the
+    task text, in both cases only an item of the thread. Only tasks (``T-n``) have one."""
+    if not str(entry.get("id", "")).startswith("T-"):
+        return None
+    item = t.item(str(entry.get("ref", "")))
+    if item is not None and item.kind == "pr":
+        return item
+    m = re.search(r"\bPR #?(\d+)", str(entry.get("task") or entry.get("title") or ""))
+    return next((i for i in t.items if i.kind == "pr" and m and i.number == int(m.group(1))), None)
+
+
+def settle(threads: list[Thread], now: datetime) -> None:
+    """Derive what GitHub and the clock say about answered items; nothing is written to a file.
+
+    - an open task whose pull request is merged is closed (it leaves ``pending``);
+    - an approval is live (``t.approved``) until it is recorded done or its pull request is merged (``t.closed``);
+    - a live approval gets its age, stale flag and what is missing. Missing data never closes anything.
+    """
+    for t in threads:
+        keep = []
+        t.closed = []
+        for p in t.pending:
+            item = pr_item(t, p)
+            if item is not None and item.state == "merged":
+                t.closed.append({"id": str(p.get("id", "")), "title": str(p.get("task", "")), "by_github": item, "stamp": item.done_at})
+            else:
+                keep.append(p)
+        t.pending = keep
+        t.approved = []
+        for a in t.approvals:
+            pid = str(a.get("id", ""))
+            item = t.item(str(a["pr"])) if a.get("pr") else None
+            state = str(a.get("state", "approved"))
+            if state == "done":
+                t.closed.append({**a, "id": pid, "stamp": _stamp_text(a.get("acted", ""))})
+                continue
+            if item is not None and item.state == "merged":
+                t.closed.append({**a, "id": pid, "by_github": item, "stamp": item.done_at})
+                continue
+            since = parse_stamp(a.get("started") if state == "in-progress" else a.get("approved")) or now
+            hours = max(0.0, (now - since).total_seconds() / 3600)
+            problem = ""
+            if item is None:
+                missing = "no action recorded" + ("" if not a.get("pr") else f" ({a['pr']} is not an item of the thread)")
+                if not a.get("pr") and pid.startswith("T-"):
+                    missing += "; no verifiable link, so only `--acted` closes it"
+            elif item.state == "closed":
+                missing, problem = f"PR {item.number} closed, not merged", "pr-closed"
+            elif item.state == "unknown":
+                missing = f"PR {item.number} state unknown (GitHub data not available)"
+            else:
+                missing = f"PR {item.number} not merged"
+            t.approved.append(
+                {
+                    **a,
+                    "id": pid,
+                    "kind": "task" if pid.startswith("T-") else "question",
+                    "state": state,
+                    "item": item,
+                    "since": since.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "age_h": hours,
+                    "stale": hours > STALE_HOURS,
+                    "missing": missing,
+                    "problem": problem,
+                }
+            )
+        t.approved.sort(key=lambda a: (not a["stale"], a.get("approved", ""), a["id"]))
+
+
+def attention(threads: list[Thread], now: datetime) -> list[dict]:
+    """Every out-of-sync state the build can see, each with the command that fixes it: ``[{id, thread, text, fix}]``.
+
+    Stale approvals, pull requests closed without a merge, and questions open longer than ``OPEN_WARN_DAYS``."""
+    out: list[dict] = []
+    for t in threads:
+        for a in t.approved:
+            pid = a["id"]
+            if a["problem"] == "pr-closed":
+                out.append({"id": pid, "thread": t.slug, "text": f"{pid}: {a['missing']} (approved {ago(a['age_h'])} ago)",
+                            "fix": f'python3 scripts/answer.py --withdraw {pid} "PR closed, not merged"'})
+            elif a["stale"] and a["state"] == "in-progress":
+                out.append({"id": pid, "thread": t.slug, "text": f"{pid}: in progress by {a.get('started_by', '?')} for {ago(a['age_h'])} without a result",
+                            "fix": f"python3 scripts/answer.py --release {pid}"})
+            elif a["stale"]:
+                out.append({"id": pid, "thread": t.slug, "text": f"{pid}: approved {ago(a['age_h'])} ago, not acted ({a['missing']})",
+                            "fix": f'python3 scripts/answer.py --acted {pid} "what was done"'})
+        for p in t.pending:
+            pid = str(p.get("id", ""))
+            item = pr_item(t, p)
+            if item is not None and item.state == "closed":
+                out.append({"id": pid, "thread": t.slug, "text": f"{pid}: PR {item.number} closed, not merged",
+                            "fix": f"remove {pid} from threads/{t.slug}/thread.toml or point it at the new PR (ref = \"pr:N\")"})
+            elif p.get("asked") and not p.get("_blocked") and age_days(p["asked"], now) > OPEN_WARN_DAYS:
+                out.append({"id": pid, "thread": t.slug, "text": f"{pid}: open for {age_days(p['asked'], now)} days",
+                            "fix": f'python3 scripts/answer.py {pid} {"yes" if pid.startswith("D-") else p.get("reply", "done")} "comment"'})
+    return out
+
+
 def check_ids(threads: list[Thread]) -> None:
     """Ids are unique over all threads, pending and decided: an id is never reused."""
     seen: dict[str, str] = {}
     for t in threads:
-        for where, entries in (("pending", t.pending), ("decisions", t.decisions)):
+        for where, entries in (("pending", t.pending), ("decisions", t.decisions), ("approvals", t.approvals)):
             for e in entries:
                 i = str(e.get("id", ""))
                 if not i:
                     continue
+                if where == "approvals" and i.startswith("D-") and seen.get(i, "").endswith("/decisions"):
+                    continue  # a decision and its approval share the id
                 if i in seen:
                     t.warnings.append(f"id {i} is used twice ({seen[i]} and {t.slug}/{where}); ids are never reused")
                 seen[i] = f"{t.slug}/{where}"
-    pending_ids = {str(p.get("id")) for t in threads for p in t.pending}
-    open_slugs = {t.slug for t in threads if t.pending}
+    pending_ids = {str(p.get("id")) for t in threads for p in t.pending} | {str(a.get("id")) for t in threads for a in t.approved}
+    open_slugs = {t.slug for t in threads if t.pending or t.approved}
     for t in threads:
         if t.after and ID_RE.match(t.after) and t.after not in seen:
             t.warnings.append(f"after={t.after} is not a known id")
@@ -628,7 +773,7 @@ def next_ids(threads: list[Thread]) -> tuple[str, str]:
     """The next free question id and task id."""
     top = {"D": 0, "T": 0}
     for t in threads:
-        for e in (*t.pending, *t.decisions):
+        for e in (*t.pending, *t.decisions, *t.approvals, *t.closed):
             m = ID_RE.match(str(e.get("id", "")))
             if m:
                 top[m.group(1)] = max(top[m.group(1)], int(m.group(2)))
@@ -1160,8 +1305,72 @@ def card_html(e: dict, ctx: Ctx, depth: int, full: bool, show_thread: bool) -> s
                 f'<div class="rec"><span class="mut">Recommend:</span> {esc(p.get("short") or p.get("recommendation", "not recorded"))}{dflt}</div>'
                 f'<div class="act">{yes}{no}</div><div class="small mut">{about}</div>'
             )
-    foot = f'<div class="cf"><span class="lab">{asked}{" · " if asked else ""}reply (click to copy)</span>{reply_codes(p)}</div>'
+    lab = "reply (click to copy)"
+    if kind == "task" and pr_item(t, p) is not None:
+        lab = "review, then reply merge: an agent merges it and the card closes when GitHub shows it merged"
+    foot = f'<div class="cf"><span class="lab">{asked}{" · " if asked else ""}{lab}</span>{reply_codes(p)}</div>'
     return f'<div class="item {kind}" data-id="{esc(e["id"])}">{head}{flag}{body}{brief_html(t, p)}{foot}</div>'
+
+
+def approved_all(ctx: Ctx) -> list[dict]:
+    """Live approvals of all threads, stale first, then oldest."""
+    rows = [{**a, "t": t} for t in ctx.threads for a in t.approved]
+    rows.sort(key=lambda a: (not a["stale"], a.get("approved", ""), a["id"]))
+    return rows
+
+
+def attention_all(ctx: Ctx) -> list[dict]:
+    return attention(ctx.threads, ctx.now)
+
+
+STATE_LABEL = {"approved": "approved, waiting", "in-progress": "in progress"}
+
+
+def approved_card(a: dict, ctx: Ctx, depth: int, show_thread: bool) -> str:
+    t = a["t"]
+    state = STATE_LABEL.get(a["state"], a["state"])
+    stale = '<span class="tag stale" title="not finished within the stale limit">stale</span>' if a["stale"] else ""
+    who = f" by {esc(a['started_by'])}" if a["state"] == "in-progress" and a.get("started_by") else ""
+    meta = f'<span class="meta">{thread_link(t, depth)}</span>' if show_thread else ""
+    item = a.get("item")
+    link = f" · {item_link(item)} {state_badge(item)}" if item is not None else ""
+    head = (
+        f'<div class="ih"><span class="kind appr">Approved</span>{id_tag(a["id"])}<span class="tag rel">{esc(state)}{who}</span>{stale}'
+        f'<span class="meta">{esc(a["verdict"])} {esc(ago(a["age_h"]))} ago{" · " if meta else ""}{meta}</span></div>'
+    )
+    comment = f'<div class="small"><span class="mut">Your comment:</span> {esc(a["comment"])}</div>' if a.get("comment") else ""
+    note = f'<div class="small"><span class="mut">Note:</span> {esc(a["note"])}</div>' if a.get("note") else ""
+    acted = f'<div class="small"><span class="mut">Acted:</span> {esc(a["acted_what"])}</div>' if a.get("acted_what") else ""
+    done_cmd = f'python3 scripts/answer.py --acted {a["id"]} "what was done"'
+    return (
+        f'<div class="item appr{" stale" if a["stale"] else ""}" data-id="{esc(a["id"])}">{head}'
+        f'<div class="qq">{esc(a.get("title", ""))}{link}</div>'
+        f'<div class="act"><span class="mut">Action to take (recorded when approved):</span> {esc(a.get("action") or "see the thread file")}</div>'
+        f'<div class="miss">Missing: {esc(a["missing"])}</div>{comment}{acted}{note}'
+        f'<div class="cf"><span class="lab">when done</span><code class="reply">{esc(done_cmd)}</code></div></div>'
+    )
+
+
+def approved_section(ctx: Ctx, rows: list[dict], depth: int, show_thread: bool) -> str:
+    if not rows:
+        return ""
+    cards = "".join(approved_card(a, ctx, depth, show_thread) for a in rows)
+    return (
+        f'<h2>Approved, waiting for action <span class="n">{len(rows)}</span></h2>'
+        '<p class="small mut">Answered, not done. Each closes when its action is recorded (<code>answer.py --acted</code>), '
+        "or, for a pull request task, when GitHub shows the PR merged. Stale after "
+        f"{STALE_HOURS} hours.</p>{cards}"
+    )
+
+
+def attention_section(ctx: Ctx, depth: int = 1) -> str:
+    found = attention_all(ctx)
+    if not found:
+        return ""
+    lis = "".join(
+        f'<li>{esc(f["text"])}<br><code class="reply">{esc(f["fix"])}</code></li>' for f in found
+    )
+    return f'<h2>Needs attention <span class="n">{len(found)}</span></h2><div class="warn bad"><ul class="cold attn">{lis}</ul></div>'
 
 
 def pending_cards(entries: list[dict], ctx: Ctx, depth: int, full: bool, grouped: bool) -> str:
@@ -1266,6 +1475,7 @@ def build_pending_json(ctx: Ctx) -> dict:
                     "unblocks": e["unblocks"],
                     "unblocks_ids": e["unblocks_ids"],
                     "refs": refs_of(t),
+                    "pr": (pr_item(t, p).key if pr_item(t, p) is not None else ""),
                     "waits": e["waits"],
                     "recommended_only": False,
                     "thread": t.slug,
@@ -1322,6 +1532,33 @@ def build_pending_json(ctx: Ctx) -> dict:
                     }
                 )
     items.sort(key=lambda i: i["rank"])
+    approved = []
+    for a in approved_all(ctx):
+        t = a["t"]
+        item = a.get("item")
+        approved.append(
+            {
+                "id": a["id"],
+                "kind": a["kind"],
+                "thread": t.slug,
+                "thread_title": t.title,
+                "title": str(a.get("title", "")),
+                "verdict": str(a.get("verdict", "")),
+                "comment": str(a.get("comment", "")),
+                "approved": str(a.get("approved", "")),
+                "state": a["state"],
+                "started_by": str(a.get("started_by", "")),
+                "action": str(a.get("action", "")),
+                "missing": a["missing"],
+                "problem": a["problem"],
+                "note": str(a.get("note", "")),
+                "acted_what": str(a.get("acted_what", "")),
+                "stale": a["stale"],
+                "age_hours": int(a["age_h"]),
+                "link": {"ref": item.key, "url": item.url, "label": item.label, "state": item.state} if item is not None else {},
+                "thread_url": f"{PAGES_URL}threads/{t.slug}/",
+            }
+        )
     threads = []
     for t in ctx.threads:
         act, _ = github_activity(t, ctx.reports, ctx.by_pr, ctx.tz)
@@ -1338,7 +1575,13 @@ def build_pending_json(ctx: Ctx) -> dict:
                 "stale": bool(act and lu and act > lu),
             }
         )
-    return {"generated": ctx.now.astimezone(ctx.tz).strftime("%Y-%m-%d"), "items": items, "threads": threads}
+    return {
+        "generated": ctx.now.astimezone(ctx.tz).strftime("%Y-%m-%d"),
+        "items": items,
+        "approved": approved,
+        "attention": attention_all(ctx),
+        "threads": threads,
+    }
 
 
 def build_digest(ctx: Ctx) -> str:
@@ -1356,6 +1599,35 @@ def build_digest(ctx: Ctx) -> str:
         f"Working rules: {RULES_URL}",
         "",
     ]
+    found = attention_all(ctx)
+    if found:
+        L += [f"## Needs attention ({len(found)})", ""]
+        L += [f"- {x['text']}. Fix: `{x['fix']}`" for x in found]
+        L.append("")
+    appr = approved_all(ctx)
+    if appr:
+        L += [
+            f"## Approved, waiting for action ({len(appr)})",
+            "",
+            "The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread "
+            f"text), verify it, then record `python3 scripts/answer.py --acted ID \"what was done\"`. Claim first with `--start ID \"who\"`; "
+            f"on a failure record `--note ID \"why\"`. Stale after {STALE_HOURS} hours. Never mark done without the fact.",
+            "",
+        ]
+        for a in appr:
+            t = a["t"]
+            head = f"### {a['id']} ({a['state']}{', STALE' if a['stale'] else ''}, {a['verdict']} {ago(a['age_h'])} ago): {md_line(a.get('title', ''), 200)}"
+            L.append(head)
+            L.append(f"- Thread: [{t.title}]({PAGES_URL}threads/{t.slug}/)" + (f" [{a['item'].label}]({a['item'].url})" if a.get("item") is not None else ""))
+            L.append(f"- Action to take (recorded when approved): {md_line(a.get('action') or 'see the thread file')}")
+            L.append(f"- Missing: {a['missing']}")
+            if a.get("comment"):
+                L.append(f"- Reviewer comment: {md_line(a['comment'], 300)}")
+            if a["state"] == "in-progress":
+                L.append(f"- In progress by: {a.get('started_by', '?')}")
+            if a.get("note"):
+                L.append(f"- Note: {md_line(a['note'], 300)}")
+            L.append("")
     entries = open_entries(ctx)
     L += [f"## Waiting for you ({len(entries)})", "", ORDER_RULE, ""]
     last = None
@@ -1452,6 +1724,8 @@ def build_overview(ctx: Ctx) -> str:
         f'These pages and the <a href="{RULES_URL}">working rules</a> are the source of truth. '
         "Click a reply line to copy it; each brief has a button that copies a prompt for a fresh agent.</div>"
     )
+    parts.append(attention_section(ctx))
+    parts.append(approved_section(ctx, approved_all(ctx), 1, True))
     entries = open_entries(ctx)
     parts.append(f'<h2>Waiting for you <span class="n">{len(entries)}</span></h2>')
     parts.append(legend_html())
@@ -1622,6 +1896,19 @@ def all_events(ctx: Ctx, t: Thread) -> list[dict]:
         if p["asked"]:
             what = f"Task for you {p.get('id', '')}: {p.get('task', '')}" if str(p.get("id", "")).startswith("T-") else f"Question to you {p.get('id', '')}: {p.get('question', '')}"
             add(p["asked"] + " 00:00", "decision", what, p.get("ref", ""))
+    def local(stamp: str) -> str:
+        got = parse_stamp(stamp)
+        return got.astimezone(ctx.tz).strftime("%Y-%m-%d %H:%M") if got else ""
+
+    for a in t.approvals:
+        when = local(a.get("approved", ""))
+        if when:
+            add(when, "decision", f"{a.get('id', '')} approved ({a.get('verdict', '')}): {a.get('title', '')}")
+        if a.get("state") == "done" and local(a.get("acted", "")):
+            add(local(a["acted"]), "decision", f"{a.get('id', '')} done: {a.get('acted_what', '')}".strip(": "))
+    for c in t.closed:
+        if "by_github" in c and c.get("stamp"):
+            add(fmt_dt(c["stamp"], ctx.tz), "decision", f"{c['id']} closed: merged on GitHub ({c['by_github'].label})", c["by_github"].url)
     for n in t.notes:
         if n["date"]:
             add(n["date"] + " 00:00", "note", n["text"], n.get("link", ""))
@@ -1860,6 +2147,7 @@ def build_thread_page(t: Thread, ctx: Ctx) -> str:
 
     out.append(cold_html(t, ctx))
 
+    out.append(approved_section(ctx, [{**a, "t": t} for a in t.approved], 2, False))
     mine = [e for e in open_entries(ctx) if e["t"] is t]
     if mine:
         out.append(f'<h2>Needs your answer <span class="n">{len(mine)}</span></h2>')
@@ -1902,10 +2190,34 @@ def build_thread_page(t: Thread, ctx: Ctx) -> str:
 # ---------------------------------------------------------------------------
 
 
+def render_all(ctx: Ctx) -> dict[str, str]:
+    """Every generated file under ``threads/`` as ``{relative path: text}``; a pure function of the data and the clock."""
+    files = {
+        "index.html": build_overview(ctx),
+        "components/index.html": build_components(ctx),
+        "timeline/index.html": build_timeline(ctx),
+        "releases/index.html": build_releases(ctx),
+        "decisions/index.html": build_decisions(ctx),
+        "digest.md": build_digest(ctx),
+        "pending.json": json.dumps(build_pending_json(ctx), indent=1, ensure_ascii=False) + "\n",
+    }
+    for t in ctx.threads:
+        files[f"{t.slug}/index.html"] = build_thread_page(t, ctx)
+    return files
+
+
+def comparable_pending(data: dict) -> dict:
+    """pending.json without what changes with the clock alone: the date and the ages of the approved items."""
+    out = {k: v for k, v in data.items() if k not in {"generated", "attention"}}
+    out["approved"] = [{k: v for k, v in a.items() if k not in {"age_hours", "stale", "problem", "missing"}} for a in data.get("approved", [])]
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=".")
     ap.add_argument("--offline", action="store_true", help=f"read threads/{CACHE_NAME} instead of GitHub")
+    ap.add_argument("--check", action="store_true", help="write nothing; list what needs attention (cache only); exit 1 if any")
     args = ap.parse_args()
     root = Path(args.root).resolve()
     started = time.perf_counter()
@@ -1924,39 +2236,57 @@ def main() -> None:
     reports, by_pr = read_report_meta(root)
     cache = root / "threads" / CACHE_NAME
     gh: dict = {}
-    if args.offline:
+    if args.offline or args.check:
         gh = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
     else:
         try:
             gh = fetch_github(threads, [n for ns in report_issues(reports).values() for n in ns])
             cache.write_text(json.dumps(gh), encoding="utf-8")
         except (OSError, RuntimeError, subprocess.SubprocessError, ValueError, KeyError) as exc:
-            print(f"warning: GitHub unavailable ({exc.__class__.__name__}); using the cache if present", file=sys.stderr)
+            # fail closed: the last known state stays; items without data show "unknown" and nothing flips
+            print(f"warning: GitHub unavailable ({exc.__class__.__name__}); using the cache if present (state may be out of date)", file=sys.stderr)
             gh = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
     attach_github(threads, gh)
 
+    now = clock()
+    settle(threads, now)
     derive(threads, reports, by_pr)
     check_ids(threads)
-    ctx = Ctx(threads, reports, by_pr, gh, tz, datetime.now(timezone.utc), root)
+    ctx = Ctx(threads, reports, by_pr, gh, tz, now, root)
+    found = attention_all(ctx)
+    out = root / "threads"
+    if args.check:
+        files = render_all(ctx)
+        current = out / "pending.json"
+        try:
+            old = json.loads(current.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            old = None
+        if old is None or comparable_pending(old) != comparable_pending(json.loads(files["pending.json"])):
+            found.append({"id": "", "thread": "", "text": "threads/pending.json is out of date with the thread files", "fix": "python3 scripts/build_threads.py --root ."})
+        for f in found:
+            print(f"- {f['text']}\n    fix: {f['fix']}")
+        if not found:
+            print("nothing needs attention")
+        sys.exit(1 if found else 0)
     for slug, states in closable_reports(reports, gh):
         print(f"warning: report {slug} may be finished: its issues {', '.join(f'#{n}' for n, _ in states)} are closed but its status is open", file=sys.stderr)
+    for f in found:
+        print(f"warning: needs attention: {f['text']} (fix: {f['fix']})", file=sys.stderr)
+    for t in threads:
+        for a in t.approved:
+            if a["kind"] == "task" and a["item"] is None:
+                print(f"warning: {a['id']} has no verifiable link (give it ref = \"pr:N\"); only `answer.py --acted` closes it", file=sys.stderr)
 
-    out = root / "threads"
     for sub in ("components", "timeline", "releases", "decisions"):
         (out / sub).mkdir(exist_ok=True)
-    (out / "index.html").write_text(build_overview(ctx), encoding="utf-8")
-    (out / "components" / "index.html").write_text(build_components(ctx), encoding="utf-8")
-    (out / "timeline" / "index.html").write_text(build_timeline(ctx), encoding="utf-8")
-    (out / "releases" / "index.html").write_text(build_releases(ctx), encoding="utf-8")
-    (out / "decisions" / "index.html").write_text(build_decisions(ctx), encoding="utf-8")
-    digest = build_digest(ctx)
-    (out / "digest.md").write_text(digest, encoding="utf-8")
-    (out / "pending.json").write_text(json.dumps(build_pending_json(ctx), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    est = len(digest) // 4
+    files = render_all(ctx)
+    for name, text in files.items():
+        (out / name).write_text(text, encoding="utf-8")
+    est = len(files["digest.md"]) // 4
     if est > DIGEST_WARN_TOKENS:
         print(f"warning: digest.md is about {est} tokens (limit {DIGEST_WARN_TOKENS}); shorten the briefs' first lines or the recommendations", file=sys.stderr)
     for t in threads:
-        (out / t.slug / "index.html").write_text(build_thread_page(t, ctx), encoding="utf-8")
         for w in t.warnings:
             print(f"warning: thread {t.slug}: {w}", file=sys.stderr)
     print(f"Wrote {len(threads) + 5} thread pages in {time.perf_counter() - started:.2f} s")

@@ -152,10 +152,11 @@ def test_task_after_is_blocked_until_done(mod, tmp_path):
     assert "blocked" in page
 
 
-def test_merged_pr_flags_the_task_with_its_id(mod, tmp_path):
+def test_merged_pr_closes_its_task_and_flags_the_question_with_its_id(mod, tmp_path):
     merged = {"title": "x", "state": "MERGED", "merged": True, "createdAt": "2026-12-01T00:00:00Z", "mergedAt": "2026-12-05T12:00:00Z"}
     page = build(mod, tmp_path, merged)
-    assert "T-1: pr:1 is merged: resolve this entry" in page
+    assert "T-1: pr:1 is merged: resolve this entry" not in page
+    assert "T-1 closed: merged on GitHub" in (tmp_path / "threads" / "t" / "index.html").read_text(encoding="utf-8")
     assert "D-1: pr:1 is merged" in page
 
 

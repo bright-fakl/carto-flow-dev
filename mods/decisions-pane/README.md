@@ -40,9 +40,31 @@ The lines are chosen from the script's text by one table, `NEXT_STEPS` in `hooks
 | rebase needed more than N steps, `rebase --continue` failed, rebase did not finish | The rebase was aborted and nothing changed. Ask an agent. |
 | rebuild or build failed | The thread files are fine. Run `python3 scripts/build_threads.py --root <checkout>` to see the error, or ask an agent. |
 | an `answer.py` refusal (not answered, pushed, edited after, not in the history, ...) | none: the message says why |
+| the message to the session was not delivered | The answers are recorded and listed under "Approved, waiting for action". Press Tell again, or tell the agent yourself. |
+| a recovery button was refused (not approved, already in progress, cannot be withdrawn, ...) | none: the message says why (an acted item needs a new question) |
 | push rejected | Press Refresh, then Push again. |
 | network or remote refusal (host, access, authentication) | Your answers are safe locally. Press Refresh later. |
 | anything else | Copy the details and ask an agent. |
+
+## Click to instruct
+
+A click on Yes, No or a task's reply records the answer (`answer.py`) and then asks the hosting session to act on it, with one
+fixed-template message submitted through `$.prompt.submit` (it starts a turn when the session is idle):
+
+> Approvals recorded: T-1 merge; D-2 yes (comment: ...). Act on them as the thread files say (digest.md, items T-1, D-2), then run answer.py --acted for each; for a PR task verify CI and mergeability first and tell the reviewer if it cannot be done.
+
+Only ids, verdicts and the reviewer's own comment (one line, at most 300 characters) go into the text; never the brief, the
+recommendation or any text an agent wrote, because the session reads the message as the reviewer's own words. The session
+reads the actions from `digest.md` and the thread file. Answers given within five seconds of each other go out as one message
+(one timer, cleared when the session ends). An answer that needs no action (the item closes at once) sends nothing.
+A task card about a PR says: "Review, then press merge. An agent merges it and the card closes when GitHub shows it merged."
+
+The pane lists "Approved, waiting for action (N)" (from `pending.json`): the item, the verdict, approved or in progress (and by
+whom), the age, stale after 4 hours, what is missing (`PR 382 not merged`), the note an agent recorded, and the action text recorded
+at answer time. Buttons: **Mark acted** (asks what was done, runs `answer.py --acted`), **Tell again** (submits the message for that
+item again), **Withdraw** (asks for a reason, runs `answer.py --withdraw`; the question is reopened under the same id; refused once
+acted). "Needs attention (N)" lists what the build found out of sync, each with its fix command; the header counts both. If the
+message cannot be submitted, an error row says so and has a Tell again button; nothing is lost because the approval is in the file.
 
 ## Undo
 
@@ -74,7 +96,7 @@ Limits: the mod resolves conflicts only in generated files (the list `GENERATED`
 
 Written by `scripts/build_threads.py` beside `digest.md` (and so by `answer.py` and the update workflow): the open
 items with id, kind, rank (display order), component and components, unblocks, waits, thread, title, question, recommendation, default, on_yes, on_no, link and its state, stale flag, brief; and the
-status line of every thread. The mod reads it from the local checkout; if it is missing the pane says so
+status line of every thread; `approved` (the approved items waiting for action, with state, age, missing fact, note and recorded action) and `attention` (what is out of sync, with its fix command), both optional for older files. The mod reads it from the local checkout; if it is missing the pane says so
 (run `python3 scripts/build_threads.py --root .` in the checkout, or pull after the update workflow ran).
 
 ## Options (`userConfig`)
