@@ -2,60 +2,9 @@
  "generated": "2026-12-22",
  "items": [
   {
-   "id": "T-2",
-   "kind": "task",
-   "rank": 1,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 1,
-   "unblocks_ids": [
-    {
-     "id": "T-3",
-     "title": "Review PR 386 (pre_morph) and merge it after PR 384.",
-     "direct": true
-    }
-   ],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
-   },
-   "pr": "pr:384",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review PR 384 (components, coast term, orientation) and merge it.",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then say 'T-2 merge'.",
-   "reply": "merge",
-   "on_yes": "PR 384 is merged; main is then merged into the branch of PR 386.",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-21",
-   "link": {
-    "ref": "pr:384",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "label": "#384",
-    "state": "draft",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: carto-flow #384, \"feat: components, the coast term and a documented orientation for the tile layout on the sphere\", draft, branch feat/sphere-tiles-pr4 into main; part of issue 311 (sphere mode for the tile layouts). Report: https://bright-fakl.github.io/carto-flow-dev/sphere-tiles-components/ . CI result and size are shown on this page (read at build time).\nWhat it does (PR body): components=\"connected\" and \"spaced\" on the sphere through the planar allocation (allocate_tiles with a rank callback and a sphere flag); a coast term for the annealing (_SphereProblem._coasts, Lattice.tangent); documented orientation (fixed icosahedron with vertices at the poles, rotation about the polar axis). The straight-line push of the annealing stays off on the sphere.\nStill not covered (PR body): pre_morph (PR 386), the straight push on the sphere, a rotation chosen from the data, to_tilegram and plot_tiling for sphere lattices.\nWhat to check: planar results bit-identical to main (33 runs); sphere results with tile_count, group_by and compactness bit-identical (7 runs); before/after figures with the input outline (world, US states, Europe, Oceania/Russia/Japan across longitude 180); the coast term is small and not clearly better or worse (neighbor pairs kept 0.737 to 0.744 on the world); tests tests/test_symbol_cartogram_tiles_sphere.py and the other tile test files, doctests of the tile package, mypy, pre-commit.\nOn \"T-2 merge\": mark the draft ready for review if it is still a draft, then merge PR 384 into main (merge method follows the history of the repository; not recorded here). Then PR 386 must be updated, as decided in D-6 (merge 384 first): PR 386 and 384 both touch layouts/tiles/_on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options; the conflict is the line that lists pre_morph among the unsupported options (386 removes it). Check out feat/sphere-tiles-premorph, bring origin/main in, resolve those lines, run the tile-layout and sphere symbol tests, mypy and pre-commit (twice), push. D-6 says not to rebase PR 386 (no force push): merge origin/main into the branch of PR 386 and resolve those lines. Then T-3 is next. Do not merge PR 386.\nIf unanswered: do nothing."
-  },
-  {
    "id": "T-3",
    "kind": "task",
-   "rank": 2,
+   "rank": 1,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -71,9 +20,7 @@
     "386": "https://github.com/bright-fakl/carto-flow/pull/386"
    },
    "pr": "pr:386",
-   "waits": [
-    "T-2"
-   ],
+   "waits": [],
    "recommended_only": false,
    "thread": "sphere-tiles",
    "thread_title": "Tile layout on the sphere",
@@ -86,7 +33,7 @@
    "on_yes": "",
    "on_no": "",
    "after": "T-2",
-   "blocked": true,
+   "blocked": false,
    "asked": "2026-12-21",
    "link": {
     "ref": "pr:386",
@@ -187,10 +134,12 @@
   }
  ],
  "acted": [
-  "T-1"
+  "T-1",
+  "T-2"
  ],
  "acted_text": {
-  "T-1": "PR 382 merged"
+  "T-1": "PR 382 merged",
+  "T-2": "PR 384 merged"
  },
  "attention": [],
  "threads": [
@@ -285,10 +234,9 @@
    ],
    "component": "symbol-tiles",
    "open": [
-    "T-2",
     "T-3"
    ],
-   "stale": false
+   "stale": true
   },
   {
    "slug": "test-audit",

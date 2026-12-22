@@ -37,22 +37,15 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator session; condition passed to the kernel PR agent
 
-## Waiting for you (2)
+## Waiting for you (1)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**symbol-tiles** (2 open)
-
-### T-2: Review PR 384 (components, coast term, orientation) and merge it.
-- Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#384](https://github.com/bright-fakl/carto-flow/pull/384)
-- Unblocks: T-3 (Review PR 386 (pre_morph) and merge it after PR 384.)
-- Expected: Review, then say 'T-2 merge'.
-- Brief (start; full text on the thread page): PR: carto-flow #384, "feat: components, the coast term and a documented orientation for the tile layout on the sphere", draft, branch feat/sphere-tiles-pr4 into main; part of issue 311 (sphere mode for the tile layouts)... What it does (PR body): components="connected" and "spaced" on the sphere through the planar allocation (allocate_tiles with a rank callback and a sphere flag); a coast term for the annealing (_SphereProblem._coasts, La...
+**symbol-tiles** (1 open)
 
 ### T-3: Review PR 386 (pre_morph) and merge it after PR 384.
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#386](https://github.com/bright-fakl/carto-flow/pull/386)
 - Expected: Review; once T-2 is done, say 'T-3 merge'.
-- After: T-2
 - Brief (start; full text on the thread page): PR: carto-flow #386, "feat: pre_morph for the tile layout on the sphere", draft, branch feat/sphere-tiles-premorph into main; part of issue 311. Follows PR 384 (task T-2, which must be merged first: decision D-6). Repor... What it does (PR body): morph_pieces (layouts/tiles/_on_sphere.py and tiles/_premorph.py) runs create_flow_cartogram(..., projection="sphere") with the tile counts as values and gives the layout its targets, outlines an...
 
 ## Threads
@@ -63,7 +56,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
-- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #384 (draft, CI passing), #386 (draft, CI passing); waiting: T-2, T-3
+- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #386 (draft, CI passing); waiting: T-3
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
 - [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Open
