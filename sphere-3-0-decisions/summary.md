@@ -3,12 +3,13 @@ title: "Sphere cartograms in 3.0.0: decisions"
 description: Decisions after the review of the sphere PRs; automatic projection, result coordinates, public helpers, Voronoi, large regions, the poles, defects and merge order.
 kind: proposal
 topic: infra
-status: open
+status: led-to
 project: carto-flow
 issue: 89
 related: sphere-cartograms-study, sphere-helpers-pr, sphere-per-region-pr, sphere-flow-pr, globe-visualization-proposal
 date: 2026-12-10 23:50
 inputs: review of carto-flow PRs 245, 246, 248 and 252 to 257 (review.md in this folder); decisions made by the user one at a time on 2026-12-10.
+closed: 2026-12-22 00:01
 ---
 
 Where this page differs from earlier pages or review.md, this page counts.

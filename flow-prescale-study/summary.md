@@ -9,6 +9,8 @@ related: pr134-prescale-landmarks, sphere-prescale-pr, sphere-prescale-points-pr
 date: 2026-12-12 05:15
 after: scratch prototype (prescale_flow.py, sphere_flow.py) on carto-flow main @ ea4db82; the library is unchanged
 inputs: load_world() in Mollweide (ESRI:54009, densified to 50 km), 177 regions, 25 groups; load_us_census(contiguous_only=False) in US National Atlas Equal Area (EPSG:9311), 52 regions, 4 groups; load_world() on the sphere (to_plane, domain="sphere"); four synthetic cases. MorphOptions defaults (grid 256, n_iter 500) for every morph.
+status: led-to
+closed: 2026-12-22 00:00
 ---
 
 ## Question

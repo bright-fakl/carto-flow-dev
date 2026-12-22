@@ -9,6 +9,8 @@ related: flow-prescale-study
 date: 2026-12-12 07:00
 after: scratch prototype (designed_density.py, through MorphOptions(density_mod=...)) on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; three synthetic cases. MorphOptions defaults except n_iter=3000 for every variant.
+status: led-to
+closed: 2026-12-22 00:01
 ---
 
 ## Question

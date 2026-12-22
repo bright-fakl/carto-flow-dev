@@ -2,6 +2,7 @@
 title: Tiles on the sphere with an icosahedral hexagon grid (prototype)
 description: Prototype of layout="tiles" with projection="sphere" on a Goldberg-polyhedron hexagon grid (12 pentagons), Lloyd-equalized, assigned with the planar Hungarian plus annealing solver; figures for the world, Africa and Europe, and an assessment of the integration.
 issue: 89
+related: sphere-tile-layouts-study, sphere-tiles
 kind: exploration
 topic: symbol
 project: carto-flow
@@ -10,6 +11,8 @@ base: feat/projection-symbols
 date: 2026-12-11 14:00
 after: proto/sphere-hex-grid @ e0aaf22
 inputs: world, Africa and Europe of load_world(), pop_est
+status: led-to
+closed: 2026-12-22 00:01
 ---
 
 figure: grid_areas.png — Grid (6, 3), 632 tiles: tile area relative to the mean, before and after Lloyd relaxation.

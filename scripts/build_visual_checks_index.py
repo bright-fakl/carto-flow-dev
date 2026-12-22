@@ -828,7 +828,7 @@ DEFAULT_REPO = "bright-fakl/carto-flow"
 ROOT_VARIABLE = "VISUAL_CHECKS_ROOT"
 TIMEZONE_VARIABLE = "VISUAL_CHECKS_TZ"
 REPO_ROOT = Path(__file__).resolve().parent.parent
-NON_PAGE_DIRECTORIES = {"scripts", "tests", "__pycache__", "threads"}
+NON_PAGE_DIRECTORIES = {"scripts", "tests", "__pycache__", "threads", "mods"}
 
 
 def display_timezone() -> tzinfo | None:

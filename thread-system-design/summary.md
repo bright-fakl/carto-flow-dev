@@ -1,10 +1,13 @@
 ---
 title: "Design of the thread system: reports, thread pages, decisions and the Decisions pane"
 description: "Why the thread pages, ids, briefs, digest, answer command and desktop pane exist, what was considered, what went wrong, and the minimal kit to copy into another project."
+outcome: "Reference document for reuse in other projects; nothing follows."
 kind: exploration
 topic: infra
 project: carto-flow
 date: 2026-12-22
+status: no-action
+closed: 2026-12-22 00:01
 ---
 
 # Design of the thread system

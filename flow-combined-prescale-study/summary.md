@@ -5,10 +5,12 @@ kind: exploration
 topic: flow
 project: carto-flow
 issue: 135, 272
-related: flow-prescale-study, flow-designed-density-study
+related: flow-prescale-study, flow-designed-density-study, component-flow-module-pr, component-flow-enable-pr
 date: 2026-12-13 16:00
 after: scratch prototypes on carto-flow main; the library is unchanged
 inputs: load_world() in Mollweide and load_us_census(contiguous_only=False) in US National Atlas Equal Area, prepared as in flow-prescale-study; US counties; synthetic and degenerate cases. MorphOptions defaults unless stated.
+status: led-to
+closed: 2026-12-22 00:01
 ---
 
 ## Question

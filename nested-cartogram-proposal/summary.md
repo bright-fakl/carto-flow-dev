@@ -1,11 +1,14 @@
 ---
 title: "Proposal: nested cartograms"
 description: Design of a two-level cartogram with its own cartogram type for the groups and for the members of each group. Supported combinations, size variables, API and result.
+related: grouped-cartogram-proposal
 kind: proposal
 topic: nested cartograms
 project: carto-flow
 date: 2026-12-16
 inputs: Counties of US states, grouped by state, sized by population. Figures are from prototypes.
+status: superseded
+closed: 2026-12-22 00:01
 ---
 
 For [issue 209](https://github.com/bright-fakl/carto-flow/issues/209). Not implemented.

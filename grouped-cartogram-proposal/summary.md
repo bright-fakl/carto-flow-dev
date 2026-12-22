@@ -1,11 +1,14 @@
 ---
 title: "Proposal: grouped cartograms and subdivision"
 description: Two functions in place of a nested-cartogram pipeline. One runs any cartogram on groups and moves their members along; one fills each shape with its members.
+related: grouped-cartogram-test
 kind: proposal
 topic: nested cartograms
 project: carto-flow
 date: 2026-12-18
 inputs: No new runs. The page builds on the pair comparison of pull request 331 and the group-by-members how-to.
+status: led-to
+closed: 2026-12-22 00:01
 ---
 
 For [issue 209](https://github.com/bright-fakl/carto-flow/issues/209). A [test implementation](https://bright-fakl.github.io/carto-flow-dev/grouped-cartogram-test/) exists. It would replace `create_nested_cartogram` and its `steps` list, which is merged but not released.

@@ -1,10 +1,13 @@
 ---
 title: Rectangles in the centroid and packing layouts
 description: Study of rectangles with one or a per-region aspect ratio (issues 163 and 164), with a working prototype
+related: rectangle-symbols-pr2, rectangle-aspects
 kind: exploration
 topic: symbol
 project: carto-flow
 date: 2026-12-20
+status: led-to
+closed: 2026-12-22 00:01
 ---
 
 # Rectangles in the centroid and packing layouts
