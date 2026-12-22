@@ -107,8 +107,8 @@ const engine = (
   on('process.run', (_, e) => {
     ran.push(e.argv)
     const isAnswer = e.argv.includes('scripts/answer.py')
-    if (e.argv[0] === 'git') {
-      const known = state.git?.[e.argv.slice(1).join(' ')]
+    if (e.argv[0] === 'git' || e.argv.includes('scripts/sync.py')) {
+      const known = state.git?.[e.argv[0] === 'git' ? e.argv.slice(1).join(' ') : 'sync.py']
       const out = known ?? { exitCode: e.argv[1] === 'fetch' ? 0 : 1 }
 
       return {
@@ -377,11 +377,14 @@ test('the card is a bordered box in the colour of its kind, and the buttons are 
 })
 
 const BEHIND = 'rev-list --count HEAD..@{u}'
-const PULL = 'pull --rebase --autostash'
+const PULL = 'sync.py'
+// The pull is one call of scripts/sync.py, which runs git pull --rebase --autostash and resolves generated-file conflicts.
 const gitCalls = (ran: (readonly string[])[]) =>
-  ran.filter(argv => argv[0] === 'git').map(argv => argv.slice(1).join(' '))
+  ran
+    .filter(argv => argv[0] === 'git' || argv.includes('scripts/sync.py'))
+    .map(argv => (argv[0] === 'git' ? argv.slice(1).join(' ') : PULL))
 
-test('Refresh fetches, pulls with rebase and autostash, then reads the file again', { options: OPTIONS }, async ($, on) => {
+test('Refresh fetches, syncs (pull with rebase), then reads the file again', { options: OPTIONS }, async ($, on) => {
   const state = {
     json: JSON.stringify(pending([D1])),
     exit: 0,
@@ -408,15 +411,14 @@ test('Refresh fetches, pulls with rebase and autostash, then reads the file agai
   await ui.unmount()
 })
 
-test('a failing pull shows git text, aborts the rebase and still reads the file', { options: OPTIONS }, async ($, on) => {
+test('a failing sync shows the script text and still reads the file', { options: OPTIONS }, async ($, on) => {
   const state = {
     json: JSON.stringify(pending([D1])),
     exit: 0,
     stderr: '',
     git: {
       [BEHIND]: { exitCode: 0, stdout: '3\n' },
-      [PULL]: { exitCode: 1, stderr: 'CONFLICT (content): Merge conflict in threads/x/thread.toml' },
-      'rebase --abort': { exitCode: 0 },
+      [PULL]: { exitCode: 1, stderr: 'error: conflict in threads/x/thread.toml (not a generated file): resolve it by hand' },
     },
     onRead: () => reads.push(1),
   }
@@ -429,9 +431,8 @@ test('a failing pull shows git text, aborts the rebase and still reads the file'
 
   await ui.press({ key: 'refresh' })
 
-  expect(gitCalls(seen.ran)).toContain('rebase --abort')
   expect(reads.length).toBe(1)
-  expect(await ui.find({ type: 'Text', text: /git pull --rebase failed: .*CONFLICT/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /sync failed: .*conflict in threads\/x\/thread.toml/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /3 commits behind origin/ })).toBeDefined()
   await ui.unmount()
 })
@@ -574,5 +575,23 @@ test('Discuss lists what the item unblocks', { options: OPTIONS }, async ($, on)
   await ui.press({ key: 'discuss:D-1' })
   expect(seen.filled[0]).toContain('Unblocks: T-2 (Review PR 6); D-3 (Third?)')
   expect(await ui.find({ type: 'Text', text: /^unblocks T-2, D-3$/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('the pull is one scripts/sync.py call, with --offline like the answer buttons', { options: { ...OPTIONS, offline: true } }, async ($, on) => {
+  const state = {
+    json: JSON.stringify(pending([D1])),
+    exit: 0,
+    stderr: '',
+    git: { [BEHIND]: { exitCode: 0, stdout: '1\n' }, [PULL]: { exitCode: 0, stdout: 'rebased local answers onto upstream (generated-file conflicts resolved in 2 steps); committed the rebuilt pages (4 files)' } } as Record<string, { exitCode: number; stdout?: string; stderr?: string }>,
+  }
+  const seen = engine(on, state)
+  await start($, PROJECT_CWD)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  seen.ran.length = 0
+  await ui.press({ key: 'refresh' })
+  expect(seen.ran).toContainEqual(['python3', 'scripts/sync.py', '--root', '/data/dev', '--offline'])
+  expect(seen.ran.some(argv => argv.includes('pull'))).toBe(false)
+  expect(await ui.find({ type: 'Text', text: /sync failed/ })).toBeUndefined()
   await ui.unmount()
 })
