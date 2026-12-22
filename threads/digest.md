@@ -29,6 +29,7 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Thread: [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/)
 - Action to take (recorded when approved): A third PR prunes the owner search after PR 2.
 - Missing: no action recorded
+- Note: waits for PR 2 of issue 385 (kernel, in progress) to be merged; the third PR (owner search pruning) starts after that
 
 ## Waiting for you (4)
 
