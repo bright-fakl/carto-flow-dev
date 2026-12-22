@@ -27,6 +27,18 @@
       "title": "Open the pane at session start",
       "description": "Open the Decisions pane when a session starts in a carto-flow directory. Otherwise /carto-decisions opens it.",
       "default": false
+    },
+    "refreshSeconds": {
+      "type": "number",
+      "title": "Local refresh (seconds)",
+      "description": "Every this many seconds the pane re-reads threads/pending.json and the unpushed answers from the checkout (no fetch, no pull, no writes). 0 turns it off.",
+      "default": 30
+    },
+    "syncMinutes": {
+      "type": "number",
+      "title": "Sync (minutes)",
+      "description": "Every this many minutes the pane does what the Refresh button does (scripts/sync.py, then a re-read), when nothing is running and nothing is being typed. Stops after a failure until Refresh is pressed. 0 turns it off.",
+      "default": 5
     }
   }
 }

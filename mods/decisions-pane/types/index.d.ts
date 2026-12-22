@@ -71,6 +71,7 @@ export type Pending = {
   items: Item[]
   approved?: Approval[]
   acted?: string[]
+  acted_text?: Record<string, string>
   attention?: Attention[]
   threads: ThreadRow[]
 }
@@ -99,6 +100,9 @@ declare module 'claude-code' {
       behind: Shaped<number | null>
       syncing: Shaped<boolean>
       unpushed: Shaped<number>
+      refreshedAt: Shaped<string>
+      syncedAt: Shaped<string>
+      paused: Shaped<boolean>
     }
   }
 }

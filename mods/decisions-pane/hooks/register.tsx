@@ -43,7 +43,44 @@ const unpushed = atom({ plugin: 'carto-decisions', key: 'unpushed' } as const, 0
   shape: 'unpushed-1',
 })
 
+const refreshedAt = atom({ plugin: 'carto-decisions', key: 'refreshedAt' } as const, '', {
+  shape: 'refreshed-at-1',
+})
+const syncedAt = atom({ plugin: 'carto-decisions', key: 'syncedAt' } as const, '', {
+  shape: 'synced-at-1',
+})
+const paused = atom({ plugin: 'carto-decisions', key: 'paused' } as const, false, {
+  shape: 'paused-1',
+})
+
 type Dollar = EngineInterface
+
+/** Commands that are running (answer, undo, push, sync, tell, mark acted, withdraw): the timed refresh waits. */
+let running = 0
+
+/** Local time as hh:mm (24 h, no seconds). */
+export const clockText = (ms: number): string => {
+  const at = new Date(ms)
+
+  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
+}
+
+/** "refreshed hh:mm · synced hh:mm"; a part is left out until it has happened. */
+export const stampText = (refreshed: string, synced: string): string =>
+  [refreshed === '' ? '' : `refreshed ${refreshed}`, synced === '' ? '' : `synced ${synced}`]
+    .filter(part => part !== '')
+    .join(' · ')
+
+/** A setting in whole numbers: the default when it is no number, 0 (off) when negative. */
+export const interval = (value: unknown, fallback: number): number =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : fallback
+
+/** Writes an atom only when its value changed, so a timed read does not redraw the pane. */
+const setIfChanged = async <T,>($: Dollar, get: () => Promise<T>, set: () => Promise<unknown>, next: T): Promise<void> => {
+  if (JSON.stringify(await get()) !== JSON.stringify(next)) {
+    await set()
+  }
+}
 type Config = { repo: string; isOffline: boolean }
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
@@ -156,7 +193,7 @@ export const statusText = (pending: Pending | null): string | undefined => {
 }
 
 /** One row of the Answered list: an approval that is not done, an answer not pushed, or both (joined on the id). */
-export type AnswerRow = { id: string; approval?: Approval; recorded?: Answered; isActed: boolean }
+export type AnswerRow = { id: string; approval?: Approval; recorded?: Answered; isActed: boolean; actedText?: string }
 
 /** The union of the live approvals and the answers not pushed; an item in both appears once, approvals first. */
 export const answeredRows = (pending: Pending, recorded: Answered[]): AnswerRow[] => {
@@ -171,7 +208,7 @@ export const answeredRows = (pending: Pending, recorded: Answered[]): AnswerRow[
   for (const one of recorded) {
     if (!seen.has(one.id)) {
       seen.add(one.id)
-      rows.push({ id: one.id, recorded: one, isActed: acted.has(one.id) })
+      rows.push({ id: one.id, recorded: one, isActed: acted.has(one.id), actedText: pending.acted_text?.[one.id] })
     }
   }
 
@@ -499,30 +536,32 @@ const load = async ($: Dollar, cfg: Config): Promise<void> => {
   } catch {
     error = 'threads/pending.json could not be read; run scripts/build_threads.py in the threads checkout'
   }
-  await update($, data, () => pending)
-  await update($, loadError, () => error)
+  await setIfChanged($, () => read($, data), () => update($, data, () => pending), pending)
+  await setIfChanged($, () => read($, loadError), () => update($, loadError, () => error), error)
   $.ui.status(statusText(pending))
+  const stamp = clockText(await $.clock.now())
+  if (error === '' && (await read($, refreshedAt)) !== stamp) {
+    await update($, refreshedAt, () => stamp)
+  }
   try {
     const ahead = await $.process.run(
       ['git', 'rev-list', '--count', '@{u}..HEAD'],
       { cwd: cfg.repo },
     )
-    await update($, unpushed, () =>
-      ahead.exitCode === 0 ? Number.parseInt(ahead.stdout, 10) || 0 : 0,
-    )
+    const count = ahead.exitCode === 0 ? Number.parseInt(ahead.stdout, 10) || 0 : 0
+    await setIfChanged($, () => read($, unpushed), () => update($, unpushed, () => count), count)
   } catch {
-    await update($, unpushed, () => 0)
+    await setIfChanged($, () => read($, unpushed), () => update($, unpushed, () => 0), 0)
   }
   try {
     const log = await $.process.run(
       ['git', 'log', '--reverse', '--format=%x1e%s%x1f%b', '@{u}..HEAD'],
       { cwd: cfg.repo },
     )
-    await update($, answered, () =>
-      log.exitCode === 0 ? parseAnswered(log.stdout) : [],
-    )
+    const list = log.exitCode === 0 ? parseAnswered(log.stdout) : []
+    await setIfChanged($, () => read($, answered), () => update($, answered, () => list), list)
   } catch {
-    await update($, answered, () => [])
+    await setIfChanged($, () => read($, answered), () => update($, answered, () => []), [])
   }
 }
 
@@ -594,17 +633,24 @@ const pull = async ($: Dollar, cfg: Config): Promise<boolean> => {
  * Fetch, pull when there is an upstream, then read the file again. A failing
  * pull shows git's text and the file is read anyway.
  */
-const sync = async ($: Dollar, cfg: Config): Promise<void> => {
+const syncRaw = async ($: Dollar, cfg: Config): Promise<void> => {
   await update($, syncing, () => true)
+  let isOk = true
   try {
     await git($, cfg, ['fetch']).catch(() => undefined)
     const ahead = await countBehind($, cfg)
-    await update($, behind, () => ahead)
+    await setIfChanged($, () => read($, behind), () => update($, behind, () => ahead), ahead)
     if (ahead !== null) {
-      await pull($, cfg)
+      isOk = await pull($, cfg)
     }
   } finally {
     await update($, syncing, () => false)
+  }
+  // A failed sync stops the timed sync until Refresh is pressed.
+  await setIfChanged($, () => read($, paused), () => update($, paused, () => !isOk), !isOk)
+  if (isOk) {
+    const stamp = clockText(await $.clock.now())
+    await update($, syncedAt, () => stamp)
   }
   await load($, cfg)
 }
@@ -665,7 +711,7 @@ export const clearOutbox = (): void => {
 }
 
 /** Submits the message to the hosting session; an error row (with Tell again) when it did not go in. */
-export const tell = async ($: Dollar, list: Told[]): Promise<void> => {
+export const tellRaw = async ($: Dollar, list: Told[]): Promise<void> => {
   if (list.length === 0) {
     return
   }
@@ -711,7 +757,7 @@ const enqueue = ($: Dollar, told: Told): void => {
 }
 
 /** Approval commands (acted, withdraw) with the same error handling as an answer. */
-const approvalCommand = async (
+const approvalCommandRaw = async (
   $: Dollar,
   cfg: Config,
   id: string,
@@ -768,7 +814,7 @@ const approvalCommand = async (
   await load($, cfg)
 }
 
-const answer = async (
+const answerRaw = async (
   $: Dollar,
   cfg: Config,
   one: Item,
@@ -821,7 +867,7 @@ const answer = async (
   }
 }
 
-const undo = async ($: Dollar, cfg: Config, one: Answered): Promise<void> => {
+const undoRaw = async ($: Dollar, cfg: Config, one: Answered): Promise<void> => {
   await setOutcome($, one.id, { isError: false, text: 'Undoing...' })
   const argv = [
     'python3',
@@ -951,7 +997,7 @@ const discuss = async ($: Dollar, one: Item, surface: string): Promise<void> => 
   })
 }
 
-const push = async ($: Dollar, cfg: Config): Promise<void> => {
+const pushRaw = async ($: Dollar, cfg: Config): Promise<void> => {
   await setOutcome($, '_push', { isError: false, text: 'Pulling, then pushing...' })
   if (!(await pull($, cfg))) {
     await setOutcome($, '_push', failure('Not pushed: the sync failed (see above).', 'push', 'git push'))
@@ -980,6 +1026,116 @@ const push = async ($: Dollar, cfg: Config): Promise<void> => {
 }
 
 
+const answer = async ($: Dollar, cfg: Config, one: Item, verdict: string, comment: string): Promise<void> => {
+  running += 1
+  try {
+    await answerRaw($, cfg, one, verdict, comment)
+  } finally {
+    running -= 1
+  }
+}
+const undo = async ($: Dollar, cfg: Config, one: Answered): Promise<void> => {
+  running += 1
+  try {
+    await undoRaw($, cfg, one)
+  } finally {
+    running -= 1
+  }
+}
+const push = async ($: Dollar, cfg: Config): Promise<void> => {
+  running += 1
+  try {
+    await pushRaw($, cfg)
+  } finally {
+    running -= 1
+  }
+}
+const sync = async ($: Dollar, cfg: Config): Promise<void> => {
+  running += 1
+  try {
+    await syncRaw($, cfg)
+  } finally {
+    running -= 1
+  }
+}
+const approvalCommand = async (
+  $: Dollar,
+  cfg: Config,
+  id: string,
+  flag: '--acted' | '--withdraw',
+  words: string,
+): Promise<void> => {
+  running += 1
+  try {
+    await approvalCommandRaw($, cfg, id, flag, words)
+  } finally {
+    running -= 1
+  }
+}
+export const tell = async ($: Dollar, list: Told[]): Promise<void> => {
+  running += 1
+  try {
+    await tellRaw($, list)
+  } finally {
+    running -= 1
+  }
+}
+
+/** Refresh button: clears a pause, then syncs. */
+const refresh = async ($: Dollar, cfg: Config): Promise<void> => {
+  await update($, paused, () => false)
+  await sync($, cfg)
+}
+
+/** The timers of the two refresh tiers; module-level so session.end and a reload can clear them. */
+const timers: Timer[] = []
+let isTicking = false
+
+const stopTimers = (): void => {
+  for (const one of timers.splice(0)) {
+    one.cancel()
+  }
+}
+
+/** True while a command runs or the reviewer is typing a reason, a note or a text. */
+const isBusy = async ($: Dollar): Promise<boolean> =>
+  running > 0 || (await read($, noting)).length > 0 || (await read($, syncing))
+
+/** One timed run; never overlaps another. Tier 1 reads local files only, tier 2 is the Refresh button. */
+const tick = async ($: Dollar, cfg: Config, tier: 'local' | 'sync'): Promise<void> => {
+  if (isTicking) {
+    return
+  }
+  isTicking = true
+  try {
+    if (!(await read($, isActive)) || (await isBusy($))) {
+      return
+    }
+    if (tier === 'sync' && (await read($, paused))) {
+      return
+    }
+    if (tier === 'local') {
+      await load($, cfg)
+    } else {
+      await sync($, cfg)
+    }
+  } catch {
+    // a failed timed read is shown by the next one
+  } finally {
+    isTicking = false
+  }
+}
+
+const startTimers = ($: Dollar, cfg: Config, seconds: number, minutes: number): void => {
+  stopTimers()
+  if (seconds > 0) {
+    timers.push($.clock.every(seconds * 1000, () => void tick($, cfg, 'local')))
+  }
+  if (minutes > 0) {
+    timers.push($.clock.every(minutes * 60000, () => void tick($, cfg, 'sync')))
+  }
+}
+
 export const register: Register = (on, options) => {
   const repo = text(options.repoPath).trim().replace(/\/+$/, '')
   const projectPaths = text(options.projectPaths)
@@ -990,6 +1146,7 @@ export const register: Register = (on, options) => {
     await update($, isActive, () => isProject)
     if (!isProject) {
       $.ui.status(undefined)
+      stopTimers()
 
       return next(e)
     }
@@ -1003,12 +1160,14 @@ export const register: Register = (on, options) => {
     }
     // The file is shown first; the pull and the second read follow.
     void sync($, cfg).catch(() => undefined)
+    startTimers($, cfg, interval(options.refreshSeconds, 30), interval(options.syncMinutes, 5))
 
     return next(e)
   })
 
   on('session.end', async ($, e, next) => {
     clearOutbox()
+    stopTimers()
 
     return next(e)
   })
@@ -1048,6 +1207,9 @@ export const register: Register = (on, options) => {
     const late = await read($, behind)
     const recorded = await read($, answered)
     const isSyncing = await read($, syncing)
+    const stamped = await read($, refreshedAt)
+    const synced = await read($, syncedAt)
+    const isPaused = await read($, paused)
 
     const toggle = (list: string[], id: string) =>
       list.includes(id) ? list.filter(x => x !== id) : [...list, id]
@@ -1086,7 +1248,7 @@ export const register: Register = (on, options) => {
           key="refresh"
           label="Refresh"
           dimColor
-          onPress={() => sync($, cfg)}
+          onPress={() => refresh($, cfg)}
         />
       </Box>
     )
@@ -1096,7 +1258,9 @@ export const register: Register = (on, options) => {
         <Text dimColor>
           {isSyncing ? 'pulling... ' : ''}
           {ageText(pending, late)}
+          {stampText(stamped, synced) === '' ? '' : ` · ${stampText(stamped, synced)}`}
         </Text>
+        {isPaused && <Text dimColor>automatic sync paused after a failure; press Refresh</Text>}
         {note('_sync')}
       </Box>
     )
@@ -1357,7 +1521,11 @@ export const register: Register = (on, options) => {
           )}
           {mine !== undefined && !undoable && (
             <Text dimColor>
-              {isActed ? 'acted: needs a new question' : 'in progress or noted: use Withdraw instead of Undo'}
+              {isActed
+                ? row.actedText === undefined
+                  ? 'acted: needs a new question'
+                  : `acted: ${row.actedText}`
+                : 'in progress or noted: use Withdraw instead of Undo'}
             </Text>
           )}
           {note(row.id)}
