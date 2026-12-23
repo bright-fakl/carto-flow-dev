@@ -226,13 +226,15 @@ Rule: map plot functions (every cartogram's plot, plot_tiling, animations) take 
 '''
 link = "issue:311"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-20"
+status = "decided"
+by = "reviewer"
+text = "A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing."
+reason = "no comment given"
 question = "Follow up on PR 400: fix laea/aeqd and rotated views in animations, and leave interrupted, transverse and oblique projections?"
-short = "Yes: both are fixable; the other projections are rare for this use."
 recommendation = "Yes."
-on_yes = "A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing."
-on_no = "Say which gaps to fix, file or leave."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
 - laea and aeqd: a region containing the point opposite the view center fills the whole disk.
@@ -241,8 +243,6 @@ Repositories: code bright-fakl/carto-flow.
 - a Voronoi label on a cut cell can fall between its parts, as it does across longitude 180 today.
 Orthographic views are handled in PR 399 (D-19).
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-22
 
 [[pending]]
 id = "D-21"
@@ -449,3 +449,12 @@ action = "PR 399 is changed to this rule: plot_tiling loses view= and draws a gl
 state = "in-progress"
 started = "2026-12-23T03:53:42Z"
 started_by = "coordinator session (subagent changing PR 399)"
+
+[[approvals]]
+id = "D-20"
+approved = "2026-12-23T03:54:10Z"
+verdict = "yes"
+by = "reviewer"
+title = "Follow up on PR 400: fix laea/aeqd and rotated views in animations, and leave interrupted, transverse and oblique projections?"
+action = "A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing."
+state = "approved"
