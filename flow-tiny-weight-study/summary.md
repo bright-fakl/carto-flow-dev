@@ -133,9 +133,9 @@ The world floor (about 850 km2 of land area) is higher than that of the US sets 
 **Results**
 
 - **States, districts, every zero-value case of report `zero-value-handling-study` and PR 35:** both rules are identical to main (status, iterations, errors, invalid regions).
-- **Targets far below the floor (world, synthetic):** (a) and (b) are identical to each other.
+- **Targets far below the floor (world population, synthetic):** (a) and (b) are identical to each other.
 - **Counties:** (a) is identical to main. (b) differs: at grid 512 better (822 instead of 1170 regions off, median 1.5 % instead of 4.6 %) with 144 instead of 35 invalid regions; at grid 256 about the same; in the ladder with "flow" better, without component scaling a worse true mean (215 % against 31 %). The difference at grid 512 comes from `recompute_on_rise`: an unfloored collapsing county raises the maximum error, which triggers more recomputations of the velocity field. With `recompute_on_rise=None`, (b) gives exactly main's result (checked at grid 512 without component scaling). It is therefore a side effect on the schedule and not a gain from measuring the error differently.
-- **World GDP with "flow":** (b) stalls at 490 iterations with 34 regions off; main and (a) stall at 970 with 21.
+- **World GDP:** with "flow", (b) stalls at 490 iterations with 34 regions off, and main and (a) stall at 970 with 21. Without component scaling (b) is better: 12 regions off against 15.
 - **Stall rule:** with a target that cannot be reached, both rules often stall where main converged, or run all iterations. Some end with the tiny region further off than on main, because main kept running toward the floor: large region at weight 1e-6, 2700x (stall at 430) against 1100x on main (converged at 943). Others stop later or end closer.
 - **Tests (flow and Voronoi):** (a) 815 passed. (b) 814 passed, 1 failed: `test_the_floor_follows_the_option`, because under (b) `error_floor` affects only values of 0.
 - Under (b) a region with a positive value whose area collapses to exactly 0 gets an infinite error again, the second case of issue 35. This follows from the code; none of the runs produced it.
