@@ -39,7 +39,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/405",
     "label": "#405",
     "state": "open",
-    "ci": "fail"
+    "ci": "wait"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/",
    "stale": false,
@@ -90,58 +90,6 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow.\nVertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it."
-  },
-  {
-   "id": "T-16",
-   "kind": "task",
-   "rank": 3,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
-    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
-    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
-    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
-    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
-    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
-    "404": "https://github.com/bright-fakl/carto-flow/pull/404"
-   },
-   "pr": "pr:404",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review and merge PR 404: cut animation frames at the view edge; fix the laea and aeqd fill",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "pr:404",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/404",
-    "label": "#404",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #404, open (fix/view-animation-cut into main). Carries out D-20. Issue 401 builds on it.\nWhat it does: animations interpolate in the computed coordinates, then project and cut each frame; a region containing the point opposite a laea/aeqd center no longer fills the disk.\nWhat to check: the figures in report view-animation-cut. Sphere frames between snapshots move by up to 11.6 km compared with main (median 0.25 km). Saving a world animation takes longer (morph history 7.6 to 10.4 s). Internal methods lost the densify and keep_vertices arguments. Lines through the opposite point are not handled.\nChecks: flow, Voronoi, projection, globe, plot tests passed; after the last lint edits only part of them was rerun; full suite not run. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [
@@ -194,6 +142,7 @@
   "T-12",
   "T-13",
   "T-14",
+  "T-16",
   "T-2",
   "T-3",
   "T-4",
@@ -209,6 +158,7 @@
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
   "T-8": "PR 395 merged",
+  "T-16": "PR 404 merged",
   "T-9": "PR 396 merged",
   "T-10": "PR 397 merged",
   "T-11": "PR 398 merged",
@@ -571,6 +521,23 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 6
+  },
+  {
+   "number": 410,
+   "title": "Sphere flow cartogram states have different vertices, so animate_workflow linear interpolation raises",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-23",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/410",
+   "thread": "",
+   "thread_url": "",
+   "component": "other",
+   "state": "untracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
   }
  ],
  "threads": [
@@ -667,8 +634,7 @@
    ],
    "component": "symbol-tiles",
    "open": [
-    "D-28",
-    "T-16"
+    "D-28"
    ],
    "stale": false
   },
