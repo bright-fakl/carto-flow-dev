@@ -54,7 +54,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-21 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #415, open (fix/sphere-grid-warning into main). Closes #414.\nWhat it does: on the sphere the suggested grid is computed for the global grid, or the message says no grid up to 2048 does; a local input is pointed to a flat projection. \"unlikely to converge\" becomes \"may not reach their target areas\". The after-run warning of PR 412 refers to it instead of repeating it. Messages only.\nWhat to check: the messages in report sphere-grid-warning. The 2.5-cell criterion is conservative: 30 km squares converge at grid 2048 with 1.6 cells.\nChecks: affected tests with failures fixed afterwards and only partly rerun; mypy, pre-commit passed. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [

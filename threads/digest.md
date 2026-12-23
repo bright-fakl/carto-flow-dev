@@ -31,7 +31,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-21: Review and merge PR 415: correct the grid resolution warning on the sphere
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#415](https://github.com/bright-fakl/carto-flow/pull/415)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #415, open (fix/sphere-grid-warning into main). Closes #414. What it does: on the sphere the suggested grid is computed for the global grid, or the message says no grid up to 2048 does; a local input is pointed to a flat projection. "unlikely to converge" becomes "may not reach t...
 
 ## Threads
 
