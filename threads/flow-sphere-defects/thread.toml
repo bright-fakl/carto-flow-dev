@@ -239,12 +239,12 @@ reply = "merge"
 ref = "pr:416"
 asked = 2026-12-23
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-22 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #416, open (fix/sphere-hole-poles into main). Refs #406, does not close it (see D-34).
+What it does: a ring that folds over a pole is closed along the other pole, so it no longer raises "enclose both poles". Only states that raised before take the new path.
+What to check: the figures in report sphere-hole-poles. All 36 default-option failures of 246 random-weight runs now return. Long runs on coarse grids can still raise.
+Checks: 159 sphere tests, mypy, pre-commit passed. CI was running when this was written.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [cold]

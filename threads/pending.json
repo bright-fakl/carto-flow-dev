@@ -167,7 +167,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-22 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #416, open (fix/sphere-hole-poles into main). Refs #406, does not close it (see D-34).\nWhat it does: a ring that folds over a pole is closed along the other pole, so it no longer raises \"enclose both poles\". Only states that raised before take the new path.\nWhat to check: the figures in report sphere-hole-poles. All 36 default-option failures of 246 random-weight runs now return. Long runs on coarse grids can still raise.\nChecks: 159 sphere tests, mypy, pre-commit passed. CI was running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [],
