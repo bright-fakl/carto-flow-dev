@@ -37,6 +37,15 @@ Part of issue 311. In each figure the input outlines are on the left and `plot_t
 
 ![group_by](fig_group_by.png)
 
+## Globe view
+
+`projection` set to an orthographic coordinate system centered on the view (30 degrees north, 20 degrees east). Tiles
+that reach behind the horizon are left out, so the edge of the globe is ragged. The short line at the north pole is
+the edge along longitude 180 that closes the outline of the pole tile. The unused tiles are drawn with darker edges than the default, as in the other figures,
+so that they are visible.
+
+![globe view](fig_globe.png)
+
 ## How-to corrections
 
 Run with `projection="sphere"`: `tile_count`, `group_by`, `compactness`, `components`, `pre_morph` and point input work

@@ -7,7 +7,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from carto_flow import create_symbol_cartogram
+from carto_flow import create_symbol_cartogram, plot_globe
 from carto_flow.data import load_world
 
 warnings.simplefilter("ignore")
@@ -47,3 +47,13 @@ figure(
     assigned_color="#9ecae1",
 )
 figure(tiles(group_by="continent"), "group_by", 'plot_tiling(), group_by="continent"', facecolor="continent", **style)
+
+# globe view: an orthographic coordinate system centered on 30 degrees north, 20 degrees east
+fig, (left, right) = plt.subplots(1, 2, figsize=(12, 6))
+plot_globe(world, ax=left, view=(20, 30), facecolor="#e5e5e5", edgecolor="#555555", linewidth=0.4)
+left.set_title("input outlines (same view)")
+result.plot_tiling(ax=right, projection="+proj=ortho +lat_0=30 +lon_0=20", facecolor="continent", **style)
+right.set_title('plot_tiling(projection="+proj=ortho +lat_0=30 +lon_0=20")', fontsize=11)
+fig.tight_layout()
+fig.savefig("fig_globe.png", dpi=110)
+plt.close(fig)
