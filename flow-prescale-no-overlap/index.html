@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #413: &quot;Pre-scaling stops before landmasses overlap&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #413: &quot;Pre-scaling stops before landmasses overlap&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/413">https://github.com/bright-fakl/carto-flow/pull/413</a></dd>
+<dt>Branch</dt><dd>feat/prescale-no-overlap</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+<dt>Before</dt><dd>Every landmass is scaled to its target area; overlaps stay in the result, with a warning.</dd>
+<dt>After</dt><dd>A shrinking landmass is scaled fully and a growing one stops at first contact; &quot;prescale-exact&quot; scales fully and raises on overlap.</dd>
+<dt>Inputs</dt><dd>World population by country without Antarctica (EPSG:8857 and sphere), US states with Alaska and Hawaii, synthetic squares. Default MorphOptions; main including the area floor of PR 409.</dd>
+</dl>
+<p class="desc">component_scaling=&quot;prescale&quot; stops a growing landmass at first contact, and &quot;prescale-exact&quot; raises on overlap. On the world map in EPSG:8857 the morph goes from stalled with 38 % mean error to 1.5 % without overlaps.</p>
+<h2>Rule</h2>
+<p>Shrinking landmasses are scaled to their targets. Growing landmasses grow together, each by the same fraction of its change of area; a pair that meets keeps the size it has then, and the others grow on. A collision is an added overlap of over 0.0001 % of the smaller region. Without any overlap under full scaling, the factors are unchanged.</p>
+<h2>World, EPSG:8857</h2>
+<table>
+<tr><th>mode</th><th>status</th><th>iterations</th><th>mean error</th><th>median</th><th>max</th><th>invalid</th><th>overlapping pairs</th></tr>
+<tr><td>no pre-scaling</td><td>stalled</td><td>420</td><td>460 %</td><td>0.3 %</td><td>75880 %</td><td>2</td><td>0</td></tr>
+<tr><td>prescale, before</td><td>stalled</td><td>160</td><td>38 %</td><td>1.3 %</td><td>2555 %</td><td>5</td><td>15</td></tr>
+<tr><td>prescale, after</td><td>completed</td><td>500</td><td>1.5 %</td><td>0.8 %</td><td>10 %</td><td>2</td><td>0</td></tr>
+<tr><td>flow</td><td>stalled</td><td>430</td><td>1.4 %</td><td>1.1 %</td><td>11 %</td><td>1</td><td>0</td></tr>
+</table>
+<p>Errors are against targets of the whole map. Overlapping pairs: more than 1 % of the smaller region. Run times are about 1 s, 0.5 s, 1.4 s and 7 s. Stopping the growth takes about 0.4 s of the pre-scaling.</p>
+<div class="figure">
+<img src="world.png" alt="world results with input outlines">
+<p class="caption">world results with input outlines</p>
+</div>
+<div class="figure">
+<img src="world_prescaled.png" alt="world after the pre-scaling only">
+<p class="caption">world after the pre-scaling only</p>
+</div>
+<h2>How much of the size change the morph achieves</h2>
+<p>24 landmasses, 12 of which grow; 11 are stopped by contact. The smallest fraction of the growth that the pre-scaling carries out is 0.04: the mainland of Africa and Eurasia and Japan stop together there.</p>
+<table>
+<tr><th>case</th><th>landmasses stopped</th><th>change carried out by the pre-scaling</th><th>share of the rest done by the morph</th><th>total</th></tr>
+<tr><td>world</td><td>11 of 12 growing</td><td>54 %</td><td>89 %</td><td>95 %</td></tr>
+<tr><td>two squares</td><td>2 of 2</td><td>54 %</td><td>92 %</td><td>96 %</td></tr>
+<tr><td>chain of four squares</td><td>4 of 4</td><td>65 %</td><td>92 %</td><td>97 %</td></tr>
+<tr><td>island off a mainland</td><td>2 of 2</td><td>54 %</td><td>88 %</td><td>95 %</td></tr>
+</table>
+<p>Shares are of the summed absolute change of area of the landmasses. Growth of area on the world map, target and result: Japan 5.51 and 5.52 (1.19 after the pre-scaling), Taiwan 12.1 and 12.1 (2.63), Philippines 6.53 and 6.54 (1.81), Ireland 4.11 and 4.12 (1.17).</p>
+<h2>Synthetic cases</h2>
+<table>
+<tr><th>case</th><th>mode</th><th>mean error</th><th>max error</th><th>overlapping pairs</th></tr>
+<tr><td>two</td><td>before / after / flow</td><td>0.0 / 4.6 / 4.0 %</td><td>0 / 6 / 5 %</td><td>1 / 0 / 0</td></tr>
+<tr><td>chain</td><td>before / after / flow</td><td>0.0 / 4.2 / 4.4 %</td><td>0 / 6 / 6 %</td><td>4 / 0 / 0</td></tr>
+<tr><td>island</td><td>before / after / flow</td><td>0.0 / 4.4 / 3.5 %</td><td>0 / 8 / 8 %</td><td>1 / 0 / 0</td></tr>
+</table>
+<p>All runs converge. The full scaling reaches the areas exactly in one step, with the shapes on top of each other. After the change the morph stops within its tolerance, and landmasses that were stopped by contact touch in the result.</p>
+<div class="figure">
+<img src="synthetic.png" alt="synthetic results with input outlines">
+<p class="caption">synthetic results with input outlines</p>
+</div>
+<div class="figure">
+<img src="synthetic_prescaled.png" alt="synthetic after the pre-scaling only">
+<p class="caption">synthetic after the pre-scaling only</p>
+</div>
+<h2>Unchanged cases</h2>
+<ul><li>US states with Alaska and Hawaii, and squares far apart: no overlap under full scaling, identical factors and results.</li><li>Sphere: <code>&quot;prescale&quot;</code> only shrinks, as before. World on the sphere: converged after 390 iterations, mean error 1.3 %, no overlaps; <code>&quot;flow&quot;</code> converges after 363 iterations with 1.3 %. <code>&quot;prescale-exact&quot;</code> raises: 17 overlapping pairs.</li></ul>
+<h2>Collision threshold</h2>
+<p>With 1 % of the smaller region as the collision threshold, the world morph stalls (mean error 4.4 %, 4 overlapping pairs), so the threshold of the stop is 0.0001 %. The error of <code>&quot;prescale-exact&quot;</code> keeps the 1 % threshold.</p>
+<h2>Voronoi</h2>
+<p><code>prescale_components</code> stops at contact too. Mean area error of the cells:</p>
+<table>
+<tr><th>case</th><th>no pre-scaling</th><th>full</th><th>stops at contact</th></tr>
+<tr><td>world, no premorph</td><td>0.003 %</td><td>0.010 %</td><td>0.003 %</td></tr>
+<tr><td>world, premorph</td><td>0.005 %</td><td>0.004 %</td><td>0.004 %</td></tr>
+<tr><td>two squares, no premorph</td><td>0.02 %</td><td>0.21 %</td><td>0.02 %</td></tr>
+<tr><td>two squares, premorph</td><td>0.29 %</td><td>0.46 %</td><td>0.21 %</td></tr>
+</table>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
