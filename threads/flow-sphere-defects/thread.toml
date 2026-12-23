@@ -174,6 +174,21 @@ Repositories: code bright-fakl/carto-flow.
 Reported by the subagent of PR 412, not verified independently: create_flow_cartogram already warns before a run when the smallest target is below 2.5 cells. It also fires on runs that converge, and a failing run now gets both warnings. On the sphere, for boxes of 10 m or 1 km, it suggests grid=64 although 256 was used.
 '''
 
+[[decisions]]
+date = 2026-12-23
+id = "D-32"
+status = "decided"
+by = "reviewer"
+text = "The PR is changed; if the sphere results get worse, that is reported and the change is not pushed."
+reason = "no comment given"
+question = "PR 413: let \"prescale\" on the sphere also grow landmasses up to contact, as in the plane?"
+recommendation = "Yes, in PR 413, with a before/after comparison."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+"prescale-exact" already scales fully on the sphere and raises on overlap (17 pairs on the world). "prescale" only shrinks there. World today: converged, 1.3 % mean error, no overlap, so the gain may be small; not measured. Sphere results would change.
+'''
+link = "issue:408"
+
 [[pending]]
 id = "T-19"
 task = "Review and merge PR 412: warn when a flow cartogram target is too small for the grid"
@@ -205,21 +220,6 @@ Choices to confirm: a collision is an added overlap above 0.0001 % (at 1 % the w
 Checks: 1247 tests passed before two small edits, 77 after; full suite not run; notebooks not executed in full. CI was running when this was written.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
-
-[[pending]]
-id = "D-32"
-question = "PR 413: let \"prescale\" on the sphere also grow landmasses up to contact, as in the plane?"
-short = "Yes: shrink-only was there to prevent overlap, which is now checked."
-recommendation = "Yes, in PR 413, with a before/after comparison."
-on_yes = "The PR is changed; if the sphere results get worse, that is reported and the change is not pushed."
-on_no = "The sphere keeps shrink-only pre-scaling."
-brief = '''
-Repositories: code bright-fakl/carto-flow.
-"prescale-exact" already scales fully on the sphere and raises on overlap (17 pairs on the world). "prescale" only shrinks there. World today: converged, 1.3 % mean error, no overlap, so the gain may be small; not measured. Sphere results would change.
-'''
-default = "Do nothing until the reviewer answers."
-ref = "issue:408"
-asked = 2026-12-23
 
 [cold]
 done = [
@@ -353,3 +353,12 @@ state = "done"
 acted = "2026-12-23T06:58:37Z"
 acted_by = "agent"
 acted_what = "issue created, in 3.0.0"
+
+[[approvals]]
+id = "D-32"
+approved = "2026-12-23T07:01:25Z"
+verdict = "yes"
+by = "reviewer"
+title = "PR 413: let \"prescale\" on the sphere also grow landmasses up to contact, as in the plane?"
+action = "The PR is changed; if the sphere results get worse, that is reported and the change is not pushed."
+state = "approved"
