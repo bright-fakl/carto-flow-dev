@@ -1,62 +1,6 @@
 {
  "generated": "2026-12-23",
- "items": [
-  {
-   "id": "T-21",
-   "kind": "task",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
-    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
-    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
-    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
-    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
-    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
-    "411": "https://github.com/bright-fakl/carto-flow/pull/411",
-    "412": "https://github.com/bright-fakl/carto-flow/pull/412",
-    "413": "https://github.com/bright-fakl/carto-flow/pull/413",
-    "414": "https://github.com/bright-fakl/carto-flow/issues/414",
-    "415": "https://github.com/bright-fakl/carto-flow/pull/415"
-   },
-   "pr": "pr:415",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Review and merge PR 415: correct the grid resolution warning on the sphere",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "pr:415",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/415",
-    "label": "#415",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #415, open (fix/sphere-grid-warning into main). Closes #414.\nWhat it does: on the sphere the suggested grid is computed for the global grid, or the message says no grid up to 2048 does; a local input is pointed to a flat projection. \"unlikely to converge\" becomes \"may not reach their target areas\". The after-run warning of PR 412 refers to it instead of repeating it. Messages only.\nWhat to check: the messages in report sphere-grid-warning. The 2.5-cell criterion is conservative: 30 km squares converge at grid 2048 with 1.6 cells.\nChecks: affected tests with failures fixed afterwards and only partly rerun; mypy, pre-commit passed. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  }
- ],
+ "items": [],
  "approved": [
   {
    "id": "T-20",
@@ -80,6 +24,32 @@
     "ref": "pr:413",
     "url": "https://github.com/bright-fakl/carto-flow/pull/413",
     "label": "#413",
+    "state": "open"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "T-21",
+   "kind": "task",
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Review and merge PR 415: correct the grid resolution warning on the sphere",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-23T07:56:28Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 415: correct the grid resolution warning on the sphere",
+   "missing": "PR 415 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {
+    "ref": "pr:415",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/415",
+    "label": "#415",
     "state": "open"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
@@ -512,17 +482,15 @@
   {
    "slug": "flow-sphere-defects",
    "title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "review",
+   "status_label": "In review",
    "components": [
     "flow",
     "voronoi",
     "sphere"
    ],
    "component": "flow",
-   "open": [
-    "T-21"
-   ],
+   "open": [],
    "stale": false
   },
   {
