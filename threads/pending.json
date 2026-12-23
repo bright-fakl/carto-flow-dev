@@ -69,21 +69,21 @@
    "recommended_only": false,
    "thread": "flow-sphere-defects",
    "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Create the three flow issues as drafted (tiny region below a grid cell, poles error in long sphere runs, prescale overlap)?",
-   "question": "Create the three flow issues as drafted (tiny region below a grid cell, poles error in long sphere runs, prescale overlap)?",
-   "recommendation": "Yes: the first two as bugs, the third as an enhancement; unassigned release.",
+   "title": "Flow findings: file only the sphere crash as a bug, warn for targets below a grid cell, and raise on prescale overlap?",
+   "question": "Flow findings: file only the sphere crash as a bug, warn for targets below a grid cell, and raise on prescale overlap?",
+   "recommendation": "Yes.",
    "default_if_unanswered": "Do nothing until the reviewer answers.",
    "expect": "",
    "reply": "",
-   "on_yes": "The three issues are created as drafted.",
-   "on_no": "Say which to create or change.",
+   "on_yes": "Drafts are shown for three issues before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and raising on prescale overlap (enhancement, 3.0.0).",
+   "on_no": "Say which differ.",
    "after": "",
    "blocked": false,
    "asked": "2026-12-23",
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow.\nThe full drafts are in plans/flow-issue-drafts-2026-12-23.md of the library checkout and were shown in the session.\n1. bug: a region far below one grid cell, sharing borders, stays 24.6 times its target (synthetic).\n2. bug: sphere, world GDP, component_scaling=\"flow\", stall_patience=None: ValueError after about 2000 iterations; the whole run is lost.\n3. enhancement: component_scaling=\"prescale\" stalls when pre-scaled landmasses overlap; documented and warned about."
+   "brief": "Repositories: code bright-fakl/carto-flow.\nBelow-cell region (synthetic, error_floor=0): 12.7 times its target at grid 256, 4.7 at 512, 1.9 at 1024: a resolution limit. A single-grid run gives no warning about it.\nPrescale overlap: the morph is a continuous map, so overlapping regions stay overlapping in the result. Proposed: raise above the existing 1 % threshold and name component_scaling=\"flow\". Voronoi prescale_components uses the same code; effect there not checked. A partial prescale is not proposed: \"flow\" covers the case."
   }
  ],
  "approved": [

@@ -43,13 +43,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If no: Say whether to leave it, only report it, or wait until after 3.0.0.
 - Brief (start; full text on the thread page): Cause: MorphOptions.error_floor (default 1e-3) raises small target areas, in the error and stopping test and in the target of component_scaling="flow". Antarctica stops at the floor, 9.7 times its target, and reads as o... Fix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.
 
-### D-27: Create the three flow issues as drafted (tiny region below a grid cell, poles error in long sphere runs, prescale overlap)?
+### D-27: Flow findings: file only the sphere crash as a bug, warn for targets below a grid cell, and raise on prescale overlap?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
-- Recommendation: Yes: all three reproduce and none is filed.
+- Recommendation: Yes: resolution is a limit to report; an overlap can never be morphed away.
 - If unanswered: Do nothing until the reviewer answers.
-- If yes: The three issues are created as drafted.
-- If no: Say which to create or change.
-- Brief (start; full text on the thread page): The full drafts are in plans/flow-issue-drafts-2026-12-23.md of the library checkout and were shown in the session. 1. bug: a region far below one grid cell, sharing borders, stays 24.6 times its target (synthetic).
+- If yes: Drafts are shown for three issues before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and raising on prescale overlap (enhancement, 3.0.0).
+- If no: Say which differ.
+- Brief (start; full text on the thread page): Below-cell region (synthetic, error_floor=0): 12.7 times its target at grid 256, 4.7 at 512, 1.9 at 1024: a resolution limit. A single-grid run gives no warning about it. Prescale overlap: the morph is a continuous map, so overlapping regions stay overlapping in the result. Proposed: raise above the existing 1 % threshold and name component_scaling="flow". Voronoi prescale_components use...
 
 ## Threads
 
