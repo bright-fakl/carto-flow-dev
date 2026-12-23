@@ -408,23 +408,6 @@ acted = "2026-12-23T03:33:13Z"
 acted_by = "agent"
 acted_what = "PR 400 opened; report view-edge-cut"
 
-[[pending]]
-id = "T-12"
-task = "Review and merge PR 399: view= takes a geometry, plot_tiling draws on a globe"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:399"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #399, open (feat/globe-view-geometry into main, head 77661bf). Carries out D-16 as changed by D-19. Part of #311.
-What it does: orthographic(center) returns a projection centered on (lon, lat) or a geometry, for every projection= argument. plot_tiling has no view=; with an orthographic projection a sphere tile layout draws ocean, graticule, tiles and symbols. Orthographic views are cut at the horizon in all plots. view= of plot_globe and to_globe_html takes a geometry.
-What to check: the figures in report globe-view-geometry. Only plot_tiling draws ocean and graticule. Shapes split at longitude 180 still show that edge. Animations were run, not looked at. Empty tiles are faint.
-Checks: the whole suite ran with one failure, which was fixed; after the last fixes only the affected tests were rerun, not the whole suite. Doctests, mypy, pre-commit passed. CI was still running when this was written.
-History: an earlier round force-pushed (with lease) its own branch, against the rule; this round did not.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [[approvals]]
 id = "D-19"
 approved = "2026-12-23T03:53:34Z"
@@ -473,3 +456,13 @@ state = "approved"
 acted = "2026-12-23T03:56:06Z"
 acted_by = "agent"
 acted_what = "PR 400 squash merged after all 9 CI jobs passed"
+
+[[approvals]]
+id = "T-12"
+approved = "2026-12-23T05:13:17Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 399: view= takes a geometry, plot_tiling draws on a globe"
+action = "Review and merge PR 399: view= takes a geometry, plot_tiling draws on a globe"
+pr = "pr:399"
+state = "approved"

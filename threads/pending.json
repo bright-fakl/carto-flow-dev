@@ -90,57 +90,6 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #402, regions collapsed to a point on the sphere, open (fix/sphere-collapsed-region into main). Carries out D-13. Closes #359.\nWhat it does: flow and Voronoi on the sphere accept a value-0 region collapsed to a point; Voronoi also accepts one with a weight above 0. Results without collapsed regions are identical to main.\nWhat to check: the figure in report sphere-collapsed-region, and these differences from flat: a weight-0 Voronoi point stays at the region's position on the sphere (flat moves it, as for every weight-0 region); a weighted point can trigger the sphere warning that land must change hands, and more than 90 degrees from all land its cell stays empty.\nChecks: 1367 affected tests, mypy, pre-commit passed. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
-   "id": "T-12",
-   "kind": "task",
-   "rank": 3,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
-    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
-    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
-    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
-    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
-    "401": "https://github.com/bright-fakl/carto-flow/issues/401"
-   },
-   "pr": "pr:399",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review and merge PR 399: view= takes a geometry, plot_tiling draws on a globe",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "pr:399",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/399",
-    "label": "#399",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #399, open (feat/globe-view-geometry into main, head 77661bf). Carries out D-16 as changed by D-19. Part of #311.\nWhat it does: orthographic(center) returns a projection centered on (lon, lat) or a geometry, for every projection= argument. plot_tiling has no view=; with an orthographic projection a sphere tile layout draws ocean, graticule, tiles and symbols. Orthographic views are cut at the horizon in all plots. view= of plot_globe and to_globe_html takes a geometry.\nWhat to check: the figures in report globe-view-geometry. Only plot_tiling draws ocean and graticule. Shapes split at longitude 180 still show that edge. Animations were run, not looked at. Empty tiles are faint.\nChecks: the whole suite ran with one failure, which was fixed; after the last fixes only the affected tests were rerun, not the whole suite. Doctests, mypy, pre-commit passed. CI was still running when this was written.\nHistory: an earlier round force-pushed (with lease) its own branch, against the rule; this round did not.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [
@@ -206,6 +155,32 @@
    "age_hours": 0,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/"
+  },
+  {
+   "id": "T-12",
+   "kind": "task",
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review and merge PR 399: view= takes a geometry, plot_tiling draws on a globe",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-23T05:13:17Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 399: view= takes a geometry, plot_tiling draws on a globe",
+   "missing": "PR 399 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {
+    "ref": "pr:399",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/399",
+    "label": "#399",
+    "state": "open"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
   }
  ],
  "acted": [
@@ -662,16 +637,14 @@
   {
    "slug": "sphere-tiles",
    "title": "Tile layout on the sphere",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "review",
+   "status_label": "In review",
    "components": [
     "symbol-tiles",
     "sphere"
    ],
    "component": "symbol-tiles",
-   "open": [
-    "T-12"
-   ],
+   "open": [],
    "stale": false
   },
   {
