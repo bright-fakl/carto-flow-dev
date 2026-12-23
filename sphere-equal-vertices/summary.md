@@ -50,3 +50,24 @@ The regions that still differ under B are Russia, Greenland, New Zealand and Ant
 1. Keep the first vertex of each ring (cause 3). No design choice; ready on the local branch.
 2. In the animations of sphere cartograms, interpolate the boundary vertices and close each frame (cause 2). Results do not change. Rings around a pole also need one fixed first vertex across states.
 3. Use B for the returned geometries (cause 1), if equal vertex sets of exported results are wanted. Exports of morphed states change slightly; the computation does not. Document the cuts at longitude 180 and the poles as the remaining exception.
+
+## Keeping the three closure vertices with zero width
+
+Question from the review: must Antarctica lose its three closure vertices when it stops going around the pole? No. A prototype keeps them with zero width, as three copies of the first vertex or as a spur down to the pole, so all states have 14,165 vertices and the existing linear interpolation runs. It is not good enough.
+
+- **End states:** with the three copies, plane area, computed areas and density of the padded state equal those of the current one (density difference 4e-31). The world Antarctica is invalid with and without them (collapsed sliver). The synthetic states stay valid.
+- **Frames between:** the closure runs along the pole line in one state and sits on a vertex in the other. With the copies a hole opens around the pole, as wide as the distance of that vertex from the pole; the spur leaves a disc. For Antarctica the vertex is 200 to 500 km from the pole.
+- **A ring that starts going around a pole:** the hole is still there at t = 1, so the last frame differs from the state itself. The turn alignment of the keyframes moves the closure vertices a full turn. Without that alignment, a ring that crosses longitude 180 breaks apart.
+- **Next morph:** reading a padded state moves the first vertex of the ring by one.
+
+World data, view from the South Pole, and the same frames in Equal Earth:
+
+![input and frames: closed per frame, three copies, spur to the pole](zw_polar.png)
+
+![the same frames in Equal Earth](zw_flat.png)
+
+Synthetic circles of 12 degrees moving across the South Pole (the cross): a ring that starts going around it, with its first vertex toward or away from the pole, and a ring that stops.
+
+![closing per frame against three copies for rings that start or stop going around the pole](zw_synth.png)
+
+**Cost, estimated from the code and not implemented.** Zero width: about 50 lines (remember which rings went around a pole, carry that through later morphs or pad in the animation, pad earlier states for a ring that starts, keep the first vertex), and the wrong frames remain. Closing per frame: about 100 lines in the animation code, including the precomputed path, which expects equal vertex counts in all frames. It also has to keep the first vertex of rings around a pole, which reading a state currently moves to the vertex nearest to the pole.
