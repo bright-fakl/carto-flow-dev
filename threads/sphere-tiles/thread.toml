@@ -170,6 +170,20 @@ Example: tiles.plot_tiling(view=world[world.name == "Kenya"]).
 '''
 link = "issue:311"
 
+[[decisions]]
+date = 2026-12-23
+id = "D-17"
+status = "decided"
+by = "reviewer"
+text = "A PR converts all layers the way plot() converts the symbols, with tests and a report page."
+reason = "no comment given"
+question = "Fix the same projection defect in plot_adjacency and plot_displacement?"
+recommendation = "Yes, in one small PR."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Found while fixing D-15: in symbol_cartogram/visualization.py, plot_adjacency and plot_displacement move the symbols with projection, but their other layers do not move. Confirmed for EPSG:3857 on the US states. No issue exists.
+'''
+
 [[pending]]
 id = "T-9"
 task = "Review and merge PR 396: plot_tiling for tile layouts on the sphere"
@@ -202,20 +216,6 @@ CI: still running when this was written (quality, wheel smoke test and docstring
 Conflicts with PR 396 in _draw_tiling and the CHANGELOG: whichever merges second gets main merged in (no force push).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
-
-[[pending]]
-id = "D-17"
-question = "Fix the same projection defect in plot_adjacency and plot_displacement?"
-short = "Yes: their lines, nodes and arrows stay in the layout coordinates."
-recommendation = "Yes, in one small PR."
-on_yes = "A PR converts all layers the way plot() converts the symbols, with tests and a report page."
-on_no = "It stays as it is, or say whether it should become an issue."
-brief = '''
-Repositories: code bright-fakl/carto-flow.
-Found while fixing D-15: in symbol_cartogram/visualization.py, plot_adjacency and plot_displacement move the symbols with projection, but their other layers do not move. Confirmed for EPSG:3857 on the US states. No issue exists.
-'''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-22
 
 [cold]
 done = [
@@ -289,4 +289,13 @@ verdict = "yes"
 by = "reviewer"
 title = "Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?"
 action = "A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling."
+state = "approved"
+
+[[approvals]]
+id = "D-17"
+approved = "2026-12-23T02:29:24Z"
+verdict = "yes"
+by = "reviewer"
+title = "Fix the same projection defect in plot_adjacency and plot_displacement?"
+action = "A PR converts all layers the way plot() converts the symbols, with tests and a report page."
 state = "approved"
