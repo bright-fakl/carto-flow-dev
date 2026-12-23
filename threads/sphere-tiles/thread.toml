@@ -207,6 +207,21 @@ Repositories: code bright-fakl/carto-flow.
 Reproduced 2026-12-22 on main: world by population on the sphere, symbols drawn across the whole map with "+proj=eqearth": packing 5 at lon_0=150 and 4 at lon_0=-90; tiles 0 and 1; none in the default view. Orthographic views were not checked. No issue exists.
 '''
 
+[[pending]]
+id = "D-19"
+question = "Add a function that turns a view (lon, lat or a geometry) into a coordinate system for any projection= argument?"
+short = "Yes: one function gives every plot a globe view."
+recommendation = "Yes, instead of adding view= to every plot function. After D-18, so that edges are cut cleanly."
+on_yes = "A PR adds the function, with docs, tests and a report page. Its name is proposed in the PR (globe_view here)."
+on_no = "Say whether view= should be added to the plot functions, or nothing."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+view= exists only on plot_globe, to_globe_html and plot_tiling (PR 399). The plot and animation functions of the cartograms take projection=. Example of the proposal: result.plot(projection=globe_view(world[world.name == "Kenya"])). Such views have no ocean disk or graticule.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:311"
+asked = 2026-12-22
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
