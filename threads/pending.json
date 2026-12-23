@@ -2,9 +2,63 @@
  "generated": "2026-12-23",
  "items": [
   {
-   "id": "T-15",
+   "id": "T-20",
    "kind": "task",
    "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
+    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
+    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
+    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
+    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
+    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
+    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
+    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
+    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
+    "411": "https://github.com/bright-fakl/carto-flow/pull/411",
+    "412": "https://github.com/bright-fakl/carto-flow/pull/412",
+    "413": "https://github.com/bright-fakl/carto-flow/pull/413",
+    "414": "https://github.com/bright-fakl/carto-flow/issues/414"
+   },
+   "pr": "pr:413",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Review and merge PR 413: prescale stops before landmasses overlap, prescale-exact raises",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:413",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/413",
+    "label": "#413",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #413, open (feat/prescale-no-overlap into main). Closes #408.\nWorld, EPSG:8857: mean error 38 % and 15 overlapping pairs today; partial prescale 1.5 % and none; flow 1.4 %. The morph achieves 89 % of the size change left by pre-scaling.\nChoices to confirm: a collision is an added overlap above 0.0001 % (at 1 % the world morph stalls), the exact mode keeps 1 %; growing landmasses grow together and both stop when a pair meets; on the sphere prescale only shrinks, as before; no warning when growth is stopped; landmasses stopped at contact touch, with no water between.\nChecks: 1247 tests passed before two small edits, 77 after; full suite not run; notebooks not executed in full. CI was running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-15",
+   "kind": "task",
+   "rank": 2,
    "component": "symbol-centroid",
    "components": [
     "symbol-centroid",
@@ -48,17 +102,17 @@
  ],
  "approved": [
   {
-   "id": "D-29",
+   "id": "D-32",
    "kind": "question",
-   "thread": "rectangles-followups",
-   "thread_title": "Rectangles: ellipses and the sphere",
-   "title": "405: add the numba pair kernel, the per-side angle fix and a 1.006 solver margin before merging?",
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "PR 413: let \"prescale\" on the sphere also grow landmasses up to contact, as in the plane?",
    "verdict": "yes",
    "comment": "",
-   "approved": "2026-12-23T06:38:20Z",
+   "approved": "2026-12-23T07:01:25Z",
    "state": "in-progress",
    "started_by": "coordinator session (subagent)",
-   "action": "An agent adds the three changes to PR 405 and regenerates the report figures and numbers.",
+   "action": "The PR is changed; if the sphere results get worse, that is reported and the change is not pushed.",
    "missing": "in progress, not yet recorded as done",
    "problem": "",
    "note": "",
@@ -66,7 +120,33 @@
    "stale": false,
    "age_hours": 0,
    "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/"
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "T-19",
+   "kind": "task",
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Review and merge PR 412: warn when a flow cartogram target is too small for the grid",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-23T07:01:54Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 412: warn when a flow cartogram target is too small for the grid",
+   "missing": "PR 412 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {
+    "ref": "pr:412",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/412",
+    "label": "#412",
+    "state": "open"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
   }
  ],
  "acted": [
@@ -87,8 +167,10 @@
   "D-26",
   "D-27",
   "D-28",
+  "D-29",
   "D-3",
   "D-30",
+  "D-31",
   "D-4",
   "D-7",
   "D-8",
@@ -392,6 +474,23 @@
    "age_days": 0
   },
   {
+   "number": 414,
+   "title": "The flow cartogram's grid resolution warning suggests a wrong grid on the sphere",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-23",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/414",
+   "thread": "flow-sphere-defects",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "component": "flow",
+   "state": "tracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 90,
    "title": "Anisotropy: relate post-solve velocity modulation to a general permittivity field (and optional improvements)",
    "labels": [],
@@ -450,23 +549,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 6
-  },
-  {
-   "number": 414,
-   "title": "The flow cartogram's grid resolution warning suggests a wrong grid on the sphere",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-23",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/414",
-   "thread": "",
-   "thread_url": "",
-   "component": "other",
-   "state": "untracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   }
  ],
  "threads": [
@@ -499,15 +581,17 @@
   {
    "slug": "flow-sphere-defects",
    "title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "voronoi",
     "sphere"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "T-20"
+   ],
    "stale": false
   },
   {
