@@ -165,6 +165,23 @@ CI: still running when this was written (quality, wheel smoke test and docstring
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
+[[pending]]
+id = "D-16"
+question = "Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?"
+short = "Yes: one way to say where to look, and a proper globe for the tile grid."
+recommendation = "Yes. view takes (lon, lat) or any geometry or GeoDataFrame, centered on its central point; plot_tiling(view=...) draws unused tiles, used tiles and symbols as plot_globe layers."
+on_yes = "A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling."
+on_no = "Say what differs, for example do it in PR 396."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Reviewer, 2026-12-22: writing "+proj=ortho +lat_0=30 +lon_0=20" is inconvenient; a view centered on a country or any geometry would be nice; should plot_tiling reuse plot_globe?
+plot_globe already takes view=(lon, lat), draws the ocean disk and graticule, and cuts polygons at the horizon. plot_tiling with an orthographic projection leaves out tiles that have no position, which includes tiles partly visible at the edge.
+Example: tiles.plot_tiling(view=world[world.name == "Kenya"]).
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:311"
+asked = 2026-12-22
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",

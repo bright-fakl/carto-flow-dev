@@ -23,11 +23,19 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator session (subagent)
 
-## Waiting for you (1)
+## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**symbol-tiles** (1 open)
+**symbol-tiles** (2 open)
+
+### D-16: Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?
+- Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#311](https://github.com/bright-fakl/carto-flow/issues/311)
+- Recommendation: Yes: one way to say where to look, and a proper globe for the tile grid.
+- If unanswered: Do nothing until the reviewer answers.
+- If yes: A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling.
+- If no: Say what differs, for example do it in PR 396.
+- Brief (start; full text on the thread page): Reviewer, 2026-12-22: writing "+proj=ortho +lat_0=30 +lon_0=20" is inconvenient; a view centered on a country or any geometry would be nice; should plot_tiling reuse plot_globe? plot_globe already takes view=(lon, lat), draws the ocean disk and graticule, and cuts polygons at the horizon. plot_tiling with an orthographic projection leaves out tiles that have no position, which includes tiles pa...
 
 ### T-9: Review and merge PR 396: plot_tiling for tile layouts on the sphere
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#396](https://github.com/bright-fakl/carto-flow/pull/396)
@@ -42,7 +50,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
-- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #396 (ready, CI running); waiting: T-9
+- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #396 (ready, CI running); waiting: T-9, D-16
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
 - [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Done
