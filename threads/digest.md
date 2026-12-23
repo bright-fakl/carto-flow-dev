@@ -22,7 +22,7 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing.
 - Missing: no action recorded
 
-## Waiting for you (3)
+## Waiting for you (4)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
@@ -41,6 +41,16 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #402, regions collapsed to a point on the sphere, open (fix/sphere-collapsed-region into main). Carries out D-13. Closes #359. What it does: flow and Voronoi on the sphere accept a value-0 region collapsed to a point; Voronoi also accepts one with a weight above 0. Results without collapsed regions are identical to main.
 
+**symbol-centroid** (1 open)
+
+### D-24: 365: implement oriented boxes on the sphere in one PR, for 3.0.0?
+- Thread: [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/) [#365](https://github.com/bright-fakl/carto-flow/issues/365)
+- Recommendation: Yes: the prototype works and the size is moderate.
+- If unanswered: Do nothing until the reviewer answers.
+- If yes: An agent implements it in one PR, after the open sphere PRs, and corrects the error message.
+- If no: Say whether to do it after 3.0.0, or keep the error and only correct its message.
+- Brief (start; full text on the thread page): Prototype: oriented boxes with a separating-axis test work in centroid and packing. At default spacing no overlaps on US states and Europe, 1-2 pairs of about 1% on the world; with spacing=0, 12-17 world pairs, up to 7%... The small alternative (auto keeps boxes on a plane) needs more than it seems: with projection="EPSG:8857" the bundled world data is laid out, but to_geodataframe() raises for lon/lat input because one symbol lies beyond...
+
 **symbol-tiles** (1 open)
 
 ### T-12: Review and merge PR 399: view= takes a geometry, plot_tiling draws on a globe
@@ -54,7 +64,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #402 (ready, CI running); waiting: D-23, T-14
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
-- [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
+- [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Waiting for you; waiting: D-24
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #399 (ready, CI running); waiting: T-12
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
