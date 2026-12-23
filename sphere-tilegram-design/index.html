@@ -1,0 +1,201 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Sphere lattice in the tilegram format: design&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Sphere lattice in the tilegram format: design&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>study</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/311">https://github.com/bright-fakl/carto-flow/issues/311</a></dd>
+<dt>Created</dt><dd>2026-12-22</dd>
+</dl>
+<p class="desc">Design for a third tilegram lattice type, &quot;sphere&quot;, for tile layouts computed on the sphere, its effect on the other fields, reading and applying, and the switch of projection=&quot;auto&quot;; open choices for review.</p>
+<p>Part of issue 311. Design for review; no library code is changed.</p>
+<p>Decided: the format gets a third lattice type, <code>&quot;sphere&quot;</code>, in 3.0.0. It holds each tile&#x27;s center and corners in longitude and latitude and the neighbor pairs. The file holds no flat layout, so a reader chooses and rotates the projection or shows a globe. Edges are great circle arcs. There is no preferred view. After approval it is implemented, and <code>projection=&quot;auto&quot;</code> then uses the sphere for tiles where it does for other layouts.</p>
+<h2>Open choices</h2>
+<table>
+<tr><th></th><th>choice</th><th>recommendation</th></tr>
+<tr><td>1</td><td>Version. The specification says a new lattice type needs a new major version.</td><td>Add <code>sphere</code> to 1.0 and keep <code>&quot;1.0&quot;</code>. The format is not in a release (the last release, 2.0.0, predates it). The rule applies from 3.0.0 on.</td></tr>
+<tr><td>2</td><td>How a tile&#x27;s outline is stored: <code>corners</code> (open list), <code>polygon</code> (closed ring, as <code>explicit</code>), or a shared vertex table with index lists.</td><td><code>corners</code>, per tile. The different name tells a reader that this is not a planar GeoJSON ring. A vertex table saves about a third (1.1 MB instead of 1.6 MB at the largest grid) but differs from the other lattice types.</td></tr>
+<tr><td>3</td><td>Must the tiles cover the sphere?</td><td>No. Any set of tiles is valid, as for <code>explicit</code>, so an editor can delete tiles. carto-flow writes the complete grid.</td></tr>
+<tr><td>4</td><td>With <code>&quot;auto&quot;</code> on the sphere, data that is widely spread but small needs more than the 6000 tiles the grid allows, and raises.</td><td>For this case only, fall back to Equal Earth with a warning. Unsupported options (a tiling other than hexagon, <code>offset</code>) raise, as for other layouts. The alternative is to raise in both cases and reword the message, which today advises <code>projection=&#x27;auto&#x27;</code>.</td></tr>
+<tr><td>5</td><td>When to switch <code>&quot;auto&quot;</code>. An earlier decision on issue 311 names two conditions: tilegram export and <code>plot_tiling</code> on the sphere.</td><td>Keep both. <code>plot_tiling</code> still raises on the sphere on <code>main</code>.</td></tr>
+</table>
+<h2>Example</h2>
+<p>Three mutually adjacent tiles of the smallest grid (12 pentagons). The second tile is centered on the north pole.</p>
+<pre><code>{
+  &quot;format&quot;: &quot;tilegram&quot;,
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;crs&quot;: &quot;EPSG:4326&quot;,
+  &quot;lattice&quot;: {
+    &quot;type&quot;: &quot;sphere&quot;,
+    &quot;tiles&quot;: [
+      {&quot;center&quot;: [0, 26.5651],
+       &quot;corners&quot;: [[-36, 10.8123], [0, -10.8123], [36, 10.8123], [36, 52.6226], [-36, 52.6226]]},
+      {&quot;center&quot;: [0, 90],
+       &quot;corners&quot;: [[-108, 52.6226], [-36, 52.6226], [36, 52.6226], [108, 52.6226], [180, 52.6226]]},
+      {&quot;center&quot;: [-72, 26.5651],
+       &quot;corners&quot;: [[-108, 10.8123], [-72, -10.8123], [-36, 10.8123], [-36, 52.6226], [-108, 52.6226]]}
+    ],
+    &quot;edges&quot;: [[0, 1], [0, 2], [1, 2]]
+  },
+  &quot;regions&quot;: [{&quot;id&quot;: &quot;a&quot;, &quot;tiles&quot;: 2}, {&quot;id&quot;: &quot;b&quot;, &quot;tiles&quot;: 1}],
+  &quot;relations&quot;: [{&quot;a&quot;: &quot;a&quot;, &quot;b&quot;: &quot;b&quot;}],
+  &quot;assignment&quot;: [[0, &quot;a&quot;], [1, &quot;a&quot;], [2, &quot;b&quot;]]
+}</code></pre>
+<p>This example validates against the current schema extended as below.</p>
+<h2>Schema</h2>
+<p><code>lattice</code> gets a third alternative. <code>edges</code> and <code>corner_edges</code> are those of <code>explicit</code>.</p>
+<pre><code>&quot;lonLat&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;minItems&quot;: 2, &quot;items&quot;: false, &quot;prefixItems&quot;: [
+  {&quot;type&quot;: &quot;number&quot;, &quot;minimum&quot;: -180, &quot;maximum&quot;: 180},
+  {&quot;type&quot;: &quot;number&quot;, &quot;minimum&quot;: -90, &quot;maximum&quot;: 90}]},
+&quot;sphereLattice&quot;: {
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;type&quot;, &quot;tiles&quot;, &quot;edges&quot;],
+  &quot;properties&quot;: {
+    &quot;type&quot;: {&quot;const&quot;: &quot;sphere&quot;},
+    &quot;tiles&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;required&quot;: [&quot;center&quot;, &quot;corners&quot;],
+      &quot;properties&quot;: {
+        &quot;center&quot;: {&quot;$ref&quot;: &quot;#/$defs/lonLat&quot;},
+        &quot;corners&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;minItems&quot;: 3, &quot;items&quot;: {&quot;$ref&quot;: &quot;#/$defs/lonLat&quot;}},
+        &quot;id&quot;: {&quot;type&quot;: &quot;string&quot;}}}},
+    &quot;edges&quot;: {&quot;$ref&quot;: &quot;as in explicit&quot;},
+    &quot;corner_edges&quot;: {&quot;$ref&quot;: &quot;as in explicit&quot;}
+  }
+}</code></pre>
+<p>A tile reference is the index in <code>tiles</code>, as for <code>explicit</code>. The schema&#x27;s existing <code>if periodic ... else explicit</code> rule for <code>assignment</code> covers <code>sphere</code> unchanged. The indexes identify tiles, so their order is kept, as for <code>explicit</code>.</p>
+<h2>Conventions</h2>
+<ul><li><strong>Values.</strong> Longitude and latitude in degrees. Writers use longitude in (-180, 180] and write 0 for a point on a pole; readers accept -180 to 180. Longitudes of one tile are not unwrapped or split.</li><li><strong>Edges.</strong> The great circle arc (shorter than 180 degrees) between consecutive corners on the sphere with these coordinates, including from the last corner to the first. The first corner is not repeated.</li><li><strong>Winding.</strong> Counterclockwise seen from outside the sphere. Readers accept either direction.</li><li><strong>Poles and longitude 180.</strong> No special case in the file: a tile may surround a pole or cross longitude 180. carto-flow&#x27;s grid has a pentagon centered on each pole (with no corner on it); 83 of the 6012 tiles of the largest grid cross longitude 180.</li><li><strong>Pentagons.</strong> 12 tiles of carto-flow&#x27;s grid have 5 corners, the others 6. The format allows any number from 3.</li><li><strong>Corner-only pairs.</strong> carto-flow&#x27;s grid has none (every corner joins 3 tiles), so it writes no <code>corner_edges</code>.</li><li><strong>Latitude, radius, areas.</strong> carto-flow takes the grid&#x27;s latitude directly as WGS 84 geodetic latitude; it does not convert it from authalic latitude. Its plane for the region data does use authalic latitude, and <code>tile_size</code> is the grid step times the authalic radius (6371007 m). The file needs no radius. Consequence: tiles of equal area on the sphere differ on the ellipsoid by a latitude factor of about -0.45% (equator) to +0.9% (pole), computed from the ellipsoid formulas.</li><li><strong>Precision.</strong> 6 decimals (about 0.1 m). Tiles rebuilt from rounded values differ from the computed ones by less than 1e-6 degrees.</li></ul>
+<h2>The other fields</h2>
+<table>
+<tr><th>field</th><th>with a sphere lattice</th></tr>
+<tr><td><code>crs</code></td><td>Optional. Absent means longitude and latitude on WGS 84; carto-flow writes <code>EPSG:4326</code>. A projected <code>crs</code> is ignored with a warning, like one that cannot be parsed.</td></tr>
+<tr><td><code>references</code></td><td>Longitude and latitude, as GeoJSON: rings closed, edges straight in longitude and latitude (not great circles), cut at longitude 180 and closed along a pole (RFC 7946). This also holds for <code>href</code> files. The two ring rules in one document must be stated in the specification.</td></tr>
+<tr><td><code>regions</code>, <code>groups</code>, <code>relations</code>, <code>properties</code>, <code>ext</code>, <code>title</code>, <code>producer</code></td><td>Unchanged.</td></tr>
+<tr><td><code>assignment</code></td><td><code>[index, region id]</code>.</td></tr>
+<tr><td><code>format</code>, <code>version</code></td><td>See choice 1.</td></tr>
+</table>
+<p>Text in the schema and specification that assumes a plane and has to change:</p>
+<ul><li>&quot;Coordinates are planar numbers in the units of <code>crs</code>, x east and y north&quot; and the description of <code>crs</code>.</li><li>The definition of a ring and of a polygon without area.</li><li>&quot;A hole is a group of unassigned tiles with no way out through other unassigned tiles.&quot; A closed sphere has no outside. For <code>sphere</code>: every connected group of unassigned tiles except the largest, which is what carto-flow already counts.</li><li>&quot;A background layer in the coordinates of the lattice&quot; (holds, as longitude and latitude).</li></ul>
+<h2>Validity</h2>
+<p>A reader rejects, in addition to the existing rules:</p>
+<ul><li>a coordinate out of range, or fewer than 3 corners;</li><li>a corner 90 degrees or more from the center;</li><li>a ring that, in the gnomonic projection centered on the center (where great circles are straight lines), crosses itself, has no area, or does not contain the center;</li><li><code>edges</code> or <code>corner_edges</code> pairs that name a missing tile or one tile twice.</li></ul>
+<p>The gnomonic check needs a few lines of vector arithmetic and passes on all 6012 tiles of the largest grid. As for planar lattices, a reader does not check that tiles do not overlap or that neighbor pairs match the geometry.</p>
+<h2>A reader without projection code</h2>
+<p>A 1.0 reader written without <code>sphere</code> rejects the file (&quot;lattice type&quot;). A reader that supports <code>sphere</code> but cannot project can still use the data, assignment and neighbor pairs. To draw a flat longitude and latitude picture it has to: shift each corner to within 180 degrees of the tile&#x27;s center longitude; close a ring that winds once around a pole along the pole line; cut at longitude 180. Drawing the raw corners as planar polygons gives bands across the whole map for the tiles on longitude 180 and slivers for the polar tiles. Straight segments instead of great circle arcs differ little at small tile sizes. The specification should give this recipe. There is no flat fallback in the file (decided).</p>
+<h2>carto-flow: writing</h2>
+<p><code>to_tilegram</code> on a computed sphere cartogram raises today. To write:</p>
+<ul><li>The result has no <code>tiling_result</code> or tile set. Corners and neighbors come from the grid. The number of tiles fixes the grid indices (the layout always picks the same grid for a count), but <code>rotation</code> is not stored anywhere in the result or saved file. Store the grid indices and rotation on the result and in <code>save()</code>; results saved without them raise &quot;compute the layout again&quot;. Recomputing relaxed grids may differ in the last digits between library versions; the comparison has a tolerance.</li><li><code>lattice</code>: the complete grid, so that any tile can be used in an editor.</li><li><code>regions</code>, <code>groups</code>, <code>relations</code>: as in the plane.</li><li><code>references</code>: the input outlines in longitude and latitude, cut at 180, simplified to 3% of a tile width in degrees (today&#x27;s code derives the tolerance from <code>tile_size</code> in map units, which is meters here). For the world sample data this is about 0.17 MB.</li></ul>
+<h2>carto-flow: reading</h2>
+<p><code>from_tilegram</code> builds a result with <code>projection=&quot;sphere&quot;</code> and no <code>tiling_result</code>, as a computed one. The tile shapes, <code>tiles_gdf</code> and symbol placement can use the functions of the computed layout (<code>_local_tile</code>, <code>_tile_lonlat</code>, <code>to_result_coordinates</code>). Changes needed:</p>
+<ul><li>validation (<code>_tilegram_read.py</code>): the new type and the rules above;</li><li><code>_used_part</code>: rings are today normalized with a planar orientation, which would reverse rings that cross longitude 180; reference rings may stay as they are;</li><li>lattice building, rim and metrics: no planar union, <code>tile_step</code> or polygon tests; use the sphere versions of the land pieces and land cover;</li><li><code>apply_tilegram</code> on a computed sphere cartogram: requires the same tiles in the same order (centers and corners compared by angle, 1e-3 of the grid step, any start corner and direction); only the assignment is taken; then metrics are recomputed. No lattice extension is needed;</li><li><code>apply_tilegram</code> on a loaded document: today reads <code>tiling.tile_size</code>, which does not exist on the sphere.</li></ul>
+<p>An edited document can be checked for everything under Validity, plus, in <code>apply_tilegram</code>, unchanged lattice, regions, groups and tile counts. What does not round-trip is as for planar documents: <code>from_tilegram</code> followed by <code>to_tilegram</code> drops <code>ext</code>, <code>title</code>, unknown fields, unused reference fields and <code>href</code>. An edited lattice (tiles removed or reshaped) loads with <code>from_tilegram</code> and is refused by <code>apply_tilegram</code>.</p>
+<h2>What else assumes a plane</h2>
+<table>
+<tr><th>item</th><th>state</th></tr>
+<tr><td><code>plot_tiling</code></td><td>raises on the sphere (checked); separate work, see choice 5</td></tr>
+<tr><td><code>to_tilegram</code>, <code>apply_tilegram</code></td><td>raise on the sphere (<code>to_tilegram</code> checked)</td></tr>
+<tr><td><code>to_geojson</code></td><td>works on a computed sphere result (checked): longitude and latitude, cut at 180</td></tr>
+<tr><td><code>save()</code> / <code>load()</code></td><td>works on computed sphere results (checked); add the grid data above. Cartograms from documents save the document.</td></tr>
+<tr><td>styling, <code>plot</code></td><td>computed results already draw on the sphere. From a document the same per-tile symbols would be used (unverified).</td></tr>
+<tr><td><code>plot_displacement</code> and labels for a document without reference outlines</td><td>regions have no position; behavior on the sphere is unverified</td></tr>
+<tr><td><code>tilegram_schema</code> docstring, explanation pages</td><td>state a plane; update with the specification</td></tr>
+</table>
+<h2>Size</h2>
+<p>Largest grid (6012 tiles; the layout asks for at most 6000), JSON without indentation:</p>
+<table>
+<tr><th>part</th><th>size</th></tr>
+<tr><td>lattice, 6 decimals</td><td>1.6 MB (0.33 MB gzip)</td></tr>
+<tr><td>lattice, full precision</td><td>2.4 MB</td></tr>
+<tr><td>of which <code>edges</code></td><td>0.25 MB</td></tr>
+<tr><td>assignment of every tile, long region id</td><td>0.22 MB</td></tr>
+</table>
+<p>A complete document stays near 2 MB. A periodic lattice is a few kilobytes, so sphere documents are much larger than planar ones. Building the outlines of all 6012 tiles takes about 6 s.</p>
+<h2>Switching &quot;auto&quot;</h2>
+<p><code>sphere_on_auto</code> of the tile layout becomes <code>True</code>. Tried by setting the flag:</p>
+<ul><li>world data: computed on the sphere instead of Equal Earth, with the existing warning;</li><li>world data with <code>tiling=&quot;square&quot;</code>: raises (the sphere supports only hexagons);</li><li>a few small countries spread over the globe: raises because the grid would need 46171 tiles (choice 4).</li></ul>
+<p>Migration note (section &quot;Coordinates of the computation&quot;):</p>
+<p>&gt; <code>TileLayout</code> with <code>projection=&quot;auto&quot;</code> computes data that covers too much of the earth for one local projection on the sphere, with hexagon tiles of a grid of the whole earth, instead of in the Equal Earth projection. Tile outlines are in longitude and latitude. A tiling other than hexagon, or <code>offset</code>, raises for such data: pass <code>projection=&quot;EPSG:8857&quot;</code> for the flat layout.</p>
+<h2>Not verified</h2>
+<ul><li>No prototype of the reading code: that the computed-layout functions suffice to rebuild a result is from reading the code, apart from the tile outlines, which were rebuilt from rounded corners.</li><li>The extended schema was run only on the example above.</li><li>Reading time and memory of a 6012-tile document, and styling of a loaded sphere document.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
