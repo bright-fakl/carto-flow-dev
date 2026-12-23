@@ -62,12 +62,12 @@ reply = "merge"
 ref = "pr:402"
 asked = 2026-12-23
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-14 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #402, regions collapsed to a point on the sphere, open (fix/sphere-collapsed-region into main). Carries out D-13. Closes #359.
+What it does: flow and Voronoi on the sphere accept a value-0 region collapsed to a point; Voronoi also accepts one with a weight above 0. Results without collapsed regions are identical to main.
+What to check: the figure in report sphere-collapsed-region, and these differences from flat: a weight-0 Voronoi point stays at the region's position on the sphere (flat moves it, as for every weight-0 region); a weighted point can trigger the sphere warning that land must change hands, and more than 90 degrees from all land its cell stays empty.
+Checks: 1367 affected tests, mypy, pre-commit passed. CI was still running when this was written.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [cold]

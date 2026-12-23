@@ -81,7 +81,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-14 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #402, regions collapsed to a point on the sphere, open (fix/sphere-collapsed-region into main). Carries out D-13. Closes #359.\nWhat it does: flow and Voronoi on the sphere accept a value-0 region collapsed to a point; Voronoi also accepts one with a weight above 0. Results without collapsed regions are identical to main.\nWhat to check: the figure in report sphere-collapsed-region, and these differences from flat: a weight-0 Voronoi point stays at the region's position on the sphere (flat moves it, as for every weight-0 region); a weighted point can trigger the sphere warning that land must change hands, and more than 90 degrees from all land its cell stays empty.\nChecks: 1367 affected tests, mypy, pre-commit passed. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
    "id": "T-12",
