@@ -105,6 +105,16 @@
 <p>The threshold is 1 cell. Below it a region does not necessarily fail; the warning counts only those that are off.</p>
 <h2>Scope</h2>
 <ul><li>The check runs after the run, once per ladder, on the grid of the last level that ran.</li><li>On the sphere the cell is the cell at the equator, as in the existing resolution warning.</li><li>The existing warning before the run (smallest target below 2.5 cells) also fires on runs that converge. It is unchanged.</li></ul>
+<h2>Small inputs on the sphere</h2>
+<p>Two adjacent squares of weights 1 and 2 in EPSG:3857, default options. Areas over target; the target is that of the smaller region.</p>
+<table>
+<tr><th>Side</th><th>Target in cells</th><th>Sphere</th><th>Flat (<code>projection=&quot;auto&quot;</code>)</th><th>Warning</th></tr>
+<tr><td>10 m</td><td>3e-9</td><td>stalled, 1.17 and 0.58</td><td>converged</td><td>yes</td></tr>
+<tr><td>1 km</td><td>3e-5</td><td>stalled, 1.50 and 0.75</td><td>converged</td><td>yes</td></tr>
+<tr><td>100 km</td><td>0.27</td><td>converged, 1.04 and 0.94</td><td>converged</td><td>no</td></tr>
+<tr><td>1000 km</td><td>27</td><td>converged, 1.00 and 1.01</td><td>converged</td><td>no</td></tr>
+</table>
+<p>The grid of the sphere covers the whole globe, so on the sphere the message names a flat projection for a local input. A Voronoi premorph on the sphere shows the same warning.</p>
 <div class="figure">
 <img src="threshold.png" alt="Share of regions off at the end of a run, by target size.">
 <p class="caption">Share of regions off at the end of a run, by target size.</p>
