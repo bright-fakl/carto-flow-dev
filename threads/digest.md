@@ -13,19 +13,16 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 76 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (1)
-
-The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
-
-### D-25 (in-progress, yes under 1 h ago): 361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?
-- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
-- Action to take (recorded when approved): An agent opens a PR with this fix, docs of error_floor, before/after figures and tests; after PR 402, which touches the same data.
-- Missing: in progress, not yet recorded as done
-- In progress by: coordinator session (subagent)
-
 ## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
+
+**flow** (1 open)
+
+### T-17: Review and merge PR 409: regions of tiny weight reach their target area
+- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#409](https://github.com/bright-fakl/carto-flow/pull/409)
+- Expected: Review, then press merge.
+- Brief (start; full text on the thread page): PR: #409, area floor, open (fix/flow-area-floor into main). Carries out D-25. Closes #361. What it does: floor = min(error_floor * mean target, target / 4) for positive values; component_scaling="flow" uses the true target; the unmorphed-state errors follow the same rule.
 
 **symbol-centroid** (1 open)
 
@@ -34,25 +31,15 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #405, boxes on the sphere, open (feat/sphere-boxes into main). Carries out D-24. Closes #365. What to check: the figures in report sphere-boxes-pr. World, default spacing: 1-2 overlapping pairs of at most 1 %; spacing=0: 12-17 pairs up to 7 %. Run time 13-16 s centroid, 29-49 s packing, about 6 s for circles. A...
 
-**symbol-tiles** (1 open)
-
-### D-28: File an issue: animate_workflow(interpolation="linear") raises ValueError on world sphere data?
-- Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/)
-- Recommendation: Yes: a defect on main, found during D-20.
-- If unanswered: Do nothing until the reviewer answers.
-- If yes: It is reproduced, then the draft is shown before the issue is created.
-- If no: Nothing is filed.
-- Brief (start; full text on the thread page): Vertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it.
-
 ## Threads
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
-- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Open
+- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #409 (ready, CI running); waiting: T-17
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Waiting for you; open #405 (ready, CI running); waiting: T-15
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
-- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; waiting: D-28
+- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
 - [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Done

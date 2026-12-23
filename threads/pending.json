@@ -2,9 +2,59 @@
  "generated": "2026-12-23",
  "items": [
   {
-   "id": "T-15",
+   "id": "T-17",
    "kind": "task",
    "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
+    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
+    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
+    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
+    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
+    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
+    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
+    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
+    "410": "https://github.com/bright-fakl/carto-flow/issues/410"
+   },
+   "pr": "pr:409",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Review and merge PR 409: regions of tiny weight reach their target area",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:409",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/409",
+    "label": "#409",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #409, area floor, open (fix/flow-area-floor into main). Carries out D-25. Closes #361.\nWhat it does: floor = min(error_floor * mean target, target / 4) for positive values; component_scaling=\"flow\" uses the true target; the unmorphed-state errors follow the same rule.\nWhat to check: the figures in report flow-area-floor-pr. Antarctica 9.67 to 1.08 times its target, Falklands 12.82 to 1.02. In EPSG:8857 the run reports a higher mean error (2.32 % against 1.06 %) and 3 invalid regions against 2; main measured the two tiny countries against the floor. Data without tiny targets is bit-identical.\nChecks: 838 flow, Voronoi and sphere tests (before a formatting-only change), doctests, mypy, pre-commit passed. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-15",
+   "kind": "task",
+   "rank": 2,
    "component": "symbol-centroid",
    "components": [
     "symbol-centroid",
@@ -44,77 +94,9 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #405, boxes on the sphere, open (feat/sphere-boxes into main). Carries out D-24. Closes #365.\nWhat to check: the figures in report sphere-boxes-pr. World, default spacing: 1-2 overlapping pairs of at most 1 %; spacing=0: 12-17 pairs up to 7 %. Run time 13-16 s centroid, 29-49 s packing, about 6 s for circles. A symbol at a pole or across 180 shows the cut line.\nChoices to confirm: aspect=\"bbox\" and \"moments\" also read each region in its own projection; boxes overlapping by more than 1 % of the smaller half-side set converged=False and warn; coincident centers separate in a random direction. Point input without a boundary and few points: a square can cover more than a hemisphere and raises.\nChecks: affected tests passed after fixing two, full suite not run; circle and planar results identical to main. Do not merge yet: CI failed on an outdated test (being fixed), and the reviewer asked about the remaining overlap and the run time (being investigated).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
-   "id": "D-28",
-   "kind": "question",
-   "rank": 2,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
-    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
-    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
-    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
-    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
-    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
-    "404": "https://github.com/bright-fakl/carto-flow/pull/404"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "File an issue: animate_workflow(interpolation=\"linear\") raises ValueError on world sphere data?",
-   "question": "File an issue: animate_workflow(interpolation=\"linear\") raises ValueError on world sphere data?",
-   "recommendation": "Yes, after reproducing it.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "It is reproduced, then the draft is shown before the issue is created.",
-   "on_no": "Nothing is filed.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow.\nVertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it."
   }
  ],
- "approved": [
-  {
-   "id": "D-25",
-   "kind": "question",
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?",
-   "verdict": "yes",
-   "comment": "",
-   "approved": "2026-12-23T05:57:58Z",
-   "state": "in-progress",
-   "started_by": "coordinator session (subagent)",
-   "action": "An agent opens a PR with this fix, docs of error_floor, before/after figures and tests; after PR 402, which touches the same data.",
-   "missing": "in progress, not yet recorded as done",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -129,8 +111,10 @@
   "D-22",
   "D-23",
   "D-24",
+  "D-25",
   "D-26",
   "D-27",
+  "D-28",
   "D-3",
   "D-4",
   "D-7",
@@ -158,12 +142,12 @@
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
   "T-8": "PR 395 merged",
-  "T-16": "PR 404 merged",
   "T-9": "PR 396 merged",
   "T-10": "PR 397 merged",
   "T-11": "PR 398 merged",
   "T-13": "PR 400 merged",
   "T-12": "PR 399 merged",
+  "T-16": "PR 404 merged",
   "T-5": "PR 388 merged"
  },
  "attention": [
@@ -463,6 +447,23 @@
    "age_days": 0
   },
   {
+   "number": 410,
+   "title": "Sphere flow cartogram states have different vertices, so animate_workflow linear interpolation raises",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-23",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/410",
+   "thread": "flow-sphere-defects",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "component": "flow",
+   "state": "tracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 90,
    "title": "Anisotropy: relate post-solve velocity modulation to a general permittivity field (and optional improvements)",
    "labels": [],
@@ -521,23 +522,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 6
-  },
-  {
-   "number": 410,
-   "title": "Sphere flow cartogram states have different vertices, so animate_workflow linear interpolation raises",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-23",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/410",
-   "thread": "",
-   "thread_url": "",
-   "component": "other",
-   "state": "untracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   }
  ],
  "threads": [
@@ -570,15 +554,17 @@
   {
    "slug": "flow-sphere-defects",
    "title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "voronoi",
     "sphere"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "T-17"
+   ],
    "stale": false
   },
   {
@@ -626,16 +612,14 @@
   {
    "slug": "sphere-tiles",
    "title": "Tile layout on the sphere",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "symbol-tiles",
     "sphere"
    ],
    "component": "symbol-tiles",
-   "open": [
-    "D-28"
-   ],
+   "open": [],
    "stale": false
   },
   {
