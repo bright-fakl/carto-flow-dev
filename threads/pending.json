@@ -46,34 +46,7 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #405, boxes on the sphere, open (feat/sphere-boxes into main). Carries out D-24. Closes #365.\nWhat to check: the figures in report sphere-boxes-pr. World, default spacing: 1-2 overlapping pairs of at most 1 %; spacing=0: 12-17 pairs up to 7 %. Run time 13-16 s centroid, 29-49 s packing, about 6 s for circles. A symbol at a pole or across 180 shows the cut line.\nChoices to confirm: aspect=\"bbox\" and \"moments\" also read each region in its own projection; boxes overlapping by more than 1 % of the smaller half-side set converged=False and warn; coincident centers separate in a random direction. Point input without a boundary and few points: a square can cover more than a hemisphere and raises.\nChecks: affected tests passed after fixing two, full suite not run; circle and planar results identical to main. Do not merge yet: CI failed on an outdated test (being fixed), and the reviewer asked about the remaining overlap and the run time (being investigated).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [
-  {
-   "id": "T-17",
-   "kind": "task",
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Review and merge PR 409: regions of tiny weight reach their target area",
-   "verdict": "merge",
-   "comment": "",
-   "approved": "2026-12-23T06:21:46Z",
-   "state": "approved",
-   "started_by": "",
-   "action": "Review and merge PR 409: regions of tiny weight reach their target area",
-   "missing": "PR 409 not merged",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {
-    "ref": "pr:409",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/409",
-    "label": "#409",
-    "state": "open"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -104,6 +77,7 @@
   "T-13",
   "T-14",
   "T-16",
+  "T-17",
   "T-2",
   "T-3",
   "T-4",
@@ -116,6 +90,7 @@
  "acted_text": {
   "T-1": "PR 382 merged",
   "T-14": "PR 402 merged",
+  "T-17": "PR 409 merged",
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
   "T-8": "PR 395 merged",
@@ -169,26 +144,6 @@
    },
    "deferred_until": "",
    "age_days": 7
-  },
-  {
-   "number": 361,
-   "title": "Flow cartogram does not shrink a region of tiny weight to its target area",
-   "labels": [],
-   "created": "2026-12-20",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/361",
-   "thread": "flow-sphere-defects",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "component": "flow",
-   "state": "in-progress",
-   "pr": 409,
-   "claim": {
-    "state": "in-progress",
-    "by": "reviewer",
-    "since": "2026-12-23T04:07:35Z",
-    "what": ""
-   },
-   "deferred_until": "",
-   "age_days": 2
   },
   {
    "number": 365,
@@ -531,8 +486,8 @@
   {
    "slug": "flow-sphere-defects",
    "title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "status": "review",
-   "status_label": "In review",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "flow",
     "voronoi",
