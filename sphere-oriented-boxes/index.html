@@ -1,0 +1,197 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Rectangles on the sphere: oriented boxes in the frame of each pair&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Rectangles on the sphere: oriented boxes in the frame of each pair&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>study</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/365">https://github.com/bright-fakl/carto-flow/issues/365</a></dd>
+<dt>Created</dt><dd>2026-12-22</dd>
+</dl>
+<p class="desc">Prototype of squares and rectangles on the sphere in the centroid and packing layouts, with a separating-axis test; measurements, size estimate and alternatives for issue 365.</p>
+<h1>Rectangles on the sphere: oriented boxes in the frame of each pair</h1>
+<p>Prototype on a copy of the main branch (after PR 400), outside the library. No library change.</p>
+<h2>Result</h2>
+<ul><li>Oriented boxes work in both layouts. At the default spacing the drawn symbols have 0 overlapping pairs on US states, Europe and the synthetic cases, and 1 or 2 pairs of about 1 % of the smaller symbol on the world (177 regions).</li><li>Push and contact steps of the packing layout work with tilted boxes. What breaks is the bookkeeping around them (listed below).</li><li>Quality is close to the planar rectangle layouts. Against circles on the sphere, boxes keep neighbor directions better in some cases and worse in others.</li><li>Run time is 2 to 8 times that of circles on the sphere in this unoptimized NumPy prototype.</li><li><code>aspect=&quot;geometry&quot;</code> needs a fix on the sphere: today the ratio would come from the cylindrical equal-area plane, where high-latitude regions are strongly stretched.</li><li>The small alternative (<code>projection=&quot;auto&quot;</code> keeps box shapes on a plane) does not work as is for world data in longitude and latitude.</li></ul>
+<p>Today <code>shape=&quot;square&quot;</code> and <code>shape=&quot;rectangle&quot;</code> raise with <code>projection=&quot;sphere&quot;</code>, and with <code>projection=&quot;auto&quot;</code> on the world data set (verified for both).</p>
+<h2>Method</h2>
+<p>Each symbol is drawn north-up in the equal-area projection centered on it, so two symbols have different axes. For a pair, the great circle from the first center to the second is the x axis, and the angle of each symbol&#x27;s east direction against that circle gives its tilt in this frame. This is a flat picture of two tilted boxes whose centers are the arc length apart. The separating-axis test uses the four face normals: the boxes are separate if on one of them the center offset is at least the sum of the two half-widths seen from that normal, plus the spacing. The existing push rules carry over: <code>&quot;axis&quot;</code> picks the normal with the largest offset relative to that sum, <code>&quot;axis_min&quot;</code> the one with the smallest penetration, and the push direction is that normal as a tangent vector of the sphere. The planar box layout is the special case with no tilt.</p>
+<p>The model is an approximation: edges of a drawn box are not exactly straight in the frame of a pair.</p>
+<p>Overlaps, touching pairs and directions were measured on the drawn polygons, not on the solver&#x27;s model. For sphere results each pair was projected to the equal-area projection centered between the two symbols. An overlap is an intersection above 0.5 % of the smaller symbol; a touching pair is a pair of neighboring regions whose symbols are closer than 15 % of the mean half-side; the direction error is the change of the great-circle bearing between neighbors; wrong direction is the share of pairs with a change above 45 degrees; displacement is in mean symbol sides. One run per case.</p>
+<h2>World countries, size by population</h2>
+<div class="figure">
+<img src="world_squares.png" alt="World, squares: input, circles on the sphere, squares on the sphere, squares on the Equal Earth plane">
+<p class="caption">World, squares: input, circles on the sphere, squares on the sphere, squares on the Equal Earth plane</p>
+</div>
+<div class="figure">
+<img src="world_rectangles.png" alt="World, rectangles: ratio 1.6, per-region ratio, and ratio 1.6 on the Equal Earth plane">
+<p class="caption">World, rectangles: ratio 1.6, per-region ratio, and ratio 1.6 on the Equal Earth plane</p>
+</div>
+<table>
+<tr><th>Layout, symbols</th><th>overlaps</th><th>touching</th><th>direction error</th><th>wrong direction</th><th>displacement</th><th>time (s)</th></tr>
+<tr><td>centroid, circles, sphere</td><td>0</td><td>0.44</td><td>26.7</td><td>0.20</td><td>0.60</td><td>8</td></tr>
+<tr><td>centroid, squares, sphere</td><td>1</td><td>0.43</td><td>21.6</td><td>0.13</td><td>0.88</td><td>18</td></tr>
+<tr><td>centroid, squares, plane</td><td>0</td><td>0.45</td><td>21.0</td><td>0.13</td><td>1.10</td><td>5</td></tr>
+<tr><td>centroid, ratio 1.6, sphere</td><td>1</td><td>0.43</td><td>23.4</td><td>0.15</td><td>0.91</td><td>15</td></tr>
+<tr><td>centroid, ratio 1.6, plane</td><td>0</td><td>0.41</td><td>23.6</td><td>0.14</td><td>1.45</td><td>5</td></tr>
+<tr><td>centroid, per-region ratio, sphere</td><td>1</td><td>0.42</td><td>21.8</td><td>0.13</td><td>0.84</td><td>16</td></tr>
+<tr><td>packing, circles, sphere</td><td>0</td><td>0.51</td><td>17.2</td><td>0.07</td><td>2.28</td><td>8</td></tr>
+<tr><td>packing, squares, sphere</td><td>2</td><td>0.47</td><td>22.0</td><td>0.10</td><td>2.32</td><td>36</td></tr>
+<tr><td>packing, squares, plane</td><td>0</td><td>0.52</td><td>18.7</td><td>0.09</td><td>2.31</td><td>6</td></tr>
+<tr><td>packing, ratio 1.6, sphere</td><td>1</td><td>0.47</td><td>25.6</td><td>0.14</td><td>2.13</td><td>59</td></tr>
+<tr><td>packing, ratio 1.6, plane</td><td>0</td><td>0.49</td><td>20.5</td><td>0.11</td><td>2.16</td><td>7</td></tr>
+<tr><td>packing, per-region ratio, sphere</td><td>1</td><td>0.44</td><td>25.9</td><td>0.15</td><td>2.41</td><td>49</td></tr>
+</table>
+<p>Direction errors in this table are bearings on the globe, also for the planar rows. Measured in the plane of the map the planar errors are 1 to 2 degrees smaller. The planar layouts were computed on input already projected to Equal Earth.</p>
+<p>With <code>spacing=0</code>, squares on the sphere leave thin overlaps in 17 (centroid) and 12 (packing) pairs, the largest 7 % of the smaller symbol; planar squares and circles on the sphere leave none. In the centroid run the solver&#x27;s own test found no pair deeper than 1 % of the smaller half-side, so the slivers come from the difference between the model and the drawing: the frame approximation, and the drawing on the ellipsoid while the solver uses a sphere. The two shares were not separated. The default spacing hides most of it. The largest symbols here are about 5000 km wide.</p>
+<h2>Regional data</h2>
+<div class="figure">
+<img src="us.png" alt="US states: squares and per-region ratios, on the sphere and on a plane">
+<p class="caption">US states: squares and per-region ratios, on the sphere and on a plane</p>
+</div>
+<div class="figure">
+<img src="europe.png" alt="Europe without Russia: squares and per-region ratios, on the sphere and on a plane">
+<p class="caption">Europe without Russia: squares and per-region ratios, on the sphere and on a plane</p>
+</div>
+<p>No case on the sphere has an overlap. <code>auto</code> computes this data on a plane, so this matters only for an explicit <code>projection=&quot;sphere&quot;</code>.</p>
+<table>
+<tr><th>Layout, symbols</th><th>direction error, sphere / plane</th><th>touching, sphere / plane</th><th>time (s), sphere / plane</th></tr>
+<tr><td>US, centroid, squares</td><td>19.3 / 17.1</td><td>0.45 / 0.46</td><td>6 / 1</td></tr>
+<tr><td>US, centroid, per-region ratio</td><td>16.7 / 13.8</td><td>0.45 / 0.43</td><td>6 / 1</td></tr>
+<tr><td>US, packing, squares</td><td>15.8 / 14.6</td><td>0.52 / 0.51</td><td>8 / 1</td></tr>
+<tr><td>US, packing, per-region ratio</td><td>13.1 / 12.9</td><td>0.51 / 0.45</td><td>7 / 1</td></tr>
+<tr><td>Europe, centroid, squares</td><td>12.2 / 11.9</td><td>0.51 / 0.59</td><td>4 / 0.4</td></tr>
+<tr><td>Europe, centroid, per-region ratio</td><td>10.6 / 11.1</td><td>0.63 / 0.59</td><td>4 / 0.4</td></tr>
+<tr><td>Europe, packing, squares</td><td>10.7 / 11.2</td><td>0.61 / 0.60</td><td>3 / 0.4</td></tr>
+<tr><td>Europe, packing, per-region ratio</td><td>10.2 / 9.8</td><td>0.61 / 0.59</td><td>3 / 0.3</td></tr>
+</table>
+<p>North-up boxes on the sphere look tilted in a flat map with one center (by the convergence of the meridians), most visibly on the US east and west coasts. The planar layouts are aligned with the map.</p>
+<p>The push rules <code>&quot;axis_min&quot;</code> and <code>&quot;line&quot;</code> also gave no overlaps on US states and Europe (ratio 1.6, both layouts), and ratios of 0.25 and 5 gave none on Europe with packing.</p>
+<h2>Pole and longitude 180</h2>
+<div class="figure">
+<img src="pole.png" alt="A cap of regions around the north pole">
+<p class="caption">A cap of regions around the north pole</p>
+</div>
+<div class="figure">
+<img src="lon180.png" alt="A block of regions across longitude 180">
+<p class="caption">A block of regions across longitude 180</p>
+</div>
+<p>Synthetic regions with equal sizes. No overlaps, and all box runs converged. The results across longitude 180 match the same block at longitude 0. Around the pole, north-up means toward the pole, so the boxes turn with the longitude, and a symbol close to the pole can have any orientation relative to its neighbor. This is correct for the drawing rule but looks irregular. A symbol whose center is exactly on the pole was not tested.</p>
+<h2>What breaks, and what the prototype changed</h2>
+<table>
+<tr><th>Place</th><th>Problem</th><th>Change</th></tr>
+<tr><td>Sphere checks, pair geometry</td><td>Box shapes raise</td><td>Remove the three checks</td></tr>
+<tr><td>Pair geometry</td><td>A summed reach is not enough: the test needs both symbols&#x27; extents and their positions</td><td>Keep both extents; pass the position of the first symbol to about 10 call sites in the packing simulator and 4 in the centroid placement</td></tr>
+<tr><td>Overlap count on the sphere</td><td>Based on circles of the same area: reports 96 to 148 false overlapping pairs on the world results, which would warn and set <code>converged=False</code></td><td>Count with the separating-axis test</td></tr>
+<tr><td>Centroid layout, last pass on the sphere</td><td>Does not pass <code>shape</code>, <code>aspect</code> and <code>push_rule</code>, so boxes would be separated as circles</td><td>Pass them</td></tr>
+<tr><td>Coincident centers</td><td>A random direction is snapped to a map axis</td><td>Keep the random direction</td></tr>
+<tr><td>Topology, neighbor and contact forces</td><td>None</td><td>Contact uses the normal of the test</td></tr>
+</table>
+<p><code>plot</code>, <code>save</code>, loading and GeoJSON export of a sphere rectangle result ran without changes. Not tested: <code>group_by</code>, <code>collapse_group</code>, <code>tile_count</code>, point input, the globe HTML export.</p>
+<h2>Ratios from the geometry</h2>
+<p>The layout data of the sphere is prepared in the cylindrical equal-area plane, and <code>aspect=&quot;geometry&quot;</code>, <code>&quot;bbox&quot;</code> and <code>&quot;moments&quot;</code> would read the regions there. For 64 of 177 countries the <code>&quot;geometry&quot;</code> ratio then differs by more than a factor of 1.5 from the ratio in the region&#x27;s own projection: Antarctica 60 against 1.1, Greenland 8.3 against 0.54, Russia 8.3 against 1.7, Norway 4.7 against 0.73. The &quot;per-region ratio&quot; rows above use the region&#x27;s own projection.</p>
+<div class="figure">
+<img src="aspect_source.png" alt="The ratio from the sphere input plane against the ratio from each region&#x27;s own projection">
+<p class="caption">The ratio from the sphere input plane against the ratio from each region&#x27;s own projection</p>
+</div>
+<h2>Run time</h2>
+<p>Most of the extra time is call overhead: the sequential separation pass evaluates one pair per call, and the test has four axes per pair. The prototype skips the test for pairs farther apart than their circumcircles when all pairs are evaluated on large inputs. A compiled or scalar path for single pairs should reduce the time considerably; this was not measured.</p>
+<h2>Size estimate</h2>
+<p>The prototype is about 85 changed lines plus a new module of about 70 lines. An estimate for one PR:</p>
+<table>
+<tr><th>Part</th><th>Files</th><th>Lines</th></tr>
+<tr><td>Oriented pair test</td><td>new module in <code>layouts/</code></td><td>90 to 120</td></tr>
+<tr><td>Pair geometry, packing simulator, centroid placement</td><td>4</td><td>90 to 130</td></tr>
+<tr><td>Sphere checks, overlap count, ratios from the geometry</td><td><code>_sphere.py</code>, <code>base.py</code>, <code>data_prep.py</code></td><td>50 to 70</td></tr>
+<tr><td>Faster single-pair path (optional)</td><td>new module</td><td>40 to 80</td></tr>
+<tr><td>Source total</td><td>7 or 8</td><td>270 to 400</td></tr>
+<tr><td>Tests</td><td>2 or 3</td><td>150 to 220</td></tr>
+<tr><td>Docstrings, docs, changelog</td><td>several</td><td>40 to 60</td></tr>
+</table>
+<p>Risks: run time of packing on large inputs; the frame approximation for very large symbols; calls of the pair geometry that are easy to miss when positions have to be passed along (passing pair indices would be a cleaner interface than in the prototype).</p>
+<h2>Alternatives</h2>
+<ol><li><strong>Keep raising.</strong> No code. The current message suggests passing an equal-area coordinate system; for world data in longitude and latitude, sized by population, that raises a second error (below). The message could be corrected.</li><li><strong><code>projection=&quot;auto&quot;</code> keeps box shapes on a plane.</strong> The switch is a few lines, but results are converted back to the input coordinates, and the layout pushes some symbols outside the outline of the map. With <code>projection=&quot;EPSG:8857&quot;</code> on the current main branch all six combinations of centroid and packing with circles, squares and rectangles (1.6) raised (&quot;vertices outside the area that the projection covers&quot;), with 1 to 5 rows affected. It works for input already in a projected system, or with <code>size_normalization=&quot;max&quot;</code>, which makes the symbols much smaller (about 3 % of the region area in total instead of 100 %). Making the alternative work needs a second decision, for example returning these results in Equal Earth coordinates. What the planar layout itself looks like is in the right column of the first two figures.</li><li><strong><code>projection=None</code>.</strong> Runs for squares on the world data, computing on longitude and latitude as plane coordinates, which distorts areas and distances.</li></ol>
+<h2>Recommendation</h2>
+<p>Implement the oriented boxes, in one PR that includes the ratios from each region&#x27;s own projection. It is the only option that gives boxes of the right size for world data in the input coordinates without changing what a result contains, and the pair test is a contained addition.</p>
+<h2>Open choices</h2>
+<ol><li>Implement the oriented boxes, keep the error, or fall back to a plane.</li><li>For 3.0.0 or later.</li><li>Ratios from the geometry on the sphere: the region&#x27;s own projection (recommended) or raise for the three names.</li><li>Run time: merge the NumPy version first (recommended) or add the faster single-pair path in the same PR.</li></ol>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
