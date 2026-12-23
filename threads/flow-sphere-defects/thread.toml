@@ -174,12 +174,12 @@ reply = "merge"
 ref = "pr:412"
 asked = 2026-12-23
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-19 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #412, open (feat/flow-small-target-warning into main). Closes #407, includes the small sphere inputs of D-30.
+What it does: after a run that did not converge, warns how many regions with a target below 1 grid cell are still off. Results are unchanged.
+What to check: the threshold figure in report flow-small-target-warning. It rests on synthetic cases; bundled data show no sharp step. morph_geometries called directly does not warn. An earlier warning about grid resolution still fires too (see D-31). One gallery script gets a warning filter.
+Checks: 840 flow and Voronoi tests passed before the last wording commit, the new tests after it; no bit-for-bit comparison. CI was running when this was written.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [cold]
