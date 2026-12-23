@@ -2,52 +2,9 @@
  "generated": "2026-12-23",
  "items": [
   {
-   "id": "D-13",
-   "kind": "question",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "359: make the sphere treat a region collapsed to a point as the flat projection does?",
-   "question": "359: make the sphere treat a region collapsed to a point as the flat projection does?",
-   "recommendation": "Yes. Flow and Voronoi then behave the same on the sphere as on the plane: weight 0 is accepted, and flow keeps its clear error for another weight.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "A PR makes both work for the reproducing case and matches the flat results. Work starts with Start in the pane.",
-   "on_no": "Say what the sphere should do instead, for example raise a clear ValueError.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-22",
-   "link": {
-    "ref": "issue:359",
-    "url": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "label": "#359",
-    "state": "open",
-    "ci": ""
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nIssue: carto-flow #359. Checked 2026-12-22 on main 5e900c2, three regions, the third collapsed to a point:\n- sphere, weight 0: flow raises ValueError (ring without area), Voronoi raises GEOSException\n- plane, weight 0: both work\n- sphere, weight 1: flow raises the clear ValueError of the plane, Voronoi raises GEOSException\n- plane, weight 1: flow raises that ValueError, Voronoi works\nSymbol packing and noncontiguous work at weight 0. Empty geometries and regions collapsed to a line raise \"invalid input\" errors (packing accepts a line)."
-  },
-  {
    "id": "D-14",
    "kind": "question",
-   "rank": 2,
+   "rank": 1,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -418,17 +375,15 @@
   {
    "slug": "flow-sphere-defects",
    "title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "flow",
     "voronoi",
     "sphere"
    ],
    "component": "flow",
-   "open": [
-    "D-13"
-   ],
+   "open": [],
    "stale": false
   },
   {
