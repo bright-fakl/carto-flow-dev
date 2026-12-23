@@ -25,8 +25,9 @@ exist in it. They come back only where a file is read and where the sphere is cu
 - **Your points stay your points.** The cartogram moves them and adds none by default. Where a point must be added, it
   is marked as a *support point*, and all states of a map have the same points, so animations can blend them.
 - **The flow cartogram needs no grid.** Today it lays a grid over the map to compute how borders move. The same
-  movement can be computed from the borders alone, with *one formula for plane and globe*. This was the riskiest
-  claim, so it was built and tested first.
+  movement can be computed from the borders alone, with *one formula for plane and globe*. For the plane this is not new: it is the
+  line-integral cartogram of Gusein-Zade and Tikunov (1993). See "Follow-up: the flow without a grid" for its history, speed and
+  crossings.
 
 ![World input, the result of the library today, and the result of the prototype](today.png)
 
@@ -43,8 +44,7 @@ Southern Lands and the Falkland Islands, which have almost no people, the target
 | Special handling only at Read and View | world map turned 20 random ways, written as longitude and latitude, read back: areas equal to 13 digits |
 | Shapely can still be used on the sphere | overlaying two shapes in a suitable flat view: areas consistent to 15 digits |
 
-**What it did not solve:** some borders still cross in the results, mostly where small islands bump into each other;
-extreme values can fail; and 100,000 points take about 25 s. See the sections "What no design can solve" and "What the prototype leaves open".
+**What it did not solve:** borders cross in the results more often than in the library today, also after repair on the world map and the counties; extreme values can fail; and 100,000 points take 10 to 40 s. See the sections "What no design can solve" and "What the prototype leaves open".
 
 ## The design in detail
 
@@ -184,9 +184,10 @@ velocity at x  =  n(x)  ×  sum over all edges e of   Δ(e) · ∫ along e  of  
 - `|x − y|`: the ordinary straight-line distance, through the ball on the sphere,
 - `n(x)`: "up", which is constant in the plane and `x` itself on the sphere. **This is the only difference.**
 
-The integral over one edge has a closed form. The method is known in fluid dynamics as contour dynamics;
-[Dritschel](https://doi.org/10.1016/0021-9991(88)90165-9) developed it for the plane and, in a companion paper, for the
-sphere (J. Comput. Phys. 79, 477, 1988). The derivation used here is independent; that paper's text was not available to compare.
+The integral over one edge has a closed form. **In the plane this is the cartogram method of
+[Gusein-Zade and Tikunov (1993)](https://doi.org/10.1559/152304093782637424)**, not a new one; an earlier version of this page failed to say so. What this
+page adds to it is listed in the follow-up section. The same mathematics is known in fluid dynamics as contour dynamics, for the sphere since
+[Dritschel (1988)](https://doi.org/10.1016/0021-9991(88)90028-9), whose text was not available to compare.
 
 Choosing the rate of a region as the logarithm of target area over current area makes all regions, small or large,
 arrive together. The rates are renewed in every step from the areas of the polygons themselves, so the areas are right for
@@ -391,12 +392,219 @@ pop.to_geodataframe(crs=4326, points="own")
 | Flow, world, 10,000 points | 5 to 6 s, about 0.1 s per step for the plain flow |
 | Flow, counties, 99,000 points | 25 to 28 s plain; 117 s with the unoptimized landmass motion |
 
-Memory grows with the number of points, not with a grid. A better tree (both sides grouped, a fast multipole method)
-should speed up large maps; this was not tested.
+Memory grows with the number of points, not with a grid. A faster version of the plain flow, with the library's stopping rule, is measured in the follow-up section.
 
 Needed: NumPy, SciPy, numba (BSD), Shapely (BSD, uses GEOS, LGPL), pyproj (MIT), GeoPandas, matplotlib, pyarrow, and isotile for flat tilings. **pyFFTW is no longer
 needed**; its own code is BSD but it links FFTW, which is GPL unless licensed separately
 ([license text](https://github.com/pyFFTW/pyFFTW/blob/master/LICENSE.txt)).
+
+## Follow-up: the flow without a grid
+
+**Short answers**
+
+| Question | Answer |
+|---|---|
+| Is it a known cartogram method? | **Yes, in the plane: Gusein-Zade and Tikunov, 1993.** No earlier use on the sphere was found |
+| Is it the rubber sheet method of Dougenik et al. (1985)? | No, but closely related. The rubber sheet treats every region as a circle; this method uses its real outline |
+| Do the velocity options work? | Most do. Damping near the coast works badly, as it does in the library. Editing a density image is lost |
+| Component scaling? | Yes, all three forms |
+| Landmarks? | Yes. Points spread more evenly than today |
+| As fast as today? | World: yes. States: no, 1.4 to 3 times slower. Counties: 1.5 times slower, or 6 times slower with few crossings |
+| Crossings no worse than today, and repairable? | **Not met in general.** Met for the US states, not for the world map and the counties |
+
+### How a velocity is computed without a grid
+
+Imagine every region that must grow as pushing on everything around it, and every region that must shrink as pulling. The push gets weaker with
+distance. The velocity of a point is the sum of all pushes and pulls. The library finds this sum by filling a grid and using a Fourier
+transform (FFT). Because each region pushes evenly over its whole area, the push of a region can also be written as a sum over the edges of
+its outline, and each edge has an exact formula. So: for each point, go over all edges and add. Distant edges are added as groups to save time.
+
+### Where the method comes from
+
+| Source | What it did | Read? |
+|---|---|---|
+| [Tobler (1973)](https://doi.org/10.1111/j.1749-6632.1973.tb41401.x) | scales each cell of a grid on its own, then averages the corners | as described by Gastner |
+| [Dougenik, Chrisman and Niemeyer (1985)](https://doi.org/10.1111/j.0033-0124.1985.00075.x) | every region pushes from its center, as a circle. No grid | formulas read in the source of the R package `cartogram` |
+| [Gusein-Zade and Tikunov (1993)](https://doi.org/10.1559/152304093782637424) | infinitely many infinitely small circles, so real outlines; area sums turned into line integrals | not accessible; read in full detail in the next two |
+| [Close, Merrill and Holmes (1995)](https://www.osti.gov/servlets/purl/110708) | the program RLInt at Berkeley: complete derivation, formulas per edge, tests | yes |
+| [Merrill (1998)](https://www.osti.gov/servlets/purl/290959) | uses it for childhood cancer in 259 census tracts | yes, relevant parts |
+| [Gastner and Newman (2004)](https://arxiv.org/abs/physics/0401102), [Gastner (2005)](https://michael-gastner.com/publications/full_text_pub/Gastner2005.pdf) | call it slow and "somewhat arcane", with some of the most attractive results; replace it by diffusion on a grid | yes |
+
+**The same as in 1993 to 1995:** the formula for the velocity, the closed form per edge, the repeated steps with rates renewed from the current
+areas, carrying other points along (RLInt moved the locations of cancer cases), water that only follows, and zero values.
+
+**Different here:** the sphere (distance through the ball, "up" that varies); the tree for distant edges (RLInt's time grows with the square of the
+number of points); two-stage steps with the logarithm of the area ratio as rate; landmasses that move as shapes; borders shared between neighbors.
+
+**Known weaknesses, from those reports:** crossing borders, blamed first on straight lines between too few points and second on finite steps. The remedies proposed in 1995 are the
+ones tested below: more points, and smaller steps when a crossing appears. Regions that must shrink a lot are the hard part.
+
+**Other implementations**
+
+| Method | Code | License |
+|---|---|---|
+| Line-integral cartogram | RLInt (Fortran, 1995) | copyright University of California; the 1998 report says unauthorized copying or use is prohibited. No open-source version found |
+| Rubber sheet | [R cartogram](https://github.com/sjewo/cartogram); [topogram](https://github.com/shawnbot/topogram), [d3-cartogram](https://github.com/alexpreynolds/d3-cartogram); [continuous_area_cartograms](https://github.com/nuuuwan/continuous_area_cartograms) (Python) | GPL-3; MIT; MIT |
+| Same mathematics in fluid dynamics | ContourDynamics.jl (Julia, plane) | MIT |
+
+- Fast summation is established for contour dynamics:
+  [Schmitt (1994)](https://doi.org/10.1137/0915060) reports speedups of 100 to 1,000 with a fast multipole method (abstract read, not the paper).
+- Fluid dynamics removes tangles by cutting and rejoining lines. That changes which regions touch, so it cannot be used for a map.
+- Cartograms on the sphere exist with [diffusion](https://figshare.com/articles/Diffusion-based_cartogram_on_spheres/5725957) and with
+  [optimized meshes](https://arxiv.org/abs/2411.17129). The latter states that the sphere "has not been done for rubber-sheet cartograms".
+  "Not found" here rests on a handful of web searches.
+
+### Compared with the rubber sheet
+
+![US states: input, library, line integrals, rubber sheet](methods.png)
+
+*US states by population. Blue lines are carried along as landmarks.*
+
+Outside a region, the push of the rubber sheet is exactly that of a circle with the same area. For compact regions
+this is nearly right; for long or bent ones a point can be pushed the wrong way, across a border. Own implementation of the published formulas, stopped by the library's rule (average error 5 %, largest 10 %):
+
+| Data | time | average / largest area error | crossings |
+|---|---|---|---|
+| US states | **0.06 s** | 1.0 % / 8.8 % | 0 |
+| US states, coarse outlines | 0.02 s | 0.6 % / 9.2 % | 37 |
+| world (flat, Equal Earth) | 0.3 s, does not converge | 18 % / 13,000 % | 84 |
+| US counties | 44 s, does not converge in 60 rounds | 17 % / 2,900 % | 731 |
+
+It is very fast for a few compact regions, and fails on uneven data.
+
+### Velocity and density options
+
+Prototype and library on the US states, default tolerances. "Crossings" are pairs of crossing edges.
+
+| Option | Without a grid | Prototype: largest error, crossings | Library today |
+|---|---|---|---|
+| none | | 3.6 %, 9 | 0.8 %, 0 |
+| `Dx`, `Dy` (2, 0.5) | works, plane only: solve in stretched coordinates | 4.7 %, 16 | 9.9 %, 0 |
+| `Multiplicative` (0.6 to 1.4) | works: factor at each point | 2.0 %, 8 | 4.8 %, 0 |
+| `DirectionalTensor`, `Tensor`, `LocalizedTensor` (30°, 2 and 0.5) | work: matrix at each point | 8.7 %, 38 | 9.5 %, 0 |
+| velocity `Smooth` (25 km) | works differently: a softened distance in the formula | 7.1 %, 1 | 7.0 %, 0 |
+| `BoundaryDecay` (100 km, 0.2) | works badly | 8.8 %, 686 | 8.6 %, **1,070** |
+| `BoundaryDecay` (300 km, 0) | fails | 2,280 %, 1,153 | 127 %, 7,500 |
+| `BoundaryNormalDecay` (100 km, 0.2) | expected as the previous; the test did not finish | | 7.7 %, 803 |
+| `DensityBorderExtension` | possible with extra sources in the water; the test did not finish | | 4.5 %, 0 |
+| density `Smooth` | expected as velocity `Smooth`; not tested | | not tested |
+| custom modulator that edits a density image | **lost**: there is no image | | |
+| custom function of velocity | works if it takes points instead of a grid | | |
+
+- A changed velocity no longer gives the exact area rates. The loop corrects this from the measured areas, at the cost of more steps: 5 to 10 instead of
+  5 for mild changes, 24 with coast damping. Also scaling the rate by the measured response lowered the largest error in four of five mild
+  cases (tensor: 5.4 %), and did not reduce crossings.
+- Coast damping stops the coast while the land behind it moves, so borders fold there. That is a property of the option, not of the grid.
+- Grid size, margin, grid ladders, `density_rasterization` and `recompute_every` lose their meaning. Tolerances, step limits, stall detection,
+  snapshots and landmark options keep theirs.
+
+### Component options
+
+| Option | Without a grid | Measured |
+|---|---|---|
+| `"prescale"` | works unchanged; it is a scaling before the flow | world, 175 countries: 0.24 s, 4 steps, largest error 9.1 %, 23 crossings, of which 4 made by the scaling. Without it: 0.77 s, 13 steps, 70 crossings |
+| `"prescale-exact"` | works, but growing landmasses collide, as today (the library then raises an error) | world: 198 crossings from the scaling alone |
+| `"flow"` | works as landmass motion (section 6) | world, 175 countries: 2.1 s and 9 steps, against 6.3 s today; 84 to 90 crossings, against 0 to 4 today |
+
+The prototype scales every separate piece of land; the library keeps the parts of a region together and stops growth before landmasses overlap. For all 177
+areas including Antarctica, prescale and flow took 0.3 s (40 crossings). The landmass motion needs the smaller steps of
+section 5 there: with the faster settings it did not converge.
+
+### Landmarks
+
+Landmarks ride along with the same formula. Tested with 400 random points in each of 49 states, distant points, and lines.
+
+| Test | Prototype | Library today |
+|---|---|---|
+| points that stay in their region, of 19,600 | 19,541 (19,540 with steps 3 times smaller) | 19,593 (grid 256), 19,548 (grid 1024) |
+| crowding along borders of growing states (1.00 = even, input 1.04) | **1.03** | 1.38 (grid 256), 1.29 (grid 1024) |
+| point 1,000 km / 30,000 km from the map | moves 58 km / 1 km | |
+| line across the country, 2,000 points | continuous; spacing changes by a factor 0.13 to 5.3 | |
+
+- **Can a landmark cross a border?** Not in the exact flow. In practice 0.3 % do, all close to a border. Smaller steps do not change this, which points to
+  the straight pieces between moved border points as the cause. The library has the same effect.
+- **Interior movement** is smooth, with a constant area rate in each region, so uniform samples stay uniform. A grid blurs the rate near borders.
+- **Lines** bend sharply where they cross a border between a growing and a shrinking region. They need enough points of their own.
+- **Displacement coordinates** are points like any other. The area scale at a landmark is that of its region.
+- **On the globe with landmass motion:** 5,758 of 5,785 points on land stay in their country; 38 of 14,215 points at sea end on land. Routes such as
+  London to New York and over the north pole stay connected, but spacing changes up to 30 times close to coasts. 29 s, not optimized.
+
+### Speed at equal tolerances
+
+Same data, same stopping rule (average 5 %, largest 10 %), same error definition, 2 threads, repeated runs without compilation.
+
+| Data | Method | time | steps | average / largest error | crossings |
+|---|---|---|---|---|---|
+| US states | library, grid 256 (default) | **0.24 to 0.28 s** | 112 | 0.2 / 0.8 % | 0 |
+| | prototype | 0.52 s | 5 | 0.08 / 3.6 % | 9 |
+| | prototype, larger steps | 0.34 s | 3 | 0.2 / 5.9 % | 8 |
+| | prototype, larger steps, rough sum: **equal time** | 0.23 s | 3 | 0.3 / 6.4 % | 147 |
+| world, 175, sphere | library, grid 256 | 0.96 s | 500, not converged | 3.6 / 980 % | 0 |
+| | library, grid 512 | 1.1 s | not converged | 2.1 / 310 % | 6 |
+| | prototype | **0.77 s** | 13 | 0.06 / 8.3 % | 70 |
+| US counties | library, grid 1024 | **7.3 s** | 500, not converged | 28 / 4,500 % | 21 |
+| | library, grid 2048 | 14 s | not converged | 180 / 33,000 % | 17 |
+| | prototype | 10.6 s | 10 | 0.0 / 0.5 % | 313 |
+| | prototype, finer sum, repair at the end | 41 s | 12 | largest 4.5 % | 22 |
+
+**What was tried.** One velocity computation for the US states went from about 140 to 45 ms at the same accuracy setting, by keeping the grouping between
+steps, handling nearby points together, and a faster logarithm. It is 84 % of the time; grouping takes 12 %, the rest 4 %.
+
+| Idea | Result |
+|---|---|
+| larger steps | helps: 0.52 to 0.34 s, no more crossings |
+| rougher sum over distant edges | faster, but 117 to 147 crossings instead of 9: neighboring points get slightly different errors |
+| velocity at a selection of points, others in between | no gain: more steps, 376 to 404 crossings |
+| one velocity per step instead of two | 0.38 instead of 0.60 s, but larger steps give the same gain with fewer crossings (117 against 169, both with the rough sum) |
+| reusing the previous step's velocity | does not converge |
+
+A full fast multipole method was not built. Estimate: 1.5 to 3 times faster for the counties, less for small maps, where nearby edges dominate. **For maps with a
+few dozen regions the grid stays faster.** The advantage of the method is not time for simple maps but correct areas for uneven ones.
+
+### Crossings and repair
+
+**Criterion: no worse than the library today, and mostly repairable during the run.** Repair in the prototype: after each step, crossing edges get a
+point in the middle *of the input edge*, and that point is replayed through all earlier steps.
+
+| Data | Library | Library, `repair-crossings` | Prototype | Prototype, repair during the run | Met? |
+|---|---|---|---|---|---|
+| US states | 0 | 0 | 9 | **0**, 21 points added to 23,625 | yes |
+| US states, coarse | 8 | 0, 27 added | 26 | 14, 95 added to 2,915. With a finer sum and smaller steps: **0**, 80 added, 1.0 s | only with finer settings |
+| world, sphere | 0 | not available on the sphere | 70 | 77, 273 added to 9,361 | **no** |
+| world, sphere, prescale | 12 | not available on the sphere | 23 | 11, 120 added | about equal, not repaired |
+| world, coarse, sphere | 35 | not available on the sphere | 42 | 14, 505 added to 1,786 | better than today, not repaired |
+| world, flat | 10 | 0, 90 added | not tested | not tested | |
+| US counties, grid 1024 | 21 | 0, 107 added | 313 | 263, 149 added to 98,652. Finer sum: 22, 1,033 added, 41 s | **no** |
+
+Library additions count ring positions, where a shared point counts twice. The library also adds points on the sphere by default (world: 13,160 to about 42,000 ring positions);
+giving the prototype 23,800 points instead of 9,361 did not help the plain world flow (71 crossings, 128 after repair).
+
+**Overlap area** is small everywhere, in percent of the map:
+
+| Data | Library | Prototype | Prototype, repaired |
+|---|---|---|---|
+| US states | 0 | 0.00002 | 0 |
+| US states, coarse | 0.015 | 0.016 | 0.0002 |
+| world, sphere | 0 | 0.0004 | below 0.00001 |
+| world, sphere, prescale | 0.00004 | 0.019 | 0.019 |
+| world, coarse, sphere | 0.024 | 21 (one region turned inside out; not converged) | below 0.00001 |
+| US counties | 0.00002 | 0.012 | 0.012; finer sum below 0.00001 |
+
+The comparison is not at equal area accuracy: the library stops with county errors up to 4,500 %, and the crossings left in the prototype mostly involve regions that shrink. That probably explains part of the difference, not all of it.
+
+**Why crossings remain**
+
+1. **Regions that nearly vanish.** On the world map the typical crossing left involves a region shrunk to 0.05 % of its area. Its bays fold. More points and smaller steps made it worse (172 left).
+2. **The approximate sum.** Two sides of a narrow strip get slightly different errors. This dominates for the counties: a finer sum lowered 263 to 22.
+3. **Landmasses scaled into each other** before the flow starts. No added point can undo this.
+
+**A common vertex set works.** Every added point has a place in the input and in every step. In the test runs, all states had the same number of
+points, and adding them changed the input areas by less than 1 part in 10¹⁴. This is what `align_vertices` and `lift_geometries` provide today. Blending
+halfway between neighboring states showed about as many crossings as the states themselves; blending directly from input to result showed 3 (coarse states, 14 in the
+result) and 8 (world with prescale, 11 in the result). Nearest interpolation is not needed.
+
+**What would be needed to meet the criterion** (not built): a finer sum by default, smaller steps when a crossing appears, a minimum size for
+regions that nearly vanish, and moving small islands as shapes. Whether that is enough for the world map is open.
 
 ## What no design can solve
 
@@ -415,7 +623,7 @@ needed**; its own code is BSD but it links FFTW, which is GPL unless licensed se
 | Crossings on the world map | 89 pairs of edges cross (of about 10,500 edges), 66 of them between landmasses. Needs the joint landmass solve of section 6 |
 | Extreme random values (areas grow up to 1,900 times, shrink 8,500 times) | fails with own points and with borders split at 1°. With borders split at 0.5° and smaller steps, one of three cases converged (0.01 %, 25,000 points instead of 10,000, 436 crossings); the others ended with largest errors of 60 % and 1,240 % |
 | Antarctica in the plain flow | does not converge; needs landmass motion |
-| Options, water points, landmarks | not built; blending of the landmass motion into the water is needed for points at sea |
+| Options, landmarks, repair of crossings | partly prototyped, see the follow-up section |
 | Speed above 100,000 points | not tested |
 | Data | three bundled datasets and simplified versions; population, GDP, equal and random values |
 
@@ -462,5 +670,5 @@ Read after the design was fixed.
 ## Reproduce
 
 The prototype and all measurements are in `scripts/`: `model.py` (map, reading, flow), `landmass.py`, `view.py`, and one script per table. Run `figs.py` and `rotation_and_plane.py`
-before `figs2.py` and `checks.py`, which read their results. They need
+before `figs2.py` and `checks.py`, which read their results. For the follow-up: `fast.py` and `quick.py` (faster flow), `repair.py`, `rubber_sheet.py`, `modulators.py`, and the `*_runs.py` and `landmarks_*.py` scripts. They need
 carto-flow and its bundled data. Times are from a shared machine and vary by up to 50 %.
