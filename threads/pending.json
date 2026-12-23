@@ -107,27 +107,6 @@
    "age_hours": 0,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
-  },
-  {
-   "id": "D-24",
-   "kind": "question",
-   "thread": "rectangles-followups",
-   "thread_title": "Rectangles: ellipses and the sphere",
-   "title": "365: implement oriented boxes on the sphere in one PR, for 3.0.0?",
-   "verdict": "yes",
-   "comment": "",
-   "approved": "2026-12-23T05:13:03Z",
-   "state": "in-progress",
-   "started_by": "coordinator session (subagent)",
-   "action": "An agent implements it in one PR, after the open sphere PRs, and corrects the error message.",
-   "missing": "in progress, not yet recorded as done",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/"
   }
  ],
  "acted": [
@@ -142,6 +121,7 @@
   "D-21",
   "D-22",
   "D-23",
+  "D-24",
   "D-26",
   "D-3",
   "D-4",
@@ -177,6 +157,13 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
+  {
+   "id": "pr:405",
+   "thread": "rectangles-followups",
+   "text": "PR 405 of rectangles-followups has no review task",
+   "fix": "python3 scripts/answer.py --add-task pr:405   (or `ignore = true` on the item in threads/rectangles-followups/thread.toml)",
+   "scope": "decisions"
+  },
   {
    "id": "issue:328",
    "thread": "",
@@ -542,8 +529,8 @@
   {
    "slug": "rectangles-followups",
    "title": "Rectangles: ellipses and the sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "review",
+   "status_label": "In review",
    "components": [
     "symbol-centroid",
     "symbol-packing",
