@@ -22,10 +22,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling.
 - Missing: no action recorded
 
-### D-17 (approved, yes under 1 h ago): Fix the same projection defect in plot_adjacency and plot_displacement?
+### D-17 (in-progress, yes under 1 h ago): Fix the same projection defect in plot_adjacency and plot_displacement?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/)
 - Action to take (recorded when approved): A PR converts all layers the way plot() converts the symbols, with tests and a report page.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator session (subagent)
 
 ## Waiting for you (2)
 
