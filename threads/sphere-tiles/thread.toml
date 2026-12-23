@@ -226,6 +226,25 @@ default = "Do nothing until the reviewer answers."
 ref = "issue:311"
 asked = 2026-12-22
 
+[[pending]]
+id = "D-20"
+question = "Follow up on the gaps PR 400 leaves: fix laea and aeqd before 3.0.0, and file animations as a later issue?"
+short = "Yes: a filled disk is a plain defect; animations need their own design."
+recommendation = "Yes. Leave interrupted, transverse and oblique projections and the Voronoi label position as they are."
+on_yes = "A PR after 399 fixes the laea and aeqd fill; an issue for rotated views in animations is drafted for the reviewer."
+on_no = "Say which gaps to fix, file or leave."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Gaps reported with PR 400:
+- laea and aeqd: a region containing the point opposite the view center fills the whole disk (Brazil, view centered on 10 N 120 E).
+- animations (densify=False): nothing is cut, so a rotated projection still draws map-wide bars (from the code; not rendered). Cutting changes the vertices between frames.
+- interrupted, transverse and oblique projections are not cut.
+- a Voronoi label on a cut cell can fall between its two parts (as it does today across longitude 180).
+Orthographic views are not in this list: PR 399 cuts them (D-19).
+'''
+default = "Do nothing until the reviewer answers."
+asked = 2026-12-22
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
