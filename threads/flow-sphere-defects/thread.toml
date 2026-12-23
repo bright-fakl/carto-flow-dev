@@ -104,6 +104,7 @@ Fix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.
 Risks: results change for data with a target below 4 floors; runs that cannot reach a target now stall and report large errors instead of "converged"; four countries set to 0 did not converge with the fix (main converged at the default dt, not at 0.18 or 0.22).
 Not fixed: a region much smaller than a grid cell that is not its own landmass (world without scaling: Antarctica 21x).
 Not verified: multiresolution, quadtree, Voronoi premorph, grid 1024.
+On hold (reviewer, 2026-12-23): a subagent first compares this rule with 'floor for zero values only' on the counties and earlier floor cases, and adds the floor's history to the study page.
 '''
 default = "Do nothing until the reviewer answers."
 ref = "issue:361"
