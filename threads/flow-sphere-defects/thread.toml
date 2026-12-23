@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-20
 
 [[items]]
+pr = 412
+parent = "issue:407"
+note = "warning for targets below a grid cell"
+
+[[items]]
 pr = 411
 parent = "issue:403"
 note = "landmark on a collapsed region in the Voronoi cartogram"
@@ -146,6 +151,36 @@ Repositories: code bright-fakl/carto-flow.
 Two boxes, weights 1 and 2, flow cartogram with projection="sphere": sides of 10 m and 1 km stall with the areas still about equal and move 31 km and 80 km; 100 km converges but moves 0.3 of a side (flat: 0.06); 1000 km behaves as in the flat projection. The Voronoi premorph shows the same movement. "auto" does not choose the sphere for such inputs.
 '''
 link = "issue:407"
+
+[[pending]]
+id = "D-31"
+question = "File an issue: the grid resolution warning suggests a wrong grid on the sphere, and overlaps with the new warning of PR 412?"
+short = "Yes: on the sphere it suggests a coarser grid than the one used."
+recommendation = "Yes, in 3.0.0, after reproducing it."
+on_yes = "It is reproduced, then the draft is shown before the issue is created."
+on_no = "Nothing is filed."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Reported by the subagent of PR 412, not verified independently: create_flow_cartogram already warns before a run when the smallest target is below 2.5 cells. It also fires on runs that converge, and a failing run now gets both warnings. On the sphere, for boxes of 10 m or 1 km, it suggests grid=64 although 256 was used.
+'''
+default = "Do nothing until the reviewer answers."
+asked = 2026-12-23
+
+[[pending]]
+id = "T-19"
+task = "Review and merge PR 412: warn when a flow cartogram target is too small for the grid"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:412"
+asked = 2026-12-23
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-19 merge": TODO (merge method, what follows, what not to touch)
+'''
 
 [cold]
 done = [
