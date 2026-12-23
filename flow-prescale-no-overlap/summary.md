@@ -11,7 +11,7 @@ base: main
 date: 2026-12-23
 before: Every landmass is scaled to its target area; overlaps stay in the result, with a warning.
 after: A shrinking landmass is scaled fully and a growing one stops at first contact; "prescale-exact" scales fully and raises on overlap.
-inputs: World population by country without Antarctica (EPSG:8857 and sphere), US states with Alaska and Hawaii, synthetic squares. Default MorphOptions; main including the area floor of PR 409.
+inputs: World population and GDP by country (EPSG:8857 and sphere), US states with Alaska and Hawaii, synthetic squares. Default MorphOptions; main including the area floor of PR 409.
 ---
 
 ## Rule
@@ -70,8 +70,47 @@ the change the morph stops within its tolerance, and landmasses that were stoppe
 ## Unchanged cases
 
 - US states with Alaska and Hawaii, and squares far apart: no overlap under full scaling, identical factors and results.
-- Sphere: `"prescale"` only shrinks, as before. World on the sphere: converged after 390 iterations, mean error 1.3 %,
-  no overlaps; `"flow"` converges after 363 iterations with 1.3 %. `"prescale-exact"` raises: 17 overlapping pairs.
+
+## Sphere
+
+`"prescale"` follows the same rules as in the plane; before, it only shrank groups. A growing group also stays short of
+the antipode of its center. `"prescale-exact"` on the world population raises: 17 overlapping pairs.
+
+| case | mode | status | iterations | mean error | max error | invalid | overlapping pairs | time |
+|---|---|---|---|---|---|---|---|---|
+| world population | before | converged | 280 | 0.7 % | 10 % | 0 | 0 | 0.7 s |
+| world population | after | converged | 270 | 1.9 % | 9 % | 0 | 0 | 2.7 s |
+| world GDP | before | stalled | 400 | 6.8 % | 251 % | 8 | 7 | 0.9 s |
+| world GDP | after | completed | 500 | 7.4 % | 264 % | 5 | 6 | 2.8 s |
+| population without Antarctica | before | converged | 390 | 1.3 % | 9 % | 0 | 0 | 0.8 s |
+| population without Antarctica | after | converged | 377 | 1.7 % | 10 % | 0 | 0 | 2.5 s |
+| GDP without Antarctica | before | completed | 500 | 13.9 % | 1322 % | 13 | 9 | 1.0 s |
+| GDP without Antarctica | after | completed | 500 | 15.3 % | 1325 % | 10 | 9 | 1.6 s |
+| small landmasses that grow | before / after | converged | 100 / 85 | 4.1 / 4.6 % | 5 / 6 % | 0 | 0 | |
+| across longitude 180 | before / after | converged | 63 / 54 | 4.0 / 3.7 % | 5 / 5 % | 0 | 0 | |
+| next to a pole | before / after | converged | 75 / 57 | 4.5 / 3.9 % | 6 / 5 % | 0 | 0 | |
+| near the antipode | before / after | converged | 158 / 102 | 4.2 / 4.1 % | 6 / 6 % | 0 | 0 | |
+| two small antipodal regions | before / after | converged | 106 / 1 | 3.8 / 0.0 % | 4 / 0 % | 0 | 0 | |
+
+`"flow"`: world population stalled with 2.1 % mean and 353 % max error; world GDP completed with 10.2 % mean, 16 invalid
+regions and 11 overlapping pairs; without Antarctica converged with 1.3 % (population).
+
+With the default tolerances the morph stops as soon as they are met, and the converged world runs end at a higher mean
+error than before. With tighter tolerances (`mean_tol=0.005, max_tol=0.02`):
+
+| case | mean error before | mean error after |
+|---|---|---|
+| world population (stalled) | 0.49 % | 0.21 % |
+| population without Antarctica | 0.29 % | 0.07 % |
+| world GDP (stalled) | 5.8 % | 3.2 % |
+| GDP without Antarctica (stalled) | 5.2 % | 5.9 % |
+
+On the world maps 10 or 11 of the 12 to 14 growing landmasses are stopped by contact. The pre-scaling carries out
+52 to 56 % of the change of landmass area, against 50 % for shrinking alone. Finding the fractions takes 1 to 2.5 s.
+
+![world on the sphere with input outlines](sphere_world.png)
+
+![synthetic cases on the sphere with input outlines](sphere_synthetic.png)
 
 ## Collision threshold
 
