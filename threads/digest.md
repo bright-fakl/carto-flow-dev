@@ -32,7 +32,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-15: Review and merge PR 405: square and rectangle symbols on the sphere
 - Thread: [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/) [#405](https://github.com/bright-fakl/carto-flow/pull/405)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #405, boxes on the sphere, open (feat/sphere-boxes into main). Carries out D-24. Closes #365. What to check: the figures in report sphere-boxes-pr. World, default spacing: 1-2 overlapping pairs of at most 1 %; spacing=0: 12-17 pairs up to 7 %. Run time 13-16 s centroid, 29-49 s packing, about 6 s for circles. A...
+- Brief (start; full text on the thread page): PR: #405, boxes on the sphere, open (feat/sphere-boxes into main, head e7830e8). Carries out D-24 and D-29. Closes #365. What to check: the figures in report sphere-boxes-pr. World: no overlap above 0.5 % at default spacing; spacing=0 leaves 1-2 pairs of at most 0.9 % in packing. Run time 7-11 s, about 6 s for circles.
 
 ## Threads
 
