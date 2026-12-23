@@ -23,10 +23,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator session (subagent)
 
-### D-18 (approved, yes under 1 h ago): Fix plot() of sphere results drawing a symbol across the whole map in views centered away from longitude 0?
+### D-18 (in-progress, yes under 1 h ago): Fix plot() of sphere results drawing a symbol across the whole map in views centered away from longitude 0?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/)
 - Action to take (recorded when approved): A PR cuts symbols at the map edge, with a test and a report page.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator session (subagent)
 
 ## Waiting for you (0)
 
