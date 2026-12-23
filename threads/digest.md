@@ -17,7 +17,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-16 (in-progress, yes under 1 h ago): Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?
+### D-16 (in-progress, yes 1 h ago): Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/)
 - Action to take (recorded when approved): A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling.
 - Missing: in progress, not yet recorded as done
