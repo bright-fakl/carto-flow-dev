@@ -2,53 +2,9 @@
  "generated": "2026-12-23",
  "items": [
   {
-   "id": "D-29",
-   "kind": "question",
-   "rank": 1,
-   "component": "symbol-centroid",
-   "components": [
-    "symbol-centroid",
-    "symbol-packing",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "365": "https://github.com/bright-fakl/carto-flow/issues/365",
-    "381": "https://github.com/bright-fakl/carto-flow/issues/381",
-    "405": "https://github.com/bright-fakl/carto-flow/pull/405"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "rectangles-followups",
-   "thread_title": "Rectangles: ellipses and the sphere",
-   "title": "405: add the numba pair kernel, the per-side angle fix and a 1.006 solver margin before merging?",
-   "question": "405: add the numba pair kernel, the per-side angle fix and a 1.006 solver margin before merging?",
-   "recommendation": "Yes, all three. 1.012 instead if no pair above 0.5 % should remain.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "An agent adds the three changes to PR 405 and regenerates the report figures and numbers.",
-   "on_no": "Say which to leave out, or choose 1.012.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "issue:365",
-    "url": "https://github.com/bright-fakl/carto-flow/issues/365",
-    "label": "#365",
-    "state": "open",
-    "ci": ""
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (report sphere-boxes-pr).\nNumba kernel: world packing 24-61 s to 7-10 s, centroid 12-16 s to 7-10 s, positions bit-identical in 14 cases; about 20 lines more.\nOverlap: mostly because the layout measures on a sphere and draws on the ellipsoid. spacing=0, pairs above 0.5 %: 12-18 now; with factor 1.006 on the solver's box extents 0-2, with 1.012 none. Drawn sizes do not change, positions change slightly.\nPer-side angle: rectangles only, up to 2 pairs."
-  },
-  {
    "id": "T-15",
    "kind": "task",
-   "rank": 2,
+   "rank": 1,
    "component": "symbol-centroid",
    "components": [
     "symbol-centroid",
@@ -90,7 +46,29 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #405, boxes on the sphere, open (feat/sphere-boxes into main). Carries out D-24. Closes #365.\nWhat to check: the figures in report sphere-boxes-pr. World, default spacing: 1-2 overlapping pairs of at most 1 %; spacing=0: 12-17 pairs up to 7 %. Run time 13-16 s centroid, 29-49 s packing, about 6 s for circles. A symbol at a pole or across 180 shows the cut line.\nChoices to confirm: aspect=\"bbox\" and \"moments\" also read each region in its own projection; boxes overlapping by more than 1 % of the smaller half-side set converged=False and warn; coincident centers separate in a random direction. Point input without a boundary and few points: a square can cover more than a hemisphere and raises.\nChecks: affected tests passed after fixing two, full suite not run; circle and planar results identical to main. Do not merge yet: see D-29 on speed and overlap. The outdated test is fixed (10e3857).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [],
+ "approved": [
+  {
+   "id": "D-29",
+   "kind": "question",
+   "thread": "rectangles-followups",
+   "thread_title": "Rectangles: ellipses and the sphere",
+   "title": "405: add the numba pair kernel, the per-side angle fix and a 1.006 solver margin before merging?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-23T06:38:20Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "An agent adds the three changes to PR 405 and regenerates the report figures and numbers.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/"
+  }
+ ],
  "acted": [
   "D-1",
   "D-10",
@@ -581,7 +559,6 @@
    ],
    "component": "symbol-centroid",
    "open": [
-    "D-29",
     "T-15"
    ],
    "stale": false

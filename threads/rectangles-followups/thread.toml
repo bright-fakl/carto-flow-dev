@@ -54,22 +54,22 @@ Not tested: group_by, collapse_group, tile_count, point input, globe HTML, a sym
 '''
 link = "issue:365"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-29"
+status = "decided"
+by = "reviewer"
+text = "An agent adds the three changes to PR 405 and regenerates the report figures and numbers."
+reason = "no comment given"
 question = "405: add the numba pair kernel, the per-side angle fix and a 1.006 solver margin before merging?"
-short = "Yes: much faster, and nearly no measurable overlap."
 recommendation = "Yes, all three. 1.012 instead if no pair above 0.5 % should remain."
-on_yes = "An agent adds the three changes to PR 405 and regenerates the report figures and numbers."
-on_no = "Say which to leave out, or choose 1.012."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (report sphere-boxes-pr).
 Numba kernel: world packing 24-61 s to 7-10 s, centroid 12-16 s to 7-10 s, positions bit-identical in 14 cases; about 20 lines more.
 Overlap: mostly because the layout measures on a sphere and draws on the ellipsoid. spacing=0, pairs above 0.5 %: 12-18 now; with factor 1.006 on the solver's box extents 0-2, with 1.012 none. Drawn sizes do not change, positions change slightly.
 Per-side angle: rectangles only, up to 2 pairs.
 '''
-default = "Do nothing until the reviewer answers."
-ref = "issue:365"
-asked = 2026-12-23
+link = "issue:365"
 
 [cold]
 done = [
@@ -131,3 +131,12 @@ Choices to confirm: aspect="bbox" and "moments" also read each region in its own
 Checks: affected tests passed after fixing two, full suite not run; circle and planar results identical to main. Do not merge yet: see D-29 on speed and overlap. The outdated test is fixed (10e3857).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
+
+[[approvals]]
+id = "D-29"
+approved = "2026-12-23T06:38:20Z"
+verdict = "yes"
+by = "reviewer"
+title = "405: add the numba pair kernel, the per-side angle fix and a 1.006 solver margin before merging?"
+action = "An agent adds the three changes to PR 405 and regenerates the report figures and numbers."
+state = "approved"
