@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-20
 
 [[items]]
+pr = 416
+parent = "issue:406"
+note = "folded rings closed along the right pole"
+
+[[items]]
 pr = 415
 parent = "issue:414"
 note = "grid resolution warning on the sphere"
@@ -210,6 +215,37 @@ Option B (fixed vertices per input edge) would equalize exported results except 
 default = "Do nothing until the reviewer answers."
 ref = "issue:410"
 asked = 2026-12-23
+
+[[pending]]
+id = "D-34"
+question = "406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?"
+short = "Yes: the run is not lost."
+recommendation = "Yes (option A), in a PR after 416; the status name and warning text are proposed there."
+on_yes = "An agent implements it after PR 416 is merged."
+on_no = "Keep raising, or change the dynamics (not measured)."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-hole-poles).
+After PR 416, long runs on coarse grids (32 to 128) can still raise: regions fold long before and rings wrap a pole partially. A prototype returned the best iterate in all five runs tried, with mean errors of 18 to 117 %, lower than with the default stall rule.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:406"
+asked = 2026-12-23
+
+[[pending]]
+id = "T-22"
+task = "Review and merge PR 416: close folded rings along the right pole on the sphere"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:416"
+asked = 2026-12-23
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-22 merge": TODO (merge method, what follows, what not to touch)
+'''
 
 [cold]
 done = [

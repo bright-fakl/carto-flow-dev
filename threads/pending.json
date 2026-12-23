@@ -27,7 +27,8 @@
     "412": "https://github.com/bright-fakl/carto-flow/pull/412",
     "413": "https://github.com/bright-fakl/carto-flow/pull/413",
     "414": "https://github.com/bright-fakl/carto-flow/issues/414",
-    "415": "https://github.com/bright-fakl/carto-flow/pull/415"
+    "415": "https://github.com/bright-fakl/carto-flow/pull/415",
+    "416": "https://github.com/bright-fakl/carto-flow/pull/416"
    },
    "pr": "",
    "waits": [],
@@ -55,6 +56,118 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).\nThe crash: in the computed plane only Antarctica changes its vertex count (it stops going around the South Pole), a case the docs already describe; the issue wrongly says it is neither.\nA silent defect: a morph that reads an earlier result starts some rings at another vertex (131 rings after 300 iterations), so animations draw distorted frames without an error. Fixed locally (not pushed); geometries unchanged, vertex order differs.\nOption B (fixed vertices per input edge) would equalize exported results except for regions cut at longitude 180 or closed around a pole; it does not fix the crash."
+  },
+  {
+   "id": "D-34",
+   "kind": "question",
+   "rank": 2,
+   "component": "flow",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
+    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
+    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
+    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
+    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
+    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
+    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
+    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
+    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
+    "411": "https://github.com/bright-fakl/carto-flow/pull/411",
+    "412": "https://github.com/bright-fakl/carto-flow/pull/412",
+    "413": "https://github.com/bright-fakl/carto-flow/pull/413",
+    "414": "https://github.com/bright-fakl/carto-flow/issues/414",
+    "415": "https://github.com/bright-fakl/carto-flow/pull/415",
+    "416": "https://github.com/bright-fakl/carto-flow/pull/416"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?",
+   "question": "406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?",
+   "recommendation": "Yes (option A), in a PR after 416; the status name and warning text are proposed there.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "An agent implements it after PR 416 is merged.",
+   "on_no": "Keep raising, or change the dynamics (not measured).",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "issue:406",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/406",
+    "label": "#406",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-hole-poles).\nAfter PR 416, long runs on coarse grids (32 to 128) can still raise: regions fold long before and rings wrap a pole partially. A prototype returned the best iterate in all five runs tried, with mean errors of 18 to 117 %, lower than with the default stall rule."
+  },
+  {
+   "id": "T-22",
+   "kind": "task",
+   "rank": 3,
+   "component": "flow",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
+    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
+    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
+    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
+    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
+    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
+    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
+    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
+    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
+    "411": "https://github.com/bright-fakl/carto-flow/pull/411",
+    "412": "https://github.com/bright-fakl/carto-flow/pull/412",
+    "413": "https://github.com/bright-fakl/carto-flow/pull/413",
+    "414": "https://github.com/bright-fakl/carto-flow/issues/414",
+    "415": "https://github.com/bright-fakl/carto-flow/pull/415",
+    "416": "https://github.com/bright-fakl/carto-flow/pull/416"
+   },
+   "pr": "pr:416",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Review and merge PR 416: close folded rings along the right pole on the sphere",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:416",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/416",
+    "label": "#416",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-22 merge\": TODO (merge method, what follows, what not to touch)"
   }
  ],
  "approved": [],
@@ -181,7 +294,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "component": "flow",
    "state": "in-progress",
-   "pr": null,
+   "pr": 416,
    "claim": {
     "state": "in-progress",
     "by": "reviewer",
@@ -475,7 +588,9 @@
    ],
    "component": "flow",
    "open": [
-    "D-33"
+    "D-33",
+    "D-34",
+    "T-22"
    ],
    "stale": false
   },
