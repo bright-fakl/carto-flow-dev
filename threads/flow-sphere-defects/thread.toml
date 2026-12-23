@@ -190,22 +190,6 @@ Repositories: code bright-fakl/carto-flow.
 link = "issue:408"
 
 [[pending]]
-id = "T-19"
-task = "Review and merge PR 412: warn when a flow cartogram target is too small for the grid"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:412"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #412, open (feat/flow-small-target-warning into main). Closes #407, includes the small sphere inputs of D-30.
-What it does: after a run that did not converge, warns how many regions with a target below 1 grid cell are still off. Results are unchanged.
-What to check: the threshold figure in report flow-small-target-warning. It rests on synthetic cases; bundled data show no sharp step. morph_geometries called directly does not warn. An earlier warning about grid resolution still fires too (see D-31). One gallery script gets a warning filter.
-Checks: 840 flow and Voronoi tests passed before the last wording commit, the new tests after it; no bit-for-bit comparison. CI was running when this was written.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-20"
 task = "Review and merge PR 413: prescale stops before landmasses overlap, prescale-exact raises"
 expect = "Review, then press merge."
@@ -364,3 +348,13 @@ action = "The PR is changed; if the sphere results get worse, that is reported a
 state = "in-progress"
 started = "2026-12-23T07:01:35Z"
 started_by = "coordinator session (subagent)"
+
+[[approvals]]
+id = "T-19"
+approved = "2026-12-23T07:01:54Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 412: warn when a flow cartogram target is too small for the grid"
+action = "Review and merge PR 412: warn when a flow cartogram target is too small for the grid"
+pr = "pr:412"
+state = "approved"
