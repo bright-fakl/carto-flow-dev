@@ -2,9 +2,60 @@
  "generated": "2026-12-23",
  "items": [
   {
-   "id": "T-15",
+   "id": "T-18",
    "kind": "task",
    "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
+    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
+    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
+    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
+    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
+    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
+    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
+    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
+    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
+    "411": "https://github.com/bright-fakl/carto-flow/pull/411"
+   },
+   "pr": "pr:411",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Review and merge PR 411: Voronoi landmark on a collapsed region",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:411",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/411",
+    "label": "#411",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #411, \"fix: landmarks on a region collapsed to a point in a Voronoi cartogram (#403)\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-18 merge\": TODO (merge method, what follows, what not to touch)"
+  },
+  {
+   "id": "T-15",
+   "kind": "task",
+   "rank": 2,
    "component": "symbol-centroid",
    "components": [
     "symbol-centroid",
@@ -126,13 +177,6 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
-  {
-   "id": "pr:411",
-   "thread": "flow-sphere-defects",
-   "text": "PR 411 of flow-sphere-defects has no review task",
-   "fix": "python3 scripts/answer.py --add-task pr:411   (or `ignore = true` on the item in threads/flow-sphere-defects/thread.toml)",
-   "scope": "decisions"
-  },
   {
    "id": "issue:328",
    "thread": "",
@@ -531,15 +575,17 @@
   {
    "slug": "flow-sphere-defects",
    "title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "status": "review",
-   "status_label": "In review",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "voronoi",
     "sphere"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "T-18"
+   ],
    "stale": false
   },
   {
