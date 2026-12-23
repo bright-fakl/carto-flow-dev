@@ -244,20 +244,20 @@ Repositories: code bright-fakl/carto-flow.
 Orthographic views are handled in PR 399 (D-19).
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-21"
+status = "decided"
+by = "reviewer"
+text = "An issue is drafted for the reviewer: a globe animation taking view= (one place, or a start and end to turn between)."
+reason = "but before 3.0.0"
 question = "File an issue for after 3.0.0: geometry animations on a turning globe?"
-short = "Yes: a new feature that builds on the D-20 reordering."
 recommendation = "Yes, after 3.0.0."
-on_yes = "An issue is drafted for the reviewer: a globe animation taking view= (one place, or a start and end to turn between)."
-on_no = "Say whether it belongs in 3.0.0 or is not wanted."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
 Reviewer, 2026-12-22: an animation on the sphere could include rotation, unlike the rotating globe of to_globe_html, which does not animate geometry.
 Needs: conversion and cutting per frame after interpolation (D-20), horizon clipping (PR 399), ocean and graticule per frame. The D-20 work keeps the view per frame so this can be added.
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-22
 
 [cold]
 done = [
@@ -457,4 +457,14 @@ verdict = "yes"
 by = "reviewer"
 title = "Follow up on PR 400: fix laea/aeqd and rotated views in animations, and leave interrupted, transverse and oblique projections?"
 action = "A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing."
+state = "approved"
+
+[[approvals]]
+id = "D-21"
+approved = "2026-12-23T03:54:58Z"
+verdict = "yes"
+by = "reviewer"
+title = "File an issue for after 3.0.0: geometry animations on a turning globe?"
+action = "An issue is drafted for the reviewer: a globe animation taking view= (one place, or a start and end to turn between)."
+comment = "but before 3.0.0"
 state = "approved"
