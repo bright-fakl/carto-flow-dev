@@ -2,9 +2,105 @@
  "generated": "2026-12-23",
  "items": [
   {
+   "id": "D-30",
+   "kind": "question",
+   "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
+    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
+    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
+    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
+    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
+    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
+    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
+    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
+    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
+    "411": "https://github.com/bright-fakl/carto-flow/pull/411"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "File an issue: a Voronoi cartogram on the sphere with premorph moves a tiny input by about 31 km?",
+   "question": "File an issue: a Voronoi cartogram on the sphere with premorph moves a tiny input by about 31 km?",
+   "recommendation": "Yes, in 3.0.0 until the cause is known.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "The draft is shown before the issue is created.",
+   "on_no": "Nothing is filed.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow.\nTwo 10 m boxes in EPSG:3857 spanning (0, 0) to (20, 10), projection=\"sphere\": without premorph the result keeps these bounds, with premorph=True it is at about (-31094, -31231). Reproduced on main. Cause not known; not checked at other scales or in the flow cartogram."
+  },
+  {
+   "id": "T-18",
+   "kind": "task",
+   "rank": 2,
+   "component": "flow",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
+    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
+    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
+    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
+    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
+    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
+    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
+    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
+    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
+    "411": "https://github.com/bright-fakl/carto-flow/pull/411"
+   },
+   "pr": "pr:411",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Review and merge PR 411: Voronoi landmark on a collapsed region",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:411",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/411",
+    "label": "#411",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-18 merge\": TODO (merge method, what follows, what not to touch)"
+  },
+  {
    "id": "T-15",
    "kind": "task",
-   "rank": 1,
+   "rank": 3,
    "component": "symbol-centroid",
    "components": [
     "symbol-centroid",
@@ -523,15 +619,18 @@
   {
    "slug": "flow-sphere-defects",
    "title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "voronoi",
     "sphere"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "D-30",
+    "T-18"
+   ],
    "stale": false
   },
   {

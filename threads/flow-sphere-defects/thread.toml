@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-20
 
 [[items]]
+pr = 411
+parent = "issue:403"
+note = "landmark on a collapsed region in the Voronoi cartogram"
+
+[[items]]
 pr = 409
 parent = "issue:361"
 note = "lower area floor for regions with a positive value (D-25)"
@@ -125,6 +130,36 @@ Repositories: code bright-fakl/carto-flow.
 Design (reviewer, 2026-12-23): component_scaling="prescale" uses the largest scaling without overlap; "prescale-exact" scales fully and raises on overlap.
 World population, EPSG:8857, without Antarctica, 23 landmasses: full scaling overlaps 11 pairs. One common fraction is limited to 0.13; a fraction per landmass carries out 0.58 of the needed change of area (crude search). The result after the morph was not measured.
 Also: a region 0.03 grid cells in size ends 12.7, 4.7 and 1.9 times its target at grids 256, 512, 1024 (no floor): a resolution limit, without a warning on a single grid.
+'''
+
+[[pending]]
+id = "D-30"
+question = "File an issue: a Voronoi cartogram on the sphere with premorph moves a tiny input by about 31 km?"
+short = "Yes: a wrong position, reproduced on main."
+recommendation = "Yes, in 3.0.0 until the cause is known."
+on_yes = "The draft is shown before the issue is created."
+on_no = "Nothing is filed."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Two 10 m boxes in EPSG:3857 spanning (0, 0) to (20, 10), projection="sphere": without premorph the result keeps these bounds, with premorph=True it is at about (-31094, -31231). Reproduced on main. Cause not known; not checked at other scales or in the flow cartogram.
+'''
+default = "Do nothing until the reviewer answers."
+asked = 2026-12-23
+
+[[pending]]
+id = "T-18"
+task = "Review and merge PR 411: Voronoi landmark on a collapsed region"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:411"
+asked = 2026-12-23
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-18 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [cold]
