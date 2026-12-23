@@ -92,21 +92,20 @@ Also found: docs/how-to/globe-views.md still says that tile_count, group_by, com
 '''
 link = "issue:311"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-12"
+status = "decided"
+by = "reviewer"
+text = "sphere_on_auto is turned on in the last step of 311, with a migration note; default results change for whole-earth data. Work starts with Start in the pane."
+reason = "no comment given"
 question = "311: turn on automatic sphere selection for tiles once tilegram export and plot_tiling work, as decided 2026-12-21?"
-short = "Yes: keep the earlier decision; its condition will be met."
 recommendation = "Yes. With sphere tilegrams supported, nothing that works on the plane is lost."
-on_yes = "sphere_on_auto is turned on in the last step of 311, with a migration note; default results change for whole-earth data. Work starts with Start in the pane."
-on_no = "The sphere stays an explicit choice for tiles."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
 projection="auto" keeps tiles in the plane today. The decision on issue 311 was to flip that when to_tilegram and plot_tiling work on the sphere. Depends on D-11.
 '''
-default = "Do nothing until the reviewer answers."
-ref = "issue:311"
-asked = 2026-12-22
-action = false
+link = "issue:311"
 
 [cold]
 done = [
