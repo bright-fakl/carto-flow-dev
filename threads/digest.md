@@ -22,10 +22,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing.
 - Missing: no action recorded
 
-### D-26 (approved, yes under 1 h ago): Draft issues for three flow problems seen during the 361 study?
+### D-26 (in-progress, yes under 1 h ago): Draft issues for three flow problems seen during the 361 study?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
 - Action to take (recorded when approved): Each is reproduced, then its issue draft is shown to the reviewer before it is created.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator session (subagent reproducing)
 
 ## Waiting for you (4)
 
