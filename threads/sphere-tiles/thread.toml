@@ -75,23 +75,22 @@ text = "Merge PR 384 first, then merge main into the branch of PR 386 (it is not
 reason = "Both touch _on_sphere.py, the TileLayout docstring and the CHANGELOG lines about unsupported options, so the first to merge leaves a small conflict to resolve in the other. The merge of 384 follows its review (T-2)."
 link = "pr:384"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-11"
+status = "decided"
+by = "reviewer"
+text = "The format change and reading a sphere tilegram back are written up for review first, then implemented with plot_tiling. Work starts with Start in the pane."
+reason = "no comment given"
 question = "311: add a sphere lattice type to the tilegram format, in 3.0.0, leaving the projection to the reader?"
-short = "Yes: the file holds globe geometry and neighbors; the editor chooses the view."
 recommendation = "Yes. A third lattice type, sphere, with each tile's center and corners in longitude and latitude and the neighbor pairs. No flat layout in the file, so no net to design and no splitting at longitude 180."
-on_yes = "The format change and reading a sphere tilegram back are written up for review first, then implemented with plot_tiling. Work starts with Start in the pane."
-on_no = "Say what differs: a flat view stored in the file as well, or after 3.0.0."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 Reviewer, 2026-12-22: sphere tilegrams should be supported in the editor, probably editing in the plane with a view of the globe; the editor may shift (rotate) the editing plane, decides the projection and could offer options.
 Today to_tilegram raises on the sphere. The format has a periodic and an explicit lattice; the explicit one requires planar polygons, so it would force a projection into the file. A sphere type needs every reader to project; the format is not released yet, so no existing reader is affected. Edges are great circle arcs.
 Also found: docs/how-to/globe-views.md still says that tile_count, group_by, compactness, components and pre_morph raise on the sphere; only offset and tilings other than the hexagon do.
 '''
-default = "Do nothing until the reviewer answers."
-ref = "issue:311"
-asked = 2026-12-22
-action = false
+link = "issue:311"
 
 [[pending]]
 id = "D-12"
