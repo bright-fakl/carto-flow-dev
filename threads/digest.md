@@ -37,7 +37,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-12: Review and merge PR 399: view= takes a geometry, plot_tiling draws on a globe
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#399](https://github.com/bright-fakl/carto-flow/pull/399)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #399, geometry as view= and globe drawing for plot_tiling, open (feat/globe-view-geometry into main). Carries out D-16. Part of #311. What it does: view= of plot_globe and to_globe_html takes (lon, lat), a geometry, GeoSeries or GeoDataFrame. plot_tiling(view=...) draws the grid on a globe. Also fixes a ValueError of plot_globe with a {category: color...
+- Brief (start; full text on the thread page): PR: #399, open (feat/globe-view-geometry into main, head 77661bf). Carries out D-16 as changed by D-19. Part of #311. What it does: orthographic(center) returns a projection centered on (lon, lat) or a geometry, for every projection= argument. plot_tiling has no view=; with an orthographic projection a sphere tile layout draws ocean, g...
 
 ## Threads
 

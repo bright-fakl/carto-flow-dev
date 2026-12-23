@@ -417,12 +417,11 @@ ref = "pr:399"
 asked = 2026-12-23
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #399, geometry as view= and globe drawing for plot_tiling, open (feat/globe-view-geometry into main). Carries out D-16. Part of #311.
-What it does: view= of plot_globe and to_globe_html takes (lon, lat), a geometry, GeoSeries or GeoDataFrame. plot_tiling(view=...) draws the grid on a globe. Also fixes a ValueError of plot_globe with a {category: color} cmap.
-What to check: the figures in report globe-view-geometry. Empty tiles are still faint in the default style, as on the plane; tile_edgecolor= changes it. Symbols on the globe take only the arguments plot_globe can draw. 1090 affected tests, doctests, mypy and pre-commit passed locally.
-Do not merge yet: the PR is being changed to the rule of D-19, and CI failed on the plot vocabulary test.
-History: the agent rebased and force-pushed (with lease) its own branch, against the rule of no force push; only its own commits were rewritten.
-CI: still running when this was written.
+PR: #399, open (feat/globe-view-geometry into main, head 77661bf). Carries out D-16 as changed by D-19. Part of #311.
+What it does: orthographic(center) returns a projection centered on (lon, lat) or a geometry, for every projection= argument. plot_tiling has no view=; with an orthographic projection a sphere tile layout draws ocean, graticule, tiles and symbols. Orthographic views are cut at the horizon in all plots. view= of plot_globe and to_globe_html takes a geometry.
+What to check: the figures in report globe-view-geometry. Only plot_tiling draws ocean and graticule. Shapes split at longitude 180 still show that edge. Animations were run, not looked at. Empty tiles are faint.
+Checks: the whole suite ran with one failure, which was fixed; after the last fixes only the affected tests were rerun, not the whole suite. Doctests, mypy, pre-commit passed. CI was still running when this was written.
+History: an earlier round force-pushed (with lease) its own branch, against the rule; this round did not.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
