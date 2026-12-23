@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Equal vertex sets of sphere flow cartogram states (issue 410)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Equal vertex sets of sphere flow cartogram states (issue 410)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>study</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>URL</dt><dd><a href="https://bright-fakl.github.io/carto-flow-dev/sphere-equal-vertices/">https://bright-fakl.github.io/carto-flow-dev/sphere-equal-vertices/</a></dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+</dl>
+<p class="desc">Why linear interpolation raises for a flow cartogram on the sphere, a second silent defect in chained morphs, and the design options with measurements. No pull request yet.</p>
+<p>World countries (176 regions, <code>pop_est</code>), <code>projection=&quot;sphere&quot;</code>, defaults unless stated.</p>
+<h2>Causes</h2>
+<ol><li><strong>Returned geometries (longitude, latitude)</strong> have different numbers of vertices in all 176 regions (45,480 unmorphed, 47,776 morphed). The conversion adds vertices along each edge according to its length in that state.</li><li><strong>The animation</strong> interpolates in the computed plane, where the unmorphed and morphed states have 14,165 and 14,162 vertices. The only difference is Antarctica, which shrinks to a sliver and stops going around the South Pole, so it loses the three vertices of its closure along the pole. This alone raises the <code>ValueError</code>.</li><li><strong>Chained morphs, found during this study.</strong> Reading the geometries of one morph into the next can move the first vertex of a ring. The vertex counts stay equal, so linear interpolation gives wrong frames without an error. After two morphs of 60 iterations, 20 rings are affected between the two results; with 300 iterations, 131.</li></ol>
+<h2>Chained morphs, before and after</h2>
+<p>Africa, without Antarctica (which would raise, see cause 2). The third panel is the current library; the fourth has the ring start kept. The geometries of the states are the same (relative area difference below 1e-12); only the vertex order differs. This fix is committed on a local branch and not pushed.</p>
+<div class="figure">
+<img src="chain.png" alt="input, after morph 1, current halfway frame, halfway frame with the ring start kept">
+<p class="caption">input, after morph 1, current halfway frame, halfway frame with the ring start kept</p>
+</div>
+<h2>Closing rings per frame (prototype)</h2>
+<p>For a region that starts or stops going around a pole, no interpolation of the closed plane polygons is correct: the closure runs once around the globe. Interpolating the boundary vertices only and closing every frame gives these frames. The first panel is the input.</p>
+<div class="figure">
+<img src="frames.png" alt="input and three frames of Antarctica closed per frame">
+<p class="caption">input and three frames of Antarctica closed per frame</p>
+</div>
+<p>The prototype still has one invalid polygon at t = 0.5 and two at t = 1 (the morphed state itself has collapsed slivers).</p>
+<h2>Options for the returned geometries</h2>
+<table>
+<tr><th></th><th>Current</th><th>A: add vertices to the input</th><th>B: fixed number of vertices per input edge at conversion</th></tr>
+<tr><td>Vertices in the computation</td><td>14,165</td><td>45,476</td><td>14,165</td></tr>
+<tr><td>Returned, unmorphed / morphed</td><td>45,480 / 47,776</td><td>45,480 / 43,907</td><td>45,480 / 44,552</td></tr>
+<tr><td>Regions whose returned counts differ</td><td>176</td><td>4</td><td>4</td></tr>
+<tr><td>Morph time, 300 iterations</td><td>0.5 s</td><td>1.4 s</td><td>unchanged</td></tr>
+<tr><td>Mean area error</td><td>5.87 %</td><td>5.84 %</td><td>5.87 %</td></tr>
+<tr><td>Area difference to current, morphed (median / max)</td><td></td><td>0.063 % / 1.69 %</td><td>0.001 % / 0.07 %</td></tr>
+<tr><td>Longest returned edge, morphed</td><td>384 km</td><td>385 km</td><td>384 km</td></tr>
+<tr><td>Linear animation</td><td>raises</td><td>raises</td><td>raises (cause 2 is separate)</td></tr>
+</table>
+<p>The regions that still differ under B are Russia, Greenland, New Zealand and Antarctica: a region cut at longitude 180 or closed around a pole in one state and not in another has other vertices in longitude and latitude. No option removes that. A is what a flat projection does.</p>
+<h2>Recommendation</h2>
+<ol><li>Keep the first vertex of each ring (cause 3). No design choice; ready on the local branch.</li><li>In the animations of sphere cartograms, interpolate the boundary vertices and close each frame (cause 2). Results do not change. Rings around a pole also need one fixed first vertex across states.</li><li>Use B for the returned geometries (cause 1), if equal vertex sets of exported results are wanted. Exports of morphed states change slightly; the computation does not. Document the cuts at longitude 180 and the poles as the remaining exception.</li></ol>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
