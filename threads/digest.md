@@ -28,9 +28,19 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing.
 - Missing: no action recorded
 
-## Waiting for you (1)
+## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
+
+**symbol-centroid** (1 open)
+
+### D-22: 365: start with a prototype study of oriented boxes on the sphere, before any PR?
+- Thread: [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/) [#365](https://github.com/bright-fakl/carto-flow/issues/365)
+- Recommendation: Yes: the approach is untried and its size unknown.
+- If unanswered: Do nothing until the reviewer answers.
+- If yes: An agent prototypes oriented boxes with a separating-axis test in the centroid and packing layouts, outside the library, and publishes figures, measurements and a size estimate.
+- If no: Say which instead: implement directly, or only make projection="auto" keep box shapes in a plane so that they no longer raise.
+- Brief (start; full text on the thread page): Issue: carto-flow #365. shape="square" and "rectangle" raise on the sphere, and projection="auto" with geographic world data goes to the sphere in the centroid and packing layouts, so it raises too. Proposal in the issue: oriented boxes in the local frame of each pair, with a separating-axis test. Open: whether packing's push and contact steps and the overlap counts work with tilted boxes, and how much code it take...
 
 **symbol-tiles** (1 open)
 
@@ -45,7 +55,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Open
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
-- [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
+- [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Waiting for you; waiting: D-22
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #399 (ready, CI failing); waiting: T-12
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open

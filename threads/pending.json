@@ -2,9 +2,52 @@
  "generated": "2026-12-23",
  "items": [
   {
+   "id": "D-22",
+   "kind": "question",
+   "rank": 1,
+   "component": "symbol-centroid",
+   "components": [
+    "symbol-centroid",
+    "symbol-packing",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "365": "https://github.com/bright-fakl/carto-flow/issues/365",
+    "381": "https://github.com/bright-fakl/carto-flow/issues/381"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "rectangles-followups",
+   "thread_title": "Rectangles: ellipses and the sphere",
+   "title": "365: start with a prototype study of oriented boxes on the sphere, before any PR?",
+   "question": "365: start with a prototype study of oriented boxes on the sphere, before any PR?",
+   "recommendation": "Yes. Decide on the implementation and the release from the report.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "An agent prototypes oriented boxes with a separating-axis test in the centroid and packing layouts, outside the library, and publishes figures, measurements and a size estimate.",
+   "on_no": "Say which instead: implement directly, or only make projection=\"auto\" keep box shapes in a plane so that they no longer raise.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-22",
+   "link": {
+    "ref": "issue:365",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/365",
+    "label": "#365",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nIssue: carto-flow #365. shape=\"square\" and \"rectangle\" raise on the sphere, and projection=\"auto\" with geographic world data goes to the sphere in the centroid and packing layouts, so it raises too.\nProposal in the issue: oriented boxes in the local frame of each pair, with a separating-axis test. Open: whether packing's push and contact steps and the overlap counts work with tilted boxes, and how much code it takes.\nUntil 2026-12-22 the plan had this issue after 3.0.0."
+  },
+  {
    "id": "T-12",
    "kind": "task",
-   "rank": 1,
+   "rank": 2,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -496,15 +539,17 @@
   {
    "slug": "rectangles-followups",
    "title": "Rectangles: ellipses and the sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "symbol-centroid",
     "symbol-packing",
     "sphere"
    ],
    "component": "symbol-centroid",
-   "open": [],
+   "open": [
+    "D-22"
+   ],
    "stale": false
   },
   {

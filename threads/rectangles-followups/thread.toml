@@ -14,6 +14,23 @@ note = "ellipses with a uniform ratio; open design point on the pair geometry"
 issue = 365
 note = "oriented boxes; not prototyped, size not estimated"
 
+[[pending]]
+id = "D-22"
+question = "365: start with a prototype study of oriented boxes on the sphere, before any PR?"
+short = "Yes: the approach is untried and its size unknown."
+recommendation = "Yes. Decide on the implementation and the release from the report."
+on_yes = "An agent prototypes oriented boxes with a separating-axis test in the centroid and packing layouts, outside the library, and publishes figures, measurements and a size estimate."
+on_no = "Say which instead: implement directly, or only make projection=\"auto\" keep box shapes in a plane so that they no longer raise."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+Issue: carto-flow #365. shape="square" and "rectangle" raise on the sphere, and projection="auto" with geographic world data goes to the sphere in the centroid and packing layouts, so it raises too.
+Proposal in the issue: oriented boxes in the local frame of each pair, with a separating-axis test. Open: whether packing's push and contact steps and the overlap counts work with tilted boxes, and how much code it takes.
+Until 2026-12-22 the plan had this issue after 3.0.0.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:365"
+asked = 2026-12-22
+
 [cold]
 done = [
   "Both issues are filed with their design reasoning (issue 381 and issue 365); no PR exists and no decision is recorded beyond what the issues state.",
