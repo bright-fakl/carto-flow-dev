@@ -152,19 +152,19 @@ Two boxes, weights 1 and 2, flow cartogram with projection="sphere": sides of 10
 '''
 link = "issue:407"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-31"
+status = "decided"
+by = "reviewer"
+text = "It is reproduced, then the draft is shown before the issue is created."
+reason = "no comment given"
 question = "File an issue: the grid resolution warning suggests a wrong grid on the sphere, and overlaps with the new warning of PR 412?"
-short = "Yes: on the sphere it suggests a coarser grid than the one used."
 recommendation = "Yes, in 3.0.0, after reproducing it."
-on_yes = "It is reproduced, then the draft is shown before the issue is created."
-on_no = "Nothing is filed."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
 Reported by the subagent of PR 412, not verified independently: create_flow_cartogram already warns before a run when the smallest target is below 2.5 cells. It also fires on runs that converge, and a failing run now gets both warnings. On the sphere, for boxes of 10 m or 1 km, it suggests grid=64 although 256 was used.
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-23
 
 [[pending]]
 id = "T-19"
@@ -298,4 +298,13 @@ by = "reviewer"
 title = "Review and merge PR 411: Voronoi landmark on a collapsed region"
 action = "Review and merge PR 411: Voronoi landmark on a collapsed region"
 pr = "pr:411"
+state = "approved"
+
+[[approvals]]
+id = "D-31"
+approved = "2026-12-23T06:55:47Z"
+verdict = "yes"
+by = "reviewer"
+title = "File an issue: the grid resolution warning suggests a wrong grid on the sphere, and overlaps with the new warning of PR 412?"
+action = "It is reproduced, then the draft is shown before the issue is created."
 state = "approved"
