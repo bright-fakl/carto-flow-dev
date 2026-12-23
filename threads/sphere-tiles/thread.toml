@@ -266,19 +266,19 @@ Reviewer, 2026-12-22: an animation on the sphere could include rotation, unlike 
 Needs: conversion and cutting per frame after interpolation (D-20), horizon clipping (PR 399), ocean and graticule per frame. The D-20 work keeps the view per frame so this can be added.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-28"
+status = "decided"
+by = "reviewer"
+text = "It is reproduced, then the draft is shown before the issue is created."
+reason = "no comment given"
 question = "File an issue: animate_workflow(interpolation=\"linear\") raises ValueError on world sphere data?"
-short = "Yes: a defect on main, found during D-20."
 recommendation = "Yes, after reproducing it."
-on_yes = "It is reproduced, then the draft is shown before the issue is created."
-on_no = "Nothing is filed."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
 Vertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it.
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-23
 
 [[pending]]
 id = "T-16"
@@ -508,3 +508,12 @@ state = "approved"
 acted = "2026-12-23T05:13:33Z"
 acted_by = "agent"
 acted_what = "PR 399 squash merged after all 9 CI jobs passed"
+
+[[approvals]]
+id = "D-28"
+approved = "2026-12-23T06:08:28Z"
+verdict = "yes"
+by = "reviewer"
+title = "File an issue: animate_workflow(interpolation=\"linear\") raises ValueError on world sphere data?"
+action = "It is reproduced, then the draft is shown before the issue is created."
+state = "approved"
