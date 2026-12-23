@@ -1,0 +1,156 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flow cartogram - why a region of tiny weight stops short of its target</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>Flow cartogram - why a region of tiny weight stops short of its target</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>study</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/361">https://github.com/bright-fakl/carto-flow/issues/361</a></dd>
+<dt>Created</dt><dd>2026-12-22</dd>
+<dt>Before</dt><dd>regions.png</dd>
+<dt>After</dt><dd>regions.png</dd>
+<dt>Inputs</dt><dd>bundled world data (176 regions, population; GDP as a second column), sphere and EPSG:8857; synthetic square coverages with one or more tiny weights</dd>
+</dl>
+<p class="desc">The error floor (error_floor, 1e-3 of the mean target area) caps both the stopping test and component_scaling=&quot;flow&quot;; a candidate that uses the true target of a region with a positive value brings Antarctica and the Falklands on target.</p>
+<p>Investigation of issue 361. No library change.</p>
+<h2>Cause</h2>
+<p><code>MorphOptions.error_floor</code> (default <code>1e-3</code>) raises both the current and the target area of a region to <code>error_floor * mean(target areas)</code> before an error is computed. The floor also enters the target of <code>component_scaling=&quot;flow&quot;</code>. A region whose target is below the floor therefore</p>
+<ul><li>counts as on target once its area is within <code>max_tol</code> of the <strong>floor</strong>, which is why the status is <code>converged</code> and the reported maximum error is 10 %;</li><li>if it is its own landmass, is scaled by the component field only <strong>to the floor</strong>.</li></ul>
+<p>The world data have a mean target share of 1/176, so the floor is a share of 5.7e-6. Antarctica&#x27;s target is 0.10 of the floor and the Falklands&#x27; 0.08. Both end at 1.00 times the floor on the sphere: 9.7 and 12.8 times their targets. This also explains the <code>grid=512</code> result in the issue (8.9 times the target), because the floor does not depend on the grid.</p>
+<div class="figure">
+<img src="regions.png" alt="Antarctica and the Falklands: input, main, candidate">
+<p class="caption">Antarctica and the Falklands: input, main, candidate</p>
+</div>
+<p>Input outlines in equal-area kilometers; the two result columns share a much smaller scale. The dashed circle has the target area.</p>
+<div class="figure">
+<img src="world.png" alt="Whole world: input, main, candidate">
+<p class="caption">Whole world: input, main, candidate</p>
+</div>
+<p>It happens in the plane too. In EPSG:8857 with <code>component_scaling=&quot;flow&quot;</code>: Antarctica 10.7 and Falklands 13.0 times the target. In the synthetic cases the final area is the floor for every weight below 1e-3 (all other weights 1), on grids of 64, 256 and 512 cells, with exact and with center rasterization.</p>
+<div class="figure">
+<img src="sweep.png" alt="Final area over target against the weight">
+<p class="caption">Final area over target against the weight</p>
+</div>
+<div class="figure">
+<img src="synthetic.png" alt="One tiny square: input, main, candidate">
+<p class="caption">One tiny square: input, main, candidate</p>
+</div>
+<p>The collapsed square looks the same at 9 and at 0.9 times its target, because both areas are thin arms of almost no width.</p>
+<h2>The two uses of the floor (world, component_scaling=&quot;flow&quot;)</h2>
+<table>
+<tr><th>True target used in</th><th>Sphere</th><th>EPSG:8857</th></tr>
+<tr><td>neither (main)</td><td>converged, 2 regions off</td><td>converged, 2 off</td></tr>
+<tr><td>error metrics only</td><td>stalled, 4 off (Antarctica 9.1x)</td><td>stalled, 4 off (9.7x)</td></tr>
+<tr><td>component scaling only</td><td>converged, 0 off</td><td>converged, 0 off</td></tr>
+<tr><td>both (candidate)</td><td>converged, 0 off</td><td>converged, 0 off</td></tr>
+</table>
+<p>&quot;Off&quot; means more than 10 % from the true target. Changing the component target alone is not enough in general: on the synthetic separate landmass the stopping test still ends the run at the floor (weight 1e-4: 9.3 times the target).</p>
+<h2>Candidates</h2>
+<ol><li><strong>Floor of a region with a positive value: <code>min(floor, target / 4)</code>; true target in the component scaling.</strong> A value of 0 keeps the floor. The quarter keeps an undershoot visible (with <code>min(floor, target)</code> an area below the target reads as exact; measured 0.81 to 0.85 times the target reported as converged).</li><li>Lower default <code>error_floor</code> (1e-6). Puts the population data on target (converged, 0 off), but the limit only moves: it is arbitrary and a weight far below it fails as before.</li><li><code>error_floor=0</code>. On target for the population data, but a region of value 0 then has an infinite error, so it cannot be the default.</li><li>Keep the geometry, report the true error or count these regions in <code>n_unresolved</code>. Not tried.</li></ol>
+<p>Candidate 1, measured (sphere, <code>component_scaling=&quot;flow&quot;</code>, default grid unless stated):</p>
+<table>
+<tr><th>Case</th><th>main</th><th>candidate 1</th></tr>
+<tr><td>World, population</td><td>converged at 420; Antarctica 9.67x, Falklands 12.82x</td><td>converged at 288; 1.08x, 1.02x</td></tr>
+<tr><td><code>dt=0.18</code> / <code>0.22</code></td><td>converged at 265 / 236; both off</td><td>converged at 307 / 273; 0 off</td></tr>
+<tr><td>EPSG:8857</td><td>converged at 436; 10.7x, 13.0x</td><td>converged at 469; 0 off</td></tr>
+<tr><td>Antarctica and Falklands set to 1</td><td>converged; about 43 000x</td><td>converged at 319; 0 off</td></tr>
+<tr><td>Four more countries set to 100</td><td>not converged; reported max 37 % while true errors reach 626x</td><td>not converged; Algeria 119x and Mongolia 519x, reported as such</td></tr>
+<tr><td>Four countries set to 0</td><td>converged at 416 (at <code>dt</code> 0.18 and 0.22: not converged)</td><td>not converged; all regions with a value within 10 % except 0 to 1 small ones</td></tr>
+<tr><td>World, GDP</td><td>stalled; 21 off</td><td>stalled; 21 off (Falklands 2.2x instead of 40x, W. Sahara 4.3x instead of 3.7x)</td></tr>
+</table>
+<p>The flow and Voronoi tests of the repository pass with candidate 1 (815 passed, 2 skipped).</p>
+<h2>A second, separate limit</h2>
+<p>Without the floor, a region can still fail to reach a target far below one grid cell. It occurs where component scaling cannot help: the region is not its own landmass, or <code>component_scaling</code> is off.</p>
+<ul><li>World, population, sphere, no component scaling: Antarctica ends 21 to 22 times its target with the floor on or off; main reports a maximum error of 87 %, the candidate 1771 %.</li><li>EPSG:8857, no component scaling: the run stalls on main and on the candidate, 16 regions off, Antarctica several hundred times.</li><li>Synthetic: a 4 x 4 region with weight 1e-4 stalls at 12.7 times the target; with the stall rule off it reaches 3.6 times after 4000 iterations, with 16 invalid regions.</li><li>Eight squares of weight 1e-4 at once: candidate 1 runs all 1500 iterations and ends at 0.6 to 3.2 times the targets with 2 invalid regions (main: converged at 152, 2.8 to 9.6 times). At weight 1e-6 they stay at 200 to 800 times.</li></ul>
+<div class="figure">
+<img src="limit.png" alt="A large region with a tiny weight, candidate 1">
+<p class="caption">A large region with a tiny weight, candidate 1</p>
+</div>
+<p>The likely reason is that the velocity field is resolved at the size of a grid cell, so it hardly contracts a region much smaller than a cell. This is not verified.</p>
+<h2>Ruled out as the cause of the reported case</h2>
+<ul><li>Grid resolution and rasterization: same result on 64, 256 and 512 cells and with <code>density_rasterization=&quot;center&quot;</code>.</li><li>Outside or ocean cells: the floor appears for a square surrounded on all sides by other regions.</li><li>Density smoothing and modulation: none is active by default.</li><li>The velocity field itself: with the floor lifted, the same field brings both regions on target.</li><li><code>component_scaling=&quot;prescale&quot;</code> on the sphere is not affected (Antarctica 0.97x): it scales to the true target before the flow.</li></ul>
+<h2>Risks of candidate 1</h2>
+<ul><li>Results change only for data with a region of positive value whose target is below 4 floors.</li><li>Runs that could not reach a target ended <code>converged</code> before; now they can end <code>stalled</code> or <code>completed</code>, use more iterations, show large errors and produce more invalid regions.</li><li>The documented meaning of <code>error_floor</code> changes (a region below the floor no longer counts as on target unless its value is 0).</li></ul>
+<p>Not verified: multiresolution runs, the quadtree validity method, the effect on Voronoi cells with <code>premorph</code>, <code>grid=1024</code>. A library change would also have to decide whether the errors of the unmorphed state (<code>workflow.py</code>) follow the same rule.</p>
+<h2>Seen on the way (not caused by the floor, not investigated)</h2>
+<ul><li>Sphere, GDP column, <code>component_scaling=&quot;flow&quot;</code>, <code>stall_patience=None</code> with <code>n_iter</code> of 2500 or more (3000, and 2500 with <code>error_floor=0</code>): <code>ValueError: a hole of region ... has come to enclose both poles</code>, on main as well as with the candidate.</li><li>EPSG:8857, population, <code>component_scaling=&quot;prescale&quot;</code>: stalls with 168 regions off, Taiwan 43 times its target, on main and on the candidate.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
