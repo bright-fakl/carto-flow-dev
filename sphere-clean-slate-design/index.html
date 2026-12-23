@@ -1,0 +1,364 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>carto-flow from scratch, one design for the plane and the sphere</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>carto-flow from scratch, one design for the plane and the sphere</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, voronoi, symbol, proportional, noncontiguous, infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-map-model-design/index.html">&quot;One map model for plane and sphere: what partial and full adoption take&quot;</a> <span class="meta">(proposal)</span><br><a href="../sphere-outline-representation/index.html">One pole-free representation of region outlines on the sphere (issue 417)</a> <span class="meta">(exploration)</span><br><a href="../sphere-grid-study/index.html">A cubed-sphere or icosahedral grid for flow cartograms on the sphere (issue 418)</a> <span class="meta">(exploration)</span><br><a href="../sphere-equal-vertices/index.html">&quot;Equal vertex sets of sphere flow cartogram states (issue 410)&quot;</a> <span class="meta">(study)</span><br><a href="../sphere-hole-poles/index.html">Folded rings around a pole ended sphere flow cartograms</a> <span class="meta">(pr)</span><br><a href="../sphere-pole-study/index.html">&quot;Sphere flow cartogram near the poles&quot;</a> <span class="meta">(exploration)</span><br><a href="../sphere-cartograms-study/index.html">&quot;Cartograms on the sphere&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+<dt>Inputs</dt><dd>bundled world countries, US states and US counties; prototype code only, the library is unchanged</dd>
+</dl>
+<p class="desc">Clean-slate design with plane and sphere as equal targets. One map model without poles or longitude 180, special handling only when reading and viewing, and a flow cartogram without a grid that is the same formula on both. Prototype measurements, limits and open questions. No assessment of whether to implement.</p>
+<h2>Overview</h2>
+<p><strong>Is one universal representation possible? Yes.</strong> A map can be stored so that the poles and longitude 180 do not exist in it. They come back only where a file is read and where the sphere is cut open to be drawn on something flat.</p>
+<div class="figure">
+<img src="overview.png" alt="Your data is read into the map; the methods, saving and animation work on the map; a view turns it into something flat">
+<p class="caption">Your data is read into the map; the methods, saving and animation work on the map; a view turns it into something flat</p>
+</div>
+<ul><li><strong>The map</strong> is a list of points and the borders between them. On a globe, a point is a position in space on the surface of a ball (three numbers), not a longitude and a latitude. The north pole is then a point like any other.</li><li><strong>A border runs along the shortest path between two points.</strong> In the plane that is a straight line, on the globe a great circle. This one sentence is the whole difference between the two surfaces for most of the library.</li><li><strong>Read</strong> and <strong>View</strong> (orange) are the only two places that know about longitude 180, poles and map edges.</li><li><strong>Your points stay your points.</strong> The cartogram moves them and adds none by default. Where a point must be added, it is marked as a *support point*, and all states of a map have the same points, so animations can blend them.</li><li><strong>The flow cartogram needs no grid.</strong> Today it lays a grid over the map to compute how borders move. The same movement can be computed from the borders alone, with *one formula for plane and globe*. This was the riskiest claim, so it was built and tested first.</li></ul>
+<div class="figure">
+<img src="today.png" alt="World input, the result of the library today, and the result of the prototype">
+<p class="caption">World input, the result of the library today, and the result of the prototype</p>
+</div>
+<p>*Country area by population. The prototype (right) is within 0.05 % of the target area for every country. For Antarctica, the French Southern Lands and the Falkland Islands, which have almost no people, the target is a minimum area of 830 km².*</p>
+<p><strong>What the prototype showed</strong></p>
+<table>
+<tr><th>Claim</th><th>Result</th></tr>
+<tr><td>The same flow code works on both surfaces</td><td>US states: 9 steps, largest area error 0.06 % on each</td></tr>
+<tr><td>Poles do not matter</td><td>turning the globe before the computation and back after it moves the result by less than 1 cm (full sum; with the faster approximation used elsewhere, typically 1 to 4 km)</td></tr>
+<tr><td>No points need to be added to reach the areas</td><td>51 African countries drawn with 128 points in total: largest error 0.06 %</td></tr>
+<tr><td>Special handling only at Read and View</td><td>world map turned 20 random ways, written as longitude and latitude, read back: areas equal to 13 digits</td></tr>
+<tr><td>Shapely can still be used on the sphere</td><td>overlaying two shapes in a suitable flat view: areas consistent to 15 digits</td></tr>
+</table>
+<p><strong>What it did not solve:</strong> some borders still cross in the results, mostly where small islands bump into each other; extreme values can fail; and 100,000 points take about 25 s. See the sections &quot;What no design can solve&quot; and &quot;What the prototype leaves open&quot;.</p>
+<h2>The design in detail</h2>
+<h3>1. Geometry: what things mean on each surface</h3>
+<table>
+<tr><th></th><th>Plane</th><th>Sphere</th></tr>
+<tr><td>Point</td><td>(x, y)</td><td>unit vector (x, y, z)</td></tr>
+<tr><td>Edge</td><td>straight segment</td><td>shorter great-circle arc</td></tr>
+<tr><td>Distance and direction</td><td>difference of points</td><td>along the arc</td></tr>
+<tr><td>Move</td><td>add a step</td><td>add a step, put back on the sphere</td></tr>
+<tr><td>Region</td><td>closed borders with the region on the <strong>left</strong></td><td>the same</td></tr>
+<tr><td>Inside</td><td>left of the border</td><td>left of the border</td></tr>
+<tr><td>Area</td><td>sum over edges, from a nearby reference point</td><td>the same sum with spherical triangles</td></tr>
+<tr><td>Outside</td><td>infinite</td><td>finite, a region like any other</td></tr>
+</table>
+<p><strong>Which sphere.</strong> The earth is an ellipsoid. Latitudes are converted to authalic latitudes, so that every area on the sphere *is* the area on the ellipsoid. Measured: country areas agree with the geodesic areas of PROJ to 6 parts per million at worst (US counties against their Albers areas: 11 parts per million). A great circle is not exactly a geodesic of the ellipsoid; for the edges in the bundled data the difference is at most 0.5 m for countries and 8 m for the coarse US states (longest edge 635 km). Distances differ by a few tenths of a percent.</p>
+<p><strong>Inside.</strong> A closed line on a globe has two sides, so the direction of the border has to say which one is meant. The same rule is used in the plane, where it is not needed but does no harm. The area follows continuously while the points move; no list of special cases for &quot;around a pole&quot; or &quot;around both poles&quot; remains.</p>
+<p><strong>Precision.</strong> Double precision on the unit sphere resolves about 1 nm on the earth. Areas are summed from differences to a reference point inside each region: a 1 m square has its area to 9 digits.</p>
+<p><strong>Alternatives considered</strong></p>
+<table>
+<tr><th>Alternative</th><th>Why not</th></tr>
+<tr><td>Longitude and latitude with rules for the seam</td><td>every method has to know the rules; a border cannot pass a pole</td></tr>
+<tr><td>An equal-area plane with rules for the seam</td><td>the same, and edges bend with the projection</td></tr>
+<tr><td>Several flat maps that together cover the globe</td><td>every map border is a new seam</td></tr>
+<tr><td>Edges that remember their kind (parallel, straight in a projection)</td><td>the kind has no meaning after the points have moved</td></tr>
+<tr><td>The ellipsoid itself</td><td>everything becomes iterative; the gain is a few meters</td></tr>
+</table>
+<h3>2. The map</h3>
+<pre><code>Map
+  surface    Plane(crs or none)  |  Sphere(radius, datum)
+  points     (n, 2) or (n, 3)          the only thing that changes when a map is deformed
+  rings      point numbers per ring    fixed, shared by all states
+  support    yes/no per ring position  fixed
+  regions    rings of each region, and the user&#x27;s table
+  source     the user&#x27;s original coordinates, unchanged</code></pre>
+<p><strong>Shared borders.</strong> Equal input points become one point, used by both neighbors. Moving it moves both, so neighbors cannot come apart. Rings keep their length: a repeated or nearly equal point stays as a ring position, so the count of the user&#x27;s points does not change.</p>
+<p><strong>Real data is not required to be clean.</strong> A region is a set of directed borders. An edge used by one region is a coast, by two in opposite directions a shared border, by two in the same direction an overlap. Gaps and overlaps are therefore valid input and move with their surroundings. Requiring a perfect partition was rejected: it would change the user&#x27;s shapes on reading, for methods that do not need it. The methods that do need one (compaction, clipping of Voronoi cells) call an explicit <code>clean()</code> step that reports what it changed.</p>
+<p><strong>A result is a map again.</strong> Its points have moved, or its shapes are new, with a link from each new shape to its region. A Voronoi cartogram of a flow cartogram, or a second flow, needs no conversion in between.</p>
+<h3>3. Read: how input edges are understood</h3>
+<div class="figure">
+<img src="reading.png" alt="Antarctica in the file and in the map; a long edge along 49 degrees north with support points">
+<p class="caption">Antarctica in the file and in the map; a long edge along 49 degrees north with support points</p>
+</div>
+<ol><li><strong>Points</strong> are converted to the surface.</li><li><strong>The inside</strong> is taken from the input&#x27;s own coordinate system, where it is unambiguous.</li><li><strong>Cuts close by themselves.</strong> A region cut at longitude 180 has the cut twice, once in each direction. An edge that one region walks in both directions is not a border and is dropped. An edge along the &quot;line&quot; of a pole has length zero. One rule handles Russia, Fiji and Antarctica, without looking for any of them.</li><li><strong>Long edges keep their place.</strong> GIS files mean &quot;straight in the coordinates of the file&quot;. Along 49° N that is up to 95 km away from the shortest path. Support points are added only where the difference exceeds a tolerance.</li><li><strong>T-junctions.</strong> Where a neighbor has a point on an edge, the edge gets a support point there, so that the two cannot separate.</li></ol>
+<p>How often step 4 adds points (edges counted once per region; support points needed for a tolerance of 100 m and 1 km):</p>
+<table>
+<tr><th>Data</th><th>edges</th><th>longest</th><th>100 m</th><th>1 km</th></tr>
+<tr><td>world countries</td><td>13,870</td><td>111 km</td><td>1,058</td><td>0</td></tr>
+<tr><td>US states, coarse</td><td>2,307</td><td>635 km</td><td>411</td><td>15</td></tr>
+<tr><td>US states, census</td><td>33,681</td><td>5 km</td><td>0</td><td>0</td></tr>
+<tr><td>US counties</td><td>189,860</td><td>5 km</td><td>0</td><td>0</td></tr>
+</table>
+<p>If the two sides of a cut have different points, step 5 gives them the same ones first. The prototype does steps 1 to 3; step 4 was only counted (table) and step 5 was not built.</p>
+<p>The proposed default tolerance is 0.1 % of the typical region size (about 1 km for countries), so most data gets none.</p>
+<p><strong>Which surface?</strong> <code>surface=&quot;auto&quot;</code>: longitude and latitude data uses the sphere, also for a small country. Data that is already in an equal-area projection, or has no coordinate system, uses the plane. A projection that distorts areas (Web Mercator) uses the sphere. The choice then depends on what the coordinates mean, not on the size of the area. This is only reasonable because the sphere costs the same as the plane here (section 5).</p>
+<h3>4. The vertex requirement</h3>
+<p>What animation needs is that two states have *corresponding* points. The rules:</p>
+<ul><li>All states of one map share its points by construction: input, every step, every result of a method that deforms, and results for different data columns.</li><li>When a method does add support points, it adds them to the map, and earlier states get them too, at the same place on the same edge. Any two results from one input can be brought to the same points.</li><li><code>to_geodataframe(points=&quot;own&quot;)</code> returns the user&#x27;s points, in the user&#x27;s order and number. <code>points=&quot;all&quot;</code> includes support points.</li></ul>
+<p><strong>Exceptions that cannot be avoided</strong></p>
+<table>
+<tr><th>Case</th><th>Why</th></tr>
+<tr><td>Points on a cut at longitude 180 or on a pole line</td><td>they belong to the file format, not to the region; written again at export</td></tr>
+<tr><td>Exports and plots that cross a map edge or horizon</td><td>the cut needs points</td></tr>
+<tr><td>Long edges and T-junctions, if exact borders are wanted</td><td>section 3</td></tr>
+<tr><td>A result guaranteed to be free of crossings</td><td>section 5</td></tr>
+<tr><td>Compaction</td><td>regions change neighbors; borders are redrawn</td></tr>
+<tr><td>Voronoi cells, tiles, symbols, dots, splits</td><td>new shapes, with their own fixed points</td></tr>
+</table>
+<p>Leaving out support points *after* a computation that used them changes shapes. The earlier <a href="../sphere-map-model-design/">model study</a> measured this and is right that it must not be a silent default. In this design it seldom arises, because the flow does not need the points to reach its areas.</p>
+<h3>5. Flow cartogram without a grid</h3>
+<h4>The idea</h4>
+<p>The flow gives every region a growth rate, positive or negative, and asks for the smoothest movement that has these rates. Usually this is solved on a grid. Because the rate is constant inside each region, the answer can be written as a sum over borders only:</p>
+<pre><code>velocity at x  =  n(x)  ×  sum over all edges e of   Δ(e) · ∫ along e  of  ln|x − y| / 2π  dy
+                 (× is the cross product, dy runs along the edge)</code></pre>
+<ul><li><code>Δ(e)</code>: the rate on the left of the edge minus the rate on the right,</li><li><code>|x − y|</code>: the ordinary straight-line distance, through the ball on the sphere,</li><li><code>n(x)</code>: &quot;up&quot;, which is constant in the plane and <code>x</code> itself on the sphere. <strong>This is the only difference.</strong></li></ul>
+<p>The integral over one edge has a closed form. The method is known in fluid dynamics as contour dynamics; <a href="https://doi.org/10.1016/0021-9991(88">Dritschel</a>90165-9) developed it for the plane and, in a companion paper, for the sphere (J. Comput. Phys. 79, 477, 1988). The derivation used here is independent; that paper&#x27;s text was not available to compare.</p>
+<p>Choosing the rate of a region as the logarithm of target area over current area makes all regions, small or large, arrive together. The rates are renewed in every step from the areas of the polygons themselves, so the areas are right for the polygons the user gets, also with few points.</p>
+<p>Summing all edges for all points grows with the square of their number. A tree that treats distant edges as groups makes it nearly proportional: 23,600 points take 0.1 s instead of 2.0 s.</p>
+<h4>Measurements</h4>
+<p>Prototype, 2 threads, shared machine; under 200 lines for map, reading and solver. Errors are measured on the output polygons against the targets, with a minimum target of 0.1 % of the mean region area (it applies to the three territories named above and to no county). Library runs use default tolerances, so they *stop* at a larger error by design; the table compares what a user gets, not equal accuracy.</p>
+<table>
+<tr><th>Data</th><th>Method</th><th>time</th><th>regions within 1 %</th><th>largest error</th></tr>
+<tr><td>world without Antarctica, 175</td><td>prototype, sphere, plain</td><td>5 s</td><td>175</td><td>0.09 %</td></tr>
+<tr><td></td><td>library, grid 512</td><td>1.4 s</td><td>105</td><td>86 %</td></tr>
+<tr><td></td><td>library, grid 512, landmass scaling</td><td>8.6 s</td><td>133</td><td>92 %</td></tr>
+<tr><td>world, all 177</td><td>prototype, sphere, landmass motion</td><td>6 s</td><td>177</td><td>0.04 %</td></tr>
+<tr><td>US states, 49</td><td>prototype, plane</td><td>2 s</td><td>49</td><td>0.03 %</td></tr>
+<tr><td></td><td>prototype, sphere</td><td>2 s</td><td>49</td><td>0.04 %</td></tr>
+<tr><td></td><td>library, plane, grid 512</td><td>1.9 s</td><td>44</td><td>9.2 %</td></tr>
+<tr><td>US counties, 3108 (98,652 points)</td><td>prototype, sphere, plain</td><td>28 s</td><td>3108</td><td>0.05 %</td></tr>
+<tr><td></td><td>prototype, plane, plain</td><td>25 s</td><td>3108</td><td>0.10 %</td></tr>
+<tr><td></td><td>library, plane, grid 1024</td><td>8 s</td><td>median error 8 %</td><td>4,500 %</td></tr>
+</table>
+<ul><li><strong>Exactness.</strong> For a round region the exact movement is known. The <a href="../sphere-grid-study/">grid study</a> found errors of 2 to 26 % at the border on every grid tested. Here the error is 0.006 %, for circles of 3 to 150 degrees, at a pole or anywhere else.</li><li><strong>Rotation.</strong> With the full sum, a turned globe gives the same world map to within 8 mm. With the tree, small differences grow along the way: median 0.7 to 4 km, largest 57 to 113 km, depending on its accuracy setting.</li><li><strong>Plane against sphere.</strong> The US states computed both ways differ by a median of 19 km (at most 54 km), where the borders themselves moved by a median of 310 km. The difference is real: a curved and a flat country do not deform identically.</li></ul>
+<div class="figure">
+<img src="states.png" alt="US states, input, and the result computed in the plane and on the sphere">
+<p class="caption">US states, input, and the result computed in the plane and on the sphere</p>
+</div>
+<ul><li><strong>Across the pole and longitude 180.</strong> Nothing special happens. A flat view can be cut anywhere afterwards.</li></ul>
+<div class="figure">
+<img src="world.png" alt="World input and result cut at 180 degrees and at 30 degrees west">
+<p class="caption">World input and result cut at 180 degrees and at 30 degrees west</p>
+</div>
+<div class="figure">
+<img src="globe.png" alt="Input and result seen over the Bering Strait and over the South Pole">
+<p class="caption">Input and result seen over the Bering Strait and over the South Pole</p>
+</div>
+<h4>Coarse outlines, own points only</h4>
+<table>
+<tr><th>Data</th><th>points</th><th>largest error, own points only</th><th>with borders split at 1°</th></tr>
+<tr><td>Africa</td><td>1,545</td><td>0.02 %</td><td>0.03 %</td></tr>
+<tr><td>Africa, simplified 1°</td><td>267</td><td>0.10 %</td><td>0.06 %</td></tr>
+<tr><td>Africa, simplified 3°</td><td>128</td><td>0.06 %</td><td>0.02 %</td></tr>
+<tr><td>world, simplified 1°</td><td>1,949</td><td>0.07 %</td><td>0.02 %</td></tr>
+<tr><td>world, simplified 3°</td><td>931</td><td>0.07 %</td><td>0.03 %</td></tr>
+</table>
+<p>Few points do cost quality: borders cross in 10 to 17 places in the simplified Africa maps, 4 to 6 with splitting.</p>
+<h4>Crossing borders</h4>
+<p>The flow itself cannot make borders cross. Three things can:</p>
+<ol><li><strong>The straight piece between two moved points cuts a corner.</strong> Support points at the crossing edges fix it: on the US states about 80 added to 23,625 removed all 14 crossings, in 9 rounds.</li><li><strong>An island that shrinks strongly in water that does not.</strong> Its bays must fold. Support points do not help; moving the island as a shape does (section 6).</li><li><strong>Landmasses moved as shapes bump into each other.</strong> Open, see below.</li></ol>
+<p>Default: compute with the user&#x27;s points, report crossings and name the regions. <code>validity=&quot;repair&quot;</code> adds support points and repeats.</p>
+<h4>Alternatives considered</h4>
+<table>
+<tr><th>Alternative</th><th>Verdict</th></tr>
+<tr><td>Longitude-latitude grid</td><td>fast (Fourier transform), but seam and poles return in every step, one cell size serves both Monaco and Russia, and a small country needs a grid of the whole earth</td></tr>
+<tr><td>Cubed sphere, icosahedral grid</td><td>no poles, but seams between faces, slower solvers, and the same single cell size</td></tr>
+<tr><td>Spherical harmonics</td><td>smooth functions for a field with sharp edges: ringing; two unrelated solvers for plane and sphere</td></tr>
+<tr><td>Triangle mesh between the borders</td><td>exact borders, but needs a new mesh as regions deform; keep as a fallback</td></tr>
+<tr><td><strong>Borders only</strong></td><td>one formula, no resolution to choose, no box around the map; slower for very many points</td></tr>
+</table>
+<p><strong>What is given up.</strong> Options that edit a density *image* (custom density modulators) have no image to edit. Their purposes are served by a rate per region, by extra contours around the coast with their own rate, and by a function that changes the velocity at a point. Density and velocity can still be drawn, by sampling. A directional tensor works through that function; on the sphere it needs a direction that is defined everywhere (section 7).</p>
+<h3>6. Landmasses and other deformations</h3>
+<p>A <strong>motion</strong> is anything that gives a velocity at any point. Motions add up: the flow between regions, the scaling of a landmass, its drift, a user&#x27;s function. Anything can ride along: cities, routes, county lines, a grid. Because the motion is defined at every point at every recorded step, more passengers can be carried afterwards.</p>
+<p>Landmass scaling: on each landmass, use *grow about the center* + *drift with the surroundings* + *flow between its own regions*. The three have exactly the area rates of the plain flow, so areas stay right.</p>
+<table>
+<tr><th></th><th>Plane</th><th>Sphere</th></tr>
+<tr><td>Grow about the center</td><td>uniform scaling</td><td>outward speed proportional to tan(half the angle); equal growth everywhere</td></tr>
+<tr><td>Drift</td><td>translation</td><td>rotation about the earth&#x27;s center</td></tr>
+<tr><td>Shape kept</td><td>exactly</td><td>nearly; there is no scaling without distortion on a sphere</td></tr>
+</table>
+<p>In the prototype this let Antarctica (4,490 people, shrinking about 15,000 times, to the minimum area) and Greenland reach their targets, in 17 steps. Where two landmasses are close, it fades back to the plain flow, which cannot collide. Still, most of the 89 crossings left on the world map are islands meeting neighbors in Indonesia and the Philippines. The full design treats an archipelago as one landmass and solves the drifts of all landmasses together. The library does both today; that part is needed here too and was not built.</p>
+<h3>7. Where plane and sphere truly differ</h3>
+<p>Hiding these behind a common interface would be a pretense. They stay visible:</p>
+<table>
+<tr><th>Topic</th><th>Plane</th><th>Sphere</th><th>Consequence</th></tr>
+<tr><td>Regular tiles</td><td>81 types of tilings, any size</td><td>no hexagon grid without 12 pentagons; only certain counts</td><td>a tiling is just cells, centers and neighbors; shifting and rotating a lattice exist only in the plane</td></tr>
+<tr><td>Scaling a shape</td><td>no distortion</td><td>always some</td><td>size of the effect grows with the region</td></tr>
+<tr><td>&quot;Up&quot;, &quot;east&quot;</td><td>the same everywhere</td><td>undefined at two points, for any choice</td><td>symbols are drawn north-up, with a documented exception at the poles</td></tr>
+<tr><td>Parallel cuts</td><td>exist</td><td>great circles meet</td><td>strips become slightly wedge-shaped for large regions</td></tr>
+<tr><td>Total area</td><td>unlimited</td><td>fixed</td><td>a map without water can only exchange area</td></tr>
+<tr><td>Whole-map direction settings (<code>Dx</code>, <code>Dy</code>)</td><td>natural</td><td>not available</td><td>plane only</td></tr>
+</table>
+<h3>8. Local charts: how flat tools stay usable</h3>
+<p>Two kinds of flat view around a point, used inside methods and never stored:</p>
+<table>
+<tr><th>Chart</th><th>Property</th><th>Used for</th></tr>
+<tr><td><strong>straight</strong> (gnomonic)</td><td>shortest paths are straight lines</td><td>overlap, union, clipping, &quot;is it inside&quot;, cuts</td></tr>
+<tr><td><strong>equal-area</strong> (azimuthal)</td><td>areas are kept</td><td>drawing symbols, scaling one region, random dots, shells</td></tr>
+</table>
+<p>In the plane both are the identity, so the same code serves both. The straight chart is exact: Shapely then does sphere geometry without approximation. Tested with Brazil, Russia, China and Antarctica against shifted copies: union plus intersection equals the sum of the parts to 1e-15. A region larger than about a hemisphere is first cut along a great circle.</p>
+<p>This makes a sphere geometry library unnecessary. <a href="https://github.com/google/s2geometry">s2geometry</a> (Apache 2.0) and <a href="https://github.com/benbovy/spherely">spherely</a> (BSD-3, version 0.1.1) are usable licenses, but add a compiled dependency for the same result.</p>
+<h3>9. The methods on this model</h3>
+<table>
+<tr><th>Method</th><th>How it works</th><th>Shared code</th></tr>
+<tr><td><strong>Flow</strong></td><td>section 5</td><td>all but one line</td></tr>
+<tr><td><strong>Voronoi</strong></td><td>weighted cells with shortest-path edges. Plane: compare squared distance minus a weight. Sphere: compare a weight times the cosine of the distance, which gives great-circle edges. Clip to the land in straight charts</td><td>the loop, clipping, repair; two cell kernels</td></tr>
+<tr><td><strong>Noncontiguous</strong></td><td>scale each region in its equal-area chart</td><td>all</td></tr>
+<tr><td><strong>Splits</strong></td><td>cut with straight lines in the straight chart, measure on the surface; shells in the equal-area chart</td><td>all</td></tr>
+<tr><td><strong>Dots</strong></td><td>random points in the equal-area chart</td><td>all</td></tr>
+<tr><td><strong>Symbols</strong></td><td>place by distances and pushes along the surface; draw each in its chart</td><td>all but orientation</td></tr>
+<tr><td><strong>Tiles</strong></td><td>assign regions to cells using distances and neighbor lists</td><td>assignment; not the lattices</td></tr>
+<tr><td><strong>Compaction</strong></td><td>shorten borders at fixed areas, points move along the surface</td><td>energy and solver; area derivative per surface</td></tr>
+<tr><td><strong>Grouped</strong></td><td>a map of groups with the members as passengers, then a split or Voronoi fill</td><td>all</td></tr>
+</table>
+<ul><li><strong>Tiles for part of the earth</strong> (a country) use a flat lattice in an equal-area chart. Their result is a plane map; that is what a tile map is.</li><li><strong>Neighbor search</strong> uses straight-line distance between points (SciPy&#x27;s k-d tree), which works on both surfaces.</li><li>Only the flow, landmass motion, reading, viewing and the straight chart were prototyped. The Voronoi, symbol, tile and compaction rows are design. The library&#x27;s existing sphere versions of the first three show that they are feasible.</li></ul>
+<h3>10. View, export and animation</h3>
+<p><strong>View</strong> = projection + where to cut + how finely to bend edges. One cutting rule serves the map edge and the horizon: cut the borders, then walk along the frame, keeping the region on the left, to the next cut. A region around a pole is closed along the pole edge by this same walk.</p>
+<ul><li><strong>Plots, globe, GeoDataFrame, GeoJSON, GeoPackage</strong> all go through a view. An export is a view in the coordinates of the file, cut at longitude 180 as <a href="https://www.rfc-editor.org/rfc/rfc7946">GeoJSON</a> requires. It adds points where the file&#x27;s straight lines would leave the border.</li><li><strong>Export of unmoved points</strong> returns the original coordinates, not a converted copy.</li><li><strong>Animation</strong> blends points on the surface (on the sphere: blend, then put back on the ball) and applies the view to each frame. A region that moves over longitude 180 or a pole needs no care. In the world example, a frame halfway has fewer crossings (43) than</li></ul>
+<p>the end state (89). Points that move to the opposite side of the globe have no defined path; the recorded steps of the flow can be played instead.</p>
+<ul><li>Results with unrelated shapes (compaction with changed neighbors, tiles) blend by matching positions along the outline, or fade. They are labeled as such.</li></ul>
+<h3>11. Save and load</h3>
+<p>One file (a zip): arrays as written (<code>npy</code>), the table as Parquet, and a JSON manifest with the surface, coordinate system, method, options and version. It holds the map, every kept state and the source coordinates. Loading gives equal arrays, bit for bit; that is the test. GIS formats are exports, and not a way to save.</p>
+<h3>12. Public API</h3>
+<pre><code>import carto_flow as cf
+
+world = cf.read(gdf)                              # sphere for longitude/latitude; surface=&quot;plane&quot; to override
+pop = cf.flow(world, &quot;pop_est&quot;)                   # a GeoDataFrame is accepted too
+gdp = cf.flow(world, &quot;gdp_md_est&quot;, landmasses=&quot;shape&quot;)
+
+pop.report                                        # errors, steps, crossings, named regions
+cells = cf.voronoi(pop, &quot;pop_est&quot;)                # a result is a map
+cities = pop.carry(cities_gdf)                    # move other data with the flow, also afterwards
+
+pop.plot(&quot;pop_est&quot;)                               # equal-area view
+pop.plot(&quot;pop_est&quot;, view=cf.globe(20, 10))
+cf.animate([world, pop, gdp], view=&quot;equal-earth&quot;)
+
+pop.save(&quot;pop.carto&quot;); cf.load(&quot;pop.carto&quot;)       # lossless
+pop.to_geodataframe()                             # coordinate system of the input
+pop.to_geodataframe(crs=4326, points=&quot;own&quot;)</code></pre>
+<ul><li>One noun (<code>Map</code>), one verb per method, the same <code>view=</code> everywhere. No <code>projection=</code> for computing: the surface comes from the data.</li><li>Lengths and areas in options are in meters on the sphere and in map units in the plane; most defaults are relative to the region size.</li><li>No grid option. The flow has a tolerance, a step limit, <code>landmasses</code>, <code>validity</code> and extra motions.</li></ul>
+<h3>13. Performance and dependencies</h3>
+<table>
+<tr><th>Part</th><th>Cost</th></tr>
+<tr><td>Read, world</td><td>0.04 s</td></tr>
+<tr><td>Flow, world, 10,000 points</td><td>5 to 6 s, about 0.1 s per step for the plain flow</td></tr>
+<tr><td>Flow, counties, 99,000 points</td><td>25 to 28 s plain; 117 s with the unoptimized landmass motion</td></tr>
+</table>
+<p>Memory grows with the number of points, not with a grid. A better tree (both sides grouped, a fast multipole method) should speed up large maps; this was not tested.</p>
+<p>Needed: NumPy, SciPy, numba (BSD), Shapely (BSD, uses GEOS, LGPL), pyproj (MIT), GeoPandas, matplotlib, pyarrow, and isotile for flat tilings. <strong>pyFFTW is no longer needed</strong>; its own code is BSD but it links FFTW, which is GPL unless licensed separately (<a href="https://github.com/pyFFTW/pyFFTW/blob/master/LICENSE.txt">license text</a>).</p>
+<h2>What no design can solve</h2>
+<ul><li><strong>A globe cannot be drawn flat without a cut.</strong> Files and flat plots will always have one.</li><li><strong>Few points and no crossings cannot both be guaranteed.</strong> With a fixed set of points, a strong deformation can make borders cross.</li><li><strong>A flow cartogram of extreme values looks extreme.</strong> Areas can be exact and shapes still poor (Kazakhstan above).</li><li><strong>An edge between opposite points of the globe</strong> has no shortest path, and an edge longer than half a turn cannot be expressed without support points.</li><li><strong>Input that does not say which side is inside</strong> (a ring around more than half the globe, without a coordinate system that settles it) needs the user.</li><li><strong>Overlapping input regions</strong> cannot both have the right area and stop overlapping by the flow alone.</li><li><strong>The inherent conflicts of tile maps</strong> (position, neighbors, compact shape) are the same on both surfaces.</li></ul>
+<h3>What the prototype leaves open</h3>
+<table>
+<tr><th>Item</th><th>State</th></tr>
+<tr><td>Crossings on the world map</td><td>89 pairs of edges cross (of about 10,500 edges), 66 of them between landmasses. Needs the joint landmass solve of section 6</td></tr>
+<tr><td>Extreme random values (areas grow up to 1,900 times, shrink 8,500 times)</td><td>fails with own points and with borders split at 1°. With borders split at 0.5° and smaller steps, one of three cases converged (0.01 %, 25,000 points instead of 10,000, 436 crossings); the others ended with largest errors of 60 % and 1,240 %</td></tr>
+<tr><td>Antarctica in the plain flow</td><td>does not converge; needs landmass motion</td></tr>
+<tr><td>Options, water points, landmarks</td><td>not built; blending of the landmass motion into the water is needed for points at sea</td></tr>
+<tr><td>Speed above 100,000 points</td><td>not tested</td></tr>
+<tr><td>Data</td><td>three bundled datasets and simplified versions; population, GDP, equal and random values</td></tr>
+</table>
+<h2>Agreement with earlier studies</h2>
+<p>Read after the design was fixed.</p>
+<table>
+<tr><th>Study</th><th>Agree</th><th>Disagree, and why</th></tr>
+<tr><td><a href="../sphere-outline-representation/">Outline representation</a></td><td>great-circle edges are what removes the pole; defects come from leaving the internal state</td><td>its benefits looked small because the grid still needed closed flat outlines. Without a grid that reason is gone</td></tr>
+<tr><td><a href="../sphere-grid-study/">Grid study</a></td><td>among grids, longitude-latitude is the best choice</td><td>it compared grids only. The largest velocity error comes from having cells at all</td></tr>
+<tr><td><a href="../sphere-map-model-design/">Map model</a></td><td>support points must not be dropped silently; borders must not be repaired on reading</td><td>&quot;special cases remain in the density grid&quot; and &quot;there is no sphere version of clipping&quot; hold for today&#x27;s methods, not in general. &quot;Coarse outlines need added points&quot; holds for the areas of a grid flow, not here</td></tr>
+<tr><td><a href="../sphere-equal-vertices/">Equal vertices</a></td><td>blend borders and close each frame when drawing</td><td></td></tr>
+<tr><td><a href="../sphere-hole-poles/">Hole around poles</a></td><td>straight pieces between moved points cause the crossings; splitting during the run helps</td><td>small regions do not have to be unreachable: that came from the cell size</td></tr>
+<tr><td><a href="../sphere-pole-study/">Pole study</a>, <a href="../sphere-cartograms-study/">cartograms study</a></td><td>move points in space; local equal-area views per region</td><td>&quot;several charts are a solver in disguise&quot; is true for the flow, but charts are right for work on single regions</td></tr>
+</table>
+<h2>Open questions for the owner</h2>
+<ol><li><strong>Support points when reading.</strong> Keep long borders where the file draws them (recommended: a few marked support points where the error exceeds 0.1 % of the region size), or never add any and accept the shortest path?</li><li><strong>Crossings.</strong> Return the user&#x27;s points and report crossings (recommended), or add support points until there are none?</li><li><strong>Surface for a single country in longitude and latitude.</strong> Sphere (recommended, one rule), or an equal-area plane as cartographers are used to?</li><li><strong>Accuracy or speed for large maps.</strong> Is 25 s for all US counties at 0.1 % error acceptable, or should there be a quicker mode that stops early?</li><li><strong>Density modulators.</strong> May editing of a density image go, if its purposes are covered otherwise (section 5)?</li><li><strong>Landmasses.</strong> Should moving as a shape be the default? It is needed for maps with strongly shrinking islands, and changes the look of coasts.</li><li><strong>World tile maps.</strong> Flat by default (recommended: a tile map is a flat design), or tiles on the globe?</li></ol>
+<h2>Differences from today</h2>
+<table>
+<tr><th>Today</th><th>This design</th></tr>
+<tr><td>Polygons are the stored form; the sphere flow uses rings in an equal-area plane</td><td>points and borders, one form for both surfaces</td></tr>
+<tr><td>Edges are straight in different coordinates in different places</td><td>shortest path everywhere</td></tr>
+<tr><td><code>projection=&quot;auto&quot;</code> picks a projection or, above 80 degrees, the sphere</td><td>the meaning of the coordinates picks the surface</td></tr>
+<tr><td>Flow on a grid, with grid size, margin, ladders of grids</td><td>flow from the borders, no grid</td></tr>
+<tr><td>Separate plane and sphere code for the flow and landmass scaling, several options plane only</td><td>one code; only whole-map directions are plane only</td></tr>
+<tr><td>Points added every 25 km on projection, or at output</td><td>none by default; marked if added</td></tr>
+<tr><td>States of one run can differ in points on the sphere</td><td>never</td></tr>
+<tr><td>Results return polygons that the next step reads again</td><td>a result is a map</td></tr>
+<tr><td>Cuts and pole closing in reading, flow, landmarks, output, plots, animation</td><td>in Read and View</td></tr>
+<tr><td>Overlap tests and clipping on the sphere per method</td><td>straight charts with Shapely</td></tr>
+<tr><td>Each cartogram type has its own result class and file</td><td>one map, one file format</td></tr>
+</table>
+<h2>Reproduce</h2>
+<p>The prototype and all measurements are in <code>scripts/</code>: <code>model.py</code> (map, reading, flow), <code>landmass.py</code>, <code>view.py</code>, and one script per table. Run <code>figs.py</code> and <code>rotation_and_plane.py</code> before <code>figs2.py</code> and <code>checks.py</code>, which read their results. They need carto-flow and its bundled data. Times are from a shared machine and vary by up to 50 %.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
