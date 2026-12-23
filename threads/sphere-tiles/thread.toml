@@ -189,22 +189,6 @@ Found while fixing D-15: in symbol_cartogram/visualization.py, plot_adjacency an
 '''
 
 [[pending]]
-id = "T-9"
-task = "Review and merge PR 396: plot_tiling for tile layouts on the sphere"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:396"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #396, plot_tiling on the sphere, open (feat/sphere-plot-tiling into main). Part of #311, which stays open.
-What it does: plot_tiling draws every grid tile with the symbols, in the coordinates plot uses (Equal Earth by default, or the projection argument). Fixes the globe views and point input how-tos, which listed supported options as unsupported.
-What to check: the figures in report sphere-plot-tiling. They use equal symbol sizes and darker edges; with the default style and a data column as symbol size, most symbols on a world map are tiny. Added since: a globe view example (orthographic projection) in the how-to and report; there, tiles that reach behind the horizon are left out whole, so the edge is ragged (see D-16). 905 symbol tests, doctests, mypy and pre-commit passed locally.
-CI: still running when this was written (quality, wheel smoke test and docstring examples passed).
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-10"
 task = "Review and merge PR 397: plot_tiling projection on flat tile layouts"
 expect = "Review, then press merge."
@@ -338,3 +322,13 @@ started_by = "coordinator session (subagent)"
 acted = "2026-12-23T02:43:58Z"
 acted_by = "agent"
 acted_what = "PR 398 opened; report plot-layers-projection"
+
+[[approvals]]
+id = "T-9"
+approved = "2026-12-23T02:46:21Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 396: plot_tiling for tile layouts on the sphere"
+action = "Review and merge PR 396: plot_tiling for tile layouts on the sphere"
+pr = "pr:396"
+state = "approved"

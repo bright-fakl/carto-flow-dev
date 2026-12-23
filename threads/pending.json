@@ -44,57 +44,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow.\nFound while fixing D-17, reported by the agent and not rechecked: with projection=\"+proj=eqearth +lon_0=150\" on a world result on the sphere, one symbol polygon is about 27,700 km wide. No issue exists."
   },
   {
-   "id": "T-9",
-   "kind": "task",
-   "rank": 2,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
-    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
-    "398": "https://github.com/bright-fakl/carto-flow/pull/398"
-   },
-   "pr": "pr:396",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review and merge PR 396: plot_tiling for tile layouts on the sphere",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "pr:396",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/396",
-    "label": "#396",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #396, plot_tiling on the sphere, open (feat/sphere-plot-tiling into main). Part of #311, which stays open.\nWhat it does: plot_tiling draws every grid tile with the symbols, in the coordinates plot uses (Equal Earth by default, or the projection argument). Fixes the globe views and point input how-tos, which listed supported options as unsupported.\nWhat to check: the figures in report sphere-plot-tiling. They use equal symbol sizes and darker edges; with the default style and a data column as symbol size, most symbols on a world map are tiny. Added since: a globe view example (orthographic projection) in the how-to and report; there, tiles that reach behind the horizon are left out whole, so the edge is ragged (see D-16). 905 symbol tests, doctests, mypy and pre-commit passed locally.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
    "id": "T-10",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -142,7 +94,7 @@
   {
    "id": "T-11",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -208,6 +160,32 @@
    "stale": false,
    "age_hours": 0,
    "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
+  },
+  {
+   "id": "T-9",
+   "kind": "task",
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review and merge PR 396: plot_tiling for tile layouts on the sphere",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-23T02:46:21Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 396: plot_tiling for tile layouts on the sphere",
+   "missing": "PR 396 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {
+    "ref": "pr:396",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "label": "#396",
+    "state": "open"
+   },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
   }
  ],
@@ -607,7 +585,6 @@
    ],
    "component": "symbol-tiles",
    "open": [
-    "T-9",
     "T-10",
     "T-11",
     "D-18"
