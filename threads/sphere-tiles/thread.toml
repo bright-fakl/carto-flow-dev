@@ -153,6 +153,23 @@ Repositories: code bright-fakl/carto-flow.
 Run on main 5e900c2, contiguous US states, tile layout: plot_tiling(projection="EPSG:3857") moves only the symbol layer; the two tile layers keep the coordinates of the layout, millions of meters away. No issue exists.
 '''
 
+[[decisions]]
+date = 2026-12-23
+id = "D-16"
+status = "decided"
+by = "reviewer"
+text = "A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling."
+reason = "no comment given"
+question = "Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?"
+recommendation = "Yes. view takes (lon, lat) or any geometry or GeoDataFrame, centered on its central point; plot_tiling(view=...) draws unused tiles, used tiles and symbols as plot_globe layers."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Reviewer, 2026-12-22: writing "+proj=ortho +lat_0=30 +lon_0=20" is inconvenient; a view centered on a country or any geometry would be nice; should plot_tiling reuse plot_globe?
+plot_globe already takes view=(lon, lat), draws the ocean disk and graticule, and cuts polygons at the horizon. plot_tiling with an orthographic projection leaves out tiles that have no position, which includes tiles partly visible at the edge.
+Example: tiles.plot_tiling(view=world[world.name == "Kenya"]).
+'''
+link = "issue:311"
+
 [[pending]]
 id = "T-9"
 task = "Review and merge PR 396: plot_tiling for tile layouts on the sphere"
@@ -168,23 +185,6 @@ What to check: the figures in report sphere-plot-tiling. They use equal symbol s
 CI: still running when this was written (quality, wheel smoke test and docstring examples passed).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
-
-[[pending]]
-id = "D-16"
-question = "Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?"
-short = "Yes: one way to say where to look, and a proper globe for the tile grid."
-recommendation = "Yes. view takes (lon, lat) or any geometry or GeoDataFrame, centered on its central point; plot_tiling(view=...) draws unused tiles, used tiles and symbols as plot_globe layers."
-on_yes = "A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling."
-on_no = "Say what differs, for example do it in PR 396."
-brief = '''
-Repositories: code bright-fakl/carto-flow.
-Reviewer, 2026-12-22: writing "+proj=ortho +lat_0=30 +lon_0=20" is inconvenient; a view centered on a country or any geometry would be nice; should plot_tiling reuse plot_globe?
-plot_globe already takes view=(lon, lat), draws the ocean disk and graticule, and cuts polygons at the horizon. plot_tiling with an orthographic projection leaves out tiles that have no position, which includes tiles partly visible at the edge.
-Example: tiles.plot_tiling(view=world[world.name == "Kenya"]).
-'''
-default = "Do nothing until the reviewer answers."
-ref = "issue:311"
-asked = 2026-12-22
 
 [[pending]]
 id = "T-10"
@@ -281,3 +281,12 @@ started_by = "coordinator session (subagent)"
 acted = "2026-12-23T02:22:04Z"
 acted_by = "agent"
 acted_what = "PR 397 opened; report plot-tiling-projection"
+
+[[approvals]]
+id = "D-16"
+approved = "2026-12-23T02:29:12Z"
+verdict = "yes"
+by = "reviewer"
+title = "Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?"
+action = "A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling."
+state = "approved"
