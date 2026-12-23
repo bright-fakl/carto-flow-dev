@@ -32,7 +32,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-18: Review and merge PR 411: Voronoi landmark on a collapsed region
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#411](https://github.com/bright-fakl/carto-flow/pull/411)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #411, "fix: landmarks on a region collapsed to a point in a Voronoi cartogram (#403)", open (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #411, open (fix/voronoi-collapsed-landmark into main). Closes #403. What it does: a landmark on a region of zero area goes to its cell's representative point instead of raising; a polygon landmark keeps its size and is clipped to the cell.
 
 **symbol-centroid** (1 open)
 
