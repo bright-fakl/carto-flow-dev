@@ -132,20 +132,20 @@ World population, EPSG:8857, without Antarctica, 23 landmasses: full scaling ove
 Also: a region 0.03 grid cells in size ends 12.7, 4.7 and 1.9 times its target at grids 256, 512, 1024 (no floor): a resolution limit, without a warning on a single grid.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-30"
+status = "decided"
+by = "reviewer"
+text = "The case is added to issue 407 and its subagent makes sure the warning covers it."
+reason = "no comment given"
 question = "Small inputs on the sphere are far below the grid: cover them in issue 407 (warning) instead of filing a new issue?"
-short = "Yes: a resolution limit of the sphere grid, not a Voronoi or premorph defect."
 recommendation = "Yes."
-on_yes = "The case is added to issue 407 and its subagent makes sure the warning covers it."
-on_no = "Say whether to file a separate issue."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
 Two boxes, weights 1 and 2, flow cartogram with projection="sphere": sides of 10 m and 1 km stall with the areas still about equal and move 31 km and 80 km; 100 km converges but moves 0.3 of a side (flat: 0.06); 1000 km behaves as in the flat projection. The Voronoi premorph shows the same movement. "auto" does not choose the sphere for such inputs.
 '''
-default = "Do nothing until the reviewer answers."
-ref = "issue:407"
-asked = 2026-12-23
+link = "issue:407"
 
 [cold]
 done = [
@@ -242,3 +242,12 @@ state = "approved"
 acted = "2026-12-23T06:28:22Z"
 acted_by = "agent"
 acted_what = "PR 409 squash merged after all 9 CI jobs passed"
+
+[[approvals]]
+id = "D-30"
+approved = "2026-12-23T06:43:15Z"
+verdict = "yes"
+by = "reviewer"
+title = "Small inputs on the sphere are far below the grid: cover them in issue 407 (warning) instead of filing a new issue?"
+action = "The case is added to issue 407 and its subagent makes sure the warning covers it."
+state = "approved"
