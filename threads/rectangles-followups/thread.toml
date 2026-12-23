@@ -116,22 +116,6 @@ acted = "2026-12-23T05:56:05Z"
 acted_by = "agent"
 acted_what = "PR 405 opened"
 
-[[pending]]
-id = "T-15"
-task = "Review and merge PR 405: square and rectangle symbols on the sphere"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:405"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #405, boxes on the sphere, open (feat/sphere-boxes into main, head 5dbd43d, main merged in). Carries out D-24 and D-29. Closes #365.
-What to check: the figures in report sphere-boxes-pr. World: no overlap above 0.5 % at default spacing; spacing=0 leaves 1-2 pairs of at most 0.9 % in packing. Run time 7-11 s, about 6 s for circles.
-Choices to confirm: aspect="bbox" and "moments" also read each region in its own projection; boxes overlapping by more than 1 % of the smaller half-side set converged=False and warn; coincident centers separate in a random direction. Point input without a boundary and few points: a square can cover more than a hemisphere and raises.
-Checks: affected and cross-cutting tests passed, circle and planar results identical to main, box results repeatable. CI was still running when this was written.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [[approvals]]
 id = "D-29"
 approved = "2026-12-23T06:38:20Z"
@@ -145,3 +129,13 @@ started_by = "coordinator session (subagent)"
 acted = "2026-12-23T07:01:44Z"
 acted_by = "agent"
 acted_what = "PR 405 updated (head e7830e8)"
+
+[[approvals]]
+id = "T-15"
+approved = "2026-12-23T07:22:01Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 405: square and rectangle symbols on the sphere"
+action = "Review and merge PR 405: square and rectangle symbols on the sphere"
+pr = "pr:405"
+state = "approved"

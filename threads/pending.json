@@ -54,50 +54,6 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #413, open (feat/prescale-no-overlap into main). Closes #408.\nWorld, EPSG:8857: mean error 38 % and 15 overlapping pairs today; partial prescale 1.5 % and none; flow 1.4 %. The morph achieves 89 % of the size change left by pre-scaling.\nChoices to confirm: a collision is an added overlap above 0.0001 % (at 1 % the world morph stalls), the exact mode keeps 1 %; growing landmasses grow together and both stop when a pair meets; on the sphere prescale only shrinks, as before; no warning when growth is stopped; landmasses stopped at contact touch, with no water between.\nChecks: 1247 tests passed before two small edits, 77 after; full suite not run; notebooks not executed in full. CI was running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
-   "id": "T-15",
-   "kind": "task",
-   "rank": 2,
-   "component": "symbol-centroid",
-   "components": [
-    "symbol-centroid",
-    "symbol-packing",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "365": "https://github.com/bright-fakl/carto-flow/issues/365",
-    "381": "https://github.com/bright-fakl/carto-flow/issues/381",
-    "405": "https://github.com/bright-fakl/carto-flow/pull/405"
-   },
-   "pr": "pr:405",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "rectangles-followups",
-   "thread_title": "Rectangles: ellipses and the sphere",
-   "title": "Review and merge PR 405: square and rectangle symbols on the sphere",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "pr:405",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/405",
-    "label": "#405",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #405, boxes on the sphere, open (feat/sphere-boxes into main, head 5dbd43d, main merged in). Carries out D-24 and D-29. Closes #365.\nWhat to check: the figures in report sphere-boxes-pr. World: no overlap above 0.5 % at default spacing; spacing=0 leaves 1-2 pairs of at most 0.9 % in packing. Run time 7-11 s, about 6 s for circles.\nChoices to confirm: aspect=\"bbox\" and \"moments\" also read each region in its own projection; boxes overlapping by more than 1 % of the smaller half-side set converged=False and warn; coincident centers separate in a random direction. Point input without a boundary and few points: a square can cover more than a hemisphere and raises.\nChecks: affected and cross-cutting tests passed, circle and planar results identical to main, box results repeatable. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [
@@ -121,6 +77,32 @@
    "age_hours": 0,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "T-15",
+   "kind": "task",
+   "thread": "rectangles-followups",
+   "thread_title": "Rectangles: ellipses and the sphere",
+   "title": "Review and merge PR 405: square and rectangle symbols on the sphere",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-23T07:22:01Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 405: square and rectangle symbols on the sphere",
+   "missing": "PR 405 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {
+    "ref": "pr:405",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/405",
+    "label": "#405",
+    "state": "open"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/"
   }
  ],
  "acted": [
@@ -591,17 +573,15 @@
   {
    "slug": "rectangles-followups",
    "title": "Rectangles: ellipses and the sphere",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "review",
+   "status_label": "In review",
    "components": [
     "symbol-centroid",
     "symbol-packing",
     "sphere"
    ],
    "component": "symbol-centroid",
-   "open": [
-    "T-15"
-   ],
+   "open": [],
    "stale": false
   },
   {
