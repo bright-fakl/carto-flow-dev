@@ -1,0 +1,133 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #416: Folded rings around a pole ended sphere flow cartograms</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #416: Folded rings around a pole ended sphere flow cartograms</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/416">https://github.com/bright-fakl/carto-flow/pull/416</a></dd>
+<dt>Branch</dt><dd>fix/sphere-hole-poles</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+<dt>Before</dt><dd>ValueError &quot;a hole has come to enclose both poles&quot;, the run is lost</dd>
+<dt>After</dt><dd>folded rings keep their small area; long runs on coarse grids can still raise</dd>
+<dt>Inputs</dt><dd>bundled world data with GDP and random lognormal weights</dd>
+</dl>
+<p class="desc">A folded sliver that passed a pole was read as a ring around both poles; long coarse runs still reach a state that needs a decision</p>
+<h2>Cause</h2>
+<p>No ring had come around both poles. A ring that has folded over (a region much smaller than the grid cells) carried its fold over a pole and then went around that pole the wrong way. Its area was taken from the closure along the far pole, off by a whole sphere, and the continuity test read the jump as enclosing both poles. The rings were outlines, not holes, with a signed area close to zero. Pull request 416 closes such a ring along the other pole.</p>
+<div class="figure">
+<img src="ring.png" alt="ring.png">
+<p class="caption">ring.png</p>
+</div>
+<h2>Default options</h2>
+<p>On the countries of the world, 36 of 246 runs with random lognormal weights raised with default options (grids 32, 64 and 128, with and without component scaling). Population, GDP and equal weights did not. All 36 return with the change. Four 10-degree blocks at 65-75 N with weights 1, 1e5, 1, 1 and <code>grid=32</code> reproduce it.</p>
+<h2>The run of issue 406</h2>
+<p><code>component_scaling=&quot;flow&quot;</code>, <code>stall_patience=None</code>, <code>n_iter=5000</code>, GDP:</p>
+<table>
+<tr><th>Grid</th><th>before: raises at</th><th>with the change</th></tr>
+<tr><td>64</td><td>1390</td><td>raises at 1812</td></tr>
+<tr><td>128</td><td>4820</td><td>completes, mean error 13.4 % (best iterate 3011)</td></tr>
+<tr><td>256</td><td>2002</td><td>completes, mean error 3.5 % (best iterate 1334)</td></tr>
+</table>
+<div class="figure">
+<img src="world.png" alt="world.png">
+<p class="caption">world.png</p>
+</div>
+<h2>What still raises</h2>
+<p>Long runs with <code>stall_patience=None</code> on coarse grids (64 with flow component scaling; 64 and 128 without). Regions fold long before the error: the first region with no area appears hundreds of iterations earlier. The rings then wrap a pole partially or have edges across most of the globe, which the representation cannot hold.</p>
+<table>
+<tr><th>Option</th><th>Effect (measured with a prototype)</th></tr>
+<tr><td>A: end the run at that step, restore the best iterate, warn</td><td>all five coarse runs tried return; the best iterate is 1180 to 4100 iterations before the stop</td></tr>
+<tr><td>B: add vertices to long edges and keep folded regions from losing their density</td><td>changes the results of other runs; not measured</td></tr>
+<tr><td>C: keep raising</td><td>the whole run is lost</td></tr>
+</table>
+<p>Recommendation: A. Mean error of the returned iterate under A, with the change of pull request 416:</p>
+<table>
+<tr><th>Grid, component scaling</th><th>stop at</th><th>best iterate</th><th>mean error</th><th>default stall rule</th></tr>
+<tr><td>32, none</td><td>2120</td><td>589</td><td>117 %</td><td>126 %</td></tr>
+<tr><td>32, flow</td><td>1705</td><td>324</td><td>86 %</td><td>100 %</td></tr>
+<tr><td>64, none</td><td>3276</td><td>766</td><td>59 %</td><td>74 %</td></tr>
+<tr><td>64, flow</td><td>1812</td><td>633</td><td>45 %</td><td>52 %</td></tr>
+<tr><td>128, none</td><td>4702</td><td>1384</td><td>18 %</td><td>24 %</td></tr>
+</table>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
