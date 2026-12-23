@@ -33,6 +33,10 @@ pr = 400
 note = "cut shapes at the edge of a rotated view (D-18)"
 
 [[items]]
+pr = 404
+note = "cut animation frames; laea and aeqd fill (D-20)"
+
+[[items]]
 pr = 370
 parent = "issue:311"
 note = "one tile per region"
@@ -262,6 +266,20 @@ Reviewer, 2026-12-22: an animation on the sphere could include rotation, unlike 
 Needs: conversion and cutting per frame after interpolation (D-20), horizon clipping (PR 399), ocean and graticule per frame. The D-20 work keeps the view per frame so this can be added.
 '''
 
+[[pending]]
+id = "D-28"
+question = "File an issue: animate_workflow(interpolation=\"linear\") raises ValueError on world sphere data?"
+short = "Yes: a defect on main, found during D-20."
+recommendation = "Yes, after reproducing it."
+on_yes = "It is reproduced, then the draft is shown before the issue is created."
+on_no = "Nothing is filed."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Vertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it.
+'''
+default = "Do nothing until the reviewer answers."
+asked = 2026-12-23
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
@@ -429,9 +447,12 @@ verdict = "yes"
 by = "reviewer"
 title = "Follow up on PR 400: fix laea/aeqd and rotated views in animations, and leave interrupted, transverse and oblique projections?"
 action = "A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing."
-state = "in-progress"
+state = "done"
 started = "2026-12-23T05:14:38Z"
 started_by = "coordinator session (subagent)"
+acted = "2026-12-23T05:56:23Z"
+acted_by = "agent"
+acted_what = "PR 404 opened"
 
 [[approvals]]
 id = "D-21"

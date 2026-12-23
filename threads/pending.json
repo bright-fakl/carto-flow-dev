@@ -128,31 +128,55 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #405, boxes on the sphere, open (feat/sphere-boxes into main). Carries out D-24. Closes #365.\nWhat to check: the figures in report sphere-boxes-pr. World, default spacing: 1-2 overlapping pairs of at most 1 %; spacing=0: 12-17 pairs up to 7 %. Run time 13-16 s centroid, 29-49 s packing, about 6 s for circles. A symbol at a pole or across 180 shows the cut line.\nChoices to confirm: aspect=\"bbox\" and \"moments\" also read each region in its own projection; boxes overlapping by more than 1 % of the smaller half-side set converged=False and warn; coincident centers separate in a random direction. Point input without a boundary and few points: a square can cover more than a hemisphere and raises.\nChecks: affected tests passed after fixing two, full suite not run; circle and planar results identical to main. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  }
- ],
- "approved": [
+  },
   {
-   "id": "D-20",
+   "id": "D-28",
    "kind": "question",
+   "rank": 4,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
+    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
+    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
+    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
+    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
+    "404": "https://github.com/bright-fakl/carto-flow/pull/404"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
    "thread": "sphere-tiles",
    "thread_title": "Tile layout on the sphere",
-   "title": "Follow up on PR 400: fix laea/aeqd and rotated views in animations, and leave interrupted, transverse and oblique projections?",
-   "verdict": "yes",
-   "comment": "",
-   "approved": "2026-12-23T03:54:10Z",
-   "state": "in-progress",
-   "started_by": "coordinator session (subagent)",
-   "action": "A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing.",
-   "missing": "in progress, not yet recorded as done",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
+   "title": "File an issue: animate_workflow(interpolation=\"linear\") raises ValueError on world sphere data?",
+   "question": "File an issue: animate_workflow(interpolation=\"linear\") raises ValueError on world sphere data?",
+   "recommendation": "Yes, after reproducing it.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "It is reproduced, then the draft is shown before the issue is created.",
+   "on_no": "Nothing is filed.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
    "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow.\nVertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it."
   }
  ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -162,6 +186,7 @@
   "D-18",
   "D-19",
   "D-2",
+  "D-20",
   "D-21",
   "D-22",
   "D-23",
@@ -201,6 +226,13 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
+  {
+   "id": "pr:404",
+   "thread": "sphere-tiles",
+   "text": "PR 404 of sphere-tiles has no review task",
+   "fix": "python3 scripts/answer.py --add-task pr:404   (or `ignore = true` on the item in threads/sphere-tiles/thread.toml)",
+   "scope": "decisions"
+  },
   {
    "id": "issue:328",
    "thread": "",
@@ -595,14 +627,16 @@
   {
    "slug": "sphere-tiles",
    "title": "Tile layout on the sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "symbol-tiles",
     "sphere"
    ],
    "component": "symbol-tiles",
-   "open": [],
+   "open": [
+    "D-28"
+   ],
    "stale": false
   },
   {
