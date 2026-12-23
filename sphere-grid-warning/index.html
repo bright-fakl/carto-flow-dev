@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #415: &quot;Flow cartogram: grid resolution warning on the sphere&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #415: &quot;Flow cartogram: grid resolution warning on the sphere&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/415">https://github.com/bright-fakl/carto-flow/pull/415</a></dd>
+<dt>Branch</dt><dd>fix/sphere-grid-warning</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+<dt>Before</dt><dd>main</dd>
+<dt>After</dt><dd>fix/sphere-grid-warning</dd>
+<dt>Inputs</dt><dd>&quot;two adjacent squares of weights 1 and 2 in EPSG:3857 (sides 10 m to 1000 km); bundled world countries, US states and congressional districts; flat projection, sphere, grid ladder and Voronoi premorph.&quot;</dd>
+</dl>
+<p class="desc">The suggested grid is computed for the globe; the warnings before and after a run no longer disagree.</p>
+<h2>Cause</h2>
+<p>The suggested grid was sized on the extent of the input. The grid of the sphere covers the whole globe, so for a local input the suggestion (64) was coarser than the grid in use (256).</p>
+<h2>Messages</h2>
+<p>Messages only: statuses, area errors and iteration counts are identical before and after.</p>
+<h3>10 m squares on the sphere (stalls)</h3>
+<p>Before:</p>
+<p>&gt; Grid resolution: the smallest target region covers 2.7e-09 cells at the grid (256); at least 2.5 cells are needed to resolve it (grid=64); 2 of 2 target regions (100 %) are smaller than one cell at the grid (256); they cannot be resolved and the morph is unlikely to converge.</p>
+<p>&gt; Small targets: 2 regions with targets below one grid cell did not reach the target area; the grid is too coarse to resolve such regions. The grid of the sphere covers the whole globe: use a finer grid, or for a local input a flat projection (projection=&quot;auto&quot; or an equal-area CRS).</p>
+<p>After:</p>
+<p>&gt; Grid resolution: the smallest target region covers 2.7e-09 cells at the grid (256); at least 2.5 cells are needed to resolve it (no grid up to 2048 does; for this local input a flat projection, projection=&quot;auto&quot; or an equal-area CRS, puts the grid on the input); 2 of 2 target regions (100 %) are smaller than one cell at the grid (256) and may not reach their target areas.</p>
+<p>&gt; Small targets: 2 regions with targets below one grid cell did not reach the target area; the grid is too coarse to resolve such regions. See the Grid resolution warning of this run.</p>
+<h3>100 km squares on the sphere (converges)</h3>
+<p>Before:</p>
+<p>&gt; ... (grid=64); 2 of 2 target regions (100 %) are smaller than one cell at the grid (256); they cannot be resolved and the morph is unlikely to converge.</p>
+<p>After:</p>
+<p>&gt; ... (grid=1024; for this local input a flat projection, projection=&quot;auto&quot; or an equal-area CRS, puts the grid on the input); 2 of 2 target regions (100 %) are smaller than one cell at the grid (256) and may not reach their target areas.</p>
+<h3>World countries on the sphere (not local)</h3>
+<p>Before:</p>
+<p>&gt; ... (no grid up to 2048 does); 22 of 177 target regions (12 %) are smaller than one cell at the grid (256); they cannot be resolved and the morph is unlikely to converge.</p>
+<p>&gt; Small targets: ... The grid of the sphere covers the whole globe: use a finer grid, or for a local input a flat projection (...).</p>
+<p>After:</p>
+<p>&gt; ... (no grid up to 2048 does); 22 of 177 target regions (12 %) are smaller than one cell at the grid (256) and may not reach their target areas.</p>
+<p>&gt; Small targets: ... See the Grid resolution warning of this run.</p>
+<h2>Cases</h2>
+<p>Grid in the warning before the run; &quot;none&quot; is <code>no grid up to 2048 does</code>.</p>
+<table>
+<tr><th>Input on the sphere</th><th>Smallest target in cells at 256</th><th>Outcome at 256</th><th>Before</th><th>After</th></tr>
+<tr><td>Squares 10 m to 30 km</td><td>3e-9 to 0.02</td><td>stalled</td><td>64</td><td>none, flat projection</td></tr>
+<tr><td>Squares 50 km</td><td>0.07</td><td>iteration limit</td><td>64</td><td>2048, flat projection</td></tr>
+<tr><td>Squares 70 km</td><td>0.13</td><td>converged</td><td>64</td><td>2048, flat projection</td></tr>
+<tr><td>Squares 100 km</td><td>0.27</td><td>converged</td><td>64</td><td>1024, flat projection</td></tr>
+<tr><td>Squares 200 km, 300 km</td><td>1.1, 2.4</td><td>converged</td><td>64</td><td>512, flat projection</td></tr>
+<tr><td>Squares 1000 km</td><td>&gt;2.5</td><td>converged</td><td>no warning</td><td>no warning</td></tr>
+<tr><td>US congressional districts</td><td>0.52</td><td>stalled</td><td>128</td><td>1024, flat projection</td></tr>
+<tr><td>US states</td><td>0.57</td><td>converged</td><td>128</td><td>1024, flat projection</td></tr>
+<tr><td>World countries</td><td>1e-4</td><td>iteration limit</td><td>none</td><td>none</td></tr>
+</table>
+<p>At grid 1024 the districts converge on the sphere (maximum error 8.8 %), and the 100 km squares too. The squares of 30 km converge at grid 2048 with 1.6 cells, although the message says that no grid up to 2048 gives 2.5 cells.</p>
+<h2>Other paths</h2>
+<ul><li>Flat projection: the squares converge without a warning. The only change is the wording &quot;may not reach their target areas&quot;, and the reference in the after-run warning when no grid up to 2048 is enough.</li><li><code>grid=&quot;auto&quot;</code> and ladders: not supported on the sphere; the flat ladder gives no warning for the squares.</li><li>Voronoi premorph on the sphere: the same messages as the flow cartogram.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
