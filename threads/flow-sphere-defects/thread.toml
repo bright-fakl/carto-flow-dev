@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-20
 
 [[items]]
+pr = 413
+parent = "issue:408"
+note = "prescale stops before overlap; prescale-exact raises"
+
+[[items]]
 pr = 412
 parent = "issue:407"
 note = "warning for targets below a grid cell"
@@ -180,6 +185,22 @@ What it does: after a run that did not converge, warns how many regions with a t
 What to check: the threshold figure in report flow-small-target-warning. It rests on synthetic cases; bundled data show no sharp step. morph_geometries called directly does not warn. An earlier warning about grid resolution still fires too (see D-31). One gallery script gets a warning filter.
 Checks: 840 flow and Voronoi tests passed before the last wording commit, the new tests after it; no bit-for-bit comparison. CI was running when this was written.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-20"
+task = "Review and merge PR 413: prescale stops before landmasses overlap, prescale-exact raises"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:413"
+asked = 2026-12-23
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-20 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [cold]
