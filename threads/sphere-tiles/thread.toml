@@ -244,6 +244,21 @@ Orthographic views are handled in PR 399 (D-19).
 default = "Do nothing until the reviewer answers."
 asked = 2026-12-22
 
+[[pending]]
+id = "D-21"
+question = "File an issue for after 3.0.0: geometry animations on a turning globe?"
+short = "Yes: a new feature that builds on the D-20 reordering."
+recommendation = "Yes, after 3.0.0."
+on_yes = "An issue is drafted for the reviewer: a globe animation taking view= (one place, or a start and end to turn between)."
+on_no = "Say whether it belongs in 3.0.0 or is not wanted."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Reviewer, 2026-12-22: an animation on the sphere could include rotation, unlike the rotating globe of to_globe_html, which does not animate geometry.
+Needs: conversion and cutting per frame after interpolation (D-20), horizon clipping (PR 399), ocean and graticule per frame. The D-20 work keeps the view per frame so this can be added.
+'''
+default = "Do nothing until the reviewer answers."
+asked = 2026-12-22
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
