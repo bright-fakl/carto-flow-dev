@@ -1,0 +1,130 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #409: &quot;Flow cartogram: a region of tiny weight reaches its target&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #409: &quot;Flow cartogram: a region of tiny weight reaches its target&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../flow-tiny-weight-study/index.html">Flow cartogram - why a region of tiny weight stops short of its target</a> <span class="meta">(study)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/409">https://github.com/bright-fakl/carto-flow/pull/409</a></dd>
+<dt>Branch</dt><dd>fix/flow-area-floor</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+<dt>Before</dt><dd>main</dd>
+<dt>After</dt><dd>fix/flow-area-floor</dd>
+<dt>Inputs</dt><dd>bundled world data (176 regions, population) on the sphere and in EPSG:8857; an 8 x 8 coverage of unit squares with a separate 3 x 3 square of weight 1e-4; component_scaling=&quot;flow&quot;, balanced preset (world), grid 256 (synthetic).</dd>
+</dl>
+<p class="desc">The error floor of a region with a positive value is at most a quarter of its target, and component_scaling=&quot;flow&quot; uses the true target.</p>
+<h2>Change</h2>
+<p>For a region with a positive value the floor of the error is <code>min(error_floor * mean(target areas), target / 4)</code>, in the errors, the stopping test and the unmorphed state. <code>component_scaling=&quot;flow&quot;</code> uses the true target. A region with value 0 keeps the floor.</p>
+<h2>Results</h2>
+<p>Area over target. Mean and maximum are the reported errors.</p>
+<table>
+<tr><th>Case</th><th>main</th><th>PR</th></tr>
+<tr><td>Sphere: Antarctica, Falklands</td><td>9.67, 12.82</td><td>1.08, 1.02</td></tr>
+<tr><td>Sphere: status, mean %, max %, invalid regions</td><td>converged at 420; 1.14, 9.99, 3</td><td>converged at 288; 1.16, 9.85, 1</td></tr>
+<tr><td>EPSG:8857: Antarctica, Falklands</td><td>10.69, 12.99</td><td>1.06, 1.00</td></tr>
+<tr><td>EPSG:8857: status, mean %, max %, invalid regions</td><td>converged at 436; 1.06, 9.95, 2</td><td>converged at 445; 2.32, 9.59, 3</td></tr>
+<tr><td>Synthetic separate square</td><td>9.29</td><td>1.10</td></tr>
+</table>
+<p>The reported error of main measures the two small countries against the floor and not against their targets. In EPSG:8857 the PR run converges with a higher mean error and one more invalid region.</p>
+<p>Data without a positive target below the floor gives bit-identical results to main: US states with and without a zero value with all three <code>component_scaling</code> settings, states on the sphere, congressional districts, counties, a multiresolution morph and the unmorphed state. These runs use one numba thread and fixed FFTW plans (<code>FFTW_ESTIMATE</code>); with the library&#x27;s measured plans, two runs of main already differ at the rounding level.</p>
+<h2>Figures</h2>
+<p>The input outline is the first column of every figure. In the region figures the output columns share a smaller scale than the input, and the dashed circle has the target area.</p>
+<h2>Limit</h2>
+<p>A target far below one grid cell that component scaling does not cover is still not reached. Such a run can now end <code>stalled</code> or <code>completed</code> with a large error instead of <code>converged</code>.</p>
+<div class="figure">
+<img src="regions_flat.png" alt="EPSG:8857: Antarctica and the Falklands.">
+<p class="caption">EPSG:8857: Antarctica and the Falklands.</p>
+</div><div class="figure">
+<img src="regions_sphere.png" alt="Sphere: Antarctica and the Falklands.">
+<p class="caption">Sphere: Antarctica and the Falklands.</p>
+</div><div class="figure">
+<img src="synthetic.png" alt="A separate square of weight 1e-4; the dotted outlines are the input.">
+<p class="caption">A separate square of weight 1e-4; the dotted outlines are the input.</p>
+</div><div class="figure">
+<img src="world_flat.png" alt="EPSG:8857: whole world.">
+<p class="caption">EPSG:8857: whole world.</p>
+</div><div class="figure">
+<img src="world_sphere.png" alt="Sphere: whole world, drawn in EPSG:8857.">
+<p class="caption">Sphere: whole world, drawn in EPSG:8857.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
