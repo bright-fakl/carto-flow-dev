@@ -111,6 +111,6 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 PR: #405, boxes on the sphere, open (feat/sphere-boxes into main). Carries out D-24. Closes #365.
 What to check: the figures in report sphere-boxes-pr. World, default spacing: 1-2 overlapping pairs of at most 1 %; spacing=0: 12-17 pairs up to 7 %. Run time 13-16 s centroid, 29-49 s packing, about 6 s for circles. A symbol at a pole or across 180 shows the cut line.
 Choices to confirm: aspect="bbox" and "moments" also read each region in its own projection; boxes overlapping by more than 1 % of the smaller half-side set converged=False and warn; coincident centers separate in a random direction. Point input without a boundary and few points: a square can cover more than a hemisphere and raises.
-Checks: affected tests passed after fixing two, full suite not run; circle and planar results identical to main. CI was still running when this was written.
+Checks: affected tests passed after fixing two, full suite not run; circle and planar results identical to main. Do not merge yet: CI failed on an outdated test (being fixed), and the reviewer asked about the remaining overlap and the run time (being investigated).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
