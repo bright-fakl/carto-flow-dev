@@ -280,22 +280,6 @@ Repositories: code bright-fakl/carto-flow.
 Vertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it.
 '''
 
-[[pending]]
-id = "T-16"
-task = "Review and merge PR 404: cut animation frames at the view edge; fix the laea and aeqd fill"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:404"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #404, open (fix/view-animation-cut into main). Carries out D-20. Issue 401 builds on it.
-What it does: animations interpolate in the computed coordinates, then project and cut each frame; a region containing the point opposite a laea/aeqd center no longer fills the disk.
-What to check: the figures in report view-animation-cut. Sphere frames between snapshots move by up to 11.6 km compared with main (median 0.25 km). Saving a world animation takes longer (morph history 7.6 to 10.4 s). Internal methods lost the densify and keep_vertices arguments. Lines through the opposite point are not handled.
-Checks: flow, Voronoi, projection, globe, plot tests passed; after the last lint edits only part of them was rerun; full suite not run. CI was still running when this was written.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
@@ -520,3 +504,13 @@ state = "done"
 acted = "2026-12-23T06:13:15Z"
 acted_by = "agent"
 acted_what = "issue created, in 3.0.0"
+
+[[approvals]]
+id = "T-16"
+approved = "2026-12-23T06:17:17Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 404: cut animation frames at the view edge; fix the laea and aeqd fill"
+action = "Review and merge PR 404: cut animation frames at the view edge; fix the laea and aeqd fill"
+pr = "pr:404"
+state = "approved"
