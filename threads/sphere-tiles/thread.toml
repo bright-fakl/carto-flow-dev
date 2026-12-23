@@ -423,22 +423,6 @@ CI: still running when this was written.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
-[[pending]]
-id = "T-13"
-task = "Review and merge PR 400: cut shapes at the edge of a view centered away from longitude 0"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:400"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #400, cut shapes at the edge of a rotated view, open (fix/view-edge-cut into main). Carries out D-18. No issue.
-What it does: view_geometries splits polygons and lines along the edge meridian of the view, for every plot that uses it. The same defect was in the other cartograms and in flat results viewed in a rotated projection. Default views are unchanged.
-What to check: the figures in report view-edge-cut. Not fixed: animations still draw bars; orthographic views still draw straight edges or gaps at the horizon; in laea and aeqd a region containing the point opposite the center fills the disk; interrupted, transverse and oblique projections are not cut. 2256 affected tests, mypy and pre-commit passed locally.
-CI: still running when this was written (quality, wheel smoke test and docstring examples passed).
-On "merge": verify all CI jobs passed on the head commit, then squash merge. Conflicts with PR 399 were not checked.
-'''
-
 [[approvals]]
 id = "D-19"
 approved = "2026-12-23T03:53:34Z"
@@ -467,4 +451,14 @@ by = "reviewer"
 title = "File an issue for after 3.0.0: geometry animations on a turning globe?"
 action = "An issue is drafted for the reviewer: a globe animation taking view= (one place, or a start and end to turn between)."
 comment = "but before 3.0.0"
+state = "approved"
+
+[[approvals]]
+id = "T-13"
+approved = "2026-12-23T03:55:37Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 400: cut shapes at the edge of a view centered away from longitude 0"
+action = "Review and merge PR 400: cut shapes at the edge of a view centered away from longitude 0"
+pr = "pr:400"
 state = "approved"
