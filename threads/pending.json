@@ -174,6 +174,58 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow.\nVertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it."
+  },
+  {
+   "id": "T-16",
+   "kind": "task",
+   "rank": 5,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
+    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
+    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
+    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
+    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
+    "404": "https://github.com/bright-fakl/carto-flow/pull/404"
+   },
+   "pr": "pr:404",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review and merge PR 404: cut animation frames at the view edge; fix the laea and aeqd fill",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:404",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/404",
+    "label": "#404",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #404, \"fix: cut animation frames at the edge and horizon of the view; antipode in laea and aeqd\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-16 merge\": TODO (merge method, what follows, what not to touch)"
   }
  ],
  "approved": [],
@@ -226,13 +278,6 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
-  {
-   "id": "pr:404",
-   "thread": "sphere-tiles",
-   "text": "PR 404 of sphere-tiles has no review task",
-   "fix": "python3 scripts/answer.py --add-task pr:404   (or `ignore = true` on the item in threads/sphere-tiles/thread.toml)",
-   "scope": "decisions"
-  },
   {
    "id": "issue:328",
    "thread": "",
@@ -635,7 +680,8 @@
    ],
    "component": "symbol-tiles",
    "open": [
-    "D-28"
+    "D-28",
+    "T-16"
    ],
    "stale": false
   },
