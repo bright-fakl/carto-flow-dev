@@ -215,10 +215,10 @@ reply = "merge"
 ref = "pr:409"
 asked = 2026-12-23
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: #409, "fix: shrink a region of tiny weight to its target in the flow cartogram", open (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-17 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #409, area floor, open (fix/flow-area-floor into main). Carries out D-25. Closes #361.
+What it does: floor = min(error_floor * mean target, target / 4) for positive values; component_scaling="flow" uses the true target; the unmorphed-state errors follow the same rule.
+What to check: the figures in report flow-area-floor-pr. Antarctica 9.67 to 1.08 times its target, Falklands 12.82 to 1.02. In EPSG:8857 the run reports a higher mean error (2.32 % against 1.06 %) and 3 invalid regions against 2; main measured the two tiny countries against the floor. Data without tiny targets is bit-identical.
+Checks: 838 flow, Voronoi and sphere tests (before a formatting-only change), doctests, mypy, pre-commit passed. CI was still running when this was written.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
