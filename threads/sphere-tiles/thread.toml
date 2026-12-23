@@ -135,6 +135,20 @@ Unverified: no prototype of reading a sphere document. The export also needs the
 '''
 link = "issue:311"
 
+[[decisions]]
+date = 2026-12-23
+id = "D-15"
+status = "decided"
+by = "reviewer"
+text = "A PR draws tiles and symbols in the same coordinates, or raises where the tiles cannot be reprojected, with a test and a report page."
+reason = "no comment given"
+question = "Fix plot_tiling(projection=...) on flat tile layouts, where only the symbols are reprojected?"
+recommendation = "Yes, in its own small PR."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Run on main 5e900c2, contiguous US states, tile layout: plot_tiling(projection="EPSG:3857") moves only the symbol layer; the two tile layers keep the coordinates of the layout, millions of meters away. No issue exists.
+'''
+
 [[pending]]
 id = "T-9"
 task = "Review and merge PR 396: plot_tiling for tile layouts on the sphere"
@@ -150,20 +164,6 @@ What to check: the figures in report sphere-plot-tiling. They use equal symbol s
 CI: still running when this was written (quality, wheel smoke test and docstring examples passed).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
-
-[[pending]]
-id = "D-15"
-question = "Fix plot_tiling(projection=...) on flat tile layouts, where only the symbols are reprojected?"
-short = "Yes: tiles and symbols no longer line up."
-recommendation = "Yes, in its own small PR."
-on_yes = "A PR draws tiles and symbols in the same coordinates, or raises where the tiles cannot be reprojected, with a test and a report page."
-on_no = "It stays as it is, or say whether it should become an issue."
-brief = '''
-Repositories: code bright-fakl/carto-flow.
-Run on main 5e900c2, contiguous US states, tile layout: plot_tiling(projection="EPSG:3857") moves only the symbol layer; the two tile layers keep the coordinates of the layout, millions of meters away. No issue exists.
-'''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-22
 
 [cold]
 done = [
@@ -215,3 +215,12 @@ note = "PR 386: CI on the merge of main (94012b2) is still running (1 of 9 jobs 
 acted = "2026-12-22T08:35:08Z"
 acted_by = "agent"
 acted_what = "PR 386 merged (a757d68) after all 9 CI jobs passed"
+
+[[approvals]]
+id = "D-15"
+approved = "2026-12-23T02:09:40Z"
+verdict = "yes"
+by = "reviewer"
+title = "Fix plot_tiling(projection=...) on flat tile layouts, where only the symbols are reprojected?"
+action = "A PR draws tiles and symbols in the same coordinates, or raises where the tiles cannot be reprojected, with a test and a report page."
+state = "approved"
