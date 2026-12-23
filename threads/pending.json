@@ -84,6 +84,50 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow.\nDesign (reviewer, 2026-12-23): component_scaling=\"prescale\" uses the largest scaling without overlap; \"prescale-exact\" scales fully and raises on overlap.\nWorld population, EPSG:8857, without Antarctica, 23 landmasses: full scaling overlaps 11 pairs. One common fraction is limited to 0.13; a fraction per landmass carries out 0.58 of the needed change of area (crude search). The result after the morph was not measured.\nAlso: a region 0.03 grid cells in size ends 12.7, 4.7 and 1.9 times its target at grids 256, 512, 1024 (no floor): a resolution limit, without a warning on a single grid."
+  },
+  {
+   "id": "T-15",
+   "kind": "task",
+   "rank": 3,
+   "component": "symbol-centroid",
+   "components": [
+    "symbol-centroid",
+    "symbol-packing",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "365": "https://github.com/bright-fakl/carto-flow/issues/365",
+    "381": "https://github.com/bright-fakl/carto-flow/issues/381",
+    "405": "https://github.com/bright-fakl/carto-flow/pull/405"
+   },
+   "pr": "pr:405",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "rectangles-followups",
+   "thread_title": "Rectangles: ellipses and the sphere",
+   "title": "Review and merge PR 405: square and rectangle symbols on the sphere",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:405",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/405",
+    "label": "#405",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #405, \"feat: squares and rectangles of the centroid and packing layouts on the sphere (#365)\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-15 merge\": TODO (merge method, what follows, what not to touch)"
   }
  ],
  "approved": [
@@ -157,13 +201,6 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
-  {
-   "id": "pr:405",
-   "thread": "rectangles-followups",
-   "text": "PR 405 of rectangles-followups has no review task",
-   "fix": "python3 scripts/answer.py --add-task pr:405   (or `ignore = true` on the item in threads/rectangles-followups/thread.toml)",
-   "scope": "decisions"
-  },
   {
    "id": "issue:328",
    "thread": "",
@@ -529,15 +566,17 @@
   {
    "slug": "rectangles-followups",
    "title": "Rectangles: ellipses and the sphere",
-   "status": "review",
-   "status_label": "In review",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "symbol-centroid",
     "symbol-packing",
     "sphere"
    ],
    "component": "symbol-centroid",
-   "open": [],
+   "open": [
+    "T-15"
+   ],
    "stale": false
   },
   {
