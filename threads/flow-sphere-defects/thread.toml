@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-20
 
 [[items]]
+pr = 415
+parent = "issue:414"
+note = "grid resolution warning on the sphere"
+
+[[items]]
 pr = 413
 parent = "issue:408"
 note = "prescale stops before overlap; prescale-exact raises"
@@ -358,3 +363,19 @@ title = "Review and merge PR 413: prescale stops before landmasses overlap, pres
 action = "Review and merge PR 413: prescale stops before landmasses overlap, prescale-exact raises"
 pr = "pr:413"
 state = "approved"
+
+[[pending]]
+id = "T-21"
+task = "Review and merge PR 415: correct the grid resolution warning on the sphere"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:415"
+asked = 2026-12-23
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-21 merge": TODO (merge method, what follows, what not to touch)
+'''
