@@ -40,19 +40,19 @@ Symbol packing and noncontiguous work at weight 0. Empty geometries and regions 
 '''
 link = "issue:359"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-23"
+status = "decided"
+by = "reviewer"
+text = "A draft of the issue is shown to the reviewer before it is created."
+reason = "no comment given"
 question = "File an issue: a landmark exactly on a collapsed region with a weight above 0 raises GEOSException, flat and sphere?"
-short = "Yes: a small existing defect found while fixing 359."
 recommendation = "Yes, unassigned release."
-on_yes = "A draft of the issue is shown to the reviewer before it is created."
-on_no = "Nothing is filed."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
 Found by the agent working on issue #359 (PR #402). It raises in the flat projection too, so PR 402 does not change it. With weight 0, or landmarks elsewhere, it works. Not verified independently.
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-22
 
 [[pending]]
 id = "T-14"
@@ -123,3 +123,12 @@ risks = [
   "With premorph, a Voronoi cell that shares no boundary with others keeps the area of its morphed region, so Antarctica's cell is also 9.7 times its target (issue 361).",
   "The Falkland Islands also stay more than 10 % off after the morph (issue 361).",
 ]
+
+[[approvals]]
+id = "D-23"
+approved = "2026-12-23T04:54:16Z"
+verdict = "yes"
+by = "reviewer"
+title = "File an issue: a landmark exactly on a collapsed region with a weight above 0 raises GEOSException, flat and sphere?"
+action = "A draft of the issue is shown to the reviewer before it is created."
+state = "approved"
