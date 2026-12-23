@@ -92,52 +92,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #402, regions collapsed to a point on the sphere, open (fix/sphere-collapsed-region into main). Carries out D-13. Closes #359.\nWhat it does: flow and Voronoi on the sphere accept a value-0 region collapsed to a point; Voronoi also accepts one with a weight above 0. Results without collapsed regions are identical to main.\nWhat to check: the figure in report sphere-collapsed-region, and these differences from flat: a weight-0 Voronoi point stays at the region's position on the sphere (flat moves it, as for every weight-0 region); a weighted point can trigger the sphere warning that land must change hands, and more than 90 degrees from all land its cell stays empty.\nChecks: 1367 affected tests, mypy, pre-commit passed. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
-   "id": "D-24",
-   "kind": "question",
-   "rank": 3,
-   "component": "symbol-centroid",
-   "components": [
-    "symbol-centroid",
-    "symbol-packing",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "365": "https://github.com/bright-fakl/carto-flow/issues/365",
-    "381": "https://github.com/bright-fakl/carto-flow/issues/381"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "rectangles-followups",
-   "thread_title": "Rectangles: ellipses and the sphere",
-   "title": "365: implement oriented boxes on the sphere in one PR, for 3.0.0?",
-   "question": "365: implement oriented boxes on the sphere in one PR, for 3.0.0?",
-   "recommendation": "Yes, including aspect=\"geometry\" computed in each region's own projection, and the plain NumPy pair test first.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "An agent implements it in one PR, after the open sphere PRs, and corrects the error message.",
-   "on_no": "Say whether to do it after 3.0.0, or keep the error and only correct its message.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-22",
-   "link": {
-    "ref": "issue:365",
-    "url": "https://github.com/bright-fakl/carto-flow/issues/365",
-    "label": "#365",
-    "state": "open",
-    "ci": ""
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-oriented-boxes).\nPrototype: oriented boxes with a separating-axis test work in centroid and packing. At default spacing no overlaps on US states and Europe, 1-2 pairs of about 1% on the world; with spacing=0, 12-17 world pairs, up to 7% of the smaller symbol. Run time 2-8 times sphere circles (world packing 36-59 s against 8 s). Estimate: 7-8 source files, 270-400 lines, tests 150-220.\nThe small alternative (auto keeps boxes on a plane) needs more than it seems: with projection=\"EPSG:8857\" the bundled world data is laid out, but to_geodataframe() raises for lon/lat input because one symbol lies beyond the map outline (verified on main, circles too).\nNot tested: group_by, collapse_group, tile_count, point input, globe HTML, a symbol exactly at a pole."
-  },
-  {
    "id": "T-12",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -228,6 +185,27 @@
    "age_hours": 0,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "D-24",
+   "kind": "question",
+   "thread": "rectangles-followups",
+   "thread_title": "Rectangles: ellipses and the sphere",
+   "title": "365: implement oriented boxes on the sphere in one PR, for 3.0.0?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-23T05:13:03Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "An agent implements it in one PR, after the open sphere PRs, and corrects the error message.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/"
   }
  ],
  "acted": [
@@ -657,17 +635,15 @@
   {
    "slug": "rectangles-followups",
    "title": "Rectangles: ellipses and the sphere",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "symbol-centroid",
     "symbol-packing",
     "sphere"
    ],
    "component": "symbol-centroid",
-   "open": [
-    "D-24"
-   ],
+   "open": [],
    "stale": false
   },
   {

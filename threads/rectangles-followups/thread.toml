@@ -32,22 +32,22 @@ Until 2026-12-22 the plan had this issue after 3.0.0.
 '''
 link = "issue:365"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-24"
+status = "decided"
+by = "reviewer"
+text = "An agent implements it in one PR, after the open sphere PRs, and corrects the error message."
+reason = "no comment given"
 question = "365: implement oriented boxes on the sphere in one PR, for 3.0.0?"
-short = "Yes: the prototype works and the size is moderate."
 recommendation = "Yes, including aspect=\"geometry\" computed in each region's own projection, and the plain NumPy pair test first."
-on_yes = "An agent implements it in one PR, after the open sphere PRs, and corrects the error message."
-on_no = "Say whether to do it after 3.0.0, or keep the error and only correct its message."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-oriented-boxes).
 Prototype: oriented boxes with a separating-axis test work in centroid and packing. At default spacing no overlaps on US states and Europe, 1-2 pairs of about 1% on the world; with spacing=0, 12-17 world pairs, up to 7% of the smaller symbol. Run time 2-8 times sphere circles (world packing 36-59 s against 8 s). Estimate: 7-8 source files, 270-400 lines, tests 150-220.
 The small alternative (auto keeps boxes on a plane) needs more than it seems: with projection="EPSG:8857" the bundled world data is laid out, but to_geodataframe() raises for lon/lat input because one symbol lies beyond the map outline (verified on main, circles too).
 Not tested: group_by, collapse_group, tile_count, point input, globe HTML, a symbol exactly at a pole.
 '''
-default = "Do nothing until the reviewer answers."
-ref = "issue:365"
-asked = 2026-12-22
+link = "issue:365"
 
 [cold]
 done = [
@@ -79,3 +79,12 @@ started_by = "coordinator session (subagent)"
 acted = "2026-12-23T04:35:45Z"
 acted_by = "agent"
 acted_what = "study sphere-oriented-boxes published"
+
+[[approvals]]
+id = "D-24"
+approved = "2026-12-23T05:13:03Z"
+verdict = "yes"
+by = "reviewer"
+title = "365: implement oriented boxes on the sphere in one PR, for 3.0.0?"
+action = "An agent implements it in one PR, after the open sphere PRs, and corrects the error message."
+state = "approved"
