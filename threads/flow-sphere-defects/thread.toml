@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-20
 
 [[items]]
+pr = 402
+parent = "issue:359"
+note = "regions collapsed to a point on the sphere (D-13)"
+
+[[items]]
 issue = 361
 note = "Antarctica stays 9.7 times its target after a converged morph"
 
@@ -34,6 +39,36 @@ Issue: carto-flow #359. Checked 2026-12-22 on main 5e900c2, three regions, the t
 Symbol packing and noncontiguous work at weight 0. Empty geometries and regions collapsed to a line raise "invalid input" errors (packing accepts a line).
 '''
 link = "issue:359"
+
+[[pending]]
+id = "D-23"
+question = "File an issue: a landmark exactly on a collapsed region with a weight above 0 raises GEOSException, flat and sphere?"
+short = "Yes: a small existing defect found while fixing 359."
+recommendation = "Yes, unassigned release."
+on_yes = "A draft of the issue is shown to the reviewer before it is created."
+on_no = "Nothing is filed."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Found by the agent working on issue #359 (PR #402). It raises in the flat projection too, so PR 402 does not change it. With weight 0, or landmarks elsewhere, it works. Not verified independently.
+'''
+default = "Do nothing until the reviewer answers."
+asked = 2026-12-22
+
+[[pending]]
+id = "T-14"
+task = "Review and merge PR 402: regions collapsed to a point work on the sphere"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:402"
+asked = 2026-12-23
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-14 merge": TODO (merge method, what follows, what not to touch)
+'''
 
 [cold]
 done = [

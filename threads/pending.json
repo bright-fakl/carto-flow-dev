@@ -2,9 +2,91 @@
  "generated": "2026-12-23",
  "items": [
   {
+   "id": "D-23",
+   "kind": "question",
+   "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
+    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
+    "402": "https://github.com/bright-fakl/carto-flow/pull/402"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "File an issue: a landmark exactly on a collapsed region with a weight above 0 raises GEOSException, flat and sphere?",
+   "question": "File an issue: a landmark exactly on a collapsed region with a weight above 0 raises GEOSException, flat and sphere?",
+   "recommendation": "Yes, unassigned release.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "A draft of the issue is shown to the reviewer before it is created.",
+   "on_no": "Nothing is filed.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-22",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow.\nFound by the agent working on issue #359 (PR #402). It raises in the flat projection too, so PR 402 does not change it. With weight 0, or landmarks elsewhere, it works. Not verified independently."
+  },
+  {
+   "id": "T-14",
+   "kind": "task",
+   "rank": 2,
+   "component": "flow",
+   "components": [
+    "flow",
+    "voronoi",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
+    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
+    "402": "https://github.com/bright-fakl/carto-flow/pull/402"
+   },
+   "pr": "pr:402",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Review and merge PR 402: regions collapsed to a point work on the sphere",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:402",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/402",
+    "label": "#402",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-14 merge\": TODO (merge method, what follows, what not to touch)"
+  },
+  {
    "id": "T-12",
    "kind": "task",
-   "rank": 1,
+   "rank": 3,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -475,15 +557,18 @@
   {
    "slug": "flow-sphere-defects",
    "title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "voronoi",
     "sphere"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "D-23",
+    "T-14"
+   ],
    "stale": false
   },
   {
