@@ -1,6 +1,6 @@
 # Threads digest
 
-Generated 2026-12-23 from the thread files and GitHub. Source of truth: the thread pages (https://bright-fakl.github.io/carto-flow-dev/threads/) and the working rules.
+Generated 2026-12-22 from the thread files and GitHub. Source of truth: the thread pages (https://bright-fakl.github.io/carto-flow-dev/threads/) and the working rules.
 
 ## How to answer
 
@@ -17,7 +17,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-20 (approved, yes under 1 h ago): Follow up on PR 400: fix laea/aeqd and rotated views in animations, and leave interrupted, transverse and oblique projections?
+### D-20 (approved, yes 1 h ago): Follow up on PR 400: fix laea/aeqd and rotated views in animations, and leave interrupted, transverse and oblique projections?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/)
 - Action to take (recorded when approved): A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing.
 - Missing: no action recorded
@@ -78,7 +78,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
-- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #402 (ready, CI running); waiting: D-23, T-14, D-25, D-26
+- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #402 (ready, CI passing); waiting: D-23, T-14, D-25, D-26
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Waiting for you; waiting: D-24
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
