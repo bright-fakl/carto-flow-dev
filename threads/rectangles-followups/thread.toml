@@ -54,6 +54,23 @@ Not tested: group_by, collapse_group, tile_count, point input, globe HTML, a sym
 '''
 link = "issue:365"
 
+[[pending]]
+id = "D-29"
+question = "405: add the numba pair kernel, the per-side angle fix and a 1.006 solver margin before merging?"
+short = "Yes: much faster, and nearly no measurable overlap."
+recommendation = "Yes, all three. 1.012 instead if no pair above 0.5 % should remain."
+on_yes = "An agent adds the three changes to PR 405 and regenerates the report figures and numbers."
+on_no = "Say which to leave out, or choose 1.012."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (report sphere-boxes-pr).
+Numba kernel: world packing 24-61 s to 7-10 s, centroid 12-16 s to 7-10 s, positions bit-identical in 14 cases; about 20 lines more.
+Overlap: mostly because the layout measures on a sphere and draws on the ellipsoid. spacing=0, pairs above 0.5 %: 12-18 now; with factor 1.006 on the solver's box extents 0-2, with 1.012 none. Drawn sizes do not change, positions change slightly.
+Per-side angle: rectangles only, up to 2 pairs.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:365"
+asked = 2026-12-23
+
 [cold]
 done = [
   "Both issues are filed with their design reasoning (issue 381 and issue 365); no PR exists and no decision is recorded beyond what the issues state.",
@@ -111,6 +128,6 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 PR: #405, boxes on the sphere, open (feat/sphere-boxes into main). Carries out D-24. Closes #365.
 What to check: the figures in report sphere-boxes-pr. World, default spacing: 1-2 overlapping pairs of at most 1 %; spacing=0: 12-17 pairs up to 7 %. Run time 13-16 s centroid, 29-49 s packing, about 6 s for circles. A symbol at a pole or across 180 shows the cut line.
 Choices to confirm: aspect="bbox" and "moments" also read each region in its own projection; boxes overlapping by more than 1 % of the smaller half-side set converged=False and warn; coincident centers separate in a random direction. Point input without a boundary and few points: a square can cover more than a hemisphere and raises.
-Checks: affected tests passed after fixing two, full suite not run; circle and planar results identical to main. Do not merge yet: CI failed on an outdated test (being fixed), and the reviewer asked about the remaining overlap and the run time (being investigated).
+Checks: affected tests passed after fixing two, full suite not run; circle and planar results identical to main. Do not merge yet: see D-29 on speed and overlap. The outdated test is fixed (10e3857).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
