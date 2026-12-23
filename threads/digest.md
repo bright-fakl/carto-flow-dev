@@ -22,11 +22,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing.
 - Missing: no action recorded
 
-## Waiting for you (4)
+## Waiting for you (6)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (2 open)
+**flow** (4 open)
 
 ### D-23: File an issue: a landmark exactly on a collapsed region with a weight above 0 raises GEOSException, flat and sphere?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
@@ -35,6 +35,22 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If yes: A draft of the issue is shown to the reviewer before it is created.
 - If no: Nothing is filed.
 - Brief (start; full text on the thread page): Found by the agent working on issue #359 (PR #402). It raises in the flat projection too, so PR 402 does not change it. With weight 0, or landmarks elsewhere, it works. Not verified independently.
+
+### D-25: 361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?
+- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#361](https://github.com/bright-fakl/carto-flow/issues/361)
+- Recommendation: Yes: a few lines that fix the reported case.
+- If unanswered: Do nothing until the reviewer answers.
+- If yes: An agent opens a PR with this fix, docs of error_floor, before/after figures and tests; after PR 402, which touches the same data.
+- If no: Say whether to leave it, only report it, or wait until after 3.0.0.
+- Brief (start; full text on the thread page): Cause: MorphOptions.error_floor (default 1e-3) raises small target areas, in the error and stopping test and in the target of component_scaling="flow". Antarctica stops at the floor, 9.7 times its target, and reads as o... Fix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.
+
+### D-26: Draft issues for three flow problems seen during the 361 study?
+- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
+- Recommendation: Yes: record them without widening the 361 fix.
+- If unanswered: Do nothing until the reviewer answers.
+- If yes: Each is reproduced, then its issue draft is shown to the reviewer before it is created.
+- If no: Say which to file, if any.
+- Brief (start; full text on the thread page): On main, reported by the study, not verified independently: - a region far below one grid cell that is not its own landmass does not reach its target.
 
 ### T-14: Review and merge PR 402: regions collapsed to a point work on the sphere
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#402](https://github.com/bright-fakl/carto-flow/pull/402)
@@ -62,7 +78,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
-- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #402 (ready, CI running); waiting: D-23, T-14
+- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #402 (ready, CI running); waiting: D-23, T-14, D-25, D-26
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Waiting for you; waiting: D-24
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open

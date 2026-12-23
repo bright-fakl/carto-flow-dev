@@ -70,6 +70,42 @@ Checks: 1367 affected tests, mypy, pre-commit passed. CI was still running when 
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
+[[pending]]
+id = "D-25"
+question = "361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?"
+short = "Yes: a few lines that fix the reported case."
+recommendation = "Yes: floor = min(error_floor * mean target, target / 4) for positive values, and the true target in component scaling. Zero values keep the floor."
+on_yes = "An agent opens a PR with this fix, docs of error_floor, before/after figures and tests; after PR 402, which touches the same data."
+on_no = "Say whether to leave it, only report it, or wait until after 3.0.0."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study flow-tiny-weight-study).
+Cause: MorphOptions.error_floor (default 1e-3) raises small target areas, in the error and stopping test and in the target of component_scaling="flow". Antarctica stops at the floor, 9.7 times its target, and reads as on target. Flat projections too.
+Fix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.
+Risks: results change for data with a target below 4 floors; runs that cannot reach a target now stall and report large errors instead of "converged"; four countries set to 0 did not converge with the fix (main converged at the default dt, not at 0.18 or 0.22).
+Not fixed: a region much smaller than a grid cell that is not its own landmass (world without scaling: Antarctica 21x).
+Not verified: multiresolution, quadtree, Voronoi premorph, grid 1024.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:361"
+asked = 2026-12-22
+
+[[pending]]
+id = "D-26"
+question = "Draft issues for three flow problems seen during the 361 study?"
+short = "Yes: record them without widening the 361 fix."
+recommendation = "Yes, unassigned release, after reproducing each."
+on_yes = "Each is reproduced, then its issue draft is shown to the reviewer before it is created."
+on_no = "Say which to file, if any."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+On main, reported by the study, not verified independently:
+- a region far below one grid cell that is not its own landmass does not reach its target.
+- sphere, GDP column, component_scaling="flow", stall_patience=None, about 3000 iterations: ValueError "a hole of region ... has come to enclose both poles".
+- EPSG:8857 with component_scaling="prescale": stalls with 168 regions off.
+'''
+default = "Do nothing until the reviewer answers."
+asked = 2026-12-22
+
 [cold]
 done = [
   "Both issues are filed with reproducing code (issue 361 and issue 359); neither has a PR or a recorded decision.",
