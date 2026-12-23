@@ -17,21 +17,27 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-16 (in-progress, yes 1 h ago): Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?
+### D-19 (in-progress, yes under 1 h ago): Map plots take projection= (with orthographic(center) for a globe), globe functions take view=?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/)
-- Action to take (recorded when approved): A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling.
+- Action to take (recorded when approved): PR 399 is changed to this rule: plot_tiling loses view= and draws a globe for an orthographic projection, orthographic(center) is added, and orthographic views are cut at the horizon.
 - Missing: in progress, not yet recorded as done
-- In progress by: coordinator session (subagent)
+- In progress by: coordinator session (subagent changing PR 399)
 
-### D-18 (in-progress, yes under 1 h ago): Fix plot() of sphere results drawing a symbol across the whole map in views centered away from longitude 0?
+### D-20 (approved, yes under 1 h ago): Follow up on PR 400: fix laea/aeqd and rotated views in animations, and leave interrupted, transverse and oblique projections?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/)
-- Action to take (recorded when approved): A PR cuts symbols at the map edge, with a test and a report page.
-- Missing: in progress, not yet recorded as done
-- In progress by: coordinator session (subagent)
+- Action to take (recorded when approved): A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing.
+- Missing: no action recorded
 
-## Waiting for you (0)
+## Waiting for you (1)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
+
+**symbol-tiles** (1 open)
+
+### T-12: Review and merge PR 399: view= takes a geometry, plot_tiling draws on a globe
+- Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#399](https://github.com/bright-fakl/carto-flow/pull/399)
+- Expected: Review, then press merge.
+- Brief (start; full text on the thread page): PR: #399, geometry as view= and globe drawing for plot_tiling, open (feat/globe-view-geometry into main). Carries out D-16. Part of #311. What it does: view= of plot_globe and to_globe_html takes (lon, lat), a geometry, GeoSeries or GeoDataFrame. plot_tiling(view=...) draws the grid on a globe. Also fixes a ValueError of plot_globe with a {category: color...
 
 ## Threads
 
@@ -41,7 +47,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
-- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
+- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #399 (ready, CI failing); waiting: T-12
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
 - [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Done
