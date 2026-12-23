@@ -206,6 +206,21 @@ Repositories: code bright-fakl/carto-flow.
 '''
 link = "issue:408"
 
+[[decisions]]
+date = 2026-12-23
+id = "D-36"
+status = "decided"
+by = "reviewer"
+text = "Issue 418 is closed as not planned, with a link to the study."
+reason = "no comment given"
+question = "418: close the grid study without implementing a cubed-sphere or icosahedral grid?"
+recommendation = "Yes."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-grid-study).
+A default run takes 0.94 s, of which moving vertices is 0.62 s and rasterization plus solve are 11 %. A cubed sphere has 25 % fewer cells, but its prototype solve takes 3.3 ms against 0.59 ms. Accuracy is comparable per cell, also at the poles. Estimated 750 to 1,500 lines of library code.
+'''
+link = "issue:418"
+
 [[pending]]
 id = "D-33"
 question = "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?"
@@ -268,21 +283,6 @@ from_plane adds a vertex every 25 km to every returned sphere geometry, so that 
 '''
 default = "Do nothing until the reviewer answers."
 ref = "issue:410"
-asked = 2026-12-23
-
-[[pending]]
-id = "D-36"
-question = "418: close the grid study without implementing a cubed-sphere or icosahedral grid?"
-short = "Yes: no speed or accuracy gain was found."
-recommendation = "Yes."
-on_yes = "Issue 418 is closed as not planned, with a link to the study."
-on_no = "Say what should be studied further."
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-grid-study).
-A default run takes 0.94 s, of which moving vertices is 0.62 s and rasterization plus solve are 11 %. A cubed sphere has 25 % fewer cells, but its prototype solve takes 3.3 ms against 0.59 ms. Accuracy is comparable per cell, also at the poles. Estimated 750 to 1,500 lines of library code.
-'''
-default = "Do nothing until the reviewer answers."
-ref = "issue:418"
 asked = 2026-12-23
 
 [[pending]]
@@ -485,3 +485,12 @@ state = "approved"
 acted = "2026-12-23T08:04:52Z"
 acted_by = "agent"
 acted_what = "PR 415 squash merged after all 9 CI jobs passed"
+
+[[approvals]]
+id = "D-36"
+approved = "2026-12-23T19:29:58Z"
+verdict = "yes"
+by = "reviewer"
+title = "418: close the grid study without implementing a cubed-sphere or icosahedral grid?"
+action = "Issue 418 is closed as not planned, with a link to the study."
+state = "approved"
