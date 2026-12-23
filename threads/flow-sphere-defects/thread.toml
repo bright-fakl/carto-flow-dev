@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-20
 
 [[items]]
+pr = 409
+parent = "issue:361"
+note = "lower area floor for regions with a positive value (D-25)"
+
+[[items]]
 pr = 402
 parent = "issue:359"
 note = "regions collapsed to a point on the sphere (D-13)"
@@ -183,9 +188,12 @@ verdict = "yes"
 by = "reviewer"
 title = "361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?"
 action = "An agent opens a PR with this fix, docs of error_floor, before/after figures and tests; after PR 402, which touches the same data."
-state = "in-progress"
+state = "done"
 started = "2026-12-23T05:58:13Z"
 started_by = "coordinator session (subagent)"
+acted = "2026-12-23T06:10:56Z"
+acted_by = "agent"
+acted_what = "PR 409 opened"
 
 [[approvals]]
 id = "D-27"
