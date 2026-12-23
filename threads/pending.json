@@ -42,54 +42,6 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow.\nFound while fixing D-17, reported by the agent and not rechecked: with projection=\"+proj=eqearth +lon_0=150\" on a world result on the sphere, one symbol polygon is about 27,700 km wide. No issue exists."
-  },
-  {
-   "id": "T-11",
-   "kind": "task",
-   "rank": 2,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
-    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
-    "398": "https://github.com/bright-fakl/carto-flow/pull/398"
-   },
-   "pr": "pr:398",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review and merge PR 398: projection of all layers in plot_adjacency and plot_displacement",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "pr:398",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/398",
-    "label": "#398",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #398, projection of all layers in plot_adjacency and plot_displacement, open (fix/plot-layers-projection into main). Carries out D-17. No issue.\nWhat it does: nodes, links, arrows and original outlines use the same view as plot(). Links crossing the map edge are cut in two; a ValueError is raised if nothing has a position.\nWhat to check: the figure in report plot-layers-projection; one existing link test now passes projection=None. 1035 affected tests, doctests, mypy and pre-commit passed locally.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge. Independent of 396 and 397."
   }
  ],
  "approved": [
@@ -136,6 +88,32 @@
     "ref": "pr:397",
     "url": "https://github.com/bright-fakl/carto-flow/pull/397",
     "label": "#397",
+    "state": "open"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
+  },
+  {
+   "id": "T-11",
+   "kind": "task",
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review and merge PR 398: projection of all layers in plot_adjacency and plot_displacement",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-23T03:03:09Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 398: projection of all layers in plot_adjacency and plot_displacement",
+   "missing": "PR 398 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {
+    "ref": "pr:398",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/398",
+    "label": "#398",
     "state": "open"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
@@ -539,7 +517,6 @@
    ],
    "component": "symbol-tiles",
    "open": [
-    "T-11",
     "D-18"
    ],
    "stale": false

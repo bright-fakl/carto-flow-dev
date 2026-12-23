@@ -189,22 +189,6 @@ Found while fixing D-15: in symbol_cartogram/visualization.py, plot_adjacency an
 '''
 
 [[pending]]
-id = "T-11"
-task = "Review and merge PR 398: projection of all layers in plot_adjacency and plot_displacement"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:398"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #398, projection of all layers in plot_adjacency and plot_displacement, open (fix/plot-layers-projection into main). Carries out D-17. No issue.
-What it does: nodes, links, arrows and original outlines use the same view as plot(). Links crossing the map edge are cut in two; a ValueError is raised if nothing has a position.
-What to check: the figure in report plot-layers-projection; one existing link test now passes projection=None. 1035 affected tests, doctests, mypy and pre-commit passed locally.
-CI: still running when this was written (quality, wheel smoke test and docstring examples passed).
-On "merge": verify all CI jobs passed on the head commit, then squash merge. Independent of 396 and 397.
-'''
-
-[[pending]]
 id = "D-18"
 question = "Fix plot() of sphere results drawing a symbol across the whole map in views centered away from longitude 0?"
 short = "Yes: such a view is unreadable where a symbol is cut by the map edge."
@@ -329,4 +313,14 @@ by = "reviewer"
 title = "Review and merge PR 397: plot_tiling projection on flat tile layouts"
 action = "Review and merge PR 397: plot_tiling projection on flat tile layouts"
 pr = "pr:397"
+state = "approved"
+
+[[approvals]]
+id = "T-11"
+approved = "2026-12-23T03:03:09Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 398: projection of all layers in plot_adjacency and plot_displacement"
+action = "Review and merge PR 398: projection of all layers in plot_adjacency and plot_displacement"
+pr = "pr:398"
 state = "approved"
