@@ -29,6 +29,10 @@ parent = "issue:311"
 note = "view= takes a geometry; plot_tiling on a globe (D-16)"
 
 [[items]]
+pr = 400
+note = "cut shapes at the edge of a rotated view (D-18)"
+
+[[items]]
 pr = 370
 parent = "issue:311"
 note = "one tile per region"
@@ -361,9 +365,12 @@ verdict = "yes"
 by = "reviewer"
 title = "Fix plot() of sphere results drawing a symbol across the whole map in views centered away from longitude 0?"
 action = "A PR cuts symbols at the map edge, with a test and a report page."
-state = "in-progress"
+state = "done"
 started = "2026-12-23T03:16:22Z"
 started_by = "coordinator session (subagent)"
+acted = "2026-12-23T03:33:13Z"
+acted_by = "agent"
+acted_what = "PR 400 opened; report view-edge-cut"
 
 [[pending]]
 id = "T-12"
