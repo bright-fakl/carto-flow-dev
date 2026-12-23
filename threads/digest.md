@@ -55,7 +55,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-16: Review and merge PR 404: cut animation frames at the view edge; fix the laea and aeqd fill
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#404](https://github.com/bright-fakl/carto-flow/pull/404)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #404, "fix: cut animation frames at the edge and horizon of the view; antipode in laea and aeqd", open (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #404, open (fix/view-animation-cut into main). Carries out D-20. Issue 401 builds on it. What it does: animations interpolate in the computed coordinates, then project and cut each frame; a region containing the point opposite a laea/aeqd center no longer fills the disk.
 
 ## Threads
 

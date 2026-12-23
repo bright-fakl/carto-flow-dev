@@ -225,7 +225,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #404, \"fix: cut animation frames at the edge and horizon of the view; antipode in laea and aeqd\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-16 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #404, open (fix/view-animation-cut into main). Carries out D-20. Issue 401 builds on it.\nWhat it does: animations interpolate in the computed coordinates, then project and cut each frame; a region containing the point opposite a laea/aeqd center no longer fills the disk.\nWhat to check: the figures in report view-animation-cut. Sphere frames between snapshots move by up to 11.6 km compared with main (median 0.25 km). Saving a world animation takes longer (morph history 7.6 to 10.4 s). Internal methods lost the densify and keep_vertices arguments. Lines through the opposite point are not handled.\nChecks: flow, Voronoi, projection, globe, plot tests passed; after the last lint edits only part of them was rerun; full suite not run. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [],
