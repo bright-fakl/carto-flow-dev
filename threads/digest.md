@@ -1,6 +1,6 @@
 # Threads digest
 
-Generated 2026-12-22 from the thread files and GitHub. Source of truth: the thread pages (https://bright-fakl.github.io/carto-flow-dev/threads/) and the working rules.
+Generated 2026-12-23 from the thread files and GitHub. Source of truth: the thread pages (https://bright-fakl.github.io/carto-flow-dev/threads/) and the working rules.
 
 ## How to answer
 
@@ -19,13 +19,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 **symbol-tiles** (2 open)
 
-### D-11: 311: support sphere tilegrams, as an unfolded globe in the plane plus optional globe coordinates, in 3.0.0?
+### D-11: 311: add a sphere lattice type to the tilegram format, in 3.0.0, leaving the projection to the reader?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#311](https://github.com/bright-fakl/carto-flow/issues/311)
-- Recommendation: Yes: the explicit lattice covers planar editing; only globe coordinates are new.
+- Recommendation: Yes: the file holds globe geometry and neighbors; the editor chooses the view.
 - If unanswered: Do nothing until the reviewer answers.
-- If yes: The design of the export (net layout, the new field, reading a tilegram back) is written up for review first, then implemented with plot_tiling. Work starts with Start in the pane.
-- If no: Say what differs: another planar view, or after 3.0.0.
-- Brief (start; full text on the thread page): Reviewer, 2026-12-22: sphere tilegrams should also be supported in the editor, probably editing in the plane with a view of the globe. The format (tilegram.schema.json) has a periodic lattice and an explicit one: tile polygons plus edge pairs. to_tilegram raises on the sphere today.
+- If yes: The format change and reading a sphere tilegram back are written up for review first, then implemented with plot_tiling. Work starts with Start in the pane.
+- If no: Say what differs: a flat view stored in the file as well, or after 3.0.0.
+- Brief (start; full text on the thread page): Reviewer, 2026-12-22: sphere tilegrams should be supported in the editor, probably editing in the plane with a view of the globe; the editor may shift (rotate) the editing plane, decides the projection and could offer o... Today to_tilegram raises on the sphere. The format has a periodic and an explicit lattice; the explicit one requires planar polygons, so it would force a projection into the file. A sphere type needs every reader to pro...
 
 ### D-12: 311: turn on automatic sphere selection for tiles once tilegram export and plot_tiling work, as decided 2026-12-21?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#311](https://github.com/bright-fakl/carto-flow/issues/311)
