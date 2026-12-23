@@ -194,6 +194,23 @@ Repositories: code bright-fakl/carto-flow.
 '''
 link = "issue:408"
 
+[[pending]]
+id = "D-33"
+question = "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?"
+short = "Yes: fixes both animation defects without changing results."
+recommendation = "Yes. The issue is reworded to the animation defects and the wrong statement in it corrected."
+on_yes = "The local fix is pushed as its own PR; a second PR closes rings per frame and closes 410; a correction is posted on the issue."
+on_no = "Say what differs, for example also give exported results equal vertex counts (option B)."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).
+The crash: in the computed plane only Antarctica changes its vertex count (it stops going around the South Pole), a case the docs already describe; the issue wrongly says it is neither.
+A silent defect: a morph that reads an earlier result starts some rings at another vertex (131 rings after 300 iterations), so animations draw distorted frames without an error. Fixed locally (not pushed); geometries unchanged, vertex order differs.
+Option B (fixed vertices per input edge) would equalize exported results except for regions cut at longitude 180 or closed around a pole; it does not fix the crash.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:410"
+asked = 2026-12-23
+
 [cold]
 done = [
   "Both issues are filed with reproducing code (issue 361 and issue 359); neither has a PR or a recorded decision.",
