@@ -107,6 +107,12 @@
 <img src="fig_group_by.png" alt="group_by">
 <p class="caption">group_by</p>
 </div>
+<h2>Globe view</h2>
+<p><code>projection</code> set to an orthographic coordinate system centered on the view (30 degrees north, 20 degrees east). Tiles that reach behind the horizon are left out, so the edge of the globe is ragged. The short line at the north pole is the edge along longitude 180 that closes the outline of the pole tile. The unused tiles are drawn with darker edges than the default, as in the other figures, so that they are visible.</p>
+<div class="figure">
+<img src="fig_globe.png" alt="globe view">
+<p class="caption">globe view</p>
+</div>
 <h2>How-to corrections</h2>
 <p>Run with <code>projection=&quot;sphere&quot;</code>: <code>tile_count</code>, <code>group_by</code>, <code>compactness</code>, <code>components</code>, <code>pre_morph</code> and point input work (the how-to listed them as raising). <code>offset</code>, the square and triangle tilings and <code>pre_scale</code> raise <code>ValueError</code>. <code>pre_morph</code> raises for point input, as on the plane. The point-input how-to said the tiles layout has no sphere mode.</p>
 
