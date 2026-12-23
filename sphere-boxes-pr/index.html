@@ -131,6 +131,51 @@
 <p>US states and Europe without Russia: no overlapping pair in any case; 2 to 7 s.</p>
 <h2>Unchanged results</h2>
 <p>Positions, sizes, metrics and geometries are bit-identical to the main branch on 18 cases: circles on the plane and on the sphere (world, Europe, points, <code>tile_count</code> with <code>collapse_group</code>), and circles, squares and rectangles on the plane, with both layouts.</p>
+<h2>Follow-up: source of the remaining overlaps</h2>
+<p>Measured on the world data with 177 regions; none of the changes below are in the pull request. Each number counts pairs that overlap by more than 0.5 % of the smaller symbol, with the largest overlap in parentheses. &quot;On a sphere&quot; draws the same result on a sphere instead of the ellipsoid.</p>
+<table>
+<tr><th>Layout, symbols, spacing</th><th>drawn</th><th>still there on a sphere</th><th>only on the ellipsoid</th></tr>
+<tr><td>centroid, squares, 0</td><td>17 (7.3 %)</td><td>2 (5.1 %)</td><td>15 (7.3 %)</td></tr>
+<tr><td>centroid, rectangles 1.6, 0</td><td>18 (3.8 %)</td><td>3 (4.8 %)</td><td>15 (3.5 %)</td></tr>
+<tr><td>packing, squares, 0</td><td>12 (5.8 %)</td><td>2 (1.5 %)</td><td>10 (3.7 %)</td></tr>
+<tr><td>packing, rectangles 1.6, 0</td><td>13 (1.7 %)</td><td>0</td><td>13 (1.7 %)</td></tr>
+<tr><td>centroid, squares, default</td><td>1 (0.6 %)</td><td>0</td><td>1 (0.6 %)</td></tr>
+<tr><td>centroid, rectangles 1.6, default</td><td>1 (0.6 %)</td><td>1 (0.7 %)</td><td>0</td></tr>
+<tr><td>packing, squares, default</td><td>2 (1.0 %)</td><td>1 (0.7 %)</td><td>1 (1.0 %)</td></tr>
+<tr><td>packing, rectangles 1.6, default</td><td>1 (0.55 %)</td><td>0</td><td>1 (0.55 %)</td></tr>
+</table>
+<table>
+<tr><th>Source</th><th>Effect</th></tr>
+<tr><td>Ellipsoid: the layout measures distances on a sphere, the symbols are drawn on the WGS84 ellipsoid, where distances differ by up to 0.6 %</td><td>most of the pairs</td></tr>
+<tr><td>Flat test per pair against curved sides</td><td>at most 3 pairs, up to 5 %</td></tr>
+<tr><td>Half-sides of rectangles scaled from the equal-area circle&#x27;s angle instead of computed per side</td><td>rectangles only: up to 2 pairs, 3.4 %, by the solver&#x27;s flat model</td></tr>
+<tr><td>Solver not converged</td><td>none: no overlapping pair in the solver&#x27;s own flat model in any case</td></tr>
+<tr><td>Densification of the drawing (25 km against 3 km)</td><td>none</td></tr>
+</table>
+<p>Enlarging the box extents by a factor in the solver only (the drawing is unchanged):</p>
+<table>
+<tr><th>Pairs drawn above 0.5 % at spacing 0</th><th>1.000</th><th>1.003</th><th>1.006</th><th>1.012</th></tr>
+<tr><td>centroid, squares</td><td>17</td><td>7</td><td>0</td><td>0</td></tr>
+<tr><td>centroid, rectangles 1.6</td><td>18</td><td>5</td><td>0</td><td>0</td></tr>
+<tr><td>packing, squares</td><td>12</td><td>3</td><td>2</td><td>0</td></tr>
+<tr><td>packing, rectangles 1.6</td><td>13</td><td>2</td><td>1</td><td>0</td></tr>
+</table>
+<h2>Follow-up: run time</h2>
+<p>In the NumPy version the time goes into the pair test. Packing with squares calls it about 100 000 times, mostly for a single pair, in the sequential separation pass, which then evaluates the same pair a second time for the direction (8 of 29 s). The centroid layout applies it to all 15 576 pairs about 5 500 times; finding the pairs that are near costs more than testing them. Boxes also need more iterations than circles (packing 386 against 263), and the last pass of the centroid layout more sweeps.</p>
+<p>A variant with the same formulas as a serial numba kernel (about 20 lines more than the NumPy code) gives bit-identical positions to the NumPy version in all 14 world cases below, and the same positions from run to run.</p>
+<table>
+<tr><th>World</th><th>NumPy (s)</th><th>numba (s)</th></tr>
+<tr><td>centroid, circles</td><td>6</td><td>6</td></tr>
+<tr><td>centroid, squares</td><td>13</td><td>8</td></tr>
+<tr><td>centroid, rectangles 1.6</td><td>13</td><td>8</td></tr>
+<tr><td>centroid, rectangles from the geometry</td><td>16</td><td>10</td></tr>
+<tr><td>packing, circles</td><td>6</td><td>6</td></tr>
+<tr><td>packing, squares</td><td>28</td><td>9</td></tr>
+<tr><td>packing, rectangles 1.6</td><td>42</td><td>9</td></tr>
+<tr><td>packing, rectangles from the geometry</td><td>46</td><td>10</td></tr>
+<tr><td>packing, rectangles 1.6, <code>axis_min</code></td><td>61</td><td>10</td></tr>
+</table>
+<p>Compiling the kernel takes about 1 s once and is cached. Timings are single runs with 2 threads on a lightly loaded machine; repeated runs differed by up to 2 s.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
