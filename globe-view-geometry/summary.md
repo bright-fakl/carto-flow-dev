@@ -1,52 +1,66 @@
 ---
 pr: 399
 kind: pr
-title: "Center globe views on geometries and draw plot_tiling on a globe"
-description: view= takes geometries as well as (lon, lat), and plot_tiling of tiles on the sphere takes view= and draws a globe.
+title: "Draw map plots as a globe with orthographic(); center globe views on geometries"
+description: projection=orthographic(center) draws any map plot as a globe, cut off at the horizon; view= of the globe functions takes geometries.
 url: https://github.com/bright-fakl/carto-flow/pull/399
 topic: symbol
 project: carto-flow
 branch: feat/globe-view-geometry
 base: main
 date: 2026-12-22
-before: origin/main @ e55d04c
-after: feat/globe-view-geometry @ 637e0cb
-inputs: World countries (Natural Earth, bundled); tile layout on the sphere sized by pop_est.
+before: origin/main @ b528470
+after: feat/globe-view-geometry @ 77661bf
+inputs: World countries (Natural Earth, bundled); tile layout on the sphere and flow cartogram, both sized by pop_est.
 ---
 
 ## What changes
 
-- `view=` of `plot_globe` and `to_globe_html` takes `(lon, lat)`, or a geometry, GeoSeries or GeoDataFrame, and
-  centers on its central point on the sphere.
-- `plot_tiling` of a tile layout on the sphere takes the same `view=` and draws the tiles and symbols on a globe, with
-  ocean, graticule and clipping at the horizon.
+Map plot functions take `projection=`; the globe functions `plot_globe` and `to_globe_html` take `view=`.
+
+- `orthographic(center)` is new: the coordinate system of an orthographic projection centered on `(lon, lat)`, a
+  geometry, a GeoSeries or a GeoDataFrame, to pass as `projection=`.
+- `view=` of `plot_globe` and `to_globe_html` takes the same values.
+- Plots with an orthographic `projection` cut shapes off at the horizon.
+- `plot_tiling` of a tile layout on the sphere draws an ocean disk and a graticule with such a projection.
 
 ## Before and after
 
-The input outlines in the same view are on the left.
+The input outlines in the same view are on the left, the plot with `projection=` centered on Kenya on the right.
+Before, the projection is given as a PROJ string, which main accepts.
 
-Before: a globe needed an orthographic `projection` string; tiles that reach behind the horizon were left out, and
-there was no ocean disk or graticule.
+### plot_tiling
 
-![Before: orthographic projection](before.png)
+Before: tiles that reach behind the horizon are left out; no ocean disk or graticule.
 
-After: `view=(20, 30)`.
+![Before: plot_tiling](tiling-before.png)
 
-![After: view as longitude and latitude](after.png)
+After: `projection=orthographic(world[world.name == "Kenya"])`.
 
-## View centered on a country
+![After: plot_tiling](tiling-after.png)
 
-![View centered on Kenya](country.png)
+### Flow cartogram
+
+Before: a shape that reaches behind the horizon loses the vertices there and is closed by a straight edge.
+
+![Before: flow cartogram](flow-before.png)
+
+After: the shape is cut along the horizon.
+
+![After: flow cartogram](flow-after.png)
 
 ## Behavior
 
-- Geometries without a coordinate system are taken as longitude and latitude; projected data is converted.
-- `ValueError` for no geometry, and for geometries without a center (more than half of the sphere, or parts on
-  opposite sides).
-- `view` with `projection`, and `view` on a flat layout, raise `ValueError`.
-- Empty tiles have the same style values as on the plane. In the default style their edges are close to the page color,
-  so they are faint; `tile_edgecolor` makes them stand out.
+- Polygons and lines are clipped to the visible side; shapes wholly behind it are empty. A plot with all shapes behind
+  it raises `ValueError`.
+- Points and labels behind the horizon are not drawn.
+- Animations keep the number of vertices: vertices behind the horizon are moved onto it, and a shape wholly behind it
+  has all its vertices in one point.
+- The ocean disk and graticule are drawn by `plot_tiling` only; other plots are the flat map in the orthographic
+  projection.
+- In the default style the edges of empty tiles are close to the page color, so they are faint, as on the flat map.
 
 ## Also fixed
 
-`plot_globe` of a categorical column raised `ValueError` with a `{category: color}` dict as `cmap`.
+- `plot_globe` of a categorical column raised `ValueError` with a `{category: color}` dict as `cmap`.
+- The visible side that `plot_globe` clips with was in two parts along a meridian.
