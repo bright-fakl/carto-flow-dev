@@ -56,6 +56,14 @@ Direction errors in this table are bearings on the globe, also for the planar ro
 
 With `spacing=0`, squares on the sphere leave thin overlaps in 17 (centroid) and 12 (packing) pairs, the largest 7 % of the smaller symbol; planar squares and circles on the sphere leave none. In the centroid run the solver's own test found no pair deeper than 1 % of the smaller half-side, so the slivers come from the difference between the model and the drawing: the frame approximation, and the drawing on the ellipsoid while the solver uses a sphere. The two shares were not separated. The default spacing hides most of it. The largest symbols here are about 5000 km wide.
 
+## On the globe
+
+![World, rectangles with ratio 1.6 from the packing layout on three views of the globe, with the input above](globe.png)
+
+Small and medium symbols read as north-up rectangles. The very large ones have visibly curved sides. Near the pole the rectangles turn with the longitude.
+
+Overlap removal does not take the curvature into account. The separating-axis test is a flat approximation per pair: straight sides, in a frame along the great circle between the two centers. The overlap counts on this page are measured on the drawn shapes (vertices at most 25 km apart before conversion to longitude and latitude), so they include the error of this approximation, as far as it exceeds the 0.5 % threshold. Higher coverage of the sphere, where more symbols are large and in contact, was not measured.
+
 ## Regional data
 
 ![US states: squares and per-region ratios, on the sphere and on a plane](us.png)
