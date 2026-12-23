@@ -213,14 +213,14 @@ Reproduced 2026-12-22 on main: world by population on the sphere, symbols drawn 
 
 [[pending]]
 id = "D-19"
-question = "Add a function that turns a view (lon, lat or a geometry) into a coordinate system for any projection= argument?"
-short = "Yes: one function gives every plot a globe view."
-recommendation = "Yes, instead of adding view= to every plot function. After D-18, so that edges are cut cleanly."
-on_yes = "A PR adds the function and cuts shapes at the horizon of orthographic views, with docs, tests and a report page. Its name is proposed in the PR (globe_view here)."
-on_no = "Say whether view= should be added to the plot functions, or nothing."
+question = "Map plots take projection= (with orthographic(center) for a globe), globe functions take view=?"
+short = "Yes: one rule, and no plot function takes both."
+recommendation = "Yes. Agreed in discussion on 2026-12-22."
+on_yes = "PR 399 is changed to this rule: plot_tiling loses view= and draws a globe for an orthographic projection, orthographic(center) is added, and orthographic views are cut at the horizon."
+on_no = "Say what differs."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
-view= exists only on plot_globe, to_globe_html and plot_tiling (PR 399). The plot and animation functions of the cartograms take projection=. Example of the proposal: result.plot(projection=globe_view(world[world.name == "Kenya"])). Such views have no ocean disk or graticule. PR 400 (D-18) does not cut at the horizon of orthographic views, so these globes would show straight edges or gaps there unless this PR adds that cut.
+Rule: map plot functions (every cartogram's plot, plot_tiling, animations) take projection=; orthographic(center) takes (lon, lat) or a geometry and returns that projection. plot_globe and to_globe_html take view=. Replaces part of D-16 (view= on plot_tiling). Ocean disk and graticule only in plot_tiling and plot_globe. The reviewer asked for PR 399 to be updated accordingly.
 '''
 default = "Do nothing until the reviewer answers."
 ref = "issue:311"
@@ -384,6 +384,7 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 PR: #399, geometry as view= and globe drawing for plot_tiling, open (feat/globe-view-geometry into main). Carries out D-16. Part of #311.
 What it does: view= of plot_globe and to_globe_html takes (lon, lat), a geometry, GeoSeries or GeoDataFrame. plot_tiling(view=...) draws the grid on a globe. Also fixes a ValueError of plot_globe with a {category: color} cmap.
 What to check: the figures in report globe-view-geometry. Empty tiles are still faint in the default style, as on the plane; tile_edgecolor= changes it. Symbols on the globe take only the arguments plot_globe can draw. 1090 affected tests, doctests, mypy and pre-commit passed locally.
+Do not merge yet: the PR is being changed to the rule of D-19, and CI failed on the plot vocabulary test.
 History: the agent rebased and force-pushed (with lease) its own branch, against the rule of no force push; only its own commits were rewritten.
 CI: still running when this was written.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
