@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #398: &quot;plot_adjacency and plot_displacement: every layer follows projection&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #398: &quot;plot_adjacency and plot_displacement: every layer follows projection&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/398">https://github.com/bright-fakl/carto-flow/pull/398</a></dd>
+<dt>Branch</dt><dd>fix/plot-layers-projection</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-22</dd>
+<dt>Before</dt><dd>projection moved only the symbols; links, nodes, arrows and original geometries stayed in other coordinates</dd>
+<dt>After</dt><dd>all layers use the view of plot()</dd>
+<dt>Inputs</dt><dd>US census states without Alaska and Hawaii in longitude and latitude, sized by population (packing layout); Natural Earth world countries, centroid layout on the sphere. The input outlines are gray in every panel.</dd>
+</dl>
+<p class="desc">Links, nodes, arrows and original geometries are drawn in the coordinates of the symbols.</p>
+<h2>Figures</h2>
+<h2>Behavior</h2>
+<ul><li>Nodes, arrow ends and <code>original_gdf</code> outlines are converted as <code>plot()</code> converts the symbols, for <code>&quot;auto&quot;</code>, <code>None</code> and a CRS, also with <code>show_symbols=False</code>.</li><li>Links become densified curves and are cut at the edge of the map. The parts stay one segment.</li><li>On the sphere, an arrow across the edge of the map leaves it instead of running across the whole map.</li><li>Nothing is drawn for a position behind an orthographic horizon; <code>ValueError</code> is raised when nothing has a position.</li><li>Data without a coordinate system is drawn unchanged.</li></ul>
+<h2>Not changed</h2>
+<ul><li><code>plot()</code>: in a view centered away from longitude 0 (for example <code>+proj=eqearth +lon_0=150</code>), a symbol of a sphere result that straddles the edge of the view is drawn across the whole map.</li><li><code>plot_comparison</code> draws the original geometries in their own coordinates on separate axes.</li><li><code>plot_tiling</code> has the same kind of defect and is fixed in <a href="https://github.com/bright-fakl/carto-flow/pull/397">PR 397</a>.</li></ul>
+<div class="figure">
+<img src="fig_before_after.png" alt="Before (left) and after (right), with the input outlines in gray. Rows: plot_adjacency and plot_displacement on the US states with &quot;EPSG:3857&quot;; plot_adjacency on the world on the sphere with the default &quot;auto&quot;.">
+<p class="caption">Before (left) and after (right), with the input outlines in gray. Rows: plot_adjacency and plot_displacement on the US states with &quot;EPSG:3857&quot;; plot_adjacency on the world on the sphere with the default &quot;auto&quot;.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
