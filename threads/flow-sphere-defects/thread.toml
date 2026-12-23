@@ -189,23 +189,6 @@ Repositories: code bright-fakl/carto-flow.
 '''
 link = "issue:408"
 
-[[pending]]
-id = "T-20"
-task = "Review and merge PR 413: prescale stops before landmasses overlap, prescale-exact raises"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:413"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #413, open (feat/prescale-no-overlap into main). Closes #408.
-World, EPSG:8857: mean error 38 % and 15 overlapping pairs today; partial prescale 1.5 % and none; flow 1.4 %. The morph achieves 89 % of the size change left by pre-scaling.
-Choices to confirm: a collision is an added overlap above 0.0001 % (at 1 % the world morph stalls), the exact mode keeps 1 %; growing landmasses grow together and both stop when a pair meets; no warning when growth is stopped; landmasses stopped at contact touch, with no water between.
-Sphere (D-32, head 46159c8): prescale now grows up to contact. With default tolerances the world mean error rises (population 0.7 to 1.9 %, GDP 6.8 to 7.4 %) with fewer invalid regions; with tight tolerances it is lower in three of four cases. 1-2 s slower.
-Checks: 874 affected tests passed after the last merge, 1292 before it; full suite not run; notebooks not executed in full. CI was running when this was written.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [cold]
 done = [
   "Both issues are filed with reproducing code (issue 361 and issue 359); neither has a PR or a recorded decision.",
@@ -365,3 +348,13 @@ state = "approved"
 acted = "2026-12-23T07:10:11Z"
 acted_by = "agent"
 acted_what = "PR 412 squash merged after all 9 CI jobs passed"
+
+[[approvals]]
+id = "T-20"
+approved = "2026-12-23T07:27:53Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 413: prescale stops before landmasses overlap, prescale-exact raises"
+action = "Review and merge PR 413: prescale stops before landmasses overlap, prescale-exact raises"
+pr = "pr:413"
+state = "approved"
