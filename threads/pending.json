@@ -2,8 +2,8 @@
  "generated": "2026-12-23",
  "items": [
   {
-   "id": "D-14",
-   "kind": "question",
+   "id": "T-9",
+   "kind": "task",
    "rank": 1,
    "component": "symbol-tiles",
    "components": [
@@ -17,40 +17,133 @@
     "370": "https://github.com/bright-fakl/carto-flow/pull/370",
     "379": "https://github.com/bright-fakl/carto-flow/pull/379",
     "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397"
    },
-   "pr": "",
+   "pr": "pr:396",
    "waits": [],
    "recommended_only": false,
    "thread": "sphere-tiles",
    "thread_title": "Tile layout on the sphere",
-   "title": "311: approve the sphere tilegram design with its recommendations?",
-   "question": "311: approve the sphere tilegram design with its recommendations?",
-   "recommendation": "Yes. Report sphere-tilegram-design.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "The design is implemented as written, after plot_tiling; then sphere_on_auto is turned on. Work starts with Start in the pane.",
-   "on_no": "Say which choice differs.",
+   "title": "Review and merge PR 396: plot_tiling for tile layouts on the sphere",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
    "after": "",
    "blocked": false,
-   "asked": "2026-12-22",
+   "asked": "2026-12-23",
    "link": {
-    "ref": "issue:311",
-    "url": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "label": "#311",
+    "ref": "pr:396",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "label": "#396",
     "state": "open",
-    "ci": ""
+    "ci": "pass"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nDesign: https://bright-fakl.github.io/carto-flow-dev/sphere-tilegram-design/\nLattice type \"sphere\": tiles with center and corners, edges, optional corner_edges; a tile reference is its index. About 2 MB for the largest grid (6012 tiles).\nChoices in this approval:\n1. Add \"sphere\" to format version 1.0, although the specification says a new lattice type needs a new major version; the format is not released.\n2. Store an open list of corners per tile (simpler than a shared vertex table, about 0.5 MB larger at the largest grid).\n3. A grid with tiles missing is valid; carto-flow writes the complete grid.\n4. With projection=\"auto\", widely spread data with a small area that would need more than 6000 tiles falls back to Equal Earth with a warning, instead of raising.\n5. auto switches only when tilegram export and plot_tiling both work.\nUnverified: no prototype of reading a sphere document. The export also needs the grid rotation stored in the result, which it is not today."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #396, plot_tiling on the sphere, open (feat/sphere-plot-tiling into main). Part of #311, which stays open.\nWhat it does: plot_tiling draws every grid tile with the symbols, in the coordinates plot uses (Equal Earth by default, or the projection argument). Fixes the globe views and point input how-tos, which listed supported options as unsupported.\nWhat to check: the figures in report sphere-plot-tiling. They use equal symbol sizes and darker edges; with the default style and a data column as symbol size, most symbols on a world map are tiny. Added since: a globe view example (orthographic projection) in the how-to and report; there, tiles that reach behind the horizon are left out whole, so the edge is ragged (see D-16). 905 symbol tests, doctests, mypy and pre-commit passed locally.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-10",
+   "kind": "task",
+   "rank": 2,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397"
+   },
+   "pr": "pr:397",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review and merge PR 397: plot_tiling projection on flat tile layouts",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:397",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/397",
+    "label": "#397",
+    "state": "open",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #397, plot_tiling projection on flat tile layouts, open (fix/plot-tiling-projection into main). Carries out D-15. No issue.\nWhat it does: tiles are converted the way plot() converts the symbols, for \"auto\", None and a CRS. Also fixes projection=None with reprojected input.\nWhat to check: the before and after figures in report plot-tiling-projection. 909 symbol tests, doctests, mypy and pre-commit passed locally.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nConflicts with PR 396 in _draw_tiling and the CHANGELOG: whichever merges second gets main merged in (no force push).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [],
+ "approved": [
+  {
+   "id": "D-16",
+   "kind": "question",
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-23T02:29:12Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "A follow-up PR after 396, for plot_globe, to_globe_html and plot_tiling.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
+  },
+  {
+   "id": "D-17",
+   "kind": "question",
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Fix the same projection defect in plot_adjacency and plot_displacement?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-23T02:29:24Z",
+   "state": "in-progress",
+   "started_by": "coordinator session (subagent)",
+   "action": "A PR converts all layers the way plot() converts the symbols, with tests and a report page.",
+   "missing": "in progress, not yet recorded as done",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
+  }
+ ],
  "acted": [
   "D-1",
   "D-10",
+  "D-15",
   "D-2",
   "D-3",
   "D-4",
@@ -97,6 +190,26 @@
  ],
  "issues": [
   {
+   "number": 311,
+   "title": "Sphere mode for the tile layouts",
+   "labels": [],
+   "created": "2026-12-16",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/311",
+   "thread": "sphere-tiles",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "component": "symbol-tiles",
+   "state": "in-progress",
+   "pr": 396,
+   "claim": {
+    "state": "in-progress",
+    "by": "reviewer",
+    "since": "2026-12-23T01:48:27Z",
+    "what": ""
+   },
+   "deferred_until": "",
+   "age_days": 7
+  },
+  {
    "number": 328,
    "title": "Voronoi cartogram: regions given as several rows (pieces), with a column naming the region",
    "labels": [],
@@ -125,21 +238,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 73
-  },
-  {
-   "number": 311,
-   "title": "Sphere mode for the tile layouts",
-   "labels": [],
-   "created": "2026-12-16",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/311",
-   "thread": "sphere-tiles",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "component": "symbol-tiles",
-   "state": "tracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 7
   },
   {
    "number": 312,
@@ -437,7 +535,8 @@
    ],
    "component": "symbol-tiles",
    "open": [
-    "D-14"
+    "T-9",
+    "T-10"
    ],
    "stale": false
   },
