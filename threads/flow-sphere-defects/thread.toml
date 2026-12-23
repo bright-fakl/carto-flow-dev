@@ -206,6 +206,21 @@ Checks: 1247 tests passed before two small edits, 77 after; full suite not run; 
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
+[[pending]]
+id = "D-32"
+question = "PR 413: let \"prescale\" on the sphere also grow landmasses up to contact, as in the plane?"
+short = "Yes: shrink-only was there to prevent overlap, which is now checked."
+recommendation = "Yes, in PR 413, with a before/after comparison."
+on_yes = "The PR is changed; if the sphere results get worse, that is reported and the change is not pushed."
+on_no = "The sphere keeps shrink-only pre-scaling."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+"prescale-exact" already scales fully on the sphere and raises on overlap (17 pairs on the world). "prescale" only shrinks there. World today: converged, 1.3 % mean error, no overlap, so the gain may be small; not measured. Sphere results would change.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:408"
+asked = 2026-12-23
+
 [cold]
 done = [
   "Both issues are filed with reproducing code (issue 361 and issue 359); neither has a PR or a recorded decision.",
