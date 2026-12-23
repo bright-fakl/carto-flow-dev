@@ -255,18 +255,12 @@ acted = "2026-12-23T06:43:27Z"
 acted_by = "agent"
 acted_what = "case added to issue 407 and passed to its subagent"
 
-[[pending]]
+[[approvals]]
 id = "T-18"
-task = "Review and merge PR 411: Voronoi landmark on a collapsed region"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:411"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #411, open (fix/voronoi-collapsed-landmark into main). Closes #403.
-What it does: a landmark on a region of zero area goes to its cell's representative point instead of raising; a polygon landmark keeps its size and is clipped to the cell.
-What to check: the figure in report voronoi-collapsed-landmark. A landmark near the point but not on it stays put; a point inside another region gives its landmarks to whichever region comes first.
-Checks: affected tests passed, landmarks and cells on the census states bit-identical; full suite not run.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
+approved = "2026-12-23T06:47:31Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 411: Voronoi landmark on a collapsed region"
+action = "Review and merge PR 411: Voronoi landmark on a collapsed region"
+pr = "pr:411"
+state = "approved"
