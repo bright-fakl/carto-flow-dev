@@ -35,7 +35,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If unanswered: Do nothing until the reviewer answers.
 - If yes: A PR cuts symbols at the map edge, with a test and a report page.
 - If no: It stays, or say whether it should become an issue.
-- Brief (start; full text on the thread page): Found while fixing D-17, reported by the agent and not rechecked: with projection="+proj=eqearth +lon_0=150" on a world result on the sphere, one symbol polygon is about 27,700 km wide. No issue exists.
+- Brief (start; full text on the thread page): Reproduced 2026-12-22 on main: world by population on the sphere, symbols drawn across the whole map with "+proj=eqearth": packing 5 at lon_0=150 and 4 at lon_0=-90; tiles 0 and 1; none in the default view. Orthographic...
 
 ## Threads
 
