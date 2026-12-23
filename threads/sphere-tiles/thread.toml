@@ -221,6 +221,22 @@ Conflicts with PR 396 in _draw_tiling and the CHANGELOG: whichever merges second
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
+[[pending]]
+id = "T-11"
+task = "Review and merge PR 398: projection of all layers in plot_adjacency and plot_displacement"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:398"
+asked = 2026-12-23
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: #398, "fix: draw every layer of plot_adjacency and plot_displacement in the coordinates of projection", open (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-11 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",

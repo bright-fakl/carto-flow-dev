@@ -96,6 +96,54 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #397, plot_tiling projection on flat tile layouts, open (fix/plot-tiling-projection into main). Carries out D-15. No issue.\nWhat it does: tiles are converted the way plot() converts the symbols, for \"auto\", None and a CRS. Also fixes projection=None with reprojected input.\nWhat to check: the before and after figures in report plot-tiling-projection. 909 symbol tests, doctests, mypy and pre-commit passed locally.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nConflicts with PR 396 in _draw_tiling and the CHANGELOG: whichever merges second gets main merged in (no force push).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-11",
+   "kind": "task",
+   "rank": 3,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
+    "398": "https://github.com/bright-fakl/carto-flow/pull/398"
+   },
+   "pr": "pr:398",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review and merge PR 398: projection of all layers in plot_adjacency and plot_displacement",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-23",
+   "link": {
+    "ref": "pr:398",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/398",
+    "label": "#398",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #398, \"fix: draw every layer of plot_adjacency and plot_displacement in the coordinates of projection\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-11 merge\": TODO (merge method, what follows, what not to touch)"
   }
  ],
  "approved": [
@@ -149,13 +197,6 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
-  {
-   "id": "pr:398",
-   "thread": "sphere-tiles",
-   "text": "PR 398 of sphere-tiles has no review task",
-   "fix": "python3 scripts/answer.py --add-task pr:398   (or `ignore = true` on the item in threads/sphere-tiles/thread.toml)",
-   "scope": "decisions"
-  },
   {
    "id": "issue:328",
    "thread": "",
@@ -525,7 +566,8 @@
    "component": "symbol-tiles",
    "open": [
     "T-9",
-    "T-10"
+    "T-10",
+    "T-11"
    ],
    "stale": false
   },
