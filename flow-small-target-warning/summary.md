@@ -44,3 +44,16 @@ The threshold is 1 cell. Below it a region does not necessarily fail; the warnin
 - The check runs after the run, once per ladder, on the grid of the last level that ran.
 - On the sphere the cell is the cell at the equator, as in the existing resolution warning.
 - The existing warning before the run (smallest target below 2.5 cells) also fires on runs that converge. It is unchanged.
+
+## Small inputs on the sphere
+
+Two adjacent squares of weights 1 and 2 in EPSG:3857, default options. Areas over target; the target is that of the smaller region.
+
+| Side | Target in cells | Sphere | Flat (`projection="auto"`) | Warning |
+|---|---|---|---|---|
+| 10 m | 3e-9 | stalled, 1.17 and 0.58 | converged | yes |
+| 1 km | 3e-5 | stalled, 1.50 and 0.75 | converged | yes |
+| 100 km | 0.27 | converged, 1.04 and 0.94 | converged | no |
+| 1000 km | 27 | converged, 1.00 and 1.01 | converged | no |
+
+The grid of the sphere covers the whole globe, so on the sphere the message names a flat projection for a local input. A Voronoi premorph on the sphere shows the same warning.
