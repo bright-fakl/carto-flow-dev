@@ -33,11 +33,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): An agent implements it in one PR, after the open sphere PRs, and corrects the error message.
 - Missing: no action recorded
 
-## Waiting for you (2)
+## Waiting for you (1)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (2 open)
+**flow** (1 open)
 
 ### D-25: 361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#361](https://github.com/bright-fakl/carto-flow/issues/361)
@@ -47,16 +47,11 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If no: Say whether to leave it, only report it, or wait until after 3.0.0.
 - Brief (start; full text on the thread page): Cause: MorphOptions.error_floor (default 1e-3) raises small target areas, in the error and stopping test and in the target of component_scaling="flow". Antarctica stops at the floor, 9.7 times its target, and reads as o... Fix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.
 
-### T-14: Review and merge PR 402: regions collapsed to a point work on the sphere
-- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#402](https://github.com/bright-fakl/carto-flow/pull/402)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #402, regions collapsed to a point on the sphere, open (fix/sphere-collapsed-region into main). Carries out D-13. Closes #359. What it does: flow and Voronoi on the sphere accept a value-0 region collapsed to a point; Voronoi also accepts one with a weight above 0. Results without collapsed regions are identical to main.
-
 ## Threads
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
-- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #402 (ready, CI passing); waiting: T-14, D-25
+- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; waiting: D-25
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open

@@ -45,51 +45,6 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study flow-tiny-weight-study).\nCause: MorphOptions.error_floor (default 1e-3) raises small target areas, in the error and stopping test and in the target of component_scaling=\"flow\". Antarctica stops at the floor, 9.7 times its target, and reads as on target. Flat projections too.\nFix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.\nRisks: results change for data with a target below 4 floors; runs that cannot reach a target now stall and report large errors instead of \"converged\"; four countries set to 0 did not converge with the fix (main converged at the default dt, not at 0.18 or 0.22).\nNot fixed: a region much smaller than a grid cell that is not its own landmass (world without scaling: Antarctica 21x).\nNot verified: multiresolution, quadtree, Voronoi premorph, grid 1024.\nOn hold (reviewer, 2026-12-23): a subagent first compares this rule with 'floor for zero values only' on the counties and earlier floor cases, and adds the floor's history to the study page."
-  },
-  {
-   "id": "T-14",
-   "kind": "task",
-   "rank": 2,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403"
-   },
-   "pr": "pr:402",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Review and merge PR 402: regions collapsed to a point work on the sphere",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "pr:402",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "label": "#402",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #402, regions collapsed to a point on the sphere, open (fix/sphere-collapsed-region into main). Carries out D-13. Closes #359.\nWhat it does: flow and Voronoi on the sphere accept a value-0 region collapsed to a point; Voronoi also accepts one with a weight above 0. Results without collapsed regions are identical to main.\nWhat to check: the figure in report sphere-collapsed-region, and these differences from flat: a weight-0 Voronoi point stays at the region's position on the sphere (flat moves it, as for every weight-0 region); a weighted point can trigger the sphere warning that land must change hands, and more than 90 degrees from all land its cell stays empty.\nChecks: 1367 affected tests, mypy, pre-commit passed. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [
@@ -179,6 +134,7 @@
   "T-11",
   "T-12",
   "T-13",
+  "T-14",
   "T-2",
   "T-3",
   "T-4",
@@ -190,6 +146,7 @@
  ],
  "acted_text": {
   "T-1": "PR 382 merged",
+  "T-14": "PR 402 merged",
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
   "T-8": "PR 395 merged",
@@ -242,26 +199,6 @@
    },
    "deferred_until": "",
    "age_days": 7
-  },
-  {
-   "number": 359,
-   "title": "Flow and Voronoi cartograms fail on the sphere for a region collapsed to a point",
-   "labels": [],
-   "created": "2026-12-20",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/359",
-   "thread": "flow-sphere-defects",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "component": "flow",
-   "state": "in-progress",
-   "pr": 402,
-   "claim": {
-    "state": "in-progress",
-    "by": "reviewer",
-    "since": "2026-12-23T04:04:37Z",
-    "what": ""
-   },
-   "deferred_until": "",
-   "age_days": 2
   },
   {
    "number": 361,
@@ -565,7 +502,6 @@
    ],
    "component": "flow",
    "open": [
-    "T-14",
     "D-25"
    ],
    "stale": false
