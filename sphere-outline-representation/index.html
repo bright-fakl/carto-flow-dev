@@ -1,0 +1,209 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One pole-free representation of region outlines on the sphere (issue 417)</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>One pole-free representation of region outlines on the sphere (issue 417)</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-hole-poles/index.html">Folded rings around a pole ended sphere flow cartograms</a> <span class="meta">(pr)</span><br><a href="../sphere-equal-vertices/index.html">&quot;Equal vertex sets of sphere flow cartogram states (issue 410)&quot;</a> <span class="meta">(study)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/417">#417</a></dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+</dl>
+<p class="desc">Inventory of the special cases for the poles and longitude 180, what unit vectors with a tracked inside would and would not fix, the edge definition, costs, and a staged path. No implementation.</p>
+<h2>Result</h2>
+<ul><li>The flow cartogram&#x27;s stored state is already nearly pole-free. A ring holds its boundary only, without edges along a pole or longitude 180, and vertices move as unit vectors. Storing unit vectors instead of (longitude, sin latitude) changes little.</li><li>The defects come mostly from <strong>leaving</strong> that state: results, animations and the next step of a workflow get closed plane polygons, and the next step parses them back.</li><li>With edges straight on the grid, unit vectors alone are <strong>not</strong> pole-free. An edge jumps to the other side of the pole when its longitude difference passes 180 degrees. Only great-circle edges remove this.</li><li>Recommendation: do not convert the representation now. Make the ring state the only internal form and flatten only at output, fix the two local defects, and decide unit vectors with great-circle edges together with the grid study (issue 418).</li></ul>
+<p>Measured on main at <code>e3e7cad</code>, bundled world data (176 countries, 289 rings, 13,873 boundary vertices), <code>projection=&quot;sphere&quot;</code>, <code>pop_est</code>, unless stated. Scripts are in <code>scripts/</code>.</p>
+<pre><code>options = MorphOptions(show_progress=False)
+morph = create_flow_cartogram(world, &quot;pop_est&quot;, options=options, projection=&quot;sphere&quot;)</code></pre>
+<h2>Inventory of special cases</h2>
+<p>Line counts are whole functions; some also do other work. Total about 1,000 lines.</p>
+<table>
+<tr><th>Group</th><th>File: functions</th><th>What it does</th><th>Lines</th></tr>
+<tr><td>Closing rings into plane polygons</td><td><code>flow_cartogram/sphere_rings.py</code>: <code>_emit</code>, <code>_blocked</code>, <code>_closed</code>, <code>_free_meridian</code>, <code>_with_holes_around_pole</code>, <code>_is_band</code></td><td>Adds the edges along a pole line, chooses where they start, turns a region around both poles into a band with a hole</td><td>167</td></tr>
+<tr><td>Continuity of x and inside</td><td><code>sphere_rings.py</code>: <code>_wrap</code>, <code>_step</code>, <code>_chain</code>, <code>_turns</code>, <code>_closing_x</code>, <code>_same_turn</code>, <code>_ring_areas</code>, <code>coords</code> setter</td><td>Keeps x continuous along a ring, counts turns around the earth, picks the closure pole, counts whole spheres</td><td>106</td></tr>
+<tr><td>Reading polygons into rings</td><td><code>sphere_rings.py</code>: <code>_clean</code>, <code>_clean_indices</code></td><td>Removes pole runs and antimeridian cuts, restarts rings around a pole at the vertex nearest to it</td><td>70</td></tr>
+<tr><td>Plane in and out</td><td><code>geo_utils/plane.py</code>: <code>to_plane</code>, <code>from_plane</code>, <code>_check_rings</code></td><td>Longitude and latitude to the plane and back</td><td>70</td></tr>
+<tr><td>Longitude and latitude output</td><td><code>geo_utils/sphere.py</code>: <code>_convert</code>, <code>_convert_polygon</code>, <code>_lonlat_ring</code>, <code>_ring</code>, <code>_wrap</code>, <code>_gap</code>, <code>_join</code>, <code>wrap_longitudes</code></td><td>Vertex on a pole, closure around a pole, cut at longitude 180</td><td>183</td></tr>
+<tr><td>Landmarks</td><td><code>flow_cartogram/sphere_landmarks.py</code></td><td>The same for landmark lines and polygons</td><td>77</td></tr>
+<tr><td>Neighbors across longitude 180</td><td><code>geo_utils/components.py</code>, <code>symbol_cartogram/layouts/_sphere.py</code> (<code>seam_shifted</code>, <code>_with_seam_neighbors</code>), <code>layouts/tiles/_on_sphere.py</code></td><td>Tests copies of the regions shifted by one turn</td><td>103</td></tr>
+<tr><td>Plot and animation cuts</td><td><code>geo_utils/view.py</code>, <code>globe.py</code>, <code>symbol_cartogram/visualization.py</code></td><td>Cuts at the edge of a view, horizon, antipode, interpolation across 180</td><td>246</td></tr>
+</table>
+<p>By method:</p>
+<ul><li><strong>Flow</strong> holds rings in the plane and uses the first six groups. Pull request 416 (open) adds a second pole choice for folded rings.</li><li><strong>Voronoi</strong> computes with unit vectors and great circles already. Its special cases are input wrapping and output (cell outlines through a pole, about 40 lines in <code>_sphere_kernels.py</code>).</li><li><strong>Tile and symbol layouts</strong> place with unit vectors. Their cases are the output conversion and the neighbor tests across longitude 180.</li><li><strong>Plotting and animation</strong> work on the flattened result.</li></ul>
+<h2>Defects</h2>
+<table>
+<tr><th>Defect</th><th>Source</th><th>Would the proposed representation prevent it?</th></tr>
+<tr><td>Folded ring over a pole read as around both poles; run lost</td><td>issue 406, pull request 416</td><td>Yes, but tracking the area by continuity is enough, without unit vectors (prototype below)</td></tr>
+<tr><td>Long runs still raise after 416</td><td>issue 406</td><td><strong>No.</strong> The states are diverged; see below</td></tr>
+<tr><td>A part a few meters across read back as the whole globe</td><td>report sphere-hole-poles</td><td>Not by itself. A rounding error in the sign of the area; see below</td></tr>
+<tr><td>Animation raises: a ring stops going around a pole and loses its three closure vertices</td><td>issues 274 and 410</td><td>Yes, if the animation interpolates rings and closes each frame. Today&#x27;s ring state already allows that</td></tr>
+<tr><td>Ring start moves between chained morphs; wrong frames, no error</td><td>issue 410</td><td>Yes, if the state is carried. It comes from parsing polygons back, not from the coordinates</td></tr>
+<tr><td>Returned geometries have different vertex counts</td><td>issue 410</td><td><strong>No.</strong> It comes from adding vertices by edge length at output</td></tr>
+<tr><td>Vertices could not pass a pole; regions from pole to pole stayed pinned</td><td>pull request 265</td><td>Already fixed</td></tr>
+<tr><td>Vertex on a pole converted to the wrong longitudes</td><td>issue 357, pull request 368</td><td><strong>No.</strong> It is in the conversion from a user&#x27;s projection</td></tr>
+<tr><td>Hole around a pole lost by <code>to_lonlat(split=False)</code>; shared borders split differently</td><td>pull request 301</td><td><strong>No.</strong> Output code</td></tr>
+<tr><td>Longitudes 0 to 360 in the Voronoi cartogram</td><td>pull request 305</td><td><strong>No.</strong> Input polygons still have to be read</td></tr>
+<tr><td>Animation frames off the map, interpolation across 180, antipode of a view</td><td>pull request 404</td><td>Interpolation across 180: yes. View cuts and antipode: <strong>no</strong></td></tr>
+<tr><td>Regions collapsed to a point rejected</td><td>issue 359</td><td><strong>No.</strong> Not a pole problem</td></tr>
+<tr><td>Thin hole collapsed by rounding at the cut</td><td>CHANGELOG</td><td><strong>No.</strong> Output code</td></tr>
+</table>
+<h2>Proposed representation</h2>
+<p>A region is a set of rings of unit vectors, without closure edges, with the region on the left of each ring. &quot;Inside&quot; needs one more number per ring: a closed curve on a sphere has two sides, and the signed area from the vertices is known only up to a whole sphere (4π).</p>
+<ul><li><strong>Definition.</strong> area = (area from the vertices, modulo 4π) + 4π k. The integer k is chosen once from the input and then follows the area by continuity. This is what <code>SphereRings.whole</code> does today.</li><li><strong>Area without closure.</strong> <code>sum((1 - (z_a + z_b) / 2) * wrapped dlon) mod 4π</code> needs no pole edges, turn count or pole choice. It agrees with the current areas on all rings to 4e-7 km². So the closure is needed to rasterize and to build polygons, not for areas.</li><li><strong>Deformation.</strong> It is correct while the true area of a ring changes by less than half a sphere per step.</li><li><strong>Folding.</strong> A self-intersecting ring has a winding number per point, fixed up to a constant by the same k. The area stays defined, but the flattened polygon is invalid, as in the plane.</li><li><strong>Input.</strong> Longitude and latitude polygons carry no k. It must still be guessed from the orientation and the cuts, so the reader (<code>_clean</code>, <code>_check_rings</code>, <code>wrap_longitudes</code>) stays.</li><li><strong>Precision.</strong> Stored as sin latitude, positions within about 10 cm of a pole are not resolved, and input within about 9 m is put on the pole. Unit vectors remove this. No reported defect comes from it.</li></ul>
+<h3>Prototype: tracked area</h3>
+<p>The pole choice was replaced by &quot;take the area nearest to the last one, never raise&quot;.</p>
+<table>
+<tr><th>Case</th><th>current code</th><th>tracked area</th></tr>
+<tr><td>Default run, world GDP, grid 64</td><td>returns</td><td>identical geometries</td></tr>
+<tr><td>Four 10-degree blocks at 65-75 N, weights 1, 1e5, 1, 1, grid 32</td><td>raises</td><td>returns, same areas as pull request 416</td></tr>
+<tr><td>Issue 406, grid 64, <code>component_scaling=&quot;flow&quot;</code>, 3500 iterations</td><td>raises</td><td>&quot;completes&quot; with mean error 2140 %</td></tr>
+<tr><td>Issue 406, grid 64, no component scaling</td><td>raises</td><td>&quot;completes&quot; with mean error 890 %</td></tr>
+</table>
+<p>In the last two rows (run on the branch of pull request 416), ring areas leave the range 0 to 4π from iteration 1412 and 1698 on, rings count up to 5 whole spheres, and the returned state is useless. A representation that never raises hides the divergence; it does not solve it. Ending such a run with its best iterate (option A of the report sphere-hole-poles) is still needed.</p>
+<h3>Prototype: tiny part read as the whole globe</h3>
+<p>Three points a few meters apart at 84.8 S:</p>
+<table>
+<tr><th>Signed area of the ring, oriented counterclockwise</th><th>m²</th></tr>
+<tr><td>current formula (sums <code>y * dx</code> with y near the radius of the earth)</td><td>-0.0059 (wrong sign)</td></tr>
+<tr><td>the same formula with the first vertex&#x27;s y subtracted</td><td>+0.0000088</td></tr>
+<tr><td>unit vectors</td><td>+0.0000088</td></tr>
+</table>
+<p>The negative sign makes the reader set k = 1, the whole earth. Subtracting a reference value fixes this case without a new representation. A ring of zero area also needs a tolerance, so that only a clearly negative area means &quot;everything but&quot;.</p>
+<h3>Prototype: polygons parsed back</h3>
+<p>Rings read, written as polygons and read again, without any movement:</p>
+<table>
+<tr><th>State, route</th><th>vertices</th><th>rings</th><th>rings with another first vertex</th></tr>
+<tr><td>input, plane polygons</td><td>13,873 → 13,873</td><td>289 → 289</td><td>1</td></tr>
+<tr><td>input, longitude and latitude</td><td>13,873 → 43,583</td><td>289 → 289</td><td>10</td></tr>
+<tr><td>morphed, plane polygons</td><td>13,873 → 13,875</td><td>289 → 290</td><td>not comparable</td></tr>
+<tr><td>morphed, longitude and latitude</td><td>13,873 → 43,850</td><td>289 → 286</td><td>not comparable</td></tr>
+</table>
+<h2>Edge definition</h2>
+<p>Three definitions are in use in the flow cartogram today:</p>
+<table>
+<tr><th>Where</th><th>An edge is</th></tr>
+<tr><td>areas and output (<code>_ring_areas</code>, <code>from_plane</code>)</td><td>straight in (longitude, sin latitude)</td></tr>
+<tr><td>density rasterization on the grid</td><td>straight in (longitude, latitude)</td></tr>
+<tr><td>centers of landmasses (<code>unit_vectors</code>), Voronoi, tiles</td><td>a great circle</td></tr>
+</table>
+<p>The differences are small except near a pole:</p>
+<table>
+<tr><th>Difference from straight in (longitude, sin latitude)</th><th>input</th><th>after the morph</th></tr>
+<tr><td>Edge length, median / maximum</td><td>54 / 111 km</td><td>44 / 856 km</td></tr>
+<tr><td>Midpoint, great circle: 99th percentile / maximum</td><td>0.30 / 1.1 km</td><td>1.3 / 6.2 km</td></tr>
+<tr><td>Midpoint, straight in latitude: 99th percentile / maximum</td><td>0.26 / 1.0 km</td><td>0.97 / 4.8 km</td></tr>
+<tr><td>Country area, great circle: median / 95th percentile / maximum</td><td>0.003 / 0.04 / 0.11 %</td><td>0.013 / 0.21 / 5.5 % (Antarctica)</td></tr>
+<tr><td>Country area, straight in latitude: median / 95th percentile / maximum</td><td>0.001 / 0.01 / 0.04 %</td><td>0.003 / 0.04 / 0.44 % (Antarctica)</td></tr>
+</table>
+<p>These compare the same vertices under different edges. A morph with great-circle edges was not run. A grid cell at the default resolution is 156 km, so rasterizing great-circle edges as straight ones is accurate enough except within a few degrees of a pole.</p>
+<p>Near a pole the choice is not a small difference. The first ring below has its second vertex moved from longitude 170 to 190. The straight edge flips to the other side of the pole and the area jumps by about 1 million km²; the great-circle edge moves continuously.</p>
+<div class="figure">
+<img src="pole_edge.png" alt="A three-vertex ring near the South Pole with straight and great-circle edges, and its area against the longitude of the second vertex">
+<p class="caption">A three-vertex ring near the South Pole with straight and great-circle edges, and its area against the longitude of the second vertex</p>
+</div>
+<table>
+<tr><th></th><th>Straight on the grid (now)</th><th>Great circle</th></tr>
+<tr><td>Continuous across a pole</td><td>no</td><td>yes (undefined only for opposite endpoints)</td></tr>
+<tr><td>Results</td><td>unchanged</td><td>areas change as above; morph trajectories change</td></tr>
+<tr><td>Flattening for the grid and output</td><td>exact</td><td>add vertices along edges, or accept the error above</td></tr>
+<tr><td>Area kernel, 300 iterations</td><td>19 ms</td><td>72 ms</td></tr>
+<tr><td>Fit with a cubed-sphere or icosahedral grid</td><td>edges are not straight on the faces</td><td>straight on the faces in gnomonic coordinates</td></tr>
+</table>
+<h2>Effort, results, run time</h2>
+<p>Estimates from reading the code, not measured by implementation.</p>
+<table>
+<tr><th></th><th>Unit vectors now, longitude-latitude grid</th><th>Ring state as the only internal form</th></tr>
+<tr><td>Removed</td><td>about 100 to 150 lines (turn counting, continuous x, pole choice)</td><td>the parsing of own output between steps; a few dozen lines</td></tr>
+<tr><td>Added</td><td>about 200 to 300 (area kernel, moves, landmarks, prescaling, edge subdivision, tests)</td><td>about 200 to 300 (state in history and results, animation flattening, saving)</td></tr>
+<tr><td>Stays</td><td>closure for the grid and output, input cleaning, output conversion</td><td>all flattening code, in one place</td></tr>
+<tr><td>Results</td><td>rounding only with straight edges; as the table above with great circles</td><td>single morphs unchanged; chained morphs change slightly</td></tr>
+<tr><td>Run time</td><td>area kernel +0.05 s on a 0.6 s run of 300 iterations (about 9 %) with great circles</td><td>unchanged</td></tr>
+</table>
+<p>A larger reduction (about 250 lines: <code>_emit</code>, <code>_blocked</code>, <code>_closed</code>, <code>_free_meridian</code>, <code>_with_holes_around_pole</code>) needs a grid without a longitude-latitude seam, or a rasterizer that accepts rings around a pole. Unit vectors do not give it. The closure itself is under 1 % of the run time.</p>
+<h2>Migration path</h2>
+<ol><li><strong>Local fixes, no design choice.</strong> Area of tiny rings (subtract a reference value, add a tolerance). Keep the first vertex of each ring (report sphere-equal-vertices). Decide what a diverged run returns.</li><li><strong>Ring state carried, not re-read.</strong> Sphere results and their history keep the rings (vertices, offsets, exterior flags, whole spheres). Workflow steps take them over. Polygons are built when asked for. <code>to_plane</code> then only reads user input.</li><li><strong>Animation on rings.</strong> Interpolate ring vertices and flatten each frame. This settles the closure part of issue 410.</li><li><strong>With the grid decision (issue 418).</strong> If a cubed-sphere or icosahedral grid is adopted: unit vectors and great-circle edges, flattened per face, and the pole closure leaves the flow cartogram. Stage 2 makes this a change of one module&#x27;s inside. If the longitude-latitude grid stays, convert to unit vectors only if a defect needs it.</li></ol>
+<h2>Recommendation</h2>
+<p>Do stages 1 to 3 and defer the conversion to stage 4. &quot;One representation, flattened only for the grid, output and plots&quot; is the principled part of the proposal, and it holds with the current coordinates. Unit vectors pay off with great-circle edges, and great-circle edges pay off most on a grid where they are straight.</p>
+<p>The argument for converting now: straight edges are a real singularity at the poles that stages 1 to 3 keep. It was not found to cause any reported defect, and it needs edges that span nearly 180 degrees of longitude.</p>
+<h2>Not covered</h2>
+<ul><li>No morph with great-circle edges or unit-vector storage was run; effects on convergence are unknown.</li><li>Voronoi, tile and symbol code was inventoried, not prototyped.</li><li>The inventory of defects comes from issues, pull requests and the CHANGELOG; defects found and fixed without any of these are missing.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
