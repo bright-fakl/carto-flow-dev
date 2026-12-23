@@ -1,0 +1,261 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The new map model with today&#x27;s grid solver</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>The new map model with today&#x27;s grid solver</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-clean-slate-design/index.html">carto-flow from scratch, one design for the plane and the sphere</a> <span class="meta">(proposal)</span><br><a href="../sphere-map-model-design/index.html">&quot;One map model for plane and sphere: what partial and full adoption take&quot;</a> <span class="meta">(proposal)</span><br><a href="../sphere-outline-representation/index.html">One pole-free representation of region outlines on the sphere (issue 417)</a> <span class="meta">(exploration)</span><br><a href="../sphere-equal-vertices/index.html">&quot;Equal vertex sets of sphere flow cartogram states (issue 410)&quot;</a> <span class="meta">(study)</span><br><a href="../sphere-grid-study/index.html">A cubed-sphere or icosahedral grid for flow cartograms on the sphere (issue 418)</a> <span class="meta">(exploration)</span></dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+<dt>Inputs</dt><dd>bundled world countries, US states and US counties; prototype code only, the library is unchanged</dd>
+</dl>
+<p class="desc">Points and borders on plane and sphere as the state of the flow cartogram, with the existing grids and solvers. Prototype measured against the library for areas, speed, crossings, repair, poles and saving, with stages for adoption and the relation to 3.0.0.</p>
+<h2>Overview</h2>
+<p><strong>The combination works, and for the flow cartogram it is worth having.</strong> The map is stored as points and borders, as in the <a href="../sphere-clean-slate-design/">clean-slate design</a>. The grid, the solver and the step rules stay those of the library.</p>
+<ul><li><strong>Same cartograms as today.</strong> On US states and counties, the same number of steps and the same errors. On the world, nearly the same.</li><li><strong>Crossings can be repaired on the globe too</strong>, which the library cannot do today. In 24 of 25 test runs with repair, none were left. The exception has 4 crossings that landmass scaling makes before the flow starts.</li><li><strong>Pole and longitude-180 handling shrinks to one function</strong> when the borders are put on the grid, plus reading and viewing.</li><li><strong>All states have the same points</strong>, and saving is lossless.</li><li><strong>Speed:</strong> about half of today&#x27;s run time for small maps, 15 to 25 % less for the counties.</li><li><strong>It does not make areas more accurate.</strong> That limit comes from the grid cells and stays.</li></ul>
+<div class="figure">
+<img src="maps.png" alt="World input, library today, and the map model with the same solver">
+<p class="caption">World input, library today, and the map model with the same solver</p>
+</div>
+<p>*World without Antarctica by population, grid of 512 cells. The two results look the same, which is the intention.*</p>
+<p><strong>Recommendation:</strong> adopt it for the flow cartogram, in stages. The first stages add to today&#x27;s code and fit 3.0.0. Do not rewrite the other cartogram types for it. Details under &quot;Adoption&quot;.</p>
+<h2>How it works</h2>
+<pre><code>points on the plane or the globe, borders between them
+   |  1. density of each region = value / area
+   |  2. put the borders on the grid            &lt;- the only step that knows poles and longitude 180
+   v
+grid --- 3. solver of today (FFT; on the sphere FFT + one system per wave) ---&gt; velocity on the grid
+                                                                                 |
+points move  &lt;--- 5. add the step, put back on the globe &lt;--- 4. look up at each point</code></pre>
+<table>
+<tr><th>Step</th><th>Plane</th><th>Sphere</th></tr>
+<tr><td>Point</td><td>(x, y)</td><td>unit vector (x, y, z)</td></tr>
+<tr><td>Area of a region</td><td>sum over its edges</td><td>the same with spherical triangles</td></tr>
+<tr><td>Grid</td><td>today&#x27;s, with margin</td><td>today&#x27;s longitude and latitude cells</td></tr>
+<tr><td>Solver</td><td>today&#x27;s</td><td>today&#x27;s</td></tr>
+<tr><td>Velocity lookup</td><td>today&#x27;s, between 4 cells</td><td>today&#x27;s; near a pole it uses the cells on the other side. Returns a direction in space</td></tr>
+<tr><td>Move</td><td>add</td><td>add, then scale back to the globe</td></tr>
+</table>
+<h3>Putting borders on the grid without closing them</h3>
+<p>Today each region is made into a closed flat outline and then filled into the grid. Around a pole that needs extra edges along the pole line, a choice of where they start, and a separate case for regions around both poles.</p>
+<p>The model needs none of this. Go up a column of the grid from the south. Each time a border is crossed, the density changes by the difference between its two sides. So the grid is filled from the borders alone, in any order.</p>
+<ul><li><strong>Longitude 180:</strong> the column number wraps around. Nothing else.</li><li><strong>A region that contains a pole</strong> has no special treatment. Which density applies at the south pole is not even needed: it shifts the whole grid by a constant, and the solver removes the average.</li><li><strong>A point exactly on a pole</strong> has no longitude. It is given longitude 0, and its edges run along the pole to the longitude of their other end.</li></ul>
+<p>Checked with 200 turned worlds, among them a border point exactly on the north or south pole and a border running over the pole: the covered area agrees with the exact land area to 0.015 %, and no cell is below 0 or above 1.</p>
+<p><strong>What stays elsewhere:</strong> the lookup next to a pole (in today&#x27;s code already), reading files, and drawing or exporting. A border on the globe still has two sides, so a region needs its area to be known up to a whole globe. The prototype takes the value between zero and a whole globe. A region that shrinks away and turns inside out could then be read as the whole globe; following the area from step to step, as today, prevents this and must be kept.</p>
+<h3>What an edge means</h3>
+<p>The model says: the shortest path. The library today draws edges straight in longitude and latitude on the grid, and measures areas with edges straight in the equal-area plane. For short edges this makes no difference. For long ones it does:</p>
+<div class="figure">
+<img src="edge.png" alt="A triangle around the pole: shortest paths and straight in longitude and latitude">
+<p class="caption">A triangle around the pole: shortest paths and straight in longitude and latitude</p>
+</div>
+<table>
+<tr><th>Shape (own points only)</th><th>covered area, straight in lon/lat</th><th>shortest paths</th></tr>
+<tr><td>triangle around the pole, corners at 60° N</td><td>+118 %</td><td>+0.1 %</td></tr>
+<tr><td>edge running exactly over the pole</td><td>−43 %</td><td>+0.1 %</td></tr>
+<tr><td>corner on the south pole</td><td>+17 %</td><td>+0.04 %</td></tr>
+<tr><td>square of 40° × 20°</td><td>+3 %</td><td>0.00 %</td></tr>
+<tr><td>square of 2° × 2°</td><td>+0.04 %</td><td>+0.04 %</td></tr>
+</table>
+<p><strong>So a straight edge on the grid would reopen a pole defect, and it is not needed.</strong> The latitude of a shortest path at a given longitude has a simple formula. The grid step evaluates it at every column. The cost is small, because most edges lie within one column.</p>
+<p>Honest limit: this makes the density right for the shape as defined. It does not make flow results better on ordinary data. With the world simplified to 1° or 3°, 168 to 171 of 175 regions ended within 10 % with shortest paths, and 169 to 172 with straight edges.</p>
+<h3>Which grid for the sphere</h3>
+<p>The longitude and latitude grid of today. The <a href="../sphere-grid-study/">grid study</a> found no better one, and the pole problems came from closing outlines, not from the grid. With this model a different grid would need only a new version of step 2 and of the lookup.</p>
+<h2>Measurements</h2>
+<p>The prototype repeats the library&#x27;s loop: same grids, solvers, step sizes, stopping and stall rules, and error definition. Default options. Times include reading the data, measured on the second run. Crossings are pairs of crossing edges, counted the same way for both on the points each returns. On the sphere the library adds points at output, which hides some crossings; the count on its own points is in brackets.</p>
+<table>
+<tr><th>Data</th><th>Grid</th><th>Method</th><th>time</th><th>steps, status</th><th>average / largest error</th><th>crossings</th></tr>
+<tr><td>US states, plane</td><td>256</td><td>library</td><td>0.23 s</td><td>112, converged</td><td>0.20 / 0.8 %</td><td>0</td></tr>
+<tr><td></td><td></td><td>model</td><td><strong>0.10 s</strong></td><td>112, converged</td><td>0.20 / 0.8 %</td><td>0</td></tr>
+<tr><td>US states, sphere</td><td>1024</td><td>library</td><td>1.10 s</td><td>101, converged</td><td>0.58 / 6.4 %</td><td>0</td></tr>
+<tr><td></td><td></td><td>model</td><td><strong>0.55 s</strong></td><td>101, converged</td><td>0.58 / 6.4 %</td><td>0</td></tr>
+<tr><td>world, 175 countries</td><td>256</td><td>library</td><td>0.87 s</td><td>500, not converged</td><td>3.6 / 977 %</td><td>0 (1)</td></tr>
+<tr><td></td><td></td><td>model</td><td><strong>0.48 s</strong></td><td>500, not converged</td><td>3.6 / 979 %</td><td>1</td></tr>
+<tr><td></td><td>512</td><td>library</td><td>1.08 s</td><td>500, not converged</td><td>2.1 / 314 %</td><td>6 (13)</td></tr>
+<tr><td></td><td></td><td>model</td><td><strong>0.73 s</strong></td><td>500, not converged</td><td>2.1 / 312 %</td><td>13</td></tr>
+<tr><td>world, all 177</td><td>256</td><td>library</td><td>0.93 s</td><td>500, not converged</td><td>7.6 / 17,700 %</td><td>2 (62)</td></tr>
+<tr><td></td><td></td><td>model</td><td><strong>0.54 s</strong></td><td>500, not converged</td><td>7.6 / 17,700 %</td><td>57</td></tr>
+<tr><td></td><td>512</td><td>library</td><td>1.11 s</td><td>500, not converged</td><td>5.8 / 5,700 %</td><td>4 (85)</td></tr>
+<tr><td></td><td></td><td>model</td><td><strong>0.64 s</strong></td><td>420, stalled</td><td>7.0 / 9,500 %</td><td>54</td></tr>
+<tr><td>US counties, plane</td><td>1024</td><td>library</td><td>5.2 s</td><td>500, not converged</td><td>28 / 4,500 %</td><td>21</td></tr>
+<tr><td></td><td></td><td>model</td><td><strong>3.9 s</strong></td><td>500, not converged</td><td>28 / 4,500 %</td><td>21</td></tr>
+<tr><td></td><td>2048</td><td>library</td><td>14.1 s</td><td>500, not converged</td><td>180 / 33,000 %</td><td>17</td></tr>
+<tr><td></td><td></td><td>model</td><td><strong>12.1 s</strong></td><td>500, not converged</td><td>180 / 33,000 %</td><td>17</td></tr>
+</table>
+<ul><li><strong>Why it is faster:</strong> neighbors share points, so there are fewer to move, and moving in space needs fewer conversions than moving in the equal-area plane and back. The solver takes the same time.</li><li><strong>The one visible difference</strong> is the world with Antarctica at grid 512. Antarctica shrinks to a sliver smaller than a cell; small differences then decide whether the stall rule stops the run. Without the stop (repair run below) the average error is 6.0 %.</li></ul>
+<h3>Crossings and repair</h3>
+<p>Repair works like <code>validity=&quot;repair-crossings&quot;</code>. Each time the velocity is renewed, crossing edges get a point in the middle of the input edge, and this point is replayed through all earlier steps. The code is the same for both surfaces.</p>
+<table>
+<tr><th>Data</th><th>Grid</th><th>before</th><th>after repair</th><th>points added</th><th>time with repair</th><th>library with repair</th></tr>
+<tr><td>US states</td><td>256</td><td>0</td><td><strong>0</strong></td><td>0</td><td>0.30 s</td><td>0 crossings</td></tr>
+<tr><td>world, 175</td><td>256</td><td>1</td><td><strong>0</strong></td><td>4</td><td>1.1 s</td><td>not supported on the sphere</td></tr>
+<tr><td>world, 175</td><td>512</td><td>13</td><td><strong>0</strong></td><td>23</td><td>1.5 s</td><td>not supported on the sphere</td></tr>
+<tr><td>world, all 177</td><td>256</td><td>57</td><td><strong>0</strong></td><td>95</td><td>1.6 s</td><td>not supported on the sphere</td></tr>
+<tr><td>world, all 177</td><td>512</td><td>54</td><td><strong>0</strong></td><td>232</td><td>1.9 s</td><td>not supported on the sphere</td></tr>
+<tr><td>world simplified to 1° (1,786 points)</td><td>256</td><td>25</td><td><strong>0</strong></td><td>74</td><td></td><td>not supported on the sphere</td></tr>
+<tr><td>world simplified to 3° (865 points)</td><td>256</td><td>35</td><td><strong>0</strong></td><td>80</td><td></td><td>not supported on the sphere</td></tr>
+<tr><td>US counties</td><td>1024</td><td>21</td><td><strong>0</strong></td><td>40</td><td>8.8 s</td><td>0 crossings, 11.0 s</td></tr>
+<tr><td>US counties</td><td>2048</td><td>17</td><td><strong>0</strong></td><td>37</td><td>18.7 s</td><td>not measured</td></tr>
+</table>
+<p>This meets the criterion set for the flow without a grid (no worse than today, repairable during the run), which that method did not meet. The difference: the grid gives neighboring points a smooth velocity, so more points help. On the grid, crossings come only from straight pieces between points that lie too far apart.</p>
+<h3>Poles and longitude 180</h3>
+<p>The world was turned so that a pole falls on a chosen place, computed on grid 256, and turned back.</p>
+<table>
+<tr><th>Pole at</th><th>model: average / largest error, crossings, after repair</th><th>library</th></tr>
+<tr><td>unturned</td><td>3.6 / 980 %, 1, 0</td><td>3.6 / 980 %, 0</td></tr>
+<tr><td>inside China</td><td>2.0 / 490 %, 2, 0</td><td>2.0 / 490 %, 6</td></tr>
+<tr><td>inside Germany</td><td>3.7 / 1,180 %, 0, 0</td><td>3.7 / 1,180 %, 0</td></tr>
+<tr><td>exactly on a border point</td><td>3.8 / 1,290 %, 2, 0</td><td>3.8 / 1,290 %, 6</td></tr>
+<tr><td>on the middle of a border</td><td>3.4 / 460 %, 2, 0</td><td>2.5 / 460 %, 6</td></tr>
+<tr><td>in Kansas</td><td>4.3 / 1,250 %, 0, 0</td><td>4.3 / 1,250 %, 0</td></tr>
+<tr><td>near the coast of Portugal</td><td>3.8 / 1,330 %, 0, 0</td><td>3.8 / 1,330 %, 0</td></tr>
+</table>
+<ul><li><strong>The library handles these cases too.</strong> Its pole defects appear with coarse outlines and with regions that shrink to slivers: with the world simplified to 1° and the pole in China it stops with an error (&quot;a hole has come to enclose both poles&quot;). The model completes that run: 170 of 175 regions within 10 %, 27 crossings, 0 after repair.</li><li><strong>Turning the globe still changes the result</strong>, by a median of 26 to 52 km and at most 250 km, because the cells lie elsewhere. The flow without a grid did not have this (median 1 to 4 km). A model cannot remove it.</li></ul>
+<h3>Points, saving, files</h3>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>All states have the same points, also after repair</td><td>yes: states 23,625 in all 13 recorded states; world with Antarctica 10,459 in all 51</td></tr>
+<tr><td>Replaying the recorded steps gives the result</td><td>bit for bit</td></tr>
+<tr><td>Frame halfway between input and result</td><td>0 crossings (states, and world after repair)</td></tr>
+<tr><td>Save and load</td><td>bit for bit; 1.1 MB for the world with input and result, a few milliseconds</td></tr>
+<tr><td>The library&#x27;s save and load (JSON), world on the sphere</td><td>coordinates not bit for bit equal; 2.5 MB</td></tr>
+<tr><td>Through a GeoPackage in longitude and latitude</td><td>areas within 0.5 % (worst region), 14 points more, from the cuts</td></tr>
+<tr><td>Library: points in input, state, output, state of a second step</td><td>13,160, 13,160, <strong>42,239</strong>, 42,216</td></tr>
+</table>
+<p>In the last row the output adds points by edge length, so a second step starts with three times as many. In the model the second step starts from the state.</p>
+<h3>Options</h3>
+<table>
+<tr><th>Option</th><th>With the model</th><th>Tested</th></tr>
+<tr><td><code>Dx</code>/<code>Dy</code>, tensors, velocity <code>Smooth</code></td><td>unchanged; they work on the grid</td><td>same largest errors (9.9, 9.5, 7.0 %) and 0 crossings, as the library</td></tr>
+<tr><td><code>BoundaryDecay</code></td><td>unchanged</td><td>1,228 crossings, library 1,071. <strong>Repair removes all</strong>, with 2,898 points</td></tr>
+<tr><td><code>BoundaryNormalDecay</code></td><td>unchanged</td><td>725, library 803. Repair removes all, with 2,232 points</td></tr>
+<tr><td><code>DensityBorderExtension</code>, custom density modulators</td><td>unchanged; the mask of land cells comes from the same grid step</td><td>largest error 7.5 %, library 4.5 %: the prototype&#x27;s mask treats border cells differently</td></tr>
+<tr><td><code>&quot;prescale&quot;</code></td><td>works before the flow</td><td>converged; 4 crossings left, made by the scaling itself. Library: 12</td></tr>
+<tr><td><code>&quot;flow&quot;</code> (landmass scaling)</td><td>should work: it needs the region of each cell and the coast, both available from the borders</td><td><strong>not tested</strong></td></tr>
+<tr><td>Landmarks</td><td>points and lines move with the same lookup</td><td>world: 5,298 of 5,310 points on land stay in their country, 5 points at sea end on land</td></tr>
+<tr><td>Modulators on the sphere</td><td>not supported today; the model does not change that</td><td></td></tr>
+<tr><td>Ladder of grids, <code>&quot;auto&quot;</code></td><td>unchanged in the plane</td><td>not tested</td></tr>
+</table>
+<h2>Gains and losses</h2>
+<table>
+<tr><th></th><th>Library today</th><th>Model with grid</th><th>Clean slate, without a grid</th></tr>
+<tr><td>Area accuracy</td><td>limited by cells</td><td>the same as today</td><td>nearly exact</td></tr>
+<tr><td>Time, states / world / counties</td><td>0.23 / 0.87 / 5.2 s</td><td><strong>0.10 / 0.48 / 3.9 s</strong></td><td>0.5 / 0.8 / 10.6 s</td></tr>
+<tr><td>Crossings after repair</td><td>0 in the plane; no repair on the sphere</td><td><strong>0 on both</strong></td><td>many left on world and counties</td></tr>
+<tr><td>Same points in all states</td><td>not on the sphere</td><td>yes</td><td>yes</td></tr>
+<tr><td>Lossless save</td><td>not on the sphere</td><td>yes</td><td>yes</td></tr>
+<tr><td>Pole and 180 in the computation</td><td>several functions, about 340 lines</td><td>one function, and the lookup</td><td>none</td></tr>
+<tr><td>Result depends on where the poles are</td><td>yes</td><td>yes</td><td>hardly</td></tr>
+<tr><td>Density image for modulators</td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td>One code for plane and sphere</td><td>separate</td><td>one loop; two grids and two solvers</td><td>one formula</td></tr>
+</table>
+<p>The 340 lines are the first three groups of the inventory in the <a href="../sphere-outline-representation/">outline study</a>. That study and the <a href="../sphere-map-model-design/">map model study</a> expected that outlines must still be closed along a pole to fill the grid. They need not be, as shown above.</p>
+<h2>The other cartogram types</h2>
+<table>
+<tr><th>Type</th><th>Effect</th><th>Advice</th></tr>
+<tr><td>Voronoi</td><td>already computes in space with shortest paths. A flow result could be passed on without conversion</td><td>adapt the input only</td></tr>
+<tr><td>Symbols, tiles</td><td>place shapes with positions in space already</td><td>adapt the input only</td></tr>
+<tr><td>Noncontiguous, splits, dots</td><td>work per region in a flat view with Shapely</td><td>leave as is</td></tr>
+<tr><td>Compaction</td><td>needs shared borders, which the model has; works in the plane today</td><td>leave, possible later</td></tr>
+<tr><td>Plots, animation, globe</td><td>draw from flat polygons made by a view</td><td>animation should blend the points, then make the view</td></tr>
+</table>
+<h2>Adoption</h2>
+<p>Sizes are estimates, without tests. They are based on the prototype (about 200 lines for the flow loop, grid step and repair) and on the size of today&#x27;s files.</p>
+<table>
+<tr><th>Stage</th><th>What</th><th>Lines</th><th>Results change?</th><th>User sees</th></tr>
+<tr><td><strong>1. Keep the state</strong></td><td>results on the sphere carry their rings; the next step, animation and save use them instead of the output polygons</td><td>500 to 800 (from the <a href="../sphere-map-model-design/">map model study</a>)</td><td>no</td><td>animations of sphere results work; lossless save; no growth of points</td></tr>
+<tr><td><strong>2. Repair on the sphere</strong></td><td>the crossing test in six flat views of the globe, and replay with the sphere step, in today&#x27;s repair code</td><td>300 to 500</td><td>only if switched on</td><td><code>validity=&quot;repair-crossings&quot;</code> on the sphere</td></tr>
+<tr><td><strong>3. Grid from borders</strong></td><td>replaces closing outlines when filling the grid</td><td>150 new; about 100 removed, closing stays for output</td><td>below 0.1 % in average error</td><td>none by itself</td></tr>
+<tr><td><strong>4. One state for both surfaces</strong></td><td>shared points and borders in the loop, landmarks, scaling and repair</td><td>1,000 to 1,500 touched, about 400 removed</td><td>rounding only in the plane</td><td>faster</td></tr>
+<tr><td><strong>5. Shortest-path edges</strong></td><td>areas and grid use them; long input edges get marked support points on reading</td><td>200 to 300</td><td>yes, for long edges on the sphere</td><td>coarse outlines near a pole are right</td></tr>
+<tr><td><strong>6. Other types take the state</strong></td><td>Voronoi, symbols and tiles accept it as input</td><td>300 to 600</td><td>no</td><td>chains without conversion</td></tr>
+</table>
+<p><strong>What can be done now.</strong> Stages 1 and 2 do not need the new model. They work with today&#x27;s rings and bring most of what a user notices. Stage 3 was tried inside today&#x27;s code on the world. Average errors changed by at most 0.013 percentage points, and it took 0.05 s longer per run. With all 177 areas at grid 512, today&#x27;s ring bookkeeping stopped the run with the &quot;both poles&quot; error. So stage 3 alone brings no gain and should come with stage 4.</p>
+<p><strong>Relation to 3.0.0</strong> (<a href="../master-plan/">master plan</a>). The release waits for remaining features, the web tool, three audits and benchmarks.</p>
+<ul><li><strong>Before 3.0.0:</strong> stage 1, because it settles issue 410 and the file format; stage 2 if the owner wants it. Both before the audits.</li><li><strong>After 3.0.0:</strong> stages 3 and 4 together. They change the inside of the flow, not its use, so they fit a minor version. Doing them first would delay the release and repeat the audits of the flow.</li><li><strong>To decide before 3.0.0:</strong> stage 5 changes results on the sphere for long edges. If it is wanted, either include it in 3.0.0 or say in the documentation that the meaning of long edges may change.</li><li>Pull request 416 (folded rings around a pole) stays useful until stage 4 replaces the code it fixes.</li></ul>
+<p><strong>When it is not worth it:</strong> if better areas are the goal, or if all cartogram types must be rewritten at once. The gain is in crossings on the globe, equal points, saving, speed and less pole code, and nearly all of it is in the flow cartogram.</p>
+<h2>Not tested</h2>
+<ul><li>Landmass scaling with <code>&quot;flow&quot;</code>, landmark polygons, ladders of grids and the quadtree repair.</li><li>Overlapping input regions: today a cell covered twice is limited; the prototype adds both.</li><li>Following the area of a region through a whole globe (see above).</li><li>The size estimates; only the prototype was written.</li></ul>
+<h2>Questions for the owner</h2>
+<ol><li>Stage 1 before 3.0.0 (recommended)?</li><li>Stage 2, repair on the sphere, before 3.0.0 or after?</li><li>Stages 3 and 4 after 3.0.0 (recommended), or not at all?</li><li>Edges on the sphere: shortest paths (recommended), and if so, in 3.0.0?</li></ol>
+<h2>Reproduce</h2>
+<p>Scripts are in <code>scripts/</code>: <code>gridflow.py</code> (grid step, loop, repair), <code>flow_runs.py</code>, <code>counties_runs.py</code>, <code>pole_runs.py</code>, <code>coverage_check.py</code>, <code>edges_and_modulators.py</code> (argument <code>edge</code> or <code>mod</code>), <code>save_and_landmarks.py</code>, <code>density_in_library.py</code>, <code>library_state.py</code> and <code>figures.py</code>. The other files are shared with the clean-slate design. They need carto-flow and its bundled data. Two threads, shared machine; times vary by up to 20 %.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
