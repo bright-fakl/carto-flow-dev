@@ -47,48 +47,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study flow-tiny-weight-study).\nCause: MorphOptions.error_floor (default 1e-3) raises small target areas, in the error and stopping test and in the target of component_scaling=\"flow\". Antarctica stops at the floor, 9.7 times its target, and reads as on target. Flat projections too.\nFix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.\nRisks: results change for data with a target below 4 floors; runs that cannot reach a target now stall and report large errors instead of \"converged\"; four countries set to 0 did not converge with the fix (main converged at the default dt, not at 0.18 or 0.22).\nNot fixed: a region much smaller than a grid cell that is not its own landmass (world without scaling: Antarctica 21x).\nNot verified: multiresolution, quadtree, Voronoi premorph, grid 1024."
   },
   {
-   "id": "D-26",
-   "kind": "question",
-   "rank": 2,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Draft issues for three flow problems seen during the 361 study?",
-   "question": "Draft issues for three flow problems seen during the 361 study?",
-   "recommendation": "Yes, unassigned release, after reproducing each.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "Each is reproduced, then its issue draft is shown to the reviewer before it is created.",
-   "on_no": "Say which to file, if any.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-22",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow.\nOn main, reported by the study, not verified independently:\n- a region far below one grid cell that is not its own landmass does not reach its target.\n- sphere, GDP column, component_scaling=\"flow\", stall_patience=None, about 3000 iterations: ValueError \"a hole of region ... has come to enclose both poles\".\n- EPSG:8857 with component_scaling=\"prescale\": stalls with 168 regions off."
-  },
-  {
    "id": "T-14",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "flow",
    "components": [
     "flow",
@@ -133,7 +94,7 @@
   {
    "id": "D-24",
    "kind": "question",
-   "rank": 4,
+   "rank": 3,
    "component": "symbol-centroid",
    "components": [
     "symbol-centroid",
@@ -176,7 +137,7 @@
   {
    "id": "T-12",
    "kind": "task",
-   "rank": 5,
+   "rank": 4,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -246,6 +207,27 @@
    "age_hours": 1,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/"
+  },
+  {
+   "id": "D-26",
+   "kind": "question",
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Draft issues for three flow problems seen during the 361 study?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-23T05:00:01Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Each is reproduced, then its issue draft is shown to the reviewer before it is created.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
   }
  ],
  "acted": [
@@ -672,8 +654,7 @@
    "component": "flow",
    "open": [
     "T-14",
-    "D-25",
-    "D-26"
+    "D-25"
    ],
    "stale": false
   },

@@ -57,6 +57,23 @@ Repositories: code bright-fakl/carto-flow.
 Found by the agent working on issue #359 (PR #402). It raises in the flat projection too, so PR 402 does not change it. With weight 0, or landmarks elsewhere, it works. Not verified independently.
 '''
 
+[[decisions]]
+date = 2026-12-23
+id = "D-26"
+status = "decided"
+by = "reviewer"
+text = "Each is reproduced, then its issue draft is shown to the reviewer before it is created."
+reason = "no comment given"
+question = "Draft issues for three flow problems seen during the 361 study?"
+recommendation = "Yes, unassigned release, after reproducing each."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+On main, reported by the study, not verified independently:
+- a region far below one grid cell that is not its own landmass does not reach its target.
+- sphere, GDP column, component_scaling="flow", stall_patience=None, about 3000 iterations: ValueError "a hole of region ... has come to enclose both poles".
+- EPSG:8857 with component_scaling="prescale": stalls with 168 regions off.
+'''
+
 [[pending]]
 id = "T-14"
 task = "Review and merge PR 402: regions collapsed to a point work on the sphere"
@@ -92,23 +109,6 @@ default = "Do nothing until the reviewer answers."
 ref = "issue:361"
 asked = 2026-12-22
 
-[[pending]]
-id = "D-26"
-question = "Draft issues for three flow problems seen during the 361 study?"
-short = "Yes: record them without widening the 361 fix."
-recommendation = "Yes, unassigned release, after reproducing each."
-on_yes = "Each is reproduced, then its issue draft is shown to the reviewer before it is created."
-on_no = "Say which to file, if any."
-brief = '''
-Repositories: code bright-fakl/carto-flow.
-On main, reported by the study, not verified independently:
-- a region far below one grid cell that is not its own landmass does not reach its target.
-- sphere, GDP column, component_scaling="flow", stall_patience=None, about 3000 iterations: ValueError "a hole of region ... has come to enclose both poles".
-- EPSG:8857 with component_scaling="prescale": stalls with 168 regions off.
-'''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-22
-
 [cold]
 done = [
   "Both issues are filed with reproducing code (issue 361 and issue 359); neither has a PR or a recorded decision.",
@@ -138,3 +138,12 @@ state = "done"
 acted = "2026-12-23T04:56:03Z"
 acted_by = "agent"
 acted_what = "issue created"
+
+[[approvals]]
+id = "D-26"
+approved = "2026-12-23T05:00:01Z"
+verdict = "yes"
+by = "reviewer"
+title = "Draft issues for three flow problems seen during the 361 study?"
+action = "Each is reproduced, then its issue draft is shown to the reviewer before it is created."
+state = "approved"
