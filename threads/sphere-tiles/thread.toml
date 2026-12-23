@@ -16,6 +16,10 @@ parent = "issue:311"
 note = "plot_tiling on the sphere"
 
 [[items]]
+pr = 397
+note = "plot_tiling projection on flat layouts (D-15)"
+
+[[items]]
 pr = 370
 parent = "issue:311"
 note = "one tile per region"
@@ -240,6 +244,9 @@ verdict = "yes"
 by = "reviewer"
 title = "Fix plot_tiling(projection=...) on flat tile layouts, where only the symbols are reprojected?"
 action = "A PR draws tiles and symbols in the same coordinates, or raises where the tiles cannot be reprojected, with a test and a report page."
-state = "in-progress"
+state = "done"
 started = "2026-12-23T02:09:59Z"
 started_by = "coordinator session (subagent)"
+acted = "2026-12-23T02:22:04Z"
+acted_by = "agent"
+acted_what = "PR 397 opened; report plot-tiling-projection"
