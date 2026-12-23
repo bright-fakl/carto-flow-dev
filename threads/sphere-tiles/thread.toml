@@ -107,6 +107,30 @@ projection="auto" keeps tiles in the plane today. The decision on issue 311 was 
 '''
 link = "issue:311"
 
+[[pending]]
+id = "D-14"
+question = "311: approve the sphere tilegram design with its recommendations?"
+short = "Yes: sphere lattice in format 1.0; auto falls back to Equal Earth when the grid is too large."
+recommendation = "Yes. Report sphere-tilegram-design."
+on_yes = "The design is implemented as written, after plot_tiling; then sphere_on_auto is turned on. Work starts with Start in the pane."
+on_no = "Say which choice differs."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+Design: https://bright-fakl.github.io/carto-flow-dev/sphere-tilegram-design/
+Lattice type "sphere": tiles with center and corners, edges, optional corner_edges; a tile reference is its index. About 2 MB for the largest grid (6012 tiles).
+Choices in this approval:
+1. Add "sphere" to format version 1.0, although the specification says a new lattice type needs a new major version; the format is not released.
+2. Store an open list of corners per tile (simpler than a shared vertex table, about 0.5 MB larger at the largest grid).
+3. A grid with tiles missing is valid; carto-flow writes the complete grid.
+4. With projection="auto", widely spread data with a small area that would need more than 6000 tiles falls back to Equal Earth with a warning, instead of raising.
+5. auto switches only when tilegram export and plot_tiling both work.
+Unverified: no prototype of reading a sphere document. The export also needs the grid rotation stored in the result, which it is not today.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "issue:311"
+asked = 2026-12-22
+action = false
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",

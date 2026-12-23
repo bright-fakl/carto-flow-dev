@@ -43,6 +43,51 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nIssue: carto-flow #359. Checked 2026-12-22 on main 5e900c2, three regions, the third collapsed to a point:\n- sphere, weight 0: flow raises ValueError (ring without area), Voronoi raises GEOSException\n- plane, weight 0: both work\n- sphere, weight 1: flow raises the clear ValueError of the plane, Voronoi raises GEOSException\n- plane, weight 1: flow raises that ValueError, Voronoi works\nSymbol packing and noncontiguous work at weight 0. Empty geometries and regions collapsed to a line raise \"invalid input\" errors (packing accepts a line)."
+  },
+  {
+   "id": "D-14",
+   "kind": "question",
+   "rank": 2,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "311: approve the sphere tilegram design with its recommendations?",
+   "question": "311: approve the sphere tilegram design with its recommendations?",
+   "recommendation": "Yes. Report sphere-tilegram-design.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "The design is implemented as written, after plot_tiling; then sphere_on_auto is turned on. Work starts with Start in the pane.",
+   "on_no": "Say which choice differs.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-22",
+   "link": {
+    "ref": "issue:311",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "label": "#311",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nDesign: https://bright-fakl.github.io/carto-flow-dev/sphere-tilegram-design/\nLattice type \"sphere\": tiles with center and corners, edges, optional corner_edges; a tile reference is its index. About 2 MB for the largest grid (6012 tiles).\nChoices in this approval:\n1. Add \"sphere\" to format version 1.0, although the specification says a new lattice type needs a new major version; the format is not released.\n2. Store an open list of corners per tile (simpler than a shared vertex table, about 0.5 MB larger at the largest grid).\n3. A grid with tiles missing is valid; carto-flow writes the complete grid.\n4. With projection=\"auto\", widely spread data with a small area that would need more than 6000 tiles falls back to Equal Earth with a warning, instead of raising.\n5. auto switches only when tilegram export and plot_tiling both work.\nUnverified: no prototype of reading a sphere document. The export also needs the grid rotation stored in the result, which it is not today."
   }
  ],
  "approved": [],
@@ -429,14 +474,16 @@
   {
    "slug": "sphere-tiles",
    "title": "Tile layout on the sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "symbol-tiles",
     "sphere"
    ],
    "component": "symbol-tiles",
-   "open": [],
+   "open": [
+    "D-14"
+   ],
    "stale": false
   },
   {
