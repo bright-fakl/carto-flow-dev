@@ -69,21 +69,21 @@
    "recommended_only": false,
    "thread": "flow-sphere-defects",
    "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Flow findings: file only the sphere crash as a bug, warn for targets below a grid cell, and raise on prescale overlap?",
-   "question": "Flow findings: file only the sphere crash as a bug, warn for targets below a grid cell, and raise on prescale overlap?",
-   "recommendation": "Yes.",
+   "title": "Partial \"prescale\" (largest non-overlapping scale per component) plus \"prescale-exact\" that raises; file the poles crash and the below-cell warning?",
+   "question": "Partial \"prescale\" (largest non-overlapping scale per component) plus \"prescale-exact\" that raises; file the poles crash and the below-cell warning?",
+   "recommendation": "Yes, in 3.0.0 for the prescale change. Measure the result after the morph before opening the PR.",
    "default_if_unanswered": "Do nothing until the reviewer answers.",
    "expect": "",
    "reply": "",
-   "on_yes": "Drafts are shown for three issues before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and raising on prescale overlap (enhancement, 3.0.0).",
-   "on_no": "Say which differ.",
+   "on_yes": "Drafts are shown before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and the two prescale modes (enhancement, 3.0.0).",
+   "on_no": "Say what differs.",
    "after": "",
    "blocked": false,
    "asked": "2026-12-23",
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow.\nBelow-cell region (synthetic, error_floor=0): 12.7 times its target at grid 256, 4.7 at 512, 1.9 at 1024: a resolution limit. A single-grid run gives no warning about it.\nPrescale overlap: the morph is a continuous map, so overlapping regions stay overlapping in the result. Proposed: raise above the existing 1 % threshold and name component_scaling=\"flow\". Voronoi prescale_components uses the same code; effect there not checked. A partial prescale is not proposed: \"flow\" covers the case."
+   "brief": "Repositories: code bright-fakl/carto-flow.\nDesign (reviewer, 2026-12-23): component_scaling=\"prescale\" uses the largest scaling without overlap; \"prescale-exact\" scales fully and raises on overlap.\nWorld population, EPSG:8857, without Antarctica, 23 landmasses: full scaling overlaps 11 pairs. One common fraction is limited to 0.13; a fraction per landmass carries out 0.58 of the needed change of area (crude search). The result after the morph was not measured.\nAlso: a region 0.03 grid cells in size ends 12.7, 4.7 and 1.9 times its target at grids 256, 512, 1024 (no floor): a resolution limit, without a warning on a single grid."
   }
  ],
  "approved": [

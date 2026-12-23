@@ -43,13 +43,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If no: Say whether to leave it, only report it, or wait until after 3.0.0.
 - Brief (start; full text on the thread page): Cause: MorphOptions.error_floor (default 1e-3) raises small target areas, in the error and stopping test and in the target of component_scaling="flow". Antarctica stops at the floor, 9.7 times its target, and reads as o... Fix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.
 
-### D-27: Flow findings: file only the sphere crash as a bug, warn for targets below a grid cell, and raise on prescale overlap?
+### D-27: Partial "prescale" (largest non-overlapping scale per component) plus "prescale-exact" that raises; file the poles crash and the below-cell warning?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
-- Recommendation: Yes: resolution is a limit to report; an overlap can never be morphed away.
+- Recommendation: Yes: the reviewer's design, with one fraction per component.
 - If unanswered: Do nothing until the reviewer answers.
-- If yes: Drafts are shown for three issues before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and raising on prescale overlap (enhancement, 3.0.0).
-- If no: Say which differ.
-- Brief (start; full text on the thread page): Below-cell region (synthetic, error_floor=0): 12.7 times its target at grid 256, 4.7 at 512, 1.9 at 1024: a resolution limit. A single-grid run gives no warning about it. Prescale overlap: the morph is a continuous map, so overlapping regions stay overlapping in the result. Proposed: raise above the existing 1 % threshold and name component_scaling="flow". Voronoi prescale_components use...
+- If yes: Drafts are shown before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and the two prescale modes (enhancement, 3.0.0).
+- If no: Say what differs.
+- Brief (start; full text on the thread page): Design (reviewer, 2026-12-23): component_scaling="prescale" uses the largest scaling without overlap; "prescale-exact" scales fully and raises on overlap. World population, EPSG:8857, without Antarctica, 23 landmasses: full scaling overlaps 11 pairs. One common fraction is limited to 0.13; a fraction per landmass carries out 0.58 of the needed change of area (crude search...
 
 ## Threads
 
