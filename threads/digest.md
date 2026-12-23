@@ -29,11 +29,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator session (subagent)
 
-## Waiting for you (1)
+## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (1 open)
+**flow** (2 open)
 
 ### D-25: 361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#361](https://github.com/bright-fakl/carto-flow/issues/361)
@@ -43,11 +43,19 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If no: Say whether to leave it, only report it, or wait until after 3.0.0.
 - Brief (start; full text on the thread page): Cause: MorphOptions.error_floor (default 1e-3) raises small target areas, in the error and stopping test and in the target of component_scaling="flow". Antarctica stops at the floor, 9.7 times its target, and reads as o... Fix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.
 
+### D-27: Create the three flow issues as drafted (tiny region below a grid cell, poles error in long sphere runs, prescale overlap)?
+- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
+- Recommendation: Yes: all three reproduce and none is filed.
+- If unanswered: Do nothing until the reviewer answers.
+- If yes: The three issues are created as drafted.
+- If no: Say which to create or change.
+- Brief (start; full text on the thread page): The full drafts are in plans/flow-issue-drafts-2026-12-23.md of the library checkout and were shown in the session. 1. bug: a region far below one grid cell, sharing borders, stays 24.6 times its target (synthetic).
+
 ## Threads
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
-- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; waiting: D-25
+- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; waiting: D-25, D-27
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
