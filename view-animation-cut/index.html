@@ -1,0 +1,204 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #404: Animations cut shapes like the plots; the antipode in laea and aeqd views</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #404: Animations cut shapes like the plots; the antipode in laea and aeqd views</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>plotting</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/404">https://github.com/bright-fakl/carto-flow/pull/404</a></dd>
+<dt>Branch</dt><dd>fix/view-animation-cut</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+<dt>Before</dt><dd>before_rotated.png</dd>
+<dt>After</dt><dd>after_rotated.png</dd>
+<dt>Inputs</dt><dd>bundled world data (population), flow cartogram on the sphere (grid 128, snapshot every 10); Voronoi cartogram of the same data in EPSG:8857</dd>
+</dl>
+<p class="desc">The flow and keyframe animations interpolate in the computed coordinates and convert each frame as it is drawn. A region around the point opposite the center of a laea or aeqd view no longer fills the disk.</p>
+<p>Follow-up of PRs 399 and 400.</p>
+<h2>Order of the steps</h2>
+<p>Before: the keyframes were converted to the view and then interpolated vertex by vertex, so nothing could be cut. Now: the keyframes are interpolated in the coordinates of the computation, and each frame is projected, cut at the edge of the map or at the horizon, and drawn. The coordinate system of the axes is a value of each frame in the code (issue 401 will vary it).</p>
+<p>Each pair shows the input outlines and an animation frame (between two snapshots, iteration 237).</p>
+<h3>Rotated view, <code>+proj=eqearth +lon_0=150</code></h3>
+<p>Before</p>
+<div class="figure">
+<img src="before_rotated_pair.png" alt="before, rotated">
+<p class="caption">before, rotated</p>
+</div>
+<p>After</p>
+<div class="figure">
+<img src="after_rotated_pair.png" alt="after, rotated">
+<p class="caption">after, rotated</p>
+</div>
+<p>!<a href="before_rotated.gif">before, rotated, animation</a> !<a href="after_rotated.gif">after, rotated, animation</a></p>
+<h3>Default view (Equal Earth)</h3>
+<p>Before, one region that had wound past longitude 180 (Antarctica, down to 444 degrees west) set the limits of the axes, and the map filled a third of the width. It is now cut and drawn inside the map.</p>
+<p>Before</p>
+<div class="figure">
+<img src="before_default_pair.png" alt="before, default">
+<p class="caption">before, default</p>
+</div>
+<p>After</p>
+<div class="figure">
+<img src="after_default_pair.png" alt="after, default">
+<p class="caption">after, default</p>
+</div>
+<p>!<a href="before_default.gif">before, default, animation</a> !<a href="after_default.gif">after, default, animation</a></p>
+<h3>Orthographic view</h3>
+<p>Before, hidden vertices were moved onto the horizon. Now each frame is cut there, as <code>plot</code> does.</p>
+<p>Before</p>
+<div class="figure">
+<img src="before_ortho_pair.png" alt="before, orthographic">
+<p class="caption">before, orthographic</p>
+</div>
+<p>After</p>
+<div class="figure">
+<img src="after_ortho_pair.png" alt="after, orthographic">
+<p class="caption">after, orthographic</p>
+</div>
+<p>!<a href="before_ortho.gif">before, orthographic, animation</a> !<a href="after_ortho.gif">after, orthographic, animation</a></p>
+<h2>The point opposite the center, laea and aeqd</h2>
+<p>A polygon that contains this point is now the part of the disk outside its boundary. In the two views centered on 10 N, 120 E the point is in Brazil, in the view centered on 80 N it is in Antarctica.</p>
+<p>Before</p>
+<div class="figure">
+<img src="before_antipode.png" alt="antipode, before">
+<p class="caption">antipode, before</p>
+</div>
+<p>After</p>
+<div class="figure">
+<img src="after_antipode.png" alt="antipode, after">
+<p class="caption">antipode, after</p>
+</div>
+<p>In aeqd, Russia and Antarctica are reported as invalid by shapely in some views, on main as well as on the branch.</p>
+<h2>Difference of the default frames</h2>
+<p>Compared with main, 30 frames (10 for Voronoi), <code>projection=&quot;auto&quot;</code> and <code>None</code>.</p>
+<table>
+<tr><th>Case</th><th>Difference</th></tr>
+<tr><td>Planar result (US states), Voronoi history</td><td>identical</td></tr>
+<tr><td>Keyframes from the plane with <code>projection=None</code></td><td>identical</td></tr>
+<tr><td>Sphere result, at a keyframe</td><td>same place on the earth; regions past longitude 180 are cut and drawn on the other side</td></tr>
+<tr><td>Sphere result, between snapshots (midpoints, 175 regions with a constant vertex count)</td><td>median 0.25 km, 99th percentile 2.4 km, maximum 11.6 km</td></tr>
+</table>
+<p>The difference between snapshots comes from interpolating in the plane instead of in Equal Earth.</p>
+<p>Area in which a converted frame differs from the static conversion used by <code>plot</code>, as a share of the drawn area (last snapshot): at most 0.1 % over Equal Earth, longitude and latitude, rotated Equal Earth, two orthographic, two laea, one aeqd and one conic view.</p>
+<h2>Time</h2>
+<p>Time to create and save a world animation (177 regions, 30 frames, GIF), seconds, two threads, one run.</p>
+<table>
+<tr><th>Case</th><th>view</th><th>main</th><th>branch</th></tr>
+<tr><td>morph history, linear</td><td>Equal Earth</td><td>7.6</td><td>10.4</td></tr>
+<tr><td>morph history, linear</td><td>None</td><td>7.8</td><td>9.6</td></tr>
+<tr><td>geometry keyframes</td><td>Equal Earth</td><td>6.2</td><td>7.4</td></tr>
+<tr><td>geometry keyframes</td><td>None</td><td>6.1</td><td>6.1</td></tr>
+<tr><td>workflow</td><td>Equal Earth</td><td>2.7</td><td>3.4</td></tr>
+<tr><td>workflow</td><td>None</td><td>2.7</td><td>3.5</td></tr>
+<tr><td>US states history</td><td>planar</td><td>4.8</td><td>4.5</td></tr>
+<tr><td>Voronoi history, 10 frames</td><td>planar</td><td>1.4</td><td>1.4</td></tr>
+</table>
+<p>Conversion of one world frame on the branch:</p>
+<table>
+<tr><th>View</th><th>ms per frame</th></tr>
+<tr><td>Equal Earth</td><td>18</td></tr>
+<tr><td>longitude and latitude</td><td>16</td></tr>
+<tr><td>rotated Equal Earth</td><td>39</td></tr>
+<tr><td>laea</td><td>63</td></tr>
+<tr><td>orthographic</td><td>73</td></tr>
+</table>
+<h2>Not changed</h2>
+<ul><li>Interrupted, transverse and oblique projections; Voronoi label positions.</li><li>Lines that pass through the point opposite the center of a laea or aeqd view.</li><li><code>animate_workflow</code> with <code>interpolation=&quot;linear&quot;</code> on the world data raises <code>ValueError</code>, on main as well: regions differ in their vertex counts between the original and the morphed state.</li></ul>
+<div class="figure">
+<img src="after_default.png" alt="after_default.png">
+<p class="caption">after_default.png</p>
+</div><div class="figure">
+<img src="after_ortho.png" alt="after_ortho.png">
+<p class="caption">after_ortho.png</p>
+</div><div class="figure">
+<img src="after_rotated.png" alt="after_rotated.png">
+<p class="caption">after_rotated.png</p>
+</div><div class="figure">
+<img src="before_default.png" alt="before_default.png">
+<p class="caption">before_default.png</p>
+</div><div class="figure">
+<img src="before_ortho.png" alt="before_ortho.png">
+<p class="caption">before_ortho.png</p>
+</div><div class="figure">
+<img src="before_rotated.png" alt="before_rotated.png">
+<p class="caption">before_rotated.png</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
