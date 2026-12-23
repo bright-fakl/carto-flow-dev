@@ -94,21 +94,21 @@ Compared (study updated 2026-12-23): 'floor for zero values only' changes unrela
 '''
 link = "issue:361"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-23
 id = "D-27"
+status = "decided"
+by = "reviewer"
+text = "Drafts are shown before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and the two prescale modes (enhancement, 3.0.0)."
+reason = "no comment given"
 question = "Partial \"prescale\" (largest non-overlapping scale per component) plus \"prescale-exact\" that raises; file the poles crash and the below-cell warning?"
-short = "Yes: the reviewer's design, with one fraction per component."
 recommendation = "Yes, in 3.0.0 for the prescale change. Measure the result after the morph before opening the PR."
-on_yes = "Drafts are shown before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and the two prescale modes (enhancement, 3.0.0)."
-on_no = "Say what differs."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
 Design (reviewer, 2026-12-23): component_scaling="prescale" uses the largest scaling without overlap; "prescale-exact" scales fully and raises on overlap.
 World population, EPSG:8857, without Antarctica, 23 landmasses: full scaling overlaps 11 pairs. One common fraction is limited to 0.13; a fraction per landmass carries out 0.58 of the needed change of area (crude search). The result after the morph was not measured.
 Also: a region 0.03 grid cells in size ends 12.7, 4.7 and 1.9 times its target at grids 256, 512, 1024 (no floor): a resolution limit, without a warning on a single grid.
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-23
 
 [cold]
 done = [
@@ -177,3 +177,12 @@ action = "An agent opens a PR with this fix, docs of error_floor, before/after f
 state = "in-progress"
 started = "2026-12-23T05:58:13Z"
 started_by = "coordinator session (subagent)"
+
+[[approvals]]
+id = "D-27"
+approved = "2026-12-23T05:58:22Z"
+verdict = "yes"
+by = "reviewer"
+title = "Partial \"prescale\" (largest non-overlapping scale per component) plus \"prescale-exact\" that raises; file the poles crash and the below-cell warning?"
+action = "Drafts are shown before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and the two prescale modes (enhancement, 3.0.0)."
+state = "approved"

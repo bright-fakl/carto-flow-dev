@@ -2,48 +2,9 @@
  "generated": "2026-12-23",
  "items": [
   {
-   "id": "D-27",
-   "kind": "question",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Partial \"prescale\" (largest non-overlapping scale per component) plus \"prescale-exact\" that raises; file the poles crash and the below-cell warning?",
-   "question": "Partial \"prescale\" (largest non-overlapping scale per component) plus \"prescale-exact\" that raises; file the poles crash and the below-cell warning?",
-   "recommendation": "Yes, in 3.0.0 for the prescale change. Measure the result after the morph before opening the PR.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "Drafts are shown before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and the two prescale modes (enhancement, 3.0.0).",
-   "on_no": "Say what differs.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow.\nDesign (reviewer, 2026-12-23): component_scaling=\"prescale\" uses the largest scaling without overlap; \"prescale-exact\" scales fully and raises on overlap.\nWorld population, EPSG:8857, without Antarctica, 23 landmasses: full scaling overlaps 11 pairs. One common fraction is limited to 0.13; a fraction per landmass carries out 0.58 of the needed change of area (crude search). The result after the morph was not measured.\nAlso: a region 0.03 grid cells in size ends 12.7, 4.7 and 1.9 times its target at grids 256, 512, 1024 (no floor): a resolution limit, without a warning on a single grid."
-  },
-  {
    "id": "T-15",
    "kind": "task",
-   "rank": 2,
+   "rank": 1,
    "component": "symbol-centroid",
    "components": [
     "symbol-centroid",
@@ -87,7 +48,7 @@
   {
    "id": "D-28",
    "kind": "question",
-   "rank": 3,
+   "rank": 2,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -133,7 +94,7 @@
   {
    "id": "T-16",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -197,6 +158,27 @@
    "started_by": "coordinator session (subagent)",
    "action": "An agent opens a PR with this fix, docs of error_floor, before/after figures and tests; after PR 402, which touches the same data.",
    "missing": "in progress, not yet recorded as done",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "D-27",
+   "kind": "question",
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Partial \"prescale\" (largest non-overlapping scale per component) plus \"prescale-exact\" that raises; file the poles crash and the below-cell warning?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-23T05:58:22Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Drafts are shown before creation: the poles crash (bug), a warning for targets below about a grid cell (enhancement), and the two prescale modes (enhancement, 3.0.0).",
+   "missing": "no action recorded",
    "problem": "",
    "note": "",
    "acted_what": "",
@@ -590,17 +572,15 @@
   {
    "slug": "flow-sphere-defects",
    "title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "flow",
     "voronoi",
     "sphere"
    ],
    "component": "flow",
-   "open": [
-    "D-27"
-   ],
+   "open": [],
    "stale": false
   },
   {
