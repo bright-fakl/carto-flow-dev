@@ -155,7 +155,7 @@
    "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
    "title": "410: stop adding vertices to sphere results when converting them to longitude and latitude?",
    "question": "410: stop adding vertices to sphere results when converting them to longitude and latitude?",
-   "recommendation": "Yes, with a before/after figure; densifying stays an optional step of the user.",
+   "recommendation": "No as worded. Use a fixed number of added points per input edge instead (report sphere-map-model-design).",
    "default_if_unanswered": "Do nothing until the reviewer answers.",
    "expect": "",
    "reply": "",
@@ -173,7 +173,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).\nfrom_plane adds a vertex every 25 km to every returned sphere geometry, so that edges read as straight in longitude and latitude match the straight edges of the computation. World population, 300 iterations, without the added vertices: area difference median 0.003 %, maximum 0.36 %; shape difference (symmetric difference per region area) median 0.02 %, maximum 3.1 % (small regions). Coarse inputs and edges near the poles were not measured. Regions cut at longitude 180 or closed around a pole still differ in vertex count.\nCorrection: only input that is already projected keeps its vertex count. Longitude and latitude input computed in a projection also gets vertices added along long edges, on reading (Africa: 2756 to 8411), and results keep them."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).\nfrom_plane adds a vertex every 25 km to every returned sphere geometry, so that edges read as straight in longitude and latitude match the straight edges of the computation. World population, 300 iterations, without the added vertices: area difference median 0.003 %, maximum 0.36 %; shape difference (symmetric difference per region area) median 0.02 %, maximum 3.1 % (small regions). Coarse inputs and edges near the poles were not measured. Regions cut at longitude 180 or closed around a pole still differ in vertex count.\nCorrection: only input that is already projected keeps its vertex count. Longitude and latitude input computed in a projection also gets vertices added along long edges, on reading (Africa: 2756 to 8411), and results keep them.\nLater measurement (report sphere-map-model-design): on outlines simplified to 3 degrees, dropping the added points changes areas by up to 12 % and shapes by up to 62 %. A fixed number of points per input edge gives matching counts without that loss."
   },
   {
    "id": "D-37",
