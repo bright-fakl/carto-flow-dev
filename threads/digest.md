@@ -17,6 +17,10 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
+## Reports that may need closing (1)
+
+- sphere-grid-study: issues #418 closed; close with `python3 scripts/build_visual_checks_index.py --root . --set-status sphere-grid-study led-to`
+
 ## Threads
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
