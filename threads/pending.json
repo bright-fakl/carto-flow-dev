@@ -2,9 +2,51 @@
  "generated": "2026-12-23",
  "items": [
   {
+   "id": "D-18",
+   "kind": "question",
+   "rank": 1,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
+    "398": "https://github.com/bright-fakl/carto-flow/pull/398"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Fix plot() of sphere results drawing a symbol across the whole map in views centered away from longitude 0?",
+   "question": "Fix plot() of sphere results drawing a symbol across the whole map in views centered away from longitude 0?",
+   "recommendation": "Yes, in its own PR; symbols should be cut at the edge of the view.",
+   "default_if_unanswered": "Do nothing until the reviewer answers.",
+   "expect": "",
+   "reply": "",
+   "on_yes": "A PR cuts symbols at the map edge, with a test and a report page.",
+   "on_no": "It stays, or say whether it should become an issue.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-22",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow.\nFound while fixing D-17, reported by the agent and not rechecked: with projection=\"+proj=eqearth +lon_0=150\" on a world result on the sphere, one symbol polygon is about 27,700 km wide. No issue exists."
+  },
+  {
    "id": "T-9",
    "kind": "task",
-   "rank": 1,
+   "rank": 2,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -52,7 +94,7 @@
   {
    "id": "T-10",
    "kind": "task",
-   "rank": 2,
+   "rank": 3,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -100,7 +142,7 @@
   {
    "id": "T-11",
    "kind": "task",
-   "rank": 3,
+   "rank": 4,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -143,7 +185,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #398, \"fix: draw every layer of plot_adjacency and plot_displacement in the coordinates of projection\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-11 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #398, projection of all layers in plot_adjacency and plot_displacement, open (fix/plot-layers-projection into main). Carries out D-17. No issue.\nWhat it does: nodes, links, arrows and original outlines use the same view as plot(). Links crossing the map edge are cut in two; a ValueError is raised if nothing has a position.\nWhat to check: the figure in report plot-layers-projection; one existing link test now passes projection=None. 1035 affected tests, doctests, mypy and pre-commit passed locally.\nCI: still running when this was written (quality, wheel smoke test and docstring examples passed).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge. Independent of 396 and 397."
   }
  ],
  "approved": [
@@ -567,7 +609,8 @@
    "open": [
     "T-9",
     "T-10",
-    "T-11"
+    "T-11",
+    "D-18"
    ],
    "stale": false
   },
