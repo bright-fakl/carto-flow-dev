@@ -8,17 +8,16 @@ Reply with ids in any chat or session, several per message: `D-3 yes`, `D-4 no, 
 Record an answer in the repository with `python3 scripts/answer.py D-3 yes "comment"` (carto-flow-dev), then push.
 Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 
-## Needs attention (3)
+## Needs attention (2)
 
-- PR 397 of sphere-tiles has no review task. Fix: `python3 scripts/answer.py --add-task pr:397   (or `ignore = true` on the item in threads/sphere-tiles/thread.toml)`
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 76 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (2)
+## Waiting for you (3)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**symbol-tiles** (2 open)
+**symbol-tiles** (3 open)
 
 ### D-16: Globe views: let view= take a geometry, and add it to plot_tiling by drawing with plot_globe, in a PR after 396?
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#311](https://github.com/bright-fakl/carto-flow/issues/311)
@@ -33,6 +32,11 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #396, plot_tiling on the sphere, open (feat/sphere-plot-tiling into main). Part of #311, which stays open. What it does: plot_tiling draws every grid tile with the symbols, in the coordinates plot uses (Equal Earth by default, or the projection argument). Fixes the globe views and point input how-tos, which listed supported...
 
+### T-10: Review and merge PR 397: plot_tiling projection on flat tile layouts
+- Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#397](https://github.com/bright-fakl/carto-flow/pull/397)
+- Expected: Review, then press merge.
+- Brief (start; full text on the thread page): PR: #397, "fix: draw the tiles of plot_tiling in the coordinates of its projection argument", open (TODO: branch and base) What it does: TODO (from the PR body)
+
 ## Threads
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
@@ -41,7 +45,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
-- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #396 (ready, CI running), #397 (ready, CI running); waiting: T-9, D-16
+- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #396 (ready, CI running), #397 (ready, CI running); waiting: T-9, D-16, T-10
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
 - [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Done
