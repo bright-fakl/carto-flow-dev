@@ -1,0 +1,247 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;One map model for plane and sphere: what partial and full adoption take&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;One map model for plane and sphere: what partial and full adoption take&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-outline-representation/index.html">One pole-free representation of region outlines on the sphere (issue 417)</a> <span class="meta">(exploration)</span><br><a href="../sphere-equal-vertices/index.html">&quot;Equal vertex sets of sphere flow cartogram states (issue 410)&quot;</a> <span class="meta">(study)</span><br><a href="../sphere-grid-study/index.html">A cubed-sphere or icosahedral grid for flow cartograms on the sphere (issue 418)</a> <span class="meta">(exploration)</span><br><a href="../sphere-hole-poles/index.html">Folded rings around a pole ended sphere flow cartograms</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-23</dd>
+</dl>
+<p class="desc">Study of a proposed shared internal model (points and outlines, plane and sphere as plug-in surfaces). Measurements, per-method effects, size estimates, stages, alternatives and a recommendation. No implementation.</p>
+<h2>Short answer</h2>
+<ul><li><strong>A single way to store and move outlines is possible. A library without pole or longitude-180 handling is not.</strong> The flow cartogram computes on a longitude-latitude grid, GeoJSON and shapely need flat polygons, and splitting, merging and compaction use flat geometry operations. The special cases move to those conversions; they do not disappear.</li><li><strong>One part of the proposal is wrong as stated: dropping the added points by default.</strong> The user gets the same *number* of points, not their own shapes. On coarse input the cartogram is destroyed (mean area error 34 % instead of 0.8 %).</li><li><strong>The vertex-count requirement has a much cheaper answer:</strong> return, next to the result, the input with the same points added. Both then blend linearly. Checked on Africa: 8411 and 8411.</li><li><strong>Recommendation:</strong> do that and the animation fix (D-33) now. Do not adopt the full model now.</li></ul>
+<table>
+<tr><th></th><th>Partial adoption</th><th>Full adoption</th></tr>
+<tr><td>What it is</td><td>know which points were added, keep outlines in results, animate from them</td><td>plane and sphere as plug-ins, 3D points, shared point table, every sphere-capable method ported</td></tr>
+<tr><td>Code (estimate)</td><td>150 to 250 lines minimal; 500 to 800 with carried outlines and saving</td><td>3,000 to 5,000 lines touched, 1,000 to 2,000 of them new</td></tr>
+<tr><td>Tests (estimate)</td><td>150 to 600 lines</td><td>1,500 to 3,000 lines; many of the 34 test files that mention the sphere change</td></tr>
+<tr><td>Results change</td><td>no</td><td>yes, every sphere flow result (great-circle edges)</td></tr>
+<tr><td>Saved files</td><td>unchanged, or new optional fields</td><td>new format; old files still need a reader</td></tr>
+<tr><td>Who notices</td><td>users who animate or join input and result</td><td>every user of <code>projection=&quot;sphere&quot;</code></td></tr>
+<tr><td>3.0.0</td><td>fits</td><td>delays it; code, test and documentation audits would follow the rewrite</td></tr>
+</table>
+<h2>Today and proposed</h2>
+<pre><code>TODAY (flow cartogram)
+  input ──&gt; computed shapes ──────────&gt; result polygons ──&gt; next step / animation / file
+            flat: projection,           converted back;     read the polygons again
+                  points added          sphere: points      (ring start can move,
+                  every 25 km           added here          289 rings become 290)
+            sphere: rings in an
+                  equal-area plane
+
+PROPOSED
+  input ──&gt; model: points + outlines, &quot;added&quot; flags ──&gt; animation, next step, save
+            (reading is the only way in)          └──&gt; flat polygons for files and plots
+                                                        (writing is the only way out)
+            grids and projections: temporary working copies inside each method</code></pre>
+<h2>Where the proposal is wrong or incomplete</h2>
+<ol><li><strong>&quot;Writing drops added points, the user gets their own points back.&quot;</strong> The points have moved, and the border between two of them was bent by the computation through the added points. Without them the border is straight again. See the measurements below.</li><li><strong>&quot;Methods contain no pole or longitude-180 cases.&quot;</strong> The density grid has an edge at longitude 180 and two pole rows. Outlines must still be closed along a pole to be filled into it (about 170 lines in <code>sphere_rings.py</code>). The <a href="../sphere-grid-study/">grid study</a> found no reason to replace that grid.</li><li><strong>&quot;Two surfaces with the same operations: point, edge, area, move, blend.&quot;</strong> That list covers the flow cartogram only. Partition, splitting, shrinking, noncontiguous scaling, packing and compaction also clip, union, buffer and test polygons (shapely). There is no sphere version; they would keep working in a flat projection per region or landmass, as today.</li><li><strong>&quot;Neighbors share points.&quot;</strong> Only as far as the input does. See &quot;Shared points&quot; below.</li><li><strong>&quot;Counts always match.&quot;</strong> True for model points. Not for <code>validity=&quot;repair-crossings&quot;</code> or <code>&quot;repair-quadtree&quot;</code> (points inserted and removed), compaction (borders resampled by design), Voronoi, tile and symbol results (new shapes), or exports of regions cut at longitude 180 or closed around a pole.</li><li><strong>Sphere inside and outside.</strong> Recording the side is not enough to follow a region larger than half the sphere; the current code also tracks whole spheres through a run. A morph that has diverged (issue 406) stays diverged.</li><li><strong>Reading must add points in sphere mode too.</strong> A border given as one edge along 49° N over 28° of longitude is about 95 km from the great circle between its ends.</li></ol>
+<h2>Measurements</h2>
+<p>Flow cartograms, <code>pop_est</code>, default options, main at <code>e3e7cad</code>. Scripts in <code>scripts/</code>.</p>
+<pre><code>morph = create_flow_cartogram(africa, &quot;pop_est&quot;)                        # flat, projection=&quot;auto&quot;
+world_morph = create_flow_cartogram(world, &quot;pop_est&quot;, projection=&quot;sphere&quot;)</code></pre>
+<h3>Dropping the added points from a result</h3>
+<div class="figure">
+<img src="dropped_points.png" alt="Africa: input, result with added points, result without them; fine outlines and outlines simplified to 1 degree">
+<p class="caption">Africa: input, result with added points, result without them; fine outlines and outlines simplified to 1 degree</p>
+</div>
+<p>Difference between the result with and without the added points, per region, areas on the earth:</p>
+<table>
+<tr><th>Input</th><th>vertices: input / result now / dropped</th><th>area change, median / max</th><th>shape change, median / max</th></tr>
+<tr><td>Africa, bundled outlines</td><td>2756 / 8411 / 2756</td><td>0.47 / 3.9 %</td><td>0.86 / 12 %</td></tr>
+<tr><td>Africa, simplified 1°</td><td>591 / 6788 / 606</td><td>9.9 / 101 %</td><td>14 / 101 %</td></tr>
+<tr><td>Africa, simplified 3°</td><td>358 / 6117 / 361</td><td>23 / 194 %</td><td>32 / 240 %</td></tr>
+<tr><td>world on the sphere, bundled</td><td>14544 / 47510 / 14292</td><td>0.003 / 0.66 %</td><td>0.018 / 3.9 %</td></tr>
+<tr><td>world on the sphere, simplified 1°</td><td>3100 / 37804 / 3289</td><td>0.09 / 4.2 %</td><td>0.28 / 46 %</td></tr>
+<tr><td>world on the sphere, simplified 3°</td><td>1786 / 37244 / 1883</td><td>0.29 / 12 %</td><td>0.60 / 62 %</td></tr>
+</table>
+<p>Shape change is the area in one result and not the other, divided by the region&#x27;s area. On the sphere the added points are only those of the output (the computation uses the input points), so the loss is smaller. Cut and pole regions do not return to the input count.</p>
+<p>Mean area error against the targets (flat, <code>projection=&quot;auto&quot;</code>):</p>
+<table>
+<tr><th>Input</th><th>points added every 25 km: kept</th><th>dropped</th><th>every 400 km</th><th>none added</th></tr>
+<tr><td>Africa, bundled</td><td>1.37 %</td><td>1.24 %</td><td>1.19 % (2756 vertices)</td><td>1.19 % (2756)</td></tr>
+<tr><td>Africa, simplified 1°</td><td>0.78 %</td><td>14.6 %</td><td>2.17 % (727)</td><td>7.6 %, stalled (618)</td></tr>
+<tr><td>Africa, simplified 3°</td><td>0.79 %</td><td>34 %</td><td>0.75 % (579)</td><td>2.1 %, stalled (367)</td></tr>
+</table>
+<p>So added points are needed for coarse input and must then stay. For fine input they are mostly unnecessary: the bundled outlines work as well with none. Adding points only where an edge is long compared with the grid cell, instead of every 25 km, would remove most of the growth (not designed or tested beyond these rows).</p>
+<h3>Great-circle edges, one trial</h3>
+<p>Edges were replaced by great circles for areas and rasterization (by subdividing them; storage and movement unchanged). World data.</p>
+<table>
+<tr><th>Weights, grid, component scaling</th><th>straight edges: status, mean / max error</th><th>great circle</th></tr>
+<tr><td>population, 256, none</td><td>completed, 7.6 / 17668 %</td><td>completed, 7.6 / 17499 %</td></tr>
+<tr><td>population, 256, flow</td><td>stalled, 0.90 / 300 %</td><td>converged, 0.44 / 10 %</td></tr>
+<tr><td>equal, 256, flow</td><td>converged, 0.43 / 9 %</td><td>converged, 0.24 / 9 %</td></tr>
+<tr><td>GDP, 256, flow</td><td>completed, 3.8 / 116 %</td><td>completed, 5.2 / 218 %</td></tr>
+<tr><td>GDP, 128, flow</td><td>stalled, 22 / 585 %</td><td>stalled, 18 / 511 %</td></tr>
+</table>
+<p>Better in some runs, worse in another: no case for switching on accuracy or convergence. Between the two default population results, the shape change is 2.4 % median per region. Run time of this trial is not meaningful (Python subdivision); the <a href="../sphere-outline-representation/">representation study</a> measured the great-circle area kernel at 72 ms against 19 ms per 300 iterations.</p>
+<h3>Shared points in real input</h3>
+<table>
+<tr><th>Data</th><th>points stored / distinct</th><th>nearly equal but not equal (within 1e-6 of the map extent)</th><th>points on another outline&#x27;s edge</th><th>regions with a border mismatch</th></tr>
+<tr><td>bundled world</td><td>14254 / 10748</td><td>41</td><td>71</td><td>0</td></tr>
+<tr><td>bundled US states</td><td>33681 / 23625</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>bundled US counties</td><td>189860 / 98652</td><td>8</td><td>10</td><td>0</td></tr>
+<tr><td>Voronoi result on US states</td><td>15656 / 14688</td><td>0</td><td>146</td><td>11</td></tr>
+</table>
+<ul><li>A table that shares only <strong>identical</strong> coordinates is easy and safe: it changes no point, and gaps and overlaps stay as they are. It also gains little, because identical points already move identically in a flow cartogram. Moving each once would save about a quarter of the vertex moving (estimate).</li><li>A table that <strong>repairs</strong> borders (snapping near-equal points, splitting edges where a neighbor has a point) changes the user&#x27;s shapes and needs tolerances. <code>compaction/mesh.py</code> does this already (about 500 lines), so it is feasible, but as a choice of a method, not a property of every input.</li><li>Method outputs are not automatically shared: the Voronoi result above does not have matching borders.</li></ul>
+<h2>Partial adoption</h2>
+<h3>What it takes</h3>
+<table>
+<tr><th>Step</th><th>Change</th><th>Code (estimate)</th><th>Leaves the library working</th></tr>
+<tr><td>P1</td><td>Animation closes sphere outlines in each frame; keep the first vertex of each ring (D-33)</td><td>100 to 150</td><td>yes, no result changes</td></tr>
+<tr><td>P2</td><td>Result method returning the input with the added points, in the input coordinates (flat: <code>resolution.backward(resolution.forward(source))</code>; landmarks likewise)</td><td>50 to 100</td><td>yes, additive</td></tr>
+<tr><td>P3</td><td>Sphere exports: a fixed number of points per input edge (option B of the <a href="../sphere-equal-vertices/">equal-vertices study</a>), so that states and the matched input have equal counts</td><td>100 to 150</td><td>yes; exports of morphed states change slightly</td></tr>
+<tr><td>P4</td><td>&quot;Added&quot; flags and outlines carried in results, histories, workflows and <code>save</code>; no re-reading of own polygons</td><td>300 to 500</td><td>yes, in one or two changes</td></tr>
+<tr><td>P5</td><td>Optional, off by default: export without added points, documented as changing shapes</td><td>50</td><td>yes</td></tr>
+</table>
+<p>P1 to P3 meet the vertex requirement. P4 is what the proposal calls &quot;partial&quot;; it mainly helps chained morphs and saved results. P5 is only worth it if someone asks.</p>
+<h3>Per method</h3>
+<table>
+<tr><th>Method or part</th><th>Gain from partial adoption</th></tr>
+<tr><td>flow, flat projection of longitude and latitude input</td><td>matched input (2756 to 8411 points today)</td></tr>
+<tr><td>flow, sphere</td><td>animation fix, matched input, no re-reading between steps</td></tr>
+<tr><td>flow, input already projected</td><td>none: counts are kept today</td></tr>
+<tr><td>noncontiguous</td><td>matched input (Africa 2756 to 8411; sphere 3319)</td></tr>
+<tr><td>workflows, grouped cartogram</td><td>carried outlines (workflows); matched input</td></tr>
+<tr><td>save and load</td><td>optional new fields; a format version</td></tr>
+<tr><td>landmarks (lines, polygons)</td><td>matched input, same mechanism</td></tr>
+<tr><td>Voronoi, tile, symbol</td><td>none: the result shapes are new, not the input&#x27;s</td></tr>
+<tr><td>proportional, dot density</td><td>none: pieces and dots are new</td></tr>
+<tr><td>compaction</td><td>none: borders are resampled by design (Africa 2756 to 4078)</td></tr>
+<tr><td>displacement coordinates, tilegram, plotting</td><td>none</td></tr>
+</table>
+<h3>User impact, risks, stages</h3>
+<ul><li>Results do not change in P1, P2, P4. P3 changes exported sphere geometries (area: median 0.001 %, maximum 0.07 %, from the equal-vertices study). Run time is unchanged apart from building the matched input on request.</li><li>API: one new method, later new saved fields. Nothing is removed.</li><li>Exceptions that remain: regions cut at longitude 180 or closed around a pole have other points in exported files (Europe: 1 region differs between matched input and result), and the validity repair methods.</li><li>Risks: low. P4 touches <code>cartogram.py</code>, <code>history.py</code>, <code>serialization.py</code>, <code>workflow.py</code>; flags must be combined with the vertex lineage of the validity repair.</li></ul>
+<h2>Full adoption</h2>
+<h3>What it takes</h3>
+<p>Files with sphere-specific code hold about 6,000 to 7,500 lines (<code>flow_cartogram/sphere_*.py</code>, <code>geo_utils/{sphere,plane,view,local}.py</code>, the sphere modules of Voronoi, tiles, symbols and compaction, <code>globe.py</code>).</p>
+<table>
+<tr><th>Stage</th><th>Change</th><th>Code (estimate)</th><th>Result change</th></tr>
+<tr><td>F0</td><td>P1 to P4</td><td>as above</td><td>none</td></tr>
+<tr><td>F1</td><td>A surface interface (area, move, blend, edges, to flat polygons) around today&#x27;s flow code</td><td>400 to 700</td><td>none</td></tr>
+<tr><td>F2</td><td>Model with points, outlines, side of inside; one reader and one writer used by all methods</td><td>800 to 1,400</td><td>rounding, ring starts</td></tr>
+<tr><td>F3</td><td>Flow on the sphere with unit vectors; landmarks, prescaling and component scaling follow</td><td>800 to 1,300</td><td>rounding</td></tr>
+<tr><td>F4</td><td>Great-circle edges; points added on reading in sphere mode</td><td>300 to 600</td><td>every sphere flow result</td></tr>
+<tr><td>F5</td><td>Shared point table (identical coordinates only)</td><td>200 to 400</td><td>none intended</td></tr>
+<tr><td>F6</td><td>Voronoi, tiles, symbols, noncontiguous, partition, compaction read and write through the model</td><td>500 to 1,000</td><td>small</td></tr>
+<tr><td>F7</td><td>New saved format, loader for old files, documentation</td><td>300 to 500</td><td></td></tr>
+</table>
+<p>Each stage can leave the library working if F1 and F2 keep today&#x27;s results as their test. F4 is the only stage that changes results on purpose and could be dropped; without it, edges are not continuous across a pole and the model is not pole-free.</p>
+<h3>Per method</h3>
+<table>
+<tr><th>Method or part</th><th>Effect of full adoption</th><th>Gain</th></tr>
+<tr><td>flow</td><td>rings, moves, areas, prescaling, component scaling, landmarks rewritten; pole closure stays for the grid</td><td>the largest: one internal form</td></tr>
+<tr><td>flow, flat</td><td>goes through the interface; same algorithm</td><td>tidier code only</td></tr>
+<tr><td>Voronoi</td><td>already uses unit vectors and great circles; only reading and writing change</td><td>small</td></tr>
+<tr><td>tile, symbol</td><td>place with unit vectors already; only reading and writing change</td><td>small</td></tr>
+<tr><td>noncontiguous, partition, dot density, compaction</td><td>still need a flat projection per region or landmass</td><td>little or none</td></tr>
+<tr><td>plotting, globe</td><td>the cuts at the view edge and horizon remain</td><td>none</td></tr>
+<tr><td>animation</td><td>blends model points on the sphere, closes each frame</td><td>covered by P1</td></tr>
+<tr><td>save and load</td><td>new format</td><td>lossless sphere state (also reachable with P4)</td></tr>
+<tr><td>displacement coordinates</td><td>stored as sphere points</td><td>none for the user</td></tr>
+<tr><td>tilegram</td><td>unchanged (flat lattice)</td><td>none</td></tr>
+</table>
+<h3>User impact, risks</h3>
+<ul><li><strong>Results:</strong> all sphere flow results change. The same vertices with great-circle edges differ in area by a median 0.013 % (maximum 5.5 %, Antarctica) after a morph; a re-run differs more (median shape change 2.4 %).</li><li><strong>API:</strong> results gain a model object; geometries stay polygons. Code that relies on vertex counts of sphere results changes.</li><li><strong>Saved files:</strong> new format. Run time: about 9 % more on a default sphere run for the great-circle areas (representation study), less some vertex moving with shared points. Not measured end to end.</li><li><strong>Accuracy:</strong> no measured improvement (table above). No open defect is known to be fixed that P1 to P4 or a local fix would not fix; issue 406 is not fixed.</li><li><strong>Risks:</strong> regressions in pole and longitude-180 behavior that was fixed case by case over many pull requests; two code paths during the transition; audits and migration guide redone.</li></ul>
+<h2>Alternatives</h2>
+<table>
+<tr><th>Alternative</th><th>Gets</th><th>Cost (estimate)</th></tr>
+<tr><td>A. P1 to P3 only</td><td>equal vertex counts and working animations</td><td>250 to 400 lines</td></tr>
+<tr><td>B. Add points only where needed (by grid cell and projection curvature) instead of every 25 km</td><td>much smaller results; fine input keeps about its own count</td><td>50 to 150 lines; changes results slightly, needs a study</td></tr>
+<tr><td>C. P4 without flags (carry the ring state, as in D-37)</td><td>no re-reading errors, lossless sphere save</td><td>300 to 500 lines</td></tr>
+<tr><td>D. Ask the user to densify first (<code>densify_coverage</code>) and add nothing on reading</td><td>counts never change</td><td>small, but coarse input then fails silently more often (table above)</td></tr>
+</table>
+<h2>Recommendation</h2>
+<ol><li><strong>Now, in 3.0.0:</strong> alternative A (P1, P2, P3). P1 is already part of the 3.0.0 feature work (issue 410).</li><li><strong>After 3.0.0:</strong> C, then study B. B attacks the cause of the growing vertex counts, which dropping points does not.</li><li><strong>Not now:</strong> full adoption. Revisit it if the density grid is replaced or a defect is traced to straight edges at a pole. P4 keeps that possible.</li><li><strong>Do not</strong> drop added points by default.</li></ol>
+<h2>Effect on pending items and the release</h2>
+<table>
+<tr><th>Item</th><th>With partial adoption (recommended)</th><th>With full adoption</th></tr>
+<tr><td>D-33 (close pole rings per frame, ring start)</td><td>yes, unchanged: it is P1</td><td>done in F0</td></tr>
+<tr><td>D-35 (stop adding points to sphere results)</td><td><strong>recommend no as worded.</strong> Its numbers hold for the bundled data; on coarse input the change reaches 12 % in area and 62 % in shape. Use a fixed number per input edge (P3)</td><td>replaced by F2 and F4</td></tr>
+<tr><td>D-37 (keep the ring form, no unit vectors now)</td><td>yes, unchanged</td><td>would be answered no</td></tr>
+<tr><td>T-22 (merge pull request 416)</td><td>merge; independent</td><td>still merge; the pole closure stays for the grid</td></tr>
+</table>
+<p>The remaining 3.0.0 steps (feature work, web tool, audits, flow comparison, benchmarks, migration guide) are unaffected by P1 to P3, which are additive. Full adoption would come before the audits and repeat much of the sphere testing. It can also come in a 3.x release if results keep returning polygons, but sphere results would then change in a minor release.</p>
+<h2>Not covered</h2>
+<ul><li>No full or partial implementation; sizes are estimates from reading the code.</li><li>The dropping measurements are flow cartograms with one weight column, on Africa (flat) and the world (sphere). Europe was checked only for matching counts.</li><li>The coarse inputs are simplified versions of bundled data, not independent data.</li><li>The great-circle trial changes areas and rasterization only, on world data.</li><li>Run time of partial or full adoption was not measured.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
