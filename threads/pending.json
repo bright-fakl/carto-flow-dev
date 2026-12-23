@@ -2,54 +2,9 @@
  "generated": "2026-12-23",
  "items": [
   {
-   "id": "D-25",
-   "kind": "question",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?",
-   "question": "361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?",
-   "recommendation": "Yes: floor = min(error_floor * mean target, target / 4) for positive values, and the true target in component scaling. Zero values keep the floor.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "An agent opens a PR with this fix, docs of error_floor, before/after figures and tests; after PR 402, which touches the same data.",
-   "on_no": "Say whether to leave it, only report it, or wait until after 3.0.0.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-22",
-   "link": {
-    "ref": "issue:361",
-    "url": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "label": "#361",
-    "state": "open",
-    "ci": ""
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study flow-tiny-weight-study).\nCause: MorphOptions.error_floor (default 1e-3) raises small target areas, in the error and stopping test and in the target of component_scaling=\"flow\". Antarctica stops at the floor, 9.7 times its target, and reads as on target. Flat projections too.\nFix measured: Antarctica 1.08x, Falklands 1.02x, 288 instead of 420 iterations.\nRisks: results change for data with a target below 4 floors; runs that cannot reach a target now stall and report large errors instead of \"converged\"; four countries set to 0 did not converge with the fix (main converged at the default dt, not at 0.18 or 0.22).\nNot fixed: a region much smaller than a grid cell that is not its own landmass (world without scaling: Antarctica 21x).\nNot verified: multiresolution, quadtree, Voronoi premorph, grid 1024.\nCompared (study updated 2026-12-23): 'floor for zero values only' changes unrelated runs (counties substitute data, world GDP) and fails one test; the proposed rule left states, districts, counties and zero cases unchanged. History of the floor is on the study page."
-  },
-  {
    "id": "D-27",
    "kind": "question",
-   "rank": 2,
+   "rank": 1,
    "component": "flow",
    "components": [
     "flow",
@@ -88,7 +43,7 @@
   {
    "id": "T-15",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "symbol-centroid",
    "components": [
     "symbol-centroid",
@@ -132,7 +87,7 @@
   {
    "id": "D-28",
    "kind": "question",
-   "rank": 4,
+   "rank": 3,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -178,7 +133,7 @@
   {
    "id": "T-16",
    "kind": "task",
-   "rank": 5,
+   "rank": 4,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -228,7 +183,29 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #404, open (fix/view-animation-cut into main). Carries out D-20. Issue 401 builds on it.\nWhat it does: animations interpolate in the computed coordinates, then project and cut each frame; a region containing the point opposite a laea/aeqd center no longer fills the disk.\nWhat to check: the figures in report view-animation-cut. Sphere frames between snapshots move by up to 11.6 km compared with main (median 0.25 km). Saving a world animation takes longer (morph history 7.6 to 10.4 s). Internal methods lost the densify and keep_vertices arguments. Lines through the opposite point are not handled.\nChecks: flow, Voronoi, projection, globe, plot tests passed; after the last lint edits only part of them was rerun; full suite not run. CI was still running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [],
+ "approved": [
+  {
+   "id": "D-25",
+   "kind": "question",
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "361: fix it by lowering the area floor for regions with a positive value, in 3.0.0?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-23T05:57:58Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "An agent opens a PR with this fix, docs of error_floor, before/after figures and tests; after PR 402, which touches the same data.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  }
+ ],
  "acted": [
   "D-1",
   "D-10",
@@ -622,7 +599,6 @@
    ],
    "component": "flow",
    "open": [
-    "D-25",
     "D-27"
    ],
    "stale": false
