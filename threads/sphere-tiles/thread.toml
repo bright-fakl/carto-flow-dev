@@ -358,10 +358,11 @@ reply = "merge"
 ref = "pr:399"
 asked = 2026-12-23
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: #399, "feat: center globe views on geometries and draw plot_tiling on a globe", open (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-12 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #399, geometry as view= and globe drawing for plot_tiling, open (feat/globe-view-geometry into main). Carries out D-16. Part of #311.
+What it does: view= of plot_globe and to_globe_html takes (lon, lat), a geometry, GeoSeries or GeoDataFrame. plot_tiling(view=...) draws the grid on a globe. Also fixes a ValueError of plot_globe with a {category: color} cmap.
+What to check: the figures in report globe-view-geometry. Empty tiles are still faint in the default style, as on the plane; tile_edgecolor= changes it. Symbols on the globe take only the arguments plot_globe can draw. 1090 affected tests, doctests, mypy and pre-commit passed locally.
+History: the agent rebased and force-pushed (with lease) its own branch, against the rule of no force push; only its own commits were rewritten.
+CI: still running when this was written.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
