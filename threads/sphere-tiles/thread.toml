@@ -11,6 +11,11 @@ issue = 311
 note = "sphere mode for the tile layouts"
 
 [[items]]
+pr = 396
+parent = "issue:311"
+note = "plot_tiling on the sphere"
+
+[[items]]
 pr = 370
 parent = "issue:311"
 note = "one tile per region"
@@ -130,6 +135,22 @@ default = "Do nothing until the reviewer answers."
 ref = "issue:311"
 asked = 2026-12-22
 action = false
+
+[[pending]]
+id = "T-9"
+task = "Review and merge PR 396: plot_tiling for tile layouts on the sphere"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:396"
+asked = 2026-12-23
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-9 merge": TODO (merge method, what follows, what not to touch)
+'''
 
 [cold]
 done = [
