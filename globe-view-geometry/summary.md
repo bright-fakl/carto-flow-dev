@@ -10,7 +10,7 @@ branch: feat/globe-view-geometry
 base: main
 date: 2026-12-22
 before: origin/main @ e55d04c
-after: feat/globe-view-geometry @ fbe0eaa
+after: feat/globe-view-geometry @ 637e0cb
 inputs: World countries (Natural Earth, bundled); tile layout on the sphere sized by pop_est.
 ---
 
