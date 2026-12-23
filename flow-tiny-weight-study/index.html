@@ -86,7 +86,7 @@
 <dt>After</dt><dd>regions.png</dd>
 <dt>Inputs</dt><dd>bundled world data (176 regions, population; GDP as a second column), sphere and EPSG:8857; synthetic square coverages with one or more tiny weights</dd>
 </dl>
-<p class="desc">The error floor (error_floor, 1e-3 of the mean target area) caps both the stopping test and component_scaling=&quot;flow&quot;; a candidate that uses the true target of a region with a positive value brings Antarctica and the Falklands on target.</p>
+<p class="desc">The error floor (error_floor, 1e-3 of the mean target area) caps both the stopping test and component_scaling=&quot;flow&quot;; the history of the floor, and two rules that lift it for regions with a positive value compared with main.</p>
 <p>Investigation of issue 361. No library change.</p>
 <h2>Cause</h2>
 <p><code>MorphOptions.error_floor</code> (default <code>1e-3</code>) raises both the current and the target area of a region to <code>error_floor * mean(target areas)</code> before an error is computed. The floor also enters the target of <code>component_scaling=&quot;flow&quot;</code>. A region whose target is below the floor therefore</p>
@@ -145,8 +145,153 @@
 <h2>Ruled out as the cause of the reported case</h2>
 <ul><li>Grid resolution and rasterization: same result on 64, 256 and 512 cells and with <code>density_rasterization=&quot;center&quot;</code>.</li><li>Outside or ocean cells: the floor appears for a square surrounded on all sides by other regions.</li><li>Density smoothing and modulation: none is active by default.</li><li>The velocity field itself: with the floor lifted, the same field brings both regions on target.</li><li><code>component_scaling=&quot;prescale&quot;</code> on the sphere is not affected (Antarctica 0.97x): it scales to the true target before the flow.</li></ul>
 <h2>Risks of candidate 1</h2>
-<ul><li>Results change only for data with a region of positive value whose target is below 4 floors.</li><li>Runs that could not reach a target ended <code>converged</code> before; now they can end <code>stalled</code> or <code>completed</code>, use more iterations, show large errors and produce more invalid regions.</li><li>The documented meaning of <code>error_floor</code> changes (a region below the floor no longer counts as on target unless its value is 0).</li></ul>
+<ul><li>Results change only for data with a region of positive value whose target is below 4 floors and whose area falls below the floor.</li><li>With a target that cannot be reached, the tiny region can end further off than on main (see the stall rule below).</li><li>Runs that could not reach a target ended <code>converged</code> before; now they can end <code>stalled</code> or <code>completed</code>, use more iterations, show large errors and produce more invalid regions.</li><li>The documented meaning of <code>error_floor</code> changes (a region below the floor no longer counts as on target unless its value is 0).</li></ul>
 <p>Not verified: multiresolution runs, the quadtree validity method, the effect on Voronoi cells with <code>premorph</code>, <code>grid=1024</code>. A library change would also have to decide whether the errors of the unmorphed state (<code>workflow.py</code>) follow the same rule.</p>
+<h2>Why the floor exists</h2>
+<table>
+<tr><th>When</th><th>What</th><th>Reason given</th></tr>
+<tr><td>Issue 35 / PR 35</td><td>Both areas are floored at one grid cell before the log ratio</td><td>A value of 0 gave an infinite error for the whole run, and so did an area that collapsed to 0. The cell was chosen because the solver does not resolve a finer area difference</td></tr>
+<tr><td>Issue 87</td><td>The one-cell floor reported as a defect</td><td>Errors depended on the grid and small regions counted as on target (counties: 4.5 % reported, 58.5 % true). Its third suggestion, a floor only where the target is about 0, is rule (b) below</td></tr>
+<tr><td>PR 121, report <code>error-floor</code></td><td>Floor changed to <code>error_floor = 1e-3</code> times the mean target area</td><td>Independent of the grid. A hard floor was kept so that a region above it has its exact error and a collapsed or zero-valued region stays finite. States and districts were unchanged; on the counties the default was not sensitive</td></tr>
+</table>
+<p>So the floor has two stated purposes: finite errors for zero or collapsed areas, and, from PR 35, not asking for more accuracy than the solver has. PR 121 did not test data with targets far below the floor. That the floor is also the target of <code>component_scaling=&quot;flow&quot;</code> for such a region is not mentioned in these sources.</p>
+<p><strong>Is the floor high on the world data?</strong> As a share of the total area it is <code>1e-3 / number of regions</code>. It is set by the number of regions and not by the values.</p>
+<table>
+<tr><th>Data</th><th>regions</th><th>floor, share of total area</th><th>smallest target / floor</th><th>targets below the floor / below 4 floors</th></tr>
+<tr><td>US states</td><td>49</td><td>2.0e-5</td><td>88</td><td>0 / 0</td></tr>
+<tr><td>Districts</td><td>432</td><td>2.3e-6</td><td>701</td><td>0 / 0</td></tr>
+<tr><td>Counties (population)</td><td>3108</td><td>3.2e-7</td><td>1.12</td><td>0 / 3</td></tr>
+<tr><td>World, population</td><td>176</td><td>5.7e-6</td><td>0.078</td><td>2 / 3</td></tr>
+<tr><td>World, GDP</td><td>176</td><td>5.7e-6</td><td>0.57</td><td>1 / 8</td></tr>
+</table>
+<p>The world floor (about 850 km2 of land area) is higher than that of the US sets as a share, because there are fewer regions than in the districts or counties. The cause of the two failures is mostly the spread of the values: Antarctica&#x27;s and the Falklands&#x27; targets are more than ten times below that floor.</p>
+<h2>Two rules compared with main</h2>
+<ul><li><strong>Rule (a):</strong> floor of a region with a positive value <code>min(error_floor * mean target, target / 4)</code>.</li><li><strong>Rule (b):</strong> no floor for a region with a positive value.</li><li>Both: values of 0 keep the floor, and <code>component_scaling=&quot;flow&quot;</code> gets the true target of a positive value. Same rule for the errors of the unmorphed state.</li></ul>
+<div class="figure">
+<img src="rules.png" alt="Regions off and worst true error per case">
+<p class="caption">Regions off and worst true error per case</p>
+</div>
+<p>&quot;True&quot; errors are linear, <code>|area / (value share x total output area) - 1|</code>, over the regions with a positive value. Reported errors are the library&#x27;s.</p>
+<p><strong>Results</strong></p>
+<ul><li><strong>States, districts, every zero-value case of report <code>zero-value-handling-study</code> and PR 35:</strong> both rules are identical to main (status, iterations, errors, invalid regions).</li><li><strong>Targets far below the floor (world, synthetic):</strong> (a) and (b) are identical to each other.</li><li><strong>Counties:</strong> (a) is identical to main. (b) differs: at grid 512 better (822 instead of 1170 regions off, median 1.5 % instead of 4.6 %) with 144 instead of 35 invalid regions; at grid 256 about the same; in the ladder with &quot;flow&quot; better, without component scaling a worse true mean (215 % against 31 %). The difference at grid 512 comes from <code>recompute_on_rise</code>: an unfloored collapsing county raises the maximum error, which triggers more recomputations of the velocity field. With <code>recompute_on_rise=None</code>, (b) gives exactly main&#x27;s result (checked at grid 512 without component scaling). It is therefore a side effect on the schedule and not a gain from measuring the error differently.</li><li><strong>World GDP with &quot;flow&quot;:</strong> (b) stalls at 490 iterations with 34 regions off; main and (a) stall at 970 with 21.</li><li><strong>Stall rule:</strong> with a target that cannot be reached, both rules often stall where main converged, or run all iterations. Some end with the tiny region further off than on main, because main kept running toward the floor: large region at weight 1e-6, 2700x (stall at 430) against 1100x on main (converged at 943). Others stop later or end closer.</li><li><strong>Tests (flow and Voronoi):</strong> (a) 815 passed. (b) 814 passed, 1 failed: <code>test_the_floor_follows_the_option</code>, because under (b) <code>error_floor</code> affects only values of 0.</li><li>Under (b) a region with a positive value whose area collapses to exactly 0 gets an infinite error again, the second case of issue 35. This follows from the code; none of the runs produced it.</li><li>Run times do not differ beyond the iteration counts.</li></ul>
+<div class="figure">
+<img src="counties.png" alt="Counties at grid 512">
+<p class="caption">Counties at grid 512</p>
+</div>
+<p>The counties set of report <code>error-floor</code> (total votes) is not bundled and was not found. These runs use the bundled 2020 census counties (contiguous, population, ESRI:102008, <code>area_scale=1e-6</code>), a substitute whose numbers are not comparable with that report.</p>
+<h2>Revised recommendation</h2>
+<p>Rule (a). It is identical to main wherever no region with a positive value is both targeted below 4 floors and shrunk below the floor, which includes the states, districts, counties and all zero-value cases, and it fixes the reported failures. Rule (b) has the same effect on those failures, changes runs that have nothing to do with them (any area that falls below the floor), takes most of the meaning from <code>error_floor</code>, and brings back the infinite error for a collapsed area.</p>
+<p>Rule (a) does not help, and can make the end state of the tiny region worse, when the target cannot be reached; that is the second limit above.</p>
+<h2>All runs</h2>
+<p><code>grid=256</code> and <code>n_iter=500</code> unless the case says otherwise (world 1500, counties 300, synthetic 1500). &quot;off, flow&quot; in the scaling column: both settings gave the same numbers. Two numba threads, one repeat; seconds include only the call.</p>
+<table>
+<tr><th>Case</th><th>scaling</th><th>rules</th><th>status, iterations</th><th>reported mean / max %</th><th>true mean / max %</th><th>off</th><th>invalid</th><th>seconds</th></tr>
+<tr><td>states grid 128</td><td>off</td><td>main, a, b</td><td>converged 62</td><td>1.31 / 9.66</td><td>1.3 / 8.87</td><td>0</td><td>0</td><td>2.5</td></tr>
+<tr><td>states grid 128</td><td>flow</td><td>main, a, b</td><td>converged 62</td><td>1.34 / 9.76</td><td>1.33 / 8.92</td><td>0</td><td>0</td><td>1.7</td></tr>
+<tr><td>districts grid 128</td><td>off</td><td>main, a, b</td><td>converged 118</td><td>1.84 / 9.68</td><td>1.83 / 9.77</td><td>0</td><td>23</td><td>0.5</td></tr>
+<tr><td>districts grid 128</td><td>flow</td><td>main, a, b</td><td>converged 137</td><td>1.39 / 8.13</td><td>1.41 / 7.94</td><td>0</td><td>19</td><td>1.8</td></tr>
+<tr><td>states grid 256</td><td>off</td><td>main, a, b</td><td>converged 112</td><td>0.204 / 0.789</td><td>0.203 / 0.783</td><td>0</td><td>0</td><td>0.5</td></tr>
+<tr><td>states grid 256</td><td>flow</td><td>main, a, b</td><td>converged 112</td><td>0.206 / 0.787</td><td>0.204 / 0.769</td><td>0</td><td>0</td><td>0.7</td></tr>
+<tr><td>districts grid 256</td><td>off</td><td>main, a, b</td><td>converged 145</td><td>1.42 / 9.76</td><td>1.42 / 9.76</td><td>0</td><td>12</td><td>0.7</td></tr>
+<tr><td>districts grid 256</td><td>flow</td><td>main, a, b</td><td>converged 154</td><td>1.35 / 8.64</td><td>1.32 / 8</td><td>0</td><td>15</td><td>2.0</td></tr>
+<tr><td>states grid 512</td><td>off</td><td>main, a, b</td><td>converged 214</td><td>0.666 / 9.23</td><td>0.682 / 9.22</td><td>0</td><td>0</td><td>0.8</td></tr>
+<tr><td>states grid 512</td><td>flow</td><td>main, a, b</td><td>converged 214</td><td>0.659 / 9.13</td><td>0.674 / 9.13</td><td>0</td><td>0</td><td>1.4</td></tr>
+<tr><td>districts grid 512</td><td>off</td><td>main, a, b</td><td>converged 264</td><td>0.39 / 6.75</td><td>0.386 / 6.72</td><td>0</td><td>18</td><td>1.0</td></tr>
+<tr><td>districts grid 512</td><td>flow</td><td>main, a, b</td><td>converged 283</td><td>0.0597 / 9.33</td><td>0.0731 / 8.5</td><td>0</td><td>22</td><td>3.4</td></tr>
+<tr><td>3x3 zero grid 64</td><td>off, flow</td><td>main, a, b</td><td>converged 37</td><td>0.307 / 0.454</td><td>0.344 / 0.352</td><td>0</td><td>0</td><td>0.2</td></tr>
+<tr><td>3x3 zero grid 128</td><td>off, flow</td><td>main, a, b</td><td>converged 71</td><td>1.33 / 1.67</td><td>1.49 / 1.5</td><td>0</td><td>0</td><td>0.2</td></tr>
+<tr><td>3x3 zero grid 256</td><td>off, flow</td><td>main, a, b</td><td>converged 127</td><td>0.227 / 0.281</td><td>0.255 / 0.266</td><td>0</td><td>0</td><td>0.3</td></tr>
+<tr><td>3x3 zero grid 512</td><td>off, flow</td><td>main, a, b</td><td>converged 235</td><td>0.608 / 5.28</td><td>0.0392 / 0.0509</td><td>0</td><td>0</td><td>0.7</td></tr>
+<tr><td>3x3 zero PR35</td><td>off, flow</td><td>main, a, b</td><td>converged 37</td><td>0.307 / 0.454</td><td>0.344 / 0.352</td><td>0</td><td>0</td><td>0.0</td></tr>
+<tr><td>3x3 zero n_iter 100</td><td>off, flow</td><td>main, a, b</td><td>completed 100</td><td>47.8 / 3.16e+03</td><td>0.363 / 0.665</td><td>0</td><td>0</td><td>0.0</td></tr>
+<tr><td>Wyoming = 0</td><td>off</td><td>main, a, b</td><td>converged 150</td><td>0.991 / 7.03</td><td>1.02 / 7</td><td>0</td><td>0</td><td>0.6</td></tr>
+<tr><td>Wyoming = 0</td><td>flow</td><td>main, a, b</td><td>converged 155</td><td>0.7 / 5.01</td><td>0.609 / 2.78</td><td>0</td><td>0</td><td>0.8</td></tr>
+<tr><td>Texas = 0</td><td>off</td><td>main, a, b</td><td>completed 500</td><td>4.31 / 203</td><td>1.98 / 8.14</td><td>0</td><td>2</td><td>0.5</td></tr>
+<tr><td>Texas = 0</td><td>flow</td><td>main, a, b</td><td>completed 500</td><td>4.9 / 272</td><td>1.87 / 8.01</td><td>0</td><td>4</td><td>1.8</td></tr>
+<tr><td>Texas = 0, 2000 it, stall off</td><td>off</td><td>main, a, b</td><td>converged 1119</td><td>1.47 / 9.57</td><td>1.31 / 2.38</td><td>0</td><td>3</td><td>0.9</td></tr>
+<tr><td>Texas = 0, 2000 it, stall off</td><td>flow</td><td>main, a, b</td><td>converged 1105</td><td>4.37 / 7.79</td><td>1.46 / 10.6</td><td>1</td><td>9</td><td>4.2</td></tr>
+<tr><td>counties grid 256</td><td>off</td><td>main, a, b</td><td>stalled 220</td><td>45.1 / 6.59e+03</td><td>51.9 / 3.84e+03</td><td>2050</td><td>69</td><td>2.2</td></tr>
+<tr><td>counties grid 256</td><td>flow</td><td>main, a, b</td><td>stalled 220</td><td>45.1 / 6.89e+03</td><td>52.2 / 4e+03</td><td>2052</td><td>77</td><td>6.0</td></tr>
+<tr><td>counties grid 512</td><td>off</td><td>main, a</td><td>completed 300</td><td>18.4 / 6.8e+03</td><td>23.3 / 1.95e+03</td><td>1170</td><td>35</td><td>2.6</td></tr>
+<tr><td>counties grid 512</td><td>off</td><td>b</td><td>completed 300</td><td>13 / 2.17e+03</td><td>15.5 / 989</td><td>822</td><td>144</td><td>2.9</td></tr>
+<tr><td>counties grid 512</td><td>flow</td><td>main, a</td><td>completed 300</td><td>18.2 / 6.8e+03</td><td>23 / 1.8e+03</td><td>1155</td><td>39</td><td>7.6</td></tr>
+<tr><td>counties grid 512</td><td>flow</td><td>b</td><td>completed 300</td><td>13.4 / 1.72e+03</td><td>15.8 / 924</td><td>845</td><td>157</td><td>9.2</td></tr>
+<tr><td>counties grid 256, 1000 it, stall off</td><td>off</td><td>main, a</td><td>completed 1000</td><td>44.7 / 6.86e+03</td><td>49.8 / 2.24e+03</td><td>2012</td><td>117</td><td>4.7</td></tr>
+<tr><td>counties grid 256, 1000 it, stall off</td><td>off</td><td>b</td><td>completed 1000</td><td>44.7 / 6.78e+03</td><td>50.1 / 2.38e+03</td><td>2001</td><td>103</td><td>4.8</td></tr>
+<tr><td>counties grid 256, 1000 it, stall off</td><td>flow</td><td>main, a, b</td><td>completed 1000</td><td>44.8 / 6.95e+03</td><td>51 / 2.51e+03</td><td>2003</td><td>117</td><td>17.8</td></tr>
+<tr><td>counties ladder 128 to 512</td><td>off</td><td>main, a</td><td>stalled 210</td><td>15.9 / 1.8e4</td><td>30.9 / 1.8e4</td><td>884</td><td>491</td><td>4.5</td></tr>
+<tr><td>counties ladder 128 to 512</td><td>off</td><td>b</td><td>stalled 320</td><td>13.3 / 6.1e5</td><td>215 / 6.1e5</td><td>701</td><td>528</td><td>5.7</td></tr>
+<tr><td>counties ladder 128 to 512</td><td>flow</td><td>main, a</td><td>stalled 170</td><td>15.6 / 4.5e5</td><td>166 / 4.5e5</td><td>870</td><td>535</td><td>16.7</td></tr>
+<tr><td>counties ladder 128 to 512</td><td>flow</td><td>b</td><td>stalled 250</td><td>13.1 / 3.6e+03</td><td>17.8 / 3.59e+03</td><td>765</td><td>412</td><td>19.8</td></tr>
+<tr><td>world population sphere</td><td>off</td><td>main</td><td>completed 1500</td><td>1.74 / 86.7</td><td>14.2 / 2.02e+03</td><td>3</td><td>5</td><td>6.9</td></tr>
+<tr><td>world population sphere</td><td>off</td><td>a, b</td><td>stalled 1300</td><td>4.19 / 1.77e+03</td><td>15 / 2.08e+03</td><td>4</td><td>5</td><td>6.8</td></tr>
+<tr><td>world population sphere</td><td>flow</td><td>main</td><td>converged 420</td><td>1.14 / 9.99</td><td>12.8 / 1.18e+03</td><td>2</td><td>3</td><td>6.8</td></tr>
+<tr><td>world population sphere</td><td>flow</td><td>a, b</td><td>converged 288</td><td>1.16 / 9.85</td><td>1.16 / 8.73</td><td>0</td><td>1</td><td>7.0</td></tr>
+<tr><td>world population EPSG:8857</td><td>off</td><td>main</td><td>stalled 730</td><td>6.83 / 6.43e+03</td><td>376 / 6.3e4</td><td>16</td><td>5</td><td>0.6</td></tr>
+<tr><td>world population EPSG:8857</td><td>off</td><td>a, b</td><td>stalled 470</td><td>10.6 / 9.7e4</td><td>576 / 9.7e4</td><td>16</td><td>1</td><td>0.5</td></tr>
+<tr><td>world population EPSG:8857</td><td>flow</td><td>main</td><td>converged 436</td><td>1.06 / 9.95</td><td>13.1 / 1.2e+03</td><td>2</td><td>2</td><td>3.6</td></tr>
+<tr><td>world population EPSG:8857</td><td>flow</td><td>a, b</td><td>converged 445</td><td>2.32 / 9.59</td><td>2.27 / 9.47</td><td>0</td><td>3</td><td>3.6</td></tr>
+<tr><td>world population sphere dt 0.18</td><td>off</td><td>main</td><td>completed 1500</td><td>1.82 / 50.7</td><td>13.6 / 1.92e+03</td><td>3</td><td>6</td><td>2.3</td></tr>
+<tr><td>world population sphere dt 0.18</td><td>off</td><td>a, b</td><td>completed 1500</td><td>3.76 / 1.36e+03</td><td>13.6 / 1.92e+03</td><td>3</td><td>6</td><td>2.3</td></tr>
+<tr><td>world population sphere dt 0.18</td><td>flow</td><td>main</td><td>converged 265</td><td>2.01 / 9.31</td><td>12.9 / 1.16e+03</td><td>2</td><td>2</td><td>4.0</td></tr>
+<tr><td>world population sphere dt 0.18</td><td>flow</td><td>a, b</td><td>converged 307</td><td>0.31 / 9.49</td><td>0.317 / 8.63</td><td>0</td><td>1</td><td>4.7</td></tr>
+<tr><td>world population sphere dt 0.22</td><td>off</td><td>main</td><td>completed 1500</td><td>2.55 / 66.1</td><td>13.5 / 1.74e+03</td><td>3</td><td>7</td><td>2.3</td></tr>
+<tr><td>world population sphere dt 0.22</td><td>off</td><td>a, b</td><td>stalled 1150</td><td>4.09 / 2.07e+03</td><td>16.1 / 2.27e+03</td><td>4</td><td>4</td><td>1.8</td></tr>
+<tr><td>world population sphere dt 0.22</td><td>flow</td><td>main</td><td>converged 236</td><td>1.32 / 9.99</td><td>13.5 / 1.22e+03</td><td>2</td><td>4</td><td>3.4</td></tr>
+<tr><td>world population sphere dt 0.22</td><td>flow</td><td>a, b</td><td>converged 273</td><td>0.511 / 9.8</td><td>0.509 / 8.98</td><td>0</td><td>4</td><td>4.7</td></tr>
+<tr><td>world GDP sphere</td><td>off</td><td>main</td><td>stalled 1120</td><td>4.04 / 268</td><td>4.94 / 177</td><td>15</td><td>17</td><td>2.1</td></tr>
+<tr><td>world GDP sphere</td><td>off</td><td>a</td><td>stalled 1120</td><td>4.14 / 300</td><td>4.94 / 177</td><td>15</td><td>17</td><td>1.8</td></tr>
+<tr><td>world GDP sphere</td><td>off</td><td>b</td><td>completed 1500</td><td>3.5 / 143</td><td>4.65 / 200</td><td>12</td><td>17</td><td>2.8</td></tr>
+<tr><td>world GDP sphere</td><td>flow</td><td>main</td><td>stalled 970</td><td>5.06 / 107</td><td>29 / 3.92e+03</td><td>21</td><td>18</td><td>11.4</td></tr>
+<tr><td>world GDP sphere</td><td>flow</td><td>a</td><td>stalled 970</td><td>4.22 / 300</td><td>6.43 / 329</td><td>21</td><td>17</td><td>12.8</td></tr>
+<tr><td>world GDP sphere</td><td>flow</td><td>b</td><td>stalled 490</td><td>7.77 / 332</td><td>9.55 / 332</td><td>34</td><td>9</td><td>7.9</td></tr>
+<tr><td>world, Antarctica and Falklands = 1</td><td>off</td><td>main</td><td>completed 1500</td><td>2.11 / 61.7</td><td>5.2e4 / 8.3e6</td><td>3</td><td>6</td><td>2.3</td></tr>
+<tr><td>world, Antarctica and Falklands = 1</td><td>off</td><td>a, b</td><td>stalled 460</td><td>15 / 2.9e7</td><td>1.9e5 / 3.0e7</td><td>4</td><td>2</td><td>0.8</td></tr>
+<tr><td>world, Antarctica and Falklands = 1</td><td>flow</td><td>main</td><td>converged 420</td><td>1.14 / 9.99</td><td>4.9e4 / 4.4e6</td><td>2</td><td>3</td><td>5.2</td></tr>
+<tr><td>world, Antarctica and Falklands = 1</td><td>flow</td><td>a, b</td><td>converged 319</td><td>0.684 / 9.86</td><td>0.719 / 9.57</td><td>0</td><td>1</td><td>5.3</td></tr>
+<tr><td>world, four countries = 100</td><td>off</td><td>main</td><td>completed 1500</td><td>2.23 / 89.6</td><td>741 / 8.1e4</td><td>8</td><td>11</td><td>2.4</td></tr>
+<tr><td>world, four countries = 100</td><td>off</td><td>a, b</td><td>stalled 900</td><td>19 / 1.4e5</td><td>1.44e+03 / 1.4e5</td><td>7</td><td>9</td><td>1.6</td></tr>
+<tr><td>world, four countries = 100</td><td>flow</td><td>main</td><td>completed 1500</td><td>0.731 / 37.2</td><td>918 / 6.2e4</td><td>7</td><td>12</td><td>16.4</td></tr>
+<tr><td>world, four countries = 100</td><td>flow</td><td>a, b</td><td>completed 1500</td><td>6.98 / 5.2e4</td><td>362 / 5.2e4</td><td>4</td><td>11</td><td>18.0</td></tr>
+<tr><td>world, four countries = 0</td><td>off</td><td>main</td><td>completed 1500</td><td>2.28 / 85.5</td><td>2.8 / 187</td><td>3</td><td>14</td><td>2.4</td></tr>
+<tr><td>world, four countries = 0</td><td>off</td><td>a, b</td><td>completed 1500</td><td>2.9 / 187</td><td>2.8 / 187</td><td>3</td><td>14</td><td>3.1</td></tr>
+<tr><td>world, four countries = 0</td><td>flow</td><td>main</td><td>converged 416</td><td>0.309 / 10</td><td>7.11 / 1.18e+03</td><td>1</td><td>5</td><td>9.7</td></tr>
+<tr><td>world, four countries = 0</td><td>flow</td><td>a, b</td><td>completed 1500</td><td>1.61 / 38.9</td><td>1.48 / 8.99</td><td>0</td><td>8</td><td>18.9</td></tr>
+<tr><td>center 0.0001</td><td>off, flow</td><td>main</td><td>converged 53</td><td>0.572 / 4.82</td><td>13.3 / 812</td><td>1</td><td>0</td><td>0.5</td></tr>
+<tr><td>center 0.0001</td><td>off, flow</td><td>a, b</td><td>converged 87</td><td>1.17 / 8.76</td><td>1.19 / 8.56</td><td>0</td><td>0</td><td>0.5</td></tr>
+<tr><td>center 1e-06</td><td>off, flow</td><td>main</td><td>converged 53</td><td>0.549 / 4.62</td><td>1.42e+03 / 9.1e4</td><td>1</td><td>0</td><td>0.0</td></tr>
+<tr><td>center 1e-06</td><td>off, flow</td><td>a, b</td><td>stalled 120</td><td>6.45 / 5.12e+03</td><td>80 / 5.12e+03</td><td>1</td><td>0</td><td>0.1</td></tr>
+<tr><td>center 1e-09</td><td>off, flow</td><td>main</td><td>converged 53</td><td>0.549 / 4.62</td><td>1.4e6 / 9.1e7</td><td>1</td><td>0</td><td>0.0</td></tr>
+<tr><td>center 1e-09</td><td>off, flow</td><td>a, b</td><td>stalled 110</td><td>18.6 / 5.2e6</td><td>8.1e4 / 5.2e6</td><td>1</td><td>0</td><td>0.1</td></tr>
+<tr><td>corner 0.0001</td><td>off, flow</td><td>main</td><td>converged 58</td><td>0.0985 / 1.4</td><td>11.3 / 718</td><td>1</td><td>0</td><td>0.0</td></tr>
+<tr><td>corner 0.0001</td><td>off, flow</td><td>a, b</td><td>converged 374</td><td>1.22 / 9.72</td><td>1.23 / 9.7</td><td>0</td><td>0</td><td>0.2</td></tr>
+<tr><td>corner 1e-06</td><td>off, flow</td><td>main</td><td>converged 58</td><td>0.0964 / 1.38</td><td>1.28e+03 / 8.2e4</td><td>1</td><td>0</td><td>0.0</td></tr>
+<tr><td>corner 1e-06</td><td>off, flow</td><td>a, b</td><td>stalled 770</td><td>5.89 / 3.43e+03</td><td>53.7 / 3.42e+03</td><td>1</td><td>0</td><td>0.3</td></tr>
+<tr><td>corner 1e-09</td><td>off, flow</td><td>main</td><td>converged 58</td><td>0.0964 / 1.38</td><td>1.3e6 / 8.2e7</td><td>1</td><td>0</td><td>0.1</td></tr>
+<tr><td>corner 1e-09</td><td>off, flow</td><td>a, b</td><td>stalled 290</td><td>19.5 / 8.2e6</td><td>1.3e5 / 8.2e6</td><td>1</td><td>0</td><td>0.1</td></tr>
+<tr><td>large 0.0001</td><td>off, flow</td><td>main</td><td>converged 987</td><td>0.465 / 9.55</td><td>20.2 / 974</td><td>1</td><td>0</td><td>0.4</td></tr>
+<tr><td>large 0.0001</td><td>off, flow</td><td>a, b</td><td>stalled 1240</td><td>5.45 / 1.17e+03</td><td>23.9 / 1.17e+03</td><td>1</td><td>0</td><td>0.4</td></tr>
+<tr><td>large 1e-06</td><td>off, flow</td><td>main</td><td>converged 943</td><td>1.68 / 9.94</td><td>2.16e+03 / 1.1e5</td><td>1</td><td>0</td><td>0.4</td></tr>
+<tr><td>large 1e-06</td><td>off, flow</td><td>a, b</td><td>stalled 430</td><td>17.7 / 2.7e5</td><td>5.6e+03 / 2.7e5</td><td>1</td><td>0</td><td>0.2</td></tr>
+<tr><td>large 1e-09</td><td>off, flow</td><td>main</td><td>converged 943</td><td>1.69 / 9.9</td><td>2.2e6 / 1.1e8</td><td>1</td><td>0</td><td>0.3</td></tr>
+<tr><td>large 1e-09</td><td>off, flow</td><td>a, b</td><td>stalled 280</td><td>36.3 / 3.6e8</td><td>7.4e6 / 3.6e8</td><td>1</td><td>0</td><td>0.1</td></tr>
+<tr><td>island 0.0001</td><td>off</td><td>main</td><td>converged 831</td><td>4.41 / 9.95</td><td>19.3 / 984</td><td>1</td><td>1</td><td>0.7</td></tr>
+<tr><td>island 0.0001</td><td>off</td><td>a, b</td><td>stalled 320</td><td>4.91 / 1.87e+03</td><td>29 / 1.87e+03</td><td>1</td><td>1</td><td>0.5</td></tr>
+<tr><td>island 0.0001</td><td>flow</td><td>main</td><td>converged 109</td><td>0.138 / 0.15</td><td>12.7 / 829</td><td>1</td><td>0</td><td>0.1</td></tr>
+<tr><td>island 0.0001</td><td>flow</td><td>a, b</td><td>converged 116</td><td>0.43 / 9.22</td><td>0.147 / 9.55</td><td>0</td><td>0</td><td>0.1</td></tr>
+<tr><td>island 1e-06</td><td>off</td><td>main</td><td>converged 777</td><td>2.22 / 9.92</td><td>1.66e+03 / 1.1e5</td><td>1</td><td>1</td><td>0.3</td></tr>
+<tr><td>island 1e-06</td><td>off</td><td>a, b</td><td>stalled 190</td><td>13 / 2.5e5</td><td>3.82e+03 / 2.5e5</td><td>1</td><td>1</td><td>0.1</td></tr>
+<tr><td>island 1e-06</td><td>flow</td><td>main</td><td>converged 109</td><td>0.136 / 0.148</td><td>1.42e+03 / 9.3e4</td><td>1</td><td>0</td><td>0.1</td></tr>
+<tr><td>island 1e-06</td><td>flow</td><td>a, b</td><td>converged 133</td><td>0.263 / 9.93</td><td>0.153 / 9.8</td><td>0</td><td>0</td><td>0.1</td></tr>
+<tr><td>island 1e-09</td><td>off</td><td>main</td><td>converged 776</td><td>1.2 / 9.99</td><td>1.7e6 / 1.1e8</td><td>1</td><td>1</td><td>0.3</td></tr>
+<tr><td>island 1e-09</td><td>off</td><td>a, b</td><td>stalled 160</td><td>25.7 / 2.6e8</td><td>4.1e6 / 2.6e8</td><td>1</td><td>1</td><td>0.1</td></tr>
+<tr><td>island 1e-09</td><td>flow</td><td>main</td><td>converged 109</td><td>0.138 / 0.15</td><td>1.4e6 / 9.3e7</td><td>1</td><td>0</td><td>0.1</td></tr>
+<tr><td>island 1e-09</td><td>flow</td><td>a, b</td><td>converged 148</td><td>0.211 / 1.2</td><td>0.0218 / 1.4</td><td>0</td><td>0</td><td>0.1</td></tr>
+<tr><td>eight tiny 0.0001</td><td>off, flow</td><td>main</td><td>converged 152</td><td>1.74 / 9.99</td><td>58.1 / 863</td><td>8</td><td>0</td><td>0.1</td></tr>
+<tr><td>eight tiny 0.0001</td><td>off, flow</td><td>a, b</td><td>completed 1500</td><td>8.87 / 222</td><td>11.9 / 222</td><td>8</td><td>2</td><td>0.5</td></tr>
+<tr><td>eight tiny 1e-06</td><td>off, flow</td><td>main</td><td>converged 166</td><td>3.12 / 9.26</td><td>6.54e+03 / 9.6e4</td><td>8</td><td>0</td><td>0.1</td></tr>
+<tr><td>eight tiny 1e-06</td><td>off, flow</td><td>a, b</td><td>stalled 390</td><td>110 / 8.3e4</td><td>5.22e+03 / 8.3e4</td><td>8</td><td>0</td><td>0.1</td></tr>
+</table>
 <h2>Seen on the way (not caused by the floor, not investigated)</h2>
 <ul><li>Sphere, GDP column, <code>component_scaling=&quot;flow&quot;</code>, <code>stall_patience=None</code> with <code>n_iter</code> of 2500 or more (3000, and 2500 with <code>error_floor=0</code>): <code>ValueError: a hole of region ... has come to enclose both poles</code>, on main as well as with the candidate.</li><li>EPSG:8857, population, <code>component_scaling=&quot;prescale&quot;</code>: stalls with 168 regions off, Taiwan 43 times its target, on main and on the candidate.</li></ul>
 
