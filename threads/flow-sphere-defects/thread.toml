@@ -273,13 +273,14 @@ On "merge": verify all CI jobs passed on the head commit, then squash merge.
 [[pending]]
 id = "D-35"
 question = "410: stop adding vertices to sphere results when converting them to longitude and latitude?"
-short = "Yes: results keep the input's vertices, as on the plane."
+short = "Yes: sphere results get fewer added vertices."
 recommendation = "Yes, with a before/after figure; densifying stays an optional step of the user."
 on_yes = "An agent removes the densification of returned geometries, reports the differences with figures and opens a PR."
 on_no = "Returned geometries keep the added vertices; their counts differ between results."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).
 from_plane adds a vertex every 25 km to every returned sphere geometry, so that edges read as straight in longitude and latitude match the straight edges of the computation. World population, 300 iterations, without the added vertices: area difference median 0.003 %, maximum 0.36 %; shape difference (symmetric difference per region area) median 0.02 %, maximum 3.1 % (small regions). Coarse inputs and edges near the poles were not measured. Regions cut at longitude 180 or closed around a pole still differ in vertex count.
+Correction: only input that is already projected keeps its vertex count. Longitude and latitude input computed in a projection also gets vertices added along long edges, on reading (Africa: 2756 to 8411), and results keep them.
 '''
 default = "Do nothing until the reviewer answers."
 ref = "issue:410"
