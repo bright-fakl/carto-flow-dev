@@ -88,7 +88,7 @@
 <dt>After</dt><dd>folded rings keep their small area; long runs on coarse grids can still raise</dd>
 <dt>Inputs</dt><dd>bundled world data with GDP and random lognormal weights</dd>
 </dl>
-<p class="desc">A folded sliver that passed a pole was read as a ring around both poles; long coarse runs still reach a state that needs a decision</p>
+<p class="desc">A folded sliver that passed a pole was read as a ring around both poles; study of why long runs fold, diverge and still raise</p>
 <h2>Cause</h2>
 <p>No ring had come around both poles. A ring that has folded over (a region much smaller than the grid cells) carried its fold over a pole and then went around that pole the wrong way. Its area was taken from the closure along the far pole, off by a whole sphere, and the continuity test read the jump as enclosing both poles. The rings were outlines, not holes, with a signed area close to zero. Pull request 416 closes such a ring along the other pole.</p>
 <div class="figure">
@@ -105,19 +105,102 @@
 <tr><td>128</td><td>4820</td><td>completes, mean error 13.4 % (best iterate 3011)</td></tr>
 <tr><td>256</td><td>2002</td><td>completes, mean error 3.5 % (best iterate 1334)</td></tr>
 </table>
+<p>The image of the result in an earlier version of this page was drawn in longitude and latitude, which stretches the polar areas; the study below shows equal-area and globe views.</p>
+<h1>Follow-up study</h1>
+<p>Bundled world data, 176 countries, 288 polygons in 33 landmasses, <code>projection=&quot;sphere&quot;</code>, unless stated otherwise. Measured on the branch of pull request 416. &quot;Default stop&quot; is <code>stall_patience=4</code>, <code>n_iter=500</code>; &quot;long&quot; is <code>stall_patience=None</code>, <code>n_iter=5000</code>. The scripts are in <code>scripts/</code>.</p>
+<pre><code>options = MorphOptions(grid=128, component_scaling=&quot;flow&quot;, stall_patience=None, n_iter=5000)
+create_flow_cartogram(world, &quot;gdp_md_est&quot;, options=options, projection=&quot;sphere&quot;)</code></pre>
+<p>The raise is not specific to <code>component_scaling=&quot;flow&quot;</code>: it also happens with no component scaling (grids 64 and 128) and with <code>&quot;prescale&quot;</code> (grid 128).</p>
+<h2>Why long runs raise</h2>
+<ol><li>Vertices move exactly, but the boundary between two vertices stays a straight segment. The input has segments of at most 1 degree; the flow stretches them past 10 degrees within 100 iterations. Stretched segments cut across their neighbors: the first invalid region appears before iteration 100.</li><li>Targets below the grid cell are never reached, so a long run keeps pushing on them. The crossed parts grow, regions overlap, and after a minimum the area error rises again.</li><li>Regions turn inside out and have no area, their rings stretch to edges of 100 degrees and more, and a ring reaches a state that the sphere representation cannot hold. Only this last step raises.</li></ol>
 <div class="figure">
-<img src="world.png" alt="world.png">
-<p class="caption">world.png</p>
+<img src="iterations.png" alt="iterations.png">
+<p class="caption">iterations.png</p>
 </div>
-<h2>What still raises</h2>
-<p>Long runs with <code>stall_patience=None</code> on coarse grids (64 with flow component scaling; 64 and 128 without). Regions fold long before the error: the first region with no area appears hundreds of iterations earlier. The rings then wrap a pole partially or have edges across most of the globe, which the representation cannot hold.</p>
 <table>
-<tr><th>Option</th><th>Effect (measured with a prototype)</th></tr>
-<tr><td>A: end the run at that step, restore the best iterate, warn</td><td>all five coarse runs tried return; the best iterate is 1180 to 4100 iterations before the stop</td></tr>
-<tr><td>B: add vertices to long edges and keep folded regions from losing their density</td><td>changes the results of other runs; not measured</td></tr>
-<tr><td>C: keep raising</td><td>the whole run is lost</td></tr>
+<tr><th>Tested change (long run)</th><th>Grid 64, none</th><th>Grid 64, flow</th><th>Grid 128, none</th></tr>
+<tr><td>as is</td><td>raises at 3276</td><td>raises at 1812</td><td>raises at 4702</td></tr>
+<tr><td>time step a quarter, four times the iterations</td><td>raises at 12867 (the same flow time)</td><td></td><td></td></tr>
+<tr><td>regions without area get the mean density</td><td>raises at 2228</td><td>raises at 1978</td><td></td></tr>
+<tr><td>velocity recomputed every iteration</td><td></td><td>raises at 2089</td><td></td></tr>
+<tr><td>input segments of at most 0.25 degrees, only at the start</td><td></td><td>raises at 2361</td><td></td></tr>
+<tr><td>edges split during the run, at most 2 degrees</td><td>completes</td><td>raises at 1993</td><td></td></tr>
+<tr><td>edges split during the run, at most 1 degree</td><td></td><td>raises at 3207</td><td>completes, mean error 17 %</td></tr>
+<tr><td>edges split during the run, at most 0.5 degrees</td><td>completes, 45 %</td><td>raises at 3994</td><td>completes, 20 %</td></tr>
 </table>
-<p>Recommendation: A. Mean error of the returned iterate under A, with the change of pull request 416:</p>
+<p>Splitting edges during the run is an experiment, not an implementation. The time step and the handling of empty regions are not the cause. At grid 128 the split edges keep the overlap at zero; invalid regions still grow slowly (57 of 176 after 5000 iterations), which is step 2. With every target raised to at least four grid cells the run converges at iteration 142 with 0.9 % mean error; with one cell it still diverges.</p>
+<p>A finer grid delays the error but does not remove it: the long run at grid 256 without component scaling completes, with mean error 4.9 % at iteration 1000, 3.2 % at 2000 and 73 % at 5000 (the returned best iterate has 1.2 %).</p>
+<h3>The plane does the same</h3>
+<p>The planar morph of the same data (<code>projection=&quot;EPSG:8857&quot;</code>, long run) folds in the same way and also diverges:</p>
+<table>
+<tr><th>Run</th><th>best iterate, mean error</th><th>later</th></tr>
+<tr><td>plane, grid 64, none</td><td>119 % at 164</td><td>158 of 176 invalid at 2700, errors become NaN at 3100</td></tr>
+<tr><td>plane, grid 64, flow</td><td>87 % at 201</td><td>640 % at 1800, 152 invalid</td></tr>
+<tr><td>plane, grid 128, flow</td><td>29 % at 934</td><td>4000 % at 4700, 166 invalid</td></tr>
+<tr><td>plane, grid 128, flow, <code>validity=&quot;repair-crossings&quot;</code></td><td>29 % at 1378 (3000 iterations)</td><td>53 invalid at 2700</td></tr>
+<tr><td>plane, grid 128, flow, <code>validity=&quot;repair-quadtree&quot;</code></td><td>42 % at 933 (3000 iterations)</td><td>4 invalid at 2700, error 70 %</td></tr>
+</table>
+<p>The sphere differs only in the last step: its areas are signed and its representation has limits, so the divergence ends with an exception. The sphere has no validity repair.</p>
+<h2>Is GDP demanding, and is the output wrong</h2>
+<table>
+<tr><th>Weights</th><th>largest growth</th><th>strongest shrink</th><th>targets below one cell at 128</th><th>grid 128, default stop: mean / max error, invalid regions (none)</th></tr>
+<tr><td>GDP</td><td>55x</td><td>1/8300</td><td>79 of 176</td><td>26 % / 603 %, 13</td></tr>
+<tr><td>population</td><td>23x</td><td>1/140000</td><td>43</td><td>9 % / 8200 %, 4</td></tr>
+<tr><td>equal</td><td>346x</td><td>1/20</td><td>0</td><td>0.7 % / 9.6 % (converged), 8</td></tr>
+<tr><td>lognormal, sigma 2</td><td>1100x</td><td>1/4500</td><td>47</td><td>37 % / 5400 %, 61</td></tr>
+</table>
+<p>GDP is demanding: at grid 128, 79 of 176 targets are smaller than one cell (31 at grid 256). The strange look comes from that, from long filaments and from the longitude-latitude view. Measured on the returned results: no edge is drawn across the map, and the land area is kept (ratio 1.000). Not all polygons are valid (table above), also for equal weights.</p>
+<p>One defect of the output was found, independent of pull request 416: a part of Antarctica a few meters across is read back by <code>to_plane</code> as the whole globe, so anything that reads the output again sees Antarctica covering the earth. It occurred in three of the grid 128 runs (GDP without component scaling and default stop, GDP long with flow, lognormal without scaling) and reproduces from three points:</p>
+<pre><code>p = shapely.Polygon([[38.00465589955672, -84.7644836341624], [38.00464836833983, -84.76448386071255],
+                     [38.004657122478726, -84.76448359533208]])
+to_plane(gpd.GeoDataFrame(geometry=[p], crs=&quot;EPSG:4326&quot;)).area  # the area of the whole sphere</code></pre>
+<div class="figure">
+<img src="flat.png" alt="flat.png">
+<p class="caption">flat.png</p>
+</div>
+<div class="figure">
+<img src="globe.png" alt="globe.png">
+<p class="caption">globe.png</p>
+</div>
+<h2>Component scaling and slivers</h2>
+<p>The input has no invalid region and no sliver (isoperimetric quotient below 0.05), so the slivers come from the morph.</p>
+<table>
+<tr><th>Grid, stop</th><th>mode</th><th>mean / max error</th><th>invalid regions</th><th>slivers (of 288 polygons)</th><th>overlap</th></tr>
+<tr><td>128, default</td><td>none</td><td>26 % / 603 %</td><td>13</td><td>40</td><td>0.000 %</td></tr>
+<tr><td>128, default</td><td>flow</td><td>21 % / 524 %</td><td>7</td><td>32</td><td>0.005 %</td></tr>
+<tr><td>128, default</td><td>prescale</td><td>22 % / 429 %</td><td>14</td><td>26</td><td>0.004 %</td></tr>
+<tr><td>128, default</td><td>prescale-exact</td><td>raises before the morph: 32 pairs of components overlap</td><td></td><td></td><td></td></tr>
+<tr><td>128, long</td><td>none</td><td>raises at 4702</td><td></td><td></td><td></td></tr>
+<tr><td>128, long</td><td>flow</td><td>13 % / 787 %</td><td>60</td><td>69</td><td>0.30 %</td></tr>
+<tr><td>128, long</td><td>prescale</td><td>raises near iteration 4960</td><td></td><td></td><td></td></tr>
+<tr><td>256, default</td><td>none</td><td>7.7 % / 300 %</td><td>13</td><td>34</td><td>0.001 %</td></tr>
+<tr><td>256, default</td><td>flow</td><td>7.4 % / 300 %</td><td>9</td><td>35</td><td>0.008 %</td></tr>
+<tr><td>256, default</td><td>prescale</td><td>5.9 % / 245 %</td><td>4</td><td>27</td><td>0.002 %</td></tr>
+<tr><td>256, long</td><td>none</td><td>1.2 % / 47 %</td><td>27</td><td>48</td><td>0.02 %</td></tr>
+<tr><td>256, long</td><td>flow</td><td>3.5 % / 300 %</td><td>23</td><td>39</td><td>0.08 %</td></tr>
+</table>
+<p>At intermediate iterations of the long run at grid 128:</p>
+<table>
+<tr><th>Iteration</th><th>invalid, none / flow</th><th>slivers (rings), none / flow</th><th>overlap, none / flow</th><th>mean error, none / flow</th></tr>
+<tr><td>250</td><td>5 / 3</td><td>13 / 6</td><td>0 / 0 %</td><td>32 / 27 %</td></tr>
+<tr><td>500</td><td>13 / 7</td><td>19 / 13</td><td>0 / 0.01 %</td><td>27 / 22 %</td></tr>
+<tr><td>1000</td><td>17 / 19</td><td>27 / 21</td><td>0.02 / 0.03 %</td><td>23 / 17 %</td></tr>
+<tr><td>2000</td><td>46 / 37</td><td>72 / 40</td><td>20 / 0.12 %</td><td>29 / 17 %</td></tr>
+<tr><td>3000</td><td>102 / 60</td><td>121 / 58</td><td>73 / 0.29 %</td><td>220 / 14 %</td></tr>
+<tr><td>4000</td><td>128 / 66</td><td>153 / 73</td><td>83 / 2.2 %</td><td>556 / 20 %</td></tr>
+</table>
+<p><code>&quot;flow&quot;</code> does reduce folding here, most clearly in long runs. It cannot remove the slivers: it scales landmasses as a whole, and most slivers are inside large landmasses (23 of the 32 at default stop, grid 128), where regions exchange area as in a plain morph. The documentation claims no more than that: it says <code>&quot;flow&quot;</code> keeps coastlines from being drawn into threads, and that &quot;a region that the flow squeezes into a thin strip stays a thin strip&quot;. For small islands it gives slightly more slivers than no scaling (9 against 5 of 43).</p>
+<p>Stop rule and iterations matter more than the mode: the default stop ends near iteration 500, before the divergence. Splitting edges during a default-stop run (0.5 degrees) changes invalid regions from 13 to 1 (128, none), 7 to 1 (128, flow), 13 to 5 (256, none) and 9 to 3 (256, flow), with equal or slightly lower errors. The number of slivers stays: thin shapes are what the flow asks for, crossings come from the segments.</p>
+<h2>Options</h2>
+<table>
+<tr><th>Option</th><th>Effect</th><th>Cost</th></tr>
+<tr><td>A: at the step that would raise, stop, restore the best iterate and warn</td><td>no run is lost; returned results as in the table below</td><td>small; status name and warning text to decide</td></tr>
+<tr><td>B: split stretched edges during the sphere run (a sphere form of <code>validity=&quot;repair-crossings&quot;</code>)</td><td>far fewer invalid regions, also in default runs; most long runs complete</td><td>a feature: more output vertices, vertex lineage, run time; grid 64 with flow still raised</td></tr>
+<tr><td>C: end a run whose error has risen far above its best</td><td>saves time in long runs, plane and sphere</td><td>changes when runs end; threshold to choose</td></tr>
+<tr><td>D: fix the reading of tiny output parts</td><td>removes the whole-globe Antarctica</td><td>small, separate from 416</td></tr>
+</table>
+<p>Recommendation: pull request 416 as it is, then A, then B as its own issue, and D as a bug issue. A splitting of edges does not replace A.</p>
+<p>Mean error of the returned iterate under A (prototype):</p>
 <table>
 <tr><th>Grid, component scaling</th><th>stop at</th><th>best iterate</th><th>mean error</th><th>default stall rule</th></tr>
 <tr><td>32, none</td><td>2120</td><td>589</td><td>117 %</td><td>126 %</td></tr>
