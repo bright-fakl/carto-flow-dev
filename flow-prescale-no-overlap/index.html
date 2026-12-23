@@ -86,7 +86,7 @@
 <dt>Created</dt><dd>2026-12-23</dd>
 <dt>Before</dt><dd>Every landmass is scaled to its target area; overlaps stay in the result, with a warning.</dd>
 <dt>After</dt><dd>A shrinking landmass is scaled fully and a growing one stops at first contact; &quot;prescale-exact&quot; scales fully and raises on overlap.</dd>
-<dt>Inputs</dt><dd>World population by country without Antarctica (EPSG:8857 and sphere), US states with Alaska and Hawaii, synthetic squares. Default MorphOptions; main including the area floor of PR 409.</dd>
+<dt>Inputs</dt><dd>World population and GDP by country (EPSG:8857 and sphere), US states with Alaska and Hawaii, synthetic squares. Default MorphOptions; main including the area floor of PR 409.</dd>
 </dl>
 <p class="desc">component_scaling=&quot;prescale&quot; stops a growing landmass at first contact, and &quot;prescale-exact&quot; raises on overlap. On the world map in EPSG:8857 the morph goes from stalled with 38 % mean error to 1.5 % without overlaps.</p>
 <h2>Rule</h2>
@@ -135,7 +135,43 @@
 <p class="caption">synthetic after the pre-scaling only</p>
 </div>
 <h2>Unchanged cases</h2>
-<ul><li>US states with Alaska and Hawaii, and squares far apart: no overlap under full scaling, identical factors and results.</li><li>Sphere: <code>&quot;prescale&quot;</code> only shrinks, as before. World on the sphere: converged after 390 iterations, mean error 1.3 %, no overlaps; <code>&quot;flow&quot;</code> converges after 363 iterations with 1.3 %. <code>&quot;prescale-exact&quot;</code> raises: 17 overlapping pairs.</li></ul>
+<ul><li>US states with Alaska and Hawaii, and squares far apart: no overlap under full scaling, identical factors and results.</li></ul>
+<h2>Sphere</h2>
+<p><code>&quot;prescale&quot;</code> follows the same rules as in the plane; before, it only shrank groups. A growing group also stays short of the antipode of its center. <code>&quot;prescale-exact&quot;</code> on the world population raises: 17 overlapping pairs.</p>
+<table>
+<tr><th>case</th><th>mode</th><th>status</th><th>iterations</th><th>mean error</th><th>max error</th><th>invalid</th><th>overlapping pairs</th><th>time</th></tr>
+<tr><td>world population</td><td>before</td><td>converged</td><td>280</td><td>0.7 %</td><td>10 %</td><td>0</td><td>0</td><td>0.7 s</td></tr>
+<tr><td>world population</td><td>after</td><td>converged</td><td>270</td><td>1.9 %</td><td>9 %</td><td>0</td><td>0</td><td>2.7 s</td></tr>
+<tr><td>world GDP</td><td>before</td><td>stalled</td><td>400</td><td>6.8 %</td><td>251 %</td><td>8</td><td>7</td><td>0.9 s</td></tr>
+<tr><td>world GDP</td><td>after</td><td>completed</td><td>500</td><td>7.4 %</td><td>264 %</td><td>5</td><td>6</td><td>2.8 s</td></tr>
+<tr><td>population without Antarctica</td><td>before</td><td>converged</td><td>390</td><td>1.3 %</td><td>9 %</td><td>0</td><td>0</td><td>0.8 s</td></tr>
+<tr><td>population without Antarctica</td><td>after</td><td>converged</td><td>377</td><td>1.7 %</td><td>10 %</td><td>0</td><td>0</td><td>2.5 s</td></tr>
+<tr><td>GDP without Antarctica</td><td>before</td><td>completed</td><td>500</td><td>13.9 %</td><td>1322 %</td><td>13</td><td>9</td><td>1.0 s</td></tr>
+<tr><td>GDP without Antarctica</td><td>after</td><td>completed</td><td>500</td><td>15.3 %</td><td>1325 %</td><td>10</td><td>9</td><td>1.6 s</td></tr>
+<tr><td>small landmasses that grow</td><td>before / after</td><td>converged</td><td>100 / 85</td><td>4.1 / 4.6 %</td><td>5 / 6 %</td><td>0</td><td>0</td><td></td></tr>
+<tr><td>across longitude 180</td><td>before / after</td><td>converged</td><td>63 / 54</td><td>4.0 / 3.7 %</td><td>5 / 5 %</td><td>0</td><td>0</td><td></td></tr>
+<tr><td>next to a pole</td><td>before / after</td><td>converged</td><td>75 / 57</td><td>4.5 / 3.9 %</td><td>6 / 5 %</td><td>0</td><td>0</td><td></td></tr>
+<tr><td>near the antipode</td><td>before / after</td><td>converged</td><td>158 / 102</td><td>4.2 / 4.1 %</td><td>6 / 6 %</td><td>0</td><td>0</td><td></td></tr>
+<tr><td>two small antipodal regions</td><td>before / after</td><td>converged</td><td>106 / 1</td><td>3.8 / 0.0 %</td><td>4 / 0 %</td><td>0</td><td>0</td><td></td></tr>
+</table>
+<p><code>&quot;flow&quot;</code>: world population stalled with 2.1 % mean and 353 % max error; world GDP completed with 10.2 % mean, 16 invalid regions and 11 overlapping pairs; without Antarctica converged with 1.3 % (population).</p>
+<p>With the default tolerances the morph stops as soon as they are met, and the converged world runs end at a higher mean error than before. With tighter tolerances (<code>mean_tol=0.005, max_tol=0.02</code>):</p>
+<table>
+<tr><th>case</th><th>mean error before</th><th>mean error after</th></tr>
+<tr><td>world population (stalled)</td><td>0.49 %</td><td>0.21 %</td></tr>
+<tr><td>population without Antarctica</td><td>0.29 %</td><td>0.07 %</td></tr>
+<tr><td>world GDP (stalled)</td><td>5.8 %</td><td>3.2 %</td></tr>
+<tr><td>GDP without Antarctica (stalled)</td><td>5.2 %</td><td>5.9 %</td></tr>
+</table>
+<p>On the world maps 10 or 11 of the 12 to 14 growing landmasses are stopped by contact. The pre-scaling carries out 52 to 56 % of the change of landmass area, against 50 % for shrinking alone. Finding the fractions takes 1 to 2.5 s.</p>
+<div class="figure">
+<img src="sphere_world.png" alt="world on the sphere with input outlines">
+<p class="caption">world on the sphere with input outlines</p>
+</div>
+<div class="figure">
+<img src="sphere_synthetic.png" alt="synthetic cases on the sphere with input outlines">
+<p class="caption">synthetic cases on the sphere with input outlines</p>
+</div>
 <h2>Collision threshold</h2>
 <p>With 1 % of the smaller region as the collision threshold, the world morph stalls (mean error 4.4 %, 4 overlapping pairs), so the threshold of the stop is 0.0001 %. The error of <code>&quot;prescale-exact&quot;</code> keeps the 1 % threshold.</p>
 <h2>Voronoi</h2>
