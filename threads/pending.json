@@ -30,77 +30,32 @@
    "recommended_only": false,
    "thread": "flow-sphere-defects",
    "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "File an issue: a Voronoi cartogram on the sphere with premorph moves a tiny input by about 31 km?",
-   "question": "File an issue: a Voronoi cartogram on the sphere with premorph moves a tiny input by about 31 km?",
-   "recommendation": "Yes, in 3.0.0 until the cause is known.",
+   "title": "Small inputs on the sphere are far below the grid: cover them in issue 407 (warning) instead of filing a new issue?",
+   "question": "Small inputs on the sphere are far below the grid: cover them in issue 407 (warning) instead of filing a new issue?",
+   "recommendation": "Yes.",
    "default_if_unanswered": "Do nothing until the reviewer answers.",
    "expect": "",
    "reply": "",
-   "on_yes": "The draft is shown before the issue is created.",
-   "on_no": "Nothing is filed.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow.\nTwo 10 m boxes in EPSG:3857 spanning (0, 0) to (20, 10), projection=\"sphere\": without premorph the result keeps these bounds, with premorph=True it is at about (-31094, -31231). Reproduced on main. Cause not known; not checked at other scales or in the flow cartogram."
-  },
-  {
-   "id": "T-18",
-   "kind": "task",
-   "rank": 2,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
-    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
-    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
-    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
-    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
-    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
-    "411": "https://github.com/bright-fakl/carto-flow/pull/411"
-   },
-   "pr": "pr:411",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Review and merge PR 411: Voronoi landmark on a collapsed region",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
+   "on_yes": "The case is added to issue 407 and its subagent makes sure the warning covers it.",
+   "on_no": "Say whether to file a separate issue.",
    "after": "",
    "blocked": false,
    "asked": "2026-12-23",
    "link": {
-    "ref": "pr:411",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/411",
-    "label": "#411",
+    "ref": "issue:407",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/407",
+    "label": "#407",
     "state": "open",
-    "ci": "wait"
+    "ci": ""
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #411, open (fix/voronoi-collapsed-landmark into main). Closes #403.\nWhat it does: a landmark on a region of zero area goes to its cell's representative point instead of raising; a polygon landmark keeps its size and is clipped to the cell.\nWhat to check: the figure in report voronoi-collapsed-landmark. A landmark near the point but not on it stays put; a point inside another region gives its landmarks to whichever region comes first.\nChecks: affected tests passed, landmarks and cells on the census states bit-identical; full suite not run. CI was running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+   "brief": "Repositories: code bright-fakl/carto-flow.\nTwo boxes, weights 1 and 2, flow cartogram with projection=\"sphere\": sides of 10 m and 1 km stall with the areas still about equal and move 31 km and 80 km; 100 km converges but moves 0.3 of a side (flat: 0.06); 1000 km behaves as in the flat projection. The Voronoi premorph shows the same movement. \"auto\" does not choose the sphere for such inputs."
   },
   {
    "id": "T-15",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "symbol-centroid",
    "components": [
     "symbol-centroid",
@@ -221,6 +176,13 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
+  {
+   "id": "pr:411",
+   "thread": "flow-sphere-defects",
+   "text": "PR 411 of flow-sphere-defects has no review task",
+   "fix": "python3 scripts/answer.py --add-task pr:411   (or `ignore = true` on the item in threads/flow-sphere-defects/thread.toml)",
+   "scope": "decisions"
+  },
   {
    "id": "issue:328",
    "thread": "",
@@ -628,8 +590,7 @@
    ],
    "component": "flow",
    "open": [
-    "D-30",
-    "T-18"
+    "D-30"
    ],
    "stale": false
   },

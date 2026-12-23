@@ -134,33 +134,18 @@ Also: a region 0.03 grid cells in size ends 12.7, 4.7 and 1.9 times its target a
 
 [[pending]]
 id = "D-30"
-question = "File an issue: a Voronoi cartogram on the sphere with premorph moves a tiny input by about 31 km?"
-short = "Yes: a wrong position, reproduced on main."
-recommendation = "Yes, in 3.0.0 until the cause is known."
-on_yes = "The draft is shown before the issue is created."
-on_no = "Nothing is filed."
+question = "Small inputs on the sphere are far below the grid: cover them in issue 407 (warning) instead of filing a new issue?"
+short = "Yes: a resolution limit of the sphere grid, not a Voronoi or premorph defect."
+recommendation = "Yes."
+on_yes = "The case is added to issue 407 and its subagent makes sure the warning covers it."
+on_no = "Say whether to file a separate issue."
 brief = '''
 Repositories: code bright-fakl/carto-flow.
-Two 10 m boxes in EPSG:3857 spanning (0, 0) to (20, 10), projection="sphere": without premorph the result keeps these bounds, with premorph=True it is at about (-31094, -31231). Reproduced on main. Cause not known; not checked at other scales or in the flow cartogram.
+Two boxes, weights 1 and 2, flow cartogram with projection="sphere": sides of 10 m and 1 km stall with the areas still about equal and move 31 km and 80 km; 100 km converges but moves 0.3 of a side (flat: 0.06); 1000 km behaves as in the flat projection. The Voronoi premorph shows the same movement. "auto" does not choose the sphere for such inputs.
 '''
 default = "Do nothing until the reviewer answers."
+ref = "issue:407"
 asked = 2026-12-23
-
-[[pending]]
-id = "T-18"
-task = "Review and merge PR 411: Voronoi landmark on a collapsed region"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:411"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #411, open (fix/voronoi-collapsed-landmark into main). Closes #403.
-What it does: a landmark on a region of zero area goes to its cell's representative point instead of raising; a polygon landmark keeps its size and is clipped to the cell.
-What to check: the figure in report voronoi-collapsed-landmark. A landmark near the point but not on it stays put; a point inside another region gives its landmarks to whichever region comes first.
-Checks: affected tests passed, landmarks and cells on the census states bit-identical; full suite not run. CI was running when this was written.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
 
 [cold]
 done = [
