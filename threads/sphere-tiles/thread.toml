@@ -152,6 +152,20 @@ CI: still running when this was written (quality, wheel smoke test and docstring
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
+[[pending]]
+id = "D-15"
+question = "Fix plot_tiling(projection=...) on flat tile layouts, where only the symbols are reprojected?"
+short = "Yes: tiles and symbols no longer line up."
+recommendation = "Yes, in its own small PR."
+on_yes = "A PR draws tiles and symbols in the same coordinates, or raises where the tiles cannot be reprojected, with a test and a report page."
+on_no = "It stays as it is, or say whether it should become an issue."
+brief = '''
+Repositories: code bright-fakl/carto-flow.
+Run on main 5e900c2, contiguous US states, tile layout: plot_tiling(projection="EPSG:3857") moves only the symbol layer; the two tile layers keep the coordinates of the layout, millions of meters away. No issue exists.
+'''
+default = "Do nothing until the reviewer answers."
+asked = 2026-12-22
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
