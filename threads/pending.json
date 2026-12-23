@@ -95,7 +95,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-18 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #411, open (fix/voronoi-collapsed-landmark into main). Closes #403.\nWhat it does: a landmark on a region of zero area goes to its cell's representative point instead of raising; a polygon landmark keeps its size and is clipped to the cell.\nWhat to check: the figure in report voronoi-collapsed-landmark. A landmark near the point but not on it stays put; a point inside another region gives its landmarks to whichever region comes first.\nChecks: affected tests passed, landmarks and cells on the census states bit-identical; full suite not run. CI was running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
    "id": "T-15",
