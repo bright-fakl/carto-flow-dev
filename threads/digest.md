@@ -29,10 +29,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator session (subagent reproducing)
 
-### D-24 (approved, yes under 1 h ago): 365: implement oriented boxes on the sphere in one PR, for 3.0.0?
+### D-24 (in-progress, yes under 1 h ago): 365: implement oriented boxes on the sphere in one PR, for 3.0.0?
 - Thread: [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/)
 - Action to take (recorded when approved): An agent implements it in one PR, after the open sphere PRs, and corrects the error message.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator session (subagent)
 
 ## Waiting for you (1)
 
