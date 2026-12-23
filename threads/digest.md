@@ -28,10 +28,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): A PR after 399 fixes the laea and aeqd fill and cuts animation frames after interpolation, just before drawing.
 - Missing: no action recorded
 
-### D-22 (approved, yes under 1 h ago): 365: start with a prototype study of oriented boxes on the sphere, before any PR?
+### D-22 (in-progress, yes under 1 h ago): 365: start with a prototype study of oriented boxes on the sphere, before any PR?
 - Thread: [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/)
 - Action to take (recorded when approved): An agent prototypes oriented boxes with a separating-axis test in the centroid and packing layouts, outside the library, and publishes figures, measurements and a size estimate.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator session (subagent)
 
 ## Waiting for you (1)
 
