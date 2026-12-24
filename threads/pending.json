@@ -27,7 +27,8 @@
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
     "440": "https://github.com/bright-fakl/carto-flow/pull/440",
     "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446"
    },
    "pr": "",
    "waits": [],
@@ -48,7 +49,7 @@
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
-   "brief": "The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding).\nWait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made."
+   "brief": "The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding).\nWait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.\nTrial done (draft PR 446, report sphere-symbols-without-plane-pr): possible, but the code grows (+571 / -320); 3 world neighbor pairs and US border lengths improve; corner-only boxes lose neighbors near a pole; run time and memory go down.\nCorner-box gaps measured: none lost on Natural Earth 1:110m, US states and regular lon/lat grids; a reduced grid loses 8 of 1136 next to the poles; flow, compaction and Voronoi already read edges the same way. PR 446 has PR 440 merged in."
   },
   {
    "id": "D-53",
@@ -76,7 +77,8 @@
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
     "440": "https://github.com/bright-fakl/carto-flow/pull/440",
     "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446"
    },
    "pr": "",
    "waits": [],
@@ -125,7 +127,8 @@
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
     "440": "https://github.com/bright-fakl/carto-flow/pull/440",
     "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446"
    },
    "pr": "pr:440",
    "waits": [],
@@ -152,7 +155,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step6-pr).\nPR: #440, open (feat/map-model-symbols-tiles into main). Refs #423.\nWhat it does: symbol and tile cartograms accept a result of another cartogram; the tile pre-morph on the sphere no longer converts to lon/lat and back (memory 459 MB instead of 691 MB).\nWhat to check: symbol output identical to main; a flat result passed to a sphere computation is read like any table, without its landmarks. Depends on D-51.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step6-pr).\nPR: #440, open (feat/map-model-symbols-tiles into main). Refs #423.\nWhat it does: symbol and tile cartograms accept a result of another cartogram; the tile pre-morph on the sphere no longer converts to lon/lat and back (memory 459 MB instead of 691 MB).\nWhat to check: symbol output identical to main; a flat result passed to a sphere computation is read like any table, without its landmarks. Depends on D-51.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge.\nIncludes the two fixes of D-57, with figures. They change sphere tile results: US with pre-morph is slightly worse (median tile distance 538 to 592 km), world tile counts get more stray tiles (2 to 6), and the sphere pre-morph ends further from its targets (mean area error 1.0 % against 0.4 %)."
   },
   {
    "id": "T-30",
@@ -180,7 +183,8 @@
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
     "440": "https://github.com/bright-fakl/carto-flow/pull/440",
     "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446"
    },
    "pr": "pr:441",
    "waits": [],
@@ -235,7 +239,8 @@
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
     "440": "https://github.com/bright-fakl/carto-flow/pull/440",
     "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446"
    },
    "pr": "pr:442",
    "waits": [],
@@ -263,6 +268,192 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step7-pr).\nPR: #442, open (feat/map-model-step7-compaction into main). Issue #424.\nWhat it does: compaction takes borders from the map and accepts results. Flat results are bit-identical to main.\nWhat to check: sphere results change (Africa, Europe and Asia are now compacted on the world; world median difference 18 % of region area; world run 40 s instead of 33 s; US mainland overlaps the tip of Vancouver Island; one crossing remains at Belgium and the Netherlands).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-32",
+   "kind": "task",
+   "rank": 6,
+   "component": "release",
+   "components": [
+    "release",
+    "tooling"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
+    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
+    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
+    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
+    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
+    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
+    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
+    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
+    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
+    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
+    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
+    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
+    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
+    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
+    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
+    "439": "https://github.com/bright-fakl/carto-flow/issues/439",
+    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
+    "444": "https://github.com/bright-fakl/carto-flow/issues/444",
+    "445": "https://github.com/bright-fakl/carto-flow/pull/445",
+    "447": "https://github.com/bright-fakl/carto-flow/pull/447",
+    "448": "https://github.com/bright-fakl/carto-flow/pull/448",
+    "449": "https://github.com/bright-fakl/carto-flow/issues/449"
+   },
+   "pr": "pr:445",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "Review and merge PR 445: map reader across longitude 180",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {
+    "ref": "pr:445",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/445",
+    "label": "#445",
+    "state": "open",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-read-projected-seam).\nPR: #445, open. Closes #444.\nWhat it does: projected input read onto the sphere takes added points from each ring's own input coordinates. Internal reader only; no library result changes.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-33",
+   "kind": "task",
+   "rank": 7,
+   "component": "release",
+   "components": [
+    "release",
+    "tooling"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
+    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
+    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
+    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
+    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
+    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
+    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
+    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
+    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
+    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
+    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
+    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
+    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
+    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
+    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
+    "439": "https://github.com/bright-fakl/carto-flow/issues/439",
+    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
+    "444": "https://github.com/bright-fakl/carto-flow/issues/444",
+    "445": "https://github.com/bright-fakl/carto-flow/pull/445",
+    "447": "https://github.com/bright-fakl/carto-flow/pull/447",
+    "448": "https://github.com/bright-fakl/carto-flow/pull/448",
+    "449": "https://github.com/bright-fakl/carto-flow/issues/449"
+   },
+   "pr": "pr:448",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "Review and merge PR 448: landmarks and outline style in animations",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {
+    "ref": "pr:448",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/448",
+    "label": "#448",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (animation-landmarks-outline).\nPR: #448, open. Closes #431 and #434.\nWhat it does: animations draw landmarks (on by default) and coordinates (on request) and follow the style's outline.\nWhat to check: Voronoi landmarks cost about 6.5 s per iteration (9 points, 9 states); the Voronoi edge style counts as set only if it differs from the built-in styles.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge.\nNot done yet: speeding up the Voronoi landmark placement (subagent stopped at the weekly usage limit, resets 2026-12-26).\nAlso to fix #449 (Voronoi animation cuts off the map)."
+  },
+  {
+   "id": "T-34",
+   "kind": "task",
+   "rank": 8,
+   "component": "release",
+   "components": [
+    "release",
+    "tooling"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
+    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
+    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
+    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
+    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
+    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
+    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
+    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
+    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
+    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
+    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
+    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
+    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
+    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
+    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
+    "439": "https://github.com/bright-fakl/carto-flow/issues/439",
+    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
+    "444": "https://github.com/bright-fakl/carto-flow/issues/444",
+    "445": "https://github.com/bright-fakl/carto-flow/pull/445",
+    "447": "https://github.com/bright-fakl/carto-flow/pull/447",
+    "448": "https://github.com/bright-fakl/carto-flow/pull/448",
+    "449": "https://github.com/bright-fakl/carto-flow/issues/449"
+   },
+   "pr": "pr:447",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "Review and merge PR 447: size_max_value gives a common size scale",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {
+    "ref": "pr:447",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/447",
+    "label": "#447",
+    "state": "open",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "stale": false,
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (size-max-value-scale).\nPR: #447, open. Closes #433.\nWhat it does: a symbol of size_max_value gets the area of the mean region, for total and max normalization. Without size_max_value nothing changes.\nWhat to check: data far below size_max_value covers little of the map (US 1900: 4 %, 2020: 17 %).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [
@@ -333,6 +524,7 @@
   "D-54",
   "D-55",
   "D-56",
+  "D-57",
   "D-7",
   "D-8",
   "D-9",
@@ -390,6 +582,13 @@
  },
  "attention": [
   {
+   "id": "pr:446",
+   "thread": "map-model",
+   "text": "PR 446 of map-model has no review task",
+   "fix": "python3 scripts/answer.py --add-task pr:446   (or `ignore = true` on the item in threads/map-model/thread.toml)",
+   "scope": "decisions"
+  },
+  {
    "id": "issue:328",
    "thread": "",
    "scope": "issues",
@@ -398,16 +597,6 @@
    "suggested_thread": "",
    "fix": "python3 scripts/issues.py --track 328 --thread <slug>",
    "text": "issue #328 has an open PR (#330) but is in no thread"
-  },
-  {
-   "id": "issue:449",
-   "thread": "",
-   "scope": "issues",
-   "issue": 449,
-   "kind": "open-pr",
-   "suggested_thread": "",
-   "fix": "python3 scripts/issues.py --track 449 --thread <slug>",
-   "text": "issue #449 has an open PR (#448) but is in no thread"
   },
   {
    "id": "issue:90",
@@ -464,6 +653,116 @@
    "age_days": 0
   },
   {
+   "number": 431,
+   "title": "Animations do not draw landmarks or displacement coordinates",
+   "labels": [
+    "enhancement"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/431",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
+   "state": "in-progress",
+   "pr": 448,
+   "claim": {
+    "state": "in-progress",
+    "by": "coordinator (subagent)",
+    "since": "2026-12-24T20:33:07Z",
+    "what": ""
+   },
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
+   "number": 433,
+   "title": "Symbol cartogram: `size_max_value` does not give a common size scale across cartograms",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/433",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
+   "state": "in-progress",
+   "pr": 447,
+   "claim": {
+    "state": "in-progress",
+    "by": "coordinator (subagent)",
+    "since": "2026-12-24T20:33:11Z",
+    "what": ""
+   },
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
+   "number": 434,
+   "title": "Animations ignore the outline color and width of a `PlotStyle`",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/434",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
+   "state": "in-progress",
+   "pr": 448,
+   "claim": {
+    "state": "in-progress",
+    "by": "coordinator (subagent)",
+    "since": "2026-12-24T20:33:09Z",
+    "what": ""
+   },
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
+   "number": 444,
+   "title": "map reading: projected input on the sphere gets wrong edges where neighbors meet across longitude 180",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/444",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
+   "state": "in-progress",
+   "pr": 445,
+   "claim": {
+    "state": "in-progress",
+    "by": "coordinator (subagent)",
+    "since": "2026-12-24T20:33:13Z",
+    "what": ""
+   },
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
+   "number": 449,
+   "title": "animate_voronoi_history cuts off the edges of the map",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/449",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
+   "state": "in-progress",
+   "pr": 448,
+   "claim": {
+    "state": "in-progress",
+    "by": "coordinator (subagent)",
+    "since": "2026-12-24T21:24:25Z",
+    "what": ""
+   },
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 328,
    "title": "Voronoi cartogram: regions given as several rows (pieces), with a column naming the region",
    "labels": [],
@@ -490,7 +789,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "component": "flow",
    "state": "has-pr",
-   "pr": 441,
+   "pr": 446,
    "claim": null,
    "deferred_until": "",
    "age_days": 0
@@ -508,91 +807,6 @@
    "component": "flow",
    "state": "has-pr",
    "pr": 442,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 431,
-   "title": "Animations do not draw landmarks or displacement coordinates",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/431",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 448,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 433,
-   "title": "Symbol cartogram: `size_max_value` does not give a common size scale across cartograms",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/433",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 447,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 434,
-   "title": "Animations ignore the outline color and width of a `PlotStyle`",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/434",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 448,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 444,
-   "title": "map reading: projected input on the sphere gets wrong edges where neighbors meet across longitude 180",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/444",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 445,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 449,
-   "title": "animate_voronoi_history cuts off the edges of the map",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/449",
-   "thread": "",
-   "thread_url": "",
-   "component": "other",
-   "state": "has-pr",
-   "pr": 448,
    "claim": null,
    "deferred_until": "",
    "age_days": 0
@@ -998,14 +1212,18 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "release",
     "tooling"
    ],
    "component": "release",
-   "open": [],
+   "open": [
+    "T-32",
+    "T-33",
+    "T-34"
+   ],
    "stale": false
   },
   {
