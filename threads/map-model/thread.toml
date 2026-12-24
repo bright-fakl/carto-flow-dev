@@ -1,0 +1,26 @@
+title = "Map model: one representation for plane and sphere"
+summary = "Full implementation before 3.0.0 of the map model with today's grid solver: shared points and borders, shortest-path edges on the sphere, compaction included."
+components = ["flow", "sphere", "compaction"]
+type = "feature"
+release = "3.0.0"
+updated = 2026-12-23
+reports = ["sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
+
+[[items]]
+issue = 419
+
+[cold]
+done = [
+  "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
+  "Direction decided 2026-12-23: D-38 to D-41 in thread flow-sphere-defects.",
+]
+next = [
+  "An implementation plan covering all issues, including compaction, as one coherent design; the reviewer reviews it before any code.",
+]
+reproduce = [
+  "Prototype scripts in sphere-map-model-grid/scripts.",
+]
+risks = [
+  "Not tested by the study: landmass scaling, grid ladders, quadtree repair, landmark polygons, overlapping input, compaction.",
+  "Large change before 3.0.0; the code, test and documentation audits follow it.",
+]
