@@ -282,6 +282,19 @@ brief = '''
 Today the parameter has no effect except clipping. Results change for anyone who passes it.
 '''
 
+[[pending]]
+id = "D-58"
+question = "PR 330 (region_by for Voronoi): close it and narrow issue 328?"
+short = "Yes: close the PR, keep the branch."
+recommendation = "Close PR 330 (keep the branch); keep issue 328 open for documenting the two-row recipe, warning when a multi-part region gets too few parts, and reconsidering the removal of the part pairing."
+on_yes = "PR 330 is closed, the branch kept, and a comment on 328 records the narrower scope."
+on_no = "The comment says instead: rebase PR 330 (small), or keep it on hold."
+brief = '''
+Two rows already work without region_by, and dissolving the result gives the regions back. The PR would add to_regions(), a check for group_by, and contiguity repair that counts pieces as connected. The problem that put it on hold (two rows with premorph give a thin upper peninsula cell) remains.
+'''
+default = "wait"
+asked = 2026-12-24
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",
