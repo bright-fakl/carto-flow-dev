@@ -238,18 +238,18 @@ brief = '''
 Both are blended between steps, and between separate cartograms when the sets match by name and size.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-24
 id = "D-55"
+status = "decided"
+by = "reviewer"
+text = "Kept as implemented."
+reason = "follow the recommendation, said in chat"
 question = "434: in the Voronoi animation, keep series_color as the edge color unless the style sets the edge channel?"
-short = "Yes."
 recommendation = "Yes. It keeps today's look and follows an explicit style."
-on_yes = "Kept as implemented."
-on_no = "The Voronoi animation uses the same edge channel as the static plot."
 brief = '''
 The style notebook documents series_color for the cells of an animation. The line width follows the style.
 '''
-default = "wait"
-asked = 2026-12-24
 
 [[pending]]
 id = "D-56"
@@ -424,3 +424,13 @@ state = "done"
 acted = "2026-12-24T20:35:26Z"
 acted_by = "agent"
 acted_what = "the subagent builds this as its default"
+
+[[approvals]]
+id = "D-55"
+approved = "2026-12-24T20:35:27Z"
+verdict = "yes"
+by = "reviewer"
+title = "434: in the Voronoi animation, keep series_color as the edge color unless the style sets the edge channel?"
+action = "Kept as implemented."
+comment = "follow the recommendation, said in chat"
+state = "approved"

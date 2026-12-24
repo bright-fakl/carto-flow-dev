@@ -265,61 +265,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step7-pr).\nPR: #442, open (feat/map-model-step7-compaction into main). Issue #424.\nWhat it does: compaction takes borders from the map and accepts results. Flat results are bit-identical to main.\nWhat to check: sphere results change (Africa, Europe and Asia are now compacted on the world; world median difference 18 % of region area; world run 40 s instead of 33 s; US mainland overlaps the tip of Vancouver Island; one crossing remains at Belgium and the Netherlands).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
-   "id": "D-55",
-   "kind": "question",
-   "rank": 6,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
-    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
-    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
-    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
-    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
-    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
-    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
-    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
-    "439": "https://github.com/bright-fakl/carto-flow/issues/439",
-    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
-    "444": "https://github.com/bright-fakl/carto-flow/issues/444"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "434: in the Voronoi animation, keep series_color as the edge color unless the style sets the edge channel?",
-   "question": "434: in the Voronoi animation, keep series_color as the edge color unless the style sets the edge channel?",
-   "recommendation": "Yes. It keeps today's look and follows an explicit style.",
-   "default_if_unanswered": "wait",
-   "expect": "",
-   "reply": "",
-   "on_yes": "Kept as implemented.",
-   "on_no": "The Voronoi animation uses the same edge channel as the static plot.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "stale": false,
-   "brief": "The style notebook documents series_color for the cells of an animation. The line width follows the style."
-  },
-  {
    "id": "D-56",
    "kind": "question",
-   "rank": 7,
+   "rank": 6,
    "component": "release",
    "components": [
     "release",
@@ -390,6 +338,27 @@
    "age_hours": 2,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
+  },
+  {
+   "id": "D-55",
+   "kind": "question",
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "434: in the Voronoi animation, keep series_color as the edge color unless the style sets the edge channel?",
+   "verdict": "yes",
+   "comment": "follow the recommendation, said in chat",
+   "approved": "2026-12-24T20:35:27Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Kept as implemented.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
   }
  ],
  "acted": [
@@ -1108,7 +1077,6 @@
    ],
    "component": "release",
    "open": [
-    "D-55",
     "D-56"
    ],
    "stale": false
