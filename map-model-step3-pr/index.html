@@ -91,7 +91,7 @@
 </dl>
 <p class="desc">Shared points and shortest paths on the sphere, repair-crossings on the globe, sphere_rings removed; errors before and after</p>
 <h2>Short answer</h2>
-<ul><li>The sphere flow now runs on shared points with shortest-path edges. <code>sphere_rings.py</code> is removed.</li><li>Default runs on states and world give almost the same errors, run time and peak memory as <code>main</code>.</li><li><code>validity=&quot;repair-crossings&quot;</code> works on the globe and leaves no crossings in the cases tried.</li><li>The run of #406 that ended with status <code>failed</code> on <code>main</code> now completes. No run can end that way any more.</li><li>Component scaling ends at a different step than <code>main</code> in some cases, so its errors differ in both directions.</li><li>The PR is larger than the plan estimated (about 2,000 lines added and 1,450 removed).</li></ul>
+<ul><li>The sphere flow now runs on shared points with shortest-path edges. <code>sphere_rings.py</code> is removed.</li><li>Default runs on states and world give almost the same errors, run time and peak memory as <code>main</code>.</li><li><code>validity=&quot;repair-crossings&quot;</code> works on the globe and leaves no crossings in the cases tried.</li><li>The run of #406 that ended with status <code>failed</code> on <code>main</code> now completes. No run can end that way any more.</li><li>Some runs end with other errors than on <code>main</code>, in both directions. The causes are a threshold in the loop and the places of the points, not a defect (see <a href="#cause-of-the-error-differences">Cause of the error differences</a>).</li><li>The PR is larger than the plan estimated (about 2,000 lines added and 1,450 removed).</li></ul>
 <pre><code>create_flow_cartogram(world, &quot;pop_est&quot;, projection=&quot;sphere&quot;)
 create_flow_cartogram(world, &quot;pop_est&quot;, projection=&quot;sphere&quot;, options=MorphOptions(validity=&quot;repair-crossings&quot;))</code></pre>
 <h2>World, input and before and after</h2>
@@ -157,8 +157,40 @@ create_flow_cartogram(world, &quot;pop_est&quot;, projection=&quot;sphere&quot;,
 <tr><td>256</td><td>completed, 1.20 / 47</td><td>completed, 2.62 / 40</td></tr>
 <tr><td>256, flow</td><td>completed, 3.41 / 300</td><td>completed, 2.29 / 132</td></tr>
 </table>
-<p>The errors of such runs differ in both directions. At grid 256 without scaling the best mean error is worse than before (2.62 against 1.20); this run is far past the stall rule, and the cause was not looked for.</p>
+<p>The errors of such runs differ in both directions; the cause of the difference at grid 256 is below.</p>
 <p>Also run: four blocks near the pole of which one grows 100,000 times, and 24 random worlds. All end without an error and no output polygon has a negative area.</p>
+<h2>Cause of the error differences</h2>
+<p>Three tests, each run with <code>main</code> and with the branch: tiny changes of the values (<code>scripts/noise.py</code>, <code>scripts/ablate.py</code>), the same input points for both (the input as the branch reads it, given to both), and the velocity field recomputed on a fixed schedule (<code>scripts/schedule.py</code>). All runs on grid 256.</p>
+<h3>World GDP, 3,000 steps without the stall rule (mean 1.20 before, 2.62 after)</h3>
+<p>This run is sensitive: small changes of the input move its best mean error as much as the change of this PR does.</p>
+<table>
+<tr><th>Mean error in percent</th><th>main</th><th>branch</th></tr>
+<tr><td>unchanged input</td><td>1.20</td><td>2.62</td></tr>
+<tr><td>12 runs with values changed by 1e-4 (relative): range, median</td><td>1.08 to 2.37, 1.37</td><td>1.14 to 2.19, 1.76</td></tr>
+<tr><td>points every 0.5 degrees along the same lines</td><td>2.84</td><td>2.83</td></tr>
+<tr><td>the same points for both</td><td>2.76</td><td>2.78</td></tr>
+<tr><td>fixed recompute schedule</td><td>2.75</td><td>1.90</td></tr>
+</table>
+<p>With the same points the two versions agree. <code>main</code> alone moves from 1.20 to 2.84 when the same outlines get more points. The unchanged input gives a low value on <code>main</code> and a high one on the branch.</p>
+<h3>Component scaling, states (mean 1.12 before, 2.31 after)</h3>
+<p>The loop recomputes the velocity field as soon as the error rises by more than 1 % (<code>recompute_on_rise</code>). The two error curves agree to 0.1 % up to step 98 and part at step 100, where one recomputes and the other does not. The run stops at the first step that meets the tolerances, here step 123 or 121 of an oscillating error.</p>
+<table>
+<tr><th></th><th>main</th><th>branch</th></tr>
+<tr><td>default</td><td>1.12, max 9.2, 123 steps</td><td>2.31, max 6.4, 121 steps</td></tr>
+<tr><td>fixed recompute schedule</td><td>2.13, max 10.0, 254 steps</td><td>2.13, max 10.0, 254 steps</td></tr>
+<tr><td>values changed by 1e-3, one of two runs</td><td>1.11, max 9.0, 123 steps</td><td>1.12, max 9.1, 123 steps</td></tr>
+</table>
+<p>Taking the coasts, the density grid or the cells of the landmasses from <code>main</code>&#x27;s code, one at a time or together, changes nothing on the branch (2.31, max 6.4).</p>
+<h3>Component scaling, world population (mean 0.90 before, 1.39 after)</h3>
+<p>Both runs stall with one region at 300 % error. On <code>main</code> the error rises slightly 11 times from step 233 on, each time with an early recompute; on the branch it never does.</p>
+<table>
+<tr><th>Mean error in percent</th><th>main</th><th>branch</th></tr>
+<tr><td>unchanged input</td><td>0.90</td><td>1.39</td></tr>
+<tr><td>fixed recompute schedule</td><td>2.12</td><td>1.39</td></tr>
+<tr><td>the same points for both</td><td>1.17</td><td>0.50</td></tr>
+<tr><td>the same points, 8 runs with values changed by 1e-4</td><td>0.29 to 1.17</td><td>0.49 to 0.95</td></tr>
+</table>
+<p>With the same points the two versions are in the same range. On the unchanged input the branch is the less favorable one under changes of the values (1.22 to 2.25 in 8 runs, <code>main</code> 0.22 to 0.96): that follows from the points that are added along shortest paths, as the row with the same points shows.</p>
 <h2>Checks of the plan</h2>
 <table>
 <tr><th>Check</th><th>Result</th></tr>
