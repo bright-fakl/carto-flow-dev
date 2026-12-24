@@ -671,9 +671,12 @@ verdict = "yes"
 by = "reviewer"
 title = "406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?"
 action = "An agent implements it after PR 416 is merged."
-state = "in-progress"
+state = "done"
 started = "2026-12-24T06:53:01Z"
 started_by = "coordinator (subagent)"
+acted = "2026-12-24T07:19:08Z"
+acted_by = "agent"
+acted_what = "implemented in PR 427; review task added"
 
 [[timeline]]
 date = 2026-12-24
@@ -688,10 +691,10 @@ reply = "merge"
 ref = "pr:427"
 asked = 2026-12-24
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-23 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (sphere-degraded-ring-failed).
+PR: #427, open (fix/sphere-degraded-ring-failed into main). Closes #406.
+What it does: only the "enclose both poles" failure inside the morph loop now ends the run with status failed, a warning and the best iterate. Without an earlier iterate, on input or for other errors it raises as before. Tile and Voronoi pre-morphs continue from the best iterate.
+What to check: the warning text and the report figures. A failed result can still be far from its targets and have invalid polygons.
+Checks: 244 tests, mypy, pre-commit passed. Nine default world runs identical to main. CI had not finished when this was written.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
