@@ -25,7 +25,7 @@ def outline(ax, gdf, title, crs=None):
 
 def symbols(ax, cartogram, under, title, crs=None):
     outline(ax, under, title, crs)
-    draw(ax, cartogram.symbols, title, crs, color="#3b76af", edgecolor="white", linewidth=0.3)
+    draw(ax, cartogram.to_geodataframe() if crs else cartogram.symbols, title, crs, color="#3b76af", edgecolor="white", linewidth=0.3)
 
 
 def difference(a, b):
@@ -42,7 +42,9 @@ def chain(name, gdf, column, flow_projection, view, **kwargs):
     kwargs["show_progress"] = False
     direct = create_symbol_cartogram(flow, column, **kwargs)
     from_table = create_symbol_cartogram(table, column, **kwargs)
-    print(name, flow.status.name, "largest difference of symbol centers:", difference(direct, from_table))
+    areas = shapely.area(shapely.symmetric_difference(direct.to_geodataframe().geometry.values, from_table.to_geodataframe().geometry.values))
+    shares = areas / shapely.area(from_table.to_geodataframe().geometry.values)
+    print(name, flow.status.name, "symbols that differ, median and largest share:", np.median(shares), shares.max())
     fig, axes = plt.subplots(2, 2, figsize=(12, 8))
     outline(axes[0, 0], gdf, "input", view)
     outline(axes[0, 1], table, "flow cartogram", view)
@@ -56,7 +58,9 @@ def chain(name, gdf, column, flow_projection, view, **kwargs):
 us = load_us_census(population=True)
 lower = us[~us["State Name"].isin(["Alaska", "Hawaii"])]
 chain("chain_plane", lower, "Population", "auto", None)
-chain("chain_sphere", load_world(), "pop_est", "sphere", "EPSG:8857", projection="sphere")
+chain("chain_sphere", load_world(), "pop_est", "sphere", "EPSG:8857")
+
+chain("chain_auto", lower.to_crs(4326), "Population", "auto", "EPSG:5070")
 
 # a flow result computed in the plane, passed into a computation on the sphere
 flow = create_flow_cartogram(lower, "Population", options=options)
