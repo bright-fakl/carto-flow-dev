@@ -2,51 +2,9 @@
  "generated": "2026-12-24",
  "items": [
   {
-   "id": "D-42",
-   "kind": "question",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Map model plan: follow its eight PR steps instead of the issue order?",
-   "question": "Map model plan: follow its eight PR steps instead of the issue order?",
-   "recommendation": "Yes.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "The plan steps are followed; issues 419 to 424 stay as acceptance lists.",
-   "on_no": "Say which order.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).\nDoing 419 first would build a state and file format that 420 replaces; 421 done separately would change sphere results twice. Steps 1 to 4 are sequential, 5 to 7 can run in parallel."
-  },
-  {
    "id": "D-44",
    "kind": "question",
-   "rank": 2,
+   "rank": 1,
    "component": "flow",
    "components": [
     "flow",
@@ -88,7 +46,7 @@
   {
    "id": "D-45",
    "kind": "question",
-   "rank": 3,
+   "rank": 2,
    "component": "flow",
    "components": [
     "flow",
@@ -130,7 +88,7 @@
   {
    "id": "D-46",
    "kind": "question",
-   "rank": 4,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -172,7 +130,7 @@
   {
    "id": "D-47",
    "kind": "question",
-   "rank": 5,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -233,6 +191,27 @@
    "age_hours": 0,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "D-42",
+   "kind": "question",
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Map model plan: follow its eight PR steps instead of the issue order?",
+   "verdict": "yes",
+   "comment": "the final state must not be a patchwork",
+   "approved": "2026-12-24T06:57:10Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "The plan steps are followed; issues 419 to 424 stay as acceptance lists.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
   }
  ],
  "acted": [
@@ -813,7 +792,6 @@
    ],
    "component": "flow",
    "open": [
-    "D-42",
     "D-44",
     "D-45",
     "D-46",

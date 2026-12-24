@@ -13,7 +13,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 77 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (1)
+## Approved, waiting for action (2)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
@@ -23,19 +23,17 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator (subagent)
 
-## Waiting for you (5)
+### D-42 (approved, yes under 1 h ago): Map model plan: follow its eight PR steps instead of the issue order?
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
+- Action to take (recorded when approved): The plan steps are followed; issues 419 to 424 stay as acceptance lists.
+- Missing: no action recorded
+- Reviewer comment: the final state must not be a patchwork
+
+## Waiting for you (4)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (5 open)
-
-### D-42: Map model plan: follow its eight PR steps instead of the issue order?
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
-- Recommendation: Yes: the issue order would give a patchwork.
-- If unanswered: Do nothing until the reviewer answers.
-- If yes: The plan steps are followed; issues 419 to 424 stay as acceptance lists.
-- If no: Say which order.
-- Brief (start; full text on the thread page): Doing 419 first would build a state and file format that 420 replaces; 421 done separately would change sphere results twice. Steps 1 to 4 are sequential, 5 to 7 can run in parallel.
+**flow** (4 open)
 
 ### D-44: Keep the map internal in 3.0.0, with results accepted directly by the next function?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
@@ -76,7 +74,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Open
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; waiting: D-42, D-44, D-45, D-46, D-47
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; waiting: D-44, D-45, D-46, D-47
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open

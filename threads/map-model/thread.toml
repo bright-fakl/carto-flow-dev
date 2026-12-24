@@ -27,20 +27,6 @@ issue = 424
 [[items]]
 issue = 425
 
-[[pending]]
-id = "D-42"
-question = "Map model plan: follow its eight PR steps instead of the issue order?"
-short = "Yes: the issue order would give a patchwork."
-recommendation = "Yes."
-on_yes = "The plan steps are followed; issues 419 to 424 stay as acceptance lists."
-on_no = "Say which order."
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
-Doing 419 first would build a state and file format that 420 replaces; 421 done separately would change sphere results twice. Steps 1 to 4 are sequential, 5 to 7 can run in parallel.
-'''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-23
-
 
 [[decisions]]
 date = 2026-12-24
@@ -54,6 +40,20 @@ recommendation = "Yes; the text of issue 424 is updated."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
 Differs from issue 424 as written. Calculating on the sphere is about 1,000 more lines (estimate). The result is sensitive to small differences in the view center (region centers move 8 km median, 174 km maximum).
+'''
+
+[[decisions]]
+date = 2026-12-24
+id = "D-42"
+status = "decided"
+by = "reviewer"
+text = "The plan steps are followed; issues 419 to 424 stay as acceptance lists."
+reason = "the final state must not be a patchwork"
+question = "Map model plan: follow its eight PR steps instead of the issue order?"
+recommendation = "Yes."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
+Doing 419 first would build a state and file format that 420 replaces; 421 done separately would change sphere results twice. Steps 1 to 4 are sequential, 5 to 7 can run in parallel.
 '''
 
 [[pending]]
@@ -142,3 +142,13 @@ started_by = "coordinator"
 acted = "2026-12-24T06:50:12Z"
 acted_by = "agent"
 acted_what = "issue 424 corrected; step 7 of the plan already says this"
+
+[[approvals]]
+id = "D-42"
+approved = "2026-12-24T06:57:10Z"
+verdict = "yes"
+by = "reviewer"
+title = "Map model plan: follow its eight PR steps instead of the issue order?"
+action = "The plan steps are followed; issues 419 to 424 stay as acceptance lists."
+comment = "the final state must not be a patchwork"
+state = "approved"
