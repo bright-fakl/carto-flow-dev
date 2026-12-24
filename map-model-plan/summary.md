@@ -40,7 +40,7 @@ once.
 1. **Edges.** In the plane, an edge is a straight line. On the globe, it is the shortest path between its two points.
 2. **Points of the input stay.** They are not moved on reading, not merged unless identical, and not removed.
 3. **Added points are marked** with the input edge they lie on and where on it. They can therefore be placed in every state.
-   - *Reading* adds them on globe edges longer than 1 degree. The bundled world and US states have none.
+   - *Reading* adds them on long edges. How long depends on the input, see "Points added on reading" below.
    - *Repair of crossings* adds them, as in the plane today.
 4. **Area on the globe is followed from step to step.** An outline has two sides, so its area is known only up to one whole globe. At the start, the side is taken that matches the polygon in the file.
 5. **Exports** contain the input points and the marked points, plus cuts at longitude 180 and at the poles. Cuts exist only in the exported polygons.
@@ -114,7 +114,7 @@ Each step leaves the library working and removes the code it replaces. Line coun
 |---|---|---|---|
 | **1** | Read, view, read again gives the same map: world, states, counties, turned worlds, a point on a pole. The polygon of 426 has its own area | no, except 426 | the 426 polygon |
 | **2** | Density and cell owners equal today's to rounding. Same steps and errors for states and counties, for every option of the flow | rounding only | overlay of old and new outlines |
-| **3** | The pole tests, the tests of 416, long runs without the stall rule, the turned worlds. Triangle around the pole at 60° N has the right area. Repair leaves no crossings on the world. No option lost | **yes**: a little everywhere on the globe, more for long edges | world before and after with input; triangle; crossings before and after |
+| **3** | The pole tests, the tests of 416, long runs without the stall rule, the turned worlds. Triangle around the pole at 60° N has the right area. Repair leaves no crossings on the world. No option lost | **yes**: a little everywhere on the globe, more for long edges. Also longitude and latitude input computed in a projection, when its edges are long | world before and after with input; triangle; crossings before and after |
 | **4** | All states have the same points, also when a region starts or stops circling a pole. Save, load, continue equals continuing without saving, bit for bit. The case of 410 runs | exported polygons on the globe have fewer points | animation frames at longitude 180 and at the pole |
 | **5, 6** | Same results from a GeoDataFrame as before. Passing a flow result equals passing its polygons, within a stated tolerance | rounding only, unless the input has long edges | one chain of each |
 | **7** | In the plane, the same starting points and borders for the calculation. On the globe, areas as wanted, borders shared, no crossing within a landmass | **yes** on the globe, and possibly in the plane: compaction reacts to tiny differences (see above) | world and states before and after with input |
@@ -192,8 +192,73 @@ model", and do not build the warning into code that is about to be removed. If s
 | Compaction, Voronoi | new points | nearest state, or a cut |
 | Exported polygons | as the state, plus cuts at 180 and the poles | use the states, not the exports |
 
-Today the world grows from 13,160 points to 42,239 on export, and the next step starts from those. This ends. The price: an edge that the flow has stretched is exported as one straight line. Plots
-made by the library still draw it curved.
+Today the world on the globe grows from 13,160 points to 42,239 on export, and the next step starts from those. This ends. The price is measured under "Exports without extra points".
+
+### Points added on reading
+
+An edge in a file means a line in the coordinates of that file. When the map is computed in other coordinates, points along the edge carry its shape over. The library does this today, every 25 km, with one
+exception: longitude and latitude computed on the globe. The plan keeps this and marks the points.
+
+| Input | Computed | What an edge means | Points added | Compared with today |
+|---|---|---|---|---|
+| equal-area projection | as given | straight line | none | the same |
+| longitude and latitude | on the globe | shortest path | on edges over 1 degree | today none. The bundled world and US states have no such edge |
+| longitude and latitude | in a projection, as `projection="auto"` does for a country or continent | shortest path | **every 25 km** | the same spacing. Today the points lie on the straight line of the projection |
+| another projection | on the globe, or in a projection | straight line in the file's projection | every 25 km | the same for the globe. In a projection, today's points lie on the straight line of the new projection |
+
+**So for Africa, the count still goes from 2,756 to about 8,400, and the result keeps the added points.** All states of the run have them, so blending works between any two states, including the input state of the run. Blending
+from the user's own table does not work, as today. The added points cannot be dropped from the result: the flow has moved them off the straight line.
+
+**Why not fewer points here?** They do more than carry the shape. They let long edges bend in the flow. Runs in the projection chosen by `"auto"`, default options, by GDP:
+
+| Data | Points added | Coordinates | Average / largest error | Crossings | Invalid regions |
+|---|---|---|---|---|---|
+| Africa | none | 2,756 | 2.8 / 9.5 % | 7 | 2 |
+| | over 1 degree | 2,756 | 2.8 / 9.5 % | 7 | 2 |
+| | every 50 km | 4,895 | 2.8 / 9.3 % | 0 | 0 |
+| | every 25 km | 8,435 | 2.8 / 9.2 % | **0** | **0** |
+| Africa, simplified to 1 degree | none | 591 | 1.5 / 8.2 % | 11 | 6 |
+| | over 1 degree | 1,769 | 3.0 / 9.0 % | 10 | 4 |
+| | every 25 km | 6,782 | 0.3 / 8.7 % | 2 | 1 |
+
+Repair without added points also removes all crossings, but on the simplified outlines the largest error rose to 50 %. Results for Africa by population with and without the added points differ by 0.9 % of a region's area (median) and 23 %
+(largest). So dropping the points would change results.
+
+**What changes for shapes:** the points move from the straight line of the projection to the shortest path. Outlines of the input change by at most 0.09 % of a region's area for Africa and 0.06 % for South America. With Africa simplified to 3 degrees, one
+region changes by 10 %. This comes with step 3, together with the other changes of edges.
+
+**The globe could also use 25 km.** Measured on the world without repair: 27,142 points instead of 10,355, 1.7 to 2.3 times the run time, and fewer regions whose outline crosses itself (by GDP on grid 256: 4 instead of 13). It does not remove
+the crossings; repair does, with about 230 points. I recommend 1 degree there.
+
+### Exports without extra points
+
+An edge on the globe is the shortest path. In an exported table it is a straight line in longitude and latitude. The two differ for edges that the flow has stretched. Measured on hard cases, with crossings repaired, so the
+computed map has none. The difference is given as a share of the region's computed area. "Every 25 km, as today" means today's spacing on the prototype's map, not the library's own export.
+
+| Case | Points per export | Area difference, median / largest | Regions over 1 % | Shape difference, largest without Antarctica | Crossings in the export |
+|---|---|---|---|---|---|
+| **World GDP, grid 256** | | | | | |
+| no extra points | 10,585 | 0.008 / 2.3 % (Denmark) | 2 | 3.7 % | 19 |
+| where a line is off by over 1 km | 10,760 | 0.007 / 0.8 % | 0 | 3.7 % | 19 |
+| every 25 km, as today | 28,902 | 0.000 / 0.03 % | 0 | 0.4 % | 11 |
+| **World GDP, grid 512** | | | | | |
+| no extra points | 10,668 | 0.009 / 1.3 % (Antarctica) | 2 | 2.7 % | 19 |
+| where a line is off by over 1 km | 10,823 | 0.008 / 0.5 % | 0 | 2.7 % | 19 |
+| every 25 km, as today | 28,962 | 0.000 / 0.15 % | 0 | 0.5 % | 6 |
+| **World simplified to 3 degrees, GDP, grid 256** | | | | | |
+| no extra points | 4,475 | 0.020 / 13 % (Denmark) | 10 | 17 % | 25 |
+| where a line is off by over 1 km | 4,866 | 0.013 / 1.1 % | 1 | 7.8 % | 19 |
+| every 25 km, as today | 21,046 | 0.000 / 0.2 % | 0 | 0.5 % | 7 |
+
+- **How far lines are off:** at grid 256 the longest edge is 944 km, and 128 of 10,747 edges are off by more than 1 km. The largest distance is 27 km; with simplified outlines it is 84 km.
+- **Antarctica** shrinks to a thin sliver of about 5,000 km² around the pole. Its shape differs by 12 to 17 %, and by 53 % with simplified outlines. With points every 25 km it still differs by 3 to 4 %.
+- **Invalid polygons: yes, in two regions.** Antarctica and Greenland, both shrunk to about 5,000 km², cross themselves in the export of the world but not in the map. Points every 25 km do not prevent this: the same two regions
+  are invalid. With simplified outlines it is Antarctica alone; with 25 km, also Eswatini, shrunk to nearly nothing.
+- **Overlaps: no.** Neighbors share their points, so a border moves for both. The overlap was below 1 km² for the world and 4 km² for the simplified one.
+- **Other data:** the world by population, grid 512, is off by at most 0.3 % in area outside Antarctica (3.2 % there).
+
+**Recommendation:** no extra points by default. Offer an option that adds them where a line is off by more than a given distance, chosen once for all states of a result, so that their counts stay equal. Warn when an exported region differs by more
+than 1 % in area, and name the option. The existing `repair=True` makes the invalid polygons valid. Errors reported by the cartogram refer to the computed map. Plots and animations of the library are drawn from the map, with curved edges.
 
 **Saved files.** Today a file holds the polygons of the input and of the result. For the US states the input alone is 1.4 MB. A state on the globe has three numbers per point: 1.5 MB as text, or an estimated 0.8 MB as encoded
 binary numbers inside the JSON file. The borders add 0.2 MB, once. So the numbers should be encoded to meet "no larger than today". Encoded numbers are also exact.
@@ -225,8 +290,8 @@ binary numbers inside the JSON file. The borders add 0.2 MB, once. So the number
 | 2 | D-34 | Answer "replaced by the map model"; build the warning only if step 3 is dropped |
 | 3 | Compaction on the globe: keep an equal-area view per landmass as a calculation step? | Yes, and change the text of issue 424. Alternative: calculate on the globe, about 1,000 lines more |
 | 4 | Keep the map internal in 3.0.0, and only allow passing results on? | Yes. It can be made public later, but not taken back |
-| 5 | Marked points on globe edges longer than 1 degree? | Yes |
-| 6 | Exports without extra points for drawing? | Yes, with an option to add them |
+| 5 | Points added on reading: on the globe on edges longer than 1 degree; for longitude and latitude input computed in a projection every 25 km, as today, now marked and on the shortest path? | Yes to both. Alternative: 25 km everywhere, about twice the run time on the globe |
+| 6 | Exports without extra points for drawing? | Yes, with an option to add them where a line is off by a given distance, and a warning when a region's area differs by more than 1 % |
 | 7 | Saved workflows (pickle) from 2.x | Do not support; JSON results still load |
 
 ## Limits of this study
@@ -237,4 +302,4 @@ the library's own output.
 ## Reproduce
 
 Scripts are in `scripts/`. They need the helper scripts of [the grid study](../sphere-map-model-grid/), carto-flow and its bundled data. `cells_from_borders.py`: grid and owners. `folded_regions.py`, `folded_against_library.py` and `area_following.py`: pole
-runs. `coast_edges.py`, `landmasses.py`: landmass scaling. `landmass_views.py`, `compaction_centers.py`: compaction. `tiny_parts.py`: 426.
+runs. `coast_edges.py`, `landmasses.py`: landmass scaling. `landmass_views.py`, `compaction_centers.py`: compaction. `points_on_reading.py`, `point_spacing.py` and `export_points.py`: added points and exports (they use the `view.py` here). `tiny_parts.py`: 426.
