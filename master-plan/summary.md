@@ -24,7 +24,7 @@ State on 2026-12-22 for sections 1 and 2; the tables of section 3 and later date
 
 ```
 feature work (below)
- -> web tool (#92)
+ -> web tool study (#92; the release does not wait for the tool)
  -> code audit (#389), test audit (#390), documentation audit (#391)
  -> flow comparison (#312)
  -> benchmarks (#113; check #235)
