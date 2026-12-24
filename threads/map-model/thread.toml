@@ -131,22 +131,6 @@ brief = '''
 The plan said step 1 switches to_plane (the conversion from the globe to the flat map) to the new reading, fixing bug 426 and changing no other result. Both parts were wrong: the bug was a rounding error elsewhere, and the new reading joins pieces cut at longitude 180, which changes output. PR 428 fixes the bug and leaves to_plane unchanged. It must change by step 3 at the latest.
 '''
 
-[[pending]]
-id = "T-24"
-task = "Review and merge PR 428: map model step 1, the internal map (fixes 426)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:428"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step1-pr).
-PR: #428, open (feat/map-model-step-1 into main). Refs #420, #421; closes #426.
-What it does: a new internal package for the map (about 860 lines), not used by public functions yet; rings under about 500 m2 get their real area.
-What to check: two choices. Points used only by a cut (Antarctica's pole line) are not kept; the map merges points only within about 6 micrometres. US states output is identical; world errors differ by about 1e-11.
-Depends on: D-48 (where to_plane switches). PR 427 merges cleanly with it.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
@@ -249,3 +233,13 @@ state = "done"
 acted = "2026-12-24T07:43:51Z"
 acted_by = "agent"
 acted_what = "plan corrected: step 1 fixes 426 in place, step 3 switches to_plane; PR 428 already does this"
+
+[[approvals]]
+id = "T-24"
+approved = "2026-12-24T08:09:25Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 428: map model step 1, the internal map (fixes 426)"
+action = "Review and merge PR 428: map model step 1, the internal map (fixes 426)"
+pr = "pr:428"
+state = "approved"
