@@ -192,6 +192,19 @@ brief = '''
 PR 441 (Voronoi) continues in the coordinates of a passed result when projection is auto. PR 440 (symbols, tiles) treats it as its table, so auto picks a new projection, and its landmarks are not carried over. With different projections the two give different output (US states Voronoi cells: 15 % median difference).
 '''
 
+[[decisions]]
+date = 2026-12-24
+id = "D-57"
+status = "decided"
+by = "reviewer"
+text = "Both are fixed in PR 440 with tests."
+reason = "fix both in PR 440, said in chat"
+question = "Fix the two sphere bugs found by the D-51 trial in PR 440?"
+recommendation = "Yes. Each is a few lines, and they should not depend on D-51."
+brief = '''
+Both are in main and unreleased. (1) The sphere tile layout sees no outline for MultiPolygon regions (26 of 49 US states), so coastal states count as inland. (2) pre_morph on the sphere runs a flat flow cartogram, although the changelog says it runs on the sphere.
+'''
+
 [[pending]]
 id = "D-51"
 question = "Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?"
@@ -262,19 +275,6 @@ on_no = "The overlap between landmasses stays a known limit."
 brief = '''
 On the sphere each landmass is compacted on its own, so two can overlap (US mainland over Vancouver Island). Flat maps do not have this. Option A: shift the smaller landmass until free (about 80 lines; moves up to 120 km at strength 0.3 and 550 km at 0.8; no free spot found for one Antarctica part). It also lowers the largest area error from 1.7 % to 0.4 %. Option B: compact landmasses closer than 100 km together: better areas, but changes their shapes, depends on the distance and needs a guard.
 Wait: a third option is being tried (C: check for and avoid overlaps during compaction).
-'''
-default = "wait"
-asked = 2026-12-24
-
-[[pending]]
-id = "D-57"
-question = "Fix the two sphere bugs found by the D-51 trial in PR 440?"
-short = "Yes: fix both in PR 440."
-recommendation = "Yes. Each is a few lines, and they should not depend on D-51."
-on_yes = "Both are fixed in PR 440 with tests."
-on_no = "They are fixed only if PR 446 is merged; otherwise they stay."
-brief = '''
-Both are in main and unreleased. (1) The sphere tile layout sees no outline for MultiPolygon regions (26 of 49 US states), so coastal states count as inland. (2) pre_morph on the sphere runs a flat flow cartogram, although the changelog says it runs on the sphere.
 '''
 default = "wait"
 asked = 2026-12-24
@@ -458,3 +458,13 @@ action = "PR 440 is changed to do both; PR 441 is checked for landmarks."
 state = "in-progress"
 started = "2026-12-24T19:31:06Z"
 started_by = "coordinator (subagents)"
+
+[[approvals]]
+id = "D-57"
+approved = "2026-12-24T20:52:06Z"
+verdict = "yes"
+by = "reviewer"
+title = "Fix the two sphere bugs found by the D-51 trial in PR 440?"
+action = "Both are fixed in PR 440 with tests."
+comment = "fix both in PR 440, said in chat"
+state = "approved"
