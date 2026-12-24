@@ -251,7 +251,7 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (c
 PR: #450, open, stacked on #442 (base branch feat/map-model-step7-compaction). D-53.
 What it does: each landmass is compacted with the nearby coasts as fixed obstacles; no overlaps between countries in the tests, run time 34 s (31 s on 442).
 What to check: not a strict guarantee; the result depends on the order; small uncompacted islands hold back the landmass next to them.
-On "merge": after #442 is merged, retarget to main, merge main in, verify all CI jobs passed on the head commit, then squash merge.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [cold]
