@@ -302,21 +302,6 @@ acted_by = "agent"
 acted_what = "squash-merged as 5a4c2ef, 9/9 CI passed"
 
 [[pending]]
-id = "T-26"
-task = "Review and merge PR 435: map model step 3, the flow on the sphere"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:435"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step3-pr).
-PR: #435, open (feat/map-model-flow-globe into main). Refs #420, #421, #422.
-What it does: the sphere flow runs on shared points with shortest-path edges; sphere_rings.py is removed; repair-crossings works on the sphere.
-Larger errors in some runs were investigated: no defect found (sensitivity and the recompute threshold). One real difference: on world population with small value changes the error is 1.22 to 2.25 % against 0.22 to 0.96 % on main, from the points added along shortest paths. Report section on the causes.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-28"
 task = "Review and merge PR 437: map model step 4 (after PR 435)"
 expect = "Review, then press merge."
@@ -330,3 +315,14 @@ What it does: results, history, workflow, animation and save hold the map; spher
 What to check: sphere workflow pickle 14 % larger (issue 419 asks no larger); sphere history animation 99 to 121-131 ms per frame; continued sphere runs differ by 0.1 km median (1800 km at most) with the same errors; 1 or 2 of 176 world regions warn about area in exports (W. Sahara 7 %).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
+
+[[approvals]]
+id = "T-26"
+approved = "2026-12-24T18:32:27Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 435: map model step 3, the flow on the sphere"
+action = "Review and merge PR 435: map model step 3, the flow on the sphere"
+comment = "approved in chat"
+pr = "pr:435"
+state = "approved"
