@@ -282,6 +282,15 @@ binary numbers inside the JSON file. The borders add 0.2 MB, once. So the number
 - **Audits:** the code audit gets smaller, since the separate plane and globe code of the flow is a main subject of it. The test audit should follow step 8.
 - **Migration guide:** what an edge on the globe means, fewer points in exports, passing results to the next function. JSON files of 2.x still load.
 
+## Carried over to step 4
+
+Left open by pull request 435 (step 3):
+
+- states of one run on the sphere still have different vertex counts (issues 410 and 419);
+- on repaired sphere runs, `lift_geometries`, `lift_coordinates` and `align_vertices` raise `ValueError` for states that
+  close around a pole differently;
+- projected input is converted to longitude and latitude before it is read, so its 25 km points are not marked as added.
+
 ## Decisions for the owner
 
 | | Question | Recommendation |
