@@ -66,7 +66,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-32: Review and merge PR 445: map reader across longitude 180
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#445](https://github.com/bright-fakl/carto-flow/pull/445)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #445, open. Closes #444. What it does: projected input read onto the sphere takes added points from each ring's own input coordinates. Internal reader only; no library result changes.
 
 ## Reports that may need closing (2)
 
