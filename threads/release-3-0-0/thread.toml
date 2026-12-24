@@ -295,6 +295,19 @@ Two rows already work without region_by, and dissolving the result gives the reg
 default = "wait"
 asked = 2026-12-24
 
+[[pending]]
+id = "D-59"
+question = "PR 447: make the arguments of compute_symbol_sizes after values keyword-only?"
+short = "Yes: keyword-only."
+recommendation = "Yes. An old positional call would otherwise give other sizes without an error."
+on_yes = "PR 447 is changed; old positional calls raise TypeError."
+on_no = "The signature stays; the changelog and migration guide state the change."
+brief = '''
+target_max_size passed by position is now read as size_reference.
+'''
+default = "wait"
+asked = 2026-12-24
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",
@@ -495,7 +508,7 @@ PR: #447, open. Closes #433.
 What it does: size_normalization and size_max_value are merged into size_reference ("max", "mean" or a number), the value whose symbol fills a cell; a number now gives a common scale.
 What to check: breaking change (old names raise TypeError); compute_symbol_sizes keeps size_max_value; data far below a numeric reference covers little of the map.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
-Being changed (owner, in chat): compute_symbol_sizes takes size_reference and unit_size. Wait before merging.
+compute_symbol_sizes now takes size_reference and unit_size; see D-59. Needs main merged in after PR 446.
 '''
 
 [[approvals]]

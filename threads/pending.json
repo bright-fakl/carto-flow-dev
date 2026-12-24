@@ -58,9 +58,65 @@
    "brief": "Two rows already work without region_by, and dissolving the result gives the regions back. The PR would add to_regions(), a check for group_by, and contiguity repair that counts pieces as connected. The problem that put it on hold (two rows with premorph give a thin upper peninsula cell) remains."
   },
   {
+   "id": "D-59",
+   "kind": "question",
+   "rank": 2,
+   "component": "release",
+   "components": [
+    "release",
+    "tooling"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
+    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
+    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
+    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
+    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
+    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
+    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
+    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
+    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
+    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
+    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
+    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
+    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
+    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
+    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
+    "439": "https://github.com/bright-fakl/carto-flow/issues/439",
+    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
+    "444": "https://github.com/bright-fakl/carto-flow/issues/444",
+    "445": "https://github.com/bright-fakl/carto-flow/pull/445",
+    "447": "https://github.com/bright-fakl/carto-flow/pull/447",
+    "448": "https://github.com/bright-fakl/carto-flow/pull/448",
+    "449": "https://github.com/bright-fakl/carto-flow/issues/449"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "PR 447: make the arguments of compute_symbol_sizes after values keyword-only?",
+   "question": "PR 447: make the arguments of compute_symbol_sizes after values keyword-only?",
+   "recommendation": "Yes. An old positional call would otherwise give other sizes without an error.",
+   "default_if_unanswered": "wait",
+   "expect": "",
+   "reply": "",
+   "on_yes": "PR 447 is changed; old positional calls raise TypeError.",
+   "on_no": "The signature stays; the changelog and migration guide state the change.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "stale": false,
+   "brief": "target_max_size passed by position is now read as size_reference."
+  },
+  {
    "id": "T-34",
    "kind": "task",
-   "rank": 2,
+   "rank": 3,
    "component": "release",
    "components": [
     "release",
@@ -117,7 +173,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (size-max-value-scale).\nPR: #447, open. Closes #433.\nWhat it does: size_normalization and size_max_value are merged into size_reference (\"max\", \"mean\" or a number), the value whose symbol fills a cell; a number now gives a common scale.\nWhat to check: breaking change (old names raise TypeError); compute_symbol_sizes keeps size_max_value; data far below a numeric reference covers little of the map.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge.\nBeing changed (owner, in chat): compute_symbol_sizes takes size_reference and unit_size. Wait before merging."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (size-max-value-scale).\nPR: #447, open. Closes #433.\nWhat it does: size_normalization and size_max_value are merged into size_reference (\"max\", \"mean\" or a number), the value whose symbol fills a cell; a number now gives a common scale.\nWhat to check: breaking change (old names raise TypeError); compute_symbol_sizes keeps size_max_value; data far below a numeric reference covers little of the map.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge.\ncompute_symbol_sizes now takes size_reference and unit_size; see D-59. Needs main merged in after PR 446."
   }
  ],
  "approved": [
@@ -853,6 +909,7 @@
    "component": "release",
    "open": [
     "D-58",
+    "D-59",
     "T-34"
    ],
    "stale": false
