@@ -8,6 +8,11 @@ updated = 2026-12-20
 
 reports = ["sphere-outline-representation", "sphere-grid-study", "sphere-map-model-design", "sphere-clean-slate-design", "sphere-map-model-grid"]
 [[items]]
+pr = 427
+parent = "issue:406"
+note = "a diverged sphere run returns its best iterate with status failed (D-34)"
+
+[[items]]
 pr = 416
 parent = "issue:406"
 note = "folded rings closed along the right pole"
@@ -674,3 +679,19 @@ started_by = "coordinator (subagent)"
 date = 2026-12-24
 text = "Issue 417 closed (completed)."
 link = "issue:417"
+
+[[pending]]
+id = "T-23"
+task = "Review and merge PR 427: a diverged sphere run returns its best result with status failed"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:427"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-23 merge": TODO (merge method, what follows, what not to touch)
+'''
