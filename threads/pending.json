@@ -84,48 +84,6 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).\nMeasured with shortest-path edges: area difference of exports against the computed map, median 0.01 to 0.02 %, largest 2.3 % (world GDP) and 13 % (outlines simplified to 3 degrees); two tiny regions export as invalid polygons (also with 25 km points); overlaps practically none. Adding points only where a line is off by more than 1 km gives at most 1.1 %."
-  },
-  {
-   "id": "D-47",
-   "kind": "question",
-   "rank": 3,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Drop loading of saved workflows (pickle) from 2.x in 3.0.0?",
-   "question": "Drop loading of saved workflows (pickle) from 2.x in 3.0.0?",
-   "recommendation": "Yes.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "Recorded in the plan and changelog.",
-   "on_no": "A converter is planned.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan)."
   }
  ],
  "approved": [
@@ -149,6 +107,27 @@
    "age_hours": 0,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "D-47",
+   "kind": "question",
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Drop loading of saved workflows (pickle) from 2.x in 3.0.0?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-24T07:00:48Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Recorded in the plan and changelog.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
   }
  ],
  "acted": [
@@ -732,8 +711,7 @@
    "component": "flow",
    "open": [
     "D-44",
-    "D-46",
-    "D-47"
+    "D-46"
    ],
    "stale": false
   },
