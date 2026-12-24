@@ -1,56 +1,6 @@
 {
  "generated": "2026-12-24",
- "items": [
-  {
-   "id": "T-24",
-   "kind": "task",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428"
-   },
-   "pr": "pr:428",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 428: map model step 1, the internal map (fixes 426)",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {
-    "ref": "pr:428",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "label": "#428",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step1-pr).\nPR: #428, open (feat/map-model-step-1 into main). Refs #420, #421; closes #426.\nWhat it does: a new internal package for the map (about 860 lines), not used by public functions yet; rings under about 500 m2 get their real area.\nWhat to check: two choices. Points used only by a cut (Antarctica's pole line) are not kept; the map merges points only within about 6 micrometres. US states output is identical; world errors differ by about 1e-11.\nDepends on: D-48 (where to_plane switches). PR 427 merges cleanly with it.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  }
- ],
+ "items": [],
  "approved": [],
  "acted": [
   "D-1",
@@ -111,6 +61,7 @@
   "T-21",
   "T-22",
   "T-23",
+  "T-24",
   "T-3",
   "T-4",
   "T-5",
@@ -128,6 +79,7 @@
   "T-21": "PR 415 merged",
   "T-22": "PR 416 merged",
   "T-23": "PR 427 merged",
+  "T-24": "PR 428 merged",
   "T-15": "PR 405 merged",
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
@@ -217,7 +169,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "component": "flow",
    "state": "in-progress",
-   "pr": 428,
+   "pr": null,
    "claim": {
     "state": "in-progress",
     "by": "map model step 1 agent",
@@ -241,23 +193,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 7
-  },
-  {
-   "number": 426,
-   "title": "Bug: to_plane reads a tiny sphere output part as the whole globe",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/426",
-   "thread": "flow-sphere-defects",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "component": "flow",
-   "state": "has-pr",
-   "pr": 428,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   },
   {
    "number": 113,
@@ -596,17 +531,15 @@
   {
    "slug": "map-model",
    "title": "Map model: one representation for plane and sphere",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "flow",
     "sphere",
     "compaction"
    ],
    "component": "flow",
-   "open": [
-    "T-24"
-   ],
+   "open": [],
    "stale": false
   },
   {
