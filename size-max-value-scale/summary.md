@@ -10,7 +10,7 @@ base: main
 branch: fix/size-max-value-scale
 date: 2026-12-24 12:00
 before: main @ f8bf078
-after: fix/size-max-value-scale @ cc80245
+after: fix/size-max-value-scale @ 49e01ec
 inputs: contiguous US states (bundled, EPSG:5070) with state population of 1900 and 2020; world (bundled) on the sphere; sample cities as point input.
 ---
 
@@ -32,6 +32,10 @@ b = create_symbol_cartogram(gdf, "p2020", size_reference=largest)
 | neither | neither | identical: the default of the layout |
 
 A cell is a region of mean area, or a tile. `size_clip` applies only with a number.
+
+`compute_symbol_sizes(values, scale="sqrt", size_reference="max", unit_size=1.0, size_clip=True)` takes the same option:
+a value equal to the reference gets the radius `unit_size`. It replaces `target_max_size` and `size_max_value`. The data
+the layouts read is bit-identical before and after this change (1216 cases).
 
 ## Tiles layout
 
