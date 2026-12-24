@@ -470,20 +470,6 @@ acted_by = "agent"
 acted_what = "the subagent builds this as its default"
 
 [[pending]]
-id = "T-32"
-task = "Review and merge PR 445: map reader across longitude 180"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:445"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-read-projected-seam).
-PR: #445, open. Closes #444.
-What it does: projected input read onto the sphere takes added points from each ring's own input coordinates. Internal reader only; no library result changes.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-33"
 task = "Review and merge PR 448: landmarks and outline style in animations"
 expect = "Review, then press merge."
@@ -512,3 +498,13 @@ What it does: a symbol of size_max_value gets the area of the mean region, for t
 What to check: data far below size_max_value covers little of the map (US 1900: 4 %, 2020: 17 %).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
+
+[[approvals]]
+id = "T-32"
+approved = "2026-12-24T21:53:54Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 445: map reader across longitude 180"
+action = "Review and merge PR 445: map reader across longitude 180"
+pr = "pr:445"
+state = "approved"
