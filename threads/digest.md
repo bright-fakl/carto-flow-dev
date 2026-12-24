@@ -43,7 +43,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-30: Review and merge PR 441: map model step 5, Voronoi (after D-52)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#441](https://github.com/bright-fakl/carto-flow/pull/441)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #441, open (feat/map-model-voronoi into main). Refs #423. What it does: Voronoi cartograms accept a cartogram result; the sphere pre-morph reads the state.
 
 ## Reports that may need closing (2)
 
