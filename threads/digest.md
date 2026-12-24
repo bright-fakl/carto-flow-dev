@@ -37,7 +37,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-28: Review and merge PR 437: map model step 4 (after PR 435)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#437](https://github.com/bright-fakl/carto-flow/pull/437)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #437, open, based on feat/map-model-flow-globe: merge PR 435 first, then retarget to main. Closes #419, #410, #432. What it does: results, history, workflow, animation and save hold the map; sphere exports add no points by default (line_tolerance adds them).
 
 ## Reports that may need closing (2)
 

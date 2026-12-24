@@ -324,10 +324,9 @@ reply = "merge"
 ref = "pr:437"
 asked = 2026-12-24
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-28 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step4-pr).
+PR: #437, open, based on feat/map-model-flow-globe: merge PR 435 first, then retarget to main. Closes #419, #410, #432.
+What it does: results, history, workflow, animation and save hold the map; sphere exports add no points by default (line_tolerance adds them).
+What to check: sphere workflow pickle 14 % larger (issue 419 asks no larger); sphere history animation 99 to 121-131 ms per frame; continued sphere runs differ by 0.1 km median (1800 km at most) with the same errors; 1 or 2 of 176 world regions warn about area in exports (W. Sahara 7 %).
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
