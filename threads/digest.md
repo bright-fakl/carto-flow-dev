@@ -30,10 +30,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: PR 446 not merged
 - Reviewer comment: merge PR 446, said in chat
 
-### D-59 (approved, yes under 1 h ago): PR 447: make the arguments of compute_symbol_sizes after values keyword-only?
+### D-59 (in-progress, yes under 1 h ago): PR 447: make the arguments of compute_symbol_sizes after values keyword-only?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
 - Action to take (recorded when approved): PR 447 is changed; old positional calls raise TypeError.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator (subagent)
 
 ## Waiting for you (2)
 
