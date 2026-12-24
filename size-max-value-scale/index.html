@@ -86,7 +86,7 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-24 12:00</dd>
 <dt>Before</dt><dd>main @ f8bf078</dd>
-<dt>After</dt><dd>fix/size-max-value-scale @ 49e01ec</dd>
+<dt>After</dt><dd>fix/size-max-value-scale @ 818abf9</dd>
 <dt>Inputs</dt><dd>contiguous US states (bundled, EPSG:5070) with state population of 1900 and 2020; world (bundled) on the sphere; sample cities as point input.</dd>
 </dl>
 <p class="desc">One option names the value whose symbol fills a cell (&quot;max&quot;, &quot;mean&quot; or a number). A number sets a size scale that two datasets share; size_max_value was canceled by the scaling to the data.</p>
@@ -103,7 +103,7 @@ b = create_symbol_cartogram(gdf, &quot;p2020&quot;, size_reference=largest)</cod
 <tr><td>neither</td><td>neither</td><td>identical: the default of the layout</td></tr>
 </table>
 <p>A cell is a region of mean area, or a tile. <code>size_clip</code> applies only with a number.</p>
-<p><code>compute_symbol_sizes(values, scale=&quot;sqrt&quot;, size_reference=&quot;max&quot;, unit_size=1.0, size_clip=True)</code> takes the same option: a value equal to the reference gets the radius <code>unit_size</code>. It replaces <code>target_max_size</code> and <code>size_max_value</code>. The data the layouts read is bit-identical before and after this change (1216 cases).</p>
+<p><code>compute_symbol_sizes(values, *, scale=&quot;sqrt&quot;, size_reference=&quot;max&quot;, unit_size=1.0, size_clip=True)</code> takes the same option: a value equal to the reference gets the radius <code>unit_size</code>. It replaces <code>target_max_size</code> and <code>size_max_value</code>. The data the layouts read is bit-identical before and after this change (1216 cases).</p>
 <h2>Tiles layout</h2>
 <p><code>size_max_value=largest</code> before, <code>size_reference=largest</code> after. Before, the largest symbol of 1900 and of 2020 both fill a tile. After, the two maps share one scale.</p>
 <div class="figure">
