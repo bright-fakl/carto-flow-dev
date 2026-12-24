@@ -13,7 +13,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 77 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (1)
+## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
@@ -23,6 +23,16 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#429](https://github.com/bright-fakl/carto-flow/pull/429)
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #429, open (feat/map-model-flow-plane into main). Refs #420. What it does: the flow in the plane, its repair modes and landmass scaling work on the internal map; no public API change.
+
+**release** (1 open)
+
+### D-50: Drop the pyfftw dependency and use scipy.fft in 3.0.0?
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
+- Recommendation: Yes: drop it.
+- If unanswered: wait
+- If yes: An agent makes the change in a PR.
+- If no: pyfftw stays a required dependency.
+- Brief (start; full text on the thread page): The pyfftw package ships FFTW, which is GPL-licensed; carto-flow is MIT. scipy, already a dependency, has its own FFT. Measured with 1 and 2 threads: results equal to rounding (largest difference 3e-10 of the map width...
 
 ## Reports that may need closing (2)
 
@@ -37,7 +47,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #429 (ready, CI running); waiting: T-25
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; waiting: D-50
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
