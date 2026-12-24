@@ -24,11 +24,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator (subagents)
 
-## Waiting for you (5)
+## Waiting for you (4)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (3 open)
+**flow** (2 open)
 
 ### D-51: Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
@@ -37,11 +37,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If yes: PR 440 stays as it is; step 8 keeps what these layouts need.
 - If no: A separate PR moves areas, neighbors, land cover and outline samples to the sphere, with figures.
 - Brief (start; full text on the thread page): The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline sam... Wait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.
-
-### T-31: Review and merge PR 442: map model step 7, compaction
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#442](https://github.com/bright-fakl/carto-flow/pull/442)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #442, open (feat/map-model-step7-compaction into main). Issue #424. What it does: compaction takes borders from the map and accepts results. Flat results are bit-identical to main.
 
 ### T-35: Review and merge PR 450: compaction without overlaps on the sphere (after PR 442)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#450](https://github.com/bright-fakl/carto-flow/pull/450)
@@ -70,7 +65,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #450 (ready, CI passing), #446 (draft, CI passing), #442 (ready, CI passing); waiting: D-51, T-31, T-35
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #450 (ready, CI passing), #446 (draft, CI passing); waiting: D-51, T-35
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #447 (ready, CI passing), #448 (ready, CI passing); waiting: T-33, T-34
