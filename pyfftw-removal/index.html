@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #436: scipy.fft replaces pyFFTW</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #436: scipy.fft replaces pyFFTW</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../pyfftw-to-scipy/index.html">Replacing pyFFTW with scipy.fft</a> <span class="meta">(study)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/436">https://github.com/bright-fakl/carto-flow/pull/436</a></dd>
+<dt>Branch</dt><dd>feat/scipy-fft</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Inputs</dt><dd>carto-flow main at 5a4c2ef; bundled contiguous US states with population</dd>
+</dl>
+<p class="desc">The pyfftw dependency is removed. Flow results are equal to rounding; repeated large single-thread runs are up to about 15 % slower.</p>
+<h2>Change</h2>
+<ul><li><code>pyfftw</code> is removed from the dependencies and the lock file. The default install no longer includes FFTW, which is GPL-licensed.</li><li>The velocity solve uses <code>scipy.fft</code>. <code>VelocityComputerFFTW</code> is renamed to <code>VelocityComputer</code>. The old name was exported by <code>flow_cartogram.velocity</code> and listed in the reference pages, so it stays as an alias.</li><li><code>MorphOptions.parallel_fft</code> is the <code>workers</code> argument of <code>scipy.fft</code>. A value above 1 on a machine with one processor gave a thread count of 0, which <code>scipy.fft</code> rejects; the count is now at least 1.</li><li>The symbol flow layout passes no thread count and now uses 1 thread (before: all processors but one).</li><li>The Voronoi raster field with elastic boundary uses 1 thread, as before, and no longer falls back silently to the NumPy solve if the velocity computer cannot be built.</li></ul>
+<pre><code>options = MorphOptions(parallel_fft=2)  # helps on large grids
+result = create_flow_cartogram(gdf, &quot;Population&quot;, options=options)</code></pre>
+<h2>Run times</h2>
+<p>Not measured again. The figures are those of <a href="../pyfftw-to-scipy/">pyfftw-to-scipy</a>, measured with a scratch patch whose solve is the one of this change.</p>
+<ul><li>A first run in a new process is usually faster.</li><li>Repeated large runs in one process with 1 thread are up to about 15 % slower (world countries, grid 1024, solve every step: 29.0 s against 25.1 s).</li><li>With <code>parallel_fft=2</code> scipy was faster than pyFFTW on the large cases (counties 2048: 13.3 s; counties 1024: 5.2 s). On small grids 2 threads can be slower than 1. More than 2 threads were not measured.</li></ul>
+<h2>Before and after</h2>
+<p>Largest Hausdorff distance between a region before and after, relative to the map width.</p>
+<p>Flow cartogram, grid 256: 6e-16.</p>
+<div class="figure">
+<img src="flow.png" alt="Flow cartogram: input, pyFFTW, scipy.fft">
+<p class="caption">Flow cartogram: input, pyFFTW, scipy.fft</p>
+</div>
+<p>Voronoi raster field with <code>ElasticBoundary(strength=0.02)</code> and <code>adjacency_spring=0.2</code>, resolution 256: 3e-14.</p>
+<div class="figure">
+<img src="voronoi.png" alt="Voronoi cartogram: input, pyFFTW, scipy.fft">
+<p class="caption">Voronoi cartogram: input, pyFFTW, scipy.fft</p>
+</div>
+<p>Long elastic-boundary runs can be sensitive to rounding. With the default <code>ElasticBoundary()</code>, resolution 300 and 200 iterations, unweighted, the two libraries differed by 3e-3 of the map width, and the boundary had long spikes with both. See <a href="../pyfftw-to-scipy/">pyfftw-to-scipy</a> for the comparison against noise added to the pyFFTW input.</p>
+<p>The script is <a href="figures.py">figures.py</a>.</p>
+<h2>Verification</h2>
+<ul><li>With the import of <code>pyfftw</code> blocked: the flow, history, Voronoi, symbol flow density, symbol sphere and landmark, magnitude, zero-value and public-name tests, and the docstring examples of <code>flow_cartogram</code> and <code>voronoi_cartogram</code>.</li><li>New tests: the computer against <code>compute_velocity_anisotropic_rfft</code> (two thread settings, float32 and float64 input, even and odd grid sides), the former name, and the thread count with one processor.</li><li><code>mypy</code> and pre-commit.</li></ul>
+<p>Not covered: the full test suite, the performance notebook (its stored benchmark numbers were taken with pyFFTW), and platforms other than Linux.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

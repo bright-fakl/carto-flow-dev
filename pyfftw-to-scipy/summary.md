@@ -2,11 +2,12 @@
 title: Replacing pyFFTW with scipy.fft
 description: Whether carto-flow can drop pyfftw, with run times, accuracy, licenses and the size of the change.
 kind: study
-status: open
+status: led-to
 topic: flow, infra
 project: carto-flow
 date: 2026-12-24
 inputs: carto-flow main after pull request 428; bundled US states, counties and world countries; a scratch patch, the library is unchanged
+closed: 2026-12-24 09:33
 ---
 
 ## Short answer
