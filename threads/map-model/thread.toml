@@ -275,6 +275,7 @@ on_yes = "442 can be reviewed as is; option C is built in a follow-up PR."
 on_no = "The comment says which instead: A (move afterwards), B (compact close landmasses together) or none."
 brief = '''
 World at strength 0.3 / 0.8. A: moves the smaller landmass afterwards, same run time (35 / 69 s), moves up to 550 km, no spot found for one part. B: compacts landmasses within 100 km together, best areas, 30 s, changes shapes, depends on the distance. C: nearby coasts are fixed obstacles during compaction, 66 / 306 s (now 37 / 69 s), leaves slivers in a pole case, result depends on the order. None is a strict guarantee except that B had no overlap in the tests.
+Wait: a speed-up of option C is being tried.
 '''
 default = "wait"
 asked = 2026-12-24
