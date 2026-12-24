@@ -2,9 +2,60 @@
  "generated": "2026-12-24",
  "items": [
   {
-   "id": "D-58",
+   "id": "D-60",
    "kind": "question",
    "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
+    "450": "https://github.com/bright-fakl/carto-flow/pull/450"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Close map model issues 420 to 424, and add the remaining round trips to step 8?",
+   "question": "Close map model issues 420 to 424, and add the remaining round trips to step 8?",
+   "recommendation": "Close 420, 421, 422 (met), 424 (met on the sphere; a plane result is polygons) and 423 (works; the internal conversion moves to step 8).",
+   "default_if_unanswered": "wait",
+   "expect": "",
+   "reply": "",
+   "on_yes": "The five issues are closed with a comment each; step 8 gets: hand results over without converting to polygons and back, one shared helper, read sphere input once.",
+   "on_no": "The comment says which stay open.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Acceptance check on main 1df1d8f: results of a flow cartogram passed to Voronoi, symbols, tiles and compaction go through polygons and are read again. Effect: a result with crossing outlines is rejected by Voronoi and compaction (US states on the sphere at grid 64; the default grid and repair-crossings work)."
+  },
+  {
+   "id": "D-58",
+   "kind": "question",
+   "rank": 2,
    "component": "release",
    "components": [
     "release",
@@ -60,7 +111,7 @@
   {
    "id": "T-34",
    "kind": "task",
-   "rank": 2,
+   "rank": 3,
    "component": "release",
    "components": [
     "release",
@@ -342,7 +393,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "component": "symbol-tiles",
    "state": "in-progress",
-   "pr": null,
+   "pr": 451,
    "claim": {
     "state": "in-progress",
     "by": "coordinator (subagent)",
@@ -804,15 +855,17 @@
   {
    "slug": "map-model",
    "title": "Map model: one representation for plane and sphere",
-   "status": "review",
-   "status_label": "In review",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "sphere",
     "compaction"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "D-60"
+   ],
    "stale": false
   },
   {

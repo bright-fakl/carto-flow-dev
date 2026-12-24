@@ -30,9 +30,19 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: PR 446 not merged
 - Reviewer comment: merge PR 446, said in chat
 
-## Waiting for you (2)
+## Waiting for you (3)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
+
+**flow** (1 open)
+
+### D-60: Close map model issues 420 to 424, and add the remaining round trips to step 8?
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
+- Recommendation: Yes: close all five; round trips in step 8.
+- If unanswered: wait
+- If yes: The five issues are closed with a comment each; step 8 gets: hand results over without converting to polygons and back, one shared helper, read sphere input once.
+- If no: The comment says which stay open.
+- Brief (start; full text on the thread page): Acceptance check on main 1df1d8f: results of a flow cartogram passed to Voronoi, symbols, tiles and compaction go through polygons and are read again. Effect: a result with crossing outlines is rejected by Voronoi and c...
 
 **release** (2 open)
 
@@ -59,7 +69,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): In review; open #446 (ready, CI running)
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #446 (ready, CI running); waiting: D-60
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #447 (ready, CI running); waiting: D-58, T-34
