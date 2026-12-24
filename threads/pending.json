@@ -61,7 +61,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (size-max-value-scale).\nPR: #447, open. Closes #433.\nWhat it does: size_normalization and size_max_value are merged into size_reference (\"max\", \"mean\" or a number), the value whose symbol fills a cell; a number now gives a common scale.\nWhat to check: breaking change (old names raise TypeError); compute_symbol_sizes keeps size_max_value; data far below a numeric reference covers little of the map.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (size-max-value-scale).\nPR: #447, open. Closes #433.\nWhat it does: size_normalization and size_max_value are merged into size_reference (\"max\", \"mean\" or a number), the value whose symbol fills a cell; a number now gives a common scale.\nWhat to check: breaking change (old names raise TypeError); compute_symbol_sizes keeps size_max_value; data far below a numeric reference covers little of the map.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge.\nBeing changed (owner, in chat): compute_symbol_sizes takes size_reference and unit_size. Wait before merging."
   }
  ],
  "approved": [
