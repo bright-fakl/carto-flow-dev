@@ -158,65 +158,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step6-pr).\nPR: #440, open (feat/map-model-symbols-tiles into main). Refs #423.\nWhat it does: symbol and tile cartograms accept a result of another cartogram; the tile pre-morph on the sphere no longer converts to lon/lat and back (memory 459 MB instead of 691 MB).\nWhat to check: symbol output identical to main; a flat result passed to a sphere computation is read like any table, without its landmarks. Depends on D-51.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge.\nIncludes the two fixes of D-57, with figures. They change sphere tile results: US with pre-morph is slightly worse (median tile distance 538 to 592 km), world tile counts get more stray tiles (2 to 6), and the sphere pre-morph ends further from its targets (mean area error 1.0 % against 0.4 %)."
   },
   {
-   "id": "T-30",
-   "kind": "task",
-   "rank": 4,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446"
-   },
-   "pr": "pr:441",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 441: map model step 5, Voronoi (after D-52)",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {
-    "ref": "pr:441",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "label": "#441",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step5-pr).\nPR: #441, open (feat/map-model-voronoi into main). Refs #423.\nWhat it does: Voronoi cartograms accept a cartogram result; the sphere pre-morph reads the state.\nWhat to check: a passed result with self-intersecting regions raises, as its table does. World cells are very sensitive to any outline change. Depends on D-52.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
    "id": "T-31",
    "kind": "task",
-   "rank": 5,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -272,7 +216,7 @@
   {
    "id": "T-33",
    "kind": "task",
-   "rank": 6,
+   "rank": 5,
    "component": "release",
    "components": [
     "release",
@@ -325,7 +269,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/448",
     "label": "#448",
     "state": "open",
-    "ci": "wait"
+    "ci": "pass"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
@@ -334,7 +278,7 @@
   {
    "id": "T-34",
    "kind": "task",
-   "rank": 7,
+   "rank": 6,
    "component": "release",
    "components": [
     "release",
@@ -488,6 +432,7 @@
   "T-27",
   "T-28",
   "T-3",
+  "T-30",
   "T-32",
   "T-4",
   "T-5",
@@ -505,6 +450,7 @@
   "T-21": "PR 415 merged",
   "T-22": "PR 416 merged",
   "T-23": "PR 427 merged",
+  "T-30": "PR 441 merged",
   "T-24": "PR 428 merged",
   "T-28": "PR 437 merged",
   "T-15": "PR 405 merged",
@@ -1094,7 +1040,6 @@
    "open": [
     "D-51",
     "T-29",
-    "T-30",
     "T-31",
     "D-53"
    ],
