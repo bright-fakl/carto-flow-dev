@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 429
+parent = "issue:420"
+note = "map model step 2: the flow in the plane works on the map"
+
+[[items]]
 pr = 428
 parent = "issue:420"
 note = "map model step 1: the internal map; fixes 426"
@@ -129,6 +134,35 @@ question = "Map model: switch to_plane to the new reading in step 3 instead of s
 recommendation = "Yes. Bug 426 is already fixed where it was, in PR 428."
 brief = '''
 The plan said step 1 switches to_plane (the conversion from the globe to the flat map) to the new reading, fixing bug 426 and changing no other result. Both parts were wrong: the bug was a rounding error elsewhere, and the new reading joins pieces cut at longitude 180, which changes output. PR 428 fixes the bug and leaves to_plane unchanged. It must change by step 3 at the latest.
+'''
+
+[[pending]]
+id = "D-49"
+question = "Map model: keep points apart where the flow squeezes borders to nothing, although one poor setting gets worse?"
+short = "Yes: keep every point its own."
+recommendation = "Yes. Only world runs with component_scaling flow and a ladder from grid 64 differ; they are poor on both versions."
+on_yes = "PR 429 stays as it is."
+on_no = "PR 429 rounds close points together again, as main does."
+brief = '''
+The current library rounds points that the flow squeezes together into one, which changes which edges count as coast. The map model keeps them apart. Almost all results are equal to rounding. Exception: world, component_scaling flow, grids from 64: mean error 7.8 % instead of 1.6 % for population, 31 % instead of 30 % for GDP (largest 1766 % instead of 763 %). Ladders from 96 and 128 agree. Report map-model-step2-pr.
+'''
+default = "wait"
+asked = 2026-12-24
+
+[[pending]]
+id = "T-25"
+task = "Review and merge PR 429: map model step 2, the flow in the plane"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:429"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-25 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [cold]

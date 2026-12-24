@@ -1,6 +1,101 @@
 {
  "generated": "2026-12-24",
- "items": [],
+ "items": [
+  {
+   "id": "D-49",
+   "kind": "question",
+   "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Map model: keep points apart where the flow squeezes borders to nothing, although one poor setting gets worse?",
+   "question": "Map model: keep points apart where the flow squeezes borders to nothing, although one poor setting gets worse?",
+   "recommendation": "Yes. Only world runs with component_scaling flow and a ladder from grid 64 differ; they are poor on both versions.",
+   "default_if_unanswered": "wait",
+   "expect": "",
+   "reply": "",
+   "on_yes": "PR 429 stays as it is.",
+   "on_no": "PR 429 rounds close points together again, as main does.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "The current library rounds points that the flow squeezes together into one, which changes which edges count as coast. The map model keeps them apart. Almost all results are equal to rounding. Exception: world, component_scaling flow, grids from 64: mean error 7.8 % instead of 1.6 % for population, 31 % instead of 30 % for GDP (largest 1766 % instead of 763 %). Ladders from 96 and 128 agree. Report map-model-step2-pr."
+  },
+  {
+   "id": "T-25",
+   "kind": "task",
+   "rank": 2,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429"
+   },
+   "pr": "pr:429",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 429: map model step 2, the flow in the plane",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {
+    "ref": "pr:429",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "label": "#429",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-25 merge\": TODO (merge method, what follows, what not to touch)"
+  }
+ ],
  "approved": [],
  "acted": [
   "D-1",
@@ -169,7 +264,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "component": "flow",
    "state": "in-progress",
-   "pr": null,
+   "pr": 429,
    "claim": {
     "state": "in-progress",
     "by": "map model step 1 agent",
@@ -548,15 +643,18 @@
   {
    "slug": "map-model",
    "title": "Map model: one representation for plane and sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "sphere",
     "compaction"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "D-49",
+    "T-25"
+   ],
    "stale": false
   },
   {
