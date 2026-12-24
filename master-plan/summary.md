@@ -88,7 +88,7 @@ Decisions: [sphere-3-0-decisions](https://bright-fakl.github.io/carto-flow-dev/s
 | colors by position | PR [338](https://github.com/bright-fakl/carto-flow/pull/338) ([report](https://bright-fakl.github.io/carto-flow-dev/position-colors/)) merged 2026-12-18. Found: the symbol cartogram result does not keep the input index. |
 | symbol result index | PR [339](https://github.com/bright-fakl/carto-flow/pull/339) ([report](https://bright-fakl.github.io/carto-flow-dev/symbol-result-index/)) merged 2026-12-18, breaking for 2.x: the result keeps the input index. |
 | Studies: [#163](https://github.com/bright-fakl/carto-flow/issues/163) and [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles; [#92](https://github.com/bright-fakl/carto-flow/issues/92) web tool; [#311](https://github.com/bright-fakl/carto-flow/issues/311) tiles on the sphere | nothing |
-| Release 3.0.0, together with the web tool | everything above |
+| Release 3.0.0 (does not wait for a public web tool, decided 2026-12-24) | everything above |
 
 ### H. Component scaling in the flow cartogram (3.0.0)
 
@@ -180,7 +180,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#328](https://github.com/bright-fakl/carto-flow/issues/328) Voronoi cartogram: regions given as several rows (pieces) | found with Michigan in the nested cartogram ([#209](https://github.com/bright-fakl/carto-flow/issues/209)); `group_by` stays for contiguity, flow not needed; PR [330](https://github.com/bright-fakl/carto-flow/pull/330) ([report](https://bright-fakl.github.io/carto-flow-dev/voronoi-region-pieces/)) adds `region_by`, on hold since 2026-12-19: separate landmass rows with `premorph` on did not work well for Michigan; replacing `_paired_parts` in landmarks is still open |
 | [#317](https://github.com/bright-fakl/carto-flow/issues/317) describe how to read a cartogram (`result.describe()`) | not scheduled; nested cartograms ([#209](https://github.com/bright-fakl/carto-flow/issues/209)) would build on it |
 | [#163](https://github.com/bright-fakl/carto-flow/issues/163), [#164](https://github.com/bright-fakl/carto-flow/issues/164) rectangles | study of the effort first |
-| [#92](https://github.com/bright-fakl/carto-flow/issues/92) web app | design and feasibility study first; 3.0.0 is to coincide with a web tool |
+| [#92](https://github.com/bright-fakl/carto-flow/issues/92) web app | design and feasibility study first; 3.0.0 does not wait for a public web tool (decided 2026-12-24) |
 | [#135](https://github.com/bright-fakl/carto-flow/issues/135) water landmarks with pre-scaling | closed 2026-12-15 (314, a warning) |
 | [#311](https://github.com/bright-fakl/carto-flow/issues/311) sphere mode for the tile layouts | feasibility study first |
 | [#90](https://github.com/bright-fakl/carto-flow/issues/90), [#79](https://github.com/bright-fakl/carto-flow/issues/79) | low priority, after 3.0.0 |
