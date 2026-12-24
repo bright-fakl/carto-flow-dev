@@ -25,7 +25,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If unanswered: wait
 - If yes: An agent makes the change in a PR.
 - If no: pyfftw stays a required dependency.
-- Brief (start; full text on the thread page): The pyfftw package ships FFTW, which is GPL-licensed; carto-flow is MIT. scipy, already a dependency, has its own FFT. Measured with 1 and 2 threads: results equal to rounding (largest difference 3e-10 of the map width... All timings: report pyfftw-to-scipy.
+- Brief (start; full text on the thread page): The pyfftw package ships FFTW, which is GPL-licensed; carto-flow is MIT. scipy, already a dependency, has its own FFT. Measured with 1 and 2 threads: results equal to rounding (largest difference 3e-10 of the map width... Longer runs: in a warm process with 1 thread, scipy is 6 to 15 % slower on large grids; with 2 threads it is faster than pyFFTW. All timings: report pyfftw-to-scipy.
 
 ## Reports that may need closing (2)
 

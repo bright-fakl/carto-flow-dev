@@ -34,7 +34,7 @@
    "thread_title": "Release 3.0.0: remaining steps",
    "title": "Drop the pyfftw dependency and use scipy.fft in 3.0.0?",
    "question": "Drop the pyfftw dependency and use scipy.fft in 3.0.0?",
-   "recommendation": "Yes. Same results to rounding, whole runs usually faster, one dependency and a GPL library less.",
+   "recommendation": "Yes. Same flow results to rounding, one dependency and a GPL library less; repeated large runs with 1 thread are up to about 15 % slower.",
    "default_if_unanswered": "wait",
    "expect": "",
    "reply": "",
@@ -46,7 +46,7 @@
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "The pyfftw package ships FFTW, which is GPL-licensed; carto-flow is MIT. scipy, already a dependency, has its own FFT. Measured with 1 and 2 threads: results equal to rounding (largest difference 3e-10 of the map width on counties at grid 512). Whole flat-map runs in a new process are faster (states 0.26 s instead of 0.57 s at grid 256; counties 2.1 s instead of 2.4 s), because pyFFTW spends time planning. In a long-running session a single FFT step is up to 3 times slower on some grid sizes, at most 0.07 s per run here. The sphere already uses scipy. Change: about 11 lines added, 53 removed, plus docs.\nAll timings: report pyfftw-to-scipy."
+   "brief": "The pyfftw package ships FFTW, which is GPL-licensed; carto-flow is MIT. scipy, already a dependency, has its own FFT. Measured with 1 and 2 threads: results equal to rounding (largest difference 3e-10 of the map width on counties at grid 512). Whole flat-map runs in a new process are faster (states 0.26 s instead of 0.57 s at grid 256; counties 2.1 s instead of 2.4 s), because pyFFTW spends time planning. In a long-running session a single FFT step is up to 3 times slower on some grid sizes, at most 0.07 s per run here. The sphere already uses scipy. Change: about 11 lines added, 53 removed, plus docs.\nLonger runs: in a warm process with 1 thread, scipy is 6 to 15 % slower on large grids; with 2 threads it is faster than pyFFTW. All timings: report pyfftw-to-scipy."
   }
  ],
  "approved": [],
