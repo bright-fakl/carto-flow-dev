@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 437
+parent = "issue:419"
+note = "map model step 4: results, animation and files; depends on PR 435"
+
+[[items]]
 pr = 435
 parent = "issue:420"
 note = "map model step 3: the flow on the sphere works on the map"
@@ -309,4 +314,20 @@ PR: #435, open (feat/map-model-flow-globe into main). Refs #420, #421, #422.
 What it does: the sphere flow runs on shared points with shortest-path edges; sphere_rings.py is removed; repair-crossings works on the sphere.
 Larger errors in some runs were investigated: no defect found (sensitivity and the recompute threshold). One real difference: on world population with small value changes the error is 1.22 to 2.25 % against 0.22 to 0.96 % on main, from the points added along shortest paths. Report section on the causes.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-28"
+task = "Review and merge PR 437: map model step 4 (after PR 435)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:437"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-28 merge": TODO (merge method, what follows, what not to touch)
 '''

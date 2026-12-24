@@ -23,7 +23,8 @@
     "425": "https://github.com/bright-fakl/carto-flow/issues/425",
     "428": "https://github.com/bright-fakl/carto-flow/pull/428",
     "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435"
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437"
    },
    "pr": "pr:435",
    "waits": [],
@@ -51,6 +52,58 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step3-pr).\nPR: #435, open (feat/map-model-flow-globe into main). Refs #420, #421, #422.\nWhat it does: the sphere flow runs on shared points with shortest-path edges; sphere_rings.py is removed; repair-crossings works on the sphere.\nLarger errors in some runs were investigated: no defect found (sensitivity and the recompute threshold). One real difference: on world population with small value changes the error is 1.22 to 2.25 % against 0.22 to 0.96 % on main, from the points added along shortest paths. Report section on the causes.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-28",
+   "kind": "task",
+   "rank": 2,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437"
+   },
+   "pr": "pr:437",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 437: map model step 4 (after PR 435)",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {
+    "ref": "pr:437",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "label": "#437",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-28 merge\": TODO (merge method, what follows, what not to touch)"
   }
  ],
  "approved": [
@@ -294,6 +347,23 @@
    "age_days": 1
   },
   {
+   "number": 419,
+   "title": "Map model: keep the outline state in results, animation and save",
+   "labels": [
+    "enhancement"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/419",
+   "thread": "map-model",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "component": "flow",
+   "state": "has-pr",
+   "pr": 437,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 113,
    "title": "Expand benchmarks and performance pages to the other cartograms",
    "labels": [],
@@ -405,23 +475,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 1
-  },
-  {
-   "number": 419,
-   "title": "Map model: keep the outline state in results, animation and save",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/419",
-   "thread": "map-model",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "component": "flow",
-   "state": "tracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   },
   {
    "number": 421,
@@ -724,7 +777,8 @@
    ],
    "component": "flow",
    "open": [
-    "T-26"
+    "T-26",
+    "T-28"
    ],
    "stale": false
   },
