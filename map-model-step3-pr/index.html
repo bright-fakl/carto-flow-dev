@@ -1,0 +1,187 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #435: &quot;Map model, step 3: the flow cartogram on the globe runs on the map&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #435: &quot;Map model, step 3: the flow cartogram on the globe runs on the map&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span><br><a href="../map-model-step1-pr/index.html">&quot;Map model, step 1: the internal map, and tiny parts on the sphere&quot;</a> <span class="meta">(pr)</span><br><a href="../map-model-step2-pr/index.html">&quot;Map model, step 2: the flow cartogram in the plane runs on the map&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/435">https://github.com/bright-fakl/carto-flow/pull/435</a></dd>
+<dt>Branch</dt><dd>feat/map-model-flow-globe</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>the sphere loop moves rings in a cylindrical plane, with straight edges there; a border is moved twice</dd>
+<dt>After</dt><dd>points on the sphere, edges as shortest paths, the grid filled from the borders; repair-crossings works</dd>
+<dt>Inputs</dt><dd>bundled US states and world countries, a turned world, a triangle around the pole</dd>
+</dl>
+<p class="desc">Shared points and shortest paths on the sphere, repair-crossings on the globe, sphere_rings removed; errors before and after</p>
+<h2>Short answer</h2>
+<ul><li>The sphere flow now runs on shared points with shortest-path edges. <code>sphere_rings.py</code> is removed.</li><li>Default runs on states and world give almost the same errors, run time and peak memory as <code>main</code>.</li><li><code>validity=&quot;repair-crossings&quot;</code> works on the globe and leaves no crossings in the cases tried.</li><li>The run of #406 that ended with status <code>failed</code> on <code>main</code> now completes. No run can end that way any more.</li><li>Component scaling ends at a different step than <code>main</code> in some cases, so its errors differ in both directions.</li><li>The PR is larger than the plan estimated (about 2,000 lines added and 1,450 removed).</li></ul>
+<pre><code>create_flow_cartogram(world, &quot;pop_est&quot;, projection=&quot;sphere&quot;)
+create_flow_cartogram(world, &quot;pop_est&quot;, projection=&quot;sphere&quot;, options=MorphOptions(validity=&quot;repair-crossings&quot;))</code></pre>
+<h2>World, input and before and after</h2>
+<div class="figure">
+<img src="world.png" alt="world.png">
+<p class="caption">world.png</p>
+</div>
+<h2>Turned world</h2>
+<p>The world turned by 60 degrees, so that Europe and Asia cross the pole. The straight strokes that <code>main</code> draws across the top are gone.</p>
+<div class="figure">
+<img src="turned.png" alt="turned.png">
+<p class="caption">turned.png</p>
+</div>
+<h2>Triangle around the pole</h2>
+<p>Corners at 60 degrees north. <code>main</code> reads the edges as straight lines in its plane, which here is the whole cap north of the parallel; the branch reads shortest paths (about 15.8 million square kilometers).</p>
+<div class="figure">
+<img src="triangle.png" alt="triangle.png">
+<p class="caption">triangle.png</p>
+</div>
+<h2>States</h2>
+<div class="figure">
+<img src="states.png" alt="states.png">
+<p class="caption">states.png</p>
+</div>
+<h2>Crossings</h2>
+<p>States on a coarse grid (64), at the two places where the plain run crosses itself (red dots). The left panel shows the same window of the input, before the regions moved into it. The plain run has 6 crossing segments, the repair 0.</p>
+<div class="figure">
+<img src="crossings.png" alt="crossings.png">
+<p class="caption">crossings.png</p>
+</div>
+<table>
+<tr><th>Case</th><th>Crossing segments, check</th><th>repair-crossings</th><th>Vertices added</th></tr>
+<tr><td>states, grid 64</td><td>6</td><td>0</td><td>12</td></tr>
+<tr><td>world population, grid 128</td><td>37</td><td>0</td><td>73</td></tr>
+<tr><td>world population, grid 256</td><td>67</td><td>0</td><td>139</td></tr>
+<tr><td>world GDP, grid 128</td><td>84</td><td>0</td><td>238</td></tr>
+</table>
+<h2>Errors and run time</h2>
+<p>Mean and largest area error in percent, steps, and the fastest of three runs (<code>scripts/runs.py</code>).</p>
+<table>
+<tr><th>Case</th><th>before: status, steps</th><th>before: mean / max</th><th>after: status, steps</th><th>after: mean / max</th><th>seconds before / after</th></tr>
+<tr><td>states</td><td>converged 126</td><td>1.08 / 4.2</td><td>converged 126</td><td>1.08 / 4.2</td><td>1.01 / 1.04</td></tr>
+<tr><td>states, grid 1024</td><td>converged 101</td><td>0.58 / 6.4</td><td>converged 101</td><td>0.58 / 6.4</td><td>1.18 / 1.27</td></tr>
+<tr><td>states, flow</td><td>converged 123</td><td>1.12 / 9.2</td><td>converged 121</td><td>2.31 / 6.4</td><td>3.59 / 2.62</td></tr>
+<tr><td>world population</td><td>completed 500</td><td>7.60 / 17668</td><td>completed 500</td><td>7.60 / 17664</td><td>0.98 / 0.95</td></tr>
+<tr><td>world population, grid 512</td><td>completed 500</td><td>5.79 / 5698</td><td>completed 500</td><td>5.90 / 5706</td><td>1.25 / 1.29</td></tr>
+<tr><td>world population, flow</td><td>stalled 490</td><td>0.90 / 300</td><td>stalled 460</td><td>1.39 / 300</td><td>7.16 / 5.29</td></tr>
+<tr><td>world population, prescale</td><td>converged 270</td><td>1.97 / 9.3</td><td>converged 270</td><td>1.98 / 9.7</td><td>2.71 / 2.75</td></tr>
+<tr><td>world GDP</td><td>completed 500</td><td>9.45 / 1634</td><td>completed 500</td><td>9.49 / 1633</td><td>0.96 / 1.05</td></tr>
+<tr><td>turned world</td><td>completed 500</td><td>7.96 / 31708</td><td>completed 500</td><td>7.96 / 31710</td><td>2.54 / 2.67</td></tr>
+<tr><td>turned world, flow</td><td>converged 296</td><td>1.38 / 9.2</td><td>converged 307</td><td>0.19 / 8.3</td><td>6.96 / 6.80</td></tr>
+<tr><td>triangle</td><td>converged 80</td><td>4.74 / 7.8</td><td>converged 94</td><td>3.79 / 6.5</td><td>0.03 / 0.04</td></tr>
+</table>
+<p>Peak memory: states 344 MB before and 349 MB after, world on grid 512 346 MB before and 356 MB after.</p>
+<h2>Long runs without the stall rule</h2>
+<p>World GDP, 3,000 steps (<code>scripts/guard_runs.py</code>). No run raises or returns an invalid polygon.</p>
+<table>
+<tr><th>Grid, scaling</th><th>before: status, mean / max</th><th>after: status, mean / max</th></tr>
+<tr><td>64</td><td>completed, 59.0 / 3494</td><td>completed, 60.7 / 940</td></tr>
+<tr><td>64, flow</td><td><strong>failed</strong> at step 2358, 45.0 / 1358</td><td>completed, 46.1 / 1378</td></tr>
+<tr><td>128</td><td>completed, 18.0 / 395</td><td>completed, 21.3 / 620</td></tr>
+<tr><td>128, flow</td><td>completed, 13.2 / 668</td><td>completed, 13.8 / 579</td></tr>
+<tr><td>256</td><td>completed, 1.20 / 47</td><td>completed, 2.62 / 40</td></tr>
+<tr><td>256, flow</td><td>completed, 3.41 / 300</td><td>completed, 2.29 / 132</td></tr>
+</table>
+<p>The errors of such runs differ in both directions. At grid 256 without scaling the best mean error is worse than before (2.62 against 1.20); this run is far past the stall rule, and the cause was not looked for.</p>
+<p>Also run: four blocks near the pole of which one grows 100,000 times, and 24 random worlds. All end without an error and no output polygon has a negative area.</p>
+<h2>Checks of the plan</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Component scaling on the globe</td><td>same errors on states at grids 192, 320 and 384; on other grids and the world it stops at another step, with errors in both directions</td></tr>
+<tr><td>Landmark polygons and lines across 180 and at both poles</td><td>same shape as <code>main</code> (difference in area below 1 %); states of a run vary in vertex count as on <code>main</code>; a landmark across 180 no longer has five spurious holes</td></tr>
+<tr><td>Folded outlines keep their area</td><td>yes; the tests of #416 keep their cases, with areas for shortest-path edges</td></tr>
+</table>
+<h2>What changed</h2>
+<table>
+<tr><th>Part</th><th>Before</th><th>After</th></tr>
+<tr><td>State of the loop</td><td>ring coordinates in the cylindrical plane</td><td>unit vectors of shared points</td></tr>
+<tr><td>Edges</td><td>straight in the plane</td><td>shortest paths; longitude and latitude edges over 1 degree get points</td></tr>
+<tr><td>Cuts at 180 and the pole</td><td>cleaned per ring</td><td>polygons joined while computing, cut again in the output</td></tr>
+<tr><td>Density grid</td><td>polygons closed in the plane</td><td>filled from the borders</td></tr>
+<tr><td>Area of a region</td><td>whole spheres followed per ring</td><td>the same, followed on the sphere</td></tr>
+<tr><td>Component scaling coasts</td><td>found by rounding coordinates</td><td>edges that one polygon has</td></tr>
+<tr><td>Repair of crossings</td><td>not on the sphere</td><td><code>repair-crossings</code></td></tr>
+<tr><td>Status <code>failed</code></td><td>a ring that could not be represented</td><td>not reachable: nothing in the loop raises for a degraded ring. The enum value stays for saved results</td></tr>
+</table>
+<h2>For review</h2>
+<ul><li><strong>Every sphere method reads edges as shortest paths now</strong>, not only the flow (decided for <code>to_plane</code>). Input with long edges that are meant to follow a parallel changes and needs points along it.</li><li><strong>Repaired sphere runs and <code>lift_geometries</code></strong>: a state whose polygons are closed along a pole with another number of vertices than the result raises <code>ValueError</code> (seen for two of eight snapshots of a world run). Step 4 stores the map in the results, which removes this.</li><li><strong><code>repair-quadtree</code></strong> is still not supported on the sphere.</li><li><strong>Vertex counts of separate runs</strong> (#432) are not changed by this step: <code>to_geodataframe</code> still adds points by the length of each edge (world population 47,480 vertices, world GDP 44,231).</li><li><strong>Size</strong>: one PR, because the loop, the landmarks, pre-scaling and component scaling all use the removed class.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
