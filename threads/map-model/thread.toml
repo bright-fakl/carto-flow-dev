@@ -235,22 +235,6 @@ default = "wait"
 asked = 2026-12-24
 
 [[pending]]
-id = "T-29"
-task = "Review and merge PR 440: map model step 6, symbol and tile cartograms"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:440"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step6-pr).
-PR: #440, open (feat/map-model-symbols-tiles into main). Refs #423.
-What it does: symbol and tile cartograms accept a result of another cartogram; the tile pre-morph on the sphere no longer converts to lon/lat and back (memory 459 MB instead of 691 MB).
-What to check: symbol output identical to main; a flat result passed to a sphere computation is read like any table, without its landmarks. Depends on D-51.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-Includes the two fixes of D-57, with figures. They change sphere tile results: US with pre-morph is slightly worse (median tile distance 538 to 592 km), world tile counts get more stray tiles (2 to 6), and the sphere pre-morph ends further from its targets (mean area error 1.0 % against 0.4 %).
-'''
-
-[[pending]]
 id = "T-31"
 task = "Review and merge PR 442: map model step 7, compaction"
 expect = "Review, then press merge."
@@ -485,3 +469,13 @@ state = "done"
 acted = "2026-12-24T21:58:11Z"
 acted_by = "agent"
 acted_what = "squash-merged PR 441 after 9 CI jobs passed"
+
+[[approvals]]
+id = "T-29"
+approved = "2026-12-24T22:07:00Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 440: map model step 6, symbol and tile cartograms"
+action = "Review and merge PR 440: map model step 6, symbol and tile cartograms"
+pr = "pr:440"
+state = "approved"
