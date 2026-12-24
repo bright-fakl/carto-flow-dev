@@ -17,10 +17,11 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-43 (approved, yes under 1 h ago): Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?
+### D-43 (in-progress, yes under 1 h ago): Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
 - Action to take (recorded when approved): Step 7 follows this; issue 424 is corrected.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator
 
 ## Waiting for you (6)
 
