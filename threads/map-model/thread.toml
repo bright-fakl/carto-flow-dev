@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 442
+parent = "issue:424"
+note = "map model step 7: compaction"
+
+[[items]]
 pr = 441
 parent = "issue:423"
 note = "map model step 5: Voronoi"
@@ -224,6 +229,22 @@ PR: #441, open (feat/map-model-voronoi into main). Refs #423.
 What it does: Voronoi cartograms accept a cartogram result; the sphere pre-morph reads the state.
 What to check: a passed result with self-intersecting regions raises, as its table does. World cells are very sensitive to any outline change. Depends on D-52.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-31"
+task = "Review and merge PR 442: map model step 7, compaction"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:442"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-31 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [cold]

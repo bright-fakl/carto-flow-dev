@@ -26,7 +26,8 @@
     "435": "https://github.com/bright-fakl/carto-flow/pull/435",
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
     "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441"
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
    },
    "pr": "",
    "waits": [],
@@ -74,7 +75,8 @@
     "435": "https://github.com/bright-fakl/carto-flow/pull/435",
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
     "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441"
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
    },
    "pr": "pr:440",
    "waits": [],
@@ -128,7 +130,8 @@
     "435": "https://github.com/bright-fakl/carto-flow/pull/435",
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
     "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441"
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
    },
    "pr": "pr:441",
    "waits": [],
@@ -156,6 +159,61 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step5-pr).\nPR: #441, open (feat/map-model-voronoi into main). Refs #423.\nWhat it does: Voronoi cartograms accept a cartogram result; the sphere pre-morph reads the state.\nWhat to check: a passed result with self-intersecting regions raises, as its table does. World cells are very sensitive to any outline change. Depends on D-52.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-31",
+   "kind": "task",
+   "rank": 4,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
+   },
+   "pr": "pr:442",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 442: map model step 7, compaction",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {
+    "ref": "pr:442",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "label": "#442",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-31 merge\": TODO (merge method, what follows, what not to touch)"
   }
  ],
  "approved": [
@@ -376,6 +434,23 @@
    "age_days": 0
   },
   {
+   "number": 424,
+   "title": "Map model: compaction works on the shared borders",
+   "labels": [
+    "enhancement"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/424",
+   "thread": "map-model",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "component": "flow",
+   "state": "has-pr",
+   "pr": 442,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 113,
    "title": "Expand benchmarks and performance pages to the other cartograms",
    "labels": [],
@@ -530,23 +605,6 @@
    ],
    "created": "2026-12-24",
    "url": "https://github.com/bright-fakl/carto-flow/issues/422",
-   "thread": "map-model",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "component": "flow",
-   "state": "tracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 424,
-   "title": "Map model: compaction works on the shared borders",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/424",
    "thread": "map-model",
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "component": "flow",
@@ -791,7 +849,8 @@
    "open": [
     "D-51",
     "T-29",
-    "T-30"
+    "T-30",
+    "T-31"
    ],
    "stale": false
   },
