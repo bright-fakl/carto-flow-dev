@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #450: &quot;Compaction on the sphere: landmasses as obstacles&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #450: &quot;Compaction on the sphere: landmasses as obstacles&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-step7-pr/index.html">&quot;Map model, step 7: compaction&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/450">https://github.com/bright-fakl/carto-flow/pull/450</a></dd>
+<dt>Branch</dt><dd>feat/compaction-obstacles</dd>
+<dt>Base</dt><dd>feat/map-model-step7-compaction</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>landmasses separated by a narrow strait can move onto each other</dd>
+<dt>After</dt><dd>the coasts of other landmasses are fixed obstacles</dd>
+<dt>Inputs</dt><dd>bundled world countries, synthetic straits</dd>
+</dl>
+<p class="desc">Each landmass is compacted with the coasts of the others fixed, so landmasses no longer move onto each other</p>
+<h2>The change</h2>
+<pre><code>compacted = compact_coverage(world, strength=0.3, projection=&quot;sphere&quot;)  # the call is unchanged</code></pre>
+<p>On the sphere the landmasses are compacted one after the other, the largest first. The coasts of the others, where they are at that moment, are obstacles that the calculation may not cross. Stacked on PR 442.</p>
+<h2>Figures</h2>
+<p>Input, before (PR 442) and after. Blue dashed: the input outline. Red: overlap.</p>
+<div class="figure">
+<img src="places-0.3.png" alt="World details at strength 0.3">
+<p class="caption">World details at strength 0.3</p>
+</div>
+<div class="figure">
+<img src="places-0.8.png" alt="World details at strength 0.8">
+<p class="caption">World details at strength 0.8</p>
+</div>
+<div class="figure">
+<img src="strait.png" alt="A strait of 1 km">
+<p class="caption">A strait of 1 km</p>
+</div>
+<h2>World</h2>
+<table>
+<tr><th></th><th>strength 0.3</th><th>strength 0.8</th></tr>
+<tr><td>overlap between countries, deg², before → after</td><td>0.045 → 0.00002</td><td>0.00001 → 0.00001</td></tr>
+<tr><td>largest area change, before → after</td><td>1.71 % → 0.08 %</td><td>3.10 % → 0.27 %</td></tr>
+<tr><td>mean perimeter over that of a disk, before → after</td><td>1.286 → 1.289</td><td>1.200 → 1.204</td></tr>
+<tr><td>run time, before → after</td><td>31 s → 34 s</td><td>60 s → 62 s</td></tr>
+</table>
+<p>Run times are single processes with 2 threads on a shared machine; two runs agreed within 1 s. Solver iterations are about the same before and after.</p>
+<p>Straits of 0.1, 1, 10 and 50 km at strength 0.8, one also across longitude 180: before, 0.9 to 1.4 deg² of overlap (measured for 0.1, 1 and 10 km); after, none.</p>
+<h2>Order of the landmasses</h2>
+<p>World, after (<code>order.py</code> adds the variants to <code>compaction/sphere.py</code>).</p>
+<table>
+<tr><th>variant</th><th>time 0.3 / 0.8</th><th>largest area change</th><th>perimeter ratio</th></tr>
+<tr><td>largest first (chosen)</td><td>34 / 62 s</td><td>0.08 / 0.27 %</td><td>1.289 / 1.204</td></tr>
+<tr><td>order of the input</td><td>37 / 76 s</td><td>0.08 / 0.27 %</td><td>1.289 / 1.204</td></tr>
+<tr><td>smallest first</td><td>37 / 86 s</td><td>0.08 / 0.06 %</td><td>1.288 / 1.216</td></tr>
+<tr><td>second pass over all</td><td>76 / 135 s</td><td>0.09 / 0.43 %</td><td>1.290 / 1.224</td></tr>
+<tr><td>uncompacted polygons not obstacles</td><td>42 / 71 s</td><td>0.42 / 1.27 %</td><td>1.287 / 1.195</td></tr>
+</table>
+<p>The times of the variants were measured with a slower version of the obstacle projection and are comparable only roughly.</p>
+<ul><li>The order makes little difference at strength 0.3. At 0.8, smallest first and a second pass give less compact shapes.</li><li>Leaving the uncompacted polygons out gives slightly more compact shapes, but they then end up under their neighbors (largest area change above).</li></ul>
+<h2>Limits</h2>
+<ul><li>Not a strict guarantee: an island that finds no free place stays where its mainland moved it.</li><li>The result depends on the order, and coasts can end up touching (Japan and Shikoku in the figure).</li><li>A polygon that is not compacted (smaller than 1 % of its region) holds back the landmass next to it.</li><li>Around the South Pole, a sliver of 0.0014 deg² shows in longitude and latitude. With the edges as great circles, as the calculation defines them, there is no overlap: the sliver comes from drawing edges straight in longitude and latitude.</li></ul>
+<h2>Run time</h2>
+<p>The obstacle code takes about 3 s of 40 s on the world. The rest is the solver that flat maps use too; no further gain was looked for there.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
