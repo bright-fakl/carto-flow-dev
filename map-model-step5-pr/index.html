@@ -91,9 +91,16 @@
 </dl>
 <p class="desc">A cartogram result can be passed to the Voronoi cartogram; after a pre-morph on the sphere the regions are read from the state of the morph</p>
 <h2>Short answer</h2>
-<ul><li><code>create_voronoi_cartogram(result, ...)</code> works. With <code>projection=&quot;auto&quot;</code> it continues in the coordinates of the result; with any other value the result is exactly its <code>to_geodataframe()</code>.</li><li>GeoDataFrame input gives the same cells as before. The exception is <code>premorph=True</code> on the sphere, where the differences are no larger than the method&#x27;s sensitivity to tiny changes of the input (world).</li></ul>
+<ul><li><code>create_voronoi_cartogram(result, ...)</code> works. With <code>projection=&quot;auto&quot;</code> it continues in the coordinates of the result; with any other value the regions are exactly its <code>to_geodataframe()</code>.</li><li>The landmarks of the result are placed in the cells unless <code>landmarks=</code> is given.</li><li>GeoDataFrame input gives the same cells as before. The exception is <code>premorph=True</code> on the sphere, where the differences are no larger than the method&#x27;s sensitivity to tiny changes of the input (world).</li></ul>
 <pre><code>flow = create_flow_cartogram(states, &quot;Population&quot;)
 cells = create_voronoi_cartogram(flow, weights=&quot;Population&quot;)</code></pre>
+<h2>Landmarks of a result</h2>
+<p>Without <code>landmarks=</code>, <code>Voronoi(result)</code> takes <code>result.landmarks</code>, the positions the result left them at, and places them in the cells. This holds for any <code>projection</code>, also for a plane result computed on the sphere. <code>landmarks={}</code> takes none. Sets of lines, which the Voronoi cartogram cannot place, are left out with a warning.</p>
+<div class="figure">
+<img src="landmarks.png" alt="Landmarks">
+<p class="caption">Landmarks</p>
+</div>
+<p>Tested with point and polygon landmarks on plane, projected and sphere flow results: the positions equal those from the exported polygons with <code>landmarks=result.landmarks</code>, and differ from those of the original landmarks.</p>
 <h2>A flow result in the plane</h2>
 <p>US states in longitude and latitude; the flow runs in an equal-area projection centered on the input. The input outline is drawn in black over each Voronoi result.</p>
 <div class="figure">
