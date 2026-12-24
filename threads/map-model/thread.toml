@@ -4,7 +4,7 @@ components = ["flow", "sphere", "compaction"]
 type = "feature"
 release = "3.0.0"
 updated = 2026-12-23
-reports = ["sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
+reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
 issue = 419
@@ -27,13 +27,103 @@ issue = 424
 [[items]]
 issue = 425
 
+[[pending]]
+id = "D-42"
+question = "Map model plan: follow its eight PR steps instead of the issue order?"
+short = "Yes: the issue order would give a patchwork."
+recommendation = "Yes."
+on_yes = "The plan steps are followed; issues 419 to 424 stay as acceptance lists."
+on_no = "Say which order."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
+Doing 419 first would build a state and file format that 420 replaces; 421 done separately would change sphere results twice. Steps 1 to 4 are sequential, 5 to 7 can run in parallel.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "report:map-model-plan"
+asked = 2026-12-23
+
+[[pending]]
+id = "D-43"
+question = "Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?"
+short = "Yes: much less code."
+recommendation = "Yes; the text of issue 424 is updated."
+on_yes = "Step 7 follows this; issue 424 is corrected."
+on_no = "Compaction calculates directly on the sphere."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
+Differs from issue 424 as written. Calculating on the sphere is about 1,000 more lines (estimate). The result is sensitive to small differences in the view center (region centers move 8 km median, 174 km maximum).
+'''
+default = "Do nothing until the reviewer answers."
+ref = "report:map-model-plan"
+asked = 2026-12-23
+
+[[pending]]
+id = "D-44"
+question = "Keep the map internal in 3.0.0, with results accepted directly by the next function?"
+short = "Yes: no new public API to freeze."
+recommendation = "Yes."
+on_yes = "The plan is followed."
+on_no = "The map becomes public API."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
+
+'''
+default = "Do nothing until the reviewer answers."
+ref = "report:map-model-plan"
+asked = 2026-12-23
+
+[[pending]]
+id = "D-45"
+question = "Add marked points on sphere input edges longer than 1 degree?"
+short = "Yes: input points are never removed."
+recommendation = "Yes."
+on_yes = "The plan is followed."
+on_no = "No points are added on reading; long edges follow the shortest path."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
+None are needed in the bundled world or US states data. Crossing repair also adds marked points, in every state.
+'''
+default = "Do nothing until the reviewer answers."
+ref = "report:map-model-plan"
+asked = 2026-12-23
+
+[[pending]]
+id = "D-46"
+question = "Exports without extra drawing points, with an option to add them?"
+short = "Yes: exports keep the points of the map."
+recommendation = "Yes."
+on_yes = "The plan is followed."
+on_no = "Exports keep added drawing points by default."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
+
+'''
+default = "Do nothing until the reviewer answers."
+ref = "report:map-model-plan"
+asked = 2026-12-23
+
+[[pending]]
+id = "D-47"
+question = "Drop loading of saved workflows (pickle) from 2.x in 3.0.0?"
+short = "Yes: JSON results still load."
+recommendation = "Yes."
+on_yes = "Recorded in the plan and changelog."
+on_no = "A converter is planned."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
+
+'''
+default = "Do nothing until the reviewer answers."
+ref = "report:map-model-plan"
+asked = 2026-12-23
+
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
   "Direction decided 2026-12-23: D-38 to D-41 in thread flow-sphere-defects.",
 ]
 next = [
-  "An implementation plan covering all issues, including compaction, as one coherent design; the reviewer reviews it before any code.",
+  "The reviewer reviews the plan (map-model-plan) and answers D-42 to D-47 and D-34 before any code.",
 ]
 reproduce = [
   "Prototype scripts in sphere-map-model-grid/scripts.",
