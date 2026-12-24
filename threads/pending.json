@@ -60,67 +60,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-hole-poles).\nAfter PR 416, long runs on coarse grids (32 to 128) can still raise: regions fold long before and rings wrap a pole partially. A prototype returned the best iterate in all five runs tried, with mean errors of 18 to 117 %, lower than with the default stall rule."
   },
   {
-   "id": "D-35",
-   "kind": "question",
-   "rank": 2,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
-    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
-    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
-    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
-    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
-    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
-    "411": "https://github.com/bright-fakl/carto-flow/pull/411",
-    "412": "https://github.com/bright-fakl/carto-flow/pull/412",
-    "413": "https://github.com/bright-fakl/carto-flow/pull/413",
-    "414": "https://github.com/bright-fakl/carto-flow/issues/414",
-    "415": "https://github.com/bright-fakl/carto-flow/pull/415",
-    "416": "https://github.com/bright-fakl/carto-flow/pull/416",
-    "417": "https://github.com/bright-fakl/carto-flow/issues/417",
-    "418": "https://github.com/bright-fakl/carto-flow/issues/418"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "410: stop adding vertices to sphere results when converting them to longitude and latitude?",
-   "question": "410: stop adding vertices to sphere results when converting them to longitude and latitude?",
-   "recommendation": "No as worded. Use a fixed number of added points per input edge instead (report sphere-map-model-design).",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "An agent removes the densification of returned geometries, reports the differences with figures and opens a PR.",
-   "on_no": "Returned geometries keep the added vertices; their counts differ between results.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "issue:410",
-    "url": "https://github.com/bright-fakl/carto-flow/issues/410",
-    "label": "#410",
-    "state": "open",
-    "ci": ""
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).\nfrom_plane adds a vertex every 25 km to every returned sphere geometry, so that edges read as straight in longitude and latitude match the straight edges of the computation. World population, 300 iterations, without the added vertices: area difference median 0.003 %, maximum 0.36 %; shape difference (symmetric difference per region area) median 0.02 %, maximum 3.1 % (small regions). Coarse inputs and edges near the poles were not measured. Regions cut at longitude 180 or closed around a pole still differ in vertex count.\nCorrection: only input that is already projected keeps its vertex count. Longitude and latitude input computed in a projection also gets vertices added along long edges, on reading (Africa: 2756 to 8411), and results keep them.\nLater measurement (report sphere-map-model-design): on outlines simplified to 3 degrees, dropping the added points changes areas by up to 12 % and shapes by up to 62 %. A fixed number of points per input edge gives matching counts without that loss."
-  },
-  {
    "id": "D-37",
    "kind": "question",
-   "rank": 3,
+   "rank": 2,
    "component": "flow",
    "components": [
     "flow",
@@ -178,7 +120,7 @@
   {
    "id": "T-22",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -310,6 +252,27 @@
    "state": "approved",
    "started_by": "",
    "action": "An issue draft is shown for confirmation.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "D-35",
+   "kind": "question",
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "410: stop adding vertices to sphere results when converting them to longitude and latitude?",
+   "verdict": "no",
+   "comment": "Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support.",
+   "approved": "2026-12-24T03:07:15Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Returned geometries keep the added vertices; their counts differ between results.",
    "missing": "no action recorded",
    "problem": "",
    "note": "",
@@ -746,7 +709,6 @@
    "open": [
     "D-34",
     "T-22",
-    "D-35",
     "D-37"
    ],
    "stale": false

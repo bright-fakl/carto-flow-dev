@@ -299,6 +299,23 @@ Tested alternative: keeping Antarctica's three closure vertices with zero width 
 '''
 link = "issue:410"
 
+[[decisions]]
+date = 2026-12-24
+id = "D-35"
+status = "decided"
+by = "reviewer"
+text = "Returned geometries keep the added vertices; their counts differ between results."
+reason = "Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+question = "410: stop adding vertices to sphere results when converting them to longitude and latitude?"
+recommendation = "No as worded. Use a fixed number of added points per input edge instead (report sphere-map-model-design)."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).
+from_plane adds a vertex every 25 km to every returned sphere geometry, so that edges read as straight in longitude and latitude match the straight edges of the computation. World population, 300 iterations, without the added vertices: area difference median 0.003 %, maximum 0.36 %; shape difference (symmetric difference per region area) median 0.02 %, maximum 3.1 % (small regions). Coarse inputs and edges near the poles were not measured. Regions cut at longitude 180 or closed around a pole still differ in vertex count.
+Correction: only input that is already projected keeps its vertex count. Longitude and latitude input computed in a projection also gets vertices added along long edges, on reading (Africa: 2756 to 8411), and results keep them.
+Later measurement (report sphere-map-model-design): on outlines simplified to 3 degrees, dropping the added points changes areas by up to 12 % and shapes by up to 62 %. A fixed number of points per input edge gives matching counts without that loss.
+'''
+link = "issue:410"
+
 [[pending]]
 id = "D-34"
 question = "406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?"
@@ -329,23 +346,6 @@ What to check: the figures in report sphere-hole-poles. All 36 default-option fa
 Checks: 159 sphere tests, mypy, pre-commit passed. CI was running when this was written.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
-
-[[pending]]
-id = "D-35"
-question = "410: stop adding vertices to sphere results when converting them to longitude and latitude?"
-short = "Yes: sphere results get fewer added vertices."
-recommendation = "No as worded. Use a fixed number of added points per input edge instead (report sphere-map-model-design)."
-on_yes = "An agent removes the densification of returned geometries, reports the differences with figures and opens a PR."
-on_no = "Returned geometries keep the added vertices; their counts differ between results."
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).
-from_plane adds a vertex every 25 km to every returned sphere geometry, so that edges read as straight in longitude and latitude match the straight edges of the computation. World population, 300 iterations, without the added vertices: area difference median 0.003 %, maximum 0.36 %; shape difference (symmetric difference per region area) median 0.02 %, maximum 3.1 % (small regions). Coarse inputs and edges near the poles were not measured. Regions cut at longitude 180 or closed around a pole still differ in vertex count.
-Correction: only input that is already projected keeps its vertex count. Longitude and latitude input computed in a projection also gets vertices added along long edges, on reading (Africa: 2756 to 8411), and results keep them.
-Later measurement (report sphere-map-model-design): on outlines simplified to 3 degrees, dropping the added points changes areas by up to 12 % and shapes by up to 62 %. A fixed number of points per input edge gives matching counts without that loss.
-'''
-default = "Do nothing until the reviewer answers."
-ref = "issue:410"
-asked = 2026-12-23
 
 [[pending]]
 id = "D-37"
@@ -619,3 +619,13 @@ state = "done"
 acted = "2026-12-24T03:07:13Z"
 acted_by = "agent"
 acted_what = "superseded by the map model (D-38 to D-41)"
+
+[[approvals]]
+id = "D-35"
+approved = "2026-12-24T03:07:15Z"
+verdict = "no"
+by = "reviewer"
+title = "410: stop adding vertices to sphere results when converting them to longitude and latitude?"
+action = "Returned geometries keep the added vertices; their counts differ between results."
+comment = "Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+state = "approved"
