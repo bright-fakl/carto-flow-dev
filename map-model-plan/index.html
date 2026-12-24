@@ -272,6 +272,9 @@
 </table>
 <h2>Effect on the 3.0.0 plan</h2>
 <ul><li><strong>Position:</strong> with the feature work, before the web tool, the audits and the benchmarks. All of them would otherwise be done twice.</li><li><strong>Issue 401</strong> (turning globe) should wait for step 4. <strong>Issue 311</strong> (tiles) can go on; step 6 should come after its open pull requests.</li><li><strong>Audits:</strong> the code audit gets smaller, since the separate plane and globe code of the flow is a main subject of it. The test audit should follow step 8.</li><li><strong>Migration guide:</strong> what an edge on the globe means, fewer points in exports, passing results to the next function. JSON files of 2.x still load.</li></ul>
+<h2>Carried over to step 4</h2>
+<p>Left open by pull request 435 (step 3):</p>
+<ul><li>states of one run on the sphere still have different vertex counts (issues 410 and 419);</li><li>on repaired sphere runs, <code>lift_geometries</code>, <code>lift_coordinates</code> and <code>align_vertices</code> raise <code>ValueError</code> for states that close around a pole differently;</li><li>projected input is converted to longitude and latitude before it is read, so its 25 km points are not marked as added.</li></ul>
 <h2>Decisions for the owner</h2>
 <table>
 <tr><th></th><th>Question</th><th>Recommendation</th></tr>
