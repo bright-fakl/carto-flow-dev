@@ -251,21 +251,6 @@ Includes the two fixes of D-57, with figures. They change sphere tile results: U
 '''
 
 [[pending]]
-id = "T-30"
-task = "Review and merge PR 441: map model step 5, Voronoi (after D-52)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:441"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step5-pr).
-PR: #441, open (feat/map-model-voronoi into main). Refs #423.
-What it does: Voronoi cartograms accept a cartogram result; the sphere pre-morph reads the state.
-What to check: a passed result with self-intersecting regions raises, as its table does. World cells are very sensitive to any outline change. Depends on D-52.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-31"
 task = "Review and merge PR 442: map model step 7, compaction"
 expect = "Review, then press merge."
@@ -486,3 +471,14 @@ comment = "build option C as a follow-up to PR 442; also look at ordering and fu
 state = "in-progress"
 started = "2026-12-24T21:52:26Z"
 started_by = "coordinator (subagent)"
+
+[[approvals]]
+id = "T-30"
+approved = "2026-12-24T21:58:09Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 441: map model step 5, Voronoi (after D-52)"
+action = "Review and merge PR 441: map model step 5, Voronoi (after D-52)"
+comment = "merge PR 441, said in chat"
+pr = "pr:441"
+state = "approved"
