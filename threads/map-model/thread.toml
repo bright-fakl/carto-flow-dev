@@ -99,19 +99,19 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (p
 
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-24
 id = "D-46"
+status = "decided"
+by = "reviewer"
+text = "The plan is followed."
+reason = "no comment given"
 question = "Exports without extra drawing points, with an option to add them?"
-short = "Yes: exports keep the points of the map."
 recommendation = "Yes, with an option to add points by a distance tolerance and a warning when a region differs by more than 1 %."
-on_yes = "The plan is followed."
-on_no = "Exports keep added drawing points by default."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
 Measured with shortest-path edges: area difference of exports against the computed map, median 0.01 to 0.02 %, largest 2.3 % (world GDP) and 13 % (outlines simplified to 3 degrees); two tiny regions export as invalid polygons (also with 25 km points); overlaps practically none. Adding points only where a line is off by more than 1 km gives at most 1.1 %.
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-23
 
 [cold]
 done = [
@@ -191,3 +191,12 @@ state = "done"
 acted = "2026-12-24T07:01:26Z"
 acted_by = "agent"
 acted_what = "the map model plan already says this; followed in its steps"
+
+[[approvals]]
+id = "D-46"
+approved = "2026-12-24T07:04:31Z"
+verdict = "yes"
+by = "reviewer"
+title = "Exports without extra drawing points, with an option to add them?"
+action = "The plan is followed."
+state = "approved"
