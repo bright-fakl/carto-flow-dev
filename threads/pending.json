@@ -53,66 +53,9 @@
    "brief": "The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding).\nWait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.\nTrial done (draft PR 446, report sphere-symbols-without-plane-pr): possible, but the code grows (+571 / -320); 3 world neighbor pairs and US border lengths improve; corner-only boxes lose neighbors near a pole; run time and memory go down.\nCorner-box gaps measured: none lost on Natural Earth 1:110m, US states and regular lon/lat grids; a reduced grid loses 8 of 1136 next to the poles; flow, compaction and Voronoi already read edges the same way. PR 446 has PR 440 merged in."
   },
   {
-   "id": "T-35",
-   "kind": "task",
-   "rank": 2,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
-    "450": "https://github.com/bright-fakl/carto-flow/pull/450"
-   },
-   "pr": "pr:450",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 450: compaction without overlaps on the sphere (after PR 442)",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {
-    "ref": "pr:450",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/450",
-    "label": "#450",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compaction-sphere-obstacles-pr).\nPR: #450, open, stacked on #442 (base branch feat/map-model-step7-compaction). D-53.\nWhat it does: each landmass is compacted with the nearby coasts as fixed obstacles; no overlaps between countries in the tests, run time 34 s (31 s on 442).\nWhat to check: not a strict guarantee; the result depends on the order; small uncompacted islands hold back the landmass next to them.\nOn \"merge\": after #442 is merged, retarget to main, merge main in, verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
    "id": "T-34",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "release",
    "components": [
     "release",
@@ -272,6 +215,7 @@
   "T-31",
   "T-32",
   "T-33",
+  "T-35",
   "T-4",
   "T-5",
   "T-6",
@@ -289,6 +233,7 @@
   "T-22": "PR 416 merged",
   "T-23": "PR 427 merged",
   "T-31": "PR 442 merged",
+  "T-35": "PR 450 merged",
   "T-24": "PR 428 merged",
   "T-28": "PR 437 merged",
   "T-15": "PR 405 merged",
@@ -427,23 +372,6 @@
    "component": "flow",
    "state": "has-pr",
    "pr": 446,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 424,
-   "title": "Map model: compaction works on the shared borders",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/424",
-   "thread": "map-model",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "component": "flow",
-   "state": "has-pr",
-   "pr": 450,
    "claim": null,
    "deferred_until": "",
    "age_days": 0
@@ -603,6 +531,23 @@
    ],
    "created": "2026-12-24",
    "url": "https://github.com/bright-fakl/carto-flow/issues/422",
+   "thread": "map-model",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "component": "flow",
+   "state": "tracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
+   "number": 424,
+   "title": "Map model: compaction works on the shared borders",
+   "labels": [
+    "enhancement"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/424",
    "thread": "map-model",
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "component": "flow",
@@ -811,8 +756,7 @@
    ],
    "component": "flow",
    "open": [
-    "D-51",
-    "T-35"
+    "D-51"
    ],
    "stale": false
   },
