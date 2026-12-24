@@ -136,18 +136,18 @@ brief = '''
 The plan said step 1 switches to_plane (the conversion from the globe to the flat map) to the new reading, fixing bug 426 and changing no other result. Both parts were wrong: the bug was a rounding error elsewhere, and the new reading joins pieces cut at longitude 180, which changes output. PR 428 fixes the bug and leaves to_plane unchanged. It must change by step 3 at the latest.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-24
 id = "D-49"
+status = "decided"
+by = "reviewer"
+text = "PR 429 stays as it is."
+reason = "no comment given"
 question = "Map model: keep points apart where the flow squeezes borders to nothing, although one poor setting gets worse?"
-short = "Yes: keep every point its own."
 recommendation = "Yes. Only world runs with component_scaling flow and a ladder from grid 64 differ; they are poor on both versions."
-on_yes = "PR 429 stays as it is."
-on_no = "PR 429 rounds close points together again, as main does."
 brief = '''
 The current library rounds points that the flow squeezes together into one, which changes which edges count as coast. The map model keeps them apart. Almost all results are equal to rounding. Exception: world, component_scaling flow, grids from 64: mean error 7.8 % instead of 1.6 % for population, 31 % instead of 30 % for GDP (largest 1766 % instead of 763 %). Ladders from 96 and 128 agree. Report map-model-step2-pr.
 '''
-default = "wait"
-asked = 2026-12-24
 
 [[pending]]
 id = "T-25"
@@ -280,3 +280,12 @@ state = "approved"
 acted = "2026-12-24T08:09:45Z"
 acted_by = "agent"
 acted_what = "squash-merged as b9066fb, 9/9 CI passed"
+
+[[approvals]]
+id = "D-49"
+approved = "2026-12-24T09:08:45Z"
+verdict = "yes"
+by = "reviewer"
+title = "Map model: keep points apart where the flow squeezes borders to nothing, although one poor setting gets worse?"
+action = "PR 429 stays as it is."
+state = "approved"
