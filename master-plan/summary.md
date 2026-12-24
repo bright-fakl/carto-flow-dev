@@ -176,13 +176,13 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#425](https://github.com/bright-fakl/carto-flow/issues/425) gridless flow as a limited-feature algorithm | not assigned to a release |
 | [#432](https://github.com/bright-fakl/carto-flow/issues/432) bug: sphere keyframe animation pairs different vertices silently | 3.0.0, fixed by PR 437 |
 | [#433](https://github.com/bright-fakl/carto-flow/issues/433) bug: size_max_value gives no common size scale | 3.0.0 |
-| [#434](https://github.com/bright-fakl/carto-flow/issues/434) bug: animations ignore the style's outline color and width | 3.0.0 |
+| [#434](https://github.com/bright-fakl/carto-flow/issues/434) bug: animations ignore the style's outline color and width | fixed by PR 448 |
 | [#438](https://github.com/bright-fakl/carto-flow/issues/438) bug: Voronoi elastic boundary spikes and GEOSException | 3.0.0 |
 | [#439](https://github.com/bright-fakl/carto-flow/issues/439) option to read long edges as straight lines in longitude and latitude | 3.0.0 (tentative) |
 | [#443](https://github.com/bright-fakl/carto-flow/issues/443) bug: a tiny part can stop the compaction of the whole map | 3.0.0 |
 | [#444](https://github.com/bright-fakl/carto-flow/issues/444) bug: projected input read on the sphere, wrong edges across 180 | fixed by PR 445 |
-| [#449](https://github.com/bright-fakl/carto-flow/issues/449) bug: the Voronoi animation cuts off the edges of the map | 3.0.0 |
-| [#431](https://github.com/bright-fakl/carto-flow/issues/431) animations draw landmarks and displacement coordinates | 3.0.0 |
+| [#449](https://github.com/bright-fakl/carto-flow/issues/449) bug: the Voronoi animation cuts off the edges of the map | fixed by PR 448 |
+| [#431](https://github.com/bright-fakl/carto-flow/issues/431) animations draw landmarks and displacement coordinates | fixed by PR 448 |
 | [#430](https://github.com/bright-fakl/carto-flow/issues/430) insets for far-away regions | not assigned to 3.0.0 |
 | [#426](https://github.com/bright-fakl/carto-flow/issues/426) bug: tiny sphere output part read as the whole globe | 3.0.0, fixed by PR 428 (map model step 1, merged 2026-12-24) |
 | [#417](https://github.com/bright-fakl/carto-flow/issues/417) study: one pole-free representation of region outlines on the sphere | closed as completed (2026-12-24); followed by the map model |
