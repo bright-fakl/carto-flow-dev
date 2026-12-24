@@ -9,6 +9,11 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 448
+parent = "issue:431"
+note = "animations draw landmarks, coordinates and the style outline (issues 431, 434)"
+
+[[items]]
 pr = 445
 parent = "issue:444"
 note = "map reader: projected input across longitude 180 (issue 444)"
@@ -468,4 +473,20 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (m
 PR: #445, open. Closes #444.
 What it does: projected input read onto the sphere takes added points from each ring's own input coordinates. Internal reader only; no library result changes.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-33"
+task = "Review and merge PR 448: landmarks and outline style in animations"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:448"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-33 merge": TODO (merge method, what follows, what not to touch)
 '''
