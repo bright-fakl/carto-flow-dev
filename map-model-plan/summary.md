@@ -291,6 +291,10 @@ Left open by pull request 435 (step 3):
   close around a pole differently;
 - projected input is converted to longitude and latitude before it is read, so its 25 km points are not marked as added.
 
+## Carried over to step 8
+
+- `coast_share`, used by `coast_floor` of `compact_coverage`, measures on the polygons. Measure it on the joined borders, with a before/after figure: results change for input whose neighbors overlap slightly.
+
 ## Decisions for the owner
 
 | | Question | Recommendation |
