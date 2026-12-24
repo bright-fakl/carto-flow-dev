@@ -240,21 +240,6 @@ default = "wait"
 asked = 2026-12-24
 
 [[pending]]
-id = "T-31"
-task = "Review and merge PR 442: map model step 7, compaction"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:442"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step7-pr).
-PR: #442, open (feat/map-model-step7-compaction into main). Issue #424.
-What it does: compaction takes borders from the map and accepts results. Flat results are bit-identical to main.
-What to check: sphere results change (Africa, Europe and Asia are now compacted on the world; world median difference 18 % of region area; world run 40 s instead of 33 s; US mainland overlaps the tip of Vancouver Island; one crossing remains at Belgium and the Netherlands).
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-35"
 task = "Review and merge PR 450: compaction without overlaps on the sphere (after PR 442)"
 expect = "Review, then press merge."
@@ -505,3 +490,14 @@ state = "done"
 acted = "2026-12-24T22:26:11Z"
 acted_by = "agent"
 acted_what = "squash-merged PR 440 after 9 CI jobs passed"
+
+[[approvals]]
+id = "T-31"
+approved = "2026-12-24T23:00:15Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 442: map model step 7, compaction"
+action = "Review and merge PR 442: map model step 7, compaction"
+comment = "merge PR 442, said in chat"
+pr = "pr:442"
+state = "approved"
