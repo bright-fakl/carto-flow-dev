@@ -18,7 +18,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-52 (in-progress, yes 2 h ago): When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?
+### D-52 (in-progress, yes 3 h ago): When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
 - Action to take (recorded when approved): PR 440 is changed to do both; PR 441 is checked for landmarks.
 - Missing: in progress, not yet recorded as done
@@ -38,25 +38,22 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If no: A separate PR moves areas, neighbors, land cover and outline samples to the sphere, with figures.
 - Brief (start; full text on the thread page): The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline sam... Wait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.
 
-### D-53: Compaction on the sphere: how to prevent overlapping landmasses?
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
-- Recommendation: Option C (obstacles), as a follow-up to PR 442.
-- If unanswered: wait
-- If yes: 442 can be reviewed as is; option C is built in a follow-up PR.
-- If no: The comment says which instead: A (move afterwards), B (compact close landmasses together) or none.
-- Brief (start; full text on the thread page): World at strength 0.3 / 0.8: now 36 / 62 s, option C 40 / 70 s (before the speed-up 66 / 287 s). No overlaps between countries in the tests, not a strict guarantee, the result depends on the order, small uncompacted isl...
-
 ### T-31: Review and merge PR 442: map model step 7, compaction
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#442](https://github.com/bright-fakl/carto-flow/pull/442)
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #442, open (feat/map-model-step7-compaction into main). Issue #424. What it does: compaction takes borders from the map and accepts results. Flat results are bit-identical to main.
+
+### T-35: Review and merge PR 450: compaction without overlaps on the sphere (after PR 442)
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#450](https://github.com/bright-fakl/carto-flow/pull/450)
+- Expected: Review, then press merge.
+- Brief (start; full text on the thread page): PR: #450, open, stacked on #442 (base branch feat/map-model-step7-compaction). D-53. What it does: each landmass is compacted with the nearby coasts as fixed obstacles; no overlaps between countries in the tests, run time 34 s (31 s on 442).
 
 **release** (2 open)
 
 ### T-33: Review and merge PR 448: landmarks and outline style in animations
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#448](https://github.com/bright-fakl/carto-flow/pull/448)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #448, open. Closes #431 and #434. What it does: animations draw landmarks (on by default) and coordinates (on request) and follow the style's outline.
+- Brief (start; full text on the thread page): PR: #448, open. Closes #431, #434 and #449. What it does: animations draw landmarks (on by default) and coordinates (on request), follow the style's outline, and the Voronoi animation shows the whole map.
 
 ### T-34: Review and merge PR 447: size_max_value gives a common size scale
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#447](https://github.com/bright-fakl/carto-flow/pull/447)
@@ -73,10 +70,10 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #446 (draft, CI passing), #442 (ready, CI passing); waiting: D-51, T-31, D-53
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #450 (ready, CI passing), #446 (draft, CI passing), #442 (ready, CI passing); waiting: D-51, T-31, T-35
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #447 (ready, CI passing), #448 (ready, CI running); waiting: T-33, T-34
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #447 (ready, CI passing), #448 (ready, CI passing); waiting: T-33, T-34
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
