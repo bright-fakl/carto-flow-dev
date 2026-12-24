@@ -216,6 +216,7 @@ brief = '''
 The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding).
 Wait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.
 Trial done (draft PR 446, report sphere-symbols-without-plane-pr): possible, but the code grows (+571 / -320); 3 world neighbor pairs and US border lengths improve; corner-only boxes lose neighbors near a pole; run time and memory go down.
+Corner-box gaps measured: none lost on Natural Earth 1:110m, US states and regular lon/lat grids; a reduced grid loses 8 of 1136 next to the poles; flow, compaction and Voronoi already read edges the same way. PR 446 has PR 440 merged in.
 '''
 default = "wait"
 asked = 2026-12-24
@@ -233,7 +234,7 @@ PR: #440, open (feat/map-model-symbols-tiles into main). Refs #423.
 What it does: symbol and tile cartograms accept a result of another cartogram; the tile pre-morph on the sphere no longer converts to lon/lat and back (memory 459 MB instead of 691 MB).
 What to check: symbol output identical to main; a flat result passed to a sphere computation is read like any table, without its landmarks. Depends on D-51.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
-Includes the two fixes of D-57; the report page has no figures for them yet. The corner-box measurement for D-51 is also outstanding.
+Includes the two fixes of D-57, with figures. They change sphere tile results: US with pre-morph is slightly worse (median tile distance 538 to 592 km), world tile counts get more stray tiles (2 to 6), and the sphere pre-morph ends further from its targets (mean area error 1.0 % against 0.4 %).
 '''
 
 [[pending]]
