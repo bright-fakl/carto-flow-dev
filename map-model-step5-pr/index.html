@@ -1,0 +1,139 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #441: &quot;Map model, step 5: the Voronoi cartogram takes a result&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #441: &quot;Map model, step 5: the Voronoi cartogram takes a result&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span><br><a href="../map-model-step4-pr/index.html">&quot;Map model, step 4: results, animation and files hold the map&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/441">https://github.com/bright-fakl/carto-flow/pull/441</a></dd>
+<dt>Branch</dt><dd>feat/map-model-voronoi</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>the input is a GeoDataFrame</dd>
+<dt>After</dt><dd>the input is a GeoDataFrame or a result</dd>
+<dt>Inputs</dt><dd>bundled US states and world countries</dd>
+</dl>
+<p class="desc">A cartogram result can be passed to the Voronoi cartogram; after a pre-morph on the sphere the regions are read from the state of the morph</p>
+<h2>Short answer</h2>
+<ul><li><code>create_voronoi_cartogram(result, ...)</code> works. With <code>projection=&quot;auto&quot;</code> it continues in the coordinates of the result; with any other value the result is exactly its <code>to_geodataframe()</code>.</li><li>GeoDataFrame input gives the same cells as before. The exception is <code>premorph=True</code> on the sphere, where the differences are no larger than the method&#x27;s sensitivity to tiny changes of the input (world).</li></ul>
+<pre><code>flow = create_flow_cartogram(states, &quot;Population&quot;)
+cells = create_voronoi_cartogram(flow, weights=&quot;Population&quot;)</code></pre>
+<h2>A flow result in the plane</h2>
+<p>US states in longitude and latitude; the flow runs in an equal-area projection centered on the input. The input outline is drawn in black over each Voronoi result.</p>
+<div class="figure">
+<img src="chain_plane.png" alt="Plane chain">
+<p class="caption">Plane chain</p>
+</div>
+<table>
+<tr><th>Voronoi(flow) compared with</th><th>Difference per cell, median / largest</th></tr>
+<tr><td>polygons, in the projection of the flow</td><td>1e-8 / 6e-7 of the cell area</td></tr>
+<tr><td>polygons, <code>projection=&quot;auto&quot;</code></td><td>15 % / 191 %</td></tr>
+<tr><td>equal-area input, polygons with <code>&quot;auto&quot;</code></td><td>none</td></tr>
+</table>
+<p>With <code>&quot;auto&quot;</code>, the polygons of a result are projected around the middle of the *result*, not of the input. The projection differs a little and the relaxation settles in a different arrangement. Both runs meet the area tolerance. With <code>generator_anchor=0.25</code>, <code>Voronoi(flow)</code> gives bit for bit the cells of <code>premorph</code> with the options of the flow.</p>
+<h2>A flow result on the sphere</h2>
+<div class="figure">
+<img src="chain_sphere.png" alt="Sphere chain">
+<p class="caption">Sphere chain</p>
+</div>
+<p>The exported polygons have straight edges in longitude and latitude; the state has shortest paths. For US states the two runs differ by 0.7 % of a cell&#x27;s area (median, 5 % at most). For the world countries by population, any change of the outline gives a different arrangement of the small cells (median difference above 100 % of a cell&#x27;s area); mean area errors are below 0.03 % in both.</p>
+<h2>Pre-morph on the sphere</h2>
+<p>Before, the morphed regions were converted from the equal-area plane to longitude and latitude. Now they are read from the state of the morph, with points at the same spacing.</p>
+<div class="figure">
+<img src="premorph.png" alt="Pre-morph">
+<p class="caption">Pre-morph</p>
+</div>
+<table>
+<tr><th>Input</th><th>Difference of the cells from the base, median / largest</th><th>Mean area error, base / branch</th></tr>
+<tr><td>continents</td><td>0.01 % / 0.05 %</td><td>0.046 / 0.049 %</td></tr>
+<tr><td>US states</td><td>0.04 % / 1.2 %</td><td>0.006 / 0.006 %</td></tr>
+<tr><td>world countries</td><td>1.7 % / 199 %</td><td>0.004 / 0.012 %</td></tr>
+<tr><td>world countries, base against base with the input scaled by 1 - 1e-11</td><td>2.9 % / 203 %</td><td>0.004 / 0.004 %</td></tr>
+</table>
+<p>Run time and peak memory of these runs are unchanged (0.74 GB; 1 to 3 s per run). Pre-morph in the plane and runs without pre-morph are bit for bit as before.</p>
+<h2>What a plane result does in a sphere computation</h2>
+<p>The plan does not say. Here it is its polygons: the table is converted to longitude and latitude and its edges are read as shortest paths between its points. No points are added along the straight lines of the plane, except where the result&#x27;s coordinate system is projected (every 25 km, as for any projected input).</p>
+<h2>Open points</h2>
+<ul><li>A result with self-intersecting regions (the world by population has two) raises the same error as its table. <code>premorph=True</code> repairs such regions; passing a result does not.</li><li>The cells are not stored as a map. The returned result is passed on like any result.</li><li>The pre-morph does not apply to a passed result, and no anchor is applied unless the backend sets one.</li></ul>
+<p>Figures: <code>figures.py</code>.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
