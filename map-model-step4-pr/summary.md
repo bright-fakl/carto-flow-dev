@@ -7,7 +7,7 @@ url: https://github.com/bright-fakl/carto-flow/pull/437
 topic: flow
 project: carto-flow
 branch: feat/map-model-results
-base: feat/map-model-flow-globe
+base: main
 date: 2026-12-24
 related: map-model-plan, map-model-step3-pr
 before: sphere results are polygons, read again by the next step and by animations
@@ -17,7 +17,7 @@ inputs: bundled world countries and US states
 
 ## Short answer
 
-- Results, history, workflow, animation and save hold the map. Depends on the step 3 pull request.
+- Results, history, workflow, animation and save hold the map. Builds on step 3, which is merged.
 - `animate_workflow` on the sphere works (issue 410), and animations of separate sphere runs move each point to
   itself (issue 432). Save, load, continue gives exactly the same points as continuing without saving.
 - Sphere exports have the points of the computation: 14,220 instead of 47,718 for the world countries.
