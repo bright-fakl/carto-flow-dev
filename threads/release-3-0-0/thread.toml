@@ -9,6 +9,11 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 447
+parent = "issue:433"
+note = "size_max_value gives a common symbol size scale"
+
+[[items]]
 pr = 448
 parent = "issue:431"
 note = "animations draw landmarks, coordinates and the style outline (issues 431, 434)"
@@ -488,4 +493,20 @@ PR: #448, open. Closes #431 and #434.
 What it does: animations draw landmarks (on by default) and coordinates (on request) and follow the style's outline.
 What to check: Voronoi landmarks cost about 6.5 s per iteration (9 points, 9 states); the Voronoi edge style counts as set only if it differs from the built-in styles.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-34"
+task = "Review and merge PR 447: size_max_value gives a common size scale"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:447"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-34 merge": TODO (merge method, what follows, what not to touch)
 '''
