@@ -13,11 +13,20 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 77 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (7)
+## Approved, waiting for action (1)
+
+The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
+
+### D-43 (approved, yes under 1 h ago): Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
+- Action to take (recorded when approved): Step 7 follows this; issue 424 is corrected.
+- Missing: no action recorded
+
+## Waiting for you (6)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (7 open)
+**flow** (6 open)
 
 ### D-34: 406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#406](https://github.com/bright-fakl/carto-flow/issues/406)
@@ -34,14 +43,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If yes: The plan steps are followed; issues 419 to 424 stay as acceptance lists.
 - If no: Say which order.
 - Brief (start; full text on the thread page): Doing 419 first would build a state and file format that 420 replaces; 421 done separately would change sphere results twice. Steps 1 to 4 are sequential, 5 to 7 can run in parallel.
-
-### D-43: Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
-- Recommendation: Yes: much less code.
-- If unanswered: Do nothing until the reviewer answers.
-- If yes: Step 7 follows this; issue 424 is corrected.
-- If no: Compaction calculates directly on the sphere.
-- Brief (start; full text on the thread page): Differs from issue 424 as written. Calculating on the sphere is about 1,000 more lines (estimate). The result is sensitive to small differences in the view center (region centers move 8 km median, 174 km maximum).
 
 ### D-44: Keep the map internal in 3.0.0, with results accepted directly by the next function?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
@@ -82,7 +83,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; waiting: D-34
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; waiting: D-42, D-43, D-44, D-45, D-46, D-47
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; waiting: D-42, D-44, D-45, D-46, D-47
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open

@@ -103,51 +103,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).\nDoing 419 first would build a state and file format that 420 replaces; 421 done separately would change sphere results twice. Steps 1 to 4 are sequential, 5 to 7 can run in parallel."
   },
   {
-   "id": "D-43",
-   "kind": "question",
-   "rank": 3,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?",
-   "question": "Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?",
-   "recommendation": "Yes; the text of issue 424 is updated.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "Step 7 follows this; issue 424 is corrected.",
-   "on_no": "Compaction calculates directly on the sphere.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).\nDiffers from issue 424 as written. Calculating on the sphere is about 1,000 more lines (estimate). The result is sensitive to small differences in the view center (region centers move 8 km median, 174 km maximum)."
-  },
-  {
    "id": "D-44",
    "kind": "question",
-   "rank": 4,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -189,7 +147,7 @@
   {
    "id": "D-45",
    "kind": "question",
-   "rank": 5,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -231,7 +189,7 @@
   {
    "id": "D-46",
    "kind": "question",
-   "rank": 6,
+   "rank": 5,
    "component": "flow",
    "components": [
     "flow",
@@ -273,7 +231,7 @@
   {
    "id": "D-47",
    "kind": "question",
-   "rank": 7,
+   "rank": 6,
    "component": "flow",
    "components": [
     "flow",
@@ -313,7 +271,29 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan)."
   }
  ],
- "approved": [],
+ "approved": [
+  {
+   "id": "D-43",
+   "kind": "question",
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-24T06:49:54Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Step 7 follows this; issue 424 is corrected.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
+  }
+ ],
  "acted": [
   "D-1",
   "D-10",
@@ -894,13 +874,12 @@
    "component": "flow",
    "open": [
     "D-42",
-    "D-43",
     "D-44",
     "D-45",
     "D-46",
     "D-47"
    ],
-   "stale": true
+   "stale": false
   },
   {
    "slug": "rectangles",

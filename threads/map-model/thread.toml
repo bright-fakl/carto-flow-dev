@@ -41,19 +41,20 @@ Doing 419 first would build a state and file format that 420 replaces; 421 done 
 default = "Do nothing until the reviewer answers."
 asked = 2026-12-23
 
-[[pending]]
+
+[[decisions]]
+date = 2026-12-24
 id = "D-43"
+status = "decided"
+by = "reviewer"
+text = "Step 7 follows this; issue 424 is corrected."
+reason = "no comment given"
 question = "Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?"
-short = "Yes: much less code."
 recommendation = "Yes; the text of issue 424 is updated."
-on_yes = "Step 7 follows this; issue 424 is corrected."
-on_no = "Compaction calculates directly on the sphere."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
 Differs from issue 424 as written. Calculating on the sphere is about 1,000 more lines (estimate). The result is sensitive to small differences in the view center (region centers move 8 km median, 174 km maximum).
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-23
 
 [[pending]]
 id = "D-44"
@@ -127,3 +128,12 @@ risks = [
   "Not tested by the study: landmass scaling, grid ladders, quadtree repair, landmark polygons, overlapping input, compaction.",
   "Large change before 3.0.0; the code, test and documentation audits follow it.",
 ]
+
+[[approvals]]
+id = "D-43"
+approved = "2026-12-24T06:49:54Z"
+verdict = "yes"
+by = "reviewer"
+title = "Compaction on the sphere: keep an equal-area view per landmass as a calculation step only?"
+action = "Step 7 follows this; issue 424 is corrected."
+state = "approved"
