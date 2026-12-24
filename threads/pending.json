@@ -104,32 +104,10 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-27 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (pyfftw-removal, pyfftw-to-scipy).\nPR: #436, open (into main).\nWhat it does: pyfftw is removed; VelocityComputer uses scipy.fft; VelocityComputerFFTW stays as an alias; the symbol flow layout uses 1 thread instead of all but one.\nWhat to check: the lock file was edited by hand (uv lock --check passes). Run times were not re-measured and the performance notebook was not rerun.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [
-  {
-   "id": "D-50",
-   "kind": "question",
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Drop the pyfftw dependency and use scipy.fft in 3.0.0?",
-   "verdict": "yes",
-   "comment": "approved in chat",
-   "approved": "2026-12-24T14:25:35Z",
-   "state": "in-progress",
-   "started_by": "coordinator (subagent)",
-   "action": "An agent makes the change in a PR.",
-   "missing": "in progress, not yet recorded as done",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -171,6 +149,7 @@
   "D-47",
   "D-48",
   "D-49",
+  "D-50",
   "D-7",
   "D-8",
   "D-9",

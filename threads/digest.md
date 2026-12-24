@@ -13,17 +13,6 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 77 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (1)
-
-The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
-
-### D-50 (in-progress, yes under 1 h ago): Drop the pyfftw dependency and use scipy.fft in 3.0.0?
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
-- Action to take (recorded when approved): An agent makes the change in a PR.
-- Missing: in progress, not yet recorded as done
-- Reviewer comment: approved in chat
-- In progress by: coordinator (subagent)
-
 ## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
@@ -40,7 +29,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-27: Review and merge PR 436: replace pyFFTW with scipy.fft
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#436](https://github.com/bright-fakl/carto-flow/pull/436)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #436, open (into main). What it does: pyfftw is removed; VelocityComputer uses scipy.fft; VelocityComputerFFTW stays as an alias; the symbol flow layout uses 1 thread instead of all but one.
 
 ## Reports that may need closing (2)
 
