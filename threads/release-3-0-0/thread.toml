@@ -282,6 +282,19 @@ brief = '''
 Today the parameter has no effect except clipping. Results change for anyone who passes it.
 '''
 
+[[decisions]]
+date = 2026-12-24
+id = "D-59"
+status = "decided"
+by = "reviewer"
+text = "PR 447 is changed; old positional calls raise TypeError."
+reason = "no comment given"
+question = "PR 447: make the arguments of compute_symbol_sizes after values keyword-only?"
+recommendation = "Yes. An old positional call would otherwise give other sizes without an error."
+brief = '''
+target_max_size passed by position is now read as size_reference.
+'''
+
 [[pending]]
 id = "D-58"
 question = "PR 330 (region_by for Voronoi): close it and narrow issue 328?"
@@ -291,19 +304,6 @@ on_yes = "PR 330 is closed, the branch kept, and a comment on 328 records the na
 on_no = "The comment says instead: rebase PR 330 (small), or keep it on hold."
 brief = '''
 Two rows already work without region_by, and dissolving the result gives the regions back. The PR would add to_regions(), a check for group_by, and contiguity repair that counts pieces as connected. The problem that put it on hold (two rows with premorph give a thin upper peninsula cell) remains.
-'''
-default = "wait"
-asked = 2026-12-24
-
-[[pending]]
-id = "D-59"
-question = "PR 447: make the arguments of compute_symbol_sizes after values keyword-only?"
-short = "Yes: keyword-only."
-recommendation = "Yes. An old positional call would otherwise give other sizes without an error."
-on_yes = "PR 447 is changed; old positional calls raise TypeError."
-on_no = "The signature stays; the changelog and migration guide state the change."
-brief = '''
-target_max_size passed by position is now read as size_reference.
 '''
 default = "wait"
 asked = 2026-12-24
@@ -537,3 +537,12 @@ state = "done"
 acted = "2026-12-24T23:25:38Z"
 acted_by = "agent"
 acted_what = "squash-merged PR 448 after 9 CI jobs passed"
+
+[[approvals]]
+id = "D-59"
+approved = "2026-12-24T23:53:42Z"
+verdict = "yes"
+by = "reviewer"
+title = "PR 447: make the arguments of compute_symbol_sizes after values keyword-only?"
+action = "PR 447 is changed; old positional calls raise TypeError."
+state = "approved"
