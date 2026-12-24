@@ -86,13 +86,13 @@
 <dt>Branch</dt><dd>feat/map-model-symbols-tiles</dd>
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-24</dd>
-<dt>Before</dt><dd>symbol functions take a GeoDataFrame; the tile pre-morph on the sphere converts its pieces to longitude and latitude and reads them back</dd>
-<dt>After</dt><dd>symbol functions also take a result; the pre-morph hands its pieces over as they are</dd>
+<dt>Before</dt><dd>symbol functions take a GeoDataFrame; on the sphere, regions of several polygons have no outline and the tile pre-morph is flat</dd>
+<dt>After</dt><dd>symbol functions also take a result; every region has an outline and the pre-morph runs on the sphere</dd>
 <dt>Inputs</dt><dd>bundled world countries and US states</dd>
 </dl>
-<p class="desc">A cartogram result can be passed to the symbol and tile functions and is continued in its coordinates; the tile pre-morph on the sphere no longer converts to longitude and latitude and back</p>
+<p class="desc">A cartogram result can be passed to the symbol and tile functions and is continued in its coordinates; two bugs of the tile layout on the sphere are fixed</p>
 <h2>Short answer</h2>
-<ul><li><code>create_symbol_cartogram</code> and <code>create_layout</code> take the result of another cartogram or a <code>CartogramWorkflow</code>.</li><li>With <code>projection=&quot;auto&quot;</code>, the result is continued in the coordinates it was computed in, from the computed regions. <code>create_symbol_cartogram</code> uses the landmarks of the result unless <code>landmarks</code> is given. Passing a table is unchanged.</li><li>Results from a GeoDataFrame do not change.</li><li>The sphere layouts still compute in the equal-area plane of the sphere. See &quot;Open for the reviewer&quot;.</li></ul>
+<ul><li><code>create_symbol_cartogram</code> and <code>create_layout</code> take the result of another cartogram or a <code>CartogramWorkflow</code>.</li><li>With <code>projection=&quot;auto&quot;</code>, the result is continued in the coordinates it was computed in, from the computed regions. <code>create_symbol_cartogram</code> uses the landmarks of the result unless <code>landmarks</code> is given. Passing a table is unchanged.</li><li>Two bugs of the tile layout on the sphere are fixed (below). Because of them, <strong>sphere tile results change</strong>. Packing and centroid results from a GeoDataFrame, and results on the plane, do not.</li><li>The sphere layouts still compute in the equal-area plane of the sphere. See &quot;Open for the reviewer&quot;.</li></ul>
 <pre><code>flow = create_flow_cartogram(gdf, &quot;population&quot;)
 symbols = create_symbol_cartogram(flow, &quot;population&quot;)
 tiles = create_symbol_cartogram(flow, tile_count=&quot;seats&quot;, layout=&quot;tiles&quot;)</code></pre>
@@ -114,30 +114,50 @@ tiles = create_symbol_cartogram(flow, tile_count=&quot;seats&quot;, layout=&quot
 <img src="chain_sphere.png" alt="input, flow cartogram, symbols of the result, symbols of its polygons">
 <p class="caption">input, flow cartogram, symbols of the result, symbols of its polygons</p>
 </div>
-<h2>Tile pre-morph on the sphere</h2>
-<p><strong>Correction.</strong> The tile layout on the sphere calls the pre-morph without <code>sphere=True</code> (a bug on main from <a href="https://github.com/bright-fakl/carto-flow/pull/386">#386</a>), so it runs a flat flow cartogram and never reaches the sphere branch changed here. The pre-morph statements below are about <code>morph_pieces(..., sphere=True)</code> called directly; what users get is unchanged. <a href="https://github.com/bright-fakl/carto-flow/pull/446">PR 446</a> fixes the call.</p>
+<h2>Two fixes in the tile layout on the sphere</h2>
+<p>&quot;Before&quot; is this pull request without the fixes, which behaves like main for these cases.</p>
+<p><strong>1. Regions of several polygons had no outline</strong> (from <a href="https://github.com/bright-fakl/carto-flow/pull/370">#370</a>). <code>shapely.get_rings</code> returns nothing for a MultiPolygon, 26 of the 49 US states here. Coasts, nearby regions, islands and the order of the tiles were computed without them.</p>
 <div class="figure">
-<img src="tiles_premorph.png" alt="input and tiles with pre_morph">
-<p class="caption">input and tiles with pre_morph</p>
+<img src="fix_coast_us.png" alt="coast share of the US states">
+<p class="caption">coast share of the US states</p>
+</div>
+<div class="figure">
+<img src="fix_world_tiles.png" alt="world, one tile per region">
+<p class="caption">world, one tile per region</p>
+</div>
+<div class="figure">
+<img src="fix_world_tiles_count.png" alt="world, tile counts">
+<p class="caption">world, tile counts</p>
+</div>
+<p><strong>2. The pre-morph was flat</strong> (from <a href="https://github.com/bright-fakl/carto-flow/pull/386">#386</a>). The layout called it without <code>sphere=True</code>, so it ran a flow cartogram in the flat equal-area view, although the changelog says that it runs on the sphere.</p>
+<div class="figure">
+<img src="fix_premorph_shapes.png" alt="shapes after the pre-morph">
+<p class="caption">shapes after the pre-morph</p>
+</div>
+<div class="figure">
+<img src="fix_us_tiles_premorph.png" alt="US states with pre-morph">
+<p class="caption">US states with pre-morph</p>
 </div>
 <table>
-<tr><th>Compared with main</th><th>Result</th></tr>
-<tr><td>Symbol output: US packing, US tiles (two cases, with <code>pre_morph</code>), world packing on the sphere; US tiles with <code>pre_morph</code> in the plane</td><td>identical</td></tr>
-<tr><td>Pre-morphed shapes, US states and world countries, sphere</td><td>at most 4·10⁻⁸ of a region&#x27;s area different</td></tr>
-<tr><td>Vertices of the pre-morphed world</td><td>43,874 (main: 43,875)</td></tr>
-<tr><td>Warning &quot;1 output regions are not valid polygons&quot; in the pre-morph of the world</td><td>no longer raised</td></tr>
-<tr><td>Peak memory, both pre-morphs in one process</td><td>459 MB (main: 691 MB)</td></tr>
-<tr><td>Run time, US / world (single runs, vary by a factor of 3 with the compile cache)</td><td>0.8 / 1.3 s (main: 1.2 / 2.0 s)</td></tr>
+<tr><th>case</th><th>tiles with the same region as before</th><th>before</th><th>after</th></tr>
+<tr><td>world, one tile per region</td><td>96 of 177</td><td>226 of 313 real neighbors have touching tiles; 4 land holes</td><td>230 of 313; 0 land holes</td></tr>
+<tr><td>world, tile counts</td><td>220 of 435</td><td>182 of 313; 2 stray tiles</td><td>214 of 313; 6 stray tiles</td></tr>
+<tr><td>US states with pre-morph</td><td>20 of 49</td><td>93 of 107; median distance of tiles from their region 538 km</td><td>92 of 107; 592 km</td></tr>
+<tr><td>US states, mean / largest area error after the pre-morph</td><td></td><td>0.4 % / 4.2 %</td><td>1.0 % / 7.1 %</td></tr>
+<tr><td>point input, regions near the pole and across longitude 180</td><td>all the same</td><td></td><td></td></tr>
 </table>
-<p>The world pre-morph stops short of its targets (mean error 33 %) on main and with this change.</p>
+<p>The pre-morph on the sphere ends a little further from its targets than the flat one did at the same number of iterations, and the US tiles lie slightly further from their states. Peak memory of the comparison script falls from 642 to 529 MB: the search for nearby regions now works one region at a time.</p>
 <h2>Sphere calculations in the equal-area plane</h2>
-<p>This pull request removes the conversion in the pre-morph only. The layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in the cylindrical equal-area plane. <a href="https://github.com/bright-fakl/carto-flow/pull/446">PR 446</a> shows what moving these to the sphere changes (<a href="../sphere-symbols-without-plane-pr/">report</a>).</p>
+<p>The layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in the cylindrical equal-area plane. <a href="https://github.com/bright-fakl/carto-flow/pull/446">PR 446</a> shows what moving these to the sphere changes (<a href="../sphere-symbols-without-plane-pr/">report</a>).</p>
 <h2>Verified, and not</h2>
-<ul><li>Symbol, tile, flow state and flow sphere tests (selected files), 18 new tests, doctests of the changed modules, mypy, pre-commit. The full suite was not run locally.</li><li>Not measured: inputs other than the bundled ones.</li></ul>
+<ul><li>Symbol, tile, flow state and flow sphere tests (selected files), 20 new tests, doctests of the changed modules, mypy, pre-commit. The full suite was not run locally.</li><li>Not measured: inputs other than the bundled ones.</li></ul>
 <h2>Reproduce</h2>
-<p><code>figures.py</code> in this folder.</p>
+<p><code>figures.py</code> for the figures of passing a result. For the two fixes: <code>run.py</code>, <code>coastfig.py</code> and <code>morph.py</code>, each run once before and once after, then <code>fig440.py</code>.</p>
 <p><code>_input.py</code> of the symbol cartograms follows the one of the Voronoi cartogram (pull request 441); the two can be joined after both are merged.</p>
-
+<div class="figure">
+<img src="tiles_premorph.png" alt="tiles_premorph.png">
+<p class="caption">tiles_premorph.png</p>
+</div>
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>
