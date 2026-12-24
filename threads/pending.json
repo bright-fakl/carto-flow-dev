@@ -234,61 +234,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-outline-representation).\nThe stored state holds no closure edges and vertices already move as unit vectors. Writing morphed rings as polygons and reading them back turns 289 rings into 290. Unit vectors with straight edges on the grid are not pole-free; only great-circle edges are, which changes area after a morph by a median 0.013 % (maximum 5.5 %)."
   },
   {
-   "id": "D-38",
-   "kind": "question",
-   "rank": 5,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
-    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
-    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
-    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
-    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
-    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
-    "411": "https://github.com/bright-fakl/carto-flow/pull/411",
-    "412": "https://github.com/bright-fakl/carto-flow/pull/412",
-    "413": "https://github.com/bright-fakl/carto-flow/pull/413",
-    "414": "https://github.com/bright-fakl/carto-flow/issues/414",
-    "415": "https://github.com/bright-fakl/carto-flow/pull/415",
-    "416": "https://github.com/bright-fakl/carto-flow/pull/416",
-    "417": "https://github.com/bright-fakl/carto-flow/issues/417",
-    "418": "https://github.com/bright-fakl/carto-flow/issues/418"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Map model stage 1 before 3.0.0: keep the sphere state in results, animation and save?",
-   "question": "Map model stage 1 before 3.0.0: keep the sphere state in results, animation and save?",
-   "recommendation": "Yes, before the audits.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "An issue draft is shown for confirmation; then an agent implements it.",
-   "on_no": "Not in 3.0.0.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-map-model-grid).\nAll states share the same points and save/load is exact. Estimated 500 to 800 lines without tests. Overlaps D-33 and D-37."
-  },
-  {
    "id": "D-39",
    "kind": "question",
-   "rank": 6,
+   "rank": 5,
    "component": "flow",
    "components": [
     "flow",
@@ -340,7 +288,7 @@
   {
    "id": "D-40",
    "kind": "question",
-   "rank": 7,
+   "rank": 6,
    "component": "flow",
    "components": [
     "flow",
@@ -373,13 +321,13 @@
    "recommended_only": false,
    "thread": "flow-sphere-defects",
    "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Map model stages 3 and 4 after 3.0.0: fill the grid from borders and share one state for plane and sphere?",
-   "question": "Map model stages 3 and 4 after 3.0.0: fill the grid from borders and share one state for plane and sphere?",
-   "recommendation": "Yes, after 3.0.0, both together.",
+   "title": "Map model stages 3 and 4: fill the grid from borders and share one state for plane and sphere, before 3.0.0?",
+   "question": "Map model stages 3 and 4: fill the grid from borders and share one state for plane and sphere, before 3.0.0?",
+   "recommendation": "Yes, both together.",
    "default_if_unanswered": "Do nothing until the reviewer answers.",
    "expect": "",
    "reply": "",
-   "on_yes": "Recorded as planned after 3.0.0.",
+   "on_yes": "Part of the map model work in 3.0.0; issue drafts are shown for confirmation.",
    "on_no": "Not planned.",
    "after": "",
    "blocked": false,
@@ -392,7 +340,7 @@
   {
    "id": "D-41",
    "kind": "question",
-   "rank": 8,
+   "rank": 7,
    "component": "flow",
    "components": [
     "flow",
@@ -444,7 +392,7 @@
   {
    "id": "T-22",
    "kind": "task",
-   "rank": 9,
+   "rank": 8,
    "component": "flow",
    "components": [
     "flow",
@@ -500,7 +448,29 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #416, open (fix/sphere-hole-poles into main). Refs #406, does not close it (see D-34).\nWhat it does: a ring that folds over a pole is closed along the other pole, so it no longer raises \"enclose both poles\". Only states that raised before take the new path.\nWhat to check: the figures in report sphere-hole-poles. All 36 default-option failures of 246 random-weight runs now return. Long runs on coarse grids can still raise.\nChecks: 159 sphere tests, mypy, pre-commit passed. CI was running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [],
+ "approved": [
+  {
+   "id": "D-38",
+   "kind": "question",
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "Map model stage 1 before 3.0.0: keep the sphere state in results, animation and save?",
+   "verdict": "yes",
+   "comment": "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support.",
+   "approved": "2026-12-24T03:07:04Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "An issue draft is shown for confirmation; then an agent implements it.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  }
+ ],
  "acted": [
   "D-1",
   "D-10",
@@ -929,7 +899,6 @@
     "T-22",
     "D-35",
     "D-37",
-    "D-38",
     "D-39",
     "D-40",
     "D-41"

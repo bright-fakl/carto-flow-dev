@@ -221,6 +221,21 @@ A default run takes 0.94 s, of which moving vertices is 0.62 s and rasterization
 '''
 link = "issue:418"
 
+[[decisions]]
+date = 2026-12-24
+id = "D-38"
+status = "decided"
+by = "reviewer"
+text = "An issue draft is shown for confirmation; then an agent implements it."
+reason = "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+question = "Map model stage 1 before 3.0.0: keep the sphere state in results, animation and save?"
+recommendation = "Yes, before the audits."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-map-model-grid).
+All states share the same points and save/load is exact. Estimated 500 to 800 lines without tests. Overlaps D-33 and D-37.
+'''
+link = "report:sphere-map-model-grid"
+
 [[pending]]
 id = "D-33"
 question = "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?"
@@ -300,21 +315,6 @@ The stored state holds no closure edges and vertices already move as unit vector
 '''
 default = "Do nothing until the reviewer answers."
 ref = "issue:417"
-asked = 2026-12-23
-
-[[pending]]
-id = "D-38"
-question = "Map model stage 1 before 3.0.0: keep the sphere state in results, animation and save?"
-short = "Yes: most of what users notice, without the new model."
-recommendation = "Yes, before the audits."
-on_yes = "An issue draft is shown for confirmation; then an agent implements it."
-on_no = "Not in 3.0.0."
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-map-model-grid).
-All states share the same points and save/load is exact. Estimated 500 to 800 lines without tests. Overlaps D-33 and D-37.
-'''
-default = "Do nothing until the reviewer answers."
-ref = "report:sphere-map-model-grid"
 asked = 2026-12-23
 
 [[pending]]
@@ -566,3 +566,13 @@ acted_what = "issue 418 closed as not planned, with a link to the study"
 date = 2026-12-23
 text = "Issue 418 closed (not planned)."
 link = "issue:418"
+
+[[approvals]]
+id = "D-38"
+approved = "2026-12-24T03:07:04Z"
+verdict = "yes"
+by = "reviewer"
+title = "Map model stage 1 before 3.0.0: keep the sphere state in results, animation and save?"
+action = "An issue draft is shown for confirmation; then an agent implements it."
+comment = "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+state = "approved"
