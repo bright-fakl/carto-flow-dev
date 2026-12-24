@@ -492,12 +492,10 @@ ref = "pr:448"
 asked = 2026-12-24
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (animation-landmarks-outline).
-PR: #448, open. Closes #431 and #434.
-What it does: animations draw landmarks (on by default) and coordinates (on request) and follow the style's outline.
-What to check: Voronoi landmarks cost about 6.5 s per iteration (9 points, 9 states); the Voronoi edge style counts as set only if it differs from the built-in styles.
+PR: #448, open. Closes #431, #434 and #449.
+What it does: animations draw landmarks (on by default) and coordinates (on request), follow the style's outline, and the Voronoi animation shows the whole map.
+What to check: landmark placement is faster (15-iteration animation: 110 s to 16 s) but static placement changes too: of 1182 points 47 move more than 1 m, at most 3.8 km on a 2800 km map. The Voronoi edge style counts as set only if it differs from the built-in styles.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
-Not done yet: speeding up the Voronoi landmark placement (subagent stopped at the weekly usage limit, resets 2026-12-26).
-Also to fix #449 (Voronoi animation cuts off the map).
 '''
 
 [[pending]]
