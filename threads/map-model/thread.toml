@@ -262,12 +262,11 @@ reply = "merge"
 ref = "pr:450"
 asked = 2026-12-24
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-35 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compaction-sphere-obstacles-pr).
+PR: #450, open, stacked on #442 (base branch feat/map-model-step7-compaction). D-53.
+What it does: each landmass is compacted with the nearby coasts as fixed obstacles; no overlaps between countries in the tests, run time 34 s (31 s on 442).
+What to check: not a strict guarantee; the result depends on the order; small uncompacted islands hold back the landmass next to them.
+On "merge": after #442 is merged, retarget to main, merge main in, verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [cold]
@@ -473,9 +472,12 @@ by = "reviewer"
 title = "Compaction on the sphere: how to prevent overlapping landmasses?"
 action = "442 can be reviewed as is; option C is built in a follow-up PR."
 comment = "build option C as a follow-up to PR 442; also look at ordering and further speed gains"
-state = "in-progress"
+state = "done"
 started = "2026-12-24T21:52:26Z"
 started_by = "coordinator (subagent)"
+acted = "2026-12-24T22:26:13Z"
+acted_by = "agent"
+acted_what = "built as PR 450"
 
 [[approvals]]
 id = "T-30"
