@@ -50,7 +50,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-31: Review and merge PR 442: map model step 7, compaction
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#442](https://github.com/bright-fakl/carto-flow/pull/442)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #442, open (feat/map-model-step7-compaction into main). Issue #424. What it does: compaction takes borders from the map and accepts results. Flat results are bit-identical to main.
 
 ## Reports that may need closing (2)
 

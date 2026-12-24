@@ -213,7 +213,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-31 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step7-pr).\nPR: #442, open (feat/map-model-step7-compaction into main). Issue #424.\nWhat it does: compaction takes borders from the map and accepts results. Flat results are bit-identical to main.\nWhat to check: sphere results change (Africa, Europe and Asia are now compacted on the world; world median difference 18 % of region area; world run 40 s instead of 33 s; US mainland overlaps the tip of Vancouver Island; one crossing remains at Belgium and the Netherlands).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [
