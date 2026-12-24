@@ -39,7 +39,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-34: Review and merge PR 447: size_max_value gives a common size scale
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#447](https://github.com/bright-fakl/carto-flow/pull/447)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #447, open. Closes #433. What it does: a symbol of size_max_value gets the area of the mean region, for total and max normalization. Without size_max_value nothing changes.
+- Brief (start; full text on the thread page): PR: #447, open. Closes #433. What it does: size_normalization and size_max_value are merged into size_reference ("max", "mean" or a number), the value whose symbol fills a cell; a number now gives a common scale.
 
 ## Reports that may need closing (2)
 

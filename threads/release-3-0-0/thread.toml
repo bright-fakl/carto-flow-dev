@@ -479,10 +479,9 @@ asked = 2026-12-24
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (size-max-value-scale).
 PR: #447, open. Closes #433.
-What it does: a symbol of size_max_value gets the area of the mean region, for total and max normalization. Without size_max_value nothing changes.
-What to check: data far below size_max_value covers little of the map (US 1900: 4 %, 2020: 17 %).
+What it does: size_normalization and size_max_value are merged into size_reference ("max", "mean" or a number), the value whose symbol fills a cell; a number now gives a common scale.
+What to check: breaking change (old names raise TypeError); compute_symbol_sizes keeps size_max_value; data far below a numeric reference covers little of the map.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
-Being changed (owner, in chat): size_normalization and size_max_value are merged into size_reference ("max", "mean" or a number); breaking change. Wait before merging.
 '''
 
 [[approvals]]
