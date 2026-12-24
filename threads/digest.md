@@ -38,13 +38,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If no: A separate PR moves areas, neighbors, land cover and outline samples to the sphere, with figures.
 - Brief (start; full text on the thread page): The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline sam... Wait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.
 
-### D-53: Compaction on the sphere: move an overlapping smaller landmass to the nearest free spot (option A)?
+### D-53: Compaction on the sphere: how to prevent overlapping landmasses?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
-- Recommendation: Yes: add option A to PR 442.
+- Recommendation: Option C (obstacles), as a follow-up to PR 442.
 - If unanswered: wait
-- If yes: Option A is added to PR 442.
-- If no: The overlap between landmasses stays a known limit.
-- Brief (start; full text on the thread page): On the sphere each landmass is compacted on its own, so two can overlap (US mainland over Vancouver Island). Flat maps do not have this. Option A: shift the smaller landmass until free (about 80 lines; moves up to 120 k... Wait: a third option is being tried (C: check for and avoid overlaps during compaction).
+- If yes: 442 can be reviewed as is; option C is built in a follow-up PR.
+- If no: The comment says which instead: A (move afterwards), B (compact close landmasses together) or none.
+- Brief (start; full text on the thread page): World at strength 0.3 / 0.8. A: moves the smaller landmass afterwards, same run time (35 / 69 s), moves up to 550 km, no spot found for one part. B: compacts landmasses within 100 km together, best areas, 30 s, changes...
 
 ### T-29: Review and merge PR 440: map model step 6, symbol and tile cartograms
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#440](https://github.com/bright-fakl/carto-flow/pull/440)
