@@ -174,6 +174,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#423](https://github.com/bright-fakl/carto-flow/issues/423) map model: Voronoi, symbols and tiles accept the state | 3.0.0 |
 | [#424](https://github.com/bright-fakl/carto-flow/issues/424) map model: compaction on the shared borders | 3.0.0 |
 | [#425](https://github.com/bright-fakl/carto-flow/issues/425) gridless flow as a limited-feature algorithm | not assigned to a release |
+| [#430](https://github.com/bright-fakl/carto-flow/issues/430) insets for far-away regions | not assigned to 3.0.0 |
 | [#426](https://github.com/bright-fakl/carto-flow/issues/426) bug: tiny sphere output part read as the whole globe | 3.0.0, fixed by PR 428 (map model step 1, merged 2026-12-24) |
 | [#417](https://github.com/bright-fakl/carto-flow/issues/417) study: one pole-free representation of region outlines on the sphere | closed as completed (2026-12-24); followed by the map model |
 | [#418](https://github.com/bright-fakl/carto-flow/issues/418) study: cubed-sphere or icosahedral grid for flow cartograms on the sphere | closed as not planned (2026-12-23); [study](https://bright-fakl.github.io/carto-flow-dev/sphere-grid-study/) |
