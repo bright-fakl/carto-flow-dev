@@ -118,18 +118,18 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (p
 Measured with shortest-path edges: area difference of exports against the computed map, median 0.01 to 0.02 %, largest 2.3 % (world GDP) and 13 % (outlines simplified to 3 degrees); two tiny regions export as invalid polygons (also with 25 km points); overlaps practically none. Adding points only where a line is off by more than 1 km gives at most 1.1 %.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-24
 id = "D-48"
+status = "decided"
+by = "reviewer"
+text = "The step 1 row of the plan is corrected; step 3 switches to_plane."
+reason = "no comment given"
 question = "Map model: switch to_plane to the new reading in step 3 instead of step 1?"
-short = "Yes: switch it when sphere results change anyway."
 recommendation = "Yes. Bug 426 is already fixed where it was, in PR 428."
-on_yes = "The step 1 row of the plan is corrected; step 3 switches to_plane."
-on_no = "to_plane is switched in PR 428, which turns Russia and Fiji into one polygon each in its output."
 brief = '''
 The plan said step 1 switches to_plane (the conversion from the globe to the flat map) to the new reading, fixing bug 426 and changing no other result. Both parts were wrong: the bug was a rounding error elsewhere, and the new reading joins pieces cut at longitude 180, which changes output. PR 428 fixes the bug and leaves to_plane unchanged. It must change by step 3 at the latest.
 '''
-default = "wait"
-asked = 2026-12-24
 
 [[pending]]
 id = "T-24"
@@ -237,3 +237,12 @@ state = "done"
 acted = "2026-12-24T07:04:53Z"
 acted_by = "agent"
 acted_what = "recorded in the plan; followed in its steps"
+
+[[approvals]]
+id = "D-48"
+approved = "2026-12-24T07:43:33Z"
+verdict = "yes"
+by = "reviewer"
+title = "Map model: switch to_plane to the new reading in step 3 instead of step 1?"
+action = "The step 1 row of the plan is corrected; step 3 switches to_plane."
+state = "approved"
