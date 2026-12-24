@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 428
+parent = "issue:420"
+note = "map model step 1: the internal map; fixes 426"
+
+[[items]]
 issue = 419
 
 [[items]]
@@ -111,6 +116,35 @@ recommendation = "Yes, with an option to add points by a distance tolerance and 
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
 Measured with shortest-path edges: area difference of exports against the computed map, median 0.01 to 0.02 %, largest 2.3 % (world GDP) and 13 % (outlines simplified to 3 degrees); two tiny regions export as invalid polygons (also with 25 km points); overlaps practically none. Adding points only where a line is off by more than 1 km gives at most 1.1 %.
+'''
+
+[[pending]]
+id = "D-48"
+question = "Map model: switch to_plane to the new reading in step 3 instead of step 1?"
+short = "Yes: switch it when sphere results change anyway."
+recommendation = "Yes. Bug 426 is already fixed where it was, in PR 428."
+on_yes = "The step 1 row of the plan is corrected; step 3 switches to_plane."
+on_no = "to_plane is switched in PR 428, which turns Russia and Fiji into one polygon each in its output."
+brief = '''
+The plan said step 1 switches to_plane (the conversion from the globe to the flat map) to the new reading, fixing bug 426 and changing no other result. Both parts were wrong: the bug was a rounding error elsewhere, and the new reading joins pieces cut at longitude 180, which changes output. PR 428 fixes the bug and leaves to_plane unchanged. It must change by step 3 at the latest.
+'''
+default = "wait"
+asked = 2026-12-24
+
+[[pending]]
+id = "T-24"
+task = "Review and merge PR 428: map model step 1, the internal map (fixes 426)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:428"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-24 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [cold]
