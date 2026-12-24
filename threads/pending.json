@@ -54,34 +54,7 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step4-pr).\nPR: #437, open, based on feat/map-model-flow-globe: merge PR 435 first, then retarget to main. Closes #419, #410, #432.\nWhat it does: results, history, workflow, animation and save hold the map; sphere exports add no points by default (line_tolerance adds them).\nWhat to check: sphere workflow pickle 14 % larger (issue 419 asks no larger); sphere history animation 99 to 121-131 ms per frame; continued sphere runs differ by 0.1 km median (1800 km at most) with the same errors; 1 or 2 of 176 world regions warn about area in exports (W. Sahara 7 %).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [
-  {
-   "id": "T-27",
-   "kind": "task",
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Review and merge PR 436: replace pyFFTW with scipy.fft",
-   "verdict": "merge",
-   "comment": "merge, said in chat",
-   "approved": "2026-12-24T14:45:09Z",
-   "state": "approved",
-   "started_by": "",
-   "action": "Review and merge PR 436: replace pyFFTW with scipy.fft",
-   "missing": "PR 436 not merged",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": true,
-   "age_hours": 4,
-   "link": {
-    "ref": "pr:436",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/436",
-    "label": "#436",
-    "state": "open"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -146,6 +119,7 @@
   "T-24",
   "T-25",
   "T-26",
+  "T-27",
   "T-3",
   "T-4",
   "T-5",
@@ -168,6 +142,7 @@
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
   "T-8": "PR 395 merged",
+  "T-27": "PR 436 merged",
   "T-9": "PR 396 merged",
   "T-10": "PR 397 merged",
   "T-11": "PR 398 merged",
@@ -177,13 +152,6 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
-  {
-   "id": "T-27",
-   "thread": "release-3-0-0",
-   "text": "T-27: approved 4 h ago, not acted (PR 436 not merged)",
-   "fix": "python3 scripts/answer.py --acted T-27 \"what was done\"",
-   "scope": "decisions"
-  },
   {
    "id": "issue:328",
    "thread": "",
@@ -284,23 +252,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 7
-  },
-  {
-   "number": 392,
-   "title": "Migration guide and CHANGELOG review before 3.0.0",
-   "labels": [
-    "documentation"
-   ],
-   "created": "2026-12-22",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/392",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 436,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 2
   },
   {
    "number": 419,
@@ -426,6 +377,23 @@
    "thread": "docs-audit",
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/",
    "component": "docs",
+   "state": "tracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 2
+  },
+  {
+   "number": 392,
+   "title": "Migration guide and CHANGELOG review before 3.0.0",
+   "labels": [
+    "documentation"
+   ],
+   "created": "2026-12-22",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/392",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
    "state": "tracked",
    "pr": null,
    "claim": null,
@@ -784,8 +752,8 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "review",
-   "status_label": "In review",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "release",
     "tooling"
