@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 435
+parent = "issue:420"
+note = "map model step 3: the flow on the sphere works on the map"
+
+[[items]]
 pr = 429
 parent = "issue:420"
 note = "map model step 2: the flow in the plane works on the map"
@@ -290,3 +295,19 @@ state = "done"
 acted = "2026-12-24T09:44:06Z"
 acted_by = "agent"
 acted_what = "squash-merged as 5a4c2ef, 9/9 CI passed"
+
+[[pending]]
+id = "T-26"
+task = "Review and merge PR 435: map model step 3, the flow on the sphere"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:435"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-26 merge": TODO (merge method, what follows, what not to touch)
+'''
