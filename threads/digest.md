@@ -13,7 +13,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 77 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (4)
+## Approved, waiting for action (5)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
@@ -41,11 +41,17 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: no action recorded
 - Reviewer comment: Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support.
 
-## Waiting for you (3)
+### D-37 (approved, no under 1 h ago): 417: keep the stored ring form as the internal form instead of converting to unit vectors now?
+- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
+- Action to take (recorded when approved): Say which representation to pursue.
+- Missing: no action recorded
+- Reviewer comment: Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support.
+
+## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (3 open)
+**flow** (2 open)
 
 ### D-34: 406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#406](https://github.com/bright-fakl/carto-flow/issues/406)
@@ -54,14 +60,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If yes: An agent implements it after PR 416 is merged.
 - If no: Keep raising, or change the dynamics (not measured).
 - Brief (start; full text on the thread page): After PR 416, long runs on coarse grids (32 to 128) can still raise: regions fold long before and rings wrap a pole partially. A prototype returned the best iterate in all five runs tried, with mean errors of 18 to 117...
-
-### D-37: 417: keep the stored ring form as the internal form instead of converting to unit vectors now?
-- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#417](https://github.com/bright-fakl/carto-flow/issues/417)
-- Recommendation: Yes: the defects come from leaving that form.
-- If unanswered: Do nothing until the reviewer answers.
-- If yes: Drafts of the follow-up issues for the stages are shown for confirmation; issue 417 is closed.
-- If no: Say which representation to pursue.
-- Brief (start; full text on the thread page): The stored state holds no closure edges and vertices already move as unit vectors. Writing morphed rings as polygons and reading them back turns 289 rings into 290. Unit vectors with straight edges on the grid are not p...
 
 ### T-22: Review and merge PR 416: close folded rings along the right pole on the sphere
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#416](https://github.com/bright-fakl/carto-flow/pull/416)
@@ -76,7 +74,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
-- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #416 (ready, CI passing); waiting: D-34, T-22, D-37
+- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #416 (ready, CI passing); waiting: D-34, T-22
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open

@@ -316,6 +316,21 @@ Later measurement (report sphere-map-model-design): on outlines simplified to 3 
 '''
 link = "issue:410"
 
+[[decisions]]
+date = 2026-12-24
+id = "D-37"
+status = "decided"
+by = "reviewer"
+text = "Say which representation to pursue."
+reason = "Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+question = "417: keep the stored ring form as the internal form instead of converting to unit vectors now?"
+recommendation = "Yes. Stage 1 is local fixes, stages 2 and 3 carry the ring form through results and animation (overlaps D-33). Unit vectors with great-circle edges stay undecided."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-outline-representation).
+The stored state holds no closure edges and vertices already move as unit vectors. Writing morphed rings as polygons and reading them back turns 289 rings into 290. Unit vectors with straight edges on the grid are not pole-free; only great-circle edges are, which changes area after a morph by a median 0.013 % (maximum 5.5 %).
+'''
+link = "issue:417"
+
 [[pending]]
 id = "D-34"
 question = "406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?"
@@ -346,21 +361,6 @@ What to check: the figures in report sphere-hole-poles. All 36 default-option fa
 Checks: 159 sphere tests, mypy, pre-commit passed. CI was running when this was written.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
-
-[[pending]]
-id = "D-37"
-question = "417: keep the stored ring form as the internal form instead of converting to unit vectors now?"
-short = "Yes: the defects come from leaving that form."
-recommendation = "Yes. Stage 1 is local fixes, stages 2 and 3 carry the ring form through results and animation (overlaps D-33). Unit vectors with great-circle edges stay undecided."
-on_yes = "Drafts of the follow-up issues for the stages are shown for confirmation; issue 417 is closed."
-on_no = "Say which representation to pursue."
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-outline-representation).
-The stored state holds no closure edges and vertices already move as unit vectors. Writing morphed rings as polygons and reading them back turns 289 rings into 290. Unit vectors with straight edges on the grid are not pole-free; only great-circle edges are, which changes area after a morph by a median 0.013 % (maximum 5.5 %).
-'''
-default = "Do nothing until the reviewer answers."
-ref = "issue:417"
-asked = 2026-12-23
 
 [cold]
 done = [
@@ -632,3 +632,13 @@ state = "done"
 acted = "2026-12-24T03:07:17Z"
 acted_by = "agent"
 acted_what = "superseded by the map model (D-38 to D-41)"
+
+[[approvals]]
+id = "D-37"
+approved = "2026-12-24T03:07:19Z"
+verdict = "no"
+by = "reviewer"
+title = "417: keep the stored ring form as the internal form instead of converting to unit vectors now?"
+action = "Say which representation to pursue."
+comment = "Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+state = "approved"
