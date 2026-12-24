@@ -115,6 +115,7 @@ tiles = create_symbol_cartogram(flow, tile_count=&quot;seats&quot;, layout=&quot
 <p class="caption">input, flow cartogram, symbols of the result, symbols of its polygons</p>
 </div>
 <h2>Tile pre-morph on the sphere</h2>
+<p><strong>Correction.</strong> The tile layout on the sphere calls the pre-morph without <code>sphere=True</code> (a bug on main from <a href="https://github.com/bright-fakl/carto-flow/pull/386">#386</a>), so it runs a flat flow cartogram and never reaches the sphere branch changed here. The pre-morph statements below are about <code>morph_pieces(..., sphere=True)</code> called directly; what users get is unchanged. <a href="https://github.com/bright-fakl/carto-flow/pull/446">PR 446</a> fixes the call.</p>
 <div class="figure">
 <img src="tiles_premorph.png" alt="input and tiles with pre_morph">
 <p class="caption">input and tiles with pre_morph</p>
@@ -130,7 +131,7 @@ tiles = create_symbol_cartogram(flow, tile_count=&quot;seats&quot;, layout=&quot
 </table>
 <p>The world pre-morph stops short of its targets (mean error 33 %) on main and with this change.</p>
 <h2>Sphere calculations in the equal-area plane</h2>
-<p>This pull request removes the conversion in the pre-morph only. The layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in the cylindrical equal-area plane. A separate draft pull request shows what moving these to the sphere changes.</p>
+<p>This pull request removes the conversion in the pre-morph only. The layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in the cylindrical equal-area plane. <a href="https://github.com/bright-fakl/carto-flow/pull/446">PR 446</a> shows what moving these to the sphere changes (<a href="../sphere-symbols-without-plane-pr/">report</a>).</p>
 <h2>Verified, and not</h2>
 <ul><li>Symbol, tile, flow state and flow sphere tests (selected files), 18 new tests, doctests of the changed modules, mypy, pre-commit. The full suite was not run locally.</li><li>Not measured: inputs other than the bundled ones.</li></ul>
 <h2>Reproduce</h2>

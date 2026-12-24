@@ -1,0 +1,129 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #447: size_max_value gives a common symbol size scale</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #447: size_max_value gives a common symbol size scale</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/447">https://github.com/bright-fakl/carto-flow/pull/447</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/433">#433</a></dd>
+<dt>Branch</dt><dd>fix/size-max-value-scale</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24 12:00</dd>
+<dt>Before</dt><dd>main @ f8bf078</dd>
+<dt>After</dt><dd>fix/size-max-value-scale @ 1b7d933</dd>
+<dt>Inputs</dt><dd>contiguous US states (bundled, EPSG:5070) with state population of 1900 and 2020; world (bundled) on the sphere; sample cities as point input.</dd>
+</dl>
+<p class="desc">size_max_value was canceled by the size normalization, so two datasets got the same scale. With it, a symbol of that value now has the area of the mean region, with both normalization modes.</p>
+<h2>Call</h2>
+<pre><code>largest = max(gdf[&quot;p1900&quot;].max(), gdf[&quot;p2020&quot;].max())
+a = create_symbol_cartogram(gdf, &quot;p1900&quot;, size_max_value=largest)
+b = create_symbol_cartogram(gdf, &quot;p2020&quot;, size_max_value=largest)</code></pre>
+<h2>Tiles layout</h2>
+<p>Before, the largest symbol of 1900 and of 2020 both fill a tile. After, they share one scale.</p>
+<div class="figure">
+<img src="before_after_tiles.png" alt="tiles layout before and after">
+<p class="caption">tiles layout before and after</p>
+</div>
+<h2>Packing layout</h2>
+<p>Before, both maps cover the whole area (<code>&quot;total&quot;</code> normalization). After, 2020 covers 17 % and 1900 4 %. The packing layout draws small symbols toward the middle, as it does with <code>size_normalization=&quot;max&quot;</code>.</p>
+<div class="figure">
+<img src="before_after.png" alt="packing layout before and after">
+<p class="caption">packing layout before and after</p>
+</div>
+<h2>Measured</h2>
+<p>Largest radius for some values over that for four times the values, both with the same <code>size_max_value</code>:</p>
+<table>
+<tr><th>input</th><th>layouts, normalization</th><th>before</th><th>after</th></tr>
+<tr><td>US states</td><td>packing, centroid, tiles; total and max</td><td>1.0</td><td>0.5</td></tr>
+<tr><td>world, sphere</td><td>packing, centroid, tiles; total and max</td><td>1.0</td><td>0.5</td></tr>
+<tr><td>cities, point input, sphere</td><td>packing, centroid</td><td>1.0</td><td>0.5</td></tr>
+</table>
+<p>Largest radius for 2020 after the change (packing), km: plane 227.75, after a flow pre-morph 227.73, Web Mercator input 227.75, Texas without a value 227.75.</p>
+<h2>What differs between maps</h2>
+<p>The anchor area comes from the input: other geometries (or a projection with other areas), another total of <code>tile_count</code> (and, with <code>tile_count</code>, rows without a value), or point input with another boundary or number of points.</p>
+<h2>Open choice</h2>
+<p>With <code>size_max_value</code>, <code>&quot;total&quot;</code> behaves as <code>&quot;max&quot;</code>: a symbol of <code>size_max_value</code> has the mean region area. A dataset far below that value therefore covers little of the map. A different anchor area would change one line.</p>
+<h2>Not measured</h2>
+<p>Layouts given as custom classes; presets other than the defaults.</p>
+<p>Scripts: <code>figure.py</code> and <code>figure_tiles.py</code> (run with the source tree of each side on <code>PYTHONPATH</code>), <code>plot.py</code>, <code>checks.py</code>.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
