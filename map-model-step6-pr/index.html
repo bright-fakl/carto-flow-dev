@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #440: &quot;Map model, step 6: symbol and tile cartograms take results&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #440: &quot;Map model, step 6: symbol and tile cartograms take results&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span><br><a href="../map-model-step4-pr/index.html">&quot;Map model, step 4: results, animation and files hold the map&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/440">https://github.com/bright-fakl/carto-flow/pull/440</a></dd>
+<dt>Branch</dt><dd>feat/map-model-symbols-tiles</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>symbol functions take a GeoDataFrame; the tile pre-morph on the sphere converts its pieces to longitude and latitude and reads them back</dd>
+<dt>After</dt><dd>symbol functions also take a result; the pre-morph hands its pieces over as they are</dd>
+<dt>Inputs</dt><dd>bundled world countries and US states</dd>
+</dl>
+<p class="desc">A cartogram result can be passed to the symbol and tile functions; the tile pre-morph on the sphere no longer converts to longitude and latitude and back</p>
+<h2>Short answer</h2>
+<ul><li><code>create_symbol_cartogram</code> and <code>create_layout</code> take the result of another cartogram. The result stands for its <code>to_geodataframe()</code>.</li><li>Results from a GeoDataFrame do not change.</li><li>The sphere layouts still compute in the equal-area plane of the sphere. See &quot;Open for the reviewer&quot;.</li></ul>
+<pre><code>flow = create_flow_cartogram(gdf, &quot;population&quot;)
+symbols = create_symbol_cartogram(flow, &quot;population&quot;)
+tiles = create_symbol_cartogram(flow, tile_count=&quot;seats&quot;, layout=&quot;tiles&quot;)</code></pre>
+<h2>Passing a result</h2>
+<p>Both chains give identical symbols from the result and from its polygons (largest difference of a symbol center: 0).</p>
+<p>In the plane, US states by population:</p>
+<div class="figure">
+<img src="chain_plane.png" alt="input, flow cartogram, symbols of the result, symbols of its polygons">
+<p class="caption">input, flow cartogram, symbols of the result, symbols of its polygons</p>
+</div>
+<p>On the sphere, world countries by population (drawn in Equal Earth):</p>
+<div class="figure">
+<img src="chain_sphere.png" alt="input, flow cartogram, symbols of the result, symbols of its polygons">
+<p class="caption">input, flow cartogram, symbols of the result, symbols of its polygons</p>
+</div>
+<ul><li><strong>Projection:</strong> <code>projection</code> of the symbol function applies to the table of the result, in the coordinate system of the input. With <code>&quot;auto&quot;</code>, the projection is chosen for the morphed regions, which can differ from the one the flow cartogram computed in.</li><li><strong>Plane result, computation on the sphere</strong> (not covered by the plan): no special handling. The table is in the input coordinate system and is read on the sphere like any table: longitude and latitude edges as shortest paths, edges of projected input with a point every 25 km along the straight line. Input without a coordinate system raises <code>ValueError</code>, as for a table.</li><li><strong>Landmarks</strong> of a flow result are not carried over; pass <code>landmarks=</code> to the symbol function.</li></ul>
+<h2>Tile pre-morph on the sphere</h2>
+<div class="figure">
+<img src="tiles_premorph.png" alt="input and tiles with pre_morph">
+<p class="caption">input and tiles with pre_morph</p>
+</div>
+<table>
+<tr><th>Compared with main</th><th>Result</th></tr>
+<tr><td>Symbol output: US packing, US tiles (two cases, with <code>pre_morph</code>), world packing on the sphere; US tiles with <code>pre_morph</code> in the plane</td><td>identical</td></tr>
+<tr><td>Pre-morphed shapes, US states and world countries, sphere</td><td>at most 4·10⁻⁸ of a region&#x27;s area different</td></tr>
+<tr><td>Vertices of the pre-morphed world</td><td>43,874 (main: 43,875)</td></tr>
+<tr><td>Warning &quot;1 output regions are not valid polygons&quot; in the pre-morph of the world</td><td>no longer raised</td></tr>
+<tr><td>Peak memory, both pre-morphs in one process</td><td>459 MB (main: 691 MB)</td></tr>
+<tr><td>Run time, US / world (single runs, vary by a factor of 3 with the compile cache)</td><td>0.8 / 1.3 s (main: 1.2 / 2.0 s)</td></tr>
+</table>
+<p>The world pre-morph stops short of its targets (mean error 33 %) on main and with this change.</p>
+<h2>Open for the reviewer</h2>
+<p>The plan says step 6 removes &quot;conversion to and from the flat plane&quot;. This pull request removes the one in the pre-morph. The layouts on the sphere still compute region areas, neighbors, tile land cover and outline samples in the cylindrical equal-area plane, and convert to longitude and latitude from there. Computing these on the sphere would change results and is more than a change of input, so it is not done here.</p>
+<ul><li><strong>Recommended:</strong> accept the plane as a calculation step for these layouts, as decided for compaction.</li><li><strong>Alternative:</strong> move these calculations to the sphere in a separate pull request, with figures.</li></ul>
+<h2>Verified, and not</h2>
+<ul><li>Symbol, tile, flow state and flow sphere tests (selected files), 11 new tests, doctests of the changed modules, mypy, pre-commit. The full suite was not run locally.</li><li>Not measured: inputs other than the bundled ones.</li></ul>
+<h2>Reproduce</h2>
+<p><code>figures.py</code> in this folder.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
