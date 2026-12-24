@@ -508,7 +508,7 @@ PR: #447, open. Closes #433.
 What it does: size_normalization and size_max_value are merged into size_reference ("max", "mean" or a number), the value whose symbol fills a cell; a number now gives a common scale.
 What to check: breaking change (old names raise TypeError); compute_symbol_sizes keeps size_max_value; data far below a numeric reference covers little of the map.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
-compute_symbol_sizes now takes size_reference and unit_size; see D-59. Needs main merged in after PR 446.
+compute_symbol_sizes now takes size_reference and unit_size, keyword-only after values (D-59). Needs main merged in after PR 446.
 '''
 
 [[approvals]]
