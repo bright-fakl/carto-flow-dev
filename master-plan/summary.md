@@ -174,6 +174,8 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#423](https://github.com/bright-fakl/carto-flow/issues/423) map model: Voronoi, symbols and tiles accept the state | 3.0.0 |
 | [#424](https://github.com/bright-fakl/carto-flow/issues/424) map model: compaction on the shared borders | 3.0.0 |
 | [#425](https://github.com/bright-fakl/carto-flow/issues/425) gridless flow as a limited-feature algorithm | not assigned to a release |
+| [#432](https://github.com/bright-fakl/carto-flow/issues/432) bug: sphere keyframe animation pairs different vertices silently | 3.0.0 |
+| [#433](https://github.com/bright-fakl/carto-flow/issues/433) bug: size_max_value gives no common size scale | 3.0.0 |
 | [#431](https://github.com/bright-fakl/carto-flow/issues/431) animations draw landmarks and displacement coordinates | 3.0.0 |
 | [#430](https://github.com/bright-fakl/carto-flow/issues/430) insets for far-away regions | not assigned to 3.0.0 |
 | [#426](https://github.com/bright-fakl/carto-flow/issues/426) bug: tiny sphere output part read as the whole globe | 3.0.0, fixed by PR 428 (map model step 1, merged 2026-12-24) |
