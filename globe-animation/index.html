@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #451: Animate cartograms on a turning globe</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #451: Animate cartograms on a turning globe</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/451">https://github.com/bright-fakl/carto-flow/pull/451</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/401">#401</a></dd>
+<dt>Branch</dt><dd>feat/globe-animation</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24 19:05</dd>
+<dt>Before</dt><dd>main @ 1df1d8f</dd>
+<dt>After</dt><dd>feat/globe-animation @ 4e719fe</dd>
+<dt>Inputs</dt><dd>world countries by population (flow, computed on the sphere), contiguous US states (Voronoi, computed in a projected system)</dd>
+</dl>
+<p class="desc">animate_globe draws flow and Voronoi histories and keyframes on a globe, seen from a fixed or a turning point of view</p>
+<h2>Short answer</h2>
+<ul><li><code>animate_globe(data, view=...)</code> animates a flow cartogram with snapshots, a Voronoi cartogram with a recorded history, or a list of keyframes on a globe. <code>view</code> is one place, or a start and an end to turn between.</li><li>Each frame is interpolated in the computed coordinates, converted to the view of that frame and cut at the horizon.</li><li>Landmarks and displacement coordinates are carried along. Border color and width come from the style.</li><li>Map animations and cartogram results are unchanged.</li></ul>
+<pre><code>from carto_flow import animate_globe
+from carto_flow.flow_cartogram.animation import save_animation
+
+fixed = animate_globe(cartogram, view=(70, 20), interpolation=&quot;linear&quot;, facecolor=&quot;pop_est&quot;, norm=&quot;log&quot;)
+turning = animate_globe(cartogram, view=(world[world.name == &quot;Brazil&quot;], (110, 30)), interpolation=&quot;linear&quot;)
+save_animation(turning, &quot;turning.gif&quot;, fps=8)</code></pre>
+<h2>Fixed view</h2>
+<div class="figure">
+<img src="fixed.gif" alt="Fixed view">
+<p class="caption">Fixed view</p>
+</div>
+<h2>Turning view</h2>
+<div class="figure">
+<img src="turning.gif" alt="Turning view">
+<p class="caption">Turning view</p>
+</div>
+<h2>Frames</h2>
+<p>Top: fixed view. Bottom: turning view. Left to right: frames 1, 9, 17 and 24. The first column is the input outline.</p>
+<div class="figure">
+<img src="frames.png" alt="Frames">
+<p class="caption">Frames</p>
+</div>
+<h2>Voronoi history, turning</h2>
+<p>US states, 20 recorded iterations, one frame each.</p>
+<div class="figure">
+<img src="voronoi.gif" alt="Voronoi history">
+<p class="caption">Voronoi history</p>
+</div>
+<h2>Times</h2>
+<p>World cartogram with two landmark sets, 24 frames, 5 x 5 in at 90 dpi, 2 threads (<a href="measure.py">script</a>):</p>
+<table>
+<tr><th>animation</th><th>build</th><th>save GIF</th></tr>
+<tr><td>map (<code>animate_morph_history</code>, 8 x 4.5 in)</td><td>6.9 s</td><td>1.9 s</td></tr>
+<tr><td>globe, fixed view</td><td>6.4 s</td><td>4.9 s</td></tr>
+<tr><td>globe, turning view</td><td>3.5 s</td><td>4.2 s</td></tr>
+</table>
+<p>The builds ran in one process in this order, so the first includes one-time warm-up. The Voronoi animation took about 11 s to make and save (20 frames): converting projected cells to longitude and latitude is the main cost.</p>
+<p>The gallery example builds in about 15 s, and each of its two embedded players takes about 5 s more and 3 MB of page.</p>
+<h2>Design choices to confirm</h2>
+<ol><li>A new function <code>animate_globe</code> with <code>view=</code>, following the rule that globe functions take <code>view=</code> and map plot functions take <code>projection=</code>. The alternative is <code>view=</code> on each of the three animation functions.</li><li><code>view</code> is one place or a <code>(start, end)</code> pair. A turn goes the shorter way around the earth at constant speed over all frames; longitude and latitude change evenly (no great-circle path, no easing, no separate turn duration or holds).</li><li>Without <code>view</code>, the view is fixed on the middle of the first frame.</li><li>Ocean and graticule as in <code>plot_globe</code>; flow and Voronoi regions have one fill color by default, and Voronoi cells are drawn opaque with the same borders as flow regions, unlike the light cells of the map animation.</li><li>Keyframe lists are accepted besides the two histories of the issue.</li><li>A Voronoi animation keeps one frame per iteration, so the length of its turn is set by the history.</li></ol>
+<h2>Not covered</h2>
+<ul><li>A full documentation build was not run; the gallery script was run directly.</li><li>Video (mp4) output was not tried.</li><li>Voronoi cartograms computed on the sphere record no history, so only projected ones can be animated.</li><li>Symbol, proportional and dot animations have no globe form.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
