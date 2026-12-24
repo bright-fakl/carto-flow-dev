@@ -2,9 +2,66 @@
  "generated": "2026-12-24",
  "items": [
   {
-   "id": "T-34",
+   "id": "T-36",
    "kind": "task",
    "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
+    "450": "https://github.com/bright-fakl/carto-flow/pull/450"
+   },
+   "pr": "pr:446",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Merge PR 446: sphere symbol layouts without the flat view",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {
+    "ref": "pr:446",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/446",
+    "label": "#446",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #446, \"refactor: sphere symbol and tile layouts without the flat equal-area view (D-51)\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-36 merge\": TODO (merge method, what follows, what not to touch)"
+  },
+  {
+   "id": "T-34",
+   "kind": "task",
+   "rank": 2,
    "component": "release",
    "components": [
     "release",
@@ -218,13 +275,6 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
-  {
-   "id": "pr:446",
-   "thread": "map-model",
-   "text": "PR 446 of map-model has no review task",
-   "fix": "python3 scripts/answer.py --add-task pr:446   (or `ignore = true` on the item in threads/map-model/thread.toml)",
-   "scope": "decisions"
-  },
   {
    "id": "D-52",
    "thread": "map-model",
@@ -721,15 +771,17 @@
   {
    "slug": "map-model",
    "title": "Map model: one representation for plane and sphere",
-   "status": "review",
-   "status_label": "In review",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "sphere",
     "compaction"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "T-36"
+   ],
    "stale": false
   },
   {
