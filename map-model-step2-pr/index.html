@@ -1,0 +1,166 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #429: &quot;Map model, step 2: the flow cartogram in the plane runs on the map&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #429: &quot;Map model, step 2: the flow cartogram in the plane runs on the map&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span><br><a href="../map-model-step1-pr/index.html">&quot;Map model, step 1: the internal map, and tiny parts on the sphere&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/429">https://github.com/bright-fakl/carto-flow/pull/429</a></dd>
+<dt>Branch</dt><dd>feat/map-model-flow-plane</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>the loop moves every ring&#x27;s own coordinates, so a shared point twice; coasts are found by rounding coordinates</dd>
+<dt>After</dt><dd>a shared point is moved once; coasts are the edges one polygon has; same polygons, vertex for vertex</dd>
+<dt>Inputs</dt><dd>bundled US states and counties, world countries in ESRI:54009</dd>
+</dl>
+<p class="desc">The state of a flow in the plane is the points of the internal map; results equal today&#x27;s to rounding, default runs are faster</p>
+<h2>Short answer</h2>
+<ul><li>Results equal <code>main</code>&#x27;s to rounding for states and counties, with the same status, step counts and vertices, for every option tried (repair by quadtree: within the spread of <code>main</code> itself).</li><li>Default runs are 10 to 20 % faster with the same peak memory.</li><li>One case on the world differs more than rounding: <code>component_scaling=&quot;flow&quot;</code> with a ladder of grids. This needs a decision.</li><li>Calls are unchanged, and the map stays internal.</li></ul>
+<pre><code>create_flow_cartogram(gdf, &quot;Population&quot;)
+create_flow_cartogram(gdf, &quot;Population&quot;, options=MorphOptions(validity=&quot;repair-crossings&quot;))</code></pre>
+<h2>What changed</h2>
+<table>
+<tr><th>Part</th><th>Before</th><th>After</th></tr>
+<tr><td>State of the loop</td><td>coordinates of every ring</td><td>positions of the points of the map</td></tr>
+<tr><td>Output polygons</td><td>rebuilt from packed coordinates</td><td>the points in the arrangement of the input rings: same order, orientation, repeated vertices and types</td></tr>
+<tr><td>Density and areas</td><td>shapely polygons built each time</td><td>the rings of the map; areas for the density round as <code>shapely.area</code> does</td></tr>
+<tr><td>Repair</td><td>adds vertices to the packed coordinates</td><td>adds points shared by neighbors, marked with the input edge and the position on it</td></tr>
+<tr><td>Coast of a landmass</td><td>edges found once after rounding coordinates</td><td>edges that one polygon has, by point identity</td></tr>
+</table>
+<h2>Input, and the two results overlaid</h2>
+<p>Left the input, right <code>main</code> (red, wide) under the branch (black, thin).</p>
+<div class="figure">
+<img src="overlay.png" alt="overlay.png">
+<p class="caption">overlay.png</p>
+</div>
+<h2>Comparison with <code>main</code></h2>
+<p>States and counties: default, <code>component_scaling</code> &quot;flow&quot; and &quot;prescale&quot;, both repair modes, ladders (also with repair), landmarks. States also: <code>grid=&quot;auto&quot;</code>, center rasterization, internals, anisotropy, density modulation, lagging regions, constant step, snapshots, probes, displacement coordinates. Differences are relative to the width of the map.</p>
+<table>
+<tr><th>Case</th><th>Status, steps, vertices</th><th>Largest coordinate difference</th></tr>
+<tr><td>All but the two below</td><td>same</td><td>1e-11 or less</td></tr>
+<tr><td><code>component_scaling=&quot;flow&quot;</code></td><td>same</td><td>1e-6 on counties, which is also how much <code>main</code> differs from process to process; 1e-7 for states with a ladder</td></tr>
+<tr><td><code>validity=&quot;repair-quadtree&quot;</code>, states</td><td>same status and steps; vertices vary</td><td><code>main</code> itself gives 38,533 to 38,645 vertices and mean errors 0.757 to 0.762 % between processes; the branch is inside this range and matched single <code>main</code> runs exactly</td></tr>
+</table>
+<h3>Go/no-go checks of the plan</h3>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Landmass scaling <code>&quot;flow&quot;</code> on the map, full run</td><td>states identical; world same status and steps, errors equal to 1e-6</td></tr>
+<tr><td>Repair with quadtrees</td><td>shared input vertices and inserted vertices stay bit-identical between neighbors, so one point each</td></tr>
+<tr><td>Ladder of grids</td><td>the input points are identical through all levels, also with repair</td></tr>
+</table>
+<h2>To decide: the world with landmass scaling and a ladder</h2>
+<p>Where the flow squeezes borders to nothing, distinct points come within millimeters of each other. <code>main</code> rounds them together, which changes which edges count as coast. The map keeps them apart, as the plan asks. In a single grid this changes errors by about 1e-6. In a ladder, the later levels can take another path:</p>
+<table>
+<tr><th>World, ladder of 3, <code>component_scaling=&quot;flow&quot;</code></th><th><code>main</code>: mean / max error</th><th>Branch</th><th>Invalid regions <code>main</code> / branch</th></tr>
+<tr><td>from 64, population</td><td>1.6 / 40 %</td><td>7.8 / 214 %</td><td>20 / 24</td></tr>
+<tr><td>from 64, GDP</td><td>30 / 763 %</td><td>31 / 1766 %</td><td>19 / 31</td></tr>
+<tr><td>from 96, population</td><td>0.77 / 36 %</td><td>0.77 / 36 %</td><td>7 / 7</td></tr>
+<tr><td>from 128, population</td><td>5.9 / 173 %</td><td>5.9 / 173 %</td><td>16 / 16</td></tr>
+</table>
+<div class="figure">
+<img src="world_ladder.png" alt="world_ladder.png">
+<p class="caption">world_ladder.png</p>
+</div>
+<p>Putting the rounding rule (and nothing else) back reproduces <code>main</code> to 2e-10. These runs are poor on both: errors of hundreds of percent at intermediate levels and many invalid regions. The options are to keep point identity (recommended: one rule, and the coast of the input does not change during a run), or to keep the rounding rule in the plane until it is replaced.</p>
+<h2>Run time and memory</h2>
+<p>Best of 2 to 7 runs, one process at a time, 2 threads. Traced peak is the Python and NumPy memory of one run.</p>
+<table>
+<tr><th>Data and option</th><th><code>main</code> (s)</th><th>Branch (s)</th><th>Traced peak <code>main</code> / branch (MB)</th></tr>
+<tr><td>States</td><td>0.24</td><td>0.21</td><td>8.0 / 8.8</td></tr>
+<tr><td>States, flow scaling</td><td>0.79</td><td>0.66</td><td>11.5 / 11.9</td></tr>
+<tr><td>States, repair crossings</td><td>0.26</td><td>0.23</td><td>11.7 / 12.6</td></tr>
+<tr><td>States, repair quadtree</td><td>0.24</td><td>0.20</td><td>8.4 / 10.5</td></tr>
+<tr><td>World</td><td>0.29</td><td>0.25</td><td>5.1 / 5.6</td></tr>
+<tr><td>World, flow scaling</td><td>7.9</td><td>7.2</td><td>7.2 / 7.9</td></tr>
+<tr><td>Counties</td><td>1.85</td><td>1.5</td><td>22.5 / 23.3</td></tr>
+<tr><td>Counties, flow scaling</td><td>6.5</td><td>5.2</td><td>41 / 38</td></tr>
+<tr><td>Counties, repair crossings</td><td>2.5</td><td>1.9</td><td>41 / 52</td></tr>
+<tr><td>Counties, repair quadtree</td><td>1.9</td><td>1.6</td><td>51 / 62</td></tr>
+</table>
+<p>The peak resident size of the process is the same within 10 MB.</p>
+<h2>What later steps remove or change</h2>
+<ul><li>Step 3: <code>SphereRings</code>, <code>SphereLandmarks</code>, and the coast found by rounding, which only the sphere uses now.</li><li>Step 4: each run and ladder level reads the map from polygons again, so the marks of added points do not carry over.</li><li>Unchanged: landmarks and displacement coordinates are point arrays moved by the same step; landmass labels come from <code>compute_polygon_components</code>.</li></ul>
+<h2>Not measured</h2>
+<p>Inputs whose neighbors do not share points exactly, beyond those in the bundled data; longitude and latitude computed as given; grids finer than the automatic choice.</p>
+<p>Scripts: <code>scripts/compare.py</code> and <code>diff.py</code> (comparison), <code>bench.py</code> (time and memory), <code>levels.py</code> (ladder), <code>run.py</code> and <code>figure.py</code> (figures).</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
