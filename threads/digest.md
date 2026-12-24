@@ -17,11 +17,12 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-50 (approved, yes under 1 h ago): Drop the pyfftw dependency and use scipy.fft in 3.0.0?
+### D-50 (in-progress, yes under 1 h ago): Drop the pyfftw dependency and use scipy.fft in 3.0.0?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
 - Action to take (recorded when approved): An agent makes the change in a PR.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
 - Reviewer comment: approved in chat
+- In progress by: coordinator (subagent)
 
 ## Waiting for you (1)
 
