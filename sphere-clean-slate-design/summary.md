@@ -44,7 +44,7 @@ Southern Lands and the Falkland Islands, which have almost no people, the target
 | Special handling only at Read and View | world map turned 20 random ways, written as longitude and latitude, read back: areas equal to 13 digits |
 | Shapely can still be used on the sphere | overlaying two shapes in a suitable flat view: areas consistent to 15 digits |
 
-**What it did not solve:** borders cross in the results more often than in the library today, also after repair on the world map and the counties; extreme values can fail; and 100,000 points take 10 to 40 s. See the sections "What no design can solve" and "What the prototype leaves open".
+**What it did not solve:** without softening, borders cross in the results more often than in the library today, also after repair on the world map and the counties (a later test with softening removes them, at 9 to 23 times the run time of today); extreme values can fail; and 100,000 points take 10 to 40 s. See the sections "What no design can solve" and "What the prototype leaves open".
 
 ## The design in detail
 
@@ -410,7 +410,7 @@ needed**; its own code is BSD but it links FFTW, which is GPL unless licensed se
 | Component scaling? | Yes, all three forms |
 | Landmarks? | Yes. Points spread more evenly than today |
 | As fast as today? | World: yes. States: no, 1.4 to 3 times slower. Counties: 1.5 times slower, or 6 times slower with few crossings |
-| Crossings no worse than today, and repairable? | **Not met in general.** Met for the US states, not for the world map and the counties |
+| Crossings no worse than today, and repairable? | **With a softening that starts wide and shrinks to almost nothing: yes in this small test.** With repair, no crossings were left on the US states and the world map (11 of 11 cases) and on the counties (finest sum). Without softening: only for the US states. The price is run time: 9 to 23 times today. See "Does softening help?" |
 
 ### How a velocity is computed without a grid
 
@@ -604,7 +604,72 @@ halfway between neighboring states showed about as many crossings as the states 
 result) and 8 (world with prescale, 11 in the result). Nearest interpolation is not needed.
 
 **What would be needed to meet the criterion** (not built): a finer sum by default, smaller steps when a crossing appears, a minimum size for
-regions that nearly vanish, and moving small islands as shapes. Whether that is enough for the world map is open.
+regions that nearly vanish, and moving small islands as shapes. Whether that is enough for the world map was open; the next section tests a different remedy.
+
+### Does softening help?
+
+**Yes, if the softening starts wide and then shrinks. A fixed softening does not work.** With repair and an accurate enough sum, the shrinking kind left no crossings on the US states, the
+world map or the US counties, and all these runs reached the area tolerance. It is slow: 9 to 23 times the run time of today.
+
+*Softening* blurs the pull of nearby borders: distances shorter than a chosen length count as about that length. Neighboring points then move more alike.
+All runs below, and the library, stop at the same point (average error below 5 %, largest below 10 %) and use the same error definition.
+Lengths are given as a share of the size of an average region (the square root of its area).
+
+![Greenland and the US states: input, today's grid, without a grid and without softening, and without a grid with shrinking softening](softening.png)
+
+*Red circles are crossings. Greenland has to shrink about 2,200 times. Both methods squeeze it to a thin line; softening removes the crossings, not this squeezing.*
+
+**Best setting against the library.** Shrinking softening, with repair:
+
+| Data | Method | time | median / average / largest error | crossings without repair | with repair |
+|---|---|---|---|---|---|
+| US states | library, grid 256 | 0.29 s | 0.14 / 0.20 / 0.8 % | 0 | 0 |
+| | no softening | 0.6 s, repair 0.9 s | below 0.01 / 0.08 / 3.6 % | 9 | 0, 21 points added |
+| | **softening 1, times 0.8 per step** | 2.7 s, repair 3.6 s | below 0.01 / 0.08 / 3.3 % | **0** | **0**, none added |
+| World, sphere | library, grid 256 | 1.2 s | 1.1 / 3.6 / 978 %, not converged | 0 | not available |
+| | library, grid 512 | 1.3 s | 0.5 / 2.2 / 313 %, not converged | 6 | not available |
+| | no softening | 0.9 s, repair 2.1 s | below 0.01 / 0.06 / 8.3 % | 70 | 77, 273 added |
+| | **softening 1, times 0.8 per step**, full sum | 12 s, repair 13 s | below 0.01 / 0.09 / 9.5 % | **0** | **0**, none added |
+| US counties | library, grid 1024 | 6.4 s | 8.1 / 28 / 4,509 %, not converged | 21 | 0, 107 added |
+| | no softening, finer sum | 32 s, repair 44 s | below 0.01 / below 0.01 / 1.7 % | 232 | 22, 1,012 added |
+| | softening 0.3, times 0.6 per step, finer sum | 53 s, repair 62 s | below 0.01 / below 0.01 / 1.4 % | 61 | 13, 257 added |
+| | **the same, finest sum tried** | 138 s, repair 146 s | below 0.01 / below 0.01 / 1.5 % | 54 | **0**, 176 added |
+
+Errors are those after repair where repair was run. For the counties, crossings were repaired once at the end. Their full sum was not affordable.
+
+**All variants**, crossings without / with repair and the largest error, with the faster approximate sum unless noted:
+
+| Variant | US states | World, sphere | US counties |
+|---|---|---|---|
+| No softening | 9 / 0, 3.6 % | 70 / 77, 8.3 % | 313 / 263, 0.5 % |
+| No softening, full sum, steps down to a tenth | not run | 98 / 11 (1,159 added, 58 s), 7.9 % | not affordable |
+| The same with 3 times the points | not run | 110 / not run, 0.2 %, 254 s | not affordable |
+| Fixed, 0.01 | 2 / 0, 2.4 % | 30 / 22, 33 % | not run |
+| Fixed, 0.05 | 1 / 0, 5.5 % | 5 / 1, **312 %** | 462 / 118, **2,496 %** |
+| Fixed, 0.1 | 3 / 2, 9.4 % | 2 / 9, **1,170 %** | not run |
+| Tied to edge length, 1 times | 4 / 0, 6.2 % | 156 / 305, 24 % | 1,760 / 1,106, **6,606 %** |
+| Tied to the smaller region at the border, 0.1 times | 0 / 0, 6.5 % | 46 / 28, 8.8 % | 295 / 130, 9.6 % |
+| Shrinking: 0.3, times 0.6 per step | 1 / 0, 4.7 % | 12 / 4, 5.4 % | 190 / 90, 4.9 % |
+| Shrinking: 1, times 0.8 per step | 1 / 2, 3.3 % | 1 / 6, 9.4 % | not run |
+
+**What this says**
+
+1. **A fixed softening acts like a grid cell.** Regions smaller than the softening do not reach their area, which is the limitation the grid has. Shrinking it avoids this.
+2. **Settings alone do not remove the crossings.** On the world map, smaller steps, the full sum and three times the points still gave about 100 crossings. In
+   theory an exact flow with infinitely many points and infinitely small steps has none, so they come from the finite computation. But the detail needed for regions like Greenland was
+   not within reach.
+3. **The accuracy of the sum matters for the last few crossings.** With the approximate sum, 6 to 10 crossings remained on the world map after repair;
+   with the full sum, none. The likely reason is that repair creates points very close together, which then get slightly different errors.
+
+**Is it luck?** The setting "1, times 0.8 per step" was run unchanged on 11 cases: population, world GDP, strongly simplified outlines and three sets of random values, on
+the states (finer sum) and the world (full sum). All 11 converged. Six had no crossings without repair, the others 2 to 26; **after repair all 11 had none**. The library, on the same cases,
+had 0 to 50 crossings and converged in 5 of 11. In the strongly simplified world map, about 0.0002 % of the area still overlapped although no borders crossed.
+
+**Is the computation right?** The softened formula for one edge agrees with numerical integration to 12 digits. For a round region, in the plane and on the sphere, the speed agrees
+with a direct integration over the area to 6 digits, for softening 0, 0.02 and 0.1.
+
+**What remains open:** run time; one setting for all data (the counties were run with other start values than the rest); and softening together with landmass motion, landmarks and the velocity options, which was not tested.
+
 
 ## What no design can solve
 
@@ -670,5 +735,5 @@ Read after the design was fixed.
 ## Reproduce
 
 The prototype and all measurements are in `scripts/`: `model.py` (map, reading, flow), `landmass.py`, `view.py`, and one script per table. Run `figs.py` and `rotation_and_plane.py`
-before `figs2.py` and `checks.py`, which read their results. For the follow-up: `fast.py` and `quick.py` (faster flow), `repair.py`, `rubber_sheet.py`, `modulators.py`, and the `*_runs.py` and `landmarks_*.py` scripts. They need
+before `figs2.py` and `checks.py`, which read their results. For the follow-up: `fast.py` and `quick.py` (faster flow), `repair.py`, `rubber_sheet.py`, `modulators.py`, and the `*_runs.py` and `landmarks_*.py` scripts. For the softening test: `softened_field.py`, `softened_flow.py`, `softened_check.py` and the `softening_*.py` scripts. They need
 carto-flow and its bundled data. Times are from a shared machine and vary by up to 50 %.
