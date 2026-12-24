@@ -25,7 +25,8 @@
     "429": "https://github.com/bright-fakl/carto-flow/pull/429",
     "435": "https://github.com/bright-fakl/carto-flow/pull/435",
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440"
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441"
    },
    "pr": "",
    "waits": [],
@@ -49,8 +50,8 @@
    "brief": "The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding)."
   },
   {
-   "id": "T-29",
-   "kind": "task",
+   "id": "D-52",
+   "kind": "question",
    "rank": 2,
    "component": "flow",
    "components": [
@@ -72,7 +73,56 @@
     "429": "https://github.com/bright-fakl/carto-flow/pull/429",
     "435": "https://github.com/bright-fakl/carto-flow/pull/435",
     "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440"
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?",
+   "question": "When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?",
+   "recommendation": "Yes. One rule for all types: projection auto continues in the result's coordinates, and its landmarks are used unless others are given.",
+   "default_if_unanswered": "wait",
+   "expect": "",
+   "reply": "",
+   "on_yes": "PR 440 is changed to do both; PR 441 is checked for landmarks.",
+   "on_no": "A passed result is treated as its table for symbols and tiles; PR 441 is changed to match.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "PR 441 (Voronoi) continues in the coordinates of a passed result when projection is auto. PR 440 (symbols, tiles) treats it as its table, so auto picks a new projection, and its landmarks are not carried over. With different projections the two give different output (US states Voronoi cells: 15 % median difference)."
+  },
+  {
+   "id": "T-29",
+   "kind": "task",
+   "rank": 3,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441"
    },
    "pr": "pr:440",
    "waits": [],
@@ -100,6 +150,60 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step6-pr).\nPR: #440, open (feat/map-model-symbols-tiles into main). Refs #423.\nWhat it does: symbol and tile cartograms accept a result of another cartogram; the tile pre-morph on the sphere no longer converts to lon/lat and back (memory 459 MB instead of 691 MB).\nWhat to check: symbol output identical to main; a flat result passed to a sphere computation is read like any table, without its landmarks. Depends on D-51.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-30",
+   "kind": "task",
+   "rank": 4,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441"
+   },
+   "pr": "pr:441",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 441: map model step 5, Voronoi (after D-52)",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {
+    "ref": "pr:441",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "label": "#441",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-30 merge\": TODO (merge method, what follows, what not to touch)"
   }
  ],
  "approved": [],
@@ -292,7 +396,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "component": "flow",
    "state": "has-pr",
-   "pr": 440,
+   "pr": 441,
    "claim": null,
    "deferred_until": "",
    "age_days": 0
@@ -712,7 +816,9 @@
    "component": "flow",
    "open": [
     "D-51",
-    "T-29"
+    "T-29",
+    "D-52",
+    "T-30"
    ],
    "stale": false
   },
