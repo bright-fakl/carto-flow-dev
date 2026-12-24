@@ -120,29 +120,7 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #416, open (fix/sphere-hole-poles into main). Refs #406, does not close it (see D-34).\nWhat it does: a ring that folds over a pole is closed along the other pole, so it no longer raises \"enclose both poles\". Only states that raised before take the new path.\nWhat to check: the figures in report sphere-hole-poles. All 36 default-option failures of 246 random-weight runs now return. Long runs on coarse grids can still raise.\nChecks: 159 sphere tests, mypy, pre-commit passed. CI was running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [
-  {
-   "id": "D-41",
-   "kind": "question",
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "Map model stage 5: should sphere edges be shortest paths, decided before 3.0.0?",
-   "verdict": "yes",
-   "comment": "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support.",
-   "approved": "2026-12-24T03:07:10Z",
-   "state": "approved",
-   "started_by": "",
-   "action": "An issue draft is shown for confirmation.",
-   "missing": "no action recorded",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -174,6 +152,7 @@
   "D-39",
   "D-4",
   "D-40",
+  "D-41",
   "D-7",
   "D-8",
   "D-9",
