@@ -18,6 +18,6 @@ for row, label in enumerate(["before", "after"]):
         ax.set_title(f"{label}: population {year}")
         ax.set_aspect("equal")
         ax.axis("off")
-fig.suptitle("size_max_value = largest state population of 1900 and 2020, packing layout, default normalization")
+fig.suptitle("reference = largest state population of 1900 and 2020, packing layout")
 fig.tight_layout()
 fig.savefig(dest, dpi=110)
