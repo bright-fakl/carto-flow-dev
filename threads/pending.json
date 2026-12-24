@@ -2,61 +2,9 @@
  "generated": "2026-12-24",
  "items": [
   {
-   "id": "T-26",
-   "kind": "task",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437"
-   },
-   "pr": "pr:435",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 435: map model step 3, the flow on the sphere",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {
-    "ref": "pr:435",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "label": "#435",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step3-pr).\nPR: #435, open (feat/map-model-flow-globe into main). Refs #420, #421, #422.\nWhat it does: the sphere flow runs on shared points with shortest-path edges; sphere_rings.py is removed; repair-crossings works on the sphere.\nLarger errors in some runs were investigated: no defect found (sensitivity and the recompute threshold). One real difference: on world population with small value changes the error is 1.22 to 2.25 % against 0.22 to 0.96 % on main, from the points added along shortest paths. Report section on the causes.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
    "id": "T-28",
    "kind": "task",
-   "rank": 2,
+   "rank": 1,
    "component": "flow",
    "components": [
     "flow",
@@ -124,7 +72,7 @@
    "note": "",
    "acted_what": "",
    "stale": false,
-   "age_hours": 2,
+   "age_hours": 3,
    "link": {
     "ref": "pr:436",
     "url": "https://github.com/bright-fakl/carto-flow/pull/436",
@@ -197,6 +145,7 @@
   "T-23",
   "T-24",
   "T-25",
+  "T-26",
   "T-3",
   "T-4",
   "T-5",
@@ -214,6 +163,7 @@
   "T-21": "PR 415 merged",
   "T-22": "PR 416 merged",
   "T-23": "PR 427 merged",
+  "T-26": "PR 435 merged",
   "T-24": "PR 428 merged",
   "T-15": "PR 405 merged",
   "T-6": "PR 393 merged",
@@ -246,7 +196,7 @@
    "kind": "untracked",
    "suggested_thread": "",
    "fix": "python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason \"not planned\" --yes)",
-   "text": "issue #90 has been in no thread for 77 days"
+   "text": "issue #90 has been in no thread for 78 days"
   }
  ],
  "issues": [
@@ -282,7 +232,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "component": "flow",
    "state": "in-progress",
-   "pr": null,
+   "pr": 437,
    "claim": {
     "state": "in-progress",
     "by": "reviewer",
@@ -304,7 +254,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "component": "flow",
    "state": "in-progress",
-   "pr": 435,
+   "pr": null,
    "claim": {
     "state": "in-progress",
     "by": "map model step 1 agent",
@@ -364,6 +314,23 @@
    "age_days": 0
   },
   {
+   "number": 432,
+   "title": "Sphere flow cartograms: GeoDataFrame outputs of separate runs have different vertices, and keyframe animation pairs them by index without an error",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/432",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
+   "state": "has-pr",
+   "pr": 437,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 113,
    "title": "Expand benchmarks and performance pages to the other cartograms",
    "labels": [],
@@ -406,7 +373,7 @@
    "pr": null,
    "claim": null,
    "deferred_until": "",
-   "age_days": 2
+   "age_days": 3
   },
   {
    "number": 389,
@@ -579,23 +546,6 @@
    "age_days": 0
   },
   {
-   "number": 432,
-   "title": "Sphere flow cartograms: GeoDataFrame outputs of separate runs have different vertices, and keyframe animation pairs them by index without an error",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/432",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "tracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
    "number": 433,
    "title": "Symbol cartogram: `size_max_value` does not give a common size scale across cartograms",
    "labels": [
@@ -659,7 +609,7 @@
    "pr": null,
    "claim": null,
    "deferred_until": "",
-   "age_days": 77
+   "age_days": 78
   },
   {
    "number": 313,
@@ -777,7 +727,6 @@
    ],
    "component": "flow",
    "open": [
-    "T-26",
     "T-28"
    ],
    "stale": false
