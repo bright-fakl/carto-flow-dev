@@ -50,13 +50,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If yes: The plan is followed.
 - If no: The map becomes public API.
 
-### D-45: Add marked points on sphere input edges longer than 1 degree?
+### D-45: Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
 - Recommendation: Yes: input points are never removed.
 - If unanswered: Do nothing until the reviewer answers.
 - If yes: The plan is followed.
 - If no: No points are added on reading; long edges follow the shortest path.
-- Brief (start; full text on the thread page): None are needed in the bundled world or US states data. Crossing repair also adds marked points, in every state.
+- Brief (start; full text on the thread page): None are needed in the bundled world or US states data. Crossing repair also adds marked points, in every state. Longitude/latitude input computed in a projection: reading keeps adding a point every 25 km, as today (Africa 2756 to about 8400), now marked. Without them Africa by GDP has 7 crossings.
 
 ### D-46: Exports without extra drawing points, with an option to add them?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
@@ -64,6 +64,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If unanswered: Do nothing until the reviewer answers.
 - If yes: The plan is followed.
 - If no: Exports keep added drawing points by default.
+- Brief (start; full text on the thread page): Measured with shortest-path edges: area difference of exports against the computed map, median 0.01 to 0.02 %, largest 2.3 % (world GDP) and 13 % (outlines simplified to 3 degrees); two tiny regions export as invalid po...
 
 ### D-47: Drop loading of saved workflows (pickle) from 2.x in 3.0.0?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)

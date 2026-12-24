@@ -71,7 +71,7 @@ asked = 2026-12-23
 
 [[pending]]
 id = "D-45"
-question = "Add marked points on sphere input edges longer than 1 degree?"
+question = "Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?"
 short = "Yes: input points are never removed."
 recommendation = "Yes."
 on_yes = "The plan is followed."
@@ -79,6 +79,7 @@ on_no = "No points are added on reading; long edges follow the shortest path."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
 None are needed in the bundled world or US states data. Crossing repair also adds marked points, in every state.
+Longitude/latitude input computed in a projection: reading keeps adding a point every 25 km, as today (Africa 2756 to about 8400), now marked. Without them Africa by GDP has 7 crossings.
 '''
 default = "Do nothing until the reviewer answers."
 asked = 2026-12-23
@@ -87,12 +88,12 @@ asked = 2026-12-23
 id = "D-46"
 question = "Exports without extra drawing points, with an option to add them?"
 short = "Yes: exports keep the points of the map."
-recommendation = "Yes."
+recommendation = "Yes, with an option to add points by a distance tolerance and a warning when a region differs by more than 1 %."
 on_yes = "The plan is followed."
 on_no = "Exports keep added drawing points by default."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
-
+Measured with shortest-path edges: area difference of exports against the computed map, median 0.01 to 0.02 %, largest 2.3 % (world GDP) and 13 % (outlines simplified to 3 degrees); two tiny regions export as invalid polygons (also with 25 km points); overlaps practically none. Adding points only where a line is off by more than 1 km gives at most 1.1 %.
 '''
 default = "Do nothing until the reviewer answers."
 asked = 2026-12-23

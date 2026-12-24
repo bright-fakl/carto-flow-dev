@@ -212,8 +212,8 @@
    "recommended_only": false,
    "thread": "map-model",
    "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Add marked points on sphere input edges longer than 1 degree?",
-   "question": "Add marked points on sphere input edges longer than 1 degree?",
+   "title": "Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?",
+   "question": "Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?",
    "recommendation": "Yes.",
    "default_if_unanswered": "Do nothing until the reviewer answers.",
    "expect": "",
@@ -226,7 +226,7 @@
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).\nNone are needed in the bundled world or US states data. Crossing repair also adds marked points, in every state."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).\nNone are needed in the bundled world or US states data. Crossing repair also adds marked points, in every state.\nLongitude/latitude input computed in a projection: reading keeps adding a point every 25 km, as today (Africa 2756 to about 8400), now marked. Without them Africa by GDP has 7 crossings."
   },
   {
    "id": "D-46",
@@ -256,7 +256,7 @@
    "thread_title": "Map model: one representation for plane and sphere",
    "title": "Exports without extra drawing points, with an option to add them?",
    "question": "Exports without extra drawing points, with an option to add them?",
-   "recommendation": "Yes.",
+   "recommendation": "Yes, with an option to add points by a distance tolerance and a warning when a region differs by more than 1 %.",
    "default_if_unanswered": "Do nothing until the reviewer answers.",
    "expect": "",
    "reply": "",
@@ -268,7 +268,7 @@
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan)."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).\nMeasured with shortest-path edges: area difference of exports against the computed map, median 0.01 to 0.02 %, largest 2.3 % (world GDP) and 13 % (outlines simplified to 3 degrees); two tiny regions export as invalid polygons (also with 25 km points); overlaps practically none. Adding points only where a line is off by more than 1 km gives at most 1.1 %."
   },
   {
    "id": "D-47",
