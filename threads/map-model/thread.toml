@@ -139,12 +139,12 @@ reply = "merge"
 ref = "pr:428"
 asked = 2026-12-24
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-24 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step1-pr).
+PR: #428, open (feat/map-model-step-1 into main). Refs #420, #421; closes #426.
+What it does: a new internal package for the map (about 860 lines), not used by public functions yet; rings under about 500 m2 get their real area.
+What to check: two choices. Points used only by a cut (Antarctica's pole line) are not kept; the map merges points only within about 6 micrometres. US states output is identical; world errors differ by about 1e-11.
+Depends on: D-48 (where to_plane switches). PR 427 merges cleanly with it.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [cold]
