@@ -112,3 +112,20 @@ for row, before, (name, load, column, crs, _) in zip(axes, base, DATA, strict=Tr
     panel(row[1], before, crs, "premorph=True, base", frame)
     panel(row[2], premorphed(frame, column), crs, "premorph=True, this branch", frame)
 save(fig, "premorph.png")
+
+# the landmarks of a flow result, passed on
+import shapely
+
+cities = {"Los Angeles": (-118.2, 34.1), "Seattle": (-122.3, 47.6), "Denver": (-105.0, 39.7),
+          "Houston": (-95.4, 29.8), "Chicago": (-87.6, 41.9), "Miami": (-80.2, 25.8), "Boston": (-71.1, 42.4)}
+cities = gpd.GeoDataFrame(geometry=shapely.points(list(cities.values())), crs="EPSG:4326")
+frame = states()
+flow = create_flow_cartogram(frame, "Population", options=FLOW, landmarks={"cities": cities})
+result = create_voronoi_cartogram(flow, weights="Population", options=OPTIONS)
+fig, axes = grid(1, 3, 3.0)
+panels = (("input", frame, cities), ("flow result", flow.to_geodataframe(), flow.landmarks["cities"]),
+          ("Voronoi(flow)", result.to_geodataframe(), result.landmarks["cities"]))
+for ax, (title, shapes, points) in zip(axes[0], panels, strict=True):
+    panel(ax, shapes, "ESRI:102003", title, None if title == "input" else frame)
+    points.to_crs("ESRI:102003").plot(ax=ax, color="white", edgecolor="black", markersize=30, zorder=5)
+save(fig, "landmarks.png")

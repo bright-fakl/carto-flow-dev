@@ -18,7 +18,8 @@ inputs: bundled US states and world countries
 ## Short answer
 
 - `create_voronoi_cartogram(result, ...)` works. With `projection="auto"` it continues in the coordinates of the
-  result; with any other value the result is exactly its `to_geodataframe()`.
+  result; with any other value the regions are exactly its `to_geodataframe()`.
+- The landmarks of the result are placed in the cells unless `landmarks=` is given.
 - GeoDataFrame input gives the same cells as before. The exception is `premorph=True` on the sphere, where the
   differences are no larger than the method's sensitivity to tiny changes of the input (world).
 
@@ -26,6 +27,17 @@ inputs: bundled US states and world countries
 flow = create_flow_cartogram(states, "Population")
 cells = create_voronoi_cartogram(flow, weights="Population")
 ```
+
+## Landmarks of a result
+
+Without `landmarks=`, `Voronoi(result)` takes `result.landmarks`, the positions the result left them at, and places
+them in the cells. This holds for any `projection`, also for a plane result computed on the sphere. `landmarks={}`
+takes none. Sets of lines, which the Voronoi cartogram cannot place, are left out with a warning.
+
+![Landmarks](landmarks.png)
+
+Tested with point and polygon landmarks on plane, projected and sphere flow results: the positions equal those from the
+exported polygons with `landmarks=result.landmarks`, and differ from those of the original landmarks.
 
 ## A flow result in the plane
 
