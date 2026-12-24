@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #447: size_max_value gives a common symbol size scale</title>
+<title>PR #447: size_reference replaces size_normalization and size_max_value</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #447: size_max_value gives a common symbol size scale</h1>
+<h1>PR #447: size_reference replaces size_normalization and size_max_value</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -86,42 +86,50 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-24 12:00</dd>
 <dt>Before</dt><dd>main @ f8bf078</dd>
-<dt>After</dt><dd>fix/size-max-value-scale @ 1b7d933</dd>
+<dt>After</dt><dd>fix/size-max-value-scale @ cc80245</dd>
 <dt>Inputs</dt><dd>contiguous US states (bundled, EPSG:5070) with state population of 1900 and 2020; world (bundled) on the sphere; sample cities as point input.</dd>
 </dl>
-<p class="desc">size_max_value was canceled by the size normalization, so two datasets got the same scale. With it, a symbol of that value now has the area of the mean region, with both normalization modes.</p>
+<p class="desc">One option names the value whose symbol fills a cell (&quot;max&quot;, &quot;mean&quot; or a number). A number sets a size scale that two datasets share; size_max_value was canceled by the scaling to the data.</p>
 <h2>Call</h2>
 <pre><code>largest = max(gdf[&quot;p1900&quot;].max(), gdf[&quot;p2020&quot;].max())
-a = create_symbol_cartogram(gdf, &quot;p1900&quot;, size_max_value=largest)
-b = create_symbol_cartogram(gdf, &quot;p2020&quot;, size_max_value=largest)</code></pre>
+a = create_symbol_cartogram(gdf, &quot;p1900&quot;, size_reference=largest)
+b = create_symbol_cartogram(gdf, &quot;p2020&quot;, size_reference=largest)</code></pre>
+<h2>The option</h2>
+<table>
+<tr><th>before</th><th>now</th><th>output</th></tr>
+<tr><td><code>size_normalization=&quot;total&quot;</code></td><td><code>size_reference=&quot;mean&quot;</code></td><td>identical</td></tr>
+<tr><td><code>size_normalization=&quot;max&quot;</code></td><td><code>size_reference=&quot;max&quot;</code></td><td>identical</td></tr>
+<tr><td><code>size_max_value=v</code></td><td><code>size_reference=v</code></td><td>a symbol of <code>v</code> fills a cell; on main <code>v</code> only limited the values</td></tr>
+<tr><td>neither</td><td>neither</td><td>identical: the default of the layout</td></tr>
+</table>
+<p>A cell is a region of mean area, or a tile. <code>size_clip</code> applies only with a number.</p>
 <h2>Tiles layout</h2>
-<p>Before, the largest symbol of 1900 and of 2020 both fill a tile. After, they share one scale.</p>
+<p><code>size_max_value=largest</code> before, <code>size_reference=largest</code> after. Before, the largest symbol of 1900 and of 2020 both fill a tile. After, the two maps share one scale.</p>
 <div class="figure">
 <img src="before_after_tiles.png" alt="tiles layout before and after">
 <p class="caption">tiles layout before and after</p>
 </div>
 <h2>Packing layout</h2>
-<p>Before, both maps cover the whole area (<code>&quot;total&quot;</code> normalization). After, 2020 covers 17 % and 1900 4 %. The packing layout draws small symbols toward the middle, as it does with <code>size_normalization=&quot;max&quot;</code>.</p>
+<p>Before, both maps cover the whole area (the values were rescaled to it). After, 2020 covers 17 % and 1900 4 %. The packing layout draws small symbols toward the middle, as it does with <code>&quot;max&quot;</code>.</p>
 <div class="figure">
 <img src="before_after.png" alt="packing layout before and after">
 <p class="caption">packing layout before and after</p>
 </div>
 <h2>Measured</h2>
-<p>Largest radius for some values over that for four times the values, both with the same <code>size_max_value</code>:</p>
+<p>Equivalent calls give bit-identical symbols: 42 cases for <code>&quot;max&quot;</code>, <code>&quot;mean&quot;</code> and the default (against main), 12 cases for a number (against the branch before the merge of the two options). Cases: packing, centroid, tiles and flow density on US states, <code>tile_count</code> with both expansions, world on the sphere, city points, uniform sizes, the two presets.</p>
+<p>Largest radius for some values over that for four times the values, both with the same number:</p>
 <table>
-<tr><th>input</th><th>layouts, normalization</th><th>before</th><th>after</th></tr>
-<tr><td>US states</td><td>packing, centroid, tiles; total and max</td><td>1.0</td><td>0.5</td></tr>
-<tr><td>world, sphere</td><td>packing, centroid, tiles; total and max</td><td>1.0</td><td>0.5</td></tr>
+<tr><th>input</th><th>layouts</th><th>main (<code>size_max_value</code>)</th><th>after</th></tr>
+<tr><td>US states</td><td>packing, centroid, tiles</td><td>1.0</td><td>0.5</td></tr>
+<tr><td>world, sphere</td><td>packing, centroid, tiles</td><td>1.0</td><td>0.5</td></tr>
 <tr><td>cities, point input, sphere</td><td>packing, centroid</td><td>1.0</td><td>0.5</td></tr>
 </table>
-<p>Largest radius for 2020 after the change (packing), km: plane 227.75, after a flow pre-morph 227.73, Web Mercator input 227.75, Texas without a value 227.75.</p>
-<h2>What differs between maps</h2>
-<p>The anchor area comes from the input: other geometries (or a projection with other areas), another total of <code>tile_count</code> (and, with <code>tile_count</code>, rows without a value), or point input with another boundary or number of points.</p>
-<h2>Open choice</h2>
-<p>With <code>size_max_value</code>, <code>&quot;total&quot;</code> behaves as <code>&quot;max&quot;</code>: a symbol of <code>size_max_value</code> has the mean region area. A dataset far below that value therefore covers little of the map. A different anchor area would change one line.</p>
+<p>Largest radius for 2020 with the number (packing), km: plane 227.75, after a flow pre-morph 227.73, Web Mercator input 227.75, Texas without a value 227.75.</p>
+<h2>What differs between maps with the same number</h2>
+<p>The area of a cell comes from the input: other geometries (or a projection with other areas), another total of <code>tile_count</code> (and, with <code>tile_count</code>, rows without a value), or point input with another boundary or number of points.</p>
 <h2>Not measured</h2>
-<p>Layouts given as custom classes; presets other than the defaults.</p>
-<p>Scripts: <code>figure.py</code> and <code>figure_tiles.py</code> (run with the source tree of each side on <code>PYTHONPATH</code>), <code>plot.py</code>, <code>checks.py</code>.</p>
+<p>Layouts given as custom classes. The gallery examples and notebooks were renamed, not re-run.</p>
+<p>Scripts: <code>figure.py</code> and <code>figure_tiles.py</code> (<code>before</code> with the main source tree on <code>PYTHONPATH</code>, <code>after</code> with the branch), <code>plot.py</code>, <code>checks.py</code>.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
