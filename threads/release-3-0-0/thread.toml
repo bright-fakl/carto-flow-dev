@@ -483,10 +483,9 @@ reply = "merge"
 ref = "pr:448"
 asked = 2026-12-24
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-33 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (animation-landmarks-outline).
+PR: #448, open. Closes #431 and #434.
+What it does: animations draw landmarks (on by default) and coordinates (on request) and follow the style's outline.
+What to check: Voronoi landmarks cost about 6.5 s per iteration (9 points, 9 states); the Voronoi edge style counts as set only if it differs from the built-in styles.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
