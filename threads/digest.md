@@ -14,7 +14,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #449 has an open PR (#448) but is in no thread. Fix: `python3 scripts/issues.py --track 449 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (2)
+## Approved, waiting for action (1)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
@@ -23,12 +23,6 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): PR 440 is changed to do both; PR 441 is checked for landmarks.
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator (subagents)
-
-### D-56 (approved, yes under 1 h ago): 433: when size_max_value is given, anchor symbol sizes on it for both total and max normalization?
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
-- Action to take (recorded when approved): Kept as implemented.
-- Missing: no action recorded
-- Reviewer comment: follow the recommendation, said in chat
 
 ## Waiting for you (5)
 
