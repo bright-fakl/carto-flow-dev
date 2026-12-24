@@ -493,6 +493,7 @@ PR: #448, open. Closes #431 and #434.
 What it does: animations draw landmarks (on by default) and coordinates (on request) and follow the style's outline.
 What to check: Voronoi landmarks cost about 6.5 s per iteration (9 points, 9 states); the Voronoi edge style counts as set only if it differs from the built-in styles.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
+Not done yet: speeding up the Voronoi landmark placement (subagent stopped at the weekly usage limit, resets 2026-12-26).
 '''
 
 [[pending]]
