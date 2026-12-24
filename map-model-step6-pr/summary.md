@@ -50,6 +50,8 @@ World countries on the sphere: the result uses the shortest paths between its po
 
 ## Tile pre-morph on the sphere
 
+**Correction.** The tile layout on the sphere calls the pre-morph without `sphere=True` (a bug on main from [#386](https://github.com/bright-fakl/carto-flow/pull/386)), so it runs a flat flow cartogram and never reaches the sphere branch changed here. The pre-morph statements below are about `morph_pieces(..., sphere=True)` called directly; what users get is unchanged. [PR 446](https://github.com/bright-fakl/carto-flow/pull/446) fixes the call.
+
 ![input and tiles with pre_morph](tiles_premorph.png)
 
 | Compared with main | Result |
@@ -65,7 +67,7 @@ The world pre-morph stops short of its targets (mean error 33 %) on main and wit
 
 ## Sphere calculations in the equal-area plane
 
-This pull request removes the conversion in the pre-morph only. The layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in the cylindrical equal-area plane. A separate draft pull request shows what moving these to the sphere changes.
+This pull request removes the conversion in the pre-morph only. The layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in the cylindrical equal-area plane. [PR 446](https://github.com/bright-fakl/carto-flow/pull/446) shows what moving these to the sphere changes ([report](../sphere-symbols-without-plane-pr/)).
 
 ## Verified, and not
 
