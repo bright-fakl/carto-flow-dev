@@ -79,7 +79,7 @@ def _input_panel(regions, landmarks, coords, path, style=None):
             else:
                 frame.boundary.plot(ax=ax, color="#d98200", linewidth=1.2)
         ax.set_aspect("equal")
-        ax.set_title("Input")
+        ax.set_title(path.stem.replace("_", " "))
         _save(figure, path)
     plt.close(figure)
 
@@ -145,6 +145,22 @@ def render(out):
         _save(axes.figure, out / f"voronoistatic_{name}.png")
         plt.close(axes.figure)
     _input_panel(states, voronoi_sets, None, out / "voronoi_input.png")
+    _placement(states, out)
+
+
+def _placement(states, out):
+    """Landmarks placed into the final cells, for many points spread over the map."""
+    x0, y0, x1, y1 = states.total_bounds
+    xy = np.random.default_rng(0).uniform((x0, y0), (x1, y1), (900, 2))
+    points = gpd.GeoDataFrame(geometry=[Point(p) for p in xy], crs=states.crs)
+    points = points[points.within(states.union_all())]
+    options = VoronoiOptions(n_iter=15, show_progress=False)
+    result = create_voronoi_cartogram(states, weights="Population", landmarks={"points": points}, options=options)
+    placed = result.landmarks["points"]
+    np.save(out / "placed.npy", np.column_stack([placed.geometry.x, placed.geometry.y]))
+    _input_panel(states, {"points": points}, None, out / "placement_input.png")
+    cells = gpd.GeoDataFrame(geometry=list(result.cells), crs=states.crs)
+    _input_panel(cells, {"points": placed}, None, out / "placement.png")
 
 
 def _labeled(path, label):
@@ -204,6 +220,12 @@ def compose(before, after):
             for name in ("default", "custom")
         ]
     ).save(here / "voronoi.png")
+    moved = np.hypot(*(np.load(after / "placed.npy") - np.load(before / "placed.npy")).T)
+    print(f"{len(moved)} points, {(moved > 1).sum()} moved by more than 1 m, largest move {moved.max():.0f} m")
+    _grid(
+        [[(after / "placement_input.png", "input"), (before / "placement.png", "cells and landmarks, before"),
+          (after / "placement.png", "cells and landmarks, after")]]
+    ).save(here / "placement.png")
 
 
 if __name__ == "__main__":
