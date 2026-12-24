@@ -239,21 +239,6 @@ Corner-box gaps measured: none lost on Natural Earth 1:110m, US states and regul
 default = "wait"
 asked = 2026-12-24
 
-[[pending]]
-id = "T-35"
-task = "Review and merge PR 450: compaction without overlaps on the sphere (after PR 442)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:450"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compaction-sphere-obstacles-pr).
-PR: #450, open, stacked on #442 (base branch feat/map-model-step7-compaction). D-53.
-What it does: each landmass is compacted with the nearby coasts as fixed obstacles; no overlaps between countries in the tests, run time 34 s (31 s on 442).
-What to check: not a strict guarantee; the result depends on the order; small uncompacted islands hold back the landmass next to them.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
@@ -504,3 +489,14 @@ state = "done"
 acted = "2026-12-24T23:00:18Z"
 acted_by = "agent"
 acted_what = "squash-merged PR 442 after 9 CI jobs passed"
+
+[[approvals]]
+id = "T-35"
+approved = "2026-12-24T23:30:01Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 450: compaction without overlaps on the sphere (after PR 442)"
+action = "Review and merge PR 450: compaction without overlaps on the sphere (after PR 442)"
+comment = "merge PR 450, said in chat"
+pr = "pr:450"
+state = "approved"
