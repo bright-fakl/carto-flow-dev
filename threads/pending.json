@@ -44,51 +44,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan)."
   },
   {
-   "id": "D-45",
-   "kind": "question",
-   "rank": 2,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?",
-   "question": "Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?",
-   "recommendation": "Yes.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "The plan is followed.",
-   "on_no": "No points are added on reading; long edges follow the shortest path.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).\nNone are needed in the bundled world or US states data. Crossing repair also adds marked points, in every state.\nLongitude/latitude input computed in a projection: reading keeps adding a point every 25 km, as today (Africa 2756 to about 8400), now marked. Without them Africa by GDP has 7 crossings."
-  },
-  {
    "id": "D-46",
    "kind": "question",
-   "rank": 3,
+   "rank": 2,
    "component": "flow",
    "components": [
     "flow",
@@ -130,7 +88,7 @@
   {
    "id": "D-47",
    "kind": "question",
-   "rank": 4,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -191,6 +149,27 @@
    "age_hours": 0,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "D-45",
+   "kind": "question",
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-24T07:00:26Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "The plan is followed.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
   }
  ],
  "acted": [
@@ -773,7 +752,6 @@
    "component": "flow",
    "open": [
     "D-44",
-    "D-45",
     "D-46",
     "D-47"
    ],

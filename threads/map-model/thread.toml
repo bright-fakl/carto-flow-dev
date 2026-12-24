@@ -56,6 +56,21 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (p
 Doing 419 first would build a state and file format that 420 replaces; 421 done separately would change sphere results twice. Steps 1 to 4 are sequential, 5 to 7 can run in parallel.
 '''
 
+[[decisions]]
+date = 2026-12-24
+id = "D-45"
+status = "decided"
+by = "reviewer"
+text = "The plan is followed."
+reason = "no comment given"
+question = "Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?"
+recommendation = "Yes."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
+None are needed in the bundled world or US states data. Crossing repair also adds marked points, in every state.
+Longitude/latitude input computed in a projection: reading keeps adding a point every 25 km, as today (Africa 2756 to about 8400), now marked. Without them Africa by GDP has 7 crossings.
+'''
+
 [[pending]]
 id = "D-44"
 question = "Keep the map internal in 3.0.0, with results accepted directly by the next function?"
@@ -66,21 +81,6 @@ on_no = "The map becomes public API."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
 
-'''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-23
-
-[[pending]]
-id = "D-45"
-question = "Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?"
-short = "Yes: input points are never removed."
-recommendation = "Yes."
-on_yes = "The plan is followed."
-on_no = "No points are added on reading; long edges follow the shortest path."
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
-None are needed in the bundled world or US states data. Crossing repair also adds marked points, in every state.
-Longitude/latitude input computed in a projection: reading keeps adding a point every 25 km, as today (Africa 2756 to about 8400), now marked. Without them Africa by GDP has 7 crossings.
 '''
 default = "Do nothing until the reviewer answers."
 asked = 2026-12-23
@@ -155,3 +155,12 @@ state = "done"
 acted = "2026-12-24T06:57:12Z"
 acted_by = "agent"
 acted_what = "the map model plan (eight steps, step 8 removes leftovers) is followed; issues 419 to 424 stay as acceptance lists"
+
+[[approvals]]
+id = "D-45"
+approved = "2026-12-24T07:00:26Z"
+verdict = "yes"
+by = "reviewer"
+title = "Add marked points on reading: sphere edges over 1 degree, and every 25 km for lon/lat input computed in a projection?"
+action = "The plan is followed."
+state = "approved"
