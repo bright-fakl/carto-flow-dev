@@ -1,6 +1,107 @@
 {
  "generated": "2026-12-24",
- "items": [],
+ "items": [
+  {
+   "id": "D-51",
+   "kind": "question",
+   "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?",
+   "question": "Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?",
+   "recommendation": "Yes, as decided for compaction (D-43). Moving the calculations to the sphere would change results.",
+   "default_if_unanswered": "wait",
+   "expect": "",
+   "reply": "",
+   "on_yes": "PR 440 stays as it is; step 8 keeps what these layouts need.",
+   "on_no": "A separate PR moves areas, neighbors, land cover and outline samples to the sphere, with figures.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding)."
+  },
+  {
+   "id": "T-29",
+   "kind": "task",
+   "rank": 2,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440"
+   },
+   "pr": "pr:440",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 440: map model step 6, symbol and tile cartograms",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {
+    "ref": "pr:440",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "label": "#440",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-29 merge\": TODO (merge method, what follows, what not to touch)"
+  }
+ ],
  "approved": [],
  "acted": [
   "D-1",
@@ -180,6 +281,23 @@
    "age_days": 7
   },
   {
+   "number": 423,
+   "title": "Map model: Voronoi, symbol and tile cartograms accept the state",
+   "labels": [
+    "enhancement"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/423",
+   "thread": "map-model",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "component": "flow",
+   "state": "has-pr",
+   "pr": 440,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 113,
    "title": "Expand benchmarks and performance pages to the other cartograms",
    "labels": [],
@@ -334,23 +452,6 @@
    ],
    "created": "2026-12-24",
    "url": "https://github.com/bright-fakl/carto-flow/issues/422",
-   "thread": "map-model",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "component": "flow",
-   "state": "tracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 423,
-   "title": "Map model: Voronoi, symbol and tile cartograms accept the state",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/423",
    "thread": "map-model",
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "component": "flow",
@@ -601,15 +702,18 @@
   {
    "slug": "map-model",
    "title": "Map model: one representation for plane and sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "sphere",
     "compaction"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "D-51",
+    "T-29"
+   ],
    "stale": false
   },
   {

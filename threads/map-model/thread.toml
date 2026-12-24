@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 440
+parent = "issue:423"
+note = "map model step 6: symbol and tile cartograms"
+
+[[items]]
 pr = 437
 parent = "issue:419"
 note = "map model step 4: results, animation and files; depends on PR 435"
@@ -157,6 +162,35 @@ question = "Map model: keep points apart where the flow squeezes borders to noth
 recommendation = "Yes. Only world runs with component_scaling flow and a ladder from grid 64 differ; they are poor on both versions."
 brief = '''
 The current library rounds points that the flow squeezes together into one, which changes which edges count as coast. The map model keeps them apart. Almost all results are equal to rounding. Exception: world, component_scaling flow, grids from 64: mean error 7.8 % instead of 1.6 % for population, 31 % instead of 30 % for GDP (largest 1766 % instead of 763 %). Ladders from 96 and 128 agree. Report map-model-step2-pr.
+'''
+
+[[pending]]
+id = "D-51"
+question = "Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?"
+short = "Yes: keep it as a calculation step."
+recommendation = "Yes, as decided for compaction (D-43). Moving the calculations to the sphere would change results."
+on_yes = "PR 440 stays as it is; step 8 keeps what these layouts need."
+on_no = "A separate PR moves areas, neighbors, land cover and outline samples to the sphere, with figures."
+brief = '''
+The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding).
+'''
+default = "wait"
+asked = 2026-12-24
+
+[[pending]]
+id = "T-29"
+task = "Review and merge PR 440: map model step 6, symbol and tile cartograms"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:440"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-29 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [cold]
