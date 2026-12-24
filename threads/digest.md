@@ -30,7 +30,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-25: Review and merge PR 429: map model step 2, the flow in the plane
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#429](https://github.com/bright-fakl/carto-flow/pull/429)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #429, open (feat/map-model-flow-plane into main). Refs #420. What it does: the flow in the plane, its repair modes and landmass scaling work on the internal map; no public API change.
 
 ## Reports that may need closing (2)
 

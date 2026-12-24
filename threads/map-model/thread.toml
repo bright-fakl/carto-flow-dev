@@ -157,12 +157,12 @@ reply = "merge"
 ref = "pr:429"
 asked = 2026-12-24
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-25 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step2-pr).
+PR: #429, open (feat/map-model-flow-plane into main). Refs #420.
+What it does: the flow in the plane, its repair modes and landmass scaling work on the internal map; no public API change.
+What to check: results equal main to rounding except D-49. Counties 1.5 s instead of 1.9 s; repair modes use about 10 MB more memory. Landmarks and coordinates stay separate point arrays, unlike the plan's step 2 row.
+Depends on: D-49.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [cold]
