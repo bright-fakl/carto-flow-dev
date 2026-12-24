@@ -83,7 +83,7 @@
 <dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span><br><a href="../map-model-step3-pr/index.html">&quot;Map model, step 3: the flow cartogram on the globe runs on the map&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/437">https://github.com/bright-fakl/carto-flow/pull/437</a></dd>
 <dt>Branch</dt><dd>feat/map-model-results</dd>
-<dt>Base</dt><dd>feat/map-model-flow-globe</dd>
+<dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-24</dd>
 <dt>Before</dt><dd>sphere results are polygons, read again by the next step and by animations</dd>
 <dt>After</dt><dd>results keep points and borders; polygons are built when asked for</dd>
@@ -91,7 +91,7 @@
 </dl>
 <p class="desc">States hold the rings once and the positions of the points; sphere animations blend states; exports add no points by default</p>
 <h2>Short answer</h2>
-<ul><li>Results, history, workflow, animation and save hold the map. Depends on the step 3 pull request.</li><li><code>animate_workflow</code> on the sphere works (issue 410), and animations of separate sphere runs move each point to itself (issue 432). Save, load, continue gives exactly the same points as continuing without saving.</li><li>Sphere exports have the points of the computation: 14,220 instead of 47,718 for the world countries. <code>line_tolerance=</code> adds points; a warning names regions whose exported area differs by more than 1 %.</li><li>Two costs against the base: sphere workflow pickles are 14 % larger, and the sphere history animation takes 20 to 30 % longer per frame.</li></ul>
+<ul><li>Results, history, workflow, animation and save hold the map. Builds on step 3, which is merged.</li><li><code>animate_workflow</code> on the sphere works (issue 410), and animations of separate sphere runs move each point to itself (issue 432). Save, load, continue gives exactly the same points as continuing without saving.</li><li>Sphere exports have the points of the computation: 14,220 instead of 47,718 for the world countries. <code>line_tolerance=</code> adds points; a warning names regions whose exported area differs by more than 1 %.</li><li>Two costs against the base: sphere workflow pickles are 14 % larger, and the sphere history animation takes 20 to 30 % longer per frame.</li></ul>
 <h2>Results</h2>
 <p>Two morphs of a sphere workflow, <code>to_geodataframe</code> drawn in Equal Earth, input outline in gray. The first morph is the same as on the base. The second continues from the state instead of from polygons read again; its errors agree to two digits, and points differ by 0.1 km in the median, 150 km at the 99th percentile and 1,800 km at most. Plane results differ from the base by rounding only.</p>
 <div class="figure">
