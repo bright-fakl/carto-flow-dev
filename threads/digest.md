@@ -44,7 +44,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If unanswered: wait
 - If yes: Option A is added to PR 442.
 - If no: The overlap between landmasses stays a known limit.
-- Brief (start; full text on the thread page): On the sphere each landmass is compacted on its own, so two can overlap (US mainland over Vancouver Island). Flat maps do not have this. Option A: shift the smaller landmass until free (about 80 lines; moves up to 120 k...
+- Brief (start; full text on the thread page): On the sphere each landmass is compacted on its own, so two can overlap (US mainland over Vancouver Island). Flat maps do not have this. Option A: shift the smaller landmass until free (about 80 lines; moves up to 120 k... Wait: a third option is being tried (C: check for and avoid overlaps during compaction).
 
 ### T-29: Review and merge PR 440: map model step 6, symbol and tile cartograms
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#440](https://github.com/bright-fakl/carto-flow/pull/440)
