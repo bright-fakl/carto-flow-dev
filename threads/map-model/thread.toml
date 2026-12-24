@@ -185,12 +185,11 @@ reply = "merge"
 ref = "pr:440"
 asked = 2026-12-24
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-29 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step6-pr).
+PR: #440, open (feat/map-model-symbols-tiles into main). Refs #423.
+What it does: symbol and tile cartograms accept a result of another cartogram; the tile pre-morph on the sphere no longer converts to lon/lat and back (memory 459 MB instead of 691 MB).
+What to check: symbol output identical to main; a flat result passed to a sphere computation is read like any table, without its landmarks. Depends on D-51.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [cold]

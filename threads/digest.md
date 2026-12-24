@@ -30,7 +30,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-29: Review and merge PR 440: map model step 6, symbol and tile cartograms
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#440](https://github.com/bright-fakl/carto-flow/pull/440)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #440, open (feat/map-model-symbols-tiles into main). Refs #423. What it does: symbol and tile cartograms accept a result of another cartogram; the tile pre-morph on the sphere no longer converts to lon/lat and back (memory 459 MB instead of 691 MB).
 
 ## Reports that may need closing (2)
 
