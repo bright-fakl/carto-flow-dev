@@ -14,7 +14,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (3)
+## Approved, waiting for action (2)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
@@ -23,12 +23,6 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Action to take (recorded when approved): PR 440 is changed to do both; PR 441 is checked for landmarks.
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator (subagents)
-
-### D-51 (approved, yes under 1 h ago): Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
-- Action to take (recorded when approved): PR 440 stays as it is; step 8 keeps what these layouts need.
-- Missing: no action recorded
-- Reviewer comment: remove the flat view and merge PR 446, said in chat
 
 ### T-36 (approved, merge under 1 h ago): Merge PR 446: sphere symbol layouts without the flat view
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#446](https://github.com/bright-fakl/carto-flow/pull/446)
