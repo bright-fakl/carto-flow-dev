@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-26: Review and merge PR 435: map model step 3, the flow on the sphere
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#435](https://github.com/bright-fakl/carto-flow/pull/435)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #435, open (feat/map-model-flow-globe into main). Refs #420, #421, #422. What it does: the sphere flow runs on shared points with shortest-path edges; sphere_rings.py is removed; repair-crossings works on the sphere.
 
 **release** (1 open)
 
