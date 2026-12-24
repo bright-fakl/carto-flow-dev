@@ -137,9 +137,9 @@
 <h3>Steps</h3>
 <table>
 <tr><th></th><th>Changes</th><th>Removes</th><th>Lines</th></tr>
-<tr><td><strong>1. Map</strong></td><td>New internal package: map, plane, sphere, read, view. The old conversion (<code>to_plane</code>) uses the new reading</td><td>the ring reading inside <code>to_plane</code>; this fixes bug 426</td><td>900 new</td></tr>
+<tr><td><strong>1. Map</strong></td><td>New internal package: map, plane, sphere, read, view. Bug 426 is fixed where it is, in the ring areas</td><td>nothing</td><td>900 new</td></tr>
 <tr><td><strong>2. Flow, plane</strong></td><td>The loop, landmarks, coordinates, scaling of landmasses, ladders of grids and both repair modes work on the map</td><td>the packed coordinates in the loop; finding coast edges by comparing coordinates</td><td>1,000 touched</td></tr>
-<tr><td><strong>3. Flow, globe</strong></td><td>The same loop with the globe&#x27;s grid and solver. Shortest-path edges. <code>validity=&quot;repair-crossings&quot;</code></td><td><code>sphere_rings.py</code> (691 lines, with the code of 416), most of <code>sphere_landmarks.py</code>, the globe copies in <code>sphere_prescale.py</code> and <code>sphere_component_flow.py</code></td><td>700 new, 1,200 removed</td></tr>
+<tr><td><strong>3. Flow, globe</strong></td><td>The same loop with the globe&#x27;s grid and solver. Shortest-path edges. <code>validity=&quot;repair-crossings&quot;</code></td><td>the ring reading inside <code>to_plane</code>, which then uses the new reading (decided 2026-12-24); <code>sphere_rings.py</code> (691 lines, with the code of 416), most of <code>sphere_landmarks.py</code>, the globe copies in <code>sphere_prescale.py</code> and <code>sphere_component_flow.py</code></td><td>700 new, 1,200 removed</td></tr>
 <tr><td><strong>4. Results</strong></td><td>Results, history, workflow, animation and save hold the map</td><td>matching of components and vertices between states; the flat-plane handling in <code>view.py</code> and <code>animation.py</code></td><td>800 touched, 400 removed</td></tr>
 <tr><td><strong>5. Voronoi</strong></td><td>Takes a map or result; returns a map</td><td>conversion after a pre-morph</td><td>200</td></tr>
 <tr><td><strong>6. Symbols, tiles</strong></td><td>Take a map or result, also for the pre-morph of tiles</td><td>conversion to and from the flat plane</td><td>300</td></tr>
