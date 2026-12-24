@@ -85,19 +85,19 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (p
 
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-24
 id = "D-44"
+status = "decided"
+by = "reviewer"
+text = "The plan is followed."
+reason = "no comment given"
 question = "Keep the map internal in 3.0.0, with results accepted directly by the next function?"
-short = "Yes: no new public API to freeze."
 recommendation = "Yes."
-on_yes = "The plan is followed."
-on_no = "The map becomes public API."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (plan map-model-plan).
 
 '''
-default = "Do nothing until the reviewer answers."
-asked = 2026-12-23
 
 [[pending]]
 id = "D-46"
@@ -175,4 +175,13 @@ verdict = "yes"
 by = "reviewer"
 title = "Drop loading of saved workflows (pickle) from 2.x in 3.0.0?"
 action = "Recorded in the plan and changelog."
+state = "approved"
+
+[[approvals]]
+id = "D-44"
+approved = "2026-12-24T07:00:56Z"
+verdict = "yes"
+by = "reviewer"
+title = "Keep the map internal in 3.0.0, with results accepted directly by the next function?"
+action = "The plan is followed."
 state = "approved"
