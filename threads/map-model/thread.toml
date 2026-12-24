@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 446
+parent = "issue:423"
+note = "draft trial for D-51: sphere symbols without the flat view"
+
+[[items]]
 pr = 442
 parent = "issue:424"
 note = "map model step 7: compaction"
@@ -197,6 +202,7 @@ on_no = "A separate PR moves areas, neighbors, land cover and outline samples to
 brief = '''
 The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding).
 Wait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.
+Trial done (draft PR 446, report sphere-symbols-without-plane-pr): possible, but the code grows (+571 / -320); 3 world neighbor pairs and US border lengths improve; corner-only boxes lose neighbors near a pole; run time and memory go down.
 '''
 default = "wait"
 asked = 2026-12-24
@@ -256,6 +262,19 @@ on_no = "The overlap between landmasses stays a known limit."
 brief = '''
 On the sphere each landmass is compacted on its own, so two can overlap (US mainland over Vancouver Island). Flat maps do not have this. Option A: shift the smaller landmass until free (about 80 lines; moves up to 120 km at strength 0.3 and 550 km at 0.8; no free spot found for one Antarctica part). It also lowers the largest area error from 1.7 % to 0.4 %. Option B: compact landmasses closer than 100 km together: better areas, but changes their shapes, depends on the distance and needs a guard.
 Wait: a third option is being tried (C: check for and avoid overlaps during compaction).
+'''
+default = "wait"
+asked = 2026-12-24
+
+[[pending]]
+id = "D-57"
+question = "Fix the two sphere bugs found by the D-51 trial in PR 440?"
+short = "Yes: fix both in PR 440."
+recommendation = "Yes. Each is a few lines, and they should not depend on D-51."
+on_yes = "Both are fixed in PR 440 with tests."
+on_no = "They are fixed only if PR 446 is merged; otherwise they stay."
+brief = '''
+Both are in main and unreleased. (1) The sphere tile layout sees no outline for MultiPolygon regions (26 of 49 US states), so coastal states count as inland. (2) pre_morph on the sphere runs a flat flow cartogram, although the changelog says it runs on the sphere.
 '''
 default = "wait"
 asked = 2026-12-24
