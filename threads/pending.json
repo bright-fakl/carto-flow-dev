@@ -2,67 +2,9 @@
  "generated": "2026-12-24",
  "items": [
   {
-   "id": "D-33",
-   "kind": "question",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
-    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
-    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
-    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
-    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
-    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
-    "411": "https://github.com/bright-fakl/carto-flow/pull/411",
-    "412": "https://github.com/bright-fakl/carto-flow/pull/412",
-    "413": "https://github.com/bright-fakl/carto-flow/pull/413",
-    "414": "https://github.com/bright-fakl/carto-flow/issues/414",
-    "415": "https://github.com/bright-fakl/carto-flow/pull/415",
-    "416": "https://github.com/bright-fakl/carto-flow/pull/416",
-    "417": "https://github.com/bright-fakl/carto-flow/issues/417",
-    "418": "https://github.com/bright-fakl/carto-flow/issues/418"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "flow-sphere-defects",
-   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
-   "title": "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?",
-   "question": "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?",
-   "recommendation": "Yes. The issue is reworded to the animation defects and the wrong statement in it corrected.",
-   "default_if_unanswered": "Do nothing until the reviewer answers.",
-   "expect": "",
-   "reply": "",
-   "on_yes": "The local fix is pushed as its own PR; a second PR closes rings per frame and closes 410; a correction is posted on the issue.",
-   "on_no": "Say what differs, for example also give exported results equal vertex counts (option B).",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
-   "link": {
-    "ref": "issue:410",
-    "url": "https://github.com/bright-fakl/carto-flow/issues/410",
-    "label": "#410",
-    "state": "open",
-    "ci": ""
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).\nThe crash: in the computed plane only Antarctica changes its vertex count (it stops going around the South Pole), a case the docs already describe; the issue wrongly says it is neither.\nA silent defect: a morph that reads an earlier result starts some rings at another vertex (131 rings after 300 iterations), so animations draw distorted frames without an error. Fixed locally (not pushed); geometries unchanged, vertex order differs.\nOption B (fixed vertices per input edge) would equalize exported results except for regions cut at longitude 180 or closed around a pole; it does not fix the crash.\nTested alternative: keeping Antarctica's three closure vertices with zero width equalizes counts, but the frames between states show a hole at the pole, and a ring that starts going around a pole fails. Per-frame closing (about 100 lines, estimated) handled both cases."
-  },
-  {
    "id": "D-34",
    "kind": "question",
-   "rank": 2,
+   "rank": 1,
    "component": "flow",
    "components": [
     "flow",
@@ -120,7 +62,7 @@
   {
    "id": "D-35",
    "kind": "question",
-   "rank": 3,
+   "rank": 2,
    "component": "flow",
    "components": [
     "flow",
@@ -178,7 +120,7 @@
   {
    "id": "D-37",
    "kind": "question",
-   "rank": 4,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -236,7 +178,7 @@
   {
    "id": "T-22",
    "kind": "task",
-   "rank": 5,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -368,6 +310,27 @@
    "state": "approved",
    "started_by": "",
    "action": "An issue draft is shown for confirmation.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
+  },
+  {
+   "id": "D-33",
+   "kind": "question",
+   "thread": "flow-sphere-defects",
+   "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
+   "title": "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?",
+   "verdict": "no",
+   "comment": "Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support.",
+   "approved": "2026-12-24T03:07:12Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Say what differs, for example also give exported results equal vertex counts (option B).",
    "missing": "no action recorded",
    "problem": "",
    "note": "",
@@ -801,7 +764,6 @@
    ],
    "component": "flow",
    "open": [
-    "D-33",
     "D-34",
     "T-22",
     "D-35",

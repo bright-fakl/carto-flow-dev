@@ -13,7 +13,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 77 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (4)
+## Approved, waiting for action (5)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
@@ -41,19 +41,17 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: no action recorded
 - Reviewer comment: Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support.
 
-## Waiting for you (5)
+### D-33 (approved, no under 1 h ago): 410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?
+- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
+- Action to take (recorded when approved): Say what differs, for example also give exported results equal vertex counts (option B).
+- Missing: no action recorded
+- Reviewer comment: Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support.
+
+## Waiting for you (4)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (5 open)
-
-### D-33: 410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?
-- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#410](https://github.com/bright-fakl/carto-flow/issues/410)
-- Recommendation: Yes: fixes both animation defects without changing results.
-- If unanswered: Do nothing until the reviewer answers.
-- If yes: The local fix is pushed as its own PR; a second PR closes rings per frame and closes 410; a correction is posted on the issue.
-- If no: Say what differs, for example also give exported results equal vertex counts (option B).
-- Brief (start; full text on the thread page): The crash: in the computed plane only Antarctica changes its vertex count (it stops going around the South Pole), a case the docs already describe; the issue wrongly says it is neither. A silent defect: a morph that reads an earlier result starts some rings at another vertex (131 rings after 300 iterations), so animations draw distorted frames without an error. Fixed locally (not pushed); geometries un...
+**flow** (4 open)
 
 ### D-34: 406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#406](https://github.com/bright-fakl/carto-flow/issues/406)
@@ -92,7 +90,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
-- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #416 (ready, CI passing); waiting: D-33, D-34, T-22, D-35, D-37
+- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #416 (ready, CI passing); waiting: D-34, T-22, D-35, D-37
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open

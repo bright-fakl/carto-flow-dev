@@ -281,13 +281,15 @@ Changes sphere results for long edges, so best in a major release. Estimated 200
 '''
 link = "report:sphere-map-model-grid"
 
-[[pending]]
+[[decisions]]
+date = 2026-12-24
 id = "D-33"
+status = "decided"
+by = "reviewer"
+text = "Say what differs, for example also give exported results equal vertex counts (option B)."
+reason = "Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
 question = "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?"
-short = "Yes: fixes both animation defects without changing results."
 recommendation = "Yes. The issue is reworded to the animation defects and the wrong statement in it corrected."
-on_yes = "The local fix is pushed as its own PR; a second PR closes rings per frame and closes 410; a correction is posted on the issue."
-on_no = "Say what differs, for example also give exported results equal vertex counts (option B)."
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-equal-vertices).
 The crash: in the computed plane only Antarctica changes its vertex count (it stops going around the South Pole), a case the docs already describe; the issue wrongly says it is neither.
@@ -295,9 +297,7 @@ A silent defect: a morph that reads an earlier result starts some rings at anoth
 Option B (fixed vertices per input edge) would equalize exported results except for regions cut at longitude 180 or closed around a pole; it does not fix the crash.
 Tested alternative: keeping Antarctica's three closure vertices with zero width equalizes counts, but the frames between states show a hole at the pole, and a ring that starts going around a pole fails. Per-frame closing (about 100 lines, estimated) handled both cases.
 '''
-default = "Do nothing until the reviewer answers."
-ref = "issue:410"
-asked = 2026-12-23
+link = "issue:410"
 
 [[pending]]
 id = "D-34"
@@ -605,4 +605,14 @@ by = "reviewer"
 title = "Map model stage 5: should sphere edges be shortest paths, decided before 3.0.0?"
 action = "An issue draft is shown for confirmation."
 comment = "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+state = "approved"
+
+[[approvals]]
+id = "D-33"
+approved = "2026-12-24T03:07:12Z"
+verdict = "no"
+by = "reviewer"
+title = "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?"
+action = "Say what differs, for example also give exported results equal vertex counts (option B)."
+comment = "Superseded by the map model direction. Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
 state = "approved"
