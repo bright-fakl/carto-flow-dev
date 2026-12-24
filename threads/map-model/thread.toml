@@ -301,21 +301,6 @@ acted = "2026-12-24T09:44:06Z"
 acted_by = "agent"
 acted_what = "squash-merged as 5a4c2ef, 9/9 CI passed"
 
-[[pending]]
-id = "T-28"
-task = "Review and merge PR 437: map model step 4 (after PR 435)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:437"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step4-pr).
-PR: #437, open, based on feat/map-model-flow-globe: merge PR 435 first, then retarget to main. Closes #419, #410, #432.
-What it does: results, history, workflow, animation and save hold the map; sphere exports add no points by default (line_tolerance adds them).
-What to check: sphere workflow pickle 14 % larger (issue 419 asks no larger); sphere history animation 99 to 121-131 ms per frame; continued sphere runs differ by 0.1 km median (1800 km at most) with the same errors; 1 or 2 of 176 world regions warn about area in exports (W. Sahara 7 %).
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [[approvals]]
 id = "T-26"
 approved = "2026-12-24T18:32:27Z"
@@ -329,3 +314,13 @@ state = "done"
 acted = "2026-12-24T18:32:29Z"
 acted_by = "agent"
 acted_what = "squash-merged as 2109946, 9/9 CI passed; PR 437 retargeted to main"
+
+[[approvals]]
+id = "T-28"
+approved = "2026-12-24T19:00:51Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 437: map model step 4 (after PR 435)"
+action = "Review and merge PR 437: map model step 4 (after PR 435)"
+pr = "pr:437"
+state = "approved"
