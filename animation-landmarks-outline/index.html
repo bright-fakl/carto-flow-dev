@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #448: Animations draw landmarks, displacement coordinates and the style outline</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #448: Animations draw landmarks, displacement coordinates and the style outline</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/448">https://github.com/bright-fakl/carto-flow/pull/448</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/431">#431</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/434">#434</a></dd>
+<dt>Branch</dt><dd>fix/animation-landmarks-outline</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24 15:55</dd>
+<dt>Before</dt><dd>main @ f8bf078</dd>
+<dt>After</dt><dd>fix/animation-landmarks-outline @ 2b6d668</dd>
+<dt>Inputs</dt><dd>contiguous US states by population (EPSG:5070), world countries by population on the sphere, bundled sample cities</dd>
+</dl>
+<p class="desc">Landmarks (and on request displacement coordinates) move with the map in the animations; region outlines follow the style as in the static plots</p>
+<h2>Short answer</h2>
+<ul><li><code>animate_morph_history</code>, <code>animate_geometry_keyframes</code>, <code>animate_workflow</code> and <code>animate_voronoi_history</code> draw the landmarks of a result, moving with the map. The flow animations draw displacement coordinates with <code>show_coords=True</code>.</li><li>The flow animations draw region outlines from the style&#x27;s <code>edge</code> and <code>linewidth</code> channels, as <code>plot()</code> does. Before, they drew none, also with the default style.</li><li>Cartogram results are unchanged; only what the animations draw changes.</li></ul>
+<pre><code>anim = animate_morph_history(cartogram, interpolation=&quot;linear&quot;, show_coords=True,
+                             landmark_style={&quot;color&quot;: &quot;black&quot;})</code></pre>
+<h2>Choices to confirm</h2>
+<table>
+<tr><th>Choice</th><th>As built</th><th>Where to change</th></tr>
+<tr><td>Landmarks</td><td>drawn by default (<code>show_landmarks=True</code>)</td><td>parameter default</td></tr>
+<tr><td>Displacement coordinates</td><td>only with <code>show_coords=True</code></td><td>parameter default</td></tr>
+<tr><td>Between snapshots and between cartograms</td><td>interpolated if the set has the same name, number of geometries and vertices; else the nearest</td><td><code>Overlay._blend</code></td></tr>
+<tr><td>Voronoi outline</td><td>series color, width 0.4; a style&#x27;s <code>edge</code>/<code>linewidth</code> replaces them only if it differs from the values of the built-in <code>default</code> and <code>dark</code> styles, so setting exactly such a value has no effect</td><td><code>_own_channel</code></td></tr>
+<tr><td>Colors</td><td>landmarks <code>highlight_color</code>, coordinates <code>series_color</code></td><td><code>landmark_style_of</code>, <code>coords_style_of</code></td></tr>
+</table>
+<h2>Plane</h2>
+<div class="figure">
+<img src="flow.gif" alt="Animation">
+<p class="caption">Animation</p>
+</div>
+<div class="figure">
+<img src="flow.png" alt="Last frame">
+<p class="caption">Last frame</p>
+</div>
+<h2>Outline</h2>
+<div class="figure">
+<img src="outline.png" alt="Outline">
+<p class="caption">Outline</p>
+</div>
+<p>The fill of the animation (one color without <code>facecolor=</code>) differs from that of <code>plot()</code> (percentage errors), as before.</p>
+<h2>Sphere</h2>
+<div class="figure">
+<img src="sphere.png" alt="Sphere">
+<p class="caption">Sphere</p>
+</div>
+<h2>Voronoi</h2>
+<div class="figure">
+<img src="voronoi.png" alt="Voronoi">
+<p class="caption">Voronoi</p>
+</div>
+<p>The distorted disc is where the landmark polygon ends inside a narrow cell; the drawn positions equal <code>result.landmarks</code> in the last frame. The cut-off top edge is the same before and after: the axis limits of this animation come from the generator points, not from the cells.</p>
+<h2>Verified</h2>
+<ul><li>New <code>tests/test_animation_overlays.py</code> (21 tests); the animation, plot, style, Voronoi and sphere test files; <code>mypy</code> and pre-commit.</li><li>Manual runs: flow history with both interpolations, with and without precomputation and fill values; <code>[input, cartogram]</code> keyframes; <code>morph_timeline</code>; a two-run workflow; <code>morph_geometries</code>; the sphere in Equal Earth, longitude and latitude, and orthographic.</li></ul>
+<h2>Not covered</h2>
+<ul><li>Voronoi landmarks are placed into the cells of every recorded iteration when the animation is built: about 6.5 s per iteration for 9 points in 9 states (16 iterations: about 110 s). <code>show_landmarks=False</code> skips it. They need <code>record_cells=True</code>; the sphere method records no history.</li><li><code>animate_fields</code> and <code>animate_workflow_fields</code> draw no landmarks. <code>uniform=True</code> positions are not offered.</li><li>A turning globe is not available yet (issue 401).</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
