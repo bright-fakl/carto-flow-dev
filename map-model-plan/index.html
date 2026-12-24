@@ -274,13 +274,13 @@
 <h2>Decisions for the owner</h2>
 <table>
 <tr><th></th><th>Question</th><th>Recommendation</th></tr>
-<tr><td>1</td><td>Follow the eight steps instead of the issue order?</td><td>Yes</td></tr>
-<tr><td>2</td><td>D-34</td><td>Answer &quot;replaced by the map model&quot;; build the warning only if step 3 is dropped</td></tr>
-<tr><td>3</td><td>Compaction on the globe: keep an equal-area view per landmass as a calculation step?</td><td>Yes, and change the text of issue 424. Alternative: calculate on the globe, about 1,000 lines more</td></tr>
+<tr><td>1</td><td>Follow the eight steps instead of the issue order?</td><td>Yes. <strong>Decided 2026-12-24: yes; the final state must not be a patchwork.</strong></td></tr>
+<tr><td>2</td><td>D-34</td><td>Answer &quot;replaced by the map model&quot;; build the warning only if step 3 is dropped. <strong>Decided 2026-12-24: yes, build the warning now.</strong></td></tr>
+<tr><td>3</td><td>Compaction on the globe: keep an equal-area view per landmass as a calculation step?</td><td>Yes, and change the text of issue 424. Alternative: calculate on the globe, about 1,000 lines more. <strong>Decided 2026-12-24: yes.</strong></td></tr>
 <tr><td>4</td><td>Keep the map internal in 3.0.0, and only allow passing results on?</td><td>Yes. It can be made public later, but not taken back</td></tr>
-<tr><td>5</td><td>Points added on reading: on the globe on edges longer than 1 degree; for longitude and latitude input computed in a projection every 25 km, as today, now marked and on the shortest path?</td><td>Yes to both. Alternative: 25 km everywhere, about twice the run time on the globe</td></tr>
+<tr><td>5</td><td>Points added on reading: on the globe on edges longer than 1 degree; for longitude and latitude input computed in a projection every 25 km, as today, now marked and on the shortest path?</td><td>Yes to both. Alternative: 25 km everywhere, about twice the run time on the globe. <strong>Decided 2026-12-24: yes.</strong></td></tr>
 <tr><td>6</td><td>Exports without extra points for drawing?</td><td>Yes, with an option to add them where a line is off by a given distance, and a warning when a region&#x27;s area differs by more than 1 %</td></tr>
-<tr><td>7</td><td>Saved workflows (pickle) from 2.x</td><td>Do not support; JSON results still load</td></tr>
+<tr><td>7</td><td>Saved workflows (pickle) from 2.x</td><td>Do not support; JSON results still load. <strong>Decided 2026-12-24: not supported; record in the changelog with the change.</strong></td></tr>
 </table>
 <h2>Limits of this study</h2>
 <p>The checks use a prototype. Landmass scaling was checked on its inputs, not in a full run. Line counts, the file size with encoded numbers and the size of a globe compaction are estimates. Compaction was compared between views of one landmass, not against the library&#x27;s own output.</p>
