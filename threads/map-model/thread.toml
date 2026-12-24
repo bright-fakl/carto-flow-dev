@@ -205,6 +205,19 @@ brief = '''
 Both are in main and unreleased. (1) The sphere tile layout sees no outline for MultiPolygon regions (26 of 49 US states), so coastal states count as inland. (2) pre_morph on the sphere runs a flat flow cartogram, although the changelog says it runs on the sphere.
 '''
 
+[[decisions]]
+date = 2026-12-24
+id = "D-53"
+status = "decided"
+by = "reviewer"
+text = "442 can be reviewed as is; option C is built in a follow-up PR."
+reason = "build option C as a follow-up to PR 442; also look at ordering and further speed gains"
+question = "Compaction on the sphere: how to prevent overlapping landmasses?"
+recommendation = "Option C: land stays in place, and it is about 10 % slower than now after the speed-up. Follow-up to PR 442, so 442 need not wait."
+brief = '''
+World at strength 0.3 / 0.8: now 36 / 62 s, option C 40 / 70 s (before the speed-up 66 / 287 s). No overlaps between countries in the tests, not a strict guarantee, the result depends on the order, small uncompacted islands block the mainland. About 150 lines. A moves landmasses up to 550 km; B changes shapes and depends on a distance setting.
+'''
+
 [[pending]]
 id = "D-51"
 question = "Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?"
@@ -266,19 +279,6 @@ What it does: compaction takes borders from the map and accepts results. Flat re
 What to check: sphere results change (Africa, Europe and Asia are now compacted on the world; world median difference 18 % of region area; world run 40 s instead of 33 s; US mainland overlaps the tip of Vancouver Island; one crossing remains at Belgium and the Netherlands).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
-
-[[pending]]
-id = "D-53"
-question = "Compaction on the sphere: how to prevent overlapping landmasses?"
-short = "Option C (obstacles), as a follow-up to PR 442."
-recommendation = "Option C: land stays in place, and it is about 10 % slower than now after the speed-up. Follow-up to PR 442, so 442 need not wait."
-on_yes = "442 can be reviewed as is; option C is built in a follow-up PR."
-on_no = "The comment says which instead: A (move afterwards), B (compact close landmasses together) or none."
-brief = '''
-World at strength 0.3 / 0.8: now 36 / 62 s, option C 40 / 70 s (before the speed-up 66 / 287 s). No overlaps between countries in the tests, not a strict guarantee, the result depends on the order, small uncompacted islands block the mainland. About 150 lines. A moves landmasses up to 550 km; B changes shapes and depends on a distance setting.
-'''
-default = "wait"
-asked = 2026-12-24
 
 [cold]
 done = [
@@ -474,3 +474,13 @@ started_by = "coordinator (subagent)"
 acted = "2026-12-24T21:27:40Z"
 acted_by = "agent"
 acted_what = "fixed in PR 440"
+
+[[approvals]]
+id = "D-53"
+approved = "2026-12-24T21:52:24Z"
+verdict = "yes"
+by = "reviewer"
+title = "Compaction on the sphere: how to prevent overlapping landmasses?"
+action = "442 can be reviewed as is; option C is built in a follow-up PR."
+comment = "build option C as a follow-up to PR 442; also look at ordering and further speed gains"
+state = "approved"
