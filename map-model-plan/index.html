@@ -1,0 +1,250 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Implementation plan for the map model</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>Implementation plan for the map model</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, voronoi, symbol, infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-map-model-grid/index.html">The new map model with today&#x27;s grid solver</a> <span class="meta">(proposal)</span><br><a href="../sphere-clean-slate-design/index.html">carto-flow from scratch, one design for the plane and the sphere</a> <span class="meta">(proposal)</span><br><a href="../sphere-map-model-design/index.html">&quot;One map model for plane and sphere: what partial and full adoption take&quot;</a> <span class="meta">(proposal)</span><br><a href="../sphere-outline-representation/index.html">One pole-free representation of region outlines on the sphere (issue 417)</a> <span class="meta">(exploration)</span><br><a href="../master-plan/index.html">&quot;Master plan: what is left for carto-flow 3.0.0&quot;</a> <span class="meta">(proposal)</span></dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Inputs</dt><dd>carto-flow main after pull request 416; bundled world countries and US states; prototype code only, the library is unchanged</dd>
+</dl>
+<p class="desc">One design for flow, Voronoi, symbol and tile cartograms and compaction on plane and sphere, and the order of work before 3.0.0 in eight pull requests, with checks, removals, risks and decisions.</p>
+<h2>Short answer</h2>
+<ul><li><strong>End state:</strong> the library keeps a map as points and borders, on a flat map or on the globe. Polygons are read once at the start and made once at the end. Flow, Voronoi and compaction take a map and return a map. Symbol and tile cartograms take a map and return shapes.</li><li><strong>Work:</strong> eight pull requests. The first four are in sequence (map, flow in the plane, flow on the globe, results). Voronoi, symbols and compaction can then run at the same time. The last one removes what is left of the old code.</li><li><strong>The issues should be regrouped.</strong> Done in number order, 419 would add a temporary state and file format that 420 throws away.</li><li><strong>Checks made for this plan went well.</strong> The grid can be filled from borders with the same result as today, compaction accepts the map, and runs that still stop with an error today finish.</li><li><strong>Pull request 416</strong> is replaced by the new flow on the globe. Its tests stay. <strong>D-34</strong> then has nothing left to decide.</li><li><strong>Points:</strong> the points of the input are never removed. Two things add marked points, and they add them to every state.</li></ul>
+<h2>The design</h2>
+<div class="figure">
+<img src="end_state.png" alt="Read, map, view, and the four users of the map">
+<p class="caption">Read, map, view, and the four users of the map</p>
+</div>
+<table>
+<tr><th>Part</th><th>What it does</th><th>What it must not know</th></tr>
+<tr><td><strong>Map</strong></td><td>Points, and borders with the region on each side. Areas, landmasses, coast, crossings</td><td>longitude 180, poles, file formats</td></tr>
+<tr><td><strong>Plane or sphere</strong></td><td>Length, area, step and middle of an edge. Two small sets of functions with the same names</td><td>which cartogram uses them</td></tr>
+<tr><td><strong>Read</strong></td><td>Polygons to a map: joins cuts at 180 and at the poles, puts neighbors on the same points, reports bad input</td><td>cartograms</td></tr>
+<tr><td><strong>View</strong></td><td>A map to polygons: for a table, a plot, a globe or a frame of an animation. Cuts where the target map has an edge</td><td>how the state was computed</td></tr>
+</table>
+<p>A run has <strong>one list of borders and many states</strong>. A state is only the positions of the points. So frames can be blended, a later step continues exactly where the last one ended, and a file holds the borders once.</p>
+<h3>Rules</h3>
+<ol><li><strong>Edges.</strong> In the plane, an edge is a straight line. On the globe, it is the shortest path between its two points.</li><li><strong>Points of the input stay.</strong> They are not moved on reading, not merged unless identical, and not removed.</li><li><strong>Added points are marked</strong> with the input edge they lie on and where on it. They can therefore be placed in every state.<ul><li>*Reading* adds them on globe edges longer than 1 degree. The bundled world and US states have none.</li><li>*Repair of crossings* adds them, as in the plane today.</li></ul></li><li><strong>Area on the globe is followed from step to step.</strong> An outline has two sides, so its area is known only up to one whole globe. At the start, the side is taken that matches the polygon in the file.</li><li><strong>Exports</strong> contain the input points and the marked points, plus cuts at longitude 180 and at the poles. Cuts exist only in the exported polygons.</li></ol>
+<h3>Each cartogram type</h3>
+<table>
+<tr><th>Type</th><th>Takes</th><th>Returns</th><th>Changes inside</th></tr>
+<tr><td>Flow</td><td>map</td><td>the same borders, new positions</td><td>one loop for plane and globe; two grids and two solvers as today</td></tr>
+<tr><td>Voronoi</td><td>map</td><td>a new map (the cells)</td><td>input only; on the globe it already computes in space</td></tr>
+<tr><td>Compaction</td><td>map</td><td>a new map</td><td>uses the borders of the map instead of finding them again</td></tr>
+<tr><td>Symbols, tiles</td><td>map</td><td>shapes</td><td>input only</td></tr>
+<tr><td>Noncontiguous, splits, dot density</td><td>map</td><td>shapes</td><td>reading only; they work on one region at a time</td></tr>
+<tr><td>Grouped</td><td>passes its parts on</td><td>as its parts</td><td>none of its own</td></tr>
+</table>
+<p>Users keep passing a GeoDataFrame and getting one. New is that a result can be passed directly to the next function. The map itself stays internal in 3.0.0.</p>
+<h3>Compaction</h3>
+<p>Compaction in the plane already works on points and shared borders, in its own format. It spends much of its code finding the shared borders in polygons (snapping, T-junctions). This is the same idea as the map, so the two are joined:</p>
+<ul><li><strong>Input:</strong> the borders come from the map. Repair of neighbors that touch without sharing points stays, as an explicit step of compaction, because only compaction needs it.</li><li><strong>Inside:</strong> compaction spaces points evenly along each border and changes who borders whom. That stays.</li><li><strong>Output:</strong> a new map with new borders. Blending from input to compacted map is not possible, as today; the nearest state is shown.</li><li><strong>On the globe:</strong> landmasses come from the borders. Copies shifted by 360 degrees, the grid of 1 m and the merging of polygons at the end are removed. Each landmass is still *calculated* in an equal-area view centered on it, and the positions are put back on the globe.</li></ul>
+<p><strong>Issue 424 asks for more: no flat view per landmass.</strong> I recommend keeping the view as a calculation step. Measured on Africa, Europe and Asia, moving the center of the view by 20 degrees changes region centers by 8 km (median) and 220 km (largest). Moving it by only 0.01 degree changes them by the same: 8 km and 174 km. So the outcome depends on tiny differences in any case, and the flat view adds nothing measurable. Calculating directly on the globe would mean rewriting the distance tests, border changes and island placement, about 1,000 lines (estimate).</p>
+<p>Limits that remain: a landmass over half the earth is refused, and landmasses are compacted one by one, so two of them can overlap across a strait. Today the lost area is reported; the plan keeps that, and the crossing test of the map finds the place.</p>
+<h2>Order of work</h2>
+<pre><code>1 map, read, view
+   |
+2 flow in the plane
+   |
+3 flow on the globe
+   |
+4 results, animation, files
+   |
+   +--------------+----------------+
+5 Voronoi     6 symbols, tiles   7 compaction      (at the same time)
+   +--------------+----------------+
+   |
+8 remove the rest, documentation</code></pre>
+<p>Each step leaves the library working and removes the code it replaces. Line counts are estimates without tests.</p>
+<h3>Steps</h3>
+<table>
+<tr><th></th><th>Changes</th><th>Removes</th><th>Lines</th></tr>
+<tr><td><strong>1. Map</strong></td><td>New internal package: map, plane, sphere, read, view. The old conversion (<code>to_plane</code>) uses the new reading</td><td>the ring reading inside <code>to_plane</code>; this fixes bug 426</td><td>900 new</td></tr>
+<tr><td><strong>2. Flow, plane</strong></td><td>The loop, landmarks, coordinates, scaling of landmasses, ladders of grids and both repair modes work on the map</td><td>the packed coordinates in the loop; finding coast edges by comparing coordinates</td><td>1,000 touched</td></tr>
+<tr><td><strong>3. Flow, globe</strong></td><td>The same loop with the globe&#x27;s grid and solver. Shortest-path edges. <code>validity=&quot;repair-crossings&quot;</code></td><td><code>sphere_rings.py</code> (691 lines, with the code of 416), most of <code>sphere_landmarks.py</code>, the globe copies in <code>sphere_prescale.py</code> and <code>sphere_component_flow.py</code></td><td>700 new, 1,200 removed</td></tr>
+<tr><td><strong>4. Results</strong></td><td>Results, history, workflow, animation and save hold the map</td><td>matching of components and vertices between states; the flat-plane handling in <code>view.py</code> and <code>animation.py</code></td><td>800 touched, 400 removed</td></tr>
+<tr><td><strong>5. Voronoi</strong></td><td>Takes a map or result; returns a map</td><td>conversion after a pre-morph</td><td>200</td></tr>
+<tr><td><strong>6. Symbols, tiles</strong></td><td>Take a map or result, also for the pre-morph of tiles</td><td>conversion to and from the flat plane</td><td>300</td></tr>
+<tr><td><strong>7. Compaction</strong></td><td>Takes and returns a map</td><td>second border finding, most of <code>compaction/sphere.py</code></td><td>500</td></tr>
+<tr><td><strong>8. Rest</strong></td><td>Documentation of edges, chaining and points; migration guide entries</td><td><code>geo_utils/plane.py</code>, leftovers</td><td>mostly removal</td></tr>
+</table>
+<h3>Acceptance</h3>
+<table>
+<tr><th></th><th>Tests and acceptance</th><th>Results change?</th><th>Figures</th></tr>
+<tr><td><strong>1</strong></td><td>Read, view, read again gives the same map: world, states, counties, turned worlds, a point on a pole. The polygon of 426 has its own area</td><td>no, except 426</td><td>the 426 polygon</td></tr>
+<tr><td><strong>2</strong></td><td>Density and cell owners equal today&#x27;s to rounding. Same steps and errors for states and counties, for every option of the flow</td><td>rounding only</td><td>overlay of old and new outlines</td></tr>
+<tr><td><strong>3</strong></td><td>The pole tests, the tests of 416, long runs without the stall rule, the turned worlds. Triangle around the pole at 60° N has the right area. Repair leaves no crossings on the world. No option lost</td><td><strong>yes</strong>: a little everywhere on the globe, more for long edges</td><td>world before and after with input; triangle; crossings before and after</td></tr>
+<tr><td><strong>4</strong></td><td>All states have the same points, also when a region starts or stops circling a pole. Save, load, continue equals continuing without saving, bit for bit. The case of 410 runs</td><td>exported polygons on the globe have fewer points</td><td>animation frames at longitude 180 and at the pole</td></tr>
+<tr><td><strong>5, 6</strong></td><td>Same results from a GeoDataFrame as before. Passing a flow result equals passing its polygons, within a stated tolerance</td><td>rounding only, unless the input has long edges</td><td>one chain of each</td></tr>
+<tr><td><strong>7</strong></td><td>In the plane, the same starting points and borders for the calculation. On the globe, areas as wanted, borders shared, no crossing within a landmass</td><td><strong>yes</strong> on the globe, and possibly in the plane: compaction reacts to tiny differences (see above)</td><td>world and states before and after with input</td></tr>
+<tr><td><strong>8</strong></td><td>No import of the old modules. The full test suite, all notebooks</td><td>no</td><td>none</td></tr>
+</table>
+<p>Every step also reports run time and memory. The prototype took about half of today&#x27;s time for small maps, and 15 to 25 % less for counties.</p>
+<h3>How the issues map to the steps</h3>
+<table>
+<tr><th>Issue</th><th>Steps</th><th>Remark</th></tr>
+<tr><td>420 one state</td><td>1, 2, 3</td><td>comes first, the others build on it</td></tr>
+<tr><td>421 shortest paths</td><td>1, 3</td><td>together with 3, so results on the globe change once, not twice</td></tr>
+<tr><td>422 repair on the globe</td><td>3</td><td>the repair code exists once</td></tr>
+<tr><td>419 results and files, 410</td><td>4</td><td>after the flow, so the file format is written once</td></tr>
+<tr><td>423 other types</td><td>5, 6</td><td></td></tr>
+<tr><td>424 compaction</td><td>7</td><td></td></tr>
+<tr><td>426 tiny part</td><td>1</td><td>no separate fix needed</td></tr>
+<tr><td>406 both poles</td><td>3</td><td></td></tr>
+</table>
+<p><strong>The issue split alone would lead to a patchwork.</strong> It has 419 first on top of today&#x27;s rings. That state, its file format and its tests would be replaced by 420. The earlier study suggested this order because only part of the work was planned for 3.0.0. The issues can stay as they are, as lists of what to accept; the pull requests follow the steps.</p>
+<h2>Checks before writing library code</h2>
+<h3>Done for this plan (measured)</h3>
+<table>
+<tr><th>Question</th><th>Result</th></tr>
+<tr><td>Can the grid be filled from borders with exactly today&#x27;s numbers?</td><td>Yes. Largest difference relative to the highest density: states 2·10⁻¹⁴, world on the globe 2·10⁻¹³. The region that owns each cell is the same in all cells</td></tr>
+<tr><td>Also when input regions overlap?</td><td>Yes, 3·10⁻¹⁵, no owner differs. The earlier prototype got this wrong; the rule is now known</td></tr>
+<tr><td>Is the information for landmass scaling there?</td><td>Yes. World: 125 landmasses against 124 today (the test code counts one hole as its own), the same coast length (357,294 km), found about 10 times faster</td></tr>
+<tr><td>Do runs that stop with the &quot;both poles&quot; error finish?</td><td>Yes. World GDP without the stall rule still stops on current main, on grids 64 and 128, after 416. The prototype completes 5,000 steps. So did the four-block case of 416, and 24 runs with random weights finished normally</td></tr>
+<tr><td>Does compaction accept borders from the map, without the 1 m grid?</td><td>Yes. Africa, Europe and Asia (123 regions): valid, areas within 10⁻⁷, 4 to 7 s</td></tr>
+<tr><td>Is a tiny part read with its own area?</td><td>Yes, for three-point rings of 0.1 m², in both directions, and for one collapsed to a line</td></tr>
+</table>
+<p><strong>What following the area must handle.</strong> In the 5,000-step world run, the areas of outlines that had folded ran up to three whole globes, of negative size. The largest change in one step was 0.37 of a globe; above 0.5 the method would pick the wrong side. This happened only long after the best state, which is the one returned. Step 3 needs a test for it, and a rule: a region that has folded has density 0, as today.</p>
+<h3>Still to do</h3>
+<p>Each takes a prototype, no library change. If one fails, the step named waits, and the design is reviewed.</p>
+<table>
+<tr><th>Check</th><th>Before step</th><th>Go if</th><th>If not</th></tr>
+<tr><td>Landmass scaling <code>&quot;flow&quot;</code>, full run on the map</td><td>2</td><td>same errors as today on states and world</td><td>keep its polygons as input for that part only until understood</td></tr>
+<tr><td>Repair with quadtrees, plane</td><td>2</td><td>same crossings and areas</td><td>convert at its boundary; decide whether to keep the mode</td></tr>
+<tr><td>Ladder of grids and refinement</td><td>2</td><td>the same points through all grids</td><td>review rule 3</td></tr>
+<tr><td>Landmark polygons and lines, across 180 and at a pole</td><td>3</td><td>same shape as today, all states same points</td><td>marked points on landmark edges too</td></tr>
+<tr><td>Same points through a workflow of several steps with repair</td><td>4</td><td>blending works between any two states</td><td>nearest state where counts differ</td></tr>
+<tr><td>View of many animation frames</td><td>4</td><td>not slower than today</td><td>cache the cuts</td></tr>
+<tr><td>Compaction with borders from the map, in the plane</td><td>7</td><td>the same starting points and borders for the US states</td><td>keep its own border finding, note it as an exception</td></tr>
+</table>
+<h2>Pull request 416 and D-34</h2>
+<p>416 is on main. It lets a folded outline be closed along the other pole. The new flow does not close outlines, so:</p>
+<table>
+<tr><th>Part of 416</th><th>What happens</th></tr>
+<tr><td>Choice of the closing pole in <code>sphere_rings.py</code></td><td>removed in step 3 with the whole file</td></tr>
+<tr><td>Tests: a folded outline and a folded hole keep their area</td><td>kept, rewritten for the map; same numbers</td></tr>
+<tr><td>Test: four blocks near the pole do not end the run</td><td>kept unchanged</td></tr>
+<tr><td>Changelog entry</td><td>kept</td></tr>
+</table>
+<p><strong>D-34</strong> asks whether a run should end with a warning when an outline cannot be closed. After step 3 there is nothing to close and no such error. Recommendation: answer &quot;replaced by the map model&quot;, and do not build the warning into code that is about to be removed. If step 3 is dropped from 3.0.0, build it. Until step 3 is merged, the error can still occur.</p>
+<h2>The number of points</h2>
+<table>
+<tr><th></th><th>Input to result</th><th>Blending between states</th></tr>
+<tr><td>Flow</td><td>all input points, plus marked points</td><td>works</td></tr>
+<tr><td>Flow with crossings repaired</td><td>more marked points, in all states</td><td>works</td></tr>
+<tr><td>Quadtree repair</td><td>as today: its mesh changes the points</td><td>as today</td></tr>
+<tr><td>Compaction, Voronoi</td><td>new points</td><td>nearest state, or a cut</td></tr>
+<tr><td>Exported polygons</td><td>as the state, plus cuts at 180 and the poles</td><td>use the states, not the exports</td></tr>
+</table>
+<p>Today the world grows from 13,160 points to 42,239 on export, and the next step starts from those. This ends. The price: an edge that the flow has stretched is exported as one straight line. Plots made by the library still draw it curved.</p>
+<p><strong>Saved files.</strong> Today a file holds the polygons of the input and of the result. For the US states the input alone is 1.4 MB. A state on the globe has three numbers per point: 1.5 MB as text, or an estimated 0.8 MB as encoded binary numbers inside the JSON file. The borders add 0.2 MB, once. So the numbers should be encoded to meet &quot;no larger than today&quot;. Encoded numbers are also exact.</p>
+<h2>Risks</h2>
+<table>
+<tr><th>Risk</th><th>What limits it</th></tr>
+<tr><td>Step 2 touches every option of the flow at once</td><td>results must equal today&#x27;s to rounding, so any error shows</td></tr>
+<tr><td>Something works in the plane and is forgotten on the globe</td><td>one list of options, tested on both</td></tr>
+<tr><td>Input where neighbors do not share points exactly</td><td>treated as separate borders, as today; compaction joins them itself</td></tr>
+<tr><td>Results on the globe change in step 3</td><td>once, with figures, before the benchmarks are run</td></tr>
+<tr><td>Old and new code side by side for a while</td><td>steps 2 to 7 each delete their part; step 8 checks that nothing imports it</td></tr>
+<tr><td>Private modules used by others</td><td>the public helpers <code>unpack_geometries</code> and <code>reconstruct_geometries</code> stay</td></tr>
+<tr><td>The release waits longer</td><td>steps 5 to 7 in parallel; the gridless flow (425) is not part of this</td></tr>
+</table>
+<h2>Effect on the 3.0.0 plan</h2>
+<ul><li><strong>Position:</strong> with the feature work, before the web tool, the audits and the benchmarks. All of them would otherwise be done twice.</li><li><strong>Issue 401</strong> (turning globe) should wait for step 4. <strong>Issue 311</strong> (tiles) can go on; step 6 should come after its open pull requests.</li><li><strong>Audits:</strong> the code audit gets smaller, since the separate plane and globe code of the flow is a main subject of it. The test audit should follow step 8.</li><li><strong>Migration guide:</strong> what an edge on the globe means, fewer points in exports, passing results to the next function. JSON files of 2.x still load.</li></ul>
+<h2>Decisions for the owner</h2>
+<table>
+<tr><th></th><th>Question</th><th>Recommendation</th></tr>
+<tr><td>1</td><td>Follow the eight steps instead of the issue order?</td><td>Yes</td></tr>
+<tr><td>2</td><td>D-34</td><td>Answer &quot;replaced by the map model&quot;; build the warning only if step 3 is dropped</td></tr>
+<tr><td>3</td><td>Compaction on the globe: keep an equal-area view per landmass as a calculation step?</td><td>Yes, and change the text of issue 424. Alternative: calculate on the globe, about 1,000 lines more</td></tr>
+<tr><td>4</td><td>Keep the map internal in 3.0.0, and only allow passing results on?</td><td>Yes. It can be made public later, but not taken back</td></tr>
+<tr><td>5</td><td>Marked points on globe edges longer than 1 degree?</td><td>Yes</td></tr>
+<tr><td>6</td><td>Exports without extra points for drawing?</td><td>Yes, with an option to add them</td></tr>
+<tr><td>7</td><td>Saved workflows (pickle) from 2.x</td><td>Do not support; JSON results still load</td></tr>
+</table>
+<h2>Limits of this study</h2>
+<p>The checks use a prototype. Landmass scaling was checked on its inputs, not in a full run. Line counts, the file size with encoded numbers and the size of a globe compaction are estimates. Compaction was compared between views of one landmass, not against the library&#x27;s own output.</p>
+<h2>Reproduce</h2>
+<p>Scripts are in <code>scripts/</code>. They need the helper scripts of <a href="../sphere-map-model-grid/">the grid study</a>, carto-flow and its bundled data. <code>cells_from_borders.py</code>: grid and owners. <code>folded_regions.py</code>, <code>folded_against_library.py</code> and <code>area_following.py</code>: pole runs. <code>coast_edges.py</code>, <code>landmasses.py</code>: landmass scaling. <code>landmass_views.py</code>, <code>compaction_centers.py</code>: compaction. <code>tiny_parts.py</code>: 426.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
