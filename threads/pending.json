@@ -110,71 +110,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compaction-sphere-obstacles-pr).\nPR: #450, open, stacked on #442 (base branch feat/map-model-step7-compaction). D-53.\nWhat it does: each landmass is compacted with the nearby coasts as fixed obstacles; no overlaps between countries in the tests, run time 34 s (31 s on 442).\nWhat to check: not a strict guarantee; the result depends on the order; small uncompacted islands hold back the landmass next to them.\nOn \"merge\": after #442 is merged, retarget to main, merge main in, verify all CI jobs passed on the head commit, then squash merge."
   },
   {
-   "id": "T-33",
-   "kind": "task",
-   "rank": 3,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
-    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
-    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
-    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
-    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
-    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
-    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
-    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
-    "439": "https://github.com/bright-fakl/carto-flow/issues/439",
-    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
-    "444": "https://github.com/bright-fakl/carto-flow/issues/444",
-    "445": "https://github.com/bright-fakl/carto-flow/pull/445",
-    "447": "https://github.com/bright-fakl/carto-flow/pull/447",
-    "448": "https://github.com/bright-fakl/carto-flow/pull/448",
-    "449": "https://github.com/bright-fakl/carto-flow/issues/449"
-   },
-   "pr": "pr:448",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Review and merge PR 448: landmarks and outline style in animations",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {
-    "ref": "pr:448",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/448",
-    "label": "#448",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (animation-landmarks-outline).\nPR: #448, open. Closes #431, #434 and #449.\nWhat it does: animations draw landmarks (on by default) and coordinates (on request), follow the style's outline, and the Voronoi animation shows the whole map.\nWhat to check: landmark placement is faster (15-iteration animation: 110 s to 16 s) but static placement changes too: of 1182 points 47 move more than 1 m, at most 3.8 km on a 2800 km map. The Voronoi edge style counts as set only if it differs from the built-in styles.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
    "id": "T-34",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "release",
    "components": [
     "release",
@@ -333,6 +271,7 @@
   "T-30",
   "T-31",
   "T-32",
+  "T-33",
   "T-4",
   "T-5",
   "T-6",
@@ -353,6 +292,7 @@
   "T-24": "PR 428 merged",
   "T-28": "PR 437 merged",
   "T-15": "PR 405 merged",
+  "T-33": "PR 448 merged",
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
   "T-8": "PR 395 merged",
@@ -438,28 +378,6 @@
    "age_days": 0
   },
   {
-   "number": 431,
-   "title": "Animations do not draw landmarks or displacement coordinates",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/431",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "in-progress",
-   "pr": 448,
-   "claim": {
-    "state": "in-progress",
-    "by": "coordinator (subagent)",
-    "since": "2026-12-24T20:33:07Z",
-    "what": ""
-   },
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
    "number": 433,
    "title": "Symbol cartogram: `size_max_value` does not give a common size scale across cartograms",
    "labels": [
@@ -476,50 +394,6 @@
     "state": "in-progress",
     "by": "coordinator (subagent)",
     "since": "2026-12-24T20:33:11Z",
-    "what": ""
-   },
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 434,
-   "title": "Animations ignore the outline color and width of a `PlotStyle`",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/434",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "in-progress",
-   "pr": 448,
-   "claim": {
-    "state": "in-progress",
-    "by": "coordinator (subagent)",
-    "since": "2026-12-24T20:33:09Z",
-    "what": ""
-   },
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 449,
-   "title": "animate_voronoi_history cuts off the edges of the map",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/449",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "in-progress",
-   "pr": 448,
-   "claim": {
-    "state": "in-progress",
-    "by": "coordinator (subagent)",
-    "since": "2026-12-24T21:24:25Z",
     "what": ""
    },
    "deferred_until": "",
@@ -980,7 +854,6 @@
    ],
    "component": "release",
    "open": [
-    "T-33",
     "T-34"
    ],
    "stale": false
