@@ -289,9 +289,9 @@ binary numbers inside the JSON file. The borders add 0.2 MB, once. So the number
 | 1 | Follow the eight steps instead of the issue order? | Yes. **Decided 2026-12-24: yes; the final state must not be a patchwork.** |
 | 2 | D-34 | Answer "replaced by the map model"; build the warning only if step 3 is dropped. **Decided 2026-12-24: yes, build the warning now.** |
 | 3 | Compaction on the globe: keep an equal-area view per landmass as a calculation step? | Yes, and change the text of issue 424. Alternative: calculate on the globe, about 1,000 lines more. **Decided 2026-12-24: yes.** |
-| 4 | Keep the map internal in 3.0.0, and only allow passing results on? | Yes. It can be made public later, but not taken back |
+| 4 | Keep the map internal in 3.0.0, and only allow passing results on? | Yes. It can be made public later, but not taken back. **Decided 2026-12-24: yes.** |
 | 5 | Points added on reading: on the globe on edges longer than 1 degree; for longitude and latitude input computed in a projection every 25 km, as today, now marked and on the shortest path? | Yes to both. Alternative: 25 km everywhere, about twice the run time on the globe. **Decided 2026-12-24: yes.** |
-| 6 | Exports without extra points for drawing? | Yes, with an option to add them where a line is off by a given distance, and a warning when a region's area differs by more than 1 % |
+| 6 | Exports without extra points for drawing? | Yes, with an option to add them where a line is off by a given distance, and a warning when a region's area differs by more than 1 %. **Decided 2026-12-24: yes, with the option and the warning.** |
 | 7 | Saved workflows (pickle) from 2.x | Do not support; JSON results still load. **Decided 2026-12-24: not supported; record in the changelog with the change.** |
 
 ## Limits of this study
