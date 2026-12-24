@@ -223,21 +223,21 @@ brief = '''
 World at strength 0.3 / 0.8: now 36 / 62 s, option C 40 / 70 s (before the speed-up 66 / 287 s). No overlaps between countries in the tests, not a strict guarantee, the result depends on the order, small uncompacted islands block the mainland. About 150 lines. A moves landmasses up to 550 km; B changes shapes and depends on a distance setting.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-24
 id = "D-51"
+status = "decided"
+by = "reviewer"
+text = "PR 440 stays as it is; step 8 keeps what these layouts need."
+reason = "remove the flat view and merge PR 446, said in chat"
 question = "Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?"
-short = "Yes: keep it as a calculation step."
 recommendation = "Yes, as decided for compaction (D-43). Moving the calculations to the sphere would change results."
-on_yes = "PR 440 stays as it is; step 8 keeps what these layouts need."
-on_no = "A separate PR moves areas, neighbors, land cover and outline samples to the sphere, with figures."
 brief = '''
 The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding).
 Wait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.
 Trial done (draft PR 446, report sphere-symbols-without-plane-pr): possible, but the code grows (+571 / -320); 3 world neighbor pairs and US border lengths improve; corner-only boxes lose neighbors near a pole; run time and memory go down.
 Corner-box gaps measured: none lost on Natural Earth 1:110m, US states and regular lon/lat grids; a reduced grid loses 8 of 1136 next to the poles; flow, compaction and Voronoi already read edges the same way. PR 446 has PR 440 merged in.
 '''
-default = "wait"
-asked = 2026-12-24
 
 [cold]
 done = [
@@ -503,3 +503,13 @@ state = "done"
 acted = "2026-12-24T23:30:03Z"
 acted_by = "agent"
 acted_what = "squash-merged PR 450 after 9 CI jobs passed"
+
+[[approvals]]
+id = "D-51"
+approved = "2026-12-24T23:35:44Z"
+verdict = "yes"
+by = "reviewer"
+title = "Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?"
+action = "PR 440 stays as it is; step 8 keeps what these layouts need."
+comment = "remove the flat view and merge PR 446, said in chat"
+state = "approved"
