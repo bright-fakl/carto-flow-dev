@@ -89,25 +89,30 @@
 <dt>After</dt><dd>symbol functions also take a result; the pre-morph hands its pieces over as they are</dd>
 <dt>Inputs</dt><dd>bundled world countries and US states</dd>
 </dl>
-<p class="desc">A cartogram result can be passed to the symbol and tile functions; the tile pre-morph on the sphere no longer converts to longitude and latitude and back</p>
+<p class="desc">A cartogram result can be passed to the symbol and tile functions and is continued in its coordinates; the tile pre-morph on the sphere no longer converts to longitude and latitude and back</p>
 <h2>Short answer</h2>
-<ul><li><code>create_symbol_cartogram</code> and <code>create_layout</code> take the result of another cartogram. The result stands for its <code>to_geodataframe()</code>.</li><li>Results from a GeoDataFrame do not change.</li><li>The sphere layouts still compute in the equal-area plane of the sphere. See &quot;Open for the reviewer&quot;.</li></ul>
+<ul><li><code>create_symbol_cartogram</code> and <code>create_layout</code> take the result of another cartogram or a <code>CartogramWorkflow</code>.</li><li>With <code>projection=&quot;auto&quot;</code>, the result is continued in the coordinates it was computed in, from the computed regions. <code>create_symbol_cartogram</code> uses the landmarks of the result unless <code>landmarks</code> is given. Passing a table is unchanged.</li><li>Results from a GeoDataFrame do not change.</li><li>The sphere layouts still compute in the equal-area plane of the sphere. See &quot;Open for the reviewer&quot;.</li></ul>
 <pre><code>flow = create_flow_cartogram(gdf, &quot;population&quot;)
 symbols = create_symbol_cartogram(flow, &quot;population&quot;)
 tiles = create_symbol_cartogram(flow, tile_count=&quot;seats&quot;, layout=&quot;tiles&quot;)</code></pre>
 <h2>Passing a result</h2>
-<p>Both chains give identical symbols from the result and from its polygons (largest difference of a symbol center: 0).</p>
-<p>In the plane, US states by population:</p>
+<ul><li><strong><code>auto</code> and a result that records its coordinates:</strong> flat or sphere as the result was computed. On the sphere, edges are the shortest paths between the points of the flow cartogram.</li><li><strong>A sphere result</strong> is not continued on the sphere with a layout or arguments that the sphere does not support (<code>pre_scale</code>, tile <code>offset</code>, a tiling other than hexagons); <code>auto</code> then chooses from its polygons. Regions that cover a small part of the earth can need too many tiles on the sphere; the error says to pass <code>result.to_geodataframe()</code>.</li><li><strong>An explicit <code>projection</code></strong> (or None) applies to the polygons of the result, as to any table. So a flat result can be passed to a sphere computation; input without a coordinate system raises <code>ValueError</code> there.</li></ul>
+<p>In each figure the lower left takes the result and the lower right its <code>to_geodataframe()</code>. The numbers are the median and largest area that differs per symbol.</p>
+<p>US states, computed as given by both (no difference):</p>
 <div class="figure">
 <img src="chain_plane.png" alt="input, flow cartogram, symbols of the result, symbols of its polygons">
 <p class="caption">input, flow cartogram, symbols of the result, symbols of its polygons</p>
 </div>
-<p>On the sphere, world countries by population (drawn in Equal Earth):</p>
+<p>US states in longitude and latitude: the result is continued in the projection of the flow cartogram, while the polygons get a projection centered on the morphed regions (11 % median, 76 % largest):</p>
+<div class="figure">
+<img src="chain_auto.png" alt="input, flow cartogram, symbols of the result, symbols of its polygons">
+<p class="caption">input, flow cartogram, symbols of the result, symbols of its polygons</p>
+</div>
+<p>World countries on the sphere: the result uses the shortest paths between its points, the polygons have straight edges in longitude and latitude (25 % median, 209 % largest: small symbols move by more than their size):</p>
 <div class="figure">
 <img src="chain_sphere.png" alt="input, flow cartogram, symbols of the result, symbols of its polygons">
 <p class="caption">input, flow cartogram, symbols of the result, symbols of its polygons</p>
 </div>
-<ul><li><strong>Projection:</strong> <code>projection</code> of the symbol function applies to the table of the result, in the coordinate system of the input. With <code>&quot;auto&quot;</code>, the projection is chosen for the morphed regions, which can differ from the one the flow cartogram computed in.</li><li><strong>Plane result, computation on the sphere</strong> (not covered by the plan): no special handling. The table is in the input coordinate system and is read on the sphere like any table: longitude and latitude edges as shortest paths, edges of projected input with a point every 25 km along the straight line. Input without a coordinate system raises <code>ValueError</code>, as for a table.</li><li><strong>Landmarks</strong> of a flow result are not carried over; pass <code>landmarks=</code> to the symbol function.</li></ul>
 <h2>Tile pre-morph on the sphere</h2>
 <div class="figure">
 <img src="tiles_premorph.png" alt="input and tiles with pre_morph">
@@ -123,13 +128,13 @@ tiles = create_symbol_cartogram(flow, tile_count=&quot;seats&quot;, layout=&quot
 <tr><td>Run time, US / world (single runs, vary by a factor of 3 with the compile cache)</td><td>0.8 / 1.3 s (main: 1.2 / 2.0 s)</td></tr>
 </table>
 <p>The world pre-morph stops short of its targets (mean error 33 %) on main and with this change.</p>
-<h2>Open for the reviewer</h2>
-<p>The plan says step 6 removes &quot;conversion to and from the flat plane&quot;. This pull request removes the one in the pre-morph. The layouts on the sphere still compute region areas, neighbors, tile land cover and outline samples in the cylindrical equal-area plane, and convert to longitude and latitude from there. Computing these on the sphere would change results and is more than a change of input, so it is not done here.</p>
-<ul><li><strong>Recommended:</strong> accept the plane as a calculation step for these layouts, as decided for compaction.</li><li><strong>Alternative:</strong> move these calculations to the sphere in a separate pull request, with figures.</li></ul>
+<h2>Sphere calculations in the equal-area plane</h2>
+<p>This pull request removes the conversion in the pre-morph only. The layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in the cylindrical equal-area plane. A separate draft pull request shows what moving these to the sphere changes.</p>
 <h2>Verified, and not</h2>
-<ul><li>Symbol, tile, flow state and flow sphere tests (selected files), 11 new tests, doctests of the changed modules, mypy, pre-commit. The full suite was not run locally.</li><li>Not measured: inputs other than the bundled ones.</li></ul>
+<ul><li>Symbol, tile, flow state and flow sphere tests (selected files), 18 new tests, doctests of the changed modules, mypy, pre-commit. The full suite was not run locally.</li><li>Not measured: inputs other than the bundled ones.</li></ul>
 <h2>Reproduce</h2>
 <p><code>figures.py</code> in this folder.</p>
+<p><code>_input.py</code> of the symbol cartograms follows the one of the Voronoi cartogram (pull request 441); the two can be joined after both are merged.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
