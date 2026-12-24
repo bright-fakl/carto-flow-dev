@@ -251,18 +251,18 @@ brief = '''
 The style notebook documents series_color for the cells of an animation. The line width follows the style.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-24
 id = "D-56"
+status = "decided"
+by = "reviewer"
+text = "Kept as implemented."
+reason = "follow the recommendation, said in chat"
 question = "433: when size_max_value is given, anchor symbol sizes on it for both total and max normalization?"
-short = "Yes."
 recommendation = "Yes. It is what the documentation promises. Without size_max_value nothing changes."
-on_yes = "Kept as implemented."
-on_no = "total normalization with size_max_value warns or raises instead, as the comment says."
 brief = '''
 Today the parameter has no effect except clipping. Results change for anyone who passes it.
 '''
-default = "wait"
-asked = 2026-12-24
 
 [cold]
 done = [
@@ -437,3 +437,13 @@ state = "done"
 acted = "2026-12-24T20:35:29Z"
 acted_by = "agent"
 acted_what = "the subagent builds this as its default"
+
+[[approvals]]
+id = "D-56"
+approved = "2026-12-24T20:35:30Z"
+verdict = "yes"
+by = "reviewer"
+title = "433: when size_max_value is given, anchor symbol sizes on it for both total and max normalization?"
+action = "Kept as implemented."
+comment = "follow the recommendation, said in chat"
+state = "approved"
