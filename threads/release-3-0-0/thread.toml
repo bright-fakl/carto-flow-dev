@@ -225,18 +225,18 @@ The pyfftw package ships FFTW, which is GPL-licensed; carto-flow is MIT. scipy, 
 Longer runs: in a warm process with 1 thread, scipy is 6 to 15 % slower on large grids; with 2 threads it is faster than pyFFTW. All timings: report pyfftw-to-scipy.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-24
 id = "D-54"
+status = "decided"
+by = "reviewer"
+text = "Kept as implemented."
+reason = "follow the recommendation, said in chat"
 question = "431: draw landmarks in animations by default, and displacement coordinates only on request?"
-short = "Yes."
 recommendation = "Yes. Static plots of a result with landmarks are what users compare against; coordinates are a technical point set."
-on_yes = "Kept as implemented."
-on_no = "The defaults are changed as the comment says."
 brief = '''
 Both are blended between steps, and between separate cartograms when the sets match by name and size.
 '''
-default = "wait"
-asked = 2026-12-24
 
 [[pending]]
 id = "D-55"
@@ -411,3 +411,13 @@ state = "done"
 acted = "2026-12-24T18:53:02Z"
 acted_by = "agent"
 acted_what = "squash-merged, 9/9 CI passed"
+
+[[approvals]]
+id = "D-54"
+approved = "2026-12-24T20:35:24Z"
+verdict = "yes"
+by = "reviewer"
+title = "431: draw landmarks in animations by default, and displacement coordinates only on request?"
+action = "Kept as implemented."
+comment = "follow the recommendation, said in chat"
+state = "approved"

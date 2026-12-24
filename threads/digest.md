@@ -14,7 +14,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #449 has an open PR (#448) but is in no thread. Fix: `python3 scripts/issues.py --track 449 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (1)
+## Approved, waiting for action (2)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
@@ -24,7 +24,13 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator (subagents)
 
-## Waiting for you (8)
+### D-54 (approved, yes under 1 h ago): 431: draw landmarks in animations by default, and displacement coordinates only on request?
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
+- Action to take (recorded when approved): Kept as implemented.
+- Missing: no action recorded
+- Reviewer comment: follow the recommendation, said in chat
+
+## Waiting for you (7)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
@@ -61,15 +67,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #442, open (feat/map-model-step7-compaction into main). Issue #424. What it does: compaction takes borders from the map and accepts results. Flat results are bit-identical to main.
 
-**release** (3 open)
-
-### D-54: 431: draw landmarks in animations by default, and displacement coordinates only on request?
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
-- Recommendation: Yes.
-- If unanswered: wait
-- If yes: Kept as implemented.
-- If no: The defaults are changed as the comment says.
-- Brief (start; full text on the thread page): Both are blended between steps, and between separate cartograms when the sets match by name and size.
+**release** (2 open)
 
 ### D-55: 434: in the Voronoi animation, keep series_color as the edge color unless the style sets the edge channel?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
@@ -100,7 +98,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #442 (ready, CI passing), #441 (ready, CI passing), #440 (ready, CI running); waiting: D-51, T-29, T-30, T-31, D-53
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; waiting: D-54, D-55, D-56
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; waiting: D-55, D-56
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
