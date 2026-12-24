@@ -52,29 +52,7 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step2-pr).\nPR: #429, open (feat/map-model-flow-plane into main). Refs #420.\nWhat it does: the flow in the plane, its repair modes and landmass scaling work on the internal map; no public API change.\nWhat to check: results equal main to rounding except D-49. Counties 1.5 s instead of 1.9 s; repair modes use about 10 MB more memory. Landmarks and coordinates stay separate point arrays, unlike the plan's step 2 row.\nDepends on: D-49.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [
-  {
-   "id": "D-49",
-   "kind": "question",
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Map model: keep points apart where the flow squeezes borders to nothing, although one poor setting gets worse?",
-   "verdict": "yes",
-   "comment": "",
-   "approved": "2026-12-24T09:08:45Z",
-   "state": "approved",
-   "started_by": "",
-   "action": "PR 429 stays as it is.",
-   "missing": "no action recorded",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -115,6 +93,7 @@
   "D-46",
   "D-47",
   "D-48",
+  "D-49",
   "D-7",
   "D-8",
   "D-9",
