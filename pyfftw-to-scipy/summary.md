@@ -11,8 +11,9 @@ inputs: carto-flow main after pull request 428; bundled US states, counties and 
 
 ## Short answer
 
-carto-flow can drop `pyfftw` and use `scipy.fft`, which is already a dependency. Results are equal to rounding, and a
-whole flat-map run in a new process is faster in every measured case. Decision D-50.
+carto-flow can drop `pyfftw` and use `scipy.fft`, which is already a dependency. Flow results are equal to rounding.
+A first run in a new process is usually faster. Repeated large runs in one process with 1 thread, the default, are up
+to about 15 % slower; with `parallel_fft=2` scipy is faster than pyFFTW. Decision D-50.
 
 ## Whole run on a flat map
 
@@ -32,6 +33,38 @@ longer side. t = threads.
 
 The sphere already uses `scipy.fft` and is not affected (world, 1t / 2t: grid 128 0.75 / 0.76, grid 256 0.96 / 0.94,
 grid 512 1.20 / 1.18).
+
+## Longer runs
+
+Seconds. First: first run in a process, with planning. Warm: median of later runs in the same process (the case most
+favorable to pyFFTW). Most warm medians rest on 2 runs.
+
+| Case (grid) | pyFFTW 1t first / warm | scipy 1t first / warm | pyFFTW 2t warm | scipy 2t warm | FFT share, warm, pyFFTW / scipy 1t |
+|---|---|---|---|---|---|
+| counties 1024, 500 steps | 7.7 / 5.7 | 6.5 / 6.1 | 5.8 | 5.2 | 25 % / 28 % |
+| counties 2048, 500 steps | 16.1 / 14.2 | 15.9 / 15.2 | 14.9 | 13.3 | 44 % / 50 % |
+| world 1024, solve every step, 1000 steps (stress) | 26.8 / 25.1 | 27.6 / 29.0 | 25.4 | 23.2 | 61 % / 67 % |
+| counties 512, solve every step, 1000 steps (stress) | 31.8 / 32.8 | 31.9 / 31.1 | - | 29.5 | 17 % / 16 % |
+| states 512, solve every step, 248 steps | 3.7 / 3.2 | 3.1 / 2.9 | - | 2.8 | 44 % / 46 % |
+| states 512, tight tolerance, 254 steps | 1.5 / 0.89 | 1.0 / 0.73 | - | 0.63 | 31 % / 32 % |
+| counties ladder 256, 512, 1024 | 5.9 / 4.6 | 4.8 / 4.7 | - | 4.6 | 9 % / 8 % |
+| states 256, 30 runs in one process | 0.62 / 0.24 | 0.32 / 0.24 | - | - | 7 % / 6 % |
+| world 256, 30 runs in one process | 0.69 / 0.23 | 0.31 / 0.24 | - | - | 5 % / 9 % |
+
+The 3 times slower single solve is on power-of-2 grids. Grids of real maps usually have a short side that is not a power
+of 2, where the gap is small, and the FFT is only part of a run. pyFFTW plans for 0.2 to 2.8 s once per grid shape.
+
+Peak memory is at most 0.89 GB (counties 2048), within 0.03 GB between the two libraries.
+
+## Other users of the FFT
+
+- Symbol flow layout (today 15 FFTW threads, with the patch 1): states 256: 0.54 against 0.54 s; states 1024: 10.4
+  against 10.5 s; counties 256: 90 against 89 s. The FFT is under 15 % of the run.
+- Voronoi raster field with elastic boundary: states, resolution 300: 2.4 against 2.5 s; resolution 1024: 7.9 against
+  7.6 s.
+- Long raster runs and the county symbol layout at 500 steps end visibly differently with the two libraries. The two
+  agree to 1e-15 on every solve, and noise of 1e-15 added to pyFFTW's own input moves the raster result as much (at most
+  16 % to 21 % of the map width at 200 steps). These runs are sensitive to rounding with either library.
 
 ## One velocity solve
 
