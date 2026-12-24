@@ -51,56 +51,31 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step3-pr).\nPR: #435, open (feat/map-model-flow-globe into main). Refs #420, #421, #422.\nWhat it does: the sphere flow runs on shared points with shortest-path edges; sphere_rings.py is removed; repair-crossings works on the sphere.\nLarger errors in some runs were investigated: no defect found (sensitivity and the recompute threshold). One real difference: on world population with small value changes the error is 1.22 to 2.25 % against 0.22 to 0.96 % on main, from the points added along shortest paths. Report section on the causes.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
+  }
+ ],
+ "approved": [
   {
    "id": "D-50",
    "kind": "question",
-   "rank": 2,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
-    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
-    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
-    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
-    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
-    "434": "https://github.com/bright-fakl/carto-flow/issues/434"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
    "thread": "release-3-0-0",
    "thread_title": "Release 3.0.0: remaining steps",
    "title": "Drop the pyfftw dependency and use scipy.fft in 3.0.0?",
-   "question": "Drop the pyfftw dependency and use scipy.fft in 3.0.0?",
-   "recommendation": "Yes. Same flow results to rounding, one dependency and a GPL library less; repeated large runs with 1 thread are up to about 15 % slower.",
-   "default_if_unanswered": "wait",
-   "expect": "",
-   "reply": "",
-   "on_yes": "An agent makes the change in a PR.",
-   "on_no": "pyfftw stays a required dependency.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "verdict": "yes",
+   "comment": "approved in chat",
+   "approved": "2026-12-24T14:25:35Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "An agent makes the change in a PR.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
    "stale": false,
-   "brief": "The pyfftw package ships FFTW, which is GPL-licensed; carto-flow is MIT. scipy, already a dependency, has its own FFT. Measured with 1 and 2 threads: results equal to rounding (largest difference 3e-10 of the map width on counties at grid 512). Whole flat-map runs in a new process are faster (states 0.26 s instead of 0.57 s at grid 256; counties 2.1 s instead of 2.4 s), because pyFFTW spends time planning. In a long-running session a single FFT step is up to 3 times slower on some grid sizes, at most 0.07 s per run here. The sphere already uses scipy. Change: about 11 lines added, 53 removed, plus docs.\nLonger runs: in a warm process with 1 thread, scipy is 6 to 15 % slower on large grids; with 2 threads it is faster than pyFFTW. All timings: report pyfftw-to-scipy."
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
   }
  ],
- "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -760,16 +735,14 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "release",
     "tooling"
    ],
    "component": "release",
-   "open": [
-    "D-50"
-   ],
+   "open": [],
    "stale": false
   },
   {
