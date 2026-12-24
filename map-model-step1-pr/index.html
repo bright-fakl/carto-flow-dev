@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #428: &quot;Map model, step 1: the internal map, and tiny parts on the sphere&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #428: &quot;Map model, step 1: the internal map, and tiny parts on the sphere&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/428">https://github.com/bright-fakl/carto-flow/pull/428</a></dd>
+<dt>Branch</dt><dd>feat/map-model-step-1</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>a part of centimeters covers the whole earth on the sphere; a flow with it stalls at 98 % area error</dd>
+<dt>After</dt><dd>the part has its own area; the flow converges</dd>
+<dt>Inputs</dt><dd>the polygon of issue 426, bundled world, US states and counties</dd>
+</dl>
+<p class="desc">New internal package for the map model, and a fix for a part of centimeters that was read as the whole earth</p>
+<h2>The fix</h2>
+<p>The area of a ring in the plane of the sphere was summed about the equator, and its closing edge missed the first vertex by rounding. For a ring of centimeters this noise (about 0.006 m2) exceeds its area (0.000009 m2). A negative value was read as a ring around both poles, so the region covered the earth. Rings below about 500 m2 are now summed about their first vertex.</p>
+<pre><code>create_flow_cartogram(regions, &quot;v&quot;, projection=&quot;sphere&quot;)</code></pre>
+<p>Top: the tiny polygon and what <code>to_plane</code> returns. Bottom: a flow of two regions with equal values, one with the tiny part; the input outlines are dashed red on the results.</p>
+<div class="figure">
+<img src="tiny_part.png" alt="tiny_part.png">
+<p class="caption">tiny_part.png</p>
+</div>
+<table>
+<tr><th>Sphere flow</th><th>Before</th><th>After</th></tr>
+<tr><td>US states, population</td><td>converged, mean 1.077 %</td><td>identical output</td></tr>
+<tr><td>World, population</td><td>mean 7.5989 %, max 17668 %</td><td>same to about 1e-11 relative</td></tr>
+<tr><td>World, GDP</td><td>mean 9.4517 %, max 1634 %</td><td>same to about 1e-11 relative</td></tr>
+</table>
+<h2>The internal map</h2>
+<p><code>carto_flow._map</code>: points and rings, plane and sphere, read and view. Nothing public uses it yet.</p>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Read, view, read: world, four turns, states, counties, pole cases</td><td>same borders and areas</td></tr>
+<tr><td>Landmasses of the world</td><td>124, as today</td></tr>
+<tr><td>Triangle around the pole at 60 degrees north</td><td>shortest-path area</td></tr>
+</table>
+<table>
+<tr><th>Data</th><th>Read (s)</th><th>Peak memory of Python arrays (MB)</th><th>View (s)</th><th><code>to_plane</code> today (s)</th></tr>
+<tr><td>World</td><td>0.03</td><td>4</td><td>0.10</td><td>0.20</td></tr>
+<tr><td>US states</td><td>0.05</td><td>7</td><td>0.18</td><td>0.35</td></tr>
+<tr><td>US counties</td><td>0.38</td><td>34</td><td>1.1</td><td>1.9</td></tr>
+</table>
+<p><code>read</code> and <code>to_plane</code> do different work, so the columns give the size of the cost, not a speed-up.</p>
+<h2>Open: <code>to_plane</code> and the new reading</h2>
+<p>The plan routes <code>to_plane</code> through the new reading. The pull request does not: the fault was in the area function that the sphere flow also reads with, and the new reading joins the cuts at longitude 180, which through <code>to_plane</code> would change results for regions cut there.</p>
+<h2>Not measured</h2>
+<p>Grid filling from borders, landmass scaling, the flow on the map and compaction belong to later steps.</p>
+<p>Figure script: <code>scripts/figure.py</code>.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
