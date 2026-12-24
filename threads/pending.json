@@ -59,68 +59,36 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-hole-poles).\nAfter PR 416, long runs on coarse grids (32 to 128) can still raise: regions fold long before and rings wrap a pole partially. A prototype returned the best iterate in all five runs tried, with mean errors of 18 to 117 %, lower than with the default stall rule."
-  },
+  }
+ ],
+ "approved": [
   {
    "id": "T-22",
    "kind": "task",
-   "rank": 2,
-   "component": "flow",
-   "components": [
-    "flow",
-    "voronoi",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "359": "https://github.com/bright-fakl/carto-flow/issues/359",
-    "361": "https://github.com/bright-fakl/carto-flow/issues/361",
-    "402": "https://github.com/bright-fakl/carto-flow/pull/402",
-    "403": "https://github.com/bright-fakl/carto-flow/issues/403",
-    "406": "https://github.com/bright-fakl/carto-flow/issues/406",
-    "407": "https://github.com/bright-fakl/carto-flow/issues/407",
-    "408": "https://github.com/bright-fakl/carto-flow/issues/408",
-    "409": "https://github.com/bright-fakl/carto-flow/pull/409",
-    "410": "https://github.com/bright-fakl/carto-flow/issues/410",
-    "411": "https://github.com/bright-fakl/carto-flow/pull/411",
-    "412": "https://github.com/bright-fakl/carto-flow/pull/412",
-    "413": "https://github.com/bright-fakl/carto-flow/pull/413",
-    "414": "https://github.com/bright-fakl/carto-flow/issues/414",
-    "415": "https://github.com/bright-fakl/carto-flow/pull/415",
-    "416": "https://github.com/bright-fakl/carto-flow/pull/416",
-    "417": "https://github.com/bright-fakl/carto-flow/issues/417",
-    "418": "https://github.com/bright-fakl/carto-flow/issues/418",
-    "426": "https://github.com/bright-fakl/carto-flow/issues/426"
-   },
-   "pr": "pr:416",
-   "waits": [],
-   "recommended_only": false,
    "thread": "flow-sphere-defects",
    "thread_title": "Flow cartogram on the sphere: tiny and collapsed regions",
    "title": "Review and merge PR 416: close folded rings along the right pole on the sphere",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-23",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-24T03:57:39Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 416: close folded rings along the right pole on the sphere",
+   "missing": "PR 416 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
    "link": {
     "ref": "pr:416",
     "url": "https://github.com/bright-fakl/carto-flow/pull/416",
     "label": "#416",
-    "state": "open",
-    "ci": "pass"
+    "state": "open"
    },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #416, open (fix/sphere-hole-poles into main). Refs #406, does not close it (see D-34).\nWhat it does: a ring that folds over a pole is closed along the other pole, so it no longer raises \"enclose both poles\". Only states that raised before take the new path.\nWhat to check: the figures in report sphere-hole-poles. All 36 default-option failures of 246 random-weight runs now return. Long runs on coarse grids can still raise.\nChecks: 159 sphere tests, mypy, pre-commit passed. CI was running when this was written.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/"
   }
  ],
- "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -427,7 +395,7 @@
    "pr": null,
    "claim": null,
    "deferred_until": "",
-   "age_days": 0
+   "age_days": 1
   },
   {
    "number": 417,
@@ -687,8 +655,7 @@
    ],
    "component": "flow",
    "open": [
-    "D-34",
-    "T-22"
+    "D-34"
    ],
    "stale": false
   },

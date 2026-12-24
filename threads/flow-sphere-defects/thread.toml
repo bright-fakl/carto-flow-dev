@@ -349,22 +349,6 @@ default = "Do nothing until the reviewer answers."
 ref = "issue:406"
 asked = 2026-12-23
 
-[[pending]]
-id = "T-22"
-task = "Review and merge PR 416: close folded rings along the right pole on the sphere"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:416"
-asked = 2026-12-23
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #416, open (fix/sphere-hole-poles into main). Refs #406, does not close it (see D-34).
-What it does: a ring that folds over a pole is closed along the other pole, so it no longer raises "enclose both poles". Only states that raised before take the new path.
-What to check: the figures in report sphere-hole-poles. All 36 default-option failures of 246 random-weight runs now return. Long runs on coarse grids can still raise.
-Checks: 159 sphere tests, mypy, pre-commit passed. CI was running when this was written.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [cold]
 done = [
   "Both issues are filed with reproducing code (issue 361 and issue 359); neither has a PR or a recorded decision.",
@@ -660,3 +644,13 @@ state = "done"
 acted = "2026-12-24T03:07:20Z"
 acted_by = "agent"
 acted_what = "superseded by the map model (D-38 to D-41)"
+
+[[approvals]]
+id = "T-22"
+approved = "2026-12-24T03:57:39Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 416: close folded rings along the right pole on the sphere"
+action = "Review and merge PR 416: close folded rings along the right pole on the sphere"
+pr = "pr:416"
+state = "approved"

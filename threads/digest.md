@@ -13,11 +13,20 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 77 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (2)
+## Approved, waiting for action (1)
+
+The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
+
+### T-22 (approved, merge under 1 h ago): Review and merge PR 416: close folded rings along the right pole on the sphere
+- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#416](https://github.com/bright-fakl/carto-flow/pull/416)
+- Action to take (recorded when approved): Review and merge PR 416: close folded rings along the right pole on the sphere
+- Missing: PR 416 not merged
+
+## Waiting for you (1)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (2 open)
+**flow** (1 open)
 
 ### D-34: 406: when a degraded ring still cannot be closed, end the run with the best iterate and a warning instead of raising?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#406](https://github.com/bright-fakl/carto-flow/issues/406)
@@ -27,11 +36,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If no: Keep raising, or change the dynamics (not measured).
 - Brief (start; full text on the thread page): After PR 416, long runs on coarse grids (32 to 128) can still raise: regions fold long before and rings wrap a pole partially. A prototype returned the best iterate in all five runs tried, with mean errors of 18 to 117...
 
-### T-22: Review and merge PR 416: close folded rings along the right pole on the sphere
-- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/) [#416](https://github.com/bright-fakl/carto-flow/pull/416)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #416, open (fix/sphere-hole-poles into main). Refs #406, does not close it (see D-34). What it does: a ring that folds over a pole is closed along the other pole, so it no longer raises "enclose both poles". Only states that raised before take the new path.
-
 ## Reports that may need closing (1)
 
 - sphere-grid-study: issues #418 closed; close with `python3 scripts/build_visual_checks_index.py --root . --set-status sphere-grid-study led-to`
@@ -40,7 +44,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
-- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #416 (ready, CI passing); waiting: D-34, T-22
+- [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Waiting for you; open #416 (ready, CI passing); waiting: D-34
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Open
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
