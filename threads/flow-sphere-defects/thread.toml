@@ -266,6 +266,21 @@ Estimated 1,150 to 1,650 lines. Stage 3 alone inside today's code gave the same 
 '''
 link = "report:sphere-map-model-grid"
 
+[[decisions]]
+date = 2026-12-24
+id = "D-41"
+status = "decided"
+by = "reviewer"
+text = "An issue draft is shown for confirmation."
+reason = "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+question = "Map model stage 5: should sphere edges be shortest paths, decided before 3.0.0?"
+recommendation = "Yes, shortest paths."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-map-model-grid).
+Changes sphere results for long edges, so best in a major release. Estimated 200 to 300 lines. A triangle around the pole at 60 N gets 118 % too much area with straight longitude/latitude edges. On ordinary data it does not improve the cartograms.
+'''
+link = "report:sphere-map-model-grid"
+
 [[pending]]
 id = "D-33"
 question = "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?"
@@ -345,21 +360,6 @@ The stored state holds no closure edges and vertices already move as unit vector
 '''
 default = "Do nothing until the reviewer answers."
 ref = "issue:417"
-asked = 2026-12-23
-
-[[pending]]
-id = "D-41"
-question = "Map model stage 5: should sphere edges be shortest paths, decided before 3.0.0?"
-short = "Yes: straight lon/lat edges reopen a pole defect."
-recommendation = "Yes, shortest paths."
-on_yes = "An issue draft is shown for confirmation."
-on_no = "Edges stay as today."
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-map-model-grid).
-Changes sphere results for long edges, so best in a major release. Estimated 200 to 300 lines. A triangle around the pole at 60 N gets 118 % too much area with straight longitude/latitude edges. On ordinary data it does not improve the cartograms.
-'''
-default = "Do nothing until the reviewer answers."
-ref = "report:sphere-map-model-grid"
 asked = 2026-12-23
 
 [cold]
@@ -594,5 +594,15 @@ verdict = "yes"
 by = "reviewer"
 title = "Map model stages 3 and 4: fill the grid from borders and share one state for plane and sphere, before 3.0.0?"
 action = "Part of the map model work in 3.0.0; issue drafts are shown for confirmation."
+comment = "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+state = "approved"
+
+[[approvals]]
+id = "D-41"
+approved = "2026-12-24T03:07:10Z"
+verdict = "yes"
+by = "reviewer"
+title = "Map model stage 5: should sphere edges be shortest paths, decided before 3.0.0?"
+action = "An issue draft is shown for confirmation."
 comment = "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
 state = "approved"
