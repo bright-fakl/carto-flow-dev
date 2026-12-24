@@ -225,6 +225,45 @@ The pyfftw package ships FFTW, which is GPL-licensed; carto-flow is MIT. scipy, 
 Longer runs: in a warm process with 1 thread, scipy is 6 to 15 % slower on large grids; with 2 threads it is faster than pyFFTW. All timings: report pyfftw-to-scipy.
 '''
 
+[[pending]]
+id = "D-54"
+question = "431: draw landmarks in animations by default, and displacement coordinates only on request?"
+short = "Yes."
+recommendation = "Yes. Static plots of a result with landmarks are what users compare against; coordinates are a technical point set."
+on_yes = "Kept as implemented."
+on_no = "The defaults are changed as the comment says."
+brief = '''
+Both are blended between steps, and between separate cartograms when the sets match by name and size.
+'''
+default = "wait"
+asked = 2026-12-24
+
+[[pending]]
+id = "D-55"
+question = "434: in the Voronoi animation, keep series_color as the edge color unless the style sets the edge channel?"
+short = "Yes."
+recommendation = "Yes. It keeps today's look and follows an explicit style."
+on_yes = "Kept as implemented."
+on_no = "The Voronoi animation uses the same edge channel as the static plot."
+brief = '''
+The style notebook documents series_color for the cells of an animation. The line width follows the style.
+'''
+default = "wait"
+asked = 2026-12-24
+
+[[pending]]
+id = "D-56"
+question = "433: when size_max_value is given, anchor symbol sizes on it for both total and max normalization?"
+short = "Yes."
+recommendation = "Yes. It is what the documentation promises. Without size_max_value nothing changes."
+on_yes = "Kept as implemented."
+on_no = "total normalization with size_max_value warns or raises instead, as the comment says."
+brief = '''
+Today the parameter has no effect except clipping. Results change for anyone who passes it.
+'''
+default = "wait"
+asked = 2026-12-24
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",
