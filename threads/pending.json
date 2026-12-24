@@ -102,65 +102,9 @@
    "brief": "World at strength 0.3 / 0.8. A: moves the smaller landmass afterwards, same run time (35 / 69 s), moves up to 550 km, no spot found for one part. B: compacts landmasses within 100 km together, best areas, 30 s, changes shapes, depends on the distance. C: nearby coasts are fixed obstacles during compaction, 66 / 306 s (now 37 / 69 s), leaves slivers in a pole case, result depends on the order. None is a strict guarantee except that B had no overlap in the tests.\nWait: a speed-up of option C is being tried."
   },
   {
-   "id": "T-29",
-   "kind": "task",
-   "rank": 3,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446"
-   },
-   "pr": "pr:440",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 440: map model step 6, symbol and tile cartograms",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {
-    "ref": "pr:440",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "label": "#440",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step6-pr).\nPR: #440, open (feat/map-model-symbols-tiles into main). Refs #423.\nWhat it does: symbol and tile cartograms accept a result of another cartogram; the tile pre-morph on the sphere no longer converts to lon/lat and back (memory 459 MB instead of 691 MB).\nWhat to check: symbol output identical to main; a flat result passed to a sphere computation is read like any table, without its landmarks. Depends on D-51.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge.\nIncludes the two fixes of D-57, with figures. They change sphere tile results: US with pre-morph is slightly worse (median tile distance 538 to 592 km), world tile counts get more stray tiles (2 to 6), and the sphere pre-morph ends further from its targets (mean area error 1.0 % against 0.4 %)."
-  },
-  {
    "id": "T-31",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -216,7 +160,7 @@
   {
    "id": "T-33",
    "kind": "task",
-   "rank": 5,
+   "rank": 4,
    "component": "release",
    "components": [
     "release",
@@ -278,7 +222,7 @@
   {
    "id": "T-34",
    "kind": "task",
-   "rank": 6,
+   "rank": 5,
    "component": "release",
    "components": [
     "release",
@@ -431,6 +375,7 @@
   "T-26",
   "T-27",
   "T-28",
+  "T-29",
   "T-3",
   "T-30",
   "T-32",
@@ -450,6 +395,7 @@
   "T-21": "PR 415 merged",
   "T-22": "PR 416 merged",
   "T-23": "PR 427 merged",
+  "T-29": "PR 440 merged",
   "T-30": "PR 441 merged",
   "T-24": "PR 428 merged",
   "T-28": "PR 437 merged",
@@ -1039,7 +985,6 @@
    "component": "flow",
    "open": [
     "D-51",
-    "T-29",
     "T-31",
     "D-53"
    ],
