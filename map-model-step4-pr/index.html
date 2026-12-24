@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #437: &quot;Map model, step 4: results, animation and files hold the map&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #437: &quot;Map model, step 4: results, animation and files hold the map&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span><br><a href="../map-model-step3-pr/index.html">&quot;Map model, step 3: the flow cartogram on the globe runs on the map&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/437">https://github.com/bright-fakl/carto-flow/pull/437</a></dd>
+<dt>Branch</dt><dd>feat/map-model-results</dd>
+<dt>Base</dt><dd>feat/map-model-flow-globe</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>sphere results are polygons, read again by the next step and by animations</dd>
+<dt>After</dt><dd>results keep points and borders; polygons are built when asked for</dd>
+<dt>Inputs</dt><dd>bundled world countries and US states</dd>
+</dl>
+<p class="desc">States hold the rings once and the positions of the points; sphere animations blend states; exports add no points by default</p>
+<h2>Short answer</h2>
+<ul><li>Results, history, workflow, animation and save hold the map. Depends on the step 3 pull request.</li><li><code>animate_workflow</code> on the sphere works (issue 410), and animations of separate sphere runs move each point to itself (issue 432). Save, load, continue gives exactly the same points as continuing without saving.</li><li>Sphere exports have the points of the computation: 14,220 instead of 47,718 for the world countries. <code>line_tolerance=</code> adds points; a warning names regions whose exported area differs by more than 1 %.</li><li>Two costs against the base: sphere workflow pickles are 14 % larger, and the sphere history animation takes 20 to 30 % longer per frame.</li></ul>
+<h2>Results</h2>
+<p>Two morphs of a sphere workflow, <code>to_geodataframe</code> drawn in Equal Earth, input outline in gray. The first morph is the same as on the base. The second continues from the state instead of from polygons read again; its errors agree to two digits, and points differ by 0.1 km in the median, 150 km at the 99th percentile and 1,800 km at most. Plane results differ from the base by rounding only.</p>
+<div class="figure">
+<img src="states.png" alt="States">
+<p class="caption">States</p>
+</div>
+<h2>Between two runs</h2>
+<p>Halfway between two sphere cartograms of one input. On the base, the exported tables have different numbers of vertices, and the animation pairs them by index.</p>
+<div class="figure">
+<img src="between.png" alt="Between">
+<p class="caption">Between</p>
+</div>
+<h2>Cost</h2>
+<p>Two morphs (300 and 100 iterations at most, a snapshot every 10), 2 threads, one measurement per case.</p>
+<table>
+<tr><th></th><th>sphere base</th><th>sphere</th><th>EPSG:8857 base</th><th>EPSG:8857</th><th>US states base</th><th>US states</th></tr>
+<tr><td>Run (s)</td><td>0.91</td><td>0.81</td><td>0.26</td><td>0.25</td><td>0.30</td><td>0.31</td></tr>
+<tr><td>Export (ms)</td><td>189</td><td>154</td><td>0.7</td><td>1.0</td><td>0.8</td><td>1.2</td></tr>
+<tr><td>JSON file (MB)</td><td>2.67</td><td>2.00</td><td>2.74</td><td>1.94</td><td>6.51</td><td>4.47</td></tr>
+<tr><td>Load JSON (ms)</td><td>43</td><td>25</td><td>42</td><td>25</td><td>102</td><td>56</td></tr>
+<tr><td>Pickle (MB)</td><td>10.7</td><td>12.2</td><td>11.5</td><td>9.3</td><td>9.2</td><td>8.3</td></tr>
+<tr><td>Peak memory (MB)</td><td>419</td><td>428</td><td>396</td><td>388</td><td>413</td><td>419</td></tr>
+<tr><td>Workflow animation (ms per frame)</td><td>raises</td><td>32</td><td>4.2</td><td>4.2</td><td>7.5</td><td>6.2</td></tr>
+<tr><td>History animation (ms per frame)</td><td>99</td><td>121 to 131</td><td>57</td><td>58</td><td>100</td><td>105</td></tr>
+<tr><td>Nearest animation (ms per frame)</td><td>27</td><td>31</td><td>3.6</td><td>3.8</td><td>4.9</td><td>5.4</td></tr>
+</table>
+<p>The sphere pickle grows because a state holds three coordinates per point, and the polygons it replaces held two. The sphere history animation builds curved edges for every snapshot.</p>
+<h2>Exports</h2>
+<p>With the points of the computation only, 1 or 2 of 176 regions of the test runs differ from their computed area by more than 1 %. The largest case is Western Sahara (7 %, 4,200 km² computed), whose computed outline crosses itself: <code>line_tolerance=</code> does not change it, and the warning says so.</p>
+<h2>For review</h2>
+<ul><li>Animations raise for GeoDataFrame keyframes with different vertices; before, rings were resampled by index when there were no colors.</li><li>On the sphere, the polygons of <code>align_vertices</code> can differ in count for a region that goes around a pole in one result only. Passing the cartograms to the animation has no such limit.</li><li>Projected input read on the sphere still gets its added points along straight lines of the projection, not along the shortest path. Only the input state of a workflow marks the added points.</li><li>The plane handling of the view functions stays; other cartograms use it.</li><li>Animations of landmarks and displacement coordinates (issue 431) and of outline styles (issue 434) are unchanged.</li></ul>
+<h2>Checked</h2>
+<p>Flow, sphere, symbol, Voronoi, globe, plot and save tests: 2,256 passed before the last small change (sharing the start state), flow and save tests again after it. mypy and pre-commit pass.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
