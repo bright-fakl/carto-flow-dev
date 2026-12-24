@@ -271,12 +271,11 @@ On "merge": verify all CI jobs passed on the head commit, then squash merge.
 id = "D-53"
 question = "Compaction on the sphere: how to prevent overlapping landmasses?"
 short = "Option C (obstacles), as a follow-up to PR 442."
-recommendation = "Option C, if a slower world run is acceptable: land stays in place. Follow-up to PR 442, so 442 need not wait."
+recommendation = "Option C: land stays in place, and it is about 10 % slower than now after the speed-up. Follow-up to PR 442, so 442 need not wait."
 on_yes = "442 can be reviewed as is; option C is built in a follow-up PR."
 on_no = "The comment says which instead: A (move afterwards), B (compact close landmasses together) or none."
 brief = '''
-World at strength 0.3 / 0.8. A: moves the smaller landmass afterwards, same run time (35 / 69 s), moves up to 550 km, no spot found for one part. B: compacts landmasses within 100 km together, best areas, 30 s, changes shapes, depends on the distance. C: nearby coasts are fixed obstacles during compaction, 66 / 306 s (now 37 / 69 s), leaves slivers in a pole case, result depends on the order. None is a strict guarantee except that B had no overlap in the tests.
-Wait: a speed-up of option C is being tried.
+World at strength 0.3 / 0.8: now 36 / 62 s, option C 40 / 70 s (before the speed-up 66 / 287 s). No overlaps between countries in the tests, not a strict guarantee, the result depends on the order, small uncompacted islands block the mainland. About 150 lines. A moves landmasses up to 550 km; B changes shapes and depends on a distance setting.
 '''
 default = "wait"
 asked = 2026-12-24

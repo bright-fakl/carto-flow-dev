@@ -44,7 +44,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If unanswered: wait
 - If yes: 442 can be reviewed as is; option C is built in a follow-up PR.
 - If no: The comment says which instead: A (move afterwards), B (compact close landmasses together) or none.
-- Brief (start; full text on the thread page): World at strength 0.3 / 0.8. A: moves the smaller landmass afterwards, same run time (35 / 69 s), moves up to 550 km, no spot found for one part. B: compacts landmasses within 100 km together, best areas, 30 s, changes... Wait: a speed-up of option C is being tried.
+- Brief (start; full text on the thread page): World at strength 0.3 / 0.8: now 36 / 62 s, option C 40 / 70 s (before the speed-up 66 / 287 s). No overlaps between countries in the tests, not a strict guarantee, the result depends on the order, small uncompacted isl...
 
 ### T-31: Review and merge PR 442: map model step 7, compaction
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#442](https://github.com/bright-fakl/carto-flow/pull/442)
