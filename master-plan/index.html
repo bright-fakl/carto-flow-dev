@@ -92,7 +92,7 @@
 <ul><li>Say when the <code>tilegram-editor</code> repository starts (section 3, D3).</li></ul>
 <h2>2. Order to the release</h2>
 <pre><code>feature work (below)
- -&gt; web tool (#92)
+ -&gt; web tool study (#92; the release does not wait for the tool)
  -&gt; code audit (#389), test audit (#390), documentation audit (#391)
  -&gt; flow comparison (#312)
  -&gt; benchmarks (#113; check #235)
@@ -144,7 +144,7 @@
 <tr><td>colors by position</td><td>PR <a href="https://github.com/bright-fakl/carto-flow/pull/338">338</a> (<a href="https://bright-fakl.github.io/carto-flow-dev/position-colors/">report</a>) merged 2026-12-18. Found: the symbol cartogram result does not keep the input index.</td></tr>
 <tr><td>symbol result index</td><td>PR <a href="https://github.com/bright-fakl/carto-flow/pull/339">339</a> (<a href="https://bright-fakl.github.io/carto-flow-dev/symbol-result-index/">report</a>) merged 2026-12-18, breaking for 2.x: the result keeps the input index.</td></tr>
 <tr><td>Studies: <a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a> and <a href="https://github.com/bright-fakl/carto-flow/issues/164">#164</a> rectangles; <a href="https://github.com/bright-fakl/carto-flow/issues/92">#92</a> web tool; <a href="https://github.com/bright-fakl/carto-flow/issues/311">#311</a> tiles on the sphere</td><td>nothing</td></tr>
-<tr><td>Release 3.0.0, together with the web tool</td><td>everything above</td></tr>
+<tr><td>Release 3.0.0 (does not wait for a public web tool, decided 2026-12-24)</td><td>everything above</td></tr>
 </table>
 <h3>H. Component scaling in the flow cartogram (3.0.0)</h3>
 <p>Design: landmass scaling, one least-squares fit of the landmass motions, blend on the grid. Plan in <a href="https://github.com/bright-fakl/carto-flow-dev/blob/main/flow-combined-prescale-study/plan.md">plan.md</a>, evidence in the <a href="https://bright-fakl.github.io/carto-flow-dev/flow-combined-prescale-study/">study</a>.</p>
@@ -225,13 +225,17 @@
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/423">#423</a> map model: Voronoi, symbols and tiles accept the state</td><td>3.0.0</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/424">#424</a> map model: compaction on the shared borders</td><td>3.0.0</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/425">#425</a> gridless flow as a limited-feature algorithm</td><td>not assigned to a release</td></tr>
-<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/426">#426</a> bug: tiny sphere output part read as the whole globe</td><td>3.0.0</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/432">#432</a> bug: sphere keyframe animation pairs different vertices silently</td><td>3.0.0</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/433">#433</a> bug: size_max_value gives no common size scale</td><td>3.0.0</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/431">#431</a> animations draw landmarks and displacement coordinates</td><td>3.0.0</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/430">#430</a> insets for far-away regions</td><td>not assigned to 3.0.0</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/426">#426</a> bug: tiny sphere output part read as the whole globe</td><td>3.0.0, fixed by PR 428 (map model step 1, merged 2026-12-24)</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/417">#417</a> study: one pole-free representation of region outlines on the sphere</td><td>closed as completed (2026-12-24); followed by the map model</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/418">#418</a> study: cubed-sphere or icosahedral grid for flow cartograms on the sphere</td><td>closed as not planned (2026-12-23); <a href="https://bright-fakl.github.io/carto-flow-dev/sphere-grid-study/">study</a></td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/328">#328</a> Voronoi cartogram: regions given as several rows (pieces)</td><td>found with Michigan in the nested cartogram (<a href="https://github.com/bright-fakl/carto-flow/issues/209">#209</a>); <code>group_by</code> stays for contiguity, flow not needed; PR <a href="https://github.com/bright-fakl/carto-flow/pull/330">330</a> (<a href="https://bright-fakl.github.io/carto-flow-dev/voronoi-region-pieces/">report</a>) adds <code>region_by</code>, on hold since 2026-12-19: separate landmass rows with <code>premorph</code> on did not work well for Michigan; replacing <code>_paired_parts</code> in landmarks is still open</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/317">#317</a> describe how to read a cartogram (<code>result.describe()</code>)</td><td>not scheduled; nested cartograms (<a href="https://github.com/bright-fakl/carto-flow/issues/209">#209</a>) would build on it</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/163">#163</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/164">#164</a> rectangles</td><td>study of the effort first</td></tr>
-<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/92">#92</a> web app</td><td>design and feasibility study first; 3.0.0 is to coincide with a web tool</td></tr>
+<tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/92">#92</a> web app</td><td>design and feasibility study first; 3.0.0 does not wait for a public web tool (decided 2026-12-24)</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/135">#135</a> water landmarks with pre-scaling</td><td>closed 2026-12-15 (314, a warning)</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/311">#311</a> sphere mode for the tile layouts</td><td>feasibility study first</td></tr>
 <tr><td><a href="https://github.com/bright-fakl/carto-flow/issues/90">#90</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/79">#79</a></td><td>low priority, after 3.0.0</td></tr>
