@@ -236,6 +236,21 @@ All states share the same points and save/load is exact. Estimated 500 to 800 li
 '''
 link = "report:sphere-map-model-grid"
 
+[[decisions]]
+date = 2026-12-24
+id = "D-39"
+status = "decided"
+by = "reviewer"
+text = "An issue draft is shown for confirmation."
+reason = "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+question = "Map model stage 2 before 3.0.0: repair-crossings on the sphere?"
+recommendation = "Possible with today's code; no recommendation on timing from the study."
+brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-map-model-grid).
+The sphere has no crossing repair today. Estimated 300 to 500 lines. In the prototype repair removed crossings in 24 of 25 runs, adding vertices.
+'''
+link = "report:sphere-map-model-grid"
+
 [[pending]]
 id = "D-33"
 question = "410: open a PR for the ring-start fix, then close pole rings in every animation frame; leave exported vertex counts as they are?"
@@ -315,21 +330,6 @@ The stored state holds no closure edges and vertices already move as unit vector
 '''
 default = "Do nothing until the reviewer answers."
 ref = "issue:417"
-asked = 2026-12-23
-
-[[pending]]
-id = "D-39"
-question = "Map model stage 2 before 3.0.0: repair-crossings on the sphere?"
-short = "Yes if the release can wait for it."
-recommendation = "Possible with today's code; no recommendation on timing from the study."
-on_yes = "An issue draft is shown for confirmation."
-on_no = "Later, after 3.0.0."
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (study sphere-map-model-grid).
-The sphere has no crossing repair today. Estimated 300 to 500 lines. In the prototype repair removed crossings in 24 of 25 runs, adding vertices.
-'''
-default = "Do nothing until the reviewer answers."
-ref = "report:sphere-map-model-grid"
 asked = 2026-12-23
 
 [[pending]]
@@ -574,5 +574,15 @@ verdict = "yes"
 by = "reviewer"
 title = "Map model stage 1 before 3.0.0: keep the sphere state in results, animation and save?"
 action = "An issue draft is shown for confirmation; then an agent implements it."
+comment = "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
+state = "approved"
+
+[[approvals]]
+id = "D-39"
+approved = "2026-12-24T03:07:07Z"
+verdict = "yes"
+by = "reviewer"
+title = "Map model stage 2 before 3.0.0: repair-crossings on the sphere?"
+action = "An issue draft is shown for confirmation."
 comment = "Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support."
 state = "approved"
