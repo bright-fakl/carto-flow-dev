@@ -9,6 +9,11 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 445
+parent = "issue:443"
+note = "map reader: projected input across longitude 180 (issue 444)"
+
+[[items]]
 issue = 443
 note = "a tiny part can stop the compaction of the whole map"
 
@@ -450,3 +455,19 @@ state = "done"
 acted = "2026-12-24T20:35:32Z"
 acted_by = "agent"
 acted_what = "the subagent builds this as its default"
+
+[[pending]]
+id = "T-32"
+task = "Review and merge PR 445: map reader across longitude 180"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:445"
+asked = 2026-12-24
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-32 merge": TODO (merge method, what follows, what not to touch)
+'''
