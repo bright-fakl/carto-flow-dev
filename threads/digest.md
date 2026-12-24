@@ -35,7 +35,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If unanswered: wait
 - If yes: PR 440 stays as it is; step 8 keeps what these layouts need.
 - If no: A separate PR moves areas, neighbors, land cover and outline samples to the sphere, with figures.
-- Brief (start; full text on the thread page): The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline sam...
+- Brief (start; full text on the thread page): The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline sam... Wait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.
 
 ### T-29: Review and merge PR 440: map model step 6, symbol and tile cartograms
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#440](https://github.com/bright-fakl/carto-flow/pull/440)

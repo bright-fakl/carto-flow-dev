@@ -191,6 +191,7 @@ on_yes = "PR 440 stays as it is; step 8 keeps what these layouts need."
 on_no = "A separate PR moves areas, neighbors, land cover and outline samples to the sphere, with figures."
 brief = '''
 The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding).
+Wait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made.
 '''
 default = "wait"
 asked = 2026-12-24
