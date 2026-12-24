@@ -683,18 +683,12 @@ date = 2026-12-24
 text = "Issue 417 closed (completed)."
 link = "issue:417"
 
-[[pending]]
+[[approvals]]
 id = "T-23"
-task = "Review and merge PR 427: a diverged sphere run returns its best result with status failed"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:427"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (sphere-degraded-ring-failed).
-PR: #427, open (fix/sphere-degraded-ring-failed into main). Closes #406.
-What it does: only the "enclose both poles" failure inside the morph loop now ends the run with status failed, a warning and the best iterate. Without an earlier iterate, on input or for other errors it raises as before. Tile and Voronoi pre-morphs continue from the best iterate.
-What to check: the warning text and the report figures. A failed result can still be far from its targets and have invalid polygons.
-Checks: 244 tests, mypy, pre-commit passed. Nine default world runs identical to main. CI had not finished when this was written.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
+approved = "2026-12-24T07:53:30Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 427: a diverged sphere run returns its best result with status failed"
+action = "Review and merge PR 427: a diverged sphere run returns its best result with status failed"
+pr = "pr:427"
+state = "approved"
