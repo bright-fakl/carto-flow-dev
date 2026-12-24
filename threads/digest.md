@@ -13,15 +13,9 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 77 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (2)
+## Approved, waiting for action (1)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
-
-### D-40 (approved, yes under 1 h ago): Map model stages 3 and 4: fill the grid from borders and share one state for plane and sphere, before 3.0.0?
-- Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
-- Action to take (recorded when approved): Part of the map model work in 3.0.0; issue drafts are shown for confirmation.
-- Missing: no action recorded
-- Reviewer comment: Reviewer direction: full implementation of the map model with today's grid before 3.0.0, with shortest-path edges and compaction support.
 
 ### D-41 (approved, yes under 1 h ago): Map model stage 5: should sphere edges be shortest paths, decided before 3.0.0?
 - Thread: [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/)
