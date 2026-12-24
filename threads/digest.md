@@ -17,10 +17,11 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-52 (approved, yes under 1 h ago): When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?
+### D-52 (in-progress, yes under 1 h ago): When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
 - Action to take (recorded when approved): PR 440 is changed to do both; PR 441 is checked for landmarks.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
+- In progress by: coordinator (subagents)
 
 ## Waiting for you (3)
 
