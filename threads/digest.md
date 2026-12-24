@@ -13,11 +13,20 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (4)
+## Approved, waiting for action (1)
+
+The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
+
+### D-52 (approved, yes under 1 h ago): When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
+- Action to take (recorded when approved): PR 440 is changed to do both; PR 441 is checked for landmarks.
+- Missing: no action recorded
+
+## Waiting for you (3)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (4 open)
+**flow** (3 open)
 
 ### D-51: Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
@@ -26,14 +35,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If yes: PR 440 stays as it is; step 8 keeps what these layouts need.
 - If no: A separate PR moves areas, neighbors, land cover and outline samples to the sphere, with figures.
 - Brief (start; full text on the thread page): The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline sam...
-
-### D-52: When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
-- Recommendation: Yes: both, the same for all types.
-- If unanswered: wait
-- If yes: PR 440 is changed to do both; PR 441 is checked for landmarks.
-- If no: A passed result is treated as its table for symbols and tiles; PR 441 is changed to match.
-- Brief (start; full text on the thread page): PR 441 (Voronoi) continues in the coordinates of a passed result when projection is auto. PR 440 (symbols, tiles) treats it as its table, so auto picks a new projection, and its landmarks are not carried over. With diff...
 
 ### T-29: Review and merge PR 440: map model step 6, symbol and tile cartograms
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#440](https://github.com/bright-fakl/carto-flow/pull/440)
@@ -55,7 +56,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #441 (ready, CI running), #440 (ready, CI running); waiting: D-51, T-29, D-52, T-30
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #441 (ready, CI running), #440 (ready, CI running); waiting: D-51, T-29, T-30
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open

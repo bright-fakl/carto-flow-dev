@@ -169,6 +169,19 @@ brief = '''
 The current library rounds points that the flow squeezes together into one, which changes which edges count as coast. The map model keeps them apart. Almost all results are equal to rounding. Exception: world, component_scaling flow, grids from 64: mean error 7.8 % instead of 1.6 % for population, 31 % instead of 30 % for GDP (largest 1766 % instead of 763 %). Ladders from 96 and 128 agree. Report map-model-step2-pr.
 '''
 
+[[decisions]]
+date = 2026-12-24
+id = "D-52"
+status = "decided"
+by = "reviewer"
+text = "PR 440 is changed to do both; PR 441 is checked for landmarks."
+reason = "no comment given"
+question = "When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?"
+recommendation = "Yes. One rule for all types: projection auto continues in the result's coordinates, and its landmarks are used unless others are given."
+brief = '''
+PR 441 (Voronoi) continues in the coordinates of a passed result when projection is auto. PR 440 (symbols, tiles) treats it as its table, so auto picks a new projection, and its landmarks are not carried over. With different projections the two give different output (US states Voronoi cells: 15 % median difference).
+'''
+
 [[pending]]
 id = "D-51"
 question = "Map model: keep the flat equal-area view for the symbol layout calculations on the sphere?"
@@ -196,19 +209,6 @@ What it does: symbol and tile cartograms accept a result of another cartogram; t
 What to check: symbol output identical to main; a flat result passed to a sphere computation is read like any table, without its landmarks. Depends on D-51.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
-
-[[pending]]
-id = "D-52"
-question = "When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?"
-short = "Yes: both, the same for all types."
-recommendation = "Yes. One rule for all types: projection auto continues in the result's coordinates, and its landmarks are used unless others are given."
-on_yes = "PR 440 is changed to do both; PR 441 is checked for landmarks."
-on_no = "A passed result is treated as its table for symbols and tiles; PR 441 is changed to match."
-brief = '''
-PR 441 (Voronoi) continues in the coordinates of a passed result when projection is auto. PR 440 (symbols, tiles) treats it as its table, so auto picks a new projection, and its landmarks are not carried over. With different projections the two give different output (US states Voronoi cells: 15 % median difference).
-'''
-default = "wait"
-asked = 2026-12-24
 
 [[pending]]
 id = "T-30"
@@ -393,3 +393,12 @@ state = "approved"
 acted = "2026-12-24T19:03:33Z"
 acted_by = "agent"
 acted_what = "squash-merged as f8bf078, 9/9 CI passed; 410, 419, 432 closed"
+
+[[approvals]]
+id = "D-52"
+approved = "2026-12-24T19:30:52Z"
+verdict = "yes"
+by = "reviewer"
+title = "When a result is passed to a Voronoi, symbol or tile cartogram, should its coordinates and landmarks carry on?"
+action = "PR 440 is changed to do both; PR 441 is checked for landmarks."
+state = "approved"
