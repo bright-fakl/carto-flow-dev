@@ -99,9 +99,9 @@ Each step leaves the library working and removes the code it replaces. Line coun
 
 | | Changes | Removes | Lines |
 |---|---|---|---|
-| **1. Map** | New internal package: map, plane, sphere, read, view. The old conversion (`to_plane`) uses the new reading | the ring reading inside `to_plane`; this fixes bug 426 | 900 new |
+| **1. Map** | New internal package: map, plane, sphere, read, view. Bug 426 is fixed where it is, in the ring areas | nothing | 900 new |
 | **2. Flow, plane** | The loop, landmarks, coordinates, scaling of landmasses, ladders of grids and both repair modes work on the map | the packed coordinates in the loop; finding coast edges by comparing coordinates | 1,000 touched |
-| **3. Flow, globe** | The same loop with the globe's grid and solver. Shortest-path edges. `validity="repair-crossings"` | `sphere_rings.py` (691 lines, with the code of 416), most of `sphere_landmarks.py`, the globe copies in `sphere_prescale.py` and `sphere_component_flow.py` | 700 new, 1,200 removed |
+| **3. Flow, globe** | The same loop with the globe's grid and solver. Shortest-path edges. `validity="repair-crossings"` | the ring reading inside `to_plane`, which then uses the new reading (decided 2026-12-24); `sphere_rings.py` (691 lines, with the code of 416), most of `sphere_landmarks.py`, the globe copies in `sphere_prescale.py` and `sphere_component_flow.py` | 700 new, 1,200 removed |
 | **4. Results** | Results, history, workflow, animation and save hold the map | matching of components and vertices between states; the flat-plane handling in `view.py` and `animation.py` | 800 touched, 400 removed |
 | **5. Voronoi** | Takes a map or result; returns a map | conversion after a pre-morph | 200 |
 | **6. Symbols, tiles** | Take a map or result, also for the pre-morph of tiles | conversion to and from the flat plane | 300 |
