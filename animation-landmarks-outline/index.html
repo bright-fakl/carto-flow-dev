@@ -81,17 +81,17 @@
 <dt>Topic</dt><dd>flow, voronoi</dd>
 <dt>Status</dt><dd><span class="status todo">needs review</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/448">https://github.com/bright-fakl/carto-flow/pull/448</a></dd>
-<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/431">#431</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/434">#434</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/431">#431</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/434">#434</a>, <a href="https://github.com/bright-fakl/carto-flow/issues/449">#449</a></dd>
 <dt>Branch</dt><dd>fix/animation-landmarks-outline</dd>
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-24 15:55</dd>
 <dt>Before</dt><dd>main @ f8bf078</dd>
-<dt>After</dt><dd>fix/animation-landmarks-outline @ 2b6d668</dd>
+<dt>After</dt><dd>fix/animation-landmarks-outline @ 3b173ed</dd>
 <dt>Inputs</dt><dd>contiguous US states by population (EPSG:5070), world countries by population on the sphere, bundled sample cities</dd>
 </dl>
 <p class="desc">Landmarks (and on request displacement coordinates) move with the map in the animations; region outlines follow the style as in the static plots</p>
 <h2>Short answer</h2>
-<ul><li><code>animate_morph_history</code>, <code>animate_geometry_keyframes</code>, <code>animate_workflow</code> and <code>animate_voronoi_history</code> draw the landmarks of a result, moving with the map. The flow animations draw displacement coordinates with <code>show_coords=True</code>.</li><li>The flow animations draw region outlines from the style&#x27;s <code>edge</code> and <code>linewidth</code> channels, as <code>plot()</code> does. Before, they drew none, also with the default style.</li><li>Cartogram results are unchanged; only what the animations draw changes.</li></ul>
+<ul><li><code>animate_morph_history</code>, <code>animate_geometry_keyframes</code>, <code>animate_workflow</code> and <code>animate_voronoi_history</code> draw the landmarks of a result, moving with the map. The flow animations draw displacement coordinates with <code>show_coords=True</code>.</li><li>The flow animations draw region outlines from the style&#x27;s <code>edge</code> and <code>linewidth</code> channels, as <code>plot()</code> does. Before, they drew none, also with the default style.</li><li><code>animate_voronoi_history</code> shows the whole map (issue 449); its axis limits came from the generator points.</li><li>Placing landmarks into cells is faster: about 1 s instead of 5 s for 9 cities and a disc on the US states. Static Voronoi, symbol and grouped cartograms use the same placement and gain the same.</li><li>Cartogram geometry is unchanged. Placed landmarks change slightly where a cell is much larger than its region.</li></ul>
 <pre><code>anim = animate_morph_history(cartogram, interpolation=&quot;linear&quot;, show_coords=True,
                              landmark_style={&quot;color&quot;: &quot;black&quot;})</code></pre>
 <h2>Choices to confirm</h2>
@@ -128,11 +128,29 @@
 <img src="voronoi.png" alt="Voronoi">
 <p class="caption">Voronoi</p>
 </div>
-<p>The distorted disc is where the landmark polygon ends inside a narrow cell; the drawn positions equal <code>result.landmarks</code> in the last frame. The cut-off top edge is the same before and after: the axis limits of this animation come from the generator points, not from the cells.</p>
+<p>The distorted disc is where the landmark polygon ends inside a narrow cell; the drawn positions equal <code>result.landmarks</code> in the last frame.</p>
+<h2>Speed of the landmark placement</h2>
+<p>Measured on US states, population-weighted Voronoi cells, 2 threads, on a shared machine (repeated runs vary by up to a factor of two).</p>
+<table>
+<tr><th></th><th>before</th><th>after</th></tr>
+<tr><td>one placement, 9 cities and a disc</td><td>4.7 to 5.6 s</td><td>0.5 to 1.1 s</td></tr>
+<tr><td>one placement, 1182 points in all states</td><td>5.9 s</td><td>3.5 s</td></tr>
+<tr><td>building the animation, 15 iterations, 9 cities and a disc</td><td>about 110 s</td><td>15 to 17 s</td></tr>
+<tr><td>the same with <code>show_landmarks=False</code></td><td></td><td>0.1 s</td></tr>
+</table>
+<p>Changes made:</p>
+<ul><li>The cause of most of the time: a small region with a large cell meshed the cell with the region&#x27;s triangle size, up to 124,000 points. Such a mesh now has a few thousand points. This changes positions.</li><li>Without a change of positions: distance tests only for points inside the polygon and with an indexed outline, sorting instead of hashing to find mesh edges, and vertex positions along an outline by summing its edges.</li></ul>
+<p>Not done: interpolating between a few placements. It was measured on 60 iterations and rejected: with every second iteration placed, positions are off by up to 140 km on a map of 2800 km, because cells and placements jump between iterations.</p>
+<h3>Change of positions</h3>
+<p>Against the previous placement, 1182 points in two iterations: 47 moved by more than 1 m in each, at most 3.8 km. 9 cities and a disc: at most 3 points, at most 2.1 km. Figure with 522 points and final cells of 15 iterations: 25 moved by more than 1 m, at most 1.2 km.</p>
+<div class="figure">
+<img src="placement.png" alt="Placement">
+<p class="caption">Placement</p>
+</div>
 <h2>Verified</h2>
-<ul><li>New <code>tests/test_animation_overlays.py</code> (21 tests); the animation, plot, style, Voronoi and sphere test files; <code>mypy</code> and pre-commit.</li><li>Manual runs: flow history with both interpolations, with and without precomputation and fill values; <code>[input, cartogram]</code> keyframes; <code>morph_timeline</code>; a two-run workflow; <code>morph_geometries</code>; the sphere in Equal Earth, longitude and latitude, and orthographic.</li></ul>
+<ul><li><code>tests/test_animation_overlays.py</code>; the animation, plot, style, Voronoi, sphere, landmark, compaction, symbol and grouped test files; <code>mypy</code> and pre-commit.</li><li>Manual runs: flow history with both interpolations, with and without precomputation and fill values; <code>[input, cartogram]</code> keyframes; <code>morph_timeline</code>; a two-run workflow; <code>morph_geometries</code>; the sphere in Equal Earth, longitude and latitude, and orthographic.</li></ul>
 <h2>Not covered</h2>
-<ul><li>Voronoi landmarks are placed into the cells of every recorded iteration when the animation is built: about 6.5 s per iteration for 9 points in 9 states (16 iterations: about 110 s). <code>show_landmarks=False</code> skips it. They need <code>record_cells=True</code>; the sphere method records no history.</li><li><code>animate_fields</code> and <code>animate_workflow_fields</code> draw no landmarks. <code>uniform=True</code> positions are not offered.</li><li>A turning globe is not available yet (issue 401).</li></ul>
+<ul><li>Voronoi landmarks are still placed into the cells of every recorded iteration when the animation is built, so long histories take long (about 1 s per iteration for a few cities). <code>show_landmarks=False</code> skips it. They need <code>record_cells=True</code>; the sphere method records no history, so the limits on the sphere are not covered by a history there; the orthographic and longitude/latitude views of a planar result are tested.</li><li><code>animate_fields</code> and <code>animate_workflow_fields</code> draw no landmarks. <code>uniform=True</code> positions are not offered.</li><li>A turning globe is not available yet (issue 401).</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
