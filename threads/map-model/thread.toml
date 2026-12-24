@@ -246,6 +246,19 @@ What to check: sphere results change (Africa, Europe and Asia are now compacted 
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
+[[pending]]
+id = "D-53"
+question = "Compaction on the sphere: move an overlapping smaller landmass to the nearest free spot (option A)?"
+short = "Yes: add option A to PR 442."
+recommendation = "Yes. Shapes and areas are untouched, run time barely changes. It is not a guarantee in every case."
+on_yes = "Option A is added to PR 442."
+on_no = "The overlap between landmasses stays a known limit."
+brief = '''
+On the sphere each landmass is compacted on its own, so two can overlap (US mainland over Vancouver Island). Flat maps do not have this. Option A: shift the smaller landmass until free (about 80 lines; moves up to 120 km at strength 0.3 and 550 km at 0.8; no free spot found for one Antarctica part). It also lowers the largest area error from 1.7 % to 0.4 %. Option B: compact landmasses closer than 100 km together: better areas, but changes their shapes, depends on the distance and needs a guard.
+'''
+default = "wait"
+asked = 2026-12-24
+
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",

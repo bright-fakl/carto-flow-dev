@@ -51,9 +51,58 @@
    "brief": "The plan says step 6 removes conversion to and from the flat plane. PR 440 removed it in the tile pre-morph only. The symbol and tile layouts on the sphere still compute areas, neighbors, tile land cover and outline samples in an equal-area view. Changing that conflicts with the plan's acceptance (input only, results change by rounding).\nWait: the owner wants to see how results change if the view is removed (tidier code counts as a gain). A trial on a separate branch with figures is being made."
   },
   {
+   "id": "D-53",
+   "kind": "question",
+   "rank": 2,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Compaction on the sphere: move an overlapping smaller landmass to the nearest free spot (option A)?",
+   "question": "Compaction on the sphere: move an overlapping smaller landmass to the nearest free spot (option A)?",
+   "recommendation": "Yes. Shapes and areas are untouched, run time barely changes. It is not a guarantee in every case.",
+   "default_if_unanswered": "wait",
+   "expect": "",
+   "reply": "",
+   "on_yes": "Option A is added to PR 442.",
+   "on_no": "The overlap between landmasses stays a known limit.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-24",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "On the sphere each landmass is compacted on its own, so two can overlap (US mainland over Vancouver Island). Flat maps do not have this. Option A: shift the smaller landmass until free (about 80 lines; moves up to 120 km at strength 0.3 and 550 km at 0.8; no free spot found for one Antarctica part). It also lowers the largest area error from 1.7 % to 0.4 %. Option B: compact landmasses closer than 100 km together: better areas, but changes their shapes, depends on the distance and needs a guard."
+  },
+  {
    "id": "T-29",
    "kind": "task",
-   "rank": 2,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -108,7 +157,7 @@
   {
    "id": "T-30",
    "kind": "task",
-   "rank": 3,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -163,7 +212,7 @@
   {
    "id": "T-31",
    "kind": "task",
-   "rank": 4,
+   "rank": 5,
    "component": "flow",
    "components": [
     "flow",
@@ -884,7 +933,8 @@
     "D-51",
     "T-29",
     "T-30",
-    "T-31"
+    "T-31",
+    "D-53"
    ],
    "stale": false
   },
