@@ -1,0 +1,184 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Prototype: joining borders by distance, once per open edge&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Prototype: joining borders by distance, once per open edge&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../map-model-step8-junction-pr/index.html">&quot;Map model, step 8: a border lost next to a junction&quot;</a> <span class="meta">(pr)</span><br><a href="../map-model-step8-coast-share-pr/index.html">&quot;Map model, step 8: coast share on the joined borders&quot;</a> <span class="meta">(pr)</span><br><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/460">#460</a></dd>
+<dt>Created</dt><dd>2026-12-25</dd>
+<dt>Before</dt><dd>points merged by grid cell, points inserted ring by ring; a separate implementation for the sphere</dd>
+<dt>After</dt><dd>prototype/border-joining @ 8b4c56d (local branch, not pushed)</dd>
+<dt>Inputs</dt><dd>world countries, US states (current and before PR 459), census states and counties, generated maps, inexact copies</dd>
+</dl>
+<p class="desc">One joining step for the plane and the sphere in place of the grid-cell tidy-up; no shared border is lost on any tested input</p>
+<p>A prototype for review. There is no library PR. PRs 463 and 464 are on hold.</p>
+<h2>Design</h2>
+<p>An edge that one ring uses is <strong>open</strong>: it is coast, or a border that the two neighbors store differently. An edge that two rings use is complete. Joining works on the open edges, their points, and edges shorter than the tolerance. The tolerance is 2e-7 of the map extent in the plane (about 1 m for the US states) and 1 m on the sphere.</p>
+<ol><li><strong>Points within the tolerance become one.</strong> All points of a group are within the tolerance of each other, so chains do not merge. Two points of one region join only along an edge of that region, which leaves needles and narrow necks.</li><li><strong>A point on an open edge is inserted into it.</strong> An open edge has one ring, so each edge is divided once, and a complete border is never divided. A point of a region that runs along the edge on the same side (an overlap) is not inserted.</li><li><strong>Repeated points and spurs</strong> (a, b, a) are removed.</li></ol>
+<p>The step is <code>carto_flow._map.join.join</code>, used by the planar mesh and by the sphere path. The two surfaces differ in one function, <code>locate</code> (distance to an edge&#x27;s line, and whether a point is between its ends). It replaces the grid-cell merging, <code>_split_t_junctions</code>, <code>_clean_ring</code>, the guard of PR 463 and the separate sphere joining. PR 464 sits on it unchanged: the coast share is measured on the output of this step.</p>
+<h2>Toy inputs</h2>
+<p>The tolerance is drawn large. Green: used by two regions. Red: used by one. Magenta: used by more than two.</p>
+<div class="figure">
+<img src="joining.png" alt="Toy inputs">
+<p class="caption">Toy inputs</p>
+</div>
+<h2>What the information about edges decides</h2>
+<ul><li><strong>How many rings use an edge</strong> does most of the work. It settles the case of PR 463 without a guard: the long border is complete, so nothing is inserted into it.</li><li><strong>Edge direction</strong> decides one case in these tests: an overlap whose borders run the same way. Removing the test changed no other count. It cannot tell a narrow strait from a border stored twice, since both run in opposite directions.</li><li><strong>Region identity</strong> keeps needles and necks. It changed no count in the maps below; unit tests cover it.</li><li>One pass of insertion was enough in every test.</li></ul>
+<h2>Shared borders and edge use</h2>
+<p>Counts on the joined rings, as main / main with PR 463 / prototype. *Lost*: a border that the input stores identically on both sides and that is no longer used by two rings. *&gt;2*: edges used more than twice. *Unmatched*: edges used once that lie within the tolerance of another region.</p>
+<table>
+<tr><th>Input</th><th>Lost</th><th>&gt;2</th><th>Unmatched</th></tr>
+<tr><td>world countries</td><td>4 / 0 / 0</td><td>2 / 0 / 0</td><td>8 / 0 / 0</td></tr>
+<tr><td>US states, EPSG:5070</td><td>1 / 0 / 0</td><td>1 / 0 / 0</td><td>2 / 0 / 0</td></tr>
+<tr><td>US states before PR 459</td><td>3 / 0 / 0</td><td>2 / 0 / 0</td><td>3 / 0 / 0</td></tr>
+<tr><td>US counties</td><td>2 / 0 / 0</td><td>2 / 0 / 0</td><td>4 / 0 / 0</td></tr>
+<tr><td>US states lon/lat, census states</td><td>0 / 0 / 0</td><td>0 / 0 / 0</td><td>0 / 0 / 0</td></tr>
+<tr><td>500 maps with the PR 463 pattern</td><td>499 / 0 / 0</td><td>499 / 0 / 0</td><td>998 / 0 / 0</td></tr>
+<tr><td>200 jittered-grid maps, exact</td><td>0 / 0 / 0</td><td>0 / 0 / 0</td><td>0 / 0 / 0</td></tr>
+<tr><td>US states, 1 cm per region</td><td>0 / 0 / 0</td><td>1 / 0 / 0</td><td>14 / 8 / 0</td></tr>
+<tr><td>US states, 1 cm per vertex</td><td>0 / 0 / 0</td><td>0 / 0 / 0</td><td>16 / 12 / 0</td></tr>
+<tr><td>census states, 1 cm per vertex</td><td>0 / 0 / 0</td><td>2 / 2 / 0</td><td>46 / 46 / 0</td></tr>
+<tr><td>200 jittered-grid maps, inexact</td><td>0 / 0 / 0</td><td>2823 / 2809 / 0</td><td>4997 / 4919 / 0</td></tr>
+<tr><td>100 jittered-grid maps, T-junctions</td><td>0 / 0 / 0</td><td>845 / 844 / 0</td><td>1458 / 1452 / 0</td></tr>
+<tr><td>US states with T-junctions and 1 cm</td><td>0 / 0 / 0</td><td>2 / 2 / 0</td><td>10 / 10 / 0</td></tr>
+<tr><td>census states with T-junctions and 1 cm</td><td>0 / 0 / 0</td><td>1 / 1 / 0</td><td>46 / 46 / 0</td></tr>
+<tr><td>two crossing squares</td><td>none</td><td>none</td><td>none; main and PR 463 leave one edge used twice in the same direction</td></tr>
+</table>
+<p>On the sphere, main has 2 edges used more than twice on the world and 3 on the US states before PR 459; the prototype has none.</p>
+<h2>Compaction results</h2>
+<p>Area of the difference between input and result, divided by the input area. &quot;Strength 1&quot; is with coast weight 0.</p>
+<table>
+<tr><th>Input and parameters</th><th>main</th><th>PR 463</th><th>prototype</th></tr>
+<tr><td>US states, default</td><td>0.148</td><td>0.149</td><td>0.153</td></tr>
+<tr><td>US states, strength 1 (exact borders)</td><td>1.650</td><td>1.259</td><td>1.197</td></tr>
+<tr><td>the same, 1 cm per region</td><td>0.271</td><td>0.272</td><td>1.197</td></tr>
+<tr><td>the same, 1 cm per vertex</td><td>0.847</td><td>0.957</td><td>1.169</td></tr>
+<tr><td>the same, T-junctions and 1 cm</td><td>0.254</td><td>0.254</td><td>1.205</td></tr>
+<tr><td>US before PR 459, default</td><td>0.146</td><td>0.151</td><td>0.151</td></tr>
+<tr><td>US before PR 459, strength 1</td><td>0.916</td><td>1.201</td><td>1.205</td></tr>
+<tr><td>the same, 1 cm per vertex</td><td>0.003</td><td>0.003</td><td>1.204</td></tr>
+<tr><td>census states, strength 1 (exact borders)</td><td>0.979</td><td>0.979</td><td>0.940</td></tr>
+<tr><td>the same, 1 cm per vertex</td><td>0.216</td><td>0.216</td><td>0.930</td></tr>
+<tr><td>the same, T-junctions and 1 cm</td><td>0.450</td><td>0.450</td><td>0.861</td></tr>
+<tr><td>world, default</td><td>0.308</td><td>0.317</td><td>0.333</td></tr>
+<tr><td>world, strength 1</td><td>1.040</td><td>1.091</td><td>1.087</td></tr>
+<tr><td>world, sphere, default</td><td>0.229</td><td>0.233</td><td>0.233</td></tr>
+</table>
+<p>With inexact copies, the prototype changes the map about as much as with exact borders. (The values of about 0.92 and 0.28 reported in issue 460 are for the US data before PR 459.)</p>
+<div class="figure">
+<img src="us_states.png" alt="US states">
+<p class="caption">US states</p>
+</div>
+<div class="figure">
+<img src="us_inexact.png" alt="Inexact copies">
+<p class="caption">Inexact copies</p>
+</div>
+<div class="figure">
+<img src="europe.png" alt="Europe">
+<p class="caption">Europe</p>
+</div>
+<div class="figure">
+<img src="needles.png" alt="US states with two needles">
+<p class="caption">US states with two needles</p>
+</div>
+<h3>How much of the difference on exact inputs is from the joining</h3>
+<p>Per region, prototype against PR 463: median 0.5 % and largest 10 % (US, default), 2 % and 40 % (world, default).</p>
+<ul><li>The prototype merges every pair within the tolerance, where main merges points of one grid cell. On exact data it has 11 points fewer on the world and 7 fewer on the US states.</li><li>Results are also sensitive to small numerical differences. Census states have the same joined edges in all three variants, yet the prototype differs from main by 0.2 % (median) and 11 % (largest) at default parameters. Moving the input by 1 micrometer changes the US result by 0.3 % (median, default), and census at strength 1 by 5 % (median) and 129 % (largest, a region that moved).</li><li>The increase of the world value from 0.317 to 0.333 has not been traced to a particular join.</li></ul>
+<h2>Run time</h2>
+<p>Joining alone, in ms (single runs):</p>
+<table>
+<tr><th>Input</th><th>main</th><th>PR 463</th><th>prototype</th></tr>
+<tr><td>world</td><td>51</td><td>66</td><td>38</td></tr>
+<tr><td>US counties</td><td>790</td><td>963</td><td>395</td></tr>
+<tr><td>census states</td><td>111</td><td>204</td><td>83</td></tr>
+<tr><td>census states, 1 cm per vertex</td><td>131</td><td>217</td><td>357</td></tr>
+</table>
+<p>It is faster on exact data and slower when most borders are open, because points are grouped in a Python loop. Compaction run times show no consistent change (world, default: 47, 54 and 62 s; US states, strength 1: 9, 8 and 4 s).</p>
+<h2>Tests</h2>
+<p>The existing compaction tests pass unchanged, with new tests for the joining rules. mypy passes on the changed packages.</p>
+<h2>What the design does not solve</h2>
+<ul><li><strong>A strait or gap narrower than the tolerance is closed</strong> and becomes a shared border. Geometry, direction and region identity look the same as for a border stored twice. The prototype reaches farther here than main: all pairs within the tolerance, not only those in one grid cell.</li><li><strong>Copies that differ by more than the tolerance stay unjoined.</strong></li><li><strong>Overlaps wider than the tolerance</strong> are left as they are.</li><li><strong>A region narrower than the tolerance collapses</strong> and is returned empty.</li><li><strong>Needles stay</strong> as thin needles. They did not stall the solver in the runs above.</li><li><strong>The solver stall of issue 460 remains</strong> for borders longer than the tolerance. In the issue&#x27;s minimal example, a border of 2.5e-5 is now joined away (change 0.069 instead of 0.011); one of 1e-4 still stalls (0.011).</li><li><strong>The coverage warning</strong> about edges that do not match is still given for inexact inputs, although their borders are now joined.</li><li><strong>The result is not checked at run time.</strong> Overlapping input can legitimately use an edge more than twice, so the counts above are a test, not an assertion.</li></ul>
+<h2>Scripts</h2>
+<p><code>make_figures.py</code> draws the figures and <code>measure.py</code> computes the counts and join times. Both say at the top how to run them.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
