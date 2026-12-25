@@ -22,13 +22,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 ### T-47: Review and merge PR 463: a junction near a border end no longer turns it into coast
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#463](https://github.com/bright-fakl/carto-flow/pull/463)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #463, open. What it does: Fixes a shared border being counted as coast on both sides (Burundi/Rwanda, Belgium/Netherlands).
+- Expected: On hold, waiting for the prototype.
+- Brief (start; full text on the thread page): ON HOLD (2026-12-25): do not merge; a principled replacement of the border tidy-up is being prototyped first. PR: #463, open.
 
 ### T-48: Review and merge PR 464: coast share measured on the joined borders
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#464](https://github.com/bright-fakl/carto-flow/pull/464)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #464, open. What it does: coast_floor measures the coast share on the joined borders.
+- Expected: On hold, waiting for the prototype.
+- Brief (start; full text on the thread page): ON HOLD (2026-12-25): do not merge; a principled replacement of the border tidy-up is being prototyped first. PR: #464, open.
 
 ## Reports that may need closing (2)
 
