@@ -41,7 +41,8 @@
     "466": "https://github.com/bright-fakl/carto-flow/pull/466",
     "467": "https://github.com/bright-fakl/carto-flow/pull/467",
     "468": "https://github.com/bright-fakl/carto-flow/issues/468",
-    "469": "https://github.com/bright-fakl/carto-flow/issues/469"
+    "469": "https://github.com/bright-fakl/carto-flow/issues/469",
+    "470": "https://github.com/bright-fakl/carto-flow/pull/470"
    },
    "pr": "pr:463",
    "waits": [],
@@ -110,7 +111,8 @@
     "466": "https://github.com/bright-fakl/carto-flow/pull/466",
     "467": "https://github.com/bright-fakl/carto-flow/pull/467",
     "468": "https://github.com/bright-fakl/carto-flow/issues/468",
-    "469": "https://github.com/bright-fakl/carto-flow/issues/469"
+    "469": "https://github.com/bright-fakl/carto-flow/issues/469",
+    "470": "https://github.com/bright-fakl/carto-flow/pull/470"
    },
    "pr": "pr:464",
    "waits": [],
@@ -179,7 +181,8 @@
     "466": "https://github.com/bright-fakl/carto-flow/pull/466",
     "467": "https://github.com/bright-fakl/carto-flow/pull/467",
     "468": "https://github.com/bright-fakl/carto-flow/issues/468",
-    "469": "https://github.com/bright-fakl/carto-flow/issues/469"
+    "469": "https://github.com/bright-fakl/carto-flow/issues/469",
+    "470": "https://github.com/bright-fakl/carto-flow/pull/470"
    },
    "pr": "pr:466",
    "waits": [],
@@ -248,7 +251,8 @@
     "466": "https://github.com/bright-fakl/carto-flow/pull/466",
     "467": "https://github.com/bright-fakl/carto-flow/pull/467",
     "468": "https://github.com/bright-fakl/carto-flow/issues/468",
-    "469": "https://github.com/bright-fakl/carto-flow/issues/469"
+    "469": "https://github.com/bright-fakl/carto-flow/issues/469",
+    "470": "https://github.com/bright-fakl/carto-flow/pull/470"
    },
    "pr": "pr:467",
    "waits": [],
@@ -278,9 +282,79 @@
    "brief": "ON HOLD (2026-12-25): do not merge; preventing the crossing is being looked at instead of repairing it.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #467, open.\nWhat it does: Removes area covered by the moved coast from the stored map too. The compaction table is unchanged.\nWhat to check: Following steps differ for affected results (symbols up to 9 % median).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
+   "id": "T-52",
+   "kind": "task",
+   "rank": 5,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
+    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
+    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
+    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
+    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
+    "458": "https://github.com/bright-fakl/carto-flow/pull/458",
+    "461": "https://github.com/bright-fakl/carto-flow/pull/461",
+    "463": "https://github.com/bright-fakl/carto-flow/pull/463",
+    "464": "https://github.com/bright-fakl/carto-flow/pull/464",
+    "465": "https://github.com/bright-fakl/carto-flow/pull/465",
+    "466": "https://github.com/bright-fakl/carto-flow/pull/466",
+    "467": "https://github.com/bright-fakl/carto-flow/pull/467",
+    "468": "https://github.com/bright-fakl/carto-flow/issues/468",
+    "469": "https://github.com/bright-fakl/carto-flow/issues/469",
+    "470": "https://github.com/bright-fakl/carto-flow/pull/470"
+   },
+   "pr": "pr:470",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 470: one border joining step (replaces 463)",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-25",
+   "link": {
+    "ref": "pr:470",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/470",
+    "label": "#470",
+    "state": "open",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-52 merge\": TODO (merge method, what follows, what not to touch)"
+  },
+  {
    "id": "D-66",
    "kind": "question",
-   "rank": 5,
+   "rank": 6,
    "component": "release",
    "components": [
     "release",
@@ -937,7 +1011,8 @@
     "T-47",
     "T-48",
     "T-50",
-    "T-51"
+    "T-51",
+    "T-52"
    ],
    "stale": false
   },

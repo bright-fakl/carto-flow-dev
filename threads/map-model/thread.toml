@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 470
+parent = "issue:424"
+note = "one border joining step for plane and sphere"
+
+[[items]]
 pr = 467
 parent = "issue:468"
 note = "no invalid-outline warning for a compaction result passed on (#468)"
@@ -805,6 +810,22 @@ PR: #467, open.
 What it does: Removes area covered by the moved coast from the stored map too. The compaction table is unchanged.
 What to check: Following steps differ for affected results (symbols up to 9 % median).
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-52"
+task = "Review and merge PR 470: one border joining step (replaces 463)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:470"
+asked = 2026-12-25
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-52 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[approvals]]
