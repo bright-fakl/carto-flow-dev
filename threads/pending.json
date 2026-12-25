@@ -2,68 +2,9 @@
  "generated": "2026-12-25",
  "items": [
   {
-   "id": "D-63",
-   "kind": "question",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
-    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
-    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
-    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
-    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
-    "458": "https://github.com/bright-fakl/carto-flow/pull/458",
-    "461": "https://github.com/bright-fakl/carto-flow/pull/461",
-    "463": "https://github.com/bright-fakl/carto-flow/pull/463",
-    "464": "https://github.com/bright-fakl/carto-flow/pull/464",
-    "465": "https://github.com/bright-fakl/carto-flow/pull/465"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Should Voronoi results on the globe keep a map of their cells, as the map model plan says?",
-   "question": "Should Voronoi results on the globe keep a map of their cells, as the map model plan says?",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "",
-   "reply": "",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "The plan's table says a Voronoi cartogram returns a map. It does not: the result has cell polygons only. In the plane\nnothing is lost by reading them again. On the globe, passing a Voronoi result to a next step goes through polygons\nwith added points, which the plan set out to remove.\nRecommendation: yes, add it to step 8, so no result type is an exception."
-  },
-  {
    "id": "T-45",
    "kind": "task",
-   "rank": 2,
+   "rank": 1,
    "component": "flow",
    "components": [
     "flow",
@@ -128,7 +69,7 @@
   {
    "id": "T-47",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "flow",
    "components": [
     "flow",
@@ -193,7 +134,7 @@
   {
    "id": "T-48",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -258,7 +199,7 @@
   {
    "id": "T-49",
    "kind": "task",
-   "rank": 5,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -323,7 +264,7 @@
   {
    "id": "T-44",
    "kind": "task",
-   "rank": 6,
+   "rank": 5,
    "component": "release",
    "components": [
     "release",
@@ -392,7 +333,7 @@
   {
    "id": "T-46",
    "kind": "task",
-   "rank": 7,
+   "rank": 6,
    "component": "release",
    "components": [
     "release",
@@ -961,7 +902,6 @@
    ],
    "component": "flow",
    "open": [
-    "D-63",
     "T-45",
     "T-47",
     "T-48",

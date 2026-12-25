@@ -13,17 +13,11 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (7)
+## Waiting for you (6)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (5 open)
-
-### D-63: Should Voronoi results on the globe keep a map of their cells, as the map model plan says?
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
-- Recommendation: not recorded
-- If unanswered: not recorded
-- Brief (start; full text on the thread page): The plan's table says a Voronoi cartogram returns a map. It does not: the result has cell polygons only. In the plane nothing is lost by reading them again. On the globe, passing a Voronoi result to a next step goes through polygons
+**flow** (4 open)
 
 ### T-45: Review and merge PR 461: results give their map to the next function
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#461](https://github.com/bright-fakl/carto-flow/pull/461)
@@ -67,7 +61,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #465 (ready, CI passing), #464 (ready, CI passing), #463 (ready, CI passing), #461 (ready, CI passing); waiting: D-63, T-45, T-47, T-48, T-49
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #465 (ready, CI passing), #464 (ready, CI passing), #463 (ready, CI passing), #461 (ready, CI passing); waiting: T-45, T-47, T-48, T-49
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #462 (ready, CI passing), #459 (ready, CI passing); waiting: T-44, T-46

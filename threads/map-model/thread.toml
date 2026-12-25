@@ -305,11 +305,14 @@ brief = '''
 The repaired region and its neighbor no longer share the points at the crossing.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-25
 id = "D-63"
+status = "decided"
+by = "reviewer"
+text = "Yes"
+reason = "no comment given"
 question = "Should Voronoi results on the globe keep a map of their cells, as the map model plan says?"
-reply = "yes-no"
-asked = 2026-12-24
 brief = '''
 The plan's table says a Voronoi cartogram returns a map. It does not: the result has cell polygons only. In the plane
 nothing is lost by reading them again. On the globe, passing a Voronoi result to a next step goes through polygons
