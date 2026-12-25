@@ -137,6 +137,22 @@ run times show no consistent change (world, default: 47, 54 and 62 s; US states,
 
 The existing compaction tests pass unchanged, with new tests for the joining rules. mypy passes on the changed packages.
 
+## Partly overlapping borders
+
+Two neighbors whose copies of a shared border differ, so that they overlap (purple) in places. The script is
+`make_partial.py`.
+
+![Partly overlapping borders](partial.png)
+
+| Case | Offset | Main | Prototype |
+|---|---|---|---|
+| any of the four | 0.9 x the joining distance or less | overlaps stay; 0 to 100 % of the border shared | no overlap; 100 % shared |
+| any of the four | 3 x the joining distance | overlaps stay; 0 to 60 % shared | overlaps stay; 0 % shared |
+
+Beyond the joining distance neither repairs the input, and the warning that the coverage does not match is raised. Main
+reaches twice the distance when it adds a point to an edge, so in the last case it still joins part of a border that
+the prototype leaves apart. Partial overlaps where three regions meet were not tested.
+
 ## What the design does not solve
 
 - **A strait or gap narrower than the tolerance is closed** and becomes a shared border. Geometry, direction and region
