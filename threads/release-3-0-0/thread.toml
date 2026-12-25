@@ -314,6 +314,19 @@ Owner, in chat: two rows would work in principle if the algorithm could deal wit
 default = "wait"
 asked = 2026-12-24
 
+[[pending]]
+id = "D-61"
+question = "PR 451: keep animate_globe as its own function, with the turn as built?"
+short = "Yes: keep."
+recommendation = "Yes. Globe functions take view=; a turn takes the shorter way at constant speed."
+on_yes = "Kept as built."
+on_no = "The comment says what to change."
+brief = '''
+animate_globe(data, view=...) instead of view= on each animation function. view is one place or (start, end). Without view it is fixed on the middle of the first frame. No easing or holds. Flow and Voronoi share one default fill and border.
+'''
+default = "wait"
+asked = 2026-12-24
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",

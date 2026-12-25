@@ -30,11 +30,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: PR 446 not merged
 - Reviewer comment: merge PR 446, said in chat
 
-## Waiting for you (3)
+## Waiting for you (4)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**release** (3 open)
+**release** (4 open)
 
 ### D-58: PR 330 (region_by for Voronoi): close it and narrow issue 328?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
@@ -43,6 +43,14 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If yes: PR 330 is closed, the branch kept, and a comment on 328 records the narrower scope.
 - If no: The comment says instead: rebase PR 330 (small), or keep it on hold.
 - Brief (start; full text on the thread page): Two rows already work without region_by, and dissolving the result gives the regions back. The PR would add to_regions(), a check for group_by, and contiguity repair that counts pieces as connected. The problem that put... Owner, in chat: two rows would work in principle if the algorithm could deal with the pieces that shrink to slivers after the flow morph.
+
+### D-61: PR 451: keep animate_globe as its own function, with the turn as built?
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
+- Recommendation: Yes: keep.
+- If unanswered: wait
+- If yes: Kept as built.
+- If no: The comment says what to change.
+- Brief (start; full text on the thread page): animate_globe(data, view=...) instead of view= on each animation function. view is one place or (start, end). Without view it is fixed on the middle of the first frame. No easing or holds. Flow and Voronoi share one def...
 
 ### T-34: Review and merge PR 447: size_max_value gives a common size scale
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#447](https://github.com/bright-fakl/carto-flow/pull/447)
@@ -67,7 +75,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): In review; open #446 (ready, CI running)
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #451 (ready, CI running), #447 (ready, CI running); waiting: D-58, T-34, T-37
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #451 (ready, CI running), #447 (ready, CI running); waiting: D-58, D-61, T-34, T-37
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
