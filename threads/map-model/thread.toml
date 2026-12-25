@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 471
+parent = "issue:468"
+note = "compaction no longer jumps over islands"
+
+[[items]]
 pr = 470
 parent = "issue:424"
 note = "one border joining step for plane and sphere"
@@ -809,6 +814,22 @@ PR: #470, open.
 What it does: points grouped by distance, inserted once per open edge, spurs removed; replaces the grid-cell merging, the separate insertion and the sphere's own joining.
 What to check: default world results change (within the run's own sensitivity); gaps narrower than the tolerance are closed.
 On "merge": verify all CI jobs passed on the head commit, then squash merge. Merge before #464.
+'''
+
+[[pending]]
+id = "T-53"
+task = "Review and merge PR 471: compaction no longer covers islands (replaces 467)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:471"
+asked = 2026-12-25
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-53 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[approvals]]
