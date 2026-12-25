@@ -354,6 +354,19 @@ animate_globe(data, view=...) instead of view= on each animation function. view 
 Owner asked for the alternative: extend the existing animations (projection= already gives a fixed globe view, zoomed, without ocean disk or grid; a turn would need a new argument).
 '''
 
+[[pending]]
+id = "D-66"
+question = "Accept the changed behavior of ElasticBoundary that fixes issue 438, and open the PR?"
+reply = "yes-no"
+asked = 2026-12-25
+brief = '''
+Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/
+The boundary moved at full speed in every iteration, never gained vertices and was extrapolated off the grid. With the
+fix the step follows the density differences and shrinks 2 % per iteration. US states: outline 3.78 times the input
+length before, 1.05 after; no GEOSException at 500 iterations. A strength above about 0.1 changes the outline little.
+Recommendation: yes.
+'''
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",
