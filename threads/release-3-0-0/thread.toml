@@ -538,21 +538,6 @@ What to check: design choices (own function; a turn takes the shorter way at con
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
-[[pending]]
-id = "T-38"
-task = "Review and merge PR 452: a tiny part no longer stops the compaction"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:452"
-asked = 2026-12-25
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compact-tiny-part-pr).
-PR: #452, open. Closes #443.
-What it does: tiny rings no longer block the solver; compact_coverage warns when it cannot take a step. Real-data output identical to main.
-What to check: a very thin strip between regions still holds back its neighbors, without a warning.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [[approvals]]
 id = "T-32"
 approved = "2026-12-24T21:53:54Z"
@@ -628,4 +613,14 @@ by = "reviewer"
 title = "Review and merge PR 447: size_max_value gives a common size scale"
 action = "Review and merge PR 447: size_max_value gives a common size scale"
 pr = "pr:447"
+state = "approved"
+
+[[approvals]]
+id = "T-38"
+approved = "2026-12-25T00:35:49Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 452: a tiny part no longer stops the compaction"
+action = "Review and merge PR 452: a tiny part no longer stops the compaction"
+pr = "pr:452"
 state = "approved"
