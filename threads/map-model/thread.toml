@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 463
+parent = "issue:424"
+note = "a junction near a border end no longer turns it into coast"
+
+[[items]]
 pr = 461
 parent = "issue:423"
 note = "results give their map to the next function"
@@ -684,4 +689,20 @@ PR: #461, open.
 What it does: Symbol and tile layouts and the Voronoi pre-morph take the map of a sphere result.
 What to check: Voronoi premorph cells differ; stacked on #457 and #456, merge those first.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-47"
+task = "Review and merge PR 463: a junction near a border end no longer turns it into coast"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:463"
+asked = 2026-12-25
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-47 merge": TODO (merge method, what follows, what not to touch)
 '''
