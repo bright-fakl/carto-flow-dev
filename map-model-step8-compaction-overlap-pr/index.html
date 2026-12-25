@@ -92,7 +92,18 @@
 <p class="desc">A following step no longer reads parts that the compaction on the sphere covers, so its regions are valid</p>
 <h2>Cause</h2>
 <p>A compaction on the sphere leaves a very small island where it is and moves the coast next to it. The coast can pass over the island. The result table unites the two, but the map that a following step takes held both, so the region drawn from it had one outline inside another.</p>
+<h2>The fix</h2>
+<p>The compaction already united overlapping parts of a region when it made the result table. The map that is passed on was not changed. Now, when such an overlap exists:</p>
+<ol><li>The regions of the map are drawn as polygons.</li><li>The parts of each invalid region are united, which removes the covered island.</li><li>The map is read again from those polygons.</li></ol>
+<p>Without an overlap the map is left as it was. It is also left as it was if a region of the result is empty.</p>
+<p>This repairs the map after the fact. It does not stop the coast from passing over the island.</p>
 <h2>Figures</h2>
+<p>The minimal case, zoomed on the island. The coast of the mainland moves up over the island. The result table is one outline; before the fix, what was passed on still held the island inside it, which is not a valid polygon. The script is <code>make_zoom.py</code>.</p>
+<div class="figure">
+<img src="zoom.png" alt="Zoom on the island">
+<p class="caption">Zoom on the island</p>
+</div>
+<p>On US states the covered island is too small to see at map scale:</p>
 <div class="figure">
 <img src="us.png" alt="Input, before and after for each step">
 <p class="caption">Input, before and after for each step</p>

@@ -173,6 +173,18 @@
 <p>It is faster on exact data and slower when most borders are open, because points are grouped in a Python loop. Compaction run times show no consistent change (world, default: 47, 54 and 62 s; US states, strength 1: 9, 8 and 4 s).</p>
 <h2>Tests</h2>
 <p>The existing compaction tests pass unchanged, with new tests for the joining rules. mypy passes on the changed packages.</p>
+<h2>Partly overlapping borders</h2>
+<p>Two neighbors whose copies of a shared border differ, so that they overlap (purple) in places. The script is <code>make_partial.py</code>.</p>
+<div class="figure">
+<img src="partial.png" alt="Partly overlapping borders">
+<p class="caption">Partly overlapping borders</p>
+</div>
+<table>
+<tr><th>Case</th><th>Offset</th><th>Main</th><th>Prototype</th></tr>
+<tr><td>any of the four</td><td>0.9 x the joining distance or less</td><td>overlaps stay; 0 to 100 % of the border shared</td><td>no overlap; 100 % shared</td></tr>
+<tr><td>any of the four</td><td>3 x the joining distance</td><td>overlaps stay; 0 to 60 % shared</td><td>overlaps stay; 0 % shared</td></tr>
+</table>
+<p>Beyond the joining distance neither repairs the input, and the warning that the coverage does not match is raised. Main reaches twice the distance when it adds a point to an edge, so in the last case it still joins part of a border that the prototype leaves apart. Partial overlaps where three regions meet were not tested.</p>
 <h2>What the design does not solve</h2>
 <ul><li><strong>A strait or gap narrower than the tolerance is closed</strong> and becomes a shared border. Geometry, direction and region identity look the same as for a border stored twice. The prototype reaches farther here than main: all pairs within the tolerance, not only those in one grid cell.</li><li><strong>Copies that differ by more than the tolerance stay unjoined.</strong></li><li><strong>Overlaps wider than the tolerance</strong> are left as they are.</li><li><strong>A region narrower than the tolerance collapses</strong> and is returned empty.</li><li><strong>Needles stay</strong> as thin needles. They did not stall the solver in the runs above.</li><li><strong>The solver stall of issue 460 remains</strong> for borders longer than the tolerance. In the issue&#x27;s minimal example, a border of 2.5e-5 is now joined away (change 0.069 instead of 0.011); one of 1e-4 still stalls (0.011).</li><li><strong>The coverage warning</strong> about edges that do not match is still given for inexact inputs, although their borders are now joined.</li><li><strong>The result is not checked at run time.</strong> Overlapping input can legitimately use an edge more than twice, so the counts above are a test, not an assertion.</li></ul>
 <h2>Scripts</h2>
