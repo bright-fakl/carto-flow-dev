@@ -2,68 +2,9 @@
  "generated": "2026-12-25",
  "items": [
   {
-   "id": "D-61",
-   "kind": "question",
-   "rank": 1,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
-    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
-    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
-    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
-    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
-    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
-    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
-    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
-    "439": "https://github.com/bright-fakl/carto-flow/issues/439",
-    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
-    "444": "https://github.com/bright-fakl/carto-flow/issues/444",
-    "445": "https://github.com/bright-fakl/carto-flow/pull/445",
-    "447": "https://github.com/bright-fakl/carto-flow/pull/447",
-    "448": "https://github.com/bright-fakl/carto-flow/pull/448",
-    "449": "https://github.com/bright-fakl/carto-flow/issues/449",
-    "451": "https://github.com/bright-fakl/carto-flow/pull/451",
-    "452": "https://github.com/bright-fakl/carto-flow/pull/452",
-    "453": "https://github.com/bright-fakl/carto-flow/issues/453"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "PR 451: keep animate_globe as its own function, with the turn as built?",
-   "question": "PR 451: keep animate_globe as its own function, with the turn as built?",
-   "recommendation": "Yes. Globe functions take view=; a turn takes the shorter way at constant speed.",
-   "default_if_unanswered": "wait",
-   "expect": "",
-   "reply": "",
-   "on_yes": "Kept as built.",
-   "on_no": "The comment says what to change.",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-24",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "stale": false,
-   "brief": "animate_globe(data, view=...) instead of view= on each animation function. view is one place or (start, end). Without view it is fixed on the middle of the first frame. No easing or holds. Flow and Voronoi share one default fill and border.\nOwner asked for the alternative: extend the existing animations (projection= already gives a fixed globe view, zoomed, without ocean disk or grid; a turn would need a new argument)."
-  },
-  {
    "id": "T-34",
    "kind": "task",
-   "rank": 2,
+   "rank": 1,
    "component": "release",
    "components": [
     "release",
@@ -128,7 +69,7 @@
   {
    "id": "T-37",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "release",
    "components": [
     "release",
@@ -193,7 +134,7 @@
   {
    "id": "T-38",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "release",
    "components": [
     "release",
@@ -277,6 +218,27 @@
    "age_hours": 4,
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
+  },
+  {
+   "id": "D-61",
+   "kind": "question",
+   "thread": "release-3-0-0",
+   "thread_title": "Release 3.0.0: remaining steps",
+   "title": "PR 451: keep animate_globe as its own function, with the turn as built?",
+   "verdict": "yes",
+   "comment": "keep animate_globe",
+   "approved": "2026-12-25T00:24:43Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Kept as built.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
   }
  ],
  "acted": [
@@ -882,7 +844,6 @@
    ],
    "component": "release",
    "open": [
-    "D-61",
     "T-34",
     "T-37",
     "T-38"

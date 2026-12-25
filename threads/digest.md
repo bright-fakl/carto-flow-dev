@@ -14,7 +14,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (1)
+## Approved, waiting for action (2)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
@@ -24,19 +24,17 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: coordinator (subagents)
 
-## Waiting for you (4)
+### D-61 (approved, yes under 1 h ago): PR 451: keep animate_globe as its own function, with the turn as built?
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
+- Action to take (recorded when approved): Kept as built.
+- Missing: no action recorded
+- Reviewer comment: keep animate_globe
+
+## Waiting for you (3)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**release** (4 open)
-
-### D-61: PR 451: keep animate_globe as its own function, with the turn as built?
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
-- Recommendation: Yes: keep.
-- If unanswered: wait
-- If yes: Kept as built.
-- If no: The comment says what to change.
-- Brief (start; full text on the thread page): animate_globe(data, view=...) instead of view= on each animation function. view is one place or (start, end). Without view it is fixed on the middle of the first frame. No easing or holds. Flow and Voronoi share one def... Owner asked for the alternative: extend the existing animations (projection= already gives a fixed globe view, zoomed, without ocean disk or grid; a turn would need a new argument).
+**release** (3 open)
 
 ### T-34: Review and merge PR 447: size_max_value gives a common size scale
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#447](https://github.com/bright-fakl/carto-flow/pull/447)
@@ -66,7 +64,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Open
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #452 (ready, CI running), #451 (ready, CI passing), #447 (ready, CI running); waiting: D-61, T-34, T-37, T-38
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #452 (ready, CI running), #451 (ready, CI passing), #447 (ready, CI running); waiting: T-34, T-37, T-38
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done

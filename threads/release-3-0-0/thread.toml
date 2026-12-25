@@ -322,19 +322,19 @@ Two rows already work without region_by, and dissolving the result gives the reg
 Owner, in chat: two rows would work in principle if the algorithm could deal with the pieces that shrink to slivers after the flow morph.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-25
 id = "D-61"
+status = "decided"
+by = "reviewer"
+text = "Kept as built."
+reason = "keep animate_globe"
 question = "PR 451: keep animate_globe as its own function, with the turn as built?"
-short = "Yes: keep."
 recommendation = "Yes. Globe functions take view=; a turn takes the shorter way at constant speed."
-on_yes = "Kept as built."
-on_no = "The comment says what to change."
 brief = '''
 animate_globe(data, view=...) instead of view= on each animation function. view is one place or (start, end). Without view it is fixed on the middle of the first frame. No easing or holds. Flow and Voronoi share one default fill and border.
 Owner asked for the alternative: extend the existing animations (projection= already gives a fixed globe view, zoomed, without ocean disk or grid; a turn would need a new argument).
 '''
-default = "wait"
-asked = 2026-12-24
 
 [cold]
 done = [
@@ -622,3 +622,13 @@ state = "done"
 acted = "2026-12-25T00:23:01Z"
 acted_by = "agent"
 acted_what = "PR 330 kept on hold; no test"
+
+[[approvals]]
+id = "D-61"
+approved = "2026-12-25T00:24:43Z"
+verdict = "yes"
+by = "reviewer"
+title = "PR 451: keep animate_globe as its own function, with the turn as built?"
+action = "Kept as built."
+comment = "keep animate_globe"
+state = "approved"
