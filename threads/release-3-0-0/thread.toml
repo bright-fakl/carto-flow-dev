@@ -9,6 +9,11 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 454
+parent = "issue:453"
+note = "compaction no longer empties Tennessee"
+
+[[items]]
 pr = 452
 parent = "issue:443"
 note = "a tiny part no longer stops the compaction"
@@ -628,3 +633,19 @@ state = "approved"
 acted = "2026-12-25T01:02:09Z"
 acted_by = "agent"
 acted_what = "squash-merged PR 451 after 9 CI jobs passed"
+
+[[pending]]
+id = "T-39"
+task = "Review and merge PR 454: compaction no longer empties Tennessee"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:454"
+asked = 2026-12-25
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-39 merge": TODO (merge method, what follows, what not to touch)
+'''
