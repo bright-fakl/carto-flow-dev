@@ -75,6 +75,17 @@ Input, before and after, with the input outline in black.
 
 ![Europe enlarged](europe_zoom.png)
 
+## US states
+
+Contiguous states, default parameters apart from the strength; main at bdd38b9 (with the two needles of the current
+data), without and with the fix. Red in the left panels: the three borders that were counted as coast. They are short on
+the map (two needles and one at the District of Columbia).
+
+![US states](us_states.png)
+
+Median difference per state: 6 % of its area at strength 0.3, 29 % at strength 1. The District of Columbia is smaller
+than the distance it moves, so before and after do not overlap. The script is `make_us_figure.py`.
+
 ## Measures
 
 Difference in shape per country, share of its area.
