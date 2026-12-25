@@ -1,18 +1,23 @@
 ---
-title: "Prototype: joining borders by distance, once per open edge"
+title: "Joining borders by distance, once per open edge"
 description: One joining step for the plane and the sphere in place of the grid-cell tidy-up; no shared border is lost on any tested input
-kind: proposal
+kind: pr
+pr: 470
+url: https://github.com/bright-fakl/carto-flow/pull/470
+branch: fix/compaction-join-borders
+base: main
 topic: infra
 project: carto-flow
 issue: 460
 date: 2026-12-25
 related: map-model-step8-junction-pr, map-model-step8-coast-share-pr, map-model-plan
 before: points merged by grid cell, points inserted ring by ring; a separate implementation for the sphere
-after: prototype/border-joining @ 8b4c56d (local branch, not pushed)
+after: fix/compaction-join-borders @ 50a256a (the figures were made from the prototype, which has the same joining step)
 inputs: world countries, US states (current and before PR 459), census states and counties, generated maps, inexact copies
 ---
 
-A prototype for review. There is no library PR. PRs 463 and 464 are on hold.
+Proposed as a prototype and adopted. [PR 470](https://github.com/bright-fakl/carto-flow/pull/470) replaces PR 463, and
+PR 464 is now based on it. Below, *prototype* is the joining step of PR 470, and *PR 463* is main with PR 463.
 
 ## Design
 
@@ -117,7 +122,10 @@ Per region, prototype against PR 463: median 0.5 % and largest 10 % (US, default
   variants, yet the prototype differs from main by 0.2 % (median) and 11 % (largest) at default parameters. Moving the
   input by 1 micrometer changes the US result by 0.3 % (median, default), and census at strength 1 by 5 % (median) and
   129 % (largest, a region that moved).
-- The increase of the world value from 0.317 to 0.333 has not been traced to a particular join.
+- The increase of the world value from 0.317 to 0.333 is within the sensitivity of the run. With the input moved by
+  1 mm, PR 463 gives 0.317, 0.315 and 0.335, the prototype 0.333, 0.333 and 0.331, and the prototype without joining
+  short edges 0.336, 0.332 and 0.333. The two join differently at borders of a few meters (36 points only with PR 463,
+  25 only with the prototype); the change was not traced to one of them.
 
 ## Run time
 
@@ -135,7 +143,9 @@ run times show no consistent change (world, default: 47, 54 and 62 s; US states,
 
 ## Tests
 
-The existing compaction tests pass unchanged, with new tests for the joining rules. mypy passes on the changed packages.
+For PR 470 the full test suite passes (4570 passed, 2 skipped, 4 xfailed), with new tests for the joining rules and
+for partly overlapping borders, among them a grid of regions where copies differ at every vertex and junction. mypy and
+pre-commit pass.
 
 ## Partly overlapping borders
 
