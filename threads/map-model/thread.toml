@@ -749,30 +749,14 @@ acted_by = "agent"
 acted_what = "PR 456 merged"
 
 [[pending]]
-id = "T-47"
-task = "Review and merge PR 463: a junction near a border end no longer turns it into coast"
-expect = "On hold, waiting for the prototype."
-reply = "merge"
-ref = "pr:463"
-asked = 2026-12-25
-brief = '''
-ON HOLD (2026-12-25): do not merge; a principled replacement of the border tidy-up is being prototyped first.
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #463, open.
-What it does: Fixes a shared border being counted as coast on both sides (Burundi/Rwanda, Belgium/Netherlands).
-What to check: Changes results the most: continents at strength 1 without coast weight; Europe moderately with defaults.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-48"
 task = "Review and merge PR 464: coast share measured on the joined borders"
-expect = "On hold, waiting for the prototype."
+expect = "Merge after PR 470."
 reply = "merge"
 ref = "pr:464"
 asked = 2026-12-25
 brief = '''
-ON HOLD (2026-12-25): do not merge; a principled replacement of the border tidy-up is being prototyped first.
+Merge after #470; its base is that PR's branch.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 PR: #464, open.
 What it does: coast_floor measures the coast share on the joined borders.
@@ -820,12 +804,11 @@ reply = "merge"
 ref = "pr:470"
 asked = 2026-12-25
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-52 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #470, open.
+What it does: points grouped by distance, inserted once per open edge, spurs removed; replaces the grid-cell merging, the separate insertion and the sphere's own joining.
+What to check: default world results change (within the run's own sensitivity); gaps narrower than the tolerance are closed.
+On "merge": verify all CI jobs passed on the head commit, then squash merge. Merge before #464.
 '''
 
 [[approvals]]
@@ -861,9 +844,12 @@ verdict = "yes"
 by = "reviewer"
 title = "Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?"
 action = "Open a PR from the prototype that replaces PR 463, rebase PR 464 onto it, then close PR 463."
-state = "in-progress"
+state = "done"
 started = "2026-12-25T17:53:44Z"
 started_by = "agent"
+acted = "2026-12-25T18:25:17Z"
+acted_by = "agent"
+acted_what = "PR 470 opened, 464 rebased onto it, 463 closed"
 
 [[approvals]]
 id = "D-64"
