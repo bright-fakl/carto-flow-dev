@@ -7,7 +7,7 @@ topic: voronoi
 project: carto-flow
 date: 2026-12-25
 issue: 438
-branch: proto/voronoi-elastic-strength (local, not pushed), on fix/voronoi-elastic-spikes
+branch: fix/voronoi-elastic-spikes (local, not pushed); A and B are uncommitted prototype scripts
 base: main
 inputs: bundled US states, countries of Africa and Europe, a 7 x 7 grid; weighted and unweighted
 related: voronoi-elastic-fix, voronoi-elastic-spikes
