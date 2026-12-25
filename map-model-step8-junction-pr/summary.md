@@ -45,7 +45,21 @@ X-J.
 
 Countries that had come loose from each other are attached again. At full strength the shape of a continent depends on
 which countries are attached, so a few restored borders change much of Europe. With default parameters the change is
-moderate in Europe and almost none in Africa. The bundled US states are not affected.
+moderate in Europe and almost none in Africa. The bundled US states are affected too: three borders were counted as
+coast. At strength 0.3 the states differ from before by 6 % of their area (median), District of Columbia by much more.
+
+## How general the fix is
+
+It covers this failure: the tidy-up parting the two sides of a shared edge. Checked by counting shared edges that are no
+longer shared after the tidy-up:
+
+| input | before the fix | after |
+|---|---|---|
+| 500 generated maps with this pattern, without gaps or overlaps | all 500 lose an edge | none |
+| countries of the world, equal-area projection | 2 edges | none |
+| US states | 3 edges | none |
+
+It is not a proof for every input, and it does not change how points are joined by grid cell (issue 460).
 
 ## Default parameters
 
