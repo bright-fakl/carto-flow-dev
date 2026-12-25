@@ -294,6 +294,9 @@ Left open by pull request 435 (step 3):
 ## Carried over to step 8
 
 - `coast_share`, used by `coast_floor` of `compact_coverage`, measures on the polygons. Measure it on the joined borders, with a before/after figure: results change for input whose neighbors overlap slightly.
+- From issue 423: hand a result to Voronoi, symbol, tile and compaction calls without converting to polygons and back, with one shared helper. A result with crossing outlines is rejected today.
+- From issue 424: keep the map in plane compaction results.
+- Read sphere flow input once (`to_plane`, then `SphereRegions.from_plane`, today).
 
 ## Decisions for the owner
 

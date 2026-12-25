@@ -168,11 +168,11 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#326](https://github.com/bright-fakl/carto-flow/issues/326) weighted Voronoi cartogram misses its areas when weights differ by orders of magnitude | found with the Texas counties; PR [329](https://github.com/bright-fakl/carto-flow/pull/329) ([report](https://bright-fakl.github.io/carto-flow-dev/voronoi-weight-failure/)) fixes Texas-type cases, merged; world countries by population still not solved (weights span 8 orders of magnitude) |
 | [#327](https://github.com/bright-fakl/carto-flow/issues/327) optimize compaction for a few thousand regions | found with compaction of a nested cartogram of all US counties |
 | [#419](https://github.com/bright-fakl/carto-flow/issues/419) map model: keep the outline state in results, animation and save | 3.0.0 |
-| [#420](https://github.com/bright-fakl/carto-flow/issues/420) map model: one state for plane and sphere, grid filled from borders | 3.0.0 |
-| [#421](https://github.com/bright-fakl/carto-flow/issues/421) map model: shortest-path edges on the sphere | 3.0.0 |
-| [#422](https://github.com/bright-fakl/carto-flow/issues/422) map model: repair-crossings on the sphere | 3.0.0 |
-| [#423](https://github.com/bright-fakl/carto-flow/issues/423) map model: Voronoi, symbols and tiles accept the state | 3.0.0 |
-| [#424](https://github.com/bright-fakl/carto-flow/issues/424) map model: compaction on the shared borders | 3.0.0 |
+| [#420](https://github.com/bright-fakl/carto-flow/issues/420) map model: one state for plane and sphere, grid filled from borders | closed 2026-12-24 |
+| [#421](https://github.com/bright-fakl/carto-flow/issues/421) map model: shortest-path edges on the sphere | closed 2026-12-24 |
+| [#422](https://github.com/bright-fakl/carto-flow/issues/422) map model: repair-crossings on the sphere | closed 2026-12-24 |
+| [#423](https://github.com/bright-fakl/carto-flow/issues/423) map model: Voronoi, symbols and tiles accept the state | closed 2026-12-24; remainder in step 8 |
+| [#424](https://github.com/bright-fakl/carto-flow/issues/424) map model: compaction on the shared borders | closed 2026-12-24; remainder in step 8 |
 | [#425](https://github.com/bright-fakl/carto-flow/issues/425) gridless flow as a limited-feature algorithm | not assigned to a release |
 | [#432](https://github.com/bright-fakl/carto-flow/issues/432) bug: sphere keyframe animation pairs different vertices silently | 3.0.0, fixed by PR 437 |
 | [#433](https://github.com/bright-fakl/carto-flow/issues/433) bug: size_max_value gives no common size scale | 3.0.0 |

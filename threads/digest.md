@@ -42,7 +42,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If unanswered: wait
 - If yes: PR 330 is closed, the branch kept, and a comment on 328 records the narrower scope.
 - If no: The comment says instead: rebase PR 330 (small), or keep it on hold.
-- Brief (start; full text on the thread page): Two rows already work without region_by, and dissolving the result gives the regions back. The PR would add to_regions(), a check for group_by, and contiguity repair that counts pieces as connected. The problem that put...
+- Brief (start; full text on the thread page): Two rows already work without region_by, and dissolving the result gives the regions back. The PR would add to_regions(), a check for group_by, and contiguity repair that counts pieces as connected. The problem that put... Owner, in chat: two rows would work in principle if the algorithm could deal with the pieces that shrink to slivers after the flow morph.
 
 ### T-34: Review and merge PR 447: size_max_value gives a common size scale
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#447](https://github.com/bright-fakl/carto-flow/pull/447)
