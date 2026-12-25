@@ -53,7 +53,7 @@
    "default_if_unanswered": "",
    "expect": "",
    "reply": "",
-   "on_yes": "",
+   "on_yes": "Hold PR 466; an agent finds the cause in the Voronoi area solve and does the other follow-ups in the PR.",
    "on_no": "",
    "after": "",
    "blocked": false,
@@ -388,7 +388,7 @@
    "default_if_unanswered": "",
    "expect": "",
    "reply": "",
-   "on_yes": "",
+   "on_yes": "Open the pull request for the elastic boundary fix.",
    "on_no": "",
    "after": "",
    "blocked": false,
@@ -399,7 +399,29 @@
    "brief": "ON HOLD (2026-12-25): two ways to make strength linear are being prototyped first.\nReport: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/\nThe boundary moved at full speed in every iteration, never gained vertices and was extrapolated off the grid. With the\nfix the step follows the density differences and shrinks 2 % per iteration. US states: outline 3.78 times the input\nlength before, 1.05 after; no GEOSException at 500 iterations. A strength above about 0.1 changes the outline little.\nRecommendation: yes."
   }
  ],
- "approved": [],
+ "approved": [
+  {
+   "id": "D-65",
+   "kind": "question",
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?",
+   "verdict": "yes",
+   "comment": "",
+   "approved": "2026-12-25T17:53:44Z",
+   "state": "in-progress",
+   "started_by": "agent",
+   "action": "Open a PR from the prototype that replaces PR 463, rebase PR 464 onto it, then close PR 463.",
+   "missing": "in progress, not yet recorded as done",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
+  }
+ ],
  "acted": [
   "D-1",
   "D-10",

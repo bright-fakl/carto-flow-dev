@@ -351,6 +351,7 @@ Recommendation: yes.
 
 [[pending]]
 id = "D-64"
+on_yes = "Hold PR 466; an agent finds the cause in the Voronoi area solve and does the other follow-ups in the PR."
 question = "Should PR 466 wait until the second Voronoi of the world reaches its areas again?"
 reply = "yes-no"
 asked = 2026-12-25
@@ -825,3 +826,14 @@ state = "approved"
 acted = "2026-12-25T07:50:39Z"
 acted_by = "agent"
 acted_what = "PR 465 merged"
+
+[[approvals]]
+id = "D-65"
+approved = "2026-12-25T17:53:44Z"
+verdict = "yes"
+by = "reviewer"
+title = "Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?"
+action = "Open a PR from the prototype that replaces PR 463, rebase PR 464 onto it, then close PR 463."
+state = "in-progress"
+started = "2026-12-25T17:53:44Z"
+started_by = "agent"
