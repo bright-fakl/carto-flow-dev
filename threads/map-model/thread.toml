@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 467
+parent = "issue:468"
+note = "no invalid-outline warning for a compaction result passed on (#468)"
+
+[[items]]
 pr = 466
 parent = "issue:423"
 note = "a Voronoi result on the globe keeps a map of its cells"
@@ -743,12 +748,27 @@ reply = "merge"
 ref = "pr:466"
 asked = 2026-12-25
 brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #466, open.
+What it does: HOLD until D-64 is answered. Voronoi results on the sphere keep a map (D-63).
+What to check: A second Voronoi of the world by population: mean area error 0.002 % becomes 2410 % (see D-64).
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-51"
+task = "Review and merge PR 467: no invalid-outline warning for a compaction result passed on (#468)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:467"
+asked = 2026-12-25
+brief = '''
 Repositories: TODO (code repository, reports repository)
 PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
 What it does: TODO (from the PR body)
 What to check: TODO (the figures, tests and numbers a reviewer needs)
 CI: TODO (result; also shown on the page at build time)
-On "T-50 merge": TODO (merge method, what follows, what not to touch)
+On "T-51 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[approvals]]
