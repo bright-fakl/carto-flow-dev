@@ -21,6 +21,19 @@ A compaction on the sphere leaves a very small island where it is and moves the 
 pass over the island. The result table unites the two, but the map that a following step takes held both, so the
 region drawn from it had one outline inside another.
 
+## The fix
+
+The compaction already united overlapping parts of a region when it made the result table. The map that is passed on
+was not changed. Now, when such an overlap exists:
+
+1. The regions of the map are drawn as polygons.
+2. The parts of each invalid region are united, which removes the covered island.
+3. The map is read again from those polygons.
+
+Without an overlap the map is left as it was. It is also left as it was if a region of the result is empty.
+
+This repairs the map after the fact. It does not stop the coast from passing over the island.
+
 ## Figures
 
 The minimal case, zoomed on the island. The coast of the mainland moves up over the island. The result table is one
