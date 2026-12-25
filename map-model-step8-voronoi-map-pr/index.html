@@ -84,7 +84,7 @@
 <dt>Referenced by</dt><dd><a href="../map-model-step8-compaction-overlap-pr/index.html">&quot;Map model, step 8: covered parts leave the map of a compaction&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/466">https://github.com/bright-fakl/carto-flow/pull/466</a></dd>
 <dt>Branch</dt><dd>feat/voronoi-keeps-map</dd>
-<dt>Base</dt><dd>main</dd>
+<dt>Base</dt><dd>fix/compaction-join-borders</dd>
 <dt>Created</dt><dd>2026-12-25</dd>
 <dt>Before</dt><dd>a following step read the cell polygons, with a point every 0.1 degrees along the cell borders</dd>
 <dt>After</dt><dd>a following step takes the points and borders of the cells</dd>
@@ -92,9 +92,25 @@
 </dl>
 <p class="desc">A Voronoi cartogram on the sphere passes the points and borders of its cells on</p>
 <h2>The change</h2>
-<p>No call changes. In the plane nothing changes.</p>
+<p>On the sphere, a Voronoi cartogram passes on the points and borders of its cells, also when the following call gives <code>projection=&quot;sphere&quot;</code>. In the plane nothing changes. &quot;Before&quot; in the figures is the base branch (#470).</p>
 <pre><code>cells = create_voronoi_cartogram(states, &quot;Population&quot;, projection=&quot;sphere&quot;)
 compacted = compact_coverage(cells)</code></pre>
+<h2>The failure found on the way: cause and fix</h2>
+<p>A second Voronoi cartogram of the world by population, from the map of the first, ended at a mean area error of 2410 %.</p>
+<p><strong>Cause.</strong> Two tiny cells, French Southern Territories (weight 2e-8, red) and Antarctica (blue), start on Kerguelen. They share no border on land with other cells, so together they hold the whole island until the boundary of another cell reaches it across water. While that boundary crosses water, the mean error does not change. The solve stops after 20 iterations without 1 % progress, and stopped there. Whether a run reaches this state depends on where the generators start, which depends on the spacing of the input points: the base branch fails in the same way for the cells passed as a table with a point every 0.5 degrees.</p>
+<p><strong>Fix.</strong> Iterations are not counted while a group of cells without a shared border to the others holds too much or too little. Runs that succeeded before give the same result.</p>
+<div class="figure">
+<img src="kerguelen.png" alt="Kerguelen: input, base branch, map with the old solve, map with the fixed solve">
+<p class="caption">Kerguelen: input, base branch, map with the old solve, map with the fixed solve</p>
+</div>
+<p>In the two good results the island goes to a large cell (light orange) that reaches it across water, and the two tiny cells keep slivers at the coast.</p>
+<p>A test builds the case from boxes: two tiny regions on a detached island reach their areas with input points every 0.2 degrees, every 2 degrees and at the corners only.</p>
+<h2>US states, northwest, enlarged</h2>
+<p>The differences of a following step are small. Dashed or doubled borders in &quot;before&quot; are copies of a border that two neighbors do not share.</p>
+<div class="figure">
+<img src="us_zoom.png" alt="Northwest of the US: input, before and after for compaction and Voronoi with pre-morph">
+<p class="caption">Northwest of the US: input, before and after for compaction and Voronoi with pre-morph</p>
+</div>
 <h2>US states</h2>
 <div class="figure">
 <img src="us.png" alt="Input, before and after for each following step">
@@ -109,24 +125,25 @@ compacted = compact_coverage(cells)</code></pre>
 <p>Difference between before and after, share of a region&#x27;s area.</p>
 <table>
 <tr><th>Following step</th><th>US median / largest</th><th>World median / largest</th></tr>
-<tr><td>Compaction</td><td>3 % / 11 %</td><td>0.5 % / 54 %</td></tr>
-<tr><td>Voronoi</td><td>stopped before</td><td>33 % / far above 100 %</td></tr>
-<tr><td>Voronoi with pre-morph</td><td>0.8 % / 6 %</td><td>not run</td></tr>
+<tr><td>Compaction</td><td>1 % / 7 %</td><td>0.3 % / 35 %</td></tr>
+<tr><td>Voronoi</td><td>stopped before</td><td>28 % / far above 100 %</td></tr>
+<tr><td>Voronoi with pre-morph</td><td>0.8 % / 6 %</td><td>9 % / far above 100 %</td></tr>
 <tr><td>Symbols</td><td>0.002 % / 0.02 %</td><td>3 % / 155 %</td></tr>
 <tr><td>Tiles</td><td>none</td><td>none in the median, over 100 % for single tiles</td></tr>
 </table>
 <table>
 <tr><th>Case</th><th>Before</th><th>After</th></tr>
-<tr><td>Compaction, US</td><td>warns that 39 rows do not match, 37 s</td><td>no warning, 51 s</td></tr>
-<tr><td>Compaction, world</td><td>warns that 140 rows do not match, largest area error 1.5 %</td><td>no warning, 1.0 %</td></tr>
-<tr><td>Second Voronoi, US</td><td><code>GEOSException</code></td><td>mean area error 0.01 %</td></tr>
-<tr><td>Second Voronoi, world</td><td>mean area error 0.002 %</td><td>2410 %, not converged</td></tr>
+<tr><td>Compaction, US</td><td>warns that 39 rows do not match, 40 s</td><td>no warning, 44 s</td></tr>
+<tr><td>Compaction, world</td><td>warns that 140 rows do not match, 95 s</td><td>no warning, 105 s</td></tr>
+<tr><td>Compaction, world, largest area error</td><td>1.55 %</td><td>0.99 %</td></tr>
+<tr><td>Second Voronoi, US</td><td><code>GEOSException</code></td><td>mean area error 0.012 %</td></tr>
+<tr><td>Second Voronoi, world, mean / largest area error</td><td>0.0016 % / 0.14 %</td><td>0.0014 % / 0.24 %</td></tr>
+<tr><td>Second Voronoi with pre-morph, US</td><td>0.014 % / 0.15 %</td><td>0.012 % / 0.09 %</td></tr>
+<tr><td>Second Voronoi with pre-morph, world</td><td>0.012 % / 0.24 %</td><td>0.004 % / 0.23 %</td></tr>
 </table>
-<h2>World: a second Voronoi cartogram</h2>
-<p>The result is worse for the world. One region with a weight of 2e-8 receives a whole island, and the run warns that it did not converge.</p>
-<p>The cause is not specific to the map. On the base branch, passing the same cells as a table with points every 0.5 degrees gives the same 2410 %. The start positions of the generators depend on the vertices of the regions, and the area solve is sensitive to them. With 200 iterations the mean error is 0.03 %. This is not changed here.</p>
+<p>With pre-morph for the world, the run now also warns that one region of the morphed outlines (row 95) crosses itself. The morph grid cannot resolve 22 of the 177 regions, before and after.</p>
 <h2>Left out</h2>
-<ul><li>A result of the plane keeps no map: no following step would use it.</li><li>With an explicit <code>projection=&quot;sphere&quot;</code> in the following call, the table of the result is read, as for every result. A second Voronoi cartogram of US states then still stops with a <code>GEOSException</code>: the union of the cell polygons has hundreds of holes of rounding size.</li></ul>
+<ul><li>A result of the plane keeps no map: no following step would use it.</li><li>A second Voronoi cartogram of the table of the cells (<code>to_geodataframe()</code>) still stops with a <code>GEOSException</code> (#469): the union of the cell polygons has holes of rounding size.</li><li>Two equal tiny regions on a small detached island can miss their areas by up to 16 %, with or without this change.</li><li>The map is read from the cell polygons without their drawing points, not built from the corners of the cells. The cut of a cell to the land is made in longitude and latitude and needs the drawn edges; building from corners would need a polygon clipper on the sphere.</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
