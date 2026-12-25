@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 461
+parent = "issue:423"
+note = "results give their map to the next function"
+
+[[items]]
 pr = 455
 parent = "issue:423"
 note = "map model step 8: removals, results unchanged"
@@ -650,3 +655,19 @@ action = "Review and merge PR 456: map model step 8, sphere flow input read once
 comment = "PR 456 can be merged, said in chat"
 pr = "pr:456"
 state = "approved"
+
+[[pending]]
+id = "T-45"
+task = "Review and merge PR 461: results give their map to the next function"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:461"
+asked = 2026-12-25
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-45 merge": TODO (merge method, what follows, what not to touch)
+'''
