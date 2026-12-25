@@ -36,7 +36,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If unanswered: wait
 - If yes: Kept as built.
 - If no: The comment says what to change.
-- Brief (start; full text on the thread page): animate_globe(data, view=...) instead of view= on each animation function. view is one place or (start, end). Without view it is fixed on the middle of the first frame. No easing or holds. Flow and Voronoi share one def...
+- Brief (start; full text on the thread page): animate_globe(data, view=...) instead of view= on each animation function. view is one place or (start, end). Without view it is fixed on the middle of the first frame. No easing or holds. Flow and Voronoi share one def... Owner asked for the alternative: extend the existing animations (projection= already gives a fixed globe view, zoomed, without ocean disk or grid; a turn would need a new argument).
 
 ### T-34: Review and merge PR 447: size_max_value gives a common size scale
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#447](https://github.com/bright-fakl/carto-flow/pull/447)

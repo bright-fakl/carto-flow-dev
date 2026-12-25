@@ -331,6 +331,7 @@ on_yes = "Kept as built."
 on_no = "The comment says what to change."
 brief = '''
 animate_globe(data, view=...) instead of view= on each animation function. view is one place or (start, end). Without view it is fixed on the middle of the first frame. No easing or holds. Flow and Voronoi share one default fill and border.
+Owner asked for the alternative: extend the existing animations (projection= already gives a fixed globe view, zoomed, without ocean disk or grid; a turn would need a new argument).
 '''
 default = "wait"
 asked = 2026-12-24
