@@ -117,7 +117,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/456",
     "label": "#456",
     "state": "open",
-    "ci": "pass"
+    "ci": "wait"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
@@ -244,75 +244,36 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-docs-pr).\nPR: #458, open.\nWhat it does: Documents the map model.\nWhat to check: Merge after #457: its example raises on main.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
+  }
+ ],
+ "approved": [
   {
    "id": "T-39",
    "kind": "task",
-   "rank": 5,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
-    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
-    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
-    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
-    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
-    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
-    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
-    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
-    "439": "https://github.com/bright-fakl/carto-flow/issues/439",
-    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
-    "444": "https://github.com/bright-fakl/carto-flow/issues/444",
-    "445": "https://github.com/bright-fakl/carto-flow/pull/445",
-    "447": "https://github.com/bright-fakl/carto-flow/pull/447",
-    "448": "https://github.com/bright-fakl/carto-flow/pull/448",
-    "449": "https://github.com/bright-fakl/carto-flow/issues/449",
-    "451": "https://github.com/bright-fakl/carto-flow/pull/451",
-    "452": "https://github.com/bright-fakl/carto-flow/pull/452",
-    "453": "https://github.com/bright-fakl/carto-flow/issues/453",
-    "454": "https://github.com/bright-fakl/carto-flow/pull/454"
-   },
-   "pr": "pr:454",
-   "waits": [],
-   "recommended_only": false,
    "thread": "release-3-0-0",
    "thread_title": "Release 3.0.0: remaining steps",
    "title": "Review and merge PR 454: compaction no longer empties Tennessee",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-25",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-25T02:34:59Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 454: compaction no longer empties Tennessee",
+   "missing": "PR 454 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
    "link": {
     "ref": "pr:454",
     "url": "https://github.com/bright-fakl/carto-flow/pull/454",
     "label": "#454",
-    "state": "open",
-    "ci": "pass"
+    "state": "open"
    },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compact-empty-region-pr).\nPR: #454, open. Closes #453.\nWhat it does: keeps polygons nested in a repaired region and warns when a region comes back empty. Only the Tennessee row differs from main.\nWhat to check: the underlying grid-cell joining of points is unchanged (joining by distance changes every state and needs study).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
   }
  ],
- "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -826,16 +787,14 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "review",
+   "status_label": "In review",
    "components": [
     "release",
     "tooling"
    ],
    "component": "release",
-   "open": [
-    "T-39"
-   ],
+   "open": [],
    "stale": false
   },
   {

@@ -634,17 +634,12 @@ acted = "2026-12-25T01:02:09Z"
 acted_by = "agent"
 acted_what = "squash-merged PR 451 after 9 CI jobs passed"
 
-[[pending]]
+[[approvals]]
 id = "T-39"
-task = "Review and merge PR 454: compaction no longer empties Tennessee"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:454"
-asked = 2026-12-25
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compact-empty-region-pr).
-PR: #454, open. Closes #453.
-What it does: keeps polygons nested in a repaired region and warns when a region comes back empty. Only the Tennessee row differs from main.
-What to check: the underlying grid-cell joining of points is unchanged (joining by distance changes every state and needs study).
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
+approved = "2026-12-25T02:34:59Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 454: compaction no longer empties Tennessee"
+action = "Review and merge PR 454: compaction no longer empties Tennessee"
+pr = "pr:454"
+state = "approved"
