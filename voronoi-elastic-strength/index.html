@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Making ElasticBoundary.strength linear, a transform (A) against a share of mismatch removed (B)</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>Making ElasticBoundary.strength linear, a transform (A) against a share of mismatch removed (B)</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>study</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../voronoi-elastic-fix/index.html">Regular elastic boundary for the Voronoi cartogram, options and recommendation</a> <span class="meta">(study)</span><br><a href="../voronoi-elastic-spikes/index.html">Boundary spikes of the Voronoi elastic boundary</a> <span class="meta">(study)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/438">#438</a></dd>
+<dt>Branch</dt><dd>fix/voronoi-elastic-spikes (local, not pushed); A and B are uncommitted prototype scripts</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-25</dd>
+<dt>Inputs</dt><dd>bundled US states, countries of Africa and Europe, a 7 x 7 grid; weighted and unweighted</dd>
+</dl>
+<p class="desc">A transform of the value is near linear only in weighted runs; stopping at a share p of the input area mismatch is linear on all data tested, and changes what unweighted runs do.</p>
+<h2>Measure</h2>
+<p>The input regions are carried along with the boundary flow. With <code>a_i</code> the area of carried region <code>i</code> and <code>w_i</code> its weight (1 in an unweighted run), the mismatch is <code>D = 0.5 * sum |a_i / sum a - w_i / sum w|</code>: the share of the map area that belongs to the wrong region. &quot;Removed&quot; is <code>1 - D / D0</code>, with <code>D0</code> the value of the input. &quot;Moved&quot; is the area that changes sides between the initial and the final boundary. The measure does not apply to the unweighted grid, where <code>D0 = 0</code>.</p>
+<h2>Options</h2>
+<ul><li><strong>A1.</strong> <code>internal = -0.17 * ln(1 - p * (1 - exp(-1 / 0.17)))</code>, fitted to the area moved on the unweighted US states.</li><li><strong>A2.</strong> <code>internal = -ln(1 - 0.95 p) / 50</code>, from the algorithm: the velocity solves <code>div v = D-density</code>, so one step of size <code>s</code> multiplies the remaining mismatch by about <code>1 - s</code>, and the decaying steps add up to <code>50 s</code>. The removed share is then <code>1 - exp(-50 s)</code>, up to a noise floor near 95 %.</li><li><strong>B.</strong> The density of the input regions drives the boundary in weighted and unweighted runs. No decay, fixed step 0.05. The boundary stops when the removed share reaches <code>p</code>, or when <code>D</code> has not improved for 20 iterations.</li></ul>
+<h2>Results</h2>
+<div class="figure">
+<img src="strength-curves.png" alt="Removed share and area moved against p">
+<p class="caption">Removed share and area moved against p</p>
+</div>
+<p>Removed share in % at p = 0.1, 0.3, 0.5, 0.7, 0.9, 1.0, 200 iterations, resolution 300:</p>
+<table>
+<tr><th>Data</th><th>A1</th><th>A2</th><th>B</th></tr>
+<tr><td>US weighted</td><td>48, 90, 95, 95, 95, (not run)</td><td>5, 18, 35, 56, 78, 90</td><td>11, 31, 52, 71, 90, 95</td></tr>
+<tr><td>Africa weighted</td><td>48, 90, 95, 95, 95, 92</td><td>5, 18, 36, 57, 79, 90</td><td>11, 31, 51, 70, 90, 96</td></tr>
+<tr><td>Europe weighted</td><td>41, 91, 94, 95, 94, (not run)</td><td>3, 13, 28, 51, 77, 91</td><td>12, 33, 51, 71, 90, 94</td></tr>
+<tr><td>Grid weighted</td><td>53, 94, 98, 97, 97, 97</td><td>7, 22, 40, 61, 82, 94</td><td>10, 33, 50, 71, 90, 98</td></tr>
+<tr><td>US unweighted</td><td>8, 16, 14, 11, 3, -17</td><td>1, 3, 6, 9, 12, 16</td><td>11, 31, 52, 71, 89, 89</td></tr>
+<tr><td>Africa unweighted</td><td>1, 2, 3, 5, 11, -9</td><td>0, 0, 1, 1, 1, 2</td><td>11, 32, 52, 71, 90, 93</td></tr>
+<tr><td>Europe unweighted</td><td>2, 3, 8, 6, 8, 10</td><td>0, 1, 1, 2, 2, 3</td><td>11, 32, 51, 71, 90, 94</td></tr>
+</table>
+<p><strong>Is strength then linear?</strong></p>
+<ul><li><strong>B: yes</strong> in the removed share, by construction, up to the noise floor. The area moved is close to linear too: at p = 0.5 it is 53 to 69 % of its value at p = 1.</li><li><strong>A2: weighted runs only.</strong> Monotone and the same shape on all data, but below the diagonal by up to about 20 points, because a large mismatch relaxes more slowly than the linear estimate. It does nothing useful in unweighted runs: the values are too small to move the cell-driven boundary (13 % at most).</li><li><strong>A1: no.</strong> The constant 0.17 does not carry over. Weighted runs are saturated from p = 0.3. In unweighted runs the area moved is near linear for the US states and Europe (59 % and 51 % of the full value at p = 0.5), not for Africa (25 %), and the removed share does not follow p at all.</li></ul>
+<p><strong>Why unweighted runs differ.</strong> Today their boundary is driven by the areas of the Voronoi cells. Lloyd relaxation equalizes those without any boundary movement (cell mismatch 0.26 to 0.007 on the US states with a rigid boundary), so there is no mismatch for <code>strength</code> to remove, and the outline movement has little to do with the input areas: 30 % of the US map changes sides while the input mismatch falls by 4 %. A variant of B that stops on the cell mismatch was tried and does not work for the same reason.</p>
+<p><strong>What today&#x27;s default (0.3) maps to.</strong> Weighted runs: p = 1; it removes 94 to 97 % and gives nearly the outline of A2 or B at p = 1. Unweighted runs: no equivalent. By area moved alone it is near B at p = 0.9 on the US states and p = 0.5 on Africa and Europe, but B at those values removes far more mismatch.</p>
+<p><strong>Iteration count, resolution, step (B).</strong> The area moved at a given p is the same at 200 to 800 iterations, steps 0.02, 0.05 and 0.2, and resolutions 150, 300 and 600. Iterations needed at step 0.05: about 20 for p = 0.5 and 50 to 90 for p = 0.9; up to 290 on Europe at resolution 150. With fewer iterations than needed the share is not reached.</p>
+<p><strong>Does B replace the 2 % decay?</strong> Yes below the noise floor: the stop bounds the deformation. The floor is 88 to 98 %, lower for unweighted runs on the US states and at resolution 150. Near p = 1 a second rule is needed; the prototype uses &quot;no improvement for 20 iterations&quot;, again a chosen number. Mapping p = 1 to a removed share of 0.85 would put every tested case below its floor, but the floor depends on the data. Without any stop the outline slowly roughens (Africa: length 1.04 x at iteration 164, 1.20 x at 800).</p>
+<p><strong>Are the spikes of issue 438 still fixed?</strong> Yes for A2 and B: no exception, the farthest point is at most 11 % of the map width (intended deformation), and the outline length at most 1.17 x the input.</p>
+<h2>Figures</h2>
+<p>Red is the input outline. The second column is the committed fix with the default strength.</p>
+<div class="figure">
+<img src="b-unweighted.png" alt="B, unweighted">
+<p class="caption">B, unweighted</p>
+</div>
+<div class="figure">
+<img src="b-weighted.png" alt="B, weighted">
+<p class="caption">B, weighted</p>
+</div>
+<div class="figure">
+<img src="a2-weighted.png" alt="A2, weighted">
+<p class="caption">A2, weighted</p>
+</div>
+<div class="figure">
+<img src="a1-unweighted.png" alt="A1, unweighted">
+<p class="caption">A1, unweighted</p>
+</div>
+<h2>A defect of the committed fix</h2>
+<p>Weighted runs with a large <code>strength</code> are far slower than before. Europe weighted, strength 1.0: 8 s on main (with a spiky outline, 2.45 x), not finished after 150 s with the fix, the time going into <code>make_valid</code> on the rough outline. Strength 0.5 takes about 80 to 115 s on Europe and the US states, against about 20 s at 0.05. The default 0.3 was not affected in the cases timed on the US states. A2 and B never use steps above 0.06, where this does not occur. This should be settled before the fix is merged.</p>
+<h2>Recommendation</h2>
+<p>B, with the input density in weighted and unweighted runs, <code>p</code> mapped to a removed share of <code>0.85 p</code>, and the guard kept. It gives one meaning to <code>strength</code>, removes the decay, and avoids the slow large steps.</p>
+<p>The decision for the owner is the unweighted case. Under B an unweighted elastic boundary deforms toward regions of equal area, which is not what it does today. If that is not wanted, the alternative is to keep the committed fix for unweighted runs and use A2 for weighted runs, which leaves <code>strength</code> without a measurable meaning in unweighted runs.</p>
+<h2>Left out</h2>
+<ul><li>B is a prototype by monkeypatching, without tests, documentation or timing of its bookkeeping.</li><li>Outline lengths below 1 at small p come from the initial simplification of the input outline, which a rigid run shows too (0.85 x on the US states).</li><li>Premorph, bbox and other boundaries were not run with A or B.</li><li>US weighted at strength 1.0 (A1, p = 1) was stopped after 9 minutes.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
