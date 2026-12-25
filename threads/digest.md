@@ -35,7 +35,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-54: Review and merge PR 473: public join_borders
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#473](https://github.com/bright-fakl/carto-flow/pull/473)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #473, open. Report page slug: join-borders. What it does: geo_utils.join_borders(geometries, tolerance) for flat maps and the globe.
 
 **release** (1 open)
 

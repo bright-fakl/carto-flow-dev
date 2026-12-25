@@ -812,12 +812,12 @@ reply = "merge"
 ref = "pr:473"
 asked = 2026-12-25
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-54 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #473, open. Report page slug: join-borders.
+What it does: geo_utils.join_borders(geometries, tolerance) for flat maps and the globe.
+What to check: it changes only places where two rows differ (the internal joining also merges within one region);
+a tolerance that is too large can open holes or make regions overlap.
+On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''
 
 [[approvals]]
