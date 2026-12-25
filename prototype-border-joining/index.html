@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>&quot;Prototype: joining borders by distance, once per open edge&quot;</title>
+<title>PR #470: &quot;Joining borders by distance, once per open edge&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,21 +74,24 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>&quot;Prototype: joining borders by distance, once per open edge&quot;</h1>
+<h1>PR #470: &quot;Joining borders by distance, once per open edge&quot;</h1>
 <dl class="meta-list">
-<dt>Kind</dt><dd>proposal</dd>
+<dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>infra</dd>
-<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
 <dt>Related</dt><dd><a href="../map-model-step8-junction-pr/index.html">&quot;Map model, step 8: a border lost next to a junction&quot;</a> <span class="meta">(pr)</span><br><a href="../map-model-step8-coast-share-pr/index.html">&quot;Map model, step 8: coast share on the joined borders&quot;</a> <span class="meta">(pr)</span><br><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/470">https://github.com/bright-fakl/carto-flow/pull/470</a></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/460">#460</a></dd>
+<dt>Branch</dt><dd>fix/compaction-join-borders</dd>
+<dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-25</dd>
 <dt>Before</dt><dd>points merged by grid cell, points inserted ring by ring; a separate implementation for the sphere</dd>
-<dt>After</dt><dd>prototype/border-joining @ 8b4c56d (local branch, not pushed)</dd>
+<dt>After</dt><dd>fix/compaction-join-borders @ 50a256a (the figures were made from the prototype, which has the same joining step)</dd>
 <dt>Inputs</dt><dd>world countries, US states (current and before PR 459), census states and counties, generated maps, inexact copies</dd>
 </dl>
 <p class="desc">One joining step for the plane and the sphere in place of the grid-cell tidy-up; no shared border is lost on any tested input</p>
-<p>A prototype for review. There is no library PR. PRs 463 and 464 are on hold.</p>
+<p>Proposed as a prototype and adopted. <a href="https://github.com/bright-fakl/carto-flow/pull/470">PR 470</a> replaces PR 463, and PR 464 is now based on it. Below, *prototype* is the joining step of PR 470, and *PR 463* is main with PR 463.</p>
 <h2>Design</h2>
 <p>An edge that one ring uses is <strong>open</strong>: it is coast, or a border that the two neighbors store differently. An edge that two rings use is complete. Joining works on the open edges, their points, and edges shorter than the tolerance. The tolerance is 2e-7 of the map extent in the plane (about 1 m for the US states) and 1 m on the sphere.</p>
 <ol><li><strong>Points within the tolerance become one.</strong> All points of a group are within the tolerance of each other, so chains do not merge. Two points of one region join only along an edge of that region, which leaves needles and narrow necks.</li><li><strong>A point on an open edge is inserted into it.</strong> An open edge has one ring, so each edge is divided once, and a complete border is never divided. A point of a region that runs along the edge on the same side (an overlap) is not inserted.</li><li><strong>Repeated points and spurs</strong> (a, b, a) are removed.</li></ol>
@@ -160,7 +163,7 @@
 </div>
 <h3>How much of the difference on exact inputs is from the joining</h3>
 <p>Per region, prototype against PR 463: median 0.5 % and largest 10 % (US, default), 2 % and 40 % (world, default).</p>
-<ul><li>The prototype merges every pair within the tolerance, where main merges points of one grid cell. On exact data it has 11 points fewer on the world and 7 fewer on the US states.</li><li>Results are also sensitive to small numerical differences. Census states have the same joined edges in all three variants, yet the prototype differs from main by 0.2 % (median) and 11 % (largest) at default parameters. Moving the input by 1 micrometer changes the US result by 0.3 % (median, default), and census at strength 1 by 5 % (median) and 129 % (largest, a region that moved).</li><li>The increase of the world value from 0.317 to 0.333 has not been traced to a particular join.</li></ul>
+<ul><li>The prototype merges every pair within the tolerance, where main merges points of one grid cell. On exact data it has 11 points fewer on the world and 7 fewer on the US states.</li><li>Results are also sensitive to small numerical differences. Census states have the same joined edges in all three variants, yet the prototype differs from main by 0.2 % (median) and 11 % (largest) at default parameters. Moving the input by 1 micrometer changes the US result by 0.3 % (median, default), and census at strength 1 by 5 % (median) and 129 % (largest, a region that moved).</li><li>The increase of the world value from 0.317 to 0.333 is within the sensitivity of the run. With the input moved by 1 mm, PR 463 gives 0.317, 0.315 and 0.335, the prototype 0.333, 0.333 and 0.331, and the prototype without joining short edges 0.336, 0.332 and 0.333. The two join differently at borders of a few meters (36 points only with PR 463, 25 only with the prototype); the change was not traced to one of them.</li></ul>
 <h2>Run time</h2>
 <p>Joining alone, in ms (single runs):</p>
 <table>
@@ -172,7 +175,7 @@
 </table>
 <p>It is faster on exact data and slower when most borders are open, because points are grouped in a Python loop. Compaction run times show no consistent change (world, default: 47, 54 and 62 s; US states, strength 1: 9, 8 and 4 s).</p>
 <h2>Tests</h2>
-<p>The existing compaction tests pass unchanged, with new tests for the joining rules. mypy passes on the changed packages.</p>
+<p>For PR 470 the full test suite passes (4570 passed, 2 skipped, 4 xfailed), with new tests for the joining rules and for partly overlapping borders, among them a grid of regions where copies differ at every vertex and junction. mypy and pre-commit pass.</p>
 <h2>Partly overlapping borders</h2>
 <p>Two neighbors whose copies of a shared border differ, so that they overlap (purple) in places. The script is <code>make_partial.py</code>.</p>
 <div class="figure">
