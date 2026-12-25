@@ -378,6 +378,21 @@ the table case; not tried in the map case.
 Recommendation: yes, hold it and find the cause in the solve first.
 '''
 
+[[pending]]
+id = "D-67"
+on_yes = "Open an issue for crossings between connected borders; PR 471 goes ahead as it is."
+on_no = "Make the descent cope with borders that almost touch, then add the crossing check, before PR 471 is merged."
+question = "Accept PR 471 with crossings between connected borders left for a separate issue?"
+reply = "yes-no"
+asked = 2026-12-25
+brief = '''
+Report: https://bright-fakl.github.io/carto-flow-dev/compaction-crossing-prevention/
+PR 471 stops the compaction jumping over islands. Borders that are connected can still cross when divided again after
+a neighbor change (New Jersey and Delaware at strength 1; main does this too, with a smaller overlap). A check exists on
+a local branch, but on the globe it stalls the descent: mean roundness of the world's countries 0.64 instead of 0.71.
+Recommendation: yes.
+'''
+
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
@@ -786,22 +801,6 @@ On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [[pending]]
-id = "T-51"
-task = "Review and merge PR 467: no invalid-outline warning for a compaction result passed on (#468)"
-expect = "On hold."
-reply = "merge"
-ref = "pr:467"
-asked = 2026-12-25
-brief = '''
-ON HOLD (2026-12-25): do not merge; preventing the crossing is being looked at instead of repairing it.
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #467, open.
-What it does: Removes area covered by the moved coast from the stored map too. The compaction table is unchanged.
-What to check: Following steps differ for affected results (symbols up to 9 % median).
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-52"
 task = "Review and merge PR 470: one border joining step (replaces 463)"
 expect = "Review, then press merge."
@@ -824,12 +823,11 @@ reply = "merge"
 ref = "pr:471"
 asked = 2026-12-25
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-53 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #471, open.
+What it does: every replacement of a border must leave unconnected outlines on the side they were on.
+What to check: connected borders can still cross (New Jersey and Delaware at strength 1, larger overlap than on main).
+On "merge": verify all CI jobs passed on the head commit, squash merge, then close #467.
 '''
 
 [[approvals]]
