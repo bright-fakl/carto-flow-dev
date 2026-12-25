@@ -2,9 +2,64 @@
  "generated": "2026-12-25",
  "items": [
   {
+   "id": "D-62",
+   "kind": "question",
+   "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
+    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
+    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
+    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
+    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
+    "458": "https://github.com/bright-fakl/carto-flow/pull/458"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Step 8: how should Voronoi treat a result whose outlines cross?",
+   "question": "Step 8: how should Voronoi treat a result whose outlines cross?",
+   "recommendation": "Keep the built default: the region is the area inside its outline, with a warning. A table passed directly still raises.",
+   "default_if_unanswered": "wait",
+   "expect": "",
+   "reply": "",
+   "on_yes": "Kept as built in PR 457.",
+   "on_no": "The comment says what to change (raise as before, or another repair).",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-25",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "The repaired region and its neighbor no longer share the points at the crossing."
+  },
+  {
    "id": "T-40",
    "kind": "task",
-   "rank": 1,
+   "rank": 2,
    "component": "flow",
    "components": [
     "flow",
@@ -65,7 +120,7 @@
   {
    "id": "T-41",
    "kind": "task",
-   "rank": 2,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -126,7 +181,7 @@
   {
    "id": "T-42",
    "kind": "task",
-   "rank": 3,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -187,7 +242,7 @@
   {
    "id": "T-43",
    "kind": "task",
-   "rank": 4,
+   "rank": 5,
    "component": "flow",
    "components": [
     "flow",
@@ -243,12 +298,12 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #458, \"docs: edges, exports and passing results on in 3.0 (map model step 8)\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-43 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-docs-pr).\nPR: #458, open.\nWhat it does: Documents the map model.\nWhat to check: Merge after #457: its example raises on main.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
    "id": "T-39",
    "kind": "task",
-   "rank": 5,
+   "rank": 6,
    "component": "release",
    "components": [
     "release",
@@ -788,6 +843,7 @@
    ],
    "component": "flow",
    "open": [
+    "D-62",
     "T-40",
     "T-41",
     "T-42",

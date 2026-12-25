@@ -272,6 +272,19 @@ brief = '''
 Acceptance check on main 1df1d8f: results of a flow cartogram passed to Voronoi, symbols, tiles and compaction go through polygons and are read again. Effect: a result with crossing outlines is rejected by Voronoi and compaction (US states on the sphere at grid 64; the default grid and repair-crossings work).
 '''
 
+[[pending]]
+id = "D-62"
+question = "Step 8: how should Voronoi treat a result whose outlines cross?"
+short = "Take the area inside the outline, with a warning."
+recommendation = "Keep the built default: the region is the area inside its outline, with a warning. A table passed directly still raises."
+on_yes = "Kept as built in PR 457."
+on_no = "The comment says what to change (raise as before, or another repair)."
+brief = '''
+The repaired region and its neighbor no longer share the points at the crossing.
+'''
+default = "wait"
+asked = 2026-12-25
+
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
@@ -633,10 +646,9 @@ reply = "merge"
 ref = "pr:458"
 asked = 2026-12-25
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: #458, "docs: edges, exports and passing results on in 3.0 (map model step 8)", open (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-43 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-docs-pr).
+PR: #458, open.
+What it does: Documents the map model.
+What to check: Merge after #457: its example raises on main.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
