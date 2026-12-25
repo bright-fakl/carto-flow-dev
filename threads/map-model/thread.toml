@@ -239,18 +239,18 @@ Trial done (draft PR 446, report sphere-symbols-without-plane-pr): possible, but
 Corner-box gaps measured: none lost on Natural Earth 1:110m, US states and regular lon/lat grids; a reduced grid loses 8 of 1136 next to the poles; flow, compaction and Voronoi already read edges the same way. PR 446 has PR 440 merged in.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-25
 id = "D-60"
+status = "decided"
+by = "reviewer"
+text = "The five issues are closed with a comment each; step 8 gets: hand results over without converting to polygons and back, one shared helper, read sphere input once."
+reason = "close 420-424; remainders of 423 and 424 move to step 8"
 question = "Close map model issues 420 to 424, and add the remaining round trips to step 8?"
-short = "Yes: close all five; round trips in step 8."
 recommendation = "Close 420, 421, 422 (met), 424 (met on the sphere; a plane result is polygons) and 423 (works; the internal conversion moves to step 8)."
-on_yes = "The five issues are closed with a comment each; step 8 gets: hand results over without converting to polygons and back, one shared helper, read sphere input once."
-on_no = "The comment says which stay open."
 brief = '''
 Acceptance check on main 1df1d8f: results of a flow cartogram passed to Voronoi, symbols, tiles and compaction go through polygons and are read again. Effect: a result with crossing outlines is rejected by Voronoi and compaction (US states on the sphere at grid 64; the default grid and repair-crossings work).
 '''
-default = "wait"
-asked = 2026-12-24
 
 [cold]
 done = [
@@ -539,4 +539,14 @@ title = "Merge PR 446: sphere symbol layouts without the flat view"
 action = "Merge PR 446: sphere symbol layouts without the flat view"
 comment = "merge PR 446, said in chat"
 pr = "pr:446"
+state = "approved"
+
+[[approvals]]
+id = "D-60"
+approved = "2026-12-25T00:00:27Z"
+verdict = "yes"
+by = "reviewer"
+title = "Close map model issues 420 to 424, and add the remaining round trips to step 8?"
+action = "The five issues are closed with a comment each; step 8 gets: hand results over without converting to polygons and back, one shared helper, read sphere input once."
+comment = "close 420-424; remainders of 423 and 424 move to step 8"
 state = "approved"
