@@ -49,8 +49,8 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 ### T-50: Review and merge PR 466: a Voronoi result on the globe keeps a map of its cells
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#466](https://github.com/bright-fakl/carto-flow/pull/466)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #466, open. What it does: HOLD until D-64 is answered. Voronoi results on the sphere keep a map (D-63).
+- Expected: On hold.
+- Brief (start; full text on the thread page): ON HOLD (D-64, 2026-12-25): do not merge; the world case and other follow-ups are being worked on. PR: #466, open.
 
 ### T-51: Review and merge PR 467: no invalid-outline warning for a compaction result passed on (#468)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#467](https://github.com/bright-fakl/carto-flow/pull/467)
