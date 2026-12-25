@@ -64,9 +64,71 @@
    "brief": "With PR 466, a second Voronoi cartogram of the world by population has a mean area error of 2410 % instead of 0.002 %,\nwith a warning that it did not converge. The base code gives the same when the cells are passed as a table with points\nevery 0.5 degrees, so the area solve is sensitive to where the points are. 200 iterations instead of 30 gave 0.03 % in\nthe table case; not tried in the map case.\nRecommendation: yes, hold it and find the cause in the solve first."
   },
   {
+   "id": "D-65",
+   "kind": "question",
+   "rank": 2,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
+    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
+    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
+    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
+    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
+    "458": "https://github.com/bright-fakl/carto-flow/pull/458",
+    "461": "https://github.com/bright-fakl/carto-flow/pull/461",
+    "463": "https://github.com/bright-fakl/carto-flow/pull/463",
+    "464": "https://github.com/bright-fakl/carto-flow/pull/464",
+    "465": "https://github.com/bright-fakl/carto-flow/pull/465",
+    "466": "https://github.com/bright-fakl/carto-flow/pull/466",
+    "467": "https://github.com/bright-fakl/carto-flow/pull/467",
+    "468": "https://github.com/bright-fakl/carto-flow/issues/468"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?",
+   "question": "Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "",
+   "reply": "",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-25",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Report: https://bright-fakl.github.io/carto-flow-dev/prototype-border-joining/\nOne joining step for plane and sphere: points grouped by distance, inserted once per open edge, spurs removed. It loses\nno shared border and uses no edge more than twice on the inputs tested. Default results change slightly more than with\nPR 463. A strait narrower than the tolerance is closed, and a region narrower than it collapses.\nRecommendation: yes."
+  },
+  {
    "id": "T-47",
    "kind": "task",
-   "rank": 2,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -134,7 +196,7 @@
   {
    "id": "T-48",
    "kind": "task",
-   "rank": 3,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -202,7 +264,7 @@
   {
    "id": "T-50",
    "kind": "task",
-   "rank": 4,
+   "rank": 5,
    "component": "flow",
    "components": [
     "flow",
@@ -270,7 +332,7 @@
   {
    "id": "T-51",
    "kind": "task",
-   "rank": 5,
+   "rank": 6,
    "component": "flow",
    "components": [
     "flow",
@@ -863,6 +925,7 @@
    "component": "flow",
    "open": [
     "D-64",
+    "D-65",
     "T-47",
     "T-48",
     "T-50",

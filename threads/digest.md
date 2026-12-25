@@ -13,17 +13,23 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (5)
+## Waiting for you (6)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (5 open)
+**flow** (6 open)
 
 ### D-64: Should PR 466 wait until the second Voronoi of the world reaches its areas again?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
 - Recommendation: not recorded
 - If unanswered: not recorded
 - Brief (start; full text on the thread page): With PR 466, a second Voronoi cartogram of the world by population has a mean area error of 2410 % instead of 0.002 %, with a warning that it did not converge. The base code gives the same when the cells are passed as a table with points
+
+### D-65: Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
+- Recommendation: not recorded
+- If unanswered: not recorded
+- Brief (start; full text on the thread page): Report: https://bright-fakl.github.io/carto-flow-dev/prototype-border-joining/ One joining step for plane and sphere: points grouped by distance, inserted once per open edge, spurs removed. It loses
 
 ### T-47: Review and merge PR 463: a junction near a border end no longer turns it into coast
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#463](https://github.com/bright-fakl/carto-flow/pull/463)
@@ -55,7 +61,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #467 (ready, CI passing), #466 (ready, CI passing), #464 (ready, CI passing), #463 (ready, CI passing); waiting: D-64, T-47, T-48, T-50, T-51
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #467 (ready, CI passing), #466 (ready, CI passing), #464 (ready, CI passing), #463 (ready, CI passing); waiting: D-64, D-65, T-47, T-48, T-50, T-51
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
