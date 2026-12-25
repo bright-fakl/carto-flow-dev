@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #471: &quot;Compaction: borders no longer pass over small islands&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #471: &quot;Compaction: borders no longer pass over small islands&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-step8-compaction-overlap-pr/index.html">&quot;Map model, step 8: covered parts leave the map of a compaction&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/471">https://github.com/bright-fakl/carto-flow/pull/471</a></dd>
+<dt>Branch</dt><dd>fix/compaction-no-covering</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-25</dd>
+<dt>Before</dt><dd>a coast could cover a small island without crossing its edges</dd>
+<dt>After</dt><dd>every replaced border keeps separate outlines and obstacles on their side</dd>
+<dt>Inputs</dt><dd>minimal cases, 60 added islands off the US coast, US states, counties and districts, world countries, plane and sphere</dd>
+</dl>
+<p class="desc">Replaced borders keep every separate outline on its side; an alternative to the repair of PR 467</p>
+<h2>Cause</h2>
+<p>The compaction keeps borders from crossing while it moves them. It also *replaces* borders: it divides them into equal pieces (before the first descent and after each change of neighbors) and it changes neighbors. A replaced border can end up on the other side of a whole feature without crossing any of its edges: a chord across the mouth of a bay passes over an island in the bay. These places tested for crossings only, if at all.</p>
+<ul><li>On the sphere a very small island that touches nothing is not meshed and not moved. It is an obstacle, and the first division of the coast jumps over it. This is the case of issue 468.</li><li>The island of <strong>another</strong> region is covered in the same way, and then two rows of the result table overlap.</li><li>In the plane a region&#x27;s own small island is safe, because it is placed after the compaction. A small region of its own is meshed and can be covered.</li></ul>
+<h2>The fix</h2>
+<p>One rule wherever a border is replaced: every outline that is not connected to it, and every obstacle, stays on the side it was on. The test is the winding number of the loop made of the old stretch and the new one around the points of the other outlines.</p>
+<ul><li>When a border is divided, a piece that would pass over such a point is split at the input vertex farthest from it, repeatedly. Only the pieces concerned get finer.</li><li>A change of neighbors that would move a point to the other side is not made.</li></ul>
+<p>Nothing is repaired afterwards, and there is no case for islands or for the sphere. PR 467 is left open.</p>
+<h2>The case of the issue</h2>
+<p>Zoomed on the bay. The middle panel is what is passed to a following step on main: the island lies inside the coast (red). The result table of main hides it by uniting the two.</p>
+<div class="figure">
+<img src="issue_example.png" alt="The island in the bay, sphere">
+<p class="caption">The island in the bay, sphere</p>
+</div>
+<p>The island of another region, in the plane. On main the two rows of the result overlap.</p>
+<div class="figure">
+<img src="other_region_plane.png" alt="Another region&#x27;s island, plane">
+<p class="caption">Another region&#x27;s island, plane</p>
+</div>
+<h2>Islands off the US coast</h2>
+<p>60 islands of 1.6 km added in concave places off the coast, at the default and at <code>strength=1, coast_weight=0</code>, as parts of the nearest state, as parts of a far state, or as rows of their own, in the plane and on the sphere (12 runs). Main covers 36 islands in total, the branch 5, all of them where two connected borders cross (see &quot;Not solved&quot;).</p>
+<div class="figure">
+<img src="island_off_coast_1.png" alt="An island off the coast, first example">
+<p class="caption">An island off the coast, first example</p>
+</div>
+<div class="figure">
+<img src="island_off_coast_2.png" alt="An island off the coast, second example">
+<p class="caption">An island off the coast, second example</p>
+</div>
+<p>The island keeps only three vertices in both versions, and on the branch it can touch the coast. Neither is changed here.</p>
+<h2>What else changes</h2>
+<table>
+<tr><th>Map</th><th>Rows changed by more than 0.1 %</th><th>Median, maximum</th><th>Main with <code>strength</code> changed by 1e-6: median, maximum</th></tr>
+<tr><td>US states, plane and sphere, default</td><td>none</td><td></td><td></td></tr>
+<tr><td>US states, sphere, <code>strength=1</code></td><td>none</td><td></td><td></td></tr>
+<tr><td>World countries, sphere</td><td>none</td><td></td><td></td></tr>
+<tr><td>Counties of Florida, Michigan, the northeast</td><td>none</td><td></td><td></td></tr>
+<tr><td>US states, plane, <code>strength=1</code></td><td>49 of 49</td><td>2.6 %, 68 %</td><td>9.9 %, 177 %</td></tr>
+<tr><td>World countries, plane</td><td>166 of 176</td><td>0.5 %, 8 %</td><td>1.5 %, 22 %</td></tr>
+<tr><td>Counties of Virginia</td><td>121 of 133</td><td>0.4 %, 64 %</td><td>0.4 %, 4 %</td></tr>
+<tr><td>Congressional districts</td><td>429 of 432</td><td>0.35 %, 22 %</td><td>0.15 %, 11 %</td></tr>
+</table>
+<p>The changes are measured as the area of the symmetric difference relative to the region&#x27;s area. The last column shows how much main moves for a change of input that should not matter: one refined piece is enough to lead the compaction to other changes of neighbors. In the counties of Virginia and the districts, single regions move more than that.</p>
+<p>US states at <code>strength=1</code>:</p>
+<div class="figure">
+<img src="map_states_plane_strong.png" alt="US states at strength 1">
+<p class="caption">US states at strength 1</p>
+</div>
+<p>World countries in the plane:</p>
+<div class="figure">
+<img src="map_world_plane.png" alt="World countries, plane">
+<p class="caption">World countries, plane</p>
+</div>
+<p>Counties of Virginia:</p>
+<div class="figure">
+<img src="map_counties_va.png" alt="Counties of Virginia">
+<p class="caption">Counties of Virginia</p>
+</div>
+<p>Congressional districts:</p>
+<div class="figure">
+<img src="map_districts.png" alt="Congressional districts">
+<p class="caption">Congressional districts</p>
+</div>
+<p>The districts had one visible overlap on main. It is gone, though this fix does not aim at it:</p>
+<div class="figure">
+<img src="crossing_districts.png" alt="An overlap of two districts">
+<p class="caption">An overlap of two districts</p>
+</div>
+<p>Run time is unchanged (US states 4.6 s and 4.5 s, on the sphere 3.5 s and 3.5 s, Virginia 7.8 s and 8.4 s).</p>
+<h2>Not solved</h2>
+<p><strong>Two connected borders can still cross.</strong> When borders are divided again after a change of neighbors, borders that share an outline are not tested against each other. New Jersey and Delaware at <code>strength=1</code> cross on main and on the branch; on the branch the overlap is larger. This is not the case of the issue, but it also leaves two regions overlapping.</p>
+<div class="figure">
+<img src="crossing_states_plane_strong.png" alt="New Jersey and Delaware">
+<p class="caption">New Jersey and Delaware</p>
+</div>
+<p>A version that also tests this (kept on the local branch <code>fix/compaction-resample-crossing</code>) removes the overlap of$ New Jersey and Delaware and leaves no island covered. It is not proposed: on the sphere world, the finer pieces leave two coasts a fraction of a meter apart, the descent takes no step while they are there, and the Eurasia and Africa landmass ends visibly less compact (mean roundness of all countries 0.64 instead of 0.71). The options are:</p>
+<ol><li>Merge this fix and open an issue for crossings between connected borders (recommended).</li><li>First make the descent cope with two borders that almost touch, then add the crossing test. This is the more complete route and the larger one.</li></ol>
+<p><strong>Drawing on the sphere.</strong> A few rows of the sphere results (two of the world, one of the states) are invalid when their edges are drawn straight in longitude and latitude, and valid with points every 5 km along the edges. Main has the same rows, and a following Voronoi cartogram does not warn about them.</p>
+<p><strong>An island that finds no free place</strong> in the plane stays where the nearest vertex took it, as before.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
