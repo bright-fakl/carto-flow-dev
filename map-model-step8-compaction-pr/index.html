@@ -1,0 +1,118 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #465: &quot;Map model, step 8: compaction passes results on&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #465: &quot;Map model, step 8: compaction passes results on&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span><br><a href="../map-model-step8-pass-map-pr/index.html">&quot;Map model, step 8: results give their map&quot;</a> <span class="meta">(pr)</span><br><a href="../map-model-step8-crossed-pr/index.html">&quot;Map model, step 8: Voronoi from a result with crossing outlines&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/465">https://github.com/bright-fakl/carto-flow/pull/465</a></dd>
+<dt>Branch</dt><dd>feat/compaction-keeps-map</dd>
+<dt>Base</dt><dd>feat/results-pass-the-map</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>a result of the plane was converted to the input coordinates and back, and crossing outlines were rejected</dd>
+<dt>After</dt><dd>the computed regions are taken, the compaction keeps its map, crossing outlines are repaired</dd>
+<dt>Inputs</dt><dd>flow results of US states in longitude and latitude and on grid 32; a compaction of the first</dd>
+</dl>
+<p class="desc">compact_coverage takes a result in its computed coordinates, keeps its own map, and accepts crossing outlines</p>
+<h2>The change</h2>
+<p>No call changes:</p>
+<pre><code>flow = create_flow_cartogram(states, &quot;Population&quot;)
+compacted = compact_coverage(flow)
+cells = create_voronoi_cartogram(compacted)  # in the coordinates of the compaction</code></pre>
+<div class="figure">
+<img src="chains.png" alt="Input, before and after for three chains">
+<p class="caption">Input, before and after for three chains</p>
+</div>
+<h2>Measures</h2>
+<p>Difference in shape per region, share of its area.</p>
+<table>
+<tr><th>Chain</th><th>median</th><th>largest</th></tr>
+<tr><td>lon/lat flow result, compacted</td><td>0.9 %</td><td>37 % (District of Columbia)</td></tr>
+<tr><td>Voronoi cartogram of a compaction result</td><td>5 %</td><td>28 %</td></tr>
+</table>
+<ul><li>The converted table of the flow result held 45 more points (of 34,555) than the computed regions. Scaling the computed regions by 1 + 1e-12 changes the compaction by as much in the median (0.9 %), and by 6 % at most.</li><li>The flow result with crossing outlines is compacted with area errors below 0.002 %.</li></ul>
+<h2>Crossing borders in the input</h2>
+<p>The repaired outlines cross their neighbors at a few places. The borders that cross were divided ever finer, up to 340,000 mesh points instead of 6,000, which used up the memory. This also happened with a plain table on the main branch. Borders that already cross in the input are now left at the normal spacing.</p>
+<h2>Left as it is</h2>
+<ul><li>A compaction result on the sphere that is passed on again can warn that some of its outlines are not valid polygons.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

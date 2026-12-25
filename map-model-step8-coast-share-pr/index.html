@@ -1,0 +1,114 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #464: &quot;Map model, step 8: coast share on the joined borders&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #464: &quot;Map model, step 8: coast share on the joined borders&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span><br><a href="../map-model-step8-junction-pr/index.html">&quot;Map model, step 8: a border lost next to a junction&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/464">https://github.com/bright-fakl/carto-flow/pull/464</a></dd>
+<dt>Branch</dt><dd>fix/coast-share-joined-borders</dd>
+<dt>Base</dt><dd>fix/compaction-junction-border</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>share of coast from the union of the input polygons</dd>
+<dt>After</dt><dd>share of coast from the edges that only one region uses</dd>
+<dt>Inputs</dt><dd>US states with identical and with slightly different copies of the borders; world countries</dd>
+</dl>
+<p class="desc">The coast floor measures the share of coast on the borders that the compaction computes with</p>
+<h2>The change</h2>
+<p><code>coast_floor</code> keeps a share of the input coast. Where the two copies of a border differed in the last digits, the union of the polygons did not match them and the border counted as coast.</p>
+<p>Strength 1, coast weight 0, coast floor 1. Input, before and after, with the input outline in black.</p>
+<div class="figure">
+<img src="jitter.png" alt="US states">
+<p class="caption">US states</p>
+</div>
+<h2>Measures</h2>
+<table>
+<tr><th>Input</th><th>share of coast, before</th><th>after</th></tr>
+<tr><td>US states, copies shifted by up to 1 cm (mean error)</td><td>0.37</td><td>0.002</td></tr>
+<tr><td>US states, identical copies</td><td>exact</td><td>exact</td></tr>
+<tr><td>Israel (world countries)</td><td>0.239</td><td>0.209 (correct)</td></tr>
+</table>
+<ul><li>Results without a coast floor are unchanged.</li><li>Where neighbors overlap or leave gaps wider than the tolerance for joining them (about 0.5 m for US states), that stretch now counts as coast, as it does for the rest of the compaction.</li></ul>
+<h2>Left as it is</h2>
+<p>Joining rounds coordinates to a grid, so two points closer than the tolerance can stay separate. The shifted states have 312 such pairs, and the compaction warns that it stopped early, with and without a floor.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
