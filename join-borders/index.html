@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #473: &quot;join_borders: join the borders of neighbors within a chosen tolerance&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #473: &quot;join_borders: join the borders of neighbors within a chosen tolerance&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../prototype-border-joining/index.html">&quot;Joining borders by distance, once per open edge&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/473">https://github.com/bright-fakl/carto-flow/pull/473</a></dd>
+<dt>Branch</dt><dd>feat/join-borders-public</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-25</dd>
+<dt>Before</dt><dd>borders were joined only inside the compaction, with a fixed tolerance</dd>
+<dt>After</dt><dd>carto_flow.geo_utils.join_borders(geometries, tolerance)</dd>
+<dt>Inputs</dt><dd>US states and South American countries, each region simplified on its own; Spain and Morocco</dd>
+</dl>
+<p class="desc">A public function for the plane and the globe that changes only places where the borders of two rows differ</p>
+<p><a href="https://github.com/bright-fakl/carto-flow/pull/473">PR 473</a> adds <code>join_borders</code>. Neighbors whose copies of a border differ by less than the tolerance share it afterwards. Overlaps wider than the tolerance stay (<a href="https://github.com/bright-fakl/carto-flow/issues/472">issue 472</a>).</p>
+<h2>What it does</h2>
+<ul><li>Takes a GeoDataFrame or GeoSeries and returns the same kind, with rows, index, columns and coordinate system.</li><li>Longitude and latitude are joined on the globe, with the tolerance in meters. Projected coordinates, or none, are joined in the plane, with the tolerance in coordinate units.</li><li>Near points of two neighbors become one, and a point of one neighbor that lies on the border of the other is inserted.</li><li>A ring that does not take part keeps its coordinates exactly.</li><li>Coastlines are not simplified, and borders that match stay as they are. The joining inside the compaction also merges short edges; the function does not, and the compaction is unchanged.</li></ul>
+<p>The inputs below are made to mismatch: every region is simplified on its own, so the two copies of a border differ.</p>
+<h2>Plane</h2>
+<p>US states in EPSG:5070, simplified by 2 km per state, joined with 4000 m. Input on the left.</p>
+<div class="figure">
+<img src="plane.png" alt="US states, plane">
+<p class="caption">US states, plane</p>
+</div>
+<h2>Globe</h2>
+<p>Countries of South America in longitude and latitude, simplified by 0.1 degrees per country, joined with 25 km. The detail is at the largest overlap of the input.</p>
+<div class="figure">
+<img src="globe.png" alt="South America, detail">
+<p class="caption">South America, detail</p>
+</div>
+<div class="figure">
+<img src="globe_wide.png" alt="South America">
+<p class="caption">South America</p>
+</div>
+<table>
+<tr><th>Input</th><th>Tolerance</th><th>Rows</th><th>Rows unchanged</th><th>Rows with mismatched edges</th><th>Overlap, km2</th><th>Holes, km2</th></tr>
+<tr><td>US states</td><td>4000 m</td><td>51</td><td>21</td><td>36 to 0</td><td>725 to 0</td><td>644 to 0</td></tr>
+<tr><td>South America</td><td>25 km</td><td>13</td><td>7</td><td>7 to 0</td><td>3148 to 0</td><td>870 to 0</td></tr>
+<tr><td>South America</td><td>40 km</td><td>13</td><td>4</td><td>7 to 0</td><td>3148 to 0</td><td>870 to 1820</td></tr>
+<tr><td>South America</td><td>60 km</td><td>13</td><td>3</td><td>7 to 2</td><td>3148 to 1662</td><td>870 to 0</td></tr>
+</table>
+<p>No result has an invalid or an empty polygon.</p>
+<h2>Limits</h2>
+<p><strong>A strait narrower than the tolerance is closed.</strong> Spain and Morocco with 30 km:</p>
+<div class="figure">
+<img src="limit_strait.png" alt="Strait of Gibraltar">
+<p class="caption">Strait of Gibraltar</p>
+</div>
+<p><strong>A tolerance larger than needed can make the result worse.</strong> With 40 km the narrow end of the Río de la Plata is closed, which leaves a hole between Argentina and Uruguay:</p>
+<div class="figure">
+<img src="limit_estuary.png" alt="Hole at an estuary">
+<p class="caption">Hole at an estuary</p>
+</div>
+<p>With 60 km, more than the distance between neighboring points of the outlines, Suriname and Brazil come to overlap at the coast:</p>
+<div class="figure">
+<img src="limit_overlap.png" alt="Overlap at a coast">
+<p class="caption">Overlap at a coast</p>
+</div>
+<p>Other limits:</p>
+<ul><li>A part, a hole or a region narrower than the tolerance can disappear. A region that disappears gets an empty polygon and a warning.</li><li>On the globe an edge is the shortest path between its points. A long edge along a parallel does not match points that a neighbor has along the parallel; add points to it first.</li><li>Longitude and latitude edges that span more than 180 degrees of longitude raise an error, as elsewhere in the library.</li><li>Where an inlet that is closed leaves a ring touching itself, the polygon is repaired.</li></ul>
+<h2>Bundled maps</h2>
+<p>At 100 m, the US states change in one row (a point where the border of Virginia and North Carolina reaches the coast is missing in one of the two; in longitude and latitude). <code>load_world()</code> changes in 8 or 9 of 177 rows, where the source borders differ by less than a meter or so.</p>
+<p>With the borders of the bundled states, world and counties moved by up to 1 m (1e-5 degrees for the world on the globe) and a tolerance of 10 m, no rows with mismatched edges remain.</p>
+<p>The figures and the table come from <a href="make_figures.py">make_figures.py</a>.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
