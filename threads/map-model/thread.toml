@@ -696,21 +696,6 @@ acted_by = "agent"
 acted_what = "PR 456 merged"
 
 [[pending]]
-id = "T-45"
-task = "Review and merge PR 461: results give their map to the next function"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:461"
-asked = 2026-12-25
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #461, open.
-What it does: Symbol and tile layouts and the Voronoi pre-morph take the map of a sphere result.
-What to check: Voronoi premorph cells differ; stacked on #457 and #456, merge those first.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-47"
 task = "Review and merge PR 463: a junction near a border end no longer turns it into coast"
 expect = "Review, then press merge."
@@ -754,3 +739,13 @@ What it does: Compaction reads results through the shared reader; plane results 
 What to check: Compaction of sphere flow results, and Voronoi/symbol of plane compaction results, differ; stacked on #461.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
+
+[[approvals]]
+id = "T-45"
+approved = "2026-12-25T07:34:37Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 461: results give their map to the next function"
+action = "Review and merge PR 461: results give their map to the next function"
+pr = "pr:461"
+state = "approved"
