@@ -378,6 +378,21 @@ the table case; not tried in the map case.
 Recommendation: yes, hold it and find the cause in the solve first.
 '''
 
+[[decisions]]
+date = 2026-12-25
+id = "D-68"
+status = "decided"
+by = "reviewer"
+text = "After PR 470 is merged, open a PR that makes border joining a public utility, and show a draft issue for overlap removal."
+reason = "Make it a public utility and draft the overlap issue."
+question = "Make border joining a public utility in a PR after 470, with overlap removal as a separate issue?"
+brief = '''
+Own implementation for plane and sphere, called by the user with a chosen tolerance, so that changes to vertices are
+explicit. PR 470 stays as it is. Removing all overlaps also beyond the tolerance needs a rule for which region keeps the
+shared area and new crossing points; it is not part of the joining step and has not been tried on the sphere.
+Recommendation: yes.
+'''
+
 [[pending]]
 id = "D-67"
 on_yes = "Open an issue for crossings between connected borders; PR 471 goes ahead as it is."
@@ -390,20 +405,6 @@ Report: https://bright-fakl.github.io/carto-flow-dev/compaction-crossing-prevent
 PR 471 stops the compaction jumping over islands. Borders that are connected can still cross when divided again after
 a neighbor change (New Jersey and Delaware at strength 1; main does this too, with a smaller overlap). A check exists on
 a local branch, but on the globe it stalls the descent: mean roundness of the world's countries 0.64 instead of 0.71.
-Recommendation: yes.
-'''
-
-[[pending]]
-id = "D-68"
-on_yes = "After PR 470 is merged, open a PR that makes border joining a public utility, and show a draft issue for overlap removal."
-on_no = "Border joining stays internal."
-question = "Make border joining a public utility in a PR after 470, with overlap removal as a separate issue?"
-reply = "yes-no"
-asked = 2026-12-25
-brief = '''
-Own implementation for plane and sphere, called by the user with a chosen tolerance, so that changes to vertices are
-explicit. PR 470 stays as it is. Removing all overlaps also beyond the tolerance needs a rule for which region keeps the
-shared area and new crossing points; it is not part of the joining step and has not been tried on the sphere.
 Recommendation: yes.
 '''
 
@@ -897,3 +898,13 @@ started_by = "agent"
 acted = "2026-12-25T18:52:10Z"
 acted_by = "agent"
 acted_what = "PR 466 updated: world case fixed in the solver, map used with projection=sphere, shared joining step"
+
+[[approvals]]
+id = "D-68"
+approved = "2026-12-25T22:51:04Z"
+verdict = "yes"
+by = "reviewer"
+title = "Make border joining a public utility in a PR after 470, with overlap removal as a separate issue?"
+action = "After PR 470 is merged, open a PR that makes border joining a public utility, and show a draft issue for overlap removal."
+comment = "Make it a public utility and draft the overlap issue."
+state = "approved"
