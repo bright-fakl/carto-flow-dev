@@ -618,10 +618,25 @@ reply = "merge"
 ref = "pr:457"
 asked = 2026-12-25
 brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-crossed-pr).
+PR: #457, open.
+What it does: A crossed region is taken as the area inside its outline, with a warning.
+What to check: Based on #455: merge after it. See D-62.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-43"
+task = "Review and merge PR 458: map model step 8, docs and migration guide"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:458"
+asked = 2026-12-25
+brief = '''
 Repositories: TODO (code repository, reports repository)
-PR: #457, "fix: the Voronoi cartogram accepts a result with crossing outlines (map model step 8)", open (TODO: branch and base)
+PR: #458, "docs: edges, exports and passing results on in 3.0 (map model step 8)", open (TODO: branch and base)
 What it does: TODO (from the PR body)
 What to check: TODO (the figures, tests and numbers a reviewer needs)
 CI: TODO (result; also shown on the page at build time)
-On "T-42 merge": TODO (merge method, what follows, what not to touch)
+On "T-43 merge": TODO (merge method, what follows, what not to touch)
 '''

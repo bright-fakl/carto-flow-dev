@@ -182,12 +182,73 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #457, \"fix: the Voronoi cartogram accepts a result with crossing outlines (map model step 8)\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-42 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-crossed-pr).\nPR: #457, open.\nWhat it does: A crossed region is taken as the area inside its outline, with a warning.\nWhat to check: Based on #455: merge after it. See D-62.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
+  },
+  {
+   "id": "T-43",
+   "kind": "task",
+   "rank": 4,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
+    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
+    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
+    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
+    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
+    "458": "https://github.com/bright-fakl/carto-flow/pull/458"
+   },
+   "pr": "pr:458",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 458: map model step 8, docs and migration guide",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-25",
+   "link": {
+    "ref": "pr:458",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/458",
+    "label": "#458",
+    "state": "open",
+    "ci": "wait"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: #458, \"docs: edges, exports and passing results on in 3.0 (map model step 8)\", open (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-43 merge\": TODO (merge method, what follows, what not to touch)"
   },
   {
    "id": "T-39",
    "kind": "task",
-   "rank": 4,
+   "rank": 5,
    "component": "release",
    "components": [
     "release",
@@ -375,13 +436,6 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
-  {
-   "id": "pr:458",
-   "thread": "map-model",
-   "text": "PR 458 of map-model has no review task",
-   "fix": "python3 scripts/answer.py --add-task pr:458   (or `ignore = true` on the item in threads/map-model/thread.toml)",
-   "scope": "decisions"
-  },
   {
    "id": "issue:328",
    "thread": "",
@@ -736,7 +790,8 @@
    "open": [
     "T-40",
     "T-41",
-    "T-42"
+    "T-42",
+    "T-43"
    ],
    "stale": false
   },

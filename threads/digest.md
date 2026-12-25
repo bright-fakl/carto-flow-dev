@@ -8,17 +8,16 @@ Reply with ids in any chat or session, several per message: `D-3 yes`, `D-4 no, 
 Record an answer in the repository with `python3 scripts/answer.py D-3 yes "comment"` (carto-flow-dev), then push.
 Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 
-## Needs attention (3)
+## Needs attention (2)
 
-- PR 458 of map-model has no review task. Fix: `python3 scripts/answer.py --add-task pr:458   (or `ignore = true` on the item in threads/map-model/thread.toml)`
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (4)
+## Waiting for you (5)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (3 open)
+**flow** (4 open)
 
 ### T-40: Review and merge PR 455: map model step 8, removals, results unchanged
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#455](https://github.com/bright-fakl/carto-flow/pull/455)
@@ -33,7 +32,12 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-42: Review and merge PR 457: map model step 8, Voronoi accepts results with crossing outlines
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#457](https://github.com/bright-fakl/carto-flow/pull/457)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #457, "fix: the Voronoi cartogram accepts a result with crossing outlines (map model step 8)", open (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #457, open. What it does: A crossed region is taken as the area inside its outline, with a warning.
+
+### T-43: Review and merge PR 458: map model step 8, docs and migration guide
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#458](https://github.com/bright-fakl/carto-flow/pull/458)
+- Expected: Review, then press merge.
+- Brief (start; full text on the thread page): PR: #458, "docs: edges, exports and passing results on in 3.0 (map model step 8)", open (TODO: branch and base) What it does: TODO (from the PR body)
 
 **release** (1 open)
 
@@ -52,7 +56,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #455 (ready, CI passing), #456 (ready, CI running), #457 (ready, CI running), #458 (ready, CI running); waiting: T-40, T-41, T-42
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #455 (ready, CI passing), #456 (ready, CI running), #457 (ready, CI running), #458 (ready, CI running); waiting: T-40, T-41, T-42, T-43
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #454 (ready, CI passing); waiting: T-39
