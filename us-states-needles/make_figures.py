@@ -58,38 +58,40 @@ def L(w, t):
 COL={"Tennessee":"#f4a582","Kentucky":"#92c5de","Virginia":"#b8e186","North Carolina":"#fee08b","West Virginia":"#ddd"}
 def m(c,o): 
     f=np.array([111320*np.cos(np.radians(o[1])),110570]); return (np.asarray(c)-o)*f
-STY={"Tennessee":("#d6604d","-",3.5),"Kentucky":("#2166ac","--",1.8),"Virginia":("#4d9221",":",2.2),"North Carolina":("#e08214","-",3.5)}
-def profile(ax,g,ref,title,ylim):
-    base=ref[0]; R=shapely.LineString(m(ref,base)); L=R.length
-    for n,geo in zip(g["name"],g.geometry):
-        if n not in STY: continue
-        for p in shapely.get_parts(geo):
-            line=shapely.LineString(m(shapely.get_coordinates(p.exterior),base)).segmentize(100)
-            c=shapely.get_coordinates(line); s_=np.array([R.project(shapely.Point(q)) for q in c])
-            off=np.full(len(c),np.nan)
-            for k,q in enumerate(c):
-                if 1<s_[k]<L-1 and R.distance(shapely.Point(q))<2:
-                    a,b=(np.array(R.interpolate(s_[k]+d).coords[0]) for d in (-.5,.5)); t=(b-a)/np.linalg.norm(b-a)
-                    off[k]=t[0]*(q[1]-a[1])-t[1]*(q[0]-a[0])
-            col,ls,lw=STY[n]; ax.plot(s_/1000,off,color=col,ls=ls,lw=lw,label=n if np.isfinite(off).any() else None)
-    ax.set_xlim(0,L/1000); ax.set_ylim(*ylim); ax.set_title(title); ax.set_xlabel("distance along the needle from its base (km)"); ax.set_ylabel("offset across (m)")
-    ax.legend(loc="upper left",fontsize=8)
-def overview(ax,g,o,title):
+def stretched(ax,g,ref,title,ylim):
+    """The regions with the width across the needle stretched: x is the distance east of its base, y the offset
+    from the needle's line. The mapping is continuous, so borders that touch or cross in the data do so here too."""
+    base=ref[0]; R=m(ref,base); order=np.argsort(R[:,0]); R=R[order]; L=R[-1,0]-R[0,0]
+    seen=[]
     for n,geo in zip(g["name"],g.geometry):
         if n not in COL: continue
         for p in shapely.get_parts(geo):
-            c=m(shapely.get_coordinates(p),o)/1000; ax.fill(*c.T,color=COL[n],ec="k",lw=.7)
-            ax.plot(*c.T,"k.",ms=4)
+            c=m(shapely.get_coordinates(shapely.segmentize(p.exterior,0.001)),base)
+            v=c[:,1]-np.interp(c[:,0],R[:,0],R[:,1])
+            u=(c[:,0]-R[0,0])/1000
+            ax.fill(u,v,color=COL[n],ec="k",lw=.8)
+    ax.set_xlim(-0.03*L/1000,1.03*L/1000); ax.set_ylim(*ylim); ax.set_title(title)
+    ax.set_xlabel("distance along the needle (km)"); ax.set_ylabel("offset across (m)")
+def overview(ax,g,o,title):
+    for n,geo in zip(g["name"],g.geometry):
+        if n not in COL: continue
+        for part in shapely.get_parts(geo):
+            c=m(shapely.get_coordinates(part),o)/1000; ax.fill(*c.T,color=COL[n],ec="k",lw=.7)
     ax.set_xlim(-60,60); ax.set_ylim(-30,30); ax.set_aspect("equal"); ax.set_title(title); ax.set_xlabel("km")
-def needle(fname,ref,name,ylim):
-    fig,ax=plt.subplots(2,2,figsize=(13,9),constrained_layout=True)
+def needle(fname,ref,name,ylim,key):
+    fig=plt.figure(figsize=(13,9),constrained_layout=True)
+    grid=fig.add_gridspec(2,2,height_ratios=[1,1.2])
     mid=np.array(ref).mean(0)
+    top=fig.add_subplot(grid[0,:])
+    overview(top,B,mid,"where it is (map to scale: the needle is too thin to see)")
+    path=m(ref,mid)/1000
+    top.plot(*path.T,color="red",lw=7,alpha=.45,label="the needle runs along this stretch"); top.legend(loc="lower right")
     for col,(g,lab) in enumerate(((B,"before"),(A,"after"))):
-        overview(ax[0,col],g,mid,f"{lab}: map around the needle")
-        profile(ax[1,col],g,ref,f"{lab}: borders along the needle, across in m",ylim)
+        stretched(fig.add_subplot(grid[1,col]),g,ref,f"{lab}: width stretched tens of thousands of times",ylim)
+    fig.legend(handles=[plt.Rectangle((0,0),1,1,fc=COL[n],ec="k",label=n) for n in key],loc="outside lower center",ncols=len(key))
     fig.suptitle(name); fig.savefig(OUT / f"{fname}.png",dpi=100); plt.close(fig)
-needle("needle_tennessee",[(-83.673285,36.599859),(-83.384362,36.656497),(-83.330592,36.672661)],"Tennessee needle between Kentucky and Virginia",(-.4,.4))
-needle("needle_north_carolina",[(-81.679376,36.585571),(-82.069901,36.570483)],"North Carolina needle between Tennessee and Virginia",(-.5,.5))
+needle("needle_tennessee",[(-83.673285,36.599859),(-83.384362,36.656497),(-83.330592,36.672661)],"Tennessee needle between Kentucky and Virginia",(-.3,.2),["Kentucky","Tennessee","Virginia"])
+needle("needle_north_carolina",[(-81.679376,36.585571),(-82.069901,36.570483)],"North Carolina needle between Tennessee and Virginia",(-.4,.3),["Tennessee","North Carolina","Virginia"])
 def states(ax,g,title,color=None):
     gpd.GeoSeries(g.geometry.values,crs=g.crs).plot(ax=ax,color=[COL.get(n,"#eee") for n in g["name"]],edgecolor="k",lw=.4); ax.set_title(title); ax.set_axis_off()
 def inp(g,crs): 

@@ -38,11 +38,14 @@ The needles are in the source. The bundled vertices agree with the current Natur
 (`naciscdn.org/naturalearth/110m/cultural/ne_110m_admin_1_states_provinces.zip`) to within 5e-7 degrees, and that file
 has both needles. Natural Earth 1:50m and 1:10m have none. No script in the repository builds this dataset.
 
+A needle is too thin to show on a map drawn to scale. The lower panels stretch the width across the needle by tens of
+thousands of times and keep the length: before, the needle is the wedge of Tennessee (first figure) or North Carolina
+(second figure) between its two neighbors; after, the neighbors meet. The upright lines at both ends are the other
+borders leaving the needle, made steep by the stretch.
+
 ![](needle_tennessee.png)
 
 ![](needle_north_carolina.png)
-
-The short notch near 27 km in the Tennessee profile is where the reference line of the profile bends; it is not in the data.
 
 ## Scan of the bundled polygon datasets
 
