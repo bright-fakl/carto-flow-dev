@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 465
+parent = "issue:423"
+note = "compaction takes and keeps the map"
+
+[[items]]
 pr = 464
 parent = "issue:424"
 note = "coast share measured on the joined borders"
@@ -719,10 +724,25 @@ reply = "merge"
 ref = "pr:464"
 asked = 2026-12-25
 brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #464, open.
+What it does: coast_floor measures the coast share on the joined borders.
+What to check: Only coast_floor > 0 is affected; stacked on #463.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-49"
+task = "Review and merge PR 465: compaction takes and keeps the map"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:465"
+asked = 2026-12-25
+brief = '''
 Repositories: TODO (code repository, reports repository)
 PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
 What it does: TODO (from the PR body)
 What to check: TODO (the figures, tests and numbers a reviewer needs)
 CI: TODO (result; also shown on the page at build time)
-On "T-48 merge": TODO (merge method, what follows, what not to touch)
+On "T-49 merge": TODO (merge method, what follows, what not to touch)
 '''
