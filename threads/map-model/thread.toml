@@ -816,22 +816,6 @@ On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [[pending]]
-id = "T-52"
-task = "Review and merge PR 470: one border joining step (replaces 463)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:470"
-asked = 2026-12-25
-brief = '''
-After merge (D-68): start a PR that makes border joining a public utility, geo_utils.join_borders.
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #470, open.
-What it does: points grouped by distance, inserted once per open edge, spurs removed; replaces the grid-cell merging, the separate insertion and the sphere's own joining.
-What to check: default world results change (within the run's own sensitivity); gaps narrower than the tolerance are closed.
-On "merge": verify all CI jobs passed on the head commit, then squash merge. Merge before #464.
-'''
-
-[[pending]]
 id = "T-53"
 task = "Review and merge PR 471: compaction no longer covers islands (replaces 467)"
 expect = "Review, then press merge."
@@ -912,3 +896,13 @@ state = "done"
 acted = "2026-12-25T22:51:06Z"
 acted_by = "agent"
 acted_what = "Utility PR to start after PR 470 is merged; overlap issue draft shown in chat for confirmation."
+
+[[approvals]]
+id = "T-52"
+approved = "2026-12-25T22:54:23Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 470: one border joining step (replaces 463)"
+action = "Review and merge PR 470: one border joining step (replaces 463)"
+pr = "pr:470"
+state = "approved"
