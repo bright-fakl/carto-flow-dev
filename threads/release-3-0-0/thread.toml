@@ -524,22 +524,6 @@ acted_by = "agent"
 acted_what = "the subagent builds this as its default"
 
 [[pending]]
-id = "T-34"
-task = "Review and merge PR 447: size_max_value gives a common size scale"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:447"
-asked = 2026-12-24
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (size-max-value-scale).
-PR: #447, open. Closes #433.
-What it does: size_normalization and size_max_value are merged into size_reference ("max", "mean" or a number), the value whose symbol fills a cell; a number now gives a common scale.
-What to check: breaking change (old names raise TypeError); compute_symbol_sizes keeps size_max_value; data far below a numeric reference covers little of the map.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-compute_symbol_sizes now takes size_reference and unit_size, keyword-only after values (D-59). Main with PR 446 is merged in.
-'''
-
-[[pending]]
 id = "T-37"
 task = "Review and merge PR 451: animations on a turning globe"
 expect = "Review, then press merge."
@@ -635,3 +619,13 @@ state = "done"
 acted = "2026-12-25T00:24:45Z"
 acted_by = "agent"
 acted_what = "kept as built"
+
+[[approvals]]
+id = "T-34"
+approved = "2026-12-25T00:33:52Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 447: size_max_value gives a common size scale"
+action = "Review and merge PR 447: size_max_value gives a common size scale"
+pr = "pr:447"
+state = "approved"
