@@ -333,6 +333,19 @@ with added points, which the plan set out to remove.
 Recommendation: yes, add it to step 8, so no result type is an exception.
 '''
 
+[[pending]]
+id = "D-64"
+question = "Should PR 466 wait until the second Voronoi of the world reaches its areas again?"
+reply = "yes-no"
+asked = 2026-12-25
+brief = '''
+With PR 466, a second Voronoi cartogram of the world by population has a mean area error of 2410 % instead of 0.002 %,
+with a warning that it did not converge. The base code gives the same when the cells are passed as a table with points
+every 0.5 degrees, so the area solve is sensitive to where the points are. 200 iterations instead of 30 gave 0.03 % in
+the table case; not tried in the map case.
+Recommendation: yes, hold it and find the cause in the solve first.
+'''
+
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
@@ -763,12 +776,11 @@ reply = "merge"
 ref = "pr:467"
 asked = 2026-12-25
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-51 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #467, open.
+What it does: Removes area covered by the moved coast from the stored map too. The compaction table is unchanged.
+What to check: Following steps differ for affected results (symbols up to 9 % median).
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [[approvals]]
