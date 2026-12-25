@@ -81,6 +81,7 @@
 <dt>Topic</dt><dd>voronoi</dd>
 <dt>Status</dt><dd><span class="status todo">needs review</span></dd>
 <dt>Related</dt><dd><a href="../map-model-plan/index.html">Implementation plan for the map model</a> <span class="meta">(proposal)</span><br><a href="../map-model-step8-removals-pr/index.html">&quot;Map model, step 8: removals&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Referenced by</dt><dd><a href="../map-model-step8-docs-pr/index.html">&quot;Map model, step 8: documentation&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/457">https://github.com/bright-fakl/carto-flow/pull/457</a></dd>
 <dt>Branch</dt><dd>feat/voronoi-crossed-results</dd>
 <dt>Base</dt><dd>refactor/map-model-leftovers</dd>
@@ -93,7 +94,7 @@
 <h2>The change</h2>
 <pre><code>flow = create_flow_cartogram(states, &quot;Population&quot;, projection=&quot;sphere&quot;)
 cells = create_voronoi_cartogram(flow)     # raised ValueError when an outline crossed</code></pre>
-<p>A region of a result whose outline crosses itself is taken as the area inside the outline, with a warning. A table passed directly is checked as before. Symbol and tile layouts accepted these results already.</p>
+<p>A region of a result whose outline crosses itself is taken as the area inside the outline, with a warning. A table passed directly is checked as before. On the sphere the regions of a result are no longer read into the plane again for the input check, which also failed for a region shrunk to a sliver: the world by population with default options. Symbol and tile layouts accepted these results already.</p>
 <div class="figure">
 <img src="before_after.png" alt="Input, flow result and Voronoi cells">
 <p class="caption">Input, flow result and Voronoi cells</p>
