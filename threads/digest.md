@@ -59,7 +59,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-38: Review and merge PR 452: a tiny part no longer stops the compaction
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#452](https://github.com/bright-fakl/carto-flow/pull/452)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #452, open. Closes #443. What it does: tiny rings no longer block the solver; compact_coverage warns when it cannot take a step. Real-data output identical to main.
 
 ## Reports that may need closing (2)
 

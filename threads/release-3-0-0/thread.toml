@@ -558,12 +558,11 @@ reply = "merge"
 ref = "pr:452"
 asked = 2026-12-25
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-38 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compact-tiny-part-pr).
+PR: #452, open. Closes #443.
+What it does: tiny rings no longer block the solver; compact_coverage warns when it cannot take a step. Real-data output identical to main.
+What to check: a very thin strip between regions still holds back its neighbors, without a warning.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [[approvals]]
