@@ -17,9 +17,34 @@ inputs: countries of Africa, Europe and Asia in an equal-area projection
 
 ## What was wrong
 
-A point of one region on an edge of another is inserted into that edge. Where two junctions are a few meters apart, the
-second one was inserted into one side of a shared border only. The border was then coast on both sides: Burundi and
-Rwanda, Belgium and the Netherlands.
+A shared border between two countries could be taken for coastline.
+
+Compaction keeps a **shared border** attached to both neighbors, while **coast** is free to move and change shape. An
+edge counts as shared only if both neighbors have the same two end points. Neighbors in real data do not always list the
+same points, so compaction first adds to an edge any point of another region that lies on it (within a few meters).
+
+The failure needs two corner points a few meters apart, J and K. A and B share the long edge X-J. K is a corner of A and
+C: it lies just before J on the way from X, slightly off the line toward A.
+
+![](example.png)
+
+- A already has K as a corner, so nothing is added to A.
+- B does not have K. K is close enough to X-J to count as lying on it, so it is added to B.
+- A now has the edge X-J, and B has X-K and K-J. K-J still matches A, but X-J and X-K do not match each other.
+- **The long edge counts as coast for both countries.** The error is meters in size; the edge it spoils can be very long.
+
+This happened between Burundi and Rwanda, and between Belgium and the Netherlands.
+
+## The fix
+
+A point is not added to an edge if either neighbor on that edge already has it as a corner. A and B keep the same edge
+X-J.
+
+## Why results change this much
+
+Countries that had come loose from each other are attached again. At full strength the shape of a continent depends on
+which countries are attached, so a few restored borders change much of Europe. With default parameters the change is
+moderate in Europe and almost none in Africa. The bundled US states are not affected.
 
 ## Default parameters
 
