@@ -10,7 +10,7 @@ topic: infra
 project: carto-flow
 date: 2026-12-25
 related: prototype-border-joining
-before: borders were joined only inside the compaction, with a fixed tolerance
+before: borders were joined only inside the library (compaction, map of Voronoi cells on the globe), with fixed tolerances
 after: carto_flow.geo_utils.join_borders(geometries, tolerance)
 inputs: US states and South American countries, each region simplified on its own; Spain and Morocco
 ---
@@ -27,7 +27,7 @@ differ by less than the tolerance share it afterwards. Overlaps wider than the t
 - Near points of two neighbors become one, and a point of one neighbor that lies on the border of the other is inserted.
 - A ring that does not take part keeps its coordinates exactly.
 - Coastlines are not simplified, and borders that match stay as they are. The joining inside the compaction also merges
-  short edges; the function does not, and the compaction is unchanged.
+  short edges; the function does not, and the compaction and the Voronoi cartogram are unchanged.
 
 The inputs below are made to mismatch: every region is simplified on its own, so the two copies of a border differ.
 
