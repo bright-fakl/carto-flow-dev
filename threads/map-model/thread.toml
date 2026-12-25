@@ -588,10 +588,25 @@ reply = "merge"
 ref = "pr:455"
 asked = 2026-12-25
 brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-removals-pr).
+PR: #455, open.
+What it does: Removes uncalled private functions and merges the two result-input modules.
+What to check: Merge first.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-41"
+task = "Review and merge PR 456: map model step 8, sphere flow input read once"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:456"
+asked = 2026-12-25
+brief = '''
 Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+PR: #456, "refactor: the flow cartogram on the sphere reads its input once (map model step 8)", open (TODO: branch and base)
 What it does: TODO (from the PR body)
 What to check: TODO (the figures, tests and numbers a reviewer needs)
 CI: TODO (result; also shown on the page at build time)
-On "T-40 merge": TODO (merge method, what follows, what not to touch)
+On "T-41 merge": TODO (merge method, what follows, what not to touch)
 '''
