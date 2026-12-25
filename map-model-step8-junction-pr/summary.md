@@ -23,12 +23,13 @@ Compaction keeps a **shared border** attached to both neighbors, while **coast**
 edge counts as shared only if both neighbors have the same two end points. Neighbors in real data do not always list the
 same points, so compaction first adds to an edge any point of another region that lies on it (within a few meters).
 
-The failure needs two corner points a few meters apart, J and K. A and B share the long edge X-J. K is a corner of A and
-C: it lies just before J on the way from X, slightly off the line toward A.
+An outline is a list of points; a point here is any of them, whether the outline bends sharply there or not. The failure
+needs two points a few meters apart, J and K. A, B and C meet at J. A and B share the long edge X-J. K is a point on the
+border of A and C only: it lies just before J on the way from X, slightly off the line toward A.
 
 ![](example.png)
 
-- A already has K as a corner, so nothing is added to A.
+- A already has K in its outline, so nothing is added to A.
 - B does not have K. K is close enough to X-J to count as lying on it, so it is added to B.
 - A now has the edge X-J, and B has X-K and K-J. K-J still matches A, but X-J and X-K do not match each other.
 - **The long edge counts as coast for both countries.** The error is meters in size; the edge it spoils can be very long.
@@ -37,7 +38,7 @@ This happened between Burundi and Rwanda, and between Belgium and the Netherland
 
 ## The fix
 
-A point is not added to an edge if either neighbor on that edge already has it as a corner. A and B keep the same edge
+A point is not added to an edge if either neighbor on that edge already has it in its outline. A and B keep the same edge
 X-J.
 
 ## Why results change this much
