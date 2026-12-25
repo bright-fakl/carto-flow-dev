@@ -276,7 +276,7 @@
 <p>Left open by pull request 435 (step 3):</p>
 <ul><li>states of one run on the sphere still have different vertex counts (issues 410 and 419);</li><li>on repaired sphere runs, <code>lift_geometries</code>, <code>lift_coordinates</code> and <code>align_vertices</code> raise <code>ValueError</code> for states that close around a pole differently;</li><li>projected input is converted to longitude and latitude before it is read, so its 25 km points are not marked as added.</li></ul>
 <h2>Carried over to step 8</h2>
-<ul><li><code>coast_share</code>, used by <code>coast_floor</code> of <code>compact_coverage</code>, measures on the polygons. Measure it on the joined borders, with a before/after figure: results change for input whose neighbors overlap slightly.</li></ul>
+<ul><li><code>coast_share</code>, used by <code>coast_floor</code> of <code>compact_coverage</code>, measures on the polygons. Measure it on the joined borders, with a before/after figure: results change for input whose neighbors overlap slightly.</li><li>From issue 423: hand a result to Voronoi, symbol, tile and compaction calls without converting to polygons and back, with one shared helper. A result with crossing outlines is rejected today.</li><li>From issue 424: keep the map in plane compaction results.</li><li>Read sphere flow input once (<code>to_plane</code>, then <code>SphereRegions.from_plane</code>, today).</li></ul>
 <h2>Decisions for the owner</h2>
 <table>
 <tr><th></th><th>Question</th><th>Recommendation</th></tr>
