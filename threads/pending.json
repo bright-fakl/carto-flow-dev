@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "items": [
   {
    "id": "T-41",
@@ -63,70 +63,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-read-once-pr).\nPR: #456, open.\nWhat it does: Results change only by rounding; fixes added points being doubled for near-identical corners.\nWhat to check: Projected input is now read directly.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
-   "id": "T-42",
-   "kind": "task",
-   "rank": 2,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
-    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
-    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
-    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
-    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
-    "458": "https://github.com/bright-fakl/carto-flow/pull/458"
-   },
-   "pr": "pr:457",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 457: map model step 8, Voronoi accepts results with crossing outlines",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-25",
-   "link": {
-    "ref": "pr:457",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/457",
-    "label": "#457",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-crossed-pr).\nPR: #457, open.\nWhat it does: A crossed region is taken as the area inside its outline, with a warning.\nWhat to check: Main with #455 is merged in. See D-62.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
    "id": "T-43",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "flow",
    "components": [
     "flow",
@@ -185,7 +124,34 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-docs-pr).\nPR: #458, open.\nWhat it does: Documents the map model.\nWhat to check: Merge after #457: its example raises on main.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [],
+ "approved": [
+  {
+   "id": "T-42",
+   "kind": "task",
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 457: map model step 8, Voronoi accepts results with crossing outlines",
+   "verdict": "merge",
+   "comment": "",
+   "approved": "2026-12-25T02:43:51Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 457: map model step 8, Voronoi accepts results with crossing outlines",
+   "missing": "PR 457 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {
+    "ref": "pr:457",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/457",
+    "label": "#457",
+    "state": "open"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
+  }
+ ],
  "acted": [
   "D-1",
   "D-10",
@@ -628,23 +594,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 0
-  },
-  {
-   "number": 460,
-   "title": "compact_coverage: a border a meter long can stall the solver with no warning",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-25",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/460",
-   "thread": "",
-   "thread_url": "",
-   "component": "other",
-   "state": "untracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   }
  ],
  "threads": [
@@ -701,7 +650,6 @@
    "component": "flow",
    "open": [
     "T-41",
-    "T-42",
     "T-43"
    ],
    "stale": false
