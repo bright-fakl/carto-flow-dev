@@ -104,6 +104,7 @@ result = compact_coverage(load_us_states(), 0.3).to_geodataframe()</code></pre>
 </table>
 <p>Tennessee loses 4 vertices, North Carolina 2, and 3 Virginia vertices move by at most 0.3 m. All other coordinates are unchanged. The edit is <code>repair_us_states.py</code>.</p>
 <p>The needles are in the source. The bundled vertices agree with the current Natural Earth 1:110m admin-1 download (<code>naciscdn.org/naturalearth/110m/cultural/ne_110m_admin_1_states_provinces.zip</code>) to within 5e-7 degrees, and that file has both needles. Natural Earth 1:50m and 1:10m have none. No script in the repository builds this dataset.</p>
+<p>A needle is too thin to show on a map drawn to scale. The lower panels stretch the width across the needle by tens of thousands of times and keep the length: before, the needle is the wedge of Tennessee (first figure) or North Carolina (second figure) between its two neighbors; after, the neighbors meet. The upright lines at both ends are the other borders leaving the needle, made steep by the stretch.</p>
 <div class="figure">
 <img src="needle_tennessee.png" alt="needle_tennessee.png">
 <p class="caption">needle_tennessee.png</p>
@@ -112,7 +113,6 @@ result = compact_coverage(load_us_states(), 0.3).to_geodataframe()</code></pre>
 <img src="needle_north_carolina.png" alt="needle_north_carolina.png">
 <p class="caption">needle_north_carolina.png</p>
 </div>
-<p>The short notch near 27 km in the Tennessee profile is where the reference line of the profile bends; it is not in the data.</p>
 <h2>Scan of the bundled polygon datasets</h2>
 <p><code>scan_datasets.py</code> reports these. Needle: a ring that comes within 1 m of itself over 100 m or more.</p>
 <table>
