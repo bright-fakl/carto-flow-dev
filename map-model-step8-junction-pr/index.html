@@ -91,7 +91,28 @@
 </dl>
 <p class="desc">The compaction keeps a shared border shared where a second junction lies next to one of its ends</p>
 <h2>What was wrong</h2>
-<p>A point of one region on an edge of another is inserted into that edge. Where two junctions are a few meters apart, the second one was inserted into one side of a shared border only. The border was then coast on both sides: Burundi and Rwanda, Belgium and the Netherlands.</p>
+<p>A shared border between two countries could be taken for coastline.</p>
+<p>Compaction keeps a <strong>shared border</strong> attached to both neighbors, while <strong>coast</strong> is free to move and change shape. An edge counts as shared only if both neighbors have the same two end points. Neighbors in real data do not always list the same points, so compaction first adds to an edge any point of another region that lies on it (within a few meters).</p>
+<p>An outline is a list of points; a point here is any of them, whether the outline bends sharply there or not. The failure needs two points a few meters apart, J and K. A, B and C meet at J. A and B share the long edge X-J. K is a point on the border of A and C only: it lies just before J on the way from X, slightly off the line toward A.</p>
+<div class="figure">
+<img src="example.png" alt="example.png">
+<p class="caption">example.png</p>
+</div>
+<ul><li>A already has K in its outline, so nothing is added to A.</li><li>B does not have K. K is close enough to X-J to count as lying on it, so it is added to B.</li><li>A now has the edge X-J, and B has X-K and K-J. K-J still matches A, but X-J and X-K do not match each other.</li><li><strong>The long edge counts as coast for both countries.</strong> The error is meters in size; the edge it spoils can be very long.</li></ul>
+<p>This happened between Burundi and Rwanda, and between Belgium and the Netherlands.</p>
+<h2>The fix</h2>
+<p>A point is not added to an edge if either neighbor on that edge already has it in its outline. A and B keep the same edge X-J.</p>
+<h2>Why results change this much</h2>
+<p>Countries that had come loose from each other are attached again. At full strength the shape of a continent depends on which countries are attached, so a few restored borders change much of Europe. With default parameters the change is moderate in Europe and almost none in Africa. The bundled US states are affected too: three borders were counted as coast. At strength 0.3 the states differ from before by 6 % of their area (median), District of Columbia by much more.</p>
+<h2>How general the fix is</h2>
+<p>It covers this failure: the tidy-up parting the two sides of a shared edge. Checked by counting shared edges that are no longer shared after the tidy-up:</p>
+<table>
+<tr><th>input</th><th>before the fix</th><th>after</th></tr>
+<tr><td>500 generated maps with this pattern, without gaps or overlaps</td><td>all 500 lose an edge</td><td>none</td></tr>
+<tr><td>countries of the world, equal-area projection</td><td>2 edges</td><td>none</td></tr>
+<tr><td>US states</td><td>3 edges</td><td>none</td></tr>
+</table>
+<p>It is not a proof for every input, and it does not change how points are joined by grid cell (issue 460).</p>
 <h2>Default parameters</h2>
 <p>Input, before and after, with the input outline in black.</p>
 <div class="figure">
@@ -108,6 +129,13 @@
 <img src="europe_zoom.png" alt="Europe enlarged">
 <p class="caption">Europe enlarged</p>
 </div>
+<h2>US states</h2>
+<p>Contiguous states, default parameters apart from the strength; main at bdd38b9 (with the two needles of the current data), without and with the fix. Red in the left panels: the three borders that were counted as coast. They are short on the map (two needles and one at the District of Columbia).</p>
+<div class="figure">
+<img src="us_states.png" alt="US states">
+<p class="caption">US states</p>
+</div>
+<p>Median difference per state: 6 % of its area at strength 0.3, 29 % at strength 1. The District of Columbia is smaller than the distance it moves, so before and after do not overlap. The script is <code>make_us_figure.py</code>.</p>
 <h2>Measures</h2>
 <p>Difference in shape per country, share of its area.</p>
 <table>
