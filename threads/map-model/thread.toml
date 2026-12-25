@@ -784,22 +784,6 @@ acted_by = "agent"
 acted_what = "PR 456 merged"
 
 [[pending]]
-id = "T-50"
-task = "Review and merge PR 466: a Voronoi result on the globe keeps a map of its cells"
-expect = "Merge after PR 470."
-reply = "merge"
-ref = "pr:466"
-asked = 2026-12-25
-brief = '''
-Merge after #470; its base is that PR's branch. The world case of D-64 is fixed. #469 is not resolved.
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #466, open.
-What it does: HOLD until D-64 is answered. Voronoi results on the sphere keep a map (D-63).
-What to check: A second Voronoi of the world by population: mean area error 0.002 % becomes 2410 % (see D-64).
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-53"
 task = "Review and merge PR 471: compaction no longer covers islands (replaces 467)"
 expect = "Review, then press merge."
@@ -906,3 +890,14 @@ state = "approved"
 acted = "2026-12-25T23:09:01Z"
 acted_by = "agent"
 acted_what = "PR 464 squash merged as 6106e39; worktree removed."
+
+[[approvals]]
+id = "T-50"
+approved = "2026-12-25T23:36:26Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 466: a Voronoi result on the globe keeps a map of its cells"
+action = "Review and merge PR 466: a Voronoi result on the globe keeps a map of its cells"
+comment = "merge PR 466"
+pr = "pr:466"
+state = "approved"
