@@ -52,7 +52,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-37: Review and merge PR 451: animations on a turning globe
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#451](https://github.com/bright-fakl/carto-flow/pull/451)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #451, open. Closes #401. What it does: animate_globe(data, view=...) animates a flow history, a Voronoi history or keyframes on a globe, with a fixed or turning view.
 
 ## Reports that may need closing (2)
 
