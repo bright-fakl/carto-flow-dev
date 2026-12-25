@@ -48,8 +48,8 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 ### T-51: Review and merge PR 467: no invalid-outline warning for a compaction result passed on (#468)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#467](https://github.com/bright-fakl/carto-flow/pull/467)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #467, open. What it does: Removes area covered by the moved coast from the stored map too. The compaction table is unchanged.
+- Expected: On hold.
+- Brief (start; full text on the thread page): ON HOLD (2026-12-25): do not merge; preventing the crossing is being looked at instead of repairing it. PR: #467, open.
 
 **release** (1 open)
 
