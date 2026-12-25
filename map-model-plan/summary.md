@@ -297,6 +297,7 @@ Left open by pull request 435 (step 3):
 - From issue 423: hand a result to Voronoi, symbol, tile and compaction calls without converting to polygons and back, with one shared helper. A result with crossing outlines is rejected today.
 - From issue 424: keep the map in plane compaction results.
 - Read sphere flow input once (`to_plane`, then `SphereRegions.from_plane`, today).
+- Voronoi results keep a map of their cells, as the table of cartogram types says (D-63, decided 2026-12-25).
 
 ## Decisions for the owner
 
