@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Regular elastic boundary for the Voronoi cartogram, options and recommendation</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>Regular elastic boundary for the Voronoi cartogram, options and recommendation</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>study</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../voronoi-elastic-spikes/index.html">Boundary spikes of the Voronoi elastic boundary</a> <span class="meta">(study)</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/438">#438</a></dd>
+<dt>Branch</dt><dd>fix/voronoi-elastic-spikes (local, not pushed)</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-25</dd>
+<dt>Before</dt><dd>main @ fa0b5c7</dd>
+<dt>After</dt><dd>fix/voronoi-elastic-spikes</dd>
+<dt>Inputs</dt><dd>bundled US states, countries of Africa and Europe, a 7 x 7 grid</dd>
+</dl>
+<p class="desc">The elastic step is scaled to full speed in every iteration; a step that follows the pressure and decays, with refined rings, removes the spikes. Decision needed before a pull request.</p>
+<h2>Decision needed</h2>
+<p>Option D below is implemented on a local branch. No pull request is open, because it changes what <code>ElasticBoundary.strength</code> and the number of iterations do:</p>
+<ul><li>Before, the outline kept moving with every iteration. After, it settles at about 250 iterations.</li><li>Before, a larger <code>strength</code> deformed more. After, strength above about 0.1 gives nearly the same outline: on the US states (unweighted, 200 iterations) the area that changes sides is 12 % of the map at 0.05, 30 % at 0.3 and 32 % at 1.0.</li></ul>
+<p>The recommendation is D. Signature and default value are unchanged.</p>
+<h2>Cause</h2>
+<ol><li>The velocity is scaled to a maximum of 1 in every iteration, so the fastest vertex moves <code>strength</code> cell radii however small the density differences are. Pixel noise then drives the boundary at full speed. The 7 x 7 grid, which needs no deformation, turns into a sheared parallelogram.</li><li>The boundary rings get no new vertices, so stretched edges become long straight spikes.</li><li>Vertices outside the grid get an extrapolated velocity, which amplifies the spikes until the ring coordinates are unusable (<code>GEOSException</code>).</li></ol>
+<h2>Options</h2>
+<div class="figure">
+<img src="options.png" alt="Options on the US states, unweighted">
+<p class="caption">Options on the US states, unweighted</p>
+</div>
+<table>
+<tr><th>Option</th><th>200 iterations: outline length</th><th>Remark</th></tr>
+<tr><td>A: refined rings, substeps, velocity clipped at the grid edge</td><td>1.55 x</td><td>deep folds: the boundary still moves at full speed</td></tr>
+<tr><td>B: A and a step that shrinks by 2 % per iteration</td><td>1.58 x</td><td>deep folds: the first iterations are still at full speed</td></tr>
+<tr><td>C: A and a step proportional to the pressure</td><td>1.13 x</td><td>good at 200 iterations, 1.74 x at 1000: noise accumulates</td></tr>
+<tr><td>D: A, proportional step and decay</td><td>1.05 x</td><td>1.05 x at 200 and at 500 iterations</td></tr>
+</table>
+<p>Outline length is relative to the input outline. A smaller default <code>strength</code> or <code>step_scale</code> only delays the spikes, because the step still does not shrink. Also tried and rejected: moving the input density with the boundary in unweighted runs, as weighted runs do (noisier, mean area spread 0.025 against 0.009).</p>
+<h2>What D does</h2>
+<ul><li>The velocity solves <code>div v = rho / mean(rho) - 1</code>; the step is <code>strength * v</code>, at most <code>strength</code> cell radii, times <code>0.98**iteration</code>. The total deformation is bounded for any number of iterations.</li><li>Rings keep vertices at most one grid cell apart.</li><li>The flow is applied in substeps small enough to keep the map one-to-one.</li><li>A point outside the grid takes the velocity at the grid edge (in the Voronoi flow only).</li></ul>
+<p>Tests check the one-to-one property on a field that folds the plane in one step, the velocity outside the grid, and that the outline at 250 and 350 iterations is the same.</p>
+<h2>Before and after</h2>
+<p>Red is the input outline. &quot;Farthest&quot; is the largest distance of the result&#x27;s outline from the input outline as a share of the map width; part of it is the intended deformation.</p>
+<div class="figure">
+<img src="iterations.png" alt="Iterations">
+<p class="caption">Iterations</p>
+</div>
+<div class="figure">
+<img src="settings.png" alt="Weights, strength, bbox boundary and premorph">
+<p class="caption">Weights, strength, bbox boundary and premorph</p>
+</div>
+<div class="figure">
+<img src="data.png" alt="Other data">
+<p class="caption">Other data</p>
+</div>
+<p>Other measurements with D:</p>
+<ul><li>Resolution 150 and 600: outline length 0.95 x and 1.11 x.</li><li>A relative change of 1e-15 of the input moves no generator by a visible amount at 250 iterations (before: 342 km).</li><li>Run time on the US states is about the same as before at 200 iterations.</li></ul>
+<h2>What remains</h2>
+<ul><li>Narrow folds remain at deep inlets of the input, for example on the Mid-Atlantic coast of the US states and on the coast of Europe.</li><li>Weighted runs show a fine roughness of the outline (particle noise in the carried density), visible on the west coast and on the bbox sides.</li><li>Some moved rings still cross themselves at a scale below one grid cell in weighted runs; <code>make_valid</code> repairs them as before.</li><li>The union of the US states has 773 parts without visible area (gaps between states), which the elastic boundary carries along.</li><li>The displacement kernel used by the flow cartogram still extrapolates. Clipping it there made two flow tests fail, because points in the outer half cell of the grid rely on it.</li><li>One assertion changed: Wyoming is no longer required to lie on the inward side in the data-following test. It has no border on the outline, and at strength 0.05 the boundary no longer reaches its neighborhood.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
