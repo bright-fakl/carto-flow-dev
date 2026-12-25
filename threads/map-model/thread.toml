@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 466
+parent = "issue:423"
+note = "a Voronoi result on the globe keeps a map of its cells"
+
+[[items]]
 pr = 465
 parent = "issue:423"
 note = "compaction takes and keeps the map"
@@ -728,6 +733,22 @@ PR: #464, open.
 What it does: coast_floor measures the coast share on the joined borders.
 What to check: Only coast_floor > 0 is affected; stacked on #463.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-50"
+task = "Review and merge PR 466: a Voronoi result on the globe keeps a map of its cells"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:466"
+asked = 2026-12-25
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-50 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[approvals]]
