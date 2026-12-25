@@ -2,9 +2,70 @@
  "generated": "2026-12-25",
  "items": [
   {
-   "id": "T-39",
+   "id": "T-40",
    "kind": "task",
    "rank": 1,
+   "component": "flow",
+   "components": [
+    "flow",
+    "sphere",
+    "compaction"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
+    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
+    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
+    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
+    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
+    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
+    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
+    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
+    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
+    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
+    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
+    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
+    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
+    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
+    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
+    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
+    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
+    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
+    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
+    "458": "https://github.com/bright-fakl/carto-flow/pull/458"
+   },
+   "pr": "pr:455",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 455: map model step 8, removals, results unchanged",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-25",
+   "link": {
+    "ref": "pr:455",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/455",
+    "label": "#455",
+    "state": "open",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-40 merge\": TODO (merge method, what follows, what not to touch)"
+  },
+  {
+   "id": "T-39",
+   "kind": "task",
+   "rank": 2,
    "component": "release",
    "components": [
     "release",
@@ -192,6 +253,27 @@
   "T-5": "PR 388 merged"
  },
  "attention": [
+  {
+   "id": "pr:456",
+   "thread": "map-model",
+   "text": "PR 456 of map-model has no review task",
+   "fix": "python3 scripts/answer.py --add-task pr:456   (or `ignore = true` on the item in threads/map-model/thread.toml)",
+   "scope": "decisions"
+  },
+  {
+   "id": "pr:457",
+   "thread": "map-model",
+   "text": "PR 457 of map-model has no review task",
+   "fix": "python3 scripts/answer.py --add-task pr:457   (or `ignore = true` on the item in threads/map-model/thread.toml)",
+   "scope": "decisions"
+  },
+  {
+   "id": "pr:458",
+   "thread": "map-model",
+   "text": "PR 458 of map-model has no review task",
+   "fix": "python3 scripts/answer.py --add-task pr:458   (or `ignore = true` on the item in threads/map-model/thread.toml)",
+   "scope": "decisions"
+  },
   {
    "id": "issue:328",
    "thread": "",
@@ -535,15 +617,17 @@
   {
    "slug": "map-model",
    "title": "Map model: one representation for plane and sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "flow",
     "sphere",
     "compaction"
    ],
    "component": "flow",
-   "open": [],
+   "open": [
+    "T-40"
+   ],
    "stale": false
   },
   {

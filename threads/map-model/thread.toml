@@ -7,6 +7,26 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 455
+parent = "issue:423"
+note = "map model step 8: removals, results unchanged"
+
+[[items]]
+pr = 456
+parent = "issue:423"
+note = "map model step 8: sphere flow input read once"
+
+[[items]]
+pr = 457
+parent = "issue:423"
+note = "map model step 8: Voronoi accepts results with crossing outlines"
+
+[[items]]
+pr = 458
+parent = "issue:423"
+note = "map model step 8: docs and migration guide"
+
+[[items]]
 pr = 450
 parent = "issue:424"
 note = "compaction on the sphere: nearby coasts as obstacles (D-53)"
@@ -559,3 +579,19 @@ state = "done"
 acted = "2026-12-25T00:00:30Z"
 acted_by = "agent"
 acted_what = "issues closed, step 8 list updated"
+
+[[pending]]
+id = "T-40"
+task = "Review and merge PR 455: map model step 8, removals, results unchanged"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:455"
+asked = 2026-12-25
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-40 merge": TODO (merge method, what follows, what not to touch)
+'''
