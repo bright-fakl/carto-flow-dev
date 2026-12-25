@@ -2,64 +2,9 @@
  "generated": "2026-12-25",
  "items": [
   {
-   "id": "D-62",
-   "kind": "question",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
-    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
-    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
-    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
-    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
-    "458": "https://github.com/bright-fakl/carto-flow/pull/458"
-   },
-   "pr": "",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Step 8: how should Voronoi treat a result whose outlines cross?",
-   "question": "Step 8: how should Voronoi treat a result whose outlines cross?",
-   "recommendation": "Keep the built default: the region is the area inside its outline, with a warning. A table passed directly still raises.",
-   "default_if_unanswered": "wait",
-   "expect": "",
-   "reply": "",
-   "on_yes": "Kept as built in PR 457.",
-   "on_no": "The comment says what to change (raise as before, or another repair).",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-25",
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "The repaired region and its neighbor no longer share the points at the crossing."
-  },
-  {
    "id": "T-40",
    "kind": "task",
-   "rank": 2,
+   "rank": 1,
    "component": "flow",
    "components": [
     "flow",
@@ -120,7 +65,7 @@
   {
    "id": "T-41",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "flow",
    "components": [
     "flow",
@@ -172,7 +117,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/456",
     "label": "#456",
     "state": "open",
-    "ci": "wait"
+    "ci": "pass"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
@@ -181,7 +126,7 @@
   {
    "id": "T-42",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "flow",
    "components": [
     "flow",
@@ -233,7 +178,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/457",
     "label": "#457",
     "state": "open",
-    "ci": "wait"
+    "ci": "pass"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
@@ -242,7 +187,7 @@
   {
    "id": "T-43",
    "kind": "task",
-   "rank": 5,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -294,7 +239,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/458",
     "label": "#458",
     "state": "open",
-    "ci": "wait"
+    "ci": "pass"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
@@ -303,7 +248,7 @@
   {
    "id": "T-39",
    "kind": "task",
-   "rank": 6,
+   "rank": 5,
    "component": "release",
    "components": [
     "release",
@@ -367,7 +312,29 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compact-empty-region-pr).\nPR: #454, open. Closes #453.\nWhat it does: keeps polygons nested in a repaired region and warns when a region comes back empty. Only the Tennessee row differs from main.\nWhat to check: the underlying grid-cell joining of points is unchanged (joining by distance changes every state and needs study).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
- "approved": [],
+ "approved": [
+  {
+   "id": "D-62",
+   "kind": "question",
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Step 8: how should Voronoi treat a result whose outlines cross?",
+   "verdict": "yes",
+   "comment": "take the area inside the outline, with a warning",
+   "approved": "2026-12-25T02:32:30Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Kept as built in PR 457.",
+   "missing": "no action recorded",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
+  }
+ ],
  "acted": [
   "D-1",
   "D-10",
@@ -843,7 +810,6 @@
    ],
    "component": "flow",
    "open": [
-    "D-62",
     "T-40",
     "T-41",
     "T-42",

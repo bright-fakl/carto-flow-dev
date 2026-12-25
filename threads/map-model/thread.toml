@@ -272,18 +272,18 @@ brief = '''
 Acceptance check on main 1df1d8f: results of a flow cartogram passed to Voronoi, symbols, tiles and compaction go through polygons and are read again. Effect: a result with crossing outlines is rejected by Voronoi and compaction (US states on the sphere at grid 64; the default grid and repair-crossings work).
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-25
 id = "D-62"
+status = "decided"
+by = "reviewer"
+text = "Kept as built in PR 457."
+reason = "take the area inside the outline, with a warning"
 question = "Step 8: how should Voronoi treat a result whose outlines cross?"
-short = "Take the area inside the outline, with a warning."
 recommendation = "Keep the built default: the region is the area inside its outline, with a warning. A table passed directly still raises."
-on_yes = "Kept as built in PR 457."
-on_no = "The comment says what to change (raise as before, or another repair)."
 brief = '''
 The repaired region and its neighbor no longer share the points at the crossing.
 '''
-default = "wait"
-asked = 2026-12-25
 
 [cold]
 done = [
@@ -652,3 +652,13 @@ What it does: Documents the map model.
 What to check: Merge after #457: its example raises on main.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
+
+[[approvals]]
+id = "D-62"
+approved = "2026-12-25T02:32:30Z"
+verdict = "yes"
+by = "reviewer"
+title = "Step 8: how should Voronoi treat a result whose outlines cross?"
+action = "Kept as built in PR 457."
+comment = "take the area inside the outline, with a warning"
+state = "approved"

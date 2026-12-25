@@ -13,19 +13,21 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (6)
+## Approved, waiting for action (1)
+
+The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
+
+### D-62 (approved, yes under 1 h ago): Step 8: how should Voronoi treat a result whose outlines cross?
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
+- Action to take (recorded when approved): Kept as built in PR 457.
+- Missing: no action recorded
+- Reviewer comment: take the area inside the outline, with a warning
+
+## Waiting for you (5)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (5 open)
-
-### D-62: Step 8: how should Voronoi treat a result whose outlines cross?
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
-- Recommendation: Take the area inside the outline, with a warning.
-- If unanswered: wait
-- If yes: Kept as built in PR 457.
-- If no: The comment says what to change (raise as before, or another repair).
-- Brief (start; full text on the thread page): The repaired region and its neighbor no longer share the points at the crossing.
+**flow** (4 open)
 
 ### T-40: Review and merge PR 455: map model step 8, removals, results unchanged
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#455](https://github.com/bright-fakl/carto-flow/pull/455)
@@ -64,7 +66,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #455 (ready, CI passing), #456 (ready, CI running), #457 (ready, CI running), #458 (ready, CI running); waiting: D-62, T-40, T-41, T-42, T-43
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #455 (ready, CI passing), #456 (ready, CI passing), #457 (ready, CI passing), #458 (ready, CI passing); waiting: T-40, T-41, T-42, T-43
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #454 (ready, CI passing); waiting: T-39
