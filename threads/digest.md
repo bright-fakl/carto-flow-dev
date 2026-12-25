@@ -59,12 +59,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 **release** (1 open)
 
-### D-66: Accept the changed behavior of ElasticBoundary that fixes issue 438, and open the PR?
+### D-66: Use option B, so that an elastic boundary without weights deforms toward equal-area regions?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
 - Recommendation: not recorded
 - If unanswered: not recorded
-- If yes: Open the pull request for the elastic boundary fix.
-- Brief (start; full text on the thread page): ON HOLD (2026-12-25): two ways to make strength linear are being prototyped first. Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/
+- If yes: Build option B (strength is the share of the density mismatch removed) and open the PR.
+- If no: Keep the committed fix for unweighted runs, use option A2 for weighted runs, fix the slow weighted runs, and open the PR.
+- Brief (start; full text on the thread page): Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-strength/ B makes strength linear: the removed share of the density mismatch follows it, up to a noise floor of 88-98 %.
 
 ## Reports that may need closing (2)
 

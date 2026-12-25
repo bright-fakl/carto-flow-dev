@@ -398,21 +398,21 @@
    "recommended_only": false,
    "thread": "release-3-0-0",
    "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Accept the changed behavior of ElasticBoundary that fixes issue 438, and open the PR?",
-   "question": "Accept the changed behavior of ElasticBoundary that fixes issue 438, and open the PR?",
+   "title": "Use option B, so that an elastic boundary without weights deforms toward equal-area regions?",
+   "question": "Use option B, so that an elastic boundary without weights deforms toward equal-area regions?",
    "recommendation": "",
    "default_if_unanswered": "",
    "expect": "",
    "reply": "",
-   "on_yes": "Open the pull request for the elastic boundary fix.",
-   "on_no": "",
+   "on_yes": "Build option B (strength is the share of the density mismatch removed) and open the PR.",
+   "on_no": "Keep the committed fix for unweighted runs, use option A2 for weighted runs, fix the slow weighted runs, and open the PR.",
    "after": "",
    "blocked": false,
    "asked": "2026-12-25",
    "link": {},
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "ON HOLD (2026-12-25): two ways to make strength linear are being prototyped first.\nReport: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/\nThe boundary moved at full speed in every iteration, never gained vertices and was extrapolated off the grid. With the\nfix the step follows the density differences and shrinks 2 % per iteration. US states: outline 3.78 times the input\nlength before, 1.05 after; no GEOSException at 500 iterations. A strength above about 0.1 changes the outline little.\nRecommendation: yes."
+   "brief": "Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-strength/\nB makes strength linear: the removed share of the density mismatch follows it, up to a noise floor of 88-98 %.\nWithout weights, today's relaxation already equalizes the cell areas, so under B the boundary would deform toward\nequal-area input regions, which it does not do now. The committed fix also has a defect: weighted runs at a large\nstrength are very slow; B avoids it.\nRecommendation: yes."
   }
  ],
  "approved": [

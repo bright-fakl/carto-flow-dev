@@ -356,16 +356,17 @@ Owner asked for the alternative: extend the existing animations (projection= alr
 
 [[pending]]
 id = "D-66"
-on_yes = "Open the pull request for the elastic boundary fix."
-question = "Accept the changed behavior of ElasticBoundary that fixes issue 438, and open the PR?"
+on_yes = "Build option B (strength is the share of the density mismatch removed) and open the PR."
+on_no = "Keep the committed fix for unweighted runs, use option A2 for weighted runs, fix the slow weighted runs, and open the PR."
+question = "Use option B, so that an elastic boundary without weights deforms toward equal-area regions?"
 reply = "yes-no"
 asked = 2026-12-25
 brief = '''
-ON HOLD (2026-12-25): two ways to make strength linear are being prototyped first.
-Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/
-The boundary moved at full speed in every iteration, never gained vertices and was extrapolated off the grid. With the
-fix the step follows the density differences and shrinks 2 % per iteration. US states: outline 3.78 times the input
-length before, 1.05 after; no GEOSException at 500 iterations. A strength above about 0.1 changes the outline little.
+Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-strength/
+B makes strength linear: the removed share of the density mismatch follows it, up to a noise floor of 88-98 %.
+Without weights, today's relaxation already equalizes the cell areas, so under B the boundary would deform toward
+equal-area input regions, which it does not do now. The committed fix also has a defect: weighted runs at a large
+strength are very slow; B avoids it.
 Recommendation: yes.
 '''
 

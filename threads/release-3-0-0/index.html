@@ -137,34 +137,34 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 
 <h2>Needs your answer <span class="n">1</span></h2>
 <p class="legend"><span><span class="kind decision">Decision</span> answer yes or no</span><span><span class="kind rec">Recommended</span> a decision proposed, not yet decided</span><span><span class="kind task">Task</span> do it, then reply with its own word (merge, done)</span><span class="mut">Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.</span></p>
-<div class="item decision" data-id="D-66"><div class="ih"><span class="kind decision">Decision</span><span class="tag id">D-66</span><span class="meta"><span class="tag" title="Tooling">tooling</span></span></div><div class="qq">Accept the changed behavior of ElasticBoundary that fixes issue 438, and open the PR?</div><dl><dt>Recommendation</dt><dd>not recorded</dd><dt>If yes</dt><dd>Open the pull request for the elastic boundary fix.</dd><dt>About</dt><dd></dd></dl><details class="brief"><summary>Action brief</summary><div class="bf"><dl><dt>Report</dt><dd><a href="https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/" rel="noopener">https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/</a><br>The boundary moved at full speed in every iteration, never gained vertices and was extrapolated off the grid. With the<br>fix the step follows the density differences and shrinks 2 % per iteration. US states: outline 3.78 times the input<br>length before, 1.05 after; no GEOSException at 500 iterations. A strength above about 0.1 changes the outline little.</dd><dt>Recommendation</dt><dd>yes.</dd></dl><p>ON HOLD (2026-12-25): two ways to make strength linear are being prototyped first.</p></div><div class="small"><button type="button" class="cp" data-prompt="You are picking up an open item of the carto-flow project. Nothing else is assumed to be known to you:
+<div class="item decision" data-id="D-66"><div class="ih"><span class="kind decision">Decision</span><span class="tag id">D-66</span><span class="meta"><span class="tag" title="Tooling">tooling</span></span></div><div class="qq">Use option B, so that an elastic boundary without weights deforms toward equal-area regions?</div><dl><dt>Recommendation</dt><dd>not recorded</dd><dt>If yes</dt><dd>Build option B (strength is the share of the density mismatch removed) and open the PR.</dd><dt>If no</dt><dd>Keep the committed fix for unweighted runs, use option A2 for weighted runs, fix the slow weighted runs, and open the PR.</dd><dt>About</dt><dd></dd></dl><details class="brief"><summary>Action brief</summary><div class="bf"><dl><dt>Report</dt><dd><a href="https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-strength/" rel="noopener">https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-strength/</a></dd><dt>B makes strength linear</dt><dd>the removed share of the density mismatch follows it, up to a noise floor of 88-98 %.<br>Without weights, today&#x27;s relaxation already equalizes the cell areas, so under B the boundary would deform toward<br>equal-area input regions, which it does not do now. The committed fix also has a defect: weighted runs at a large<br>strength are very slow; B avoids it.</dd><dt>Recommendation</dt><dd>yes.</dd></dl></div><div class="small"><button type="button" class="cp" data-prompt="You are picking up an open item of the carto-flow project. Nothing else is assumed to be known to you:
 the thread page, the linked pull requests, issues and reports are the source of truth.
 Working rules (read first): https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 Thread page: https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/
-Item D-66: Accept the changed behavior of ElasticBoundary that fixes issue 438, and open the PR?
+Item D-66: Use option B, so that an elastic boundary without weights deforms toward equal-area regions?
 Answer of the reviewer: D-66 yes
 
 Action brief:
-ON HOLD (2026-12-25): two ways to make strength linear are being prototyped first.
-Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/
-The boundary moved at full speed in every iteration, never gained vertices and was extrapolated off the grid. With the
-fix the step follows the density differences and shrinks 2 % per iteration. US states: outline 3.78 times the input
-length before, 1.05 after; no GEOSException at 500 iterations. A strength above about 0.1 changes the outline little.
+Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-strength/
+B makes strength linear: the removed share of the density mismatch follows it, up to a noise floor of 88-98 %.
+Without weights, today&#x27;s relaxation already equalizes the cell areas, so under B the boundary would deform toward
+equal-area input regions, which it does not do now. The committed fix also has a defect: weighted runs at a large
+strength are very slow; B avoids it.
 Recommendation: yes.
 
 When done, record the outcome in the thread file as the working rules describe (move the entry from [[pending]] to [[decisions]] with the same id). Do not merge anything.">Copy prompt (yes)</button><button type="button" class="cp" data-prompt="You are picking up an open item of the carto-flow project. Nothing else is assumed to be known to you:
 the thread page, the linked pull requests, issues and reports are the source of truth.
 Working rules (read first): https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 Thread page: https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/
-Item D-66: Accept the changed behavior of ElasticBoundary that fixes issue 438, and open the PR?
+Item D-66: Use option B, so that an elastic boundary without weights deforms toward equal-area regions?
 Answer of the reviewer: D-66 no, &lt;comment&gt;
 
 Action brief:
-ON HOLD (2026-12-25): two ways to make strength linear are being prototyped first.
-Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/
-The boundary moved at full speed in every iteration, never gained vertices and was extrapolated off the grid. With the
-fix the step follows the density differences and shrinks 2 % per iteration. US states: outline 3.78 times the input
-length before, 1.05 after; no GEOSException at 500 iterations. A strength above about 0.1 changes the outline little.
+Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-strength/
+B makes strength linear: the removed share of the density mismatch follows it, up to a noise floor of 88-98 %.
+Without weights, today&#x27;s relaxation already equalizes the cell areas, so under B the boundary would deform toward
+equal-area input regions, which it does not do now. The committed fix also has a defect: weighted runs at a large
+strength are very slow; B avoids it.
 Recommendation: yes.
 
 When done, record the outcome in the thread file as the working rules describe (move the entry from [[pending]] to [[decisions]] with the same id). Do not merge anything.">Copy prompt (no)</button><span class="mut">copies a prompt for a fresh agent or session: rules link, item, answer and brief</span></div></details><div class="cf"><span class="lab">asked 2026-12-25 (today) · reply (click to copy)</span><code class="reply">D-66 yes</code> <code class="reply">D-66 no, &lt;comment&gt;</code></div></div>
@@ -233,7 +233,7 @@ When done, record the outcome in the thread file as the working rules describe (
 <div class="ev" data-f data-comps=" release tooling " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/452">PR</a></span><span class="tm">00:09</span><span>PR #452 opened: fix: a very small part next to long borders no longer stops the compaction </span></div>
 <div class="ev" data-f data-comps=" release tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: The comment says instead: rebase PR 330 (small), or keep it on hold. </span></div>
 <div class="ev" data-f data-comps=" release tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Decided: Kept as built. </span></div>
-<div class="ev" data-f data-comps=" release tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Question to you D-66: Accept the changed behavior of ElasticBoundary that fixes issue 438, and open the PR? </span></div>
+<div class="ev" data-f data-comps=" release tooling " data-kind="decision"><span class="k">decision</span><span class="tm"></span><span>Question to you D-66: Use option B, so that an elastic boundary without weights deforms toward equal-area regions? </span></div>
 <div class="day">2026-12-24</div>
 <div class="ev" data-f data-comps=" release tooling " data-kind="pr"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/pull/451">PR</a></span><span class="tm">23:55</span><span>PR #451 opened: feat: animate cartograms on a turning globe (animate_globe) </span></div>
 <div class="ev" data-f data-comps=" release tooling " data-kind="decision"><span class="k">decision</span><span class="tm">23:55</span><span>D-59 done: PR 447 changed: keyword-only arguments </span></div>
