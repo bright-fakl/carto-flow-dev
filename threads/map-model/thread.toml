@@ -333,6 +333,22 @@ with added points, which the plan set out to remove.
 Recommendation: yes, add it to step 8, so no result type is an exception.
 '''
 
+[[decisions]]
+date = 2026-12-25
+id = "D-65"
+status = "decided"
+by = "reviewer"
+text = "Yes"
+reason = "no comment given"
+question = "Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?"
+brief = '''
+Report: https://bright-fakl.github.io/carto-flow-dev/prototype-border-joining/
+One joining step for plane and sphere: points grouped by distance, inserted once per open edge, spurs removed. It loses
+no shared border and uses no edge more than twice on the inputs tested. Default results change slightly more than with
+PR 463. A strait narrower than the tolerance is closed, and a region narrower than it collapses.
+Recommendation: yes.
+'''
+
 [[pending]]
 id = "D-64"
 question = "Should PR 466 wait until the second Voronoi of the world reaches its areas again?"
@@ -344,19 +360,6 @@ with a warning that it did not converge. The base code gives the same when the c
 every 0.5 degrees, so the area solve is sensitive to where the points are. 200 iterations instead of 30 gave 0.03 % in
 the table case; not tried in the map case.
 Recommendation: yes, hold it and find the cause in the solve first.
-'''
-
-[[pending]]
-id = "D-65"
-question = "Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?"
-reply = "yes-no"
-asked = 2026-12-25
-brief = '''
-Report: https://bright-fakl.github.io/carto-flow-dev/prototype-border-joining/
-One joining step for plane and sphere: points grouped by distance, inserted once per open edge, spurs removed. It loses
-no shared border and uses no edge more than twice on the inputs tested. Default results change slightly more than with
-PR 463. A strait narrower than the tolerance is closed, and a region narrower than it collapses.
-Recommendation: yes.
 '''
 
 [cold]
