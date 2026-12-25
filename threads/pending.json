@@ -1,68 +1,6 @@
 {
  "generated": "2026-12-25",
- "items": [
-  {
-   "id": "T-41",
-   "kind": "task",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
-    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
-    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
-    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
-    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
-    "458": "https://github.com/bright-fakl/carto-flow/pull/458"
-   },
-   "pr": "pr:456",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 456: map model step 8, sphere flow input read once",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-25",
-   "link": {
-    "ref": "pr:456",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/456",
-    "label": "#456",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-read-once-pr).\nPR: #456, open.\nWhat it does: Results change only by rounding; fixes added points being doubled for near-identical corners.\nWhat to check: Projected input is now read directly.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  }
- ],
+ "items": [],
  "approved": [
   {
    "id": "T-42",
@@ -112,6 +50,32 @@
     "ref": "pr:458",
     "url": "https://github.com/bright-fakl/carto-flow/pull/458",
     "label": "#458",
+    "state": "open"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
+  },
+  {
+   "id": "T-41",
+   "kind": "task",
+   "thread": "map-model",
+   "thread_title": "Map model: one representation for plane and sphere",
+   "title": "Review and merge PR 456: map model step 8, sphere flow input read once",
+   "verdict": "merge",
+   "comment": "PR 456 can be merged, said in chat",
+   "approved": "2026-12-25T02:49:22Z",
+   "state": "approved",
+   "started_by": "",
+   "action": "Review and merge PR 456: map model step 8, sphere flow input read once",
+   "missing": "PR 456 not merged",
+   "problem": "",
+   "note": "",
+   "acted_what": "",
+   "stale": false,
+   "age_hours": 0,
+   "link": {
+    "ref": "pr:456",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/456",
+    "label": "#456",
     "state": "open"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
@@ -605,17 +569,15 @@
   {
    "slug": "map-model",
    "title": "Map model: one representation for plane and sphere",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "review",
+   "status_label": "In review",
    "components": [
     "flow",
     "sphere",
     "compaction"
    ],
    "component": "flow",
-   "open": [
-    "T-41"
-   ],
+   "open": [],
    "stale": false
   },
   {

@@ -593,21 +593,6 @@ acted = "2026-12-25T00:00:30Z"
 acted_by = "agent"
 acted_what = "issues closed, step 8 list updated"
 
-[[pending]]
-id = "T-41"
-task = "Review and merge PR 456: map model step 8, sphere flow input read once"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:456"
-asked = 2026-12-25
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-read-once-pr).
-PR: #456, open.
-What it does: Results change only by rounding; fixes added points being doubled for near-identical corners.
-What to check: Projected input is now read directly.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [[approvals]]
 id = "D-62"
 approved = "2026-12-25T02:32:30Z"
@@ -653,4 +638,15 @@ title = "Review and merge PR 458: map model step 8, docs and migration guide"
 action = "Review and merge PR 458: map model step 8, docs and migration guide"
 comment = "PR 458 can be merged, said in chat (after 457)"
 pr = "pr:458"
+state = "approved"
+
+[[approvals]]
+id = "T-41"
+approved = "2026-12-25T02:49:22Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 456: map model step 8, sphere flow input read once"
+action = "Review and merge PR 456: map model step 8, sphere flow input read once"
+comment = "PR 456 can be merged, said in chat"
+pr = "pr:456"
 state = "approved"
