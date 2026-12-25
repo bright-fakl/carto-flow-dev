@@ -609,21 +609,6 @@ On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
 [[pending]]
-id = "T-42"
-task = "Review and merge PR 457: map model step 8, Voronoi accepts results with crossing outlines"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:457"
-asked = 2026-12-25
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (map-model-step8-crossed-pr).
-PR: #457, open.
-What it does: A crossed region is taken as the area inside its outline, with a warning.
-What to check: Main with #455 is merged in. See D-62.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
-[[pending]]
 id = "T-43"
 task = "Review and merge PR 458: map model step 8, docs and migration guide"
 expect = "Review, then press merge."
@@ -663,3 +648,13 @@ state = "approved"
 acted = "2026-12-25T02:42:22Z"
 acted_by = "agent"
 acted_what = "squash-merged PR 455 after 9 CI jobs passed"
+
+[[approvals]]
+id = "T-42"
+approved = "2026-12-25T02:43:51Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 457: map model step 8, Voronoi accepts results with crossing outlines"
+action = "Review and merge PR 457: map model step 8, Voronoi accepts results with crossing outlines"
+pr = "pr:457"
+state = "approved"
