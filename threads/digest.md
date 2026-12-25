@@ -18,7 +18,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-65 (in-progress, yes 1 h ago): Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?
+### D-65 (in-progress, yes 2 h ago): Adopt the prototype border joining in place of PR 463, with PR 464 rebased onto it?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
 - Action to take (recorded when approved): Open a PR from the prototype that replaces PR 463, rebase PR 464 onto it, then close PR 463.
 - Missing: in progress, not yet recorded as done
