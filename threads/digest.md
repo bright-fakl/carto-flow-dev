@@ -13,7 +13,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 78 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (6)
+## Waiting for you (5)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
@@ -39,17 +39,12 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #465, open. What it does: Compaction reads results through the shared reader; plane results keep their map. Also fixes memory running out on crossing borders.
 
-**release** (2 open)
+**release** (1 open)
 
 ### T-44: Review and merge PR 459: remove the two needles of the bundled US states
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#459](https://github.com/bright-fakl/carto-flow/pull/459)
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #459, open. What it does: Removes two needles (from Natural Earth 1:110m) from us_states.
-
-### T-46: Review and merge PR 462: faster CI
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#462](https://github.com/bright-fakl/carto-flow/pull/462)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #462, open. What it does: Tests in parallel; 3.10 and 3.13 on PRs, all versions on main; superseded runs cancelled.
 
 ## Reports that may need closing (2)
 
@@ -64,7 +59,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #465 (ready, CI passing), #464 (ready, CI passing), #463 (ready, CI passing), #461 (ready, CI passing); waiting: T-45, T-47, T-48, T-49
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #462 (ready, CI passing), #459 (ready, CI passing); waiting: T-44, T-46
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #459 (ready, CI passing); waiting: T-44
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
