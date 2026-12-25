@@ -1,0 +1,165 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #459: Two needles removed from the bundled US states</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #459: Two needles removed from the bundled US states</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>data</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../compact-empty-region-pr/index.html">&quot;Compaction: Tennessee is no longer returned empty&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/459">https://github.com/bright-fakl/carto-flow/pull/459</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/453">#453</a></dd>
+<dt>Branch</dt><dd>fix/data-needle-spikes</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>main @ 55453b8 (with PR 454)</dd>
+<dt>After</dt><dd>fix/data-needle-spikes @ cb4b629</dd>
+<dt>Inputs</dt><dd>bundled US states; values are 2020 population; the other bundled polygon datasets for the scan</dd>
+</dl>
+<p class="desc">Tennessee and North Carolina had borders less than 1 m wide and more than 30 km long, taken over from Natural Earth 1:110m; the neighbors now share those borders</p>
+<pre><code>from carto_flow import compact_coverage
+from carto_flow.data import load_us_states
+
+result = compact_coverage(load_us_states(), 0.3).to_geodataframe()</code></pre>
+<h2>The needles</h2>
+<table>
+<tr><th>region</th><th>between</th><th>length</th><th>largest width</th><th>area change</th></tr>
+<tr><td>Tennessee</td><td>Kentucky and Virginia</td><td>32 km</td><td>0.14 m</td><td>-2,500 m2</td></tr>
+<tr><td>North Carolina</td><td>Tennessee and Virginia</td><td>35 km</td><td>0.22 m</td><td>-20,700 m2</td></tr>
+<tr><td>Virginia (the other side of both)</td><td></td><td></td><td></td><td>+23,200 m2</td></tr>
+</table>
+<p>Tennessee loses 4 vertices, North Carolina 2, and 3 Virginia vertices move by at most 0.3 m. All other coordinates are unchanged. The edit is <code>repair_us_states.py</code>.</p>
+<p>The needles are in the source. The bundled vertices agree with the current Natural Earth 1:110m admin-1 download (<code>naciscdn.org/naturalearth/110m/cultural/ne_110m_admin_1_states_provinces.zip</code>) to within 5e-7 degrees, and that file has both needles. Natural Earth 1:50m and 1:10m have none. No script in the repository builds this dataset.</p>
+<div class="figure">
+<img src="needle_tennessee.png" alt="needle_tennessee.png">
+<p class="caption">needle_tennessee.png</p>
+</div>
+<div class="figure">
+<img src="needle_north_carolina.png" alt="needle_north_carolina.png">
+<p class="caption">needle_north_carolina.png</p>
+</div>
+<p>The short notch near 27 km in the Tennessee profile is where the reference line of the profile bends; it is not in the data.</p>
+<h2>Scan of the bundled polygon datasets</h2>
+<p><code>scan_datasets.py</code> reports these. Needle: a ring that comes within 1 m of itself over 100 m or more.</p>
+<table>
+<tr><th>dataset</th><th>needles</th><th>overlaps</th><th>mismatched borders</th><th>other</th></tr>
+<tr><td>US states, old</td><td>2</td><td>0</td><td>0</td><td>15 repeated consecutive vertices</td></tr>
+<tr><td>US states, new</td><td>0</td><td>0</td><td>0</td><td>15 repeated consecutive vertices</td></tr>
+<tr><td>World</td><td>0</td><td>0</td><td>0 (exact)</td><td>US-Mexico and Israel-Egypt: slits 0.2 to 1 m wide where a border reaches the coast; three corners under 2 m long</td></tr>
+<tr><td>Census states, districts</td><td>0</td><td>0</td><td>0 at 1 m</td><td></td></tr>
+<tr><td>Census counties</td><td>0</td><td>0</td><td>0 at 1 m between counties</td><td>one 9 m corner 0.8 m wide in Alaska; a 0.1 m zigzag at the Florida-Georgia line</td></tr>
+</table>
+<p>The slits and corners are unchanged.</p>
+<h2>Results that change</h2>
+<table>
+<tr><th>result</th><th>change</th></tr>
+<tr><td>Neighbor pairs</td><td>same 109 pairs; four shared borders 40 to 50 km shorter</td></tr>
+<tr><td>Compaction 0.3</td><td>median symmetric difference 4.9% of area, largest 31% (District of Columbia); control 0.6%</td></tr>
+<tr><td>Compaction 0.8</td><td>median 11%, largest 190% (District of Columbia); control 0.3%</td></tr>
+<tr><td>Packing layout</td><td>median 13%; control 16%</td></tr>
+<tr><td>Tiles layout</td><td>9 western states take other tiles; control unchanged</td></tr>
+<tr><td>Flow, centroid, flow-density, Voronoi, non-contiguous, dot density</td><td>negligible</td></tr>
+<tr><td>Proportional split shapes</td><td>at most 0.6%; control unchanged</td></tr>
+</table>
+<p>The control is the old data with one Wyoming vertex moved by 10 cm.</p>
+<table>
+<tr><th>compaction</th><th>area error, largest</th><th>median compactness, old data</th><th>new data</th></tr>
+<tr><td>strength 0.3</td><td>0.24%</td><td>0.75</td><td>0.79</td></tr>
+<tr><td>strength 0.8</td><td>0.24%</td><td>0.79</td><td>0.82</td></tr>
+</table>
+<p>Why compaction moves by more than the control is not examined. The old data also gave Tennessee a second part of almost no area; the new data does not.</p>
+<div class="figure">
+<img src="compact03.png" alt="compact03.png">
+<p class="caption">compact03.png</p>
+</div>
+<div class="figure">
+<img src="compact08.png" alt="compact08.png">
+<p class="caption">compact08.png</p>
+</div>
+<div class="figure">
+<img src="tiles.png" alt="tiles.png">
+<p class="caption">tiles.png</p>
+</div>
+<div class="figure">
+<img src="packing.png" alt="packing.png">
+<p class="caption">packing.png</p>
+</div>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
