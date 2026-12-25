@@ -23,6 +23,14 @@ region drawn from it had one outline inside another.
 
 ## Figures
 
+The minimal case, zoomed on the island. The coast of the mainland moves up over the island. The result table is one
+outline; before the fix, what was passed on still held the island inside it, which is not a valid polygon. The script is
+`make_zoom.py`.
+
+![Zoom on the island](zoom.png)
+
+On US states the covered island is too small to see at map scale:
+
 ![Input, before and after for each step](us.png)
 
 ## Measures
