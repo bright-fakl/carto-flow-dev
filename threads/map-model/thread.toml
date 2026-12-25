@@ -349,12 +349,14 @@ PR 463. A strait narrower than the tolerance is closed, and a region narrower th
 Recommendation: yes.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-25
 id = "D-64"
-on_yes = "Hold PR 466; an agent finds the cause in the Voronoi area solve and does the other follow-ups in the PR."
+status = "decided"
+by = "reviewer"
+text = "Hold PR 466; an agent finds the cause in the Voronoi area solve and does the other follow-ups in the PR."
+reason = "no comment given"
 question = "Should PR 466 wait until the second Voronoi of the world reaches its areas again?"
-reply = "yes-no"
-asked = 2026-12-25
 brief = '''
 With PR 466, a second Voronoi cartogram of the world by population has a mean area error of 2410 % instead of 0.002 %,
 with a warning that it did not converge. The base code gives the same when the cells are passed as a table with points
@@ -837,3 +839,12 @@ action = "Open a PR from the prototype that replaces PR 463, rebase PR 464 onto 
 state = "in-progress"
 started = "2026-12-25T17:53:44Z"
 started_by = "agent"
+
+[[approvals]]
+id = "D-64"
+approved = "2026-12-25T17:55:45Z"
+verdict = "yes"
+by = "reviewer"
+title = "Should PR 466 wait until the second Voronoi of the world reaches its areas again?"
+action = "Hold PR 466; an agent finds the cause in the Voronoi area solve and does the other follow-ups in the PR."
+state = "approved"
