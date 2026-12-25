@@ -660,21 +660,6 @@ acted = "2026-12-25T02:35:21Z"
 acted_by = "agent"
 acted_what = "squash-merged PR 454 after 9 CI jobs passed"
 
-[[pending]]
-id = "T-44"
-task = "Review and merge PR 459: remove the two needles of the bundled US states"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:459"
-asked = 2026-12-25
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #459, open.
-What it does: Removes two needles (from Natural Earth 1:110m) from us_states.
-What to check: Borders of four state pairs shorten by 40-50 km; compaction, packing and some tile results of US states differ.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [[approvals]]
 id = "T-46"
 approved = "2026-12-25T07:31:41Z"
@@ -687,3 +672,13 @@ state = "approved"
 acted = "2026-12-25T07:32:05Z"
 acted_by = "agent"
 acted_what = "PR 462 merged"
+
+[[approvals]]
+id = "T-44"
+approved = "2026-12-25T07:40:12Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 459: remove the two needles of the bundled US states"
+action = "Review and merge PR 459: remove the two needles of the bundled US states"
+pr = "pr:459"
+state = "approved"
