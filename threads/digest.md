@@ -30,11 +30,11 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: PR 446 not merged
 - Reviewer comment: merge PR 446, said in chat
 
-## Waiting for you (2)
+## Waiting for you (3)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**release** (2 open)
+**release** (3 open)
 
 ### D-58: PR 330 (region_by for Voronoi): close it and narrow issue 328?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
@@ -49,6 +49,11 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #447, open. Closes #433. What it does: size_normalization and size_max_value are merged into size_reference ("max", "mean" or a number), the value whose symbol fills a cell; a number now gives a common scale.
 
+### T-37: Review and merge PR 451: animations on a turning globe
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#451](https://github.com/bright-fakl/carto-flow/pull/451)
+- Expected: Review, then press merge.
+- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+
 ## Reports that may need closing (2)
 
 - sphere-grid-study: issues #418 closed; close with `python3 scripts/build_visual_checks_index.py --root . --set-status sphere-grid-study led-to`
@@ -62,7 +67,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): In review; open #446 (ready, CI running)
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #447 (ready, CI running); waiting: D-58, T-34
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #451 (ready, CI running), #447 (ready, CI running); waiting: D-58, T-34, T-37
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done

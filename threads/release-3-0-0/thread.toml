@@ -9,6 +9,11 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 451
+parent = "issue:401"
+note = "animate_globe: animations on a turning globe"
+
+[[items]]
 pr = 447
 parent = "issue:433"
 note = "size_max_value gives a common symbol size scale"
@@ -510,6 +515,22 @@ What it does: size_normalization and size_max_value are merged into size_referen
 What to check: breaking change (old names raise TypeError); compute_symbol_sizes keeps size_max_value; data far below a numeric reference covers little of the map.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 compute_symbol_sizes now takes size_reference and unit_size, keyword-only after values (D-59). Needs main merged in after PR 446.
+'''
+
+[[pending]]
+id = "T-37"
+task = "Review and merge PR 451: animations on a turning globe"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:451"
+asked = 2026-12-25
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-37 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[approvals]]
