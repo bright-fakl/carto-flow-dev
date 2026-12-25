@@ -7,7 +7,7 @@ url: https://github.com/bright-fakl/carto-flow/pull/466
 topic: voronoi
 project: carto-flow
 branch: feat/voronoi-keeps-map
-base: feat/compaction-keeps-map
+base: main
 date: 2026-12-25
 related: map-model-plan, map-model-step8-compaction-pr, map-model-step8-pass-map-pr
 before: a following step read the cell polygons, with a point every 0.1 degrees along the cell borders
