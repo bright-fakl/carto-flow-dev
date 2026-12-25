@@ -9,6 +9,11 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 462
+parent = "issue:453"
+note = "faster CI"
+
+[[items]]
 pr = 459
 parent = "issue:453"
 note = "remove the two needles of the bundled US states"
@@ -663,10 +668,25 @@ reply = "merge"
 ref = "pr:459"
 asked = 2026-12-25
 brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #459, open.
+What it does: Removes two needles (from Natural Earth 1:110m) from us_states.
+What to check: Borders of four state pairs shorten by 40-50 km; compaction, packing and some tile results of US states differ.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
+'''
+
+[[pending]]
+id = "T-46"
+task = "Review and merge PR 462: faster CI"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:462"
+asked = 2026-12-25
+brief = '''
 Repositories: TODO (code repository, reports repository)
 PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
 What it does: TODO (from the PR body)
 What to check: TODO (the figures, tests and numbers a reviewer needs)
 CI: TODO (result; also shown on the page at build time)
-On "T-44 merge": TODO (merge method, what follows, what not to touch)
+On "T-46 merge": TODO (merge method, what follows, what not to touch)
 '''
