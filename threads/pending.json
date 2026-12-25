@@ -209,80 +209,9 @@
    "brief": "Merge after #470; its base is that PR's branch. The world case of D-64 is fixed. #469 is not resolved.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #466, open.\nWhat it does: HOLD until D-64 is answered. Voronoi results on the sphere keep a map (D-63).\nWhat to check: A second Voronoi of the world by population: mean area error 0.002 % becomes 2410 % (see D-64).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
-   "id": "T-52",
-   "kind": "task",
-   "rank": 4,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
-    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
-    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
-    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
-    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
-    "458": "https://github.com/bright-fakl/carto-flow/pull/458",
-    "461": "https://github.com/bright-fakl/carto-flow/pull/461",
-    "463": "https://github.com/bright-fakl/carto-flow/pull/463",
-    "464": "https://github.com/bright-fakl/carto-flow/pull/464",
-    "465": "https://github.com/bright-fakl/carto-flow/pull/465",
-    "466": "https://github.com/bright-fakl/carto-flow/pull/466",
-    "467": "https://github.com/bright-fakl/carto-flow/pull/467",
-    "468": "https://github.com/bright-fakl/carto-flow/issues/468",
-    "469": "https://github.com/bright-fakl/carto-flow/issues/469",
-    "470": "https://github.com/bright-fakl/carto-flow/pull/470",
-    "471": "https://github.com/bright-fakl/carto-flow/pull/471"
-   },
-   "pr": "pr:470",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 470: one border joining step (replaces 463)",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-25",
-   "link": {
-    "ref": "pr:470",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/470",
-    "label": "#470",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #470, open.\nWhat it does: points grouped by distance, inserted once per open edge, spurs removed; replaces the grid-cell merging, the separate insertion and the sphere's own joining.\nWhat to check: default world results change (within the run's own sensitivity); gaps narrower than the tolerance are closed.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge. Merge before #464."
-  },
-  {
    "id": "T-53",
    "kind": "task",
-   "rank": 5,
+   "rank": 4,
    "component": "flow",
    "components": [
     "flow",
@@ -353,7 +282,7 @@
   {
    "id": "D-66",
    "kind": "question",
-   "rank": 6,
+   "rank": 5,
    "component": "release",
    "components": [
     "release",
@@ -517,6 +446,7 @@
   "T-46",
   "T-49",
   "T-5",
+  "T-52",
   "T-6",
   "T-7",
   "T-8",
@@ -531,6 +461,7 @@
   "T-21": "PR 415 merged",
   "T-22": "PR 416 merged",
   "T-23": "PR 427 merged",
+  "T-52": "PR 470 merged",
   "T-24": "PR 428 merged",
   "T-28": "PR 437 merged",
   "T-36": "PR 446 merged",
@@ -911,6 +842,23 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 1
+  },
+  {
+   "number": 472,
+   "title": "Add removal of overlaps larger than the joining tolerance",
+   "labels": [
+    "enhancement"
+   ],
+   "created": "2026-12-25",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/472",
+   "thread": "",
+   "thread_url": "",
+   "component": "other",
+   "state": "untracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
   }
  ],
  "threads": [
@@ -969,7 +917,6 @@
     "D-67",
     "T-48",
     "T-50",
-    "T-52",
     "T-53"
    ],
    "stale": false
