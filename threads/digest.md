@@ -57,7 +57,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
 - Recommendation: not recorded
 - If unanswered: not recorded
-- Brief (start; full text on the thread page): Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/ The boundary moved at full speed in every iteration, never gained vertices and was extrapolated off the grid. With the
+- Brief (start; full text on the thread page): ON HOLD (2026-12-25): two ways to make strength linear are being prototyped first. Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-fix/
 
 ## Reports that may need closing (2)
 
