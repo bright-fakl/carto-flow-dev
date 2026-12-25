@@ -132,74 +132,9 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #464, open.\nWhat it does: coast_floor measures the coast share on the joined borders.\nWhat to check: Only coast_floor > 0 is affected; stacked on #463.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
-   "id": "T-49",
-   "kind": "task",
-   "rank": 3,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
-    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
-    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
-    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
-    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
-    "458": "https://github.com/bright-fakl/carto-flow/pull/458",
-    "461": "https://github.com/bright-fakl/carto-flow/pull/461",
-    "463": "https://github.com/bright-fakl/carto-flow/pull/463",
-    "464": "https://github.com/bright-fakl/carto-flow/pull/464",
-    "465": "https://github.com/bright-fakl/carto-flow/pull/465"
-   },
-   "pr": "pr:465",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 465: compaction takes and keeps the map",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-25",
-   "link": {
-    "ref": "pr:465",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/465",
-    "label": "#465",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #465, open.\nWhat it does: Compaction reads results through the shared reader; plane results keep their map. Also fixes memory running out on crossing borders.\nWhat to check: Compaction of sphere flow results, and Voronoi/symbol of plane compaction results, differ; stacked on #461.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
-  },
-  {
    "id": "T-44",
    "kind": "task",
-   "rank": 4,
+   "rank": 3,
    "component": "release",
    "components": [
     "release",
@@ -259,7 +194,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/459",
     "label": "#459",
     "state": "open",
-    "ci": "pass"
+    "ci": "wait"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
@@ -364,6 +299,7 @@
   "T-43",
   "T-45",
   "T-46",
+  "T-49",
   "T-5",
   "T-6",
   "T-7",
@@ -380,6 +316,7 @@
   "T-22": "PR 416 merged",
   "T-23": "PR 427 merged",
   "T-45": "PR 461 merged",
+  "T-49": "PR 465 merged",
   "T-24": "PR 428 merged",
   "T-28": "PR 437 merged",
   "T-36": "PR 446 merged",
@@ -773,8 +710,7 @@
    "component": "flow",
    "open": [
     "T-47",
-    "T-48",
-    "T-49"
+    "T-48"
    ],
    "stale": false
   },
