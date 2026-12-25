@@ -725,21 +725,6 @@ What to check: Only coast_floor > 0 is affected; stacked on #463.
 On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''
 
-[[pending]]
-id = "T-49"
-task = "Review and merge PR 465: compaction takes and keeps the map"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:465"
-asked = 2026-12-25
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #465, open.
-What it does: Compaction reads results through the shared reader; plane results keep their map. Also fixes memory running out on crossing borders.
-What to check: Compaction of sphere flow results, and Voronoi/symbol of plane compaction results, differ; stacked on #461.
-On "merge": verify all CI jobs passed on the head commit, then squash merge.
-'''
-
 [[approvals]]
 id = "T-45"
 approved = "2026-12-25T07:34:37Z"
@@ -752,3 +737,13 @@ state = "done"
 acted = "2026-12-25T07:36:00Z"
 acted_by = "agent"
 acted_what = "PR 461 merged"
+
+[[approvals]]
+id = "T-49"
+approved = "2026-12-25T07:37:34Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 465: compaction takes and keeps the map"
+action = "Review and merge PR 465: compaction takes and keeps the map"
+pr = "pr:465"
+state = "approved"
