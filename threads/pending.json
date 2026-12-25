@@ -124,11 +124,11 @@
     "ref": "pr:463",
     "url": "https://github.com/bright-fakl/carto-flow/pull/463",
     "label": "#463",
-    "state": "open",
-    "ci": "pass"
+    "state": "closed",
+    "ci": ""
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
+   "stale": true,
    "brief": "ON HOLD (2026-12-25): do not merge; a principled replacement of the border tidy-up is being prototyped first.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #463, open.\nWhat it does: Fixes a shared border being counted as coast on both sides (Burundi/Rwanda, Belgium/Netherlands).\nWhat to check: Changes results the most: continents at strength 1 without coast weight; Europe moderately with defaults.\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   },
   {
@@ -193,7 +193,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/464",
     "label": "#464",
     "state": "open",
-    "ci": "wait"
+    "ci": "pass"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
@@ -261,7 +261,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/466",
     "label": "#466",
     "state": "open",
-    "ci": "pass"
+    "ci": "wait"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
@@ -562,6 +562,13 @@
  },
  "attention": [
   {
+   "id": "T-47",
+   "thread": "map-model",
+   "text": "T-47: PR 463 closed, not merged",
+   "fix": "remove T-47 from threads/map-model/thread.toml or point it at the new PR (ref = \"pr:N\")",
+   "scope": "decisions"
+  },
+  {
    "id": "issue:328",
    "thread": "",
    "scope": "issues",
@@ -797,7 +804,7 @@
    "pr": null,
    "claim": null,
    "deferred_until": "",
-   "age_days": 0
+   "age_days": 1
   },
   {
    "number": 460,
