@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 473
+parent = "issue:424"
+note = "public join_borders"
+
+[[items]]
 pr = 471
 parent = "issue:468"
 note = "compaction no longer jumps over islands"
@@ -797,6 +802,22 @@ PR: #471, open.
 What it does: every replacement of a border must leave unconnected outlines on the side they were on.
 What to check: connected borders can still cross (New Jersey and Delaware at strength 1, larger overlap than on main).
 On "merge": verify all CI jobs passed on the head commit, squash merge, then close #467.
+'''
+
+[[pending]]
+id = "T-54"
+task = "Review and merge PR 473: public join_borders"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:473"
+asked = 2026-12-25
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-54 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[approvals]]
