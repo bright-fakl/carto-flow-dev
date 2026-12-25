@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #454: &quot;Compaction: Tennessee is no longer returned empty&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #454: &quot;Compaction: Tennessee is no longer returned empty&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/454">https://github.com/bright-fakl/carto-flow/pull/454</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/453">#453</a></dd>
+<dt>Branch</dt><dd>fix/compact-empty-region</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-24</dd>
+<dt>Before</dt><dd>compact_coverage(load_us_states(), 0.3) returns an empty geometry for Tennessee</dd>
+<dt>After</dt><dd>Tennessee keeps its area; all other rows are unchanged</dd>
+<dt>Inputs</dt><dd>US states (several strengths, projections and options), census states, counties of six states, world countries and continents, synthetic needle and specks</dd>
+</dl>
+<p class="desc">A ring that runs twice along a line was repaired to a collection, and its polygons were left out; they are kept now, and an empty region raises a warning</p>
+<h2>The call (unchanged)</h2>
+<pre><code>compacted = compact_coverage(data.load_us_states(), 0.3).to_geodataframe()</code></pre>
+<h2>Cause</h2>
+<ol><li>The input of Tennessee has a needle about 0.1 m wide. Points are joined when they fall in the same cell of a grid with cells of 0.8 m, so some points of the two walls are joined and others are not. The mesh ring then runs twice along a line.</li><li>The area of the ring stays correct through the run. The output assembly repairs the ring with <code>shapely.make_valid</code>, gets a collection that holds a multipolygon and a line, and kept only direct polygons.</li></ol>
+<h2>Change</h2>
+<p>All polygons of the collection are kept. A region returned with an empty geometry raises a warning with its row label.</p>
+<h2>Figures</h2>
+<p>Input, main and this PR. Blue dashed: the input outline.</p>
+<div class="figure">
+<img src="states.png" alt="US states at strength 0.3 and 0.8">
+<p class="caption">US states at strength 0.3 and 0.8</p>
+</div>
+<div class="figure">
+<img src="tennessee.png" alt="Around Tennessee at strength 0.3">
+<p class="caption">Around Tennessee at strength 0.3</p>
+</div>
+<p>World countries on the sphere: the output is identical to main.</p>
+<div class="figure">
+<img src="world.png" alt="Africa, Europe and Asia at strength 0.3">
+<p class="caption">Africa, Europe and Asia at strength 0.3</p>
+</div>
+<h2>What changes</h2>
+<p>Output geometries compared as WKB with main.</p>
+<table>
+<tr><th>input</th><th>rows that differ</th></tr>
+<tr><td>US states, <code>&quot;auto&quot;</code>: strength 0.1, 0.3, 0.8, 1.0; coast floor with adhesion; adhesion -1 with <code>allow_split</code></td><td>Tennessee only</td></tr>
+<tr><td>US states: EPSG:5070 (0.3, 0.8), sphere (0.3, 0.8), <code>projection=None</code></td><td>none</td></tr>
+<tr><td>census states; counties of Tennessee, Kentucky, Virginia, Florida, Michigan, California</td><td>none</td></tr>
+<tr><td>world; Africa, Asia, Europe, North America, South America</td><td>none</td></tr>
+</table>
+<p>The empty region reproduces on main before #442 and #450. On <code>load_us_states()</code> it first shows with #267 (<code>projection=&quot;auto&quot;</code>) among the commits tested.</p>
+<h2>Rejected: join the points across grid cells</h2>
+<p>Joining all points closer than the snap distance removes the doubled line. It also joins two pairs of points about 1.1 m apart on the world map, after which Africa, Europe and Asia change about half as much as on main: 710 solver iterations instead of 1513, without a warning. The median change of a country (symmetric difference relative to its area, whole world) falls from 0.27 to 0.14. For comparison, changing the strength by 1e-9 on main changes the output by a median of 0.001. The change was reverted. The solver behavior behind this is not examined.</p>
+<div class="figure">
+<img src="world-point-merge.png" alt="Africa, Europe and Asia with the point join">
+<p class="caption">Africa, Europe and Asia with the point join</p>
+</div>
+<p>With the join, US states change in all rows (median difference 0.05 of the region area at strength 0.3).</p>
+<h2>Not covered</h2>
+<ul><li>A region smaller than 1e-7 of the map extent (0.01 m on a map of 3000 km in a synthetic test) is still returned empty. It now warns.</li><li>In the states output Tennessee is a MultiPolygon with a second part of 1e-8 of its area.</li><li>One region of the compacted Europe (Russia) is invalid on main and on this branch.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
