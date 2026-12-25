@@ -767,12 +767,12 @@ On "merge": verify all CI jobs passed on the head commit, then squash merge.
 [[pending]]
 id = "T-50"
 task = "Review and merge PR 466: a Voronoi result on the globe keeps a map of its cells"
-expect = "On hold."
+expect = "Merge after PR 470."
 reply = "merge"
 ref = "pr:466"
 asked = 2026-12-25
 brief = '''
-ON HOLD (D-64, 2026-12-25): do not merge; the world case and other follow-ups are being worked on.
+Merge after #470; its base is that PR's branch. The world case of D-64 is fixed. #469 is not resolved.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 PR: #466, open.
 What it does: HOLD until D-64 is answered. Voronoi results on the sphere keep a map (D-63).
@@ -858,6 +858,9 @@ verdict = "yes"
 by = "reviewer"
 title = "Should PR 466 wait until the second Voronoi of the world reaches its areas again?"
 action = "Hold PR 466; an agent finds the cause in the Voronoi area solve and does the other follow-ups in the PR."
-state = "in-progress"
+state = "done"
 started = "2026-12-25T17:56:04Z"
 started_by = "agent"
+acted = "2026-12-25T18:52:10Z"
+acted_by = "agent"
+acted_what = "PR 466 updated: world case fixed in the solver, map used with projection=sphere, shared joining step"
