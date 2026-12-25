@@ -683,10 +683,9 @@ reply = "merge"
 ref = "pr:462"
 asked = 2026-12-25
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-46 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #462, open.
+What it does: Tests in parallel; 3.10 and 3.13 on PRs, all versions on main; superseded runs cancelled.
+What to check: 3.11/3.12 failures would show only after merging.
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''

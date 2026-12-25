@@ -55,7 +55,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-46: Review and merge PR 462: faster CI
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#462](https://github.com/bright-fakl/carto-flow/pull/462)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #462, open. What it does: Tests in parallel; 3.10 and 3.13 on PRs, all versions on main; superseded runs cancelled.
 
 ## Reports that may need closing (2)
 
