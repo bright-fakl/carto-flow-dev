@@ -399,13 +399,14 @@ shared area and new crossing points; it is not part of the joining step and has 
 Recommendation: yes.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-25
 id = "D-67"
-on_yes = "Open an issue for crossings between connected borders; PR 471 goes ahead as it is."
-on_no = "Make the descent cope with borders that almost touch, then add the crossing check, before PR 471 is merged."
+status = "decided"
+by = "reviewer"
+text = "Open an issue for crossings between connected borders; PR 471 goes ahead as it is."
+reason = "no comment given"
 question = "Accept PR 471 with crossings between connected borders left for a separate issue?"
-reply = "yes-no"
-asked = 2026-12-25
 brief = '''
 Report: https://bright-fakl.github.io/carto-flow-dev/compaction-crossing-prevention/
 PR 471 stops the compaction jumping over islands. Borders that are connected can still cross when divided again after
@@ -926,3 +927,12 @@ state = "done"
 acted = "2026-12-25T23:36:28Z"
 acted_by = "agent"
 acted_what = "PR 466 squash merged as 9d10aca; worktree removed; corners note added to issue 389."
+
+[[approvals]]
+id = "D-67"
+approved = "2026-12-25T23:56:37Z"
+verdict = "yes"
+by = "reviewer"
+title = "Accept PR 471 with crossings between connected borders left for a separate issue?"
+action = "Open an issue for crossings between connected borders; PR 471 goes ahead as it is."
+state = "approved"
