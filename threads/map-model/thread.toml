@@ -393,6 +393,20 @@ a local branch, but on the globe it stalls the descent: mean roundness of the wo
 Recommendation: yes.
 '''
 
+[[pending]]
+id = "D-68"
+on_yes = "After PR 470 is merged, open a PR that makes border joining a public utility, and show a draft issue for overlap removal."
+on_no = "Border joining stays internal."
+question = "Make border joining a public utility in a PR after 470, with overlap removal as a separate issue?"
+reply = "yes-no"
+asked = 2026-12-25
+brief = '''
+Own implementation for plane and sphere, called by the user with a chosen tolerance, so that changes to vertices are
+explicit. PR 470 stays as it is. Removing all overlaps also beyond the tolerance needs a rule for which region keeps the
+shared area and new crossing points; it is not part of the joining step and has not been tried on the sphere.
+Recommendation: yes.
+'''
+
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
