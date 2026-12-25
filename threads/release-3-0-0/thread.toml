@@ -642,10 +642,9 @@ reply = "merge"
 ref = "pr:454"
 asked = 2026-12-25
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-39 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compact-empty-region-pr).
+PR: #454, open. Closes #453.
+What it does: keeps polygons nested in a repaired region and warns when a region comes back empty. Only the Tennessee row differs from main.
+What to check: the underlying grid-cell joining of points is unchanged (joining by distance changes every state and needs study).
+On "merge": verify all CI jobs passed on the head commit, then squash merge.
 '''

@@ -65,7 +65,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-39 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev (compact-empty-region-pr).\nPR: #454, open. Closes #453.\nWhat it does: keeps polygons nested in a repaired region and warns when a region comes back empty. Only the Tennessee row differs from main.\nWhat to check: the underlying grid-cell joining of points is unchanged (joining by distance changes every state and needs study).\nOn \"merge\": verify all CI jobs passed on the head commit, then squash merge."
   }
  ],
  "approved": [],

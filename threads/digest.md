@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-39: Review and merge PR 454: compaction no longer empties Tennessee
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#454](https://github.com/bright-fakl/carto-flow/pull/454)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #454, open. Closes #453. What it does: keeps polygons nested in a repaired region and warns when a region comes back empty. Only the Tennessee row differs from main.
 
 ## Reports that may need closing (2)
 
