@@ -23,7 +23,8 @@ cells = create_voronoi_cartogram(flow)     # raised ValueError when an outline c
 ```
 
 A region of a result whose outline crosses itself is taken as the area inside the outline, with a warning. A table
-passed directly is checked as before. Symbol and tile layouts accepted these results already.
+passed directly is checked as before. On the sphere the regions of a result are no longer read into the plane again for
+the input check, which also failed for a region shrunk to a sliver: the world by population with default options. Symbol and tile layouts accepted these results already.
 
 ![Input, flow result and Voronoi cells](before_after.png)
 
