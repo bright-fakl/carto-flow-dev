@@ -308,19 +308,19 @@ brief = '''
 target_max_size passed by position is now read as size_reference.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-25
 id = "D-58"
+status = "decided"
+by = "reviewer"
+text = "The comment says instead: rebase PR 330 (small), or keep it on hold."
+reason = "do not test compacting before Voronoi, it is a workaround; PR 330 stays on hold"
 question = "PR 330 (region_by for Voronoi): close it and narrow issue 328?"
-short = "Yes: close the PR, keep the branch."
 recommendation = "Close PR 330 (keep the branch); keep issue 328 open for documenting the two-row recipe, warning when a multi-part region gets too few parts, and reconsidering the removal of the part pairing."
-on_yes = "PR 330 is closed, the branch kept, and a comment on 328 records the narrower scope."
-on_no = "The comment says instead: rebase PR 330 (small), or keep it on hold."
 brief = '''
 Two rows already work without region_by, and dissolving the result gives the regions back. The PR would add to_regions(), a check for group_by, and contiguity repair that counts pieces as connected. The problem that put it on hold (two rows with premorph give a thin upper peninsula cell) remains.
 Owner, in chat: two rows would work in principle if the algorithm could deal with the pieces that shrink to slivers after the flow morph.
 '''
-default = "wait"
-asked = 2026-12-24
 
 [[pending]]
 id = "D-61"
@@ -608,3 +608,13 @@ started_by = "coordinator (subagent)"
 acted = "2026-12-24T23:55:03Z"
 acted_by = "agent"
 acted_what = "PR 447 changed: keyword-only arguments"
+
+[[approvals]]
+id = "D-58"
+approved = "2026-12-25T00:22:59Z"
+verdict = "no"
+by = "reviewer"
+title = "PR 330 (region_by for Voronoi): close it and narrow issue 328?"
+action = "The comment says instead: rebase PR 330 (small), or keep it on hold."
+comment = "do not test compacting before Voronoi, it is a workaround; PR 330 stays on hold"
+state = "approved"
