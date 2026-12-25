@@ -179,7 +179,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#434](https://github.com/bright-fakl/carto-flow/issues/434) bug: animations ignore the style's outline color and width | fixed by PR 448 |
 | [#438](https://github.com/bright-fakl/carto-flow/issues/438) bug: Voronoi elastic boundary spikes and GEOSException | 3.0.0 |
 | [#439](https://github.com/bright-fakl/carto-flow/issues/439) option to read long edges as straight lines in longitude and latitude | 3.0.0 (tentative) |
-| [#443](https://github.com/bright-fakl/carto-flow/issues/443) bug: a tiny part can stop the compaction of the whole map | 3.0.0 |
+| [#443](https://github.com/bright-fakl/carto-flow/issues/443) bug: a tiny part can stop the compaction of the whole map | fixed by PR 452 |
 | [#444](https://github.com/bright-fakl/carto-flow/issues/444) bug: projected input read on the sphere, wrong edges across 180 | fixed by PR 445 |
 | [#449](https://github.com/bright-fakl/carto-flow/issues/449) bug: the Voronoi animation cuts off the edges of the map | fixed by PR 448 |
 | [#453](https://github.com/bright-fakl/carto-flow/issues/453) bug: compaction returns Tennessee as an empty geometry | 3.0.0 |
