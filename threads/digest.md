@@ -11,7 +11,7 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 ## Needs attention (2)
 
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
-- issue #90 has been in no thread for 79 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
+- issue #90 has been in no thread for 80 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
 ## Waiting for you (1)
 
