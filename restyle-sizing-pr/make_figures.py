@@ -10,14 +10,14 @@ states = states[~states["State Name"].isin(["Alaska", "Hawaii", "Puerto Rico"])]
 
 computed = create_symbol_cartogram(states, "Population", layout=TileLayout(spacing=0.05), show_progress=False)
 document = computed.to_tilegram(properties=["Population"])
-today = SymbolCartogram.from_tilegram(document)
-sized = SymbolCartogram.from_tilegram(document, size="Population", spacing=0.05)
+plain = SymbolCartogram.from_tilegram(document)
+sized = SymbolCartogram.from_tilegram(document, size="Population")
 restyled = sized.restyle(size_scale="linear", spacing=0.2)
 
 panels = {
     "computed": computed,
-    "loaded without settings": today,
-    'loaded with size="Population", spacing=0.05': sized,
+    "loaded without settings": plain,
+    'loaded with size="Population"': sized,
     'then restyle(size_scale="linear", spacing=0.2)': restyled,
 }
 fig, axes = plt.subplots(2, 2, figsize=(12, 8), layout="constrained")
