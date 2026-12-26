@@ -142,69 +142,6 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
    "brief": "Sent back 2026-12-26: save the canvas in the file as ranges; without it load only assigned tiles. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #493, open, against main. Report page slug: loaded-lattice-trim.\nWhat it does: a loaded lattice holds only the tiles inside the map outline, so plot_tiling works in longitude and latitude.\nWhat to check: tile counts of loaded world maps drop; they can still differ from the computed map.\nCI: all jobs pass on db3c655.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
-  },
-  {
-   "id": "T-68",
-   "kind": "task",
-   "rank": 3,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
-    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
-    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
-    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
-    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
-    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
-    "404": "https://github.com/bright-fakl/carto-flow/pull/404",
-    "478": "https://github.com/bright-fakl/carto-flow/pull/478",
-    "481": "https://github.com/bright-fakl/carto-flow/issues/481",
-    "482": "https://github.com/bright-fakl/carto-flow/issues/482",
-    "485": "https://github.com/bright-fakl/carto-flow/issues/485",
-    "488": "https://github.com/bright-fakl/carto-flow/pull/488",
-    "489": "https://github.com/bright-fakl/carto-flow/issues/489",
-    "490": "https://github.com/bright-fakl/carto-flow/pull/490",
-    "492": "https://github.com/bright-fakl/carto-flow/pull/492",
-    "493": "https://github.com/bright-fakl/carto-flow/pull/493",
-    "495": "https://github.com/bright-fakl/carto-flow/issues/495",
-    "496": "https://github.com/bright-fakl/carto-flow/pull/496"
-   },
-   "pr": "pr:496",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review and merge PR 496: size and gap settings for loaded and computed tile cartograms",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-26",
-   "link": {
-    "ref": "pr:496",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/496",
-    "label": "#496",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Sent back 2026-12-26: from_tilegram defaults to spacing=0.05. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #496, open, against main. Report page slug: restyle-sizing-pr.\nWhat it does: from_tilegram and restyle take size, size_scale, size_reference, size_clip and spacing.\nWhat to check: from_tilegram defaults to spacing=0, creation to 0.05.\nCI: all jobs pass on c26736e.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
   }
  ],
  "approved": [],
@@ -337,6 +274,7 @@
   "T-64",
   "T-65",
   "T-66",
+  "T-68",
   "T-7",
   "T-8",
   "T-9"
@@ -374,6 +312,7 @@
   "T-58": "PR 479 merged",
   "T-61": "PR 487 merged",
   "T-66": "PR 494 merged",
+  "T-68": "PR 496 merged",
   "T-9": "PR 396 merged",
   "T-10": "PR 397 merged",
   "T-11": "PR 398 merged",
@@ -412,23 +351,6 @@
    "component": "flow",
    "state": "has-pr",
    "pr": 483,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 495,
-   "title": "Restyle size and gap of a loaded tilegram with the same settings as at creation",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-26",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/495",
-   "thread": "sphere-tiles",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "component": "symbol-tiles",
-   "state": "has-pr",
-   "pr": 496,
    "claim": null,
    "deferred_until": "",
    "age_days": 0
@@ -817,8 +739,7 @@
    ],
    "component": "symbol-tiles",
    "open": [
-    "T-67",
-    "T-68"
+    "T-67"
    ],
    "stale": false
   },
