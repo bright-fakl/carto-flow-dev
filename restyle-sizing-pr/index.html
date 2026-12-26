@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #496: &quot;Symbol sizes and gap after creation&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #496: &quot;Symbol sizes and gap after creation&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/496">https://github.com/bright-fakl/carto-flow/pull/496</a></dd>
+<dt>Branch</dt><dd>feat/495-load-restyle-sizing</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+<dt>Before</dt><dd>a loaded tilegram draws every symbol as its full tile; sizes are set only at creation</dd>
+<dt>After</dt><dd>from_tilegram and restyle take size, size_scale, size_reference, size_clip and spacing</dd>
+<dt>Inputs</dt><dd>US states, one tile per region, tile_count, group_by, plane, sphere, point input</dd>
+</dl>
+<p class="desc">from_tilegram and restyle take the size and gap settings of create_symbol_cartogram for tile cartograms</p>
+<h2>API</h2>
+<pre><code>loaded = SymbolCartogram.from_tilegram(&quot;map.tilegram.json&quot;, size=&quot;Population&quot;, spacing=0.05)
+restyled = loaded.restyle(size_scale=&quot;linear&quot;, spacing=0.2)</code></pre>
+<p>A given setting replaces the earlier one and the others stay. The tiles of every region stay. Other layouts than tile layouts reject these arguments.</p>
+<h2>Computed, loaded and restyled</h2>
+<div class="figure">
+<img src="restyle_sizing.png" alt="Computed, loaded without settings, loaded with settings, restyled">
+<p class="caption">Computed, loaded without settings, loaded with settings, restyled</p>
+</div>
+<h2>Checks</h2>
+<p>Restyled and loaded symbols equal newly created ones to rounding (below 1e-6 of a symbol width).</p>
+<p>With <code>pre_scale=True</code>, or <code>point_shapes=&quot;disk&quot;</code>, the sizes also shaped the arrangement at creation. <code>restyle</code> keeps that arrangement, and creating again may place tiles differently.</p>
+<h2>Choices to check</h2>
+<ul><li><code>from_tilegram</code> has <code>spacing=0</code> by default, so loading is unchanged; <code>TileLayout</code> has 0.05.</li><li>A region without a value in the <code>size</code> column raises <code>ValueError</code>.</li><li><code>size</code> cannot be unset with <code>restyle</code>.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
