@@ -187,8 +187,8 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#472](https://github.com/bright-fakl/carto-flow/issues/472) remove overlaps larger than the joining tolerance | 3.0.0; border joining becomes a public utility in a PR after [470](https://github.com/bright-fakl/carto-flow/pull/470) (decided 2026-12-25) |
 | [#469](https://github.com/bright-fakl/carto-flow/issues/469) bug: Voronoi on the sphere raises GEOSException for the cells of another Voronoi cartogram | 3.0.0; done, PR [477](https://github.com/bright-fakl/carto-flow/pull/477) merged |
 | [#474](https://github.com/bright-fakl/carto-flow/issues/474) bug: Voronoi on the sphere, two equal tiny regions on an island miss their areas | 3.0.0; done, PR [476](https://github.com/bright-fakl/carto-flow/pull/476) merged |
-| [#481](https://github.com/bright-fakl/carto-flow/issues/481) bug: `TileLayout` runs out of memory for tiny regions spread over the earth | 3.0.0 (decided 2026-12-25) |
-| [#482](https://github.com/bright-fakl/carto-flow/issues/482) bug: `plot_displacement` raises for a sphere tilegram without reference outlines | 3.0.0 (decided 2026-12-25) |
+| [#481](https://github.com/bright-fakl/carto-flow/issues/481) bug: `TileLayout` runs out of memory for tiny regions spread over the earth | 3.0.0; done, PR [488](https://github.com/bright-fakl/carto-flow/pull/488) merged |
+| [#482](https://github.com/bright-fakl/carto-flow/issues/482) bug: `plot_displacement` raises for a sphere tilegram without reference outlines | 3.0.0; done, PR [488](https://github.com/bright-fakl/carto-flow/pull/488) merged |
 | [#484](https://github.com/bright-fakl/carto-flow/issues/484) bug: Voronoi on the sphere reads long edges as straight lines | 3.0.0 (decided 2026-12-25) |
 | [#485](https://github.com/bright-fakl/carto-flow/issues/485) square tiles for tile layouts on the sphere | after 3.0.0 |
 | [#486](https://github.com/bright-fakl/carto-flow/issues/486) bug: a table valid in longitude and latitude is rejected as self-intersecting on the sphere | 3.0.0; PR [483](https://github.com/bright-fakl/carto-flow/pull/483) open for review |

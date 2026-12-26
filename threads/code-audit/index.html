@@ -140,7 +140,7 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 <div class="card"><ul class="tree"><li><span class="badge b-waiting">open</span> <a href="https://github.com/bright-fakl/carto-flow/issues/389">#389</a> Code audit before 3.0.0 </li></ul></div>
 <h2>Steps <span class="n">as listed (date not recorded); not checked against GitHub</span></h2><div class="card"><ul class="tree">
 <li><span class="badge b-open">open</span> Modularity, overengineering (options and hooks with one user, layers that only forward), duplication between layouts, planar and sphere paths, layering, public versus internal API, naming, dead code, function size, error handling.</li>
-<li><span class="badge b-open">open</span> Memory use: measure peak memory of the main computations and check that it is reasonable for the input size; large or growing allocations get a limit or a clear error.</li>
+<li><span class="badge b-open">open</span> Memory use: measure peak memory of the main computations and check that it is reasonable for the input size; large or growing allocations get a limit or a clear error. Also check whether data layouts and representations can be more compact (about 2 KB kept per tile; arrays of all pairs of regions and tiles).</li>
 <li><span class="badge b-open">open</span> Runs before the test and documentation audits, since refactors change both; needs all feature work.</li>
 </ul></div>
 <h2>Timeline <span class="n">1 events</span></h2>

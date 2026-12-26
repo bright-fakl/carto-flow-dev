@@ -13,7 +13,7 @@ text = "Modularity, overengineering (options and hooks with one user, layers tha
 done = false
 
 [[tasks]]
-text = "Memory use: measure peak memory of the main computations and check that it is reasonable for the input size; large or growing allocations get a limit or a clear error."
+text = "Memory use: measure peak memory of the main computations and check that it is reasonable for the input size; large or growing allocations get a limit or a clear error. Also check whether data layouts and representations can be more compact (about 2 KB kept per tile; arrays of all pairs of regions and tiles)."
 done = false
 
 [[tasks]]
