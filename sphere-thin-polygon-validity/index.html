@@ -121,6 +121,8 @@
 </table>
 <h2>Limits</h2>
 <ul><li>The test is on the segments that are drawn, not on the shortest paths themselves. In the table by GDP the shortest paths of two pairs of edges of the Chile cell still cross, by up to about 150 m, while the drawn segments do not.</li><li>The Chile cell of the table by GDP alone, in a polar azimuthal projection (also what <code>projection=&quot;auto&quot;</code> picks for this one row), stays invalid: there the segments follow the paths closely, and the paths cross.</li><li>A flat projection otherwise reads an edge as a straight line between its projected end points, not as the shortest path. Only the edges that would cross get points on the path.</li></ul>
+<h2>Run time and other results</h2>
+<p>Reading one of these tables on the sphere takes 0.34 to 0.48 s, against 0.22 to 0.30 s on <code>main</code>. Points are added only where edges would cross, so the points read from an input without such edges are the same as before.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
