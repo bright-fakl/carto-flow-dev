@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-21
 
 [[items]]
+pr = 493
+parent = "issue:489"
+note = "loaded lattices are trimmed to the map"
+
+[[items]]
 pr = 492
 parent = "issue:489"
 note = "tiles beyond the map outline are rejected"
@@ -638,3 +643,19 @@ state = "done"
 acted = "2026-12-26T06:18:13Z"
 acted_by = "agent"
 acted_what = "PR 492 squash merged as 760e8a1; worktree removed."
+
+[[pending]]
+id = "T-67"
+task = "Review and merge PR 493: loaded tilegrams leave out tiles beyond the map outline"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:493"
+asked = 2026-12-26
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-67 merge": TODO (merge method, what follows, what not to touch)
+'''
