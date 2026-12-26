@@ -1,0 +1,215 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #479: &quot;ElasticBoundary.strength is the share of area mismatch removed&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #479: &quot;ElasticBoundary.strength is the share of area mismatch removed&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../voronoi-elastic-strength/index.html">Making ElasticBoundary.strength linear, a transform (A) against a share of mismatch removed (B)</a> <span class="meta">(study)</span><br><a href="../voronoi-elastic-fix/index.html">Regular elastic boundary for the Voronoi cartogram, options and recommendation</a> <span class="meta">(study)</span><br><a href="../voronoi-elastic-spikes/index.html">Boundary spikes of the Voronoi elastic boundary</a> <span class="meta">(study)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/479">https://github.com/bright-fakl/carto-flow/pull/479</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/438">#438</a></dd>
+<dt>Branch</dt><dd>feat/voronoi-elastic-share</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-25</dd>
+<dt>Before</dt><dd>main @ 34d7cbc</dd>
+<dt>After</dt><dd>feat/voronoi-elastic-share</dd>
+<dt>Inputs</dt><dd>bundled US states, countries of Africa and Europe; unweighted and by population; default options</dd>
+</dl>
+<p class="desc">The elastic boundary is driven by the input regions and stops at a set share of their area mismatch; spikes gone, default strength 1.0 to confirm</p>
+<p><a href="https://github.com/bright-fakl/carto-flow/pull/479">PR 479</a> builds option B of the <a href="../voronoi-elastic-strength/index.html">study</a> and closes <a href="https://github.com/bright-fakl/carto-flow/issues/438">issue 438</a>.</p>
+<h2>To decide</h2>
+<p><strong>The default <code>strength</code> is 1.0 in this PR (before 0.3).</strong> With the new meaning, 0.3 removes a quarter of the area mismatch and changes about a third as much area as the old default; 1.0 removes 85 % and changes about as much area as the old default. Keeping 0.3 would make the default elastic boundary much closer to a rigid one.</p>
+<table>
+<tr><th>Area that changes sides, % of the map</th><th>main 0.3</th><th>new 0.3</th><th>new 1.0</th></tr>
+<tr><td>US states, unweighted</td><td>28</td><td>12</td><td>33</td></tr>
+<tr><td>US states, population</td><td>33</td><td>12</td><td>31</td></tr>
+<tr><td>Europe, unweighted</td><td>45</td><td>16</td><td>39</td></tr>
+<tr><td>Europe, population</td><td>48</td><td>18</td><td>47</td></tr>
+<tr><td>Africa, unweighted</td><td>14</td><td>5</td><td>16</td></tr>
+<tr><td>Africa, population</td><td>15</td><td>4</td><td>13</td></tr>
+</table>
+<p>The red line is the input outline.</p>
+<div class="figure">
+<img src="default_choice.png" alt="Old default, new 0.3 and new 1.0">
+<p class="caption">Old default, new 0.3 and new 1.0</p>
+</div>
+<h2>Cause</h2>
+<p>The elastic step was scaled to a maximum of one in every iteration, so the fastest vertex moved <code>strength</code> cell radii however small the density differences were. The outline kept moving at full speed, its stretched edges became long spikes, and long runs raised <code>GEOSException</code>.</p>
+<h2>Fix</h2>
+<ul><li>The boundary is driven by the density of the input regions carried along by the flow: weight per region area, with weight 1 per region without weights. Without weights it therefore deforms toward regions of equal area, which is the target of the cells. Before, the areas of the Voronoi cells drove it, and Lloyd relaxation equalizes those without any boundary movement.</li><li>The mismatch is the share of the map area that belongs to the wrong region, measured on the carried outlines of the input regions. The boundary stops once <code>0.85 * strength</code> of it is removed (the last step is shortened to end there), or when it stops falling for 20 iterations.</li><li>One iteration moves a point by 0.1 times the velocity, at most 0.1 cell radii. Each point is limited on its own, so one tiny dense region does not slow the rest of the boundary.</li><li>Rings keep vertices at most one grid cell apart, and the flow is applied in substeps that keep it one-to-one.</li></ul>
+<p>&quot;Step fix&quot; below is the other candidate, on a local branch: the velocity-proportional step with a 2 % decay.</p>
+<h2>Before and after</h2>
+<p>Left: input outline. Middle: main at its default. Right: this PR at its default. <code>n_iter</code> 30.</p>
+<div class="figure">
+<img src="defaults.png" alt="Before and after at the defaults">
+<p class="caption">Before and after at the defaults</p>
+</div>
+<p>Zoomed:</p>
+<div class="figure">
+<img src="zoom.png" alt="Zoom">
+<p class="caption">Zoom</p>
+</div>
+<p>Values of <code>strength</code>:</p>
+<div class="figure">
+<img src="strength.png" alt="Strength">
+<p class="caption">Strength</p>
+</div>
+<h2>Run time</h2>
+<p>Seconds, two threads, one machine, <code>n_iter</code> 30 (the default), resolution 300, median of three runs.</p>
+<p>At the default strength of each:</p>
+<table>
+<tr><th>Data</th><th>main 0.3 (old default)</th><th>new 1.0 (new default)</th></tr>
+<tr><td>US states, unweighted</td><td>2.0</td><td>2.0</td></tr>
+<tr><td>US states, population</td><td>2.7</td><td>1.5</td></tr>
+<tr><td>Europe, unweighted</td><td>1.0</td><td>1.2</td></tr>
+<tr><td>Europe, population</td><td>0.5</td><td>0.6</td></tr>
+<tr><td>Africa, unweighted</td><td>1.3</td><td>1.3</td></tr>
+<tr><td>Africa, population</td><td>0.4</td><td>0.4</td></tr>
+</table>
+<p>At equal strength the new code is not slower than main beyond 0.2 s in any case. At the new default it is 0.2 s slower on Europe unweighted and 0.1 s on Europe by population, where 1.0 deforms in all 30 iterations; the target &quot;not slower than main at the defaults&quot; is missed by that much.</p>
+<p>All strengths:</p>
+<table>
+<tr><th>Data</th><th>Strength</th><th>main</th><th>step fix</th><th>new</th></tr>
+<tr><td>US states, unweighted</td><td>0.1</td><td>1.9</td><td>2.8</td><td>1.1</td></tr>
+<tr><td>US states, unweighted</td><td>0.3</td><td>2.0</td><td>2.8</td><td>1.1</td></tr>
+<tr><td>US states, unweighted</td><td>0.5</td><td>2.0</td><td>2.9</td><td>1.2</td></tr>
+<tr><td>US states, unweighted</td><td>1.0</td><td>2.8</td><td>2.5</td><td>2.0</td></tr>
+<tr><td>US states, population</td><td>0.1</td><td>2.0</td><td>2.7</td><td>0.9</td></tr>
+<tr><td>US states, population</td><td>0.3</td><td>2.7</td><td>3.4</td><td>1.1</td></tr>
+<tr><td>US states, population</td><td>0.5</td><td>4.8</td><td>4.8</td><td>1.0</td></tr>
+<tr><td>US states, population</td><td>1.0</td><td>14.4</td><td>9.3</td><td>1.5</td></tr>
+<tr><td>Europe, unweighted</td><td>0.1</td><td>1.1</td><td>1.2</td><td>0.9</td></tr>
+<tr><td>Europe, unweighted</td><td>0.3</td><td>1.0</td><td>1.2</td><td>0.9</td></tr>
+<tr><td>Europe, unweighted</td><td>0.5</td><td>1.1</td><td>1.1</td><td>0.9</td></tr>
+<tr><td>Europe, unweighted</td><td>1.0</td><td>1.1</td><td>1.2</td><td>1.2</td></tr>
+<tr><td>Europe, population</td><td>0.1</td><td>0.5</td><td>0.6</td><td>0.3</td></tr>
+<tr><td>Europe, population</td><td>0.3</td><td>0.5</td><td>0.9</td><td>0.4</td></tr>
+<tr><td>Europe, population</td><td>0.5</td><td>0.5</td><td>1.1</td><td>0.3</td></tr>
+<tr><td>Europe, population</td><td>1.0</td><td>0.7</td><td>7.4</td><td>0.6</td></tr>
+<tr><td>Africa, unweighted</td><td>0.1</td><td>1.2</td><td>1.2</td><td>0.9</td></tr>
+<tr><td>Africa, unweighted</td><td>0.3</td><td>1.3</td><td>1.2</td><td>0.9</td></tr>
+<tr><td>Africa, unweighted</td><td>0.5</td><td>1.3</td><td>1.3</td><td>0.9</td></tr>
+<tr><td>Africa, unweighted</td><td>1.0</td><td>1.1</td><td>1.2</td><td>1.3</td></tr>
+<tr><td>Africa, population</td><td>0.1</td><td>0.4</td><td>0.5</td><td>0.2</td></tr>
+<tr><td>Africa, population</td><td>0.3</td><td>0.4</td><td>0.6</td><td>0.3</td></tr>
+<tr><td>Africa, population</td><td>0.5</td><td>0.5</td><td>0.6</td><td>0.3</td></tr>
+<tr><td>Africa, population</td><td>1.0</td><td>0.6</td><td>0.7</td><td>0.4</td></tr>
+</table>
+<p>200 iterations, one run, seconds and outline length relative to the input; runs over 240 s were stopped:</p>
+<table>
+<tr><th>Data</th><th>Strength</th><th>main</th><th>step fix</th><th>new</th></tr>
+<tr><td>US states, unweighted</td><td>0.3</td><td>19.8 (3.79 x)</td><td>13.8 (1.05 x)</td><td>1.7 (0.90 x)</td></tr>
+<tr><td>US states, unweighted</td><td>1.0</td><td>29.8 (3.73 x)</td><td>14.1 (1.00 x)</td><td>2.6 (1.02 x)</td></tr>
+<tr><td>US states, population</td><td>0.3</td><td>38.6 (1.66 x)</td><td>45.3 (1.09 x)</td><td>1.7 (0.90 x)</td></tr>
+<tr><td>US states, population</td><td>1.0</td><td>over 240</td><td>over 240</td><td>2.2 (1.00 x)</td></tr>
+<tr><td>Europe, unweighted</td><td>0.3</td><td>3.7 (1.19 x)</td><td>4.0 (1.05 x)</td><td>1.3 (1.00 x)</td></tr>
+<tr><td>Europe, unweighted</td><td>1.0</td><td>9.9 (4.59 x)</td><td>4.0 (1.07 x)</td><td>1.5 (1.01 x)</td></tr>
+<tr><td>Europe, population</td><td>0.3</td><td>3.0 (1.02 x)</td><td>11.4 (1.11 x)</td><td>0.6 (1.00 x)</td></tr>
+<tr><td>Europe, population</td><td>1.0</td><td>9.2 (2.45 x)</td><td>over 240</td><td>1.0 (1.03 x)</td></tr>
+<tr><td>Africa, unweighted</td><td>0.3</td><td>3.9 (2.08 x)</td><td>3.7 (1.02 x)</td><td>1.4 (1.03 x)</td></tr>
+<tr><td>Africa, unweighted</td><td>1.0</td><td>4.2 (3.06 x)</td><td>3.8 (1.05 x)</td><td>1.5 (1.12 x)</td></tr>
+<tr><td>Africa, population</td><td>0.3</td><td>2.5 (1.20 x)</td><td>3.3 (1.05 x)</td><td>0.5 (0.99 x)</td></tr>
+<tr><td>Africa, population</td><td>1.0</td><td>6.4 (4.29 x)</td><td>8.5 (1.23 x)</td><td>0.7 (1.00 x)</td></tr>
+</table>
+<p>What made it fast, measured against the first implementation of option B:</p>
+<ul><li>The speed limit per point instead of one scale for the whole field, and a step of 0.1 instead of 0.05. Before, the runs did not reach 85 % within 30 iterations. Against a reference with one scale for the field, step 0.05 and 200 iterations, the outline at 30 iterations differs by 0.2 to 3.1 % of the map area (strength 1.0); eastern Europe by population differs most.</li><li>The overlap test of the boundary parts prepares the larger part. On the US states, with several hundred tiny parts, this took about a quarter of the run.</li><li>Refining all rings in one array operation.</li><li>After the boundary has stopped, the iterations only relax the generators.</li></ul>
+<h2>Too few iterations</h2>
+<p>Removed share of the mismatch at <code>strength</code> 1.0 (full: 85 %) after <code>n_iter</code> iterations:</p>
+<table>
+<tr><th>Data</th><th>5</th><th>10</th><th>20</th><th>30</th></tr>
+<tr><td>US states, unweighted</td><td>38 %</td><td>61 %</td><td>81 %</td><td>85 %</td></tr>
+<tr><td>US states, population</td><td>37 %</td><td>61 %</td><td>84 %</td><td>85 %</td></tr>
+<tr><td>Europe, unweighted</td><td>38 %</td><td>61 %</td><td>83 %</td><td>85 %</td></tr>
+<tr><td>Europe, population</td><td>35 %</td><td>59 %</td><td>80 %</td><td>85 %</td></tr>
+<tr><td>Africa, unweighted</td><td>37 %</td><td>60 %</td><td>81 %</td><td>85 %</td></tr>
+<tr><td>Africa, population</td><td>38 %</td><td>62 %</td><td>84 %</td><td>85 %</td></tr>
+</table>
+<p>The run ends with less deformation than asked and gives no warning. A <code>tol</code> or <code>area_cv_tol</code> that ends the run early has the same effect. Unweighted runs that stop early can also have less even cells.</p>
+<div class="figure">
+<img src="few_iterations.png" alt="Few iterations">
+<p class="caption">Few iterations</p>
+</div>
+<h2>What changes for users</h2>
+<ul><li>The same <code>strength</code> below 1 deforms much less than before. Documentation examples that passed 0.02 or 0.05 now use the default.</li><li>Without weights, results deform toward regions of equal area.</li><li>More iterations than the boundary needs no longer change the outline.</li></ul>
+<h2>Limits</h2>
+<ul><li>The outline has rounded bumps where it moves far (eastern Europe by population, western Africa unweighted, the northeast of the US). The reference run with the fine step shows them too: they come from the particle histogram of the carried density. They are slightly stronger in eastern Europe with the faster settings.</li><li>A narrow fold remains at the horn of Africa (unweighted) and at deep inlets of the US coast.</li><li>On a coarse grid the mismatch stops falling before 85 %: on the US states unweighted at about 70 % at resolution 96 and 78 % at 128. At 300 and 600 it is reached.</li><li><code>bbox</code> and <code>circle</code> outlines were run without errors but not compared in figures; premorph with an elastic boundary was not compared.</li><li>Cell area errors after 30 unweighted iterations are larger than with the step fix in some cases, because the step fix follows the cells: US states at strength 1.0, mean area error 8.2 % against 1.2 % (main: 22.7 %). At 200 iterations it is 1.6 %.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
