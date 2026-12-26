@@ -177,7 +177,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#432](https://github.com/bright-fakl/carto-flow/issues/432) bug: sphere keyframe animation pairs different vertices silently | 3.0.0, fixed by PR 437 |
 | [#433](https://github.com/bright-fakl/carto-flow/issues/433) bug: size_max_value gives no common size scale | fixed by PR 447 |
 | [#434](https://github.com/bright-fakl/carto-flow/issues/434) bug: animations ignore the style's outline color and width | fixed by PR 448 |
-| [#438](https://github.com/bright-fakl/carto-flow/issues/438) bug: Voronoi elastic boundary spikes and GEOSException | 3.0.0 |
+| [#438](https://github.com/bright-fakl/carto-flow/issues/438) bug: Voronoi elastic boundary spikes and GEOSException | 3.0.0; done, PR [479](https://github.com/bright-fakl/carto-flow/pull/479) merged |
 | [#439](https://github.com/bright-fakl/carto-flow/issues/439) option to read long edges as straight lines in longitude and latitude | 3.0.0 (tentative) |
 | [#443](https://github.com/bright-fakl/carto-flow/issues/443) bug: a tiny part can stop the compaction of the whole map | fixed by PR 452 |
 | [#444](https://github.com/bright-fakl/carto-flow/issues/444) bug: projected input read on the sphere, wrong edges across 180 | fixed by PR 445 |
