@@ -773,18 +773,12 @@ acted = "2026-12-26T04:10:53Z"
 acted_by = "agent"
 acted_what = "PR 479 squash merged as 3dedc0b; worktree removed."
 
-[[pending]]
+[[approvals]]
 id = "T-61"
-task = "Review and merge PR 487: document long edges on the sphere"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:487"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #487, open, branch docs/sphere-long-edges to main. Report page slug: sphere-long-edges.
-What it does: documents how long longitude and latitude edges are read on the sphere and how to keep straight lines.
-What to check: it recommends densify_coverage instead of segmentize, which can open slivers between neighbors.
-CI: all jobs pass on c34614d.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
+approved = "2026-12-26T05:14:59Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 487: document long edges on the sphere"
+action = "Review and merge PR 487: document long edges on the sphere"
+pr = "pr:487"
+state = "approved"
