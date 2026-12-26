@@ -993,10 +993,8 @@ reply = "merge"
 ref = "pr:477"
 asked = 2026-12-26
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-56 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #477, open. Report page slug: sphere-voronoi-cell-table.
+What to check: with premorph, single cells differ by up to 0.9 %; the cell table still warns about edges that do not match.
+On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''

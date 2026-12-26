@@ -185,7 +185,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#453](https://github.com/bright-fakl/carto-flow/issues/453) bug: compaction returns Tennessee as an empty geometry | fixed by PR 454 |
 | [#460](https://github.com/bright-fakl/carto-flow/issues/460) bug: a border a meter long can stall the compaction with no warning | 3.0.0 |
 | [#472](https://github.com/bright-fakl/carto-flow/issues/472) remove overlaps larger than the joining tolerance | 3.0.0; border joining becomes a public utility in a PR after [470](https://github.com/bright-fakl/carto-flow/pull/470) (decided 2026-12-25) |
-| [#469](https://github.com/bright-fakl/carto-flow/issues/469) bug: Voronoi on the sphere raises GEOSException for the cells of another Voronoi cartogram | in progress with 474 |
+| [#469](https://github.com/bright-fakl/carto-flow/issues/469) bug: Voronoi on the sphere raises GEOSException for the cells of another Voronoi cartogram | 3.0.0, [477](https://github.com/bright-fakl/carto-flow/pull/477) open |
 | [#474](https://github.com/bright-fakl/carto-flow/issues/474) bug: Voronoi on the sphere, two equal tiny regions on an island miss their areas | 3.0.0 |
 | [#475](https://github.com/bright-fakl/carto-flow/issues/475) bug: compaction, connected borders can cross and leave regions overlapping | 3.0.0 (decided 2026-12-25); PR 471 merged, fix in progress |
 | [#431](https://github.com/bright-fakl/carto-flow/issues/431) animations draw landmarks and displacement coordinates | fixed by PR 448 |

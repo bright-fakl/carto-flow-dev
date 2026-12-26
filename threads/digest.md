@@ -44,7 +44,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-56: Review and merge PR 477: second Voronoi of a cell table (469)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#477](https://github.com/bright-fakl/carto-flow/pull/477)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #477, open. Report page slug: sphere-voronoi-cell-table. What to check: with premorph, single cells differ by up to 0.9 %; the cell table still warns about edges that do not match.
 
 ## Reports that may need closing (2)
 
