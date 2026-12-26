@@ -584,18 +584,13 @@ date = 2026-12-26
 text = "Issue 311 closed (completed)."
 link = "issue:311"
 
-[[pending]]
+[[approvals]]
 id = "T-62"
-task = "Review and merge PR 488: tile layout memory and plots without outlines (481, 482)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:488"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #488, open, branch fix/tile-memory-and-displacement-outlines to main. Report page slug: tile-lattice-memory.
-What it does: looks up tile neighbors instead of a table of all pairs; more than 200,000 lattice tiles raises ValueError; plots without reference outlines raise a clear error.
-What to check: the input of issue 481 now raises instead of running; many regions on a lattice under the limit can still need several GB (warns).
-CI: all jobs pass on 64cd64d.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
+approved = "2026-12-26T05:31:43Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 488: tile layout memory and plots without outlines (481, 482)"
+action = "Review and merge PR 488: tile layout memory and plots without outlines (481, 482)"
+comment = "approved in chat"
+pr = "pr:488"
+state = "approved"
