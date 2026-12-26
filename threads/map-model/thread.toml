@@ -1043,12 +1043,11 @@ reply = "merge"
 ref = "pr:483"
 asked = 2026-12-26
 brief = '''
-Sent back 2026-12-26: replace the repair with points along shortest paths where edges would cross. Do not review yet.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 PR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity.
-What it does: a polygon valid in longitude and latitude that crosses itself only in the computing plane is repaired where it is read.
-What to check: the repaired cell changes by at most 2e-10 of its area; a second Voronoi run also needs PR 477.
-CI: all jobs pass on 83561ea.
+What it does: where edges of a valid polygon would cross, adds points along shortest paths; no repair.
+What to check: on flat projections the added points cannot be left out of results; unresolved crossings are rejected.
+CI: all jobs pass on 3947337.
 On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''
 
