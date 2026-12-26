@@ -86,14 +86,14 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-25</dd>
 <dt>Closed</dt><dd>2026-12-25 19:10</dd>
-<dt>Before</dt><dd>borders were joined only inside the compaction, with a fixed tolerance</dd>
+<dt>Before</dt><dd>borders were joined only inside the library (compaction, map of Voronoi cells on the globe), with fixed tolerances</dd>
 <dt>After</dt><dd>carto_flow.geo_utils.join_borders(geometries, tolerance)</dd>
 <dt>Inputs</dt><dd>US states and South American countries, each region simplified on its own; Spain and Morocco</dd>
 </dl>
 <p class="desc">A public function for the plane and the globe that changes only places where the borders of two rows differ</p>
 <p><a href="https://github.com/bright-fakl/carto-flow/pull/473">PR 473</a> adds <code>join_borders</code>. Neighbors whose copies of a border differ by less than the tolerance share it afterwards. Overlaps wider than the tolerance stay (<a href="https://github.com/bright-fakl/carto-flow/issues/472">issue 472</a>).</p>
 <h2>What it does</h2>
-<ul><li>Takes a GeoDataFrame or GeoSeries and returns the same kind, with rows, index, columns and coordinate system.</li><li>Longitude and latitude are joined on the globe, with the tolerance in meters. Projected coordinates, or none, are joined in the plane, with the tolerance in coordinate units.</li><li>Near points of two neighbors become one, and a point of one neighbor that lies on the border of the other is inserted.</li><li>A ring that does not take part keeps its coordinates exactly.</li><li>Coastlines are not simplified, and borders that match stay as they are. The joining inside the compaction also merges short edges; the function does not, and the compaction is unchanged.</li></ul>
+<ul><li>Takes a GeoDataFrame or GeoSeries and returns the same kind, with rows, index, columns and coordinate system.</li><li>Longitude and latitude are joined on the globe, with the tolerance in meters. Projected coordinates, or none, are joined in the plane, with the tolerance in coordinate units.</li><li>Near points of two neighbors become one, and a point of one neighbor that lies on the border of the other is inserted.</li><li>A ring that does not take part keeps its coordinates exactly.</li><li>Coastlines are not simplified, and borders that match stay as they are. The joining inside the compaction also merges short edges; the function does not, and the compaction and the Voronoi cartogram are unchanged.</li></ul>
 <p>The inputs below are made to mismatch: every region is simplified on its own, so the two copies of a border differ.</p>
 <h2>Plane</h2>
 <p>US states in EPSG:5070, simplified by 2 km per state, joined with 4000 m. Input on the left.</p>
