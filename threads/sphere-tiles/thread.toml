@@ -333,6 +333,18 @@ which tries to allocate 57 GiB and fails. plot_displacement raises for a tilegra
 Recommendation: yes.
 '''
 
+[[decisions]]
+date = 2026-12-26
+id = "D-75"
+status = "decided"
+by = "reviewer"
+text = "Resume the styling agent: restyle keeps the tiles and only redraws; docs state the two cases."
+reason = "allow size settings on all tile cartograms, tiles kept; document pre_scale and disk points; other layouts refuse size"
+brief = '''
+With pre_scale on several landmasses, or point input with point_shapes="disk", creating again with other size settings can place tiles differently. Loading a tilegram is not affected.
+'''
+link = "issue:495"
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
@@ -645,19 +657,6 @@ acted_by = "agent"
 acted_what = "PR 492 squash merged as 760e8a1; worktree removed."
 
 [[pending]]
-id = "D-75"
-task = "Restyling a computed cartogram: keep the tiles when new size settings would place them differently? (issue 495)"
-expect = "Yes keeps the tiles and only redraws; no rejects size settings in those two cases."
-reply = "yes or no"
-ref = "issue:495"
-asked = 2026-12-26
-on_yes = "Resume the styling agent: restyle keeps the tiles and only redraws; docs state the two cases."
-on_no = "Resume the styling agent: restyle rejects size settings for pre_scale and disk-point results, spacing allowed."
-brief = '''
-With pre_scale on several landmasses, or point input with point_shapes="disk", creating again with other size settings can place tiles differently. Loading a tilegram is not affected.
-'''
-
-[[pending]]
 id = "T-67"
 task = "Review and merge PR 493: loaded tilegrams leave out tiles beyond the map outline"
 expect = "Review, then press merge."
@@ -672,3 +671,13 @@ What to check: tile counts of loaded world maps drop; they can still differ from
 CI: all jobs pass on db3c655.
 On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''
+
+[[approvals]]
+id = "D-75"
+approved = "2026-12-26T22:40:20Z"
+verdict = "yes"
+by = "reviewer"
+title = ""
+action = "Resume the styling agent: restyle keeps the tiles and only redraws; docs state the two cases."
+comment = "allow size settings on all tile cartograms, tiles kept; document pre_scale and disk points; other layouts refuse size"
+state = "approved"
