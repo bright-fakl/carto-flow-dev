@@ -67,7 +67,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-57: Review and merge PR 478: tilegram export on the sphere (311)
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#478](https://github.com/bright-fakl/carto-flow/pull/478)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #478, open. Report page slug: sphere-tilegram-pr. What to check: default results change (TileLayout with projection="auto" computes whole-earth data on the sphere);
 
 ## Reports that may need closing (2)
 

@@ -530,10 +530,9 @@ reply = "merge"
 ref = "pr:478"
 asked = 2026-12-26
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-57 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #478, open. Report page slug: sphere-tilegram-pr.
+What to check: default results change (TileLayout with projection="auto" computes whole-earth data on the sphere);
+the fallback to Equal Earth for data needing more than 6000 tiles.
+On "merge": verify all CI jobs passed on the head commit, squash merge. Ask before closing issue 311.
 '''
