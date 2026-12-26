@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-60: Review and merge PR 483: thin polygons near a pole are valid input (486)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#483](https://github.com/bright-fakl/carto-flow/pull/483)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity. What it does: where edges of a valid polygon would cross, adds points along shortest paths; no repair.
+- Brief (start; full text on the thread page): Sent back again 2026-12-26: one shared routine, keep the whole input's arrangement, mark added points. Do not review yet. PR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity.
 
 **release** (1 open)
 
