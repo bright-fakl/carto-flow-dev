@@ -13,11 +13,19 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 79 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (2)
+## Waiting for you (3)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (1 open)
+**flow** (2 open)
+
+### D-69: Should issue 475 (connected borders can cross in the compaction) be fixed in 3.0.0?
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
+- Recommendation: not recorded
+- If unanswered: not recorded
+- If yes: Add issue 475 to 3.0.0 in the master plan and fix it: make the descent cope with borders that almost touch, then add the check.
+- If no: Leave issue 475 outside 3.0.0 and note that in the master plan.
+- Brief (start; full text on the thread page): New Jersey and Delaware overlap by 1.9 km2 on main and 6.9 km2 with PR 471 (0.13 % of Delaware) at full strength. The fix needs a change to the descent; its effort is not estimated.
 
 ### T-53: Review and merge PR 471: compaction no longer covers islands (replaces 467)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#471](https://github.com/bright-fakl/carto-flow/pull/471)
@@ -44,7 +52,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #471 (ready, CI running), #467 (ready, CI passing); waiting: T-53
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #471 (ready, CI running), #467 (ready, CI passing); waiting: D-69, T-53
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; waiting: D-66
