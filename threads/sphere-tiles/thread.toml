@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-21
 
 [[items]]
+pr = 490
+parent = "issue:489"
+note = "tile references on a trimmed lattice"
+
+[[items]]
 pr = 488
 parent = "issue:481"
 note = "tile layout memory; plots without outlines"
@@ -597,3 +602,19 @@ state = "done"
 acted = "2026-12-26T05:31:46Z"
 acted_by = "agent"
 acted_what = "PR 488 squash merged as 287798a; worktree removed."
+
+[[pending]]
+id = "T-63"
+task = "Review and merge PR 490: to_tilegram keeps tile references on a trimmed lattice (489)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:490"
+asked = 2026-12-26
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-63 merge": TODO (merge method, what follows, what not to touch)
+'''
