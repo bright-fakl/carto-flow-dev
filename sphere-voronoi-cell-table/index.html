@@ -109,6 +109,8 @@
 <p>For other inputs (US states, world countries with several weights and boundaries) the cells are the same as before, except with premorph, where single cells differ by up to 0.9 % of their area.</p>
 <h2>Left out</h2>
 <p>The cell table still warns that rows share edges that do not match: the cells of a result are not an exact coverage.</p>
+<h2>Limit with premorph</h2>
+<p>Limit: the cell table of a world cartogram computed with premorph=True (by population or GDP) cannot be used as input yet. It raises ValueError (invalid geometry, self-intersection): the cells are valid in longitude and latitude, but one is invalid once the input check projects it to the plane. The runs for the world countries above are without premorph.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
