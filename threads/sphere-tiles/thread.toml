@@ -603,18 +603,13 @@ acted = "2026-12-26T05:31:46Z"
 acted_by = "agent"
 acted_what = "PR 488 squash merged as 287798a; worktree removed."
 
-[[pending]]
+[[approvals]]
 id = "T-63"
-task = "Review and merge PR 490: to_tilegram keeps tile references on a trimmed lattice (489)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:490"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #490, open, branch for issue 489 to main. Report page slug: trimmed-tile-references.
-What it does: every per-tile field follows when tiles are removed, so a saved tilegram reloads in place.
-What to check: computed layouts are unchanged; apply_tilegram now also trims tiles beyond the map outline, except assigned ones.
-CI: all jobs pass on 1b301de.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
+approved = "2026-12-26T05:45:58Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 490: to_tilegram keeps tile references on a trimmed lattice (489)"
+action = "Review and merge PR 490: to_tilegram keeps tile references on a trimmed lattice (489)"
+comment = "approved in chat"
+pr = "pr:490"
+state = "approved"
