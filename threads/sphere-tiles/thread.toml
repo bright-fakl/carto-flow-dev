@@ -622,18 +622,13 @@ acted = "2026-12-26T05:46:00Z"
 acted_by = "agent"
 acted_what = "PR 490 squash merged as 181a7e5; worktree removed."
 
-[[pending]]
+[[approvals]]
 id = "T-65"
-task = "Review and merge PR 492: reject tilegram tiles beyond the map outline"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:492"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #492, open, against main. Report page slug: tilegram-off-map-tiles.
-What it does: apply_tilegram and from_tilegram raise ValueError for an assigned tile beyond the map outline.
-What to check: the message names the tiles and regions; sphere lattices and documents without a projected crs are unaffected.
-CI: all jobs pass on 8d54e60.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
+approved = "2026-12-26T06:18:11Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 492: reject tilegram tiles beyond the map outline"
+action = "Review and merge PR 492: reject tilegram tiles beyond the map outline"
+comment = "approved in chat"
+pr = "pr:492"
+state = "approved"
