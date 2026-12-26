@@ -669,13 +669,12 @@ reply = "merge"
 ref = "pr:493"
 asked = 2026-12-26
 brief = '''
-Sent back 2026-12-26: save the canvas in the file as ranges; without it load only assigned tiles. Do not review yet.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 PR: #493, open, against main. Report page slug: loaded-lattice-trim.
-What it does: a loaded lattice holds only the tiles inside the map outline, so plot_tiling works in longitude and latitude.
-What to check: tile counts of loaded world maps drop; they can still differ from the computed map.
-CI: all jobs pass on db3c655.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
+What it does: saves the tile canvas in the tilegram; a file without one loads only the assigned tiles.
+What to check: new optional field lattice.canvas, close in content to the window field removed in the format review.
+CI: all jobs pass on 44056d9.
+On "merge": verify all CI jobs passed on the head commit, squash merge. Conflicts with PR 496 in result.py.
 '''
 
 [[pending]]
