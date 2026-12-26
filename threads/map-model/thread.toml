@@ -440,13 +440,14 @@ The fix needs a change to the descent; its effort is not estimated.
 Recommendation: yes, a result with overlapping regions is a correctness fault.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-26
 id = "D-70"
-on_yes = "In PR 476, remove the rule of PR 466 that does not count iterations for unbalanced groups, then report it for review."
-on_no = "PR 476 stays as it is, and the rule of PR 466 stays."
+status = "decided"
+by = "reviewer"
+text = "In PR 476, remove the rule of PR 466 that does not count iterations for unbalanced groups, then report it for review."
+reason = "Remove the rule of 466 in PR 476 when it is verified that it is no longer needed."
 question = "Should PR 476 also remove the solver rule that PR 466 added, which it makes unnecessary?"
-reply = "yes-no"
-asked = 2026-12-25
 brief = '''
 Without the rule, main fails the tiny-island tests of 466 (world: 2410 % mean error). With PR 476 and without the
 rule, the Voronoi sphere and map tests pass and the second world run ends at 0.0029 % mean, 0.24 % largest, the same
@@ -1026,3 +1027,13 @@ PR: #477, open. Report page slug: sphere-voronoi-cell-table.
 What to check: with premorph, single cells differ by up to 0.9 %; the cell table still warns about edges that do not match.
 On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''
+
+[[approvals]]
+id = "D-70"
+approved = "2026-12-26T01:37:24Z"
+verdict = "yes"
+by = "reviewer"
+title = "Should PR 476 also remove the solver rule that PR 466 added, which it makes unnecessary?"
+action = "In PR 476, remove the rule of PR 466 that does not count iterations for unbalanced groups, then report it for review."
+comment = "Remove the rule of 466 in PR 476 when it is verified that it is no longer needed."
+state = "approved"
