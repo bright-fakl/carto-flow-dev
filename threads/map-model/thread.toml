@@ -1038,22 +1038,6 @@ What to check: with premorph, single cells differ by up to 0.9 %; the cell table
 On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''
 
-[[pending]]
-id = "T-59"
-task = "Review and merge PR 480: compaction borders no longer cross or stall (475)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:480"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #480, open, branch fix/compaction-connected-crossing to main. Report page slug: compaction-almost-touching-borders.
-What it does: tests for crossing borders after they are divided again, and ties nearly touching vertices so the descent does not stall.
-What to check: congressional districts at strength 1 are slightly less round (0.819 instead of 0.827 over four runs); issue 460 is only partly covered.
-CI: all jobs pass on d103b9a.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
-
 [[approvals]]
 id = "D-70"
 approved = "2026-12-26T01:37:24Z"
@@ -1106,3 +1090,14 @@ comment = "approved in chat; an agent also fixes it"
 state = "in-progress"
 started = "2026-12-26T03:47:28Z"
 started_by = "agent"
+
+[[approvals]]
+id = "T-59"
+approved = "2026-12-26T04:16:17Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 480: compaction borders no longer cross or stall (475)"
+action = "Review and merge PR 480: compaction borders no longer cross or stall (475)"
+comment = "approved in chat"
+pr = "pr:480"
+state = "approved"
