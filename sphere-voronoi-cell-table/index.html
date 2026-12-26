@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #477: &quot;Voronoi on the sphere: a table of cells as input&quot;</title>
+<title>PR #477: &quot;Voronoi: neighboring cells share the points of their borders&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,43 +74,69 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #477: &quot;Voronoi on the sphere: a table of cells as input&quot;</h1>
+<h1>PR #477: &quot;Voronoi: neighboring cells share the points of their borders&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>voronoi</dd>
 <dt>Status</dt><dd><span class="status todo">needs review</span></dd>
-<dt>Related</dt><dd><a href="../map-model-step8-voronoi-map-pr/index.html">&quot;Map model, step 8: Voronoi cartograms keep a map&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-voronoi-island-borders/index.html">&quot;Voronoi on the sphere: tiny regions on an island reach their areas&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Related</dt><dd><a href="../map-model-step8-voronoi-map-pr/index.html">&quot;Map model, step 8: Voronoi cartograms keep a map&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-voronoi-island-borders/index.html">&quot;Voronoi on the sphere: tiny regions on an island reach their areas&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-thin-polygon-validity/index.html">&quot;Sphere: thin polygons near a pole are valid input&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/477">https://github.com/bright-fakl/carto-flow/pull/477</a></dd>
 <dt>Branch</dt><dd>fix/sphere-land-precision</dd>
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-25</dd>
-<dt>Before</dt><dd>a second cartogram of the cell table raises GEOSException</dd>
-<dt>After</dt><dd>it runs</dd>
-<dt>Inputs</dt><dd>US states and world countries, projection=&quot;sphere&quot;, default options</dd>
+<dt>Before</dt><dd>neighboring cells differ by rounding (sphere and some planar paths) or overlap (smoothed raster cells)</dd>
+<dt>After</dt><dd>no borders that do not match, no overlaps</dd>
+<dt>Inputs</dt><dd>US states and world countries, sphere and plane</dd>
 </dl>
-<p class="desc">The union of the regions no longer has gaps of rounding size</p>
+<p class="desc">Cells form a coverage, and a table of cells on the sphere is input again</p>
 <h2>Cause</h2>
-<p>The cells of a result are computed one by one, so the points of a border that two cells share differ by rounding. The union of the 49 cells of the US states then has 497 holes, each about 4e-10 degrees wide or less. Clipping such a polygon to the bounds of a cell gives a ring of 3 points, and GEOS raises <code>GEOSException</code>.</p>
+<p>The cells were clipped to the boundary one by one, so each neighbor had its own rounding of the points where their border meets it. On the sphere each cell also computed its corners and the points along its edges on its own, so all borders between cells differed by rounding. A second cartogram of such a cell table raised <code>GEOSException</code>.</p>
+<p>In the plane, the smoothing of raster cell borders needs a coverage. Given cells that did not match, it made neighbors overlap.</p>
 <h2>Fix</h2>
-<p>The union of the regions, from which the land is made, is taken at a precision of 1e-9 degrees (0.1 mm). Points that differ by rounding fall on one point. The union of the pieces of a cell already used this precision. The fix applies to any input whose neighbors differ by rounding.</p>
-<h2>Figures</h2>
+<ul><li>On the sphere a corner is computed from the generators that meet there, in one order, and an edge is followed from one of its ends. Neighbors get the same points.</li><li>On the sphere and in the plane, all cells are clipped at once: the edges of the cells and of the boundary are cut into faces in one operation, and each face goes to its cell.</li><li>The union of the input regions is taken at a precision of 1e-9 degrees (first part of the PR). It is no longer needed for cells of a result, but it is kept: tables written by earlier versions or by other tools can differ by rounding.</li></ul>
+<h2>Sphere</h2>
+<p>US states, no weights. The second row enlarges the corner of three cells where their copies differ most. The third line (green) is 5e-10 degrees off before the change.</p>
+<div class="figure">
+<img src="borders.png" alt="Input, borders before and after, one corner enlarged">
+<p class="caption">Input, borders before and after, one corner enlarged</p>
+</div>
+<p>Rows of the cell table with a border that does not match, and holes in the union of the cells:</p>
+<table>
+<tr><th>Case</th><th>Rows before</th><th>Rows after</th><th>Holes before</th><th>Holes after</th><th>Run time before, after</th></tr>
+<tr><td>US states</td><td>49 of 49</td><td>0</td><td>497</td><td>0</td><td>3.4 s, 3.1 s</td></tr>
+<tr><td>US states, whole earth</td><td>49</td><td>0</td><td>3118</td><td>0</td><td>4.1 s, 3.5 s</td></tr>
+<tr><td>World countries</td><td>173</td><td>0</td><td>3254</td><td>1</td><td>3.5 s, 3.8 s</td></tr>
+<tr><td>World, by population</td><td>171</td><td>0</td><td>1451</td><td>1</td><td>4.2 s, 4.5 s</td></tr>
+<tr><td>World, by GDP</td><td>171</td><td>0</td><td>1602</td><td>1</td><td>6.7 s, 7.0 s</td></tr>
+<tr><td>World, by population, whole earth</td><td>174</td><td>0</td><td>4529</td><td>0</td><td>4.3 s, 4.7 s</td></tr>
+</table>
+<p>The area errors are unchanged. No cell differs by more than 4e-8 of its area.</p>
+<h2>Plane</h2>
+<p>Cells before (overlaps in red) and after, enlarged at the largest overlap, with the input outlines of the same window.</p>
+<div class="figure">
+<img src="overlaps.png" alt="Input, overlaps before the change, cells after">
+<p class="caption">Input, overlaps before the change, cells after</p>
+</div>
+<p>Rows with a border that does not match, and the total overlap:</p>
+<table>
+<tr><th>Case</th><th>Rows before, after</th><th>Overlap before</th><th>Overlap after</th></tr>
+<tr><td>US states, default</td><td>3, 0</td><td>97 km²</td><td>none</td></tr>
+<tr><td>World, default</td><td>21, 0</td><td>46,109 km²</td><td>none</td></tr>
+<tr><td>World, geodesic</td><td>4, 0</td><td>2,225 km²</td><td>none</td></tr>
+<tr><td>World, elastic boundary</td><td>26, 0</td><td>18,978 km²</td><td>none</td></tr>
+<tr><td>US states, elastic boundary</td><td>4, 0</td><td>19 km²</td><td>none</td></tr>
+<tr><td>World, exact backend</td><td>6, 0</td><td>none</td><td>none</td></tr>
+<tr><td>World and US states, raster with weights; US states, exact backend</td><td>0, 0</td><td>none</td><td>none</td></tr>
+</table>
+<p>Cells of the raster backend with weights and of the US states with the exact backend are unchanged. Smoothed cells next to a former overlap differ by up to 2.3 % of their area (world countries, default). Run times differ by at most about 0.2 s.</p>
+<h2>Table of cells as input</h2>
 <p>The red dots mark the holes of the union before the change. Dotted lines on the right are the input outlines. The second row is enlarged.</p>
 <div class="figure">
 <img src="cells.png" alt="Input, holes before the change, second cartogram">
 <p class="caption">Input, holes before the change, second cartogram</p>
 </div>
-<h2>Measures</h2>
-<table>
-<tr><th>Case</th><th>Before</th><th>After</th></tr>
-<tr><td>Second cartogram of the cell table, US states</td><td><code>GEOSException</code></td><td>mean area error 0.001 %</td></tr>
-<tr><td>Second cartogram of the cell table, world countries</td><td>not run</td><td>mean area error 0.002 %</td></tr>
-</table>
-<p>For other inputs (US states, world countries with several weights and boundaries) the cells are the same as before, except with premorph, where single cells differ by up to 0.9 % of their area.</p>
-<h2>Left out</h2>
-<p>The cell table still warns that rows share edges that do not match: the cells of a result are not an exact coverage.</p>
-<h2>Limit with premorph</h2>
-<p>Limit: the cell table of a world cartogram computed with premorph=True (by population or GDP) cannot be used as input yet. It raises ValueError (invalid geometry, self-intersection): the cells are valid in longitude and latitude, but one is invalid once the input check projects it to the plane. The runs for the world countries above are without premorph.</p>
+<p>A second cartogram of the cell table now runs: mean area error 0.001 % for the US states and 0.002 % for the world countries. Before, it raised <code>GEOSException</code>. The cell table of a world cartogram with premorph=True also needs <a href="https://github.com/bright-fakl/carto-flow/pull/483">PR 483</a>.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
