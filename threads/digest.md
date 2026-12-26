@@ -29,7 +29,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-64: Review and merge PR 491: a stalled compaction is reported (460)
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#491](https://github.com/bright-fakl/carto-flow/pull/491)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #491, open, against main, closes issue 460. Report page slug: compaction-stall-warning. What it does: compaction warns when its last descent stalls, including on a very short border.
 
 ## Reports that may need closing (2)
 

@@ -799,10 +799,10 @@ reply = "merge"
 ref = "pr:491"
 asked = 2026-12-26
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-64 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #491, open, against main, closes issue 460. Report page slug: compaction-stall-warning.
+What it does: compaction warns when its last descent stalls, including on a very short border.
+What to check: results are unchanged; no false warnings in the surveyed maps.
+CI: all jobs pass on 93a78a4.
+On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''
