@@ -30,7 +30,7 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: agent
 
-## Waiting for you (4)
+## Waiting for you (5)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
@@ -62,6 +62,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #477, open. Report page slug: sphere-voronoi-cell-table. What to check: with premorph, single cells differ by up to 0.9 %; the cell table still warns about edges that do not match.
 
+**symbol-tiles** (1 open)
+
+### T-57: Review and merge PR 478: tilegram export on the sphere (311)
+- Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#478](https://github.com/bright-fakl/carto-flow/pull/478)
+- Expected: Review, then press merge.
+- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+
 ## Reports that may need closing (2)
 
 - sphere-grid-study: issues #418 closed; close with `python3 scripts/build_visual_checks_index.py --root . --set-status sphere-grid-study led-to`
@@ -76,7 +83,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
-- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
+- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #478 (ready, CI passing); waiting: T-57
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
 - [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Done

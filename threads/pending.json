@@ -288,6 +288,59 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #477, open. Report page slug: sphere-voronoi-cell-table.\nWhat to check: with premorph, single cells differ by up to 0.9 %; the cell table still warns about edges that do not match.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
+  },
+  {
+   "id": "T-57",
+   "kind": "task",
+   "rank": 5,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
+    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
+    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
+    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
+    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
+    "404": "https://github.com/bright-fakl/carto-flow/pull/404",
+    "478": "https://github.com/bright-fakl/carto-flow/pull/478"
+   },
+   "pr": "pr:478",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review and merge PR 478: tilegram export on the sphere (311)",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-26",
+   "link": {
+    "ref": "pr:478",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/478",
+    "label": "#478",
+    "state": "open",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-57 merge\": TODO (merge method, what follows, what not to touch)"
   }
  ],
  "approved": [
@@ -518,7 +571,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "component": "symbol-tiles",
    "state": "in-progress",
-   "pr": null,
+   "pr": 478,
    "claim": {
     "state": "in-progress",
     "by": "reviewer",
@@ -973,15 +1026,17 @@
   {
    "slug": "sphere-tiles",
    "title": "Tile layout on the sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "waiting",
+   "status_label": "Waiting for you",
    "components": [
     "symbol-tiles",
     "sphere"
    ],
    "component": "symbol-tiles",
-   "open": [],
-   "stale": true
+   "open": [
+    "T-57"
+   ],
+   "stale": false
   },
   {
    "slug": "test-audit",
