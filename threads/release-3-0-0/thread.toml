@@ -9,6 +9,11 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 491
+parent = "issue:460"
+note = "stalled compaction is reported"
+
+[[items]]
 pr = 487
 parent = "issue:439"
 note = "document long edges on the sphere"
@@ -785,3 +790,19 @@ state = "approved"
 acted = "2026-12-26T05:15:16Z"
 acted_by = "agent"
 acted_what = "PR 487 squash merged as c38429d; worktree removed."
+
+[[pending]]
+id = "T-64"
+task = "Review and merge PR 491: a stalled compaction is reported (460)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:491"
+asked = 2026-12-26
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-64 merge": TODO (merge method, what follows, what not to touch)
+'''
