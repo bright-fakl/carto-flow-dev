@@ -36,7 +36,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-62: Review and merge PR 488: tile layout memory and plots without outlines (481, 482)
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#488](https://github.com/bright-fakl/carto-flow/pull/488)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #488, open, branch fix/tile-memory-and-displacement-outlines to main. Report page slug: tile-lattice-memory. What it does: looks up tile neighbors instead of a table of all pairs; more than 200,000 lattice tiles raises ValueError; plots without reference outlines raise a clear error.
 
 ## Reports that may need closing (2)
 
