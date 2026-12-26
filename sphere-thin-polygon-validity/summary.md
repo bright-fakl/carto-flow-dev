@@ -100,7 +100,7 @@ Every flat conversion now tests all edges, not only invalid rows.
   without a crossing.
 - Edges are compared within one table. Frames converted separately (parents and children of a grouped cartogram,
   landmarks) are not compared with each other.
+- A flat projection reads an edge as a straight line of the projection, but the points added where edges would cross are
+  on the shortest path.
 - Marks are kept where a result is built from a map with marks: the flow cartogram. The other methods return plain
   polygons on both surfaces, and no export option leaves added points out.
-- A flat projection otherwise reads an edge as a straight line between its projected end points, not as the shortest
-  path.
