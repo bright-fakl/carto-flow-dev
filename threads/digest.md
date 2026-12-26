@@ -30,11 +30,12 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: agent
 
-### D-70 (approved, yes under 1 h ago): Should PR 476 also remove the solver rule that PR 466 added, which it makes unnecessary?
+### D-70 (in-progress, yes under 1 h ago): Should PR 476 also remove the solver rule that PR 466 added, which it makes unnecessary?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
 - Action to take (recorded when approved): In PR 476, remove the rule of PR 466 that does not count iterations for unbalanced groups, then report it for review.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
 - Reviewer comment: Remove the rule of 466 in PR 476 when it is verified that it is no longer needed.
+- In progress by: agent
 
 ## Waiting for you (4)
 
