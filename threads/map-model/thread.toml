@@ -1043,12 +1043,11 @@ reply = "merge"
 ref = "pr:483"
 asked = 2026-12-26
 brief = '''
-Sent back again 2026-12-26: one shared routine, keep the whole input's arrangement, mark added points. Do not review yet.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 PR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity.
-What it does: where edges of a valid polygon would cross, adds points along shortest paths; no repair.
-What to check: on flat projections the added points cannot be left out of results; unresolved crossings are rejected.
-CI: all jobs pass on 3947337.
+What it does: one shared routine adds points where straight segments of any two edges would cross; no repair.
+What to check: flat conversion is slower (US states densified 0.02 to 0.71 s); added points are marked only in the sphere map and flow states.
+CI: all jobs pass on 44d847c.
 On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''
 
