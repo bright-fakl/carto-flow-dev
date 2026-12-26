@@ -1,6 +1,6 @@
 # Threads digest
 
-Generated 2026-12-26 from the thread files and GitHub. Source of truth: the thread pages (https://bright-fakl.github.io/carto-flow-dev/threads/) and the working rules.
+Generated 2026-12-25 from the thread files and GitHub. Source of truth: the thread pages (https://bright-fakl.github.io/carto-flow-dev/threads/) and the working rules.
 
 ## How to answer
 
@@ -17,14 +17,14 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-66 (in-progress, yes under 1 h ago): Use option B, so that an elastic boundary without weights deforms toward equal-area regions?
+### D-66 (in-progress, yes 1 h ago): Use option B, so that an elastic boundary without weights deforms toward equal-area regions?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
 - Action to take (recorded when approved): Build option B (strength is the share of the density mismatch removed) and open the PR.
 - Missing: in progress, not yet recorded as done
 - Reviewer comment: Option B looks good, but it needs to be optimized; run time appears to be longer.
 - In progress by: agent
 
-### D-69 (in-progress, yes under 1 h ago): Should issue 475 (connected borders can cross in the compaction) be fixed in 3.0.0?
+### D-69 (in-progress, yes 1 h ago): Should issue 475 (connected borders can cross in the compaction) be fixed in 3.0.0?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
 - Action to take (recorded when approved): Add issue 475 to 3.0.0 in the master plan and fix it: make the descent cope with borders that almost touch, then add the check.
 - Missing: in progress, not yet recorded as done
