@@ -160,29 +160,7 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity.\nWhat it does: a polygon valid in longitude and latitude that crosses itself only in the computing plane is repaired where it is read.\nWhat to check: the repaired cell changes by at most 2e-10 of its area; a second Voronoi run also needs PR 477.\nCI: all jobs pass on 83561ea.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
   }
  ],
- "approved": [
-  {
-   "id": "D-74",
-   "kind": "question",
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "File the failure of a second Voronoi cartogram from the cell table of a premorphed world run?",
-   "verdict": "yes",
-   "comment": "approved in chat; an agent also fixes it",
-   "approved": "2026-12-26T03:47:24Z",
-   "state": "in-progress",
-   "started_by": "agent",
-   "action": "Reproduce it and file an issue for 3.0.0.",
-   "missing": "in progress, not yet recorded as done",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -248,6 +226,7 @@
   "D-71",
   "D-72",
   "D-73",
+  "D-74",
   "D-8",
   "D-9",
   "T-1",
