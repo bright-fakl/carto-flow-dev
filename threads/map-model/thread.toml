@@ -1036,22 +1036,6 @@ acted_by = "agent"
 acted_what = "PR 471 squash merged as 8c97444; PR 467 closed; issue 468 closed."
 
 [[pending]]
-id = "T-56"
-task = "Review and merge PR 477: second Voronoi of a cell table (469)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:477"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #477, open, branch fix/sphere-land-precision to main. Report page slug: sphere-voronoi-cell-table.
-What it does: neighboring Voronoi cells share the points of their borders, on the sphere and in the plane; the planar raster methods also had real overlaps, which are removed.
-What to check: sphere cells differ by at most 4e-8 of their area; smoothed planar cells next to a former overlap differ by up to 2.3 %.
-CI: all jobs pass on bd8ef40.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
-
-[[pending]]
 id = "T-60"
 task = "Review and merge PR 483: thin polygons near a pole are valid input (486)"
 expect = "Review, then press merge."
@@ -1139,3 +1123,14 @@ state = "approved"
 acted = "2026-12-26T04:22:04Z"
 acted_by = "agent"
 acted_what = "PR 480 squash merged as 4cd8d3b; worktree removed."
+
+[[approvals]]
+id = "T-56"
+approved = "2026-12-26T05:13:34Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 477: second Voronoi of a cell table (469)"
+action = "Review and merge PR 477: second Voronoi of a cell table (469)"
+comment = "approved in chat"
+pr = "pr:477"
+state = "approved"
