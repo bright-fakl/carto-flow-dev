@@ -13,7 +13,17 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 79 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (3)
+## Approved, waiting for action (1)
+
+The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
+
+### D-66 (approved, yes under 1 h ago): Use option B, so that an elastic boundary without weights deforms toward equal-area regions?
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
+- Action to take (recorded when approved): Build option B (strength is the share of the density mismatch removed) and open the PR.
+- Missing: no action recorded
+- Reviewer comment: Option B looks good, but it needs to be optimized; run time appears to be longer.
+
+## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
@@ -32,16 +42,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #471, open. What it does: every replacement of a border must leave unconnected outlines on the side they were on.
 
-**release** (1 open)
-
-### D-66: Use option B, so that an elastic boundary without weights deforms toward equal-area regions?
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
-- Recommendation: not recorded
-- If unanswered: not recorded
-- If yes: Build option B (strength is the share of the density mismatch removed) and open the PR.
-- If no: Keep the committed fix for unweighted runs, use option A2 for weighted runs, fix the slow weighted runs, and open the PR.
-- Brief (start; full text on the thread page): Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-strength/ B makes strength linear: the removed share of the density mismatch follows it, up to a noise floor of 88-98 %.
-
 ## Reports that may need closing (2)
 
 - sphere-grid-study: issues #418 closed; close with `python3 scripts/build_visual_checks_index.py --root . --set-status sphere-grid-study led-to`
@@ -55,7 +55,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #471 (ready, CI running), #467 (ready, CI passing); waiting: D-69, T-53
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; waiting: D-66
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done

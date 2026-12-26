@@ -360,13 +360,14 @@ animate_globe(data, view=...) instead of view= on each animation function. view 
 Owner asked for the alternative: extend the existing animations (projection= already gives a fixed globe view, zoomed, without ocean disk or grid; a turn would need a new argument).
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-26
 id = "D-66"
-on_yes = "Build option B (strength is the share of the density mismatch removed) and open the PR."
-on_no = "Keep the committed fix for unweighted runs, use option A2 for weighted runs, fix the slow weighted runs, and open the PR."
+status = "decided"
+by = "reviewer"
+text = "Build option B (strength is the share of the density mismatch removed) and open the PR."
+reason = "Option B looks good, but it needs to be optimized; run time appears to be longer."
 question = "Use option B, so that an elastic boundary without weights deforms toward equal-area regions?"
-reply = "yes-no"
-asked = 2026-12-25
 brief = '''
 Report: https://bright-fakl.github.io/carto-flow-dev/voronoi-elastic-strength/
 B makes strength linear: the removed share of the density mismatch follows it, up to a noise floor of 88-98 %.
@@ -707,3 +708,13 @@ state = "approved"
 acted = "2026-12-25T08:07:39Z"
 acted_by = "agent"
 acted_what = "PR 459 merged"
+
+[[approvals]]
+id = "D-66"
+approved = "2026-12-26T00:18:52Z"
+verdict = "yes"
+by = "reviewer"
+title = "Use option B, so that an elastic boundary without weights deforms toward equal-area regions?"
+action = "Build option B (strength is the share of the density mismatch removed) and open the PR."
+comment = "Option B looks good, but it needs to be optimized; run time appears to be longer."
+state = "approved"
