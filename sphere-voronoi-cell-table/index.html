@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #477: &quot;Voronoi on the sphere: a table of cells as input&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #477: &quot;Voronoi on the sphere: a table of cells as input&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../map-model-step8-voronoi-map-pr/index.html">&quot;Map model, step 8: Voronoi cartograms keep a map&quot;</a> <span class="meta">(pr)</span><br><a href="../sphere-voronoi-island-borders/index.html">&quot;Voronoi on the sphere: tiny regions on an island reach their areas&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/477">https://github.com/bright-fakl/carto-flow/pull/477</a></dd>
+<dt>Branch</dt><dd>fix/sphere-land-precision</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-25</dd>
+<dt>Before</dt><dd>a second cartogram of the cell table raises GEOSException</dd>
+<dt>After</dt><dd>it runs</dd>
+<dt>Inputs</dt><dd>US states and world countries, projection=&quot;sphere&quot;, default options</dd>
+</dl>
+<p class="desc">The union of the regions no longer has gaps of rounding size</p>
+<h2>Cause</h2>
+<p>The cells of a result are computed one by one, so the points of a border that two cells share differ by rounding. The union of the 49 cells of the US states then has 497 holes, each about 4e-10 degrees wide or less. Clipping such a polygon to the bounds of a cell gives a ring of 3 points, and GEOS raises <code>GEOSException</code>.</p>
+<h2>Fix</h2>
+<p>The union of the regions, from which the land is made, is taken at a precision of 1e-9 degrees (0.1 mm). Points that differ by rounding fall on one point. The union of the pieces of a cell already used this precision. The fix applies to any input whose neighbors differ by rounding.</p>
+<h2>Figures</h2>
+<p>The red dots mark the holes of the union before the change. Dotted lines on the right are the input outlines. The second row is enlarged.</p>
+<div class="figure">
+<img src="cells.png" alt="Input, holes before the change, second cartogram">
+<p class="caption">Input, holes before the change, second cartogram</p>
+</div>
+<h2>Measures</h2>
+<table>
+<tr><th>Case</th><th>Before</th><th>After</th></tr>
+<tr><td>Second cartogram of the cell table, US states</td><td><code>GEOSException</code></td><td>mean area error 0.001 %</td></tr>
+<tr><td>Second cartogram of the cell table, world countries</td><td>not run</td><td>mean area error 0.002 %</td></tr>
+</table>
+<p>For other inputs (US states, world countries with several weights and boundaries) the cells are the same as before, except with premorph, where single cells differ by up to 0.9 % of their area.</p>
+<h2>Left out</h2>
+<p>The cell table still warns that rows share edges that do not match: the cells of a result are not an exact coverage.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
