@@ -113,7 +113,8 @@
     "490": "https://github.com/bright-fakl/carto-flow/pull/490",
     "492": "https://github.com/bright-fakl/carto-flow/pull/492",
     "493": "https://github.com/bright-fakl/carto-flow/pull/493",
-    "495": "https://github.com/bright-fakl/carto-flow/issues/495"
+    "495": "https://github.com/bright-fakl/carto-flow/issues/495",
+    "496": "https://github.com/bright-fakl/carto-flow/pull/496"
    },
    "pr": "pr:493",
    "waits": [],
@@ -141,6 +142,69 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
    "brief": "Sent back 2026-12-26: save the canvas in the file as ranges; without it load only assigned tiles. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #493, open, against main. Report page slug: loaded-lattice-trim.\nWhat it does: a loaded lattice holds only the tiles inside the map outline, so plot_tiling works in longitude and latitude.\nWhat to check: tile counts of loaded world maps drop; they can still differ from the computed map.\nCI: all jobs pass on db3c655.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
+  },
+  {
+   "id": "T-68",
+   "kind": "task",
+   "rank": 3,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
+    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
+    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
+    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
+    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
+    "404": "https://github.com/bright-fakl/carto-flow/pull/404",
+    "478": "https://github.com/bright-fakl/carto-flow/pull/478",
+    "481": "https://github.com/bright-fakl/carto-flow/issues/481",
+    "482": "https://github.com/bright-fakl/carto-flow/issues/482",
+    "485": "https://github.com/bright-fakl/carto-flow/issues/485",
+    "488": "https://github.com/bright-fakl/carto-flow/pull/488",
+    "489": "https://github.com/bright-fakl/carto-flow/issues/489",
+    "490": "https://github.com/bright-fakl/carto-flow/pull/490",
+    "492": "https://github.com/bright-fakl/carto-flow/pull/492",
+    "493": "https://github.com/bright-fakl/carto-flow/pull/493",
+    "495": "https://github.com/bright-fakl/carto-flow/issues/495",
+    "496": "https://github.com/bright-fakl/carto-flow/pull/496"
+   },
+   "pr": "pr:496",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "Review and merge PR 496: size and gap settings for loaded and computed tile cartograms",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Review, then press merge.",
+   "reply": "merge",
+   "on_yes": "",
+   "on_no": "",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-26",
+   "link": {
+    "ref": "pr:496",
+    "url": "https://github.com/bright-fakl/carto-flow/pull/496",
+    "label": "#496",
+    "state": "open",
+    "ci": "pass"
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-68 merge\": TODO (merge method, what follows, what not to touch)"
   }
  ],
  "approved": [],
@@ -774,7 +838,8 @@
    ],
    "component": "symbol-tiles",
    "open": [
-    "T-67"
+    "T-67",
+    "T-68"
    ],
    "stale": false
   },

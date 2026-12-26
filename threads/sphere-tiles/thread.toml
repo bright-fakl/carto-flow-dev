@@ -7,6 +7,11 @@ related = ["voronoi-sphere"]
 updated = 2026-12-21
 
 [[items]]
+pr = 496
+parent = "issue:495"
+note = "size and gap in from_tilegram and restyle"
+
+[[items]]
 pr = 493
 parent = "issue:489"
 note = "loaded lattices are trimmed to the map"
@@ -671,6 +676,22 @@ What it does: a loaded lattice holds only the tiles inside the map outline, so p
 What to check: tile counts of loaded world maps drop; they can still differ from the computed map.
 CI: all jobs pass on db3c655.
 On "merge": verify all CI jobs passed on the head commit, squash merge.
+'''
+
+[[pending]]
+id = "T-68"
+task = "Review and merge PR 496: size and gap settings for loaded and computed tile cartograms"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:496"
+asked = 2026-12-26
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-68 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[approvals]]
