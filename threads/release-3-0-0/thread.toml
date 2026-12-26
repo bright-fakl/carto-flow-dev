@@ -381,6 +381,19 @@ strength are very slow; B avoids it.
 Recommendation: yes.
 '''
 
+[[pending]]
+id = "D-72"
+on_yes = "Keep 1.0 as the default strength in PR 479."
+on_no = "Change PR 479 to the default strength you give (0.3 if none) and update its report."
+question = "Change the default strength of ElasticBoundary from 0.3 to 1.0 (PR 479)?"
+reply = "yes-no"
+asked = 2026-12-25
+brief = '''
+Under option B, strength p removes 0.85 p of the area mismatch. Share of the US map that changes sides, unweighted /
+weighted: main at 0.3: 28 / 33 %; new at 0.3: 12 / 12 %; new at 1.0: 33 / 31 %. So 1.0 is close to today's default.
+Recommendation: yes.
+'''
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",
@@ -721,9 +734,12 @@ by = "reviewer"
 title = "Use option B, so that an elastic boundary without weights deforms toward equal-area regions?"
 action = "Build option B (strength is the share of the density mismatch removed) and open the PR."
 comment = "Option B looks good, but it needs to be optimized; run time appears to be longer."
-state = "in-progress"
+state = "done"
 started = "2026-12-26T00:18:54Z"
 started_by = "agent"
+acted = "2026-12-26T01:39:51Z"
+acted_by = "agent"
+acted_what = "Option B built and optimized in PR 479; default strength is D-72."
 
 [[pending]]
 id = "T-58"
@@ -733,10 +749,8 @@ reply = "merge"
 ref = "pr:479"
 asked = 2026-12-26
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-58 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #479, open. Report page slug: voronoi-elastic-share.
+What to check: the default strength changes from 0.3 to 1.0 (D-72); rounded bumps where the outline moves far.
+On "merge": only after D-72 is answered; verify all CI jobs passed on the head commit, squash merge.
 '''
