@@ -791,18 +791,13 @@ acted = "2026-12-26T05:15:16Z"
 acted_by = "agent"
 acted_what = "PR 487 squash merged as c38429d; worktree removed."
 
-[[pending]]
+[[approvals]]
 id = "T-64"
-task = "Review and merge PR 491: a stalled compaction is reported (460)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:491"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #491, open, against main, closes issue 460. Report page slug: compaction-stall-warning.
-What it does: compaction warns when its last descent stalls, including on a very short border.
-What to check: results are unchanged; no false warnings in the surveyed maps.
-CI: all jobs pass on 93a78a4.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
+approved = "2026-12-26T05:58:36Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 491: a stalled compaction is reported (460)"
+action = "Review and merge PR 491: a stalled compaction is reported (460)"
+comment = "approved in chat"
+pr = "pr:491"
+state = "approved"
