@@ -34,7 +34,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-68: Review and merge PR 496: size and gap settings for loaded and computed tile cartograms
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#496](https://github.com/bright-fakl/carto-flow/pull/496)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #496, open, against main. Report page slug: restyle-sizing-pr. What it does: from_tilegram and restyle take size, size_scale, size_reference, size_clip and spacing.
+- Brief (start; full text on the thread page): Sent back 2026-12-26: from_tilegram defaults to spacing=0.05. Do not review yet. PR: #496, open, against main. Report page slug: restyle-sizing-pr.
 
 ## Reports that may need closing (2)
 
