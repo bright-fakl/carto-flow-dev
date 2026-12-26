@@ -191,6 +191,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#482](https://github.com/bright-fakl/carto-flow/issues/482) bug: `plot_displacement` raises for a sphere tilegram without reference outlines | 3.0.0 (decided 2026-12-25) |
 | [#484](https://github.com/bright-fakl/carto-flow/issues/484) bug: Voronoi on the sphere reads long edges as straight lines | 3.0.0 (decided 2026-12-25) |
 | [#485](https://github.com/bright-fakl/carto-flow/issues/485) square tiles for tile layouts on the sphere | after 3.0.0 |
+| [#486](https://github.com/bright-fakl/carto-flow/issues/486) bug: a table valid in longitude and latitude is rejected as self-intersecting on the sphere | 3.0.0; PR [483](https://github.com/bright-fakl/carto-flow/pull/483) open for review |
 | [#475](https://github.com/bright-fakl/carto-flow/issues/475) bug: compaction, connected borders can cross and leave regions overlapping | 3.0.0 (decided 2026-12-25); PR 471 merged, PR [480](https://github.com/bright-fakl/carto-flow/pull/480) merged; done |
 | [#431](https://github.com/bright-fakl/carto-flow/issues/431) animations draw landmarks and displacement coordinates | fixed by PR 448 |
 | [#430](https://github.com/bright-fakl/carto-flow/issues/430) insets for far-away regions | not assigned to 3.0.0 |
