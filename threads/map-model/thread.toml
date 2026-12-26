@@ -12,6 +12,11 @@ parent = "issue:475"
 note = "compaction borders no longer cross or stall"
 
 [[items]]
+pr = 483
+parent = "issue:486"
+note = "thin polygons near a pole are valid input"
+
+[[items]]
 pr = 477
 parent = "issue:469"
 
@@ -1039,9 +1044,27 @@ ref = "pr:477"
 asked = 2026-12-26
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #477, open. Report page slug: sphere-voronoi-cell-table.
-What to check: with premorph, single cells differ by up to 0.9 %; the cell table still warns about edges that do not match.
+PR: #477, open, branch fix/sphere-land-precision to main. Report page slug: sphere-voronoi-cell-table.
+What it does: neighboring Voronoi cells share the points of their borders, on the sphere and in the plane; the planar raster methods also had real overlaps, which are removed.
+What to check: sphere cells differ by at most 4e-8 of their area; smoothed planar cells next to a former overlap differ by up to 2.3 %.
+CI: all jobs pass on bd8ef40.
 On "merge": verify all CI jobs passed on the head commit, squash merge.
+'''
+
+[[pending]]
+id = "T-60"
+task = "Review and merge PR 483: thin polygons near a pole are valid input (486)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:483"
+asked = 2026-12-26
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-60 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[approvals]]
