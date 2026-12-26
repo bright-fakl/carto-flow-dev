@@ -85,14 +85,16 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-26</dd>
 <dt>Before</dt><dd>a loaded tilegram draws every symbol as its full tile; sizes are set only at creation</dd>
-<dt>After</dt><dd>from_tilegram and restyle take size, size_scale, size_reference, size_clip and spacing</dd>
+<dt>After</dt><dd>from_tilegram and restyle take size, size_scale, size_reference, size_clip and spacing; loading has the 0.05 gap by default</dd>
 <dt>Inputs</dt><dd>US states, one tile per region, tile_count, group_by, plane, sphere, point input</dd>
 </dl>
 <p class="desc">from_tilegram and restyle take the size and gap settings of create_symbol_cartogram for tile cartograms</p>
 <h2>API</h2>
-<pre><code>loaded = SymbolCartogram.from_tilegram(&quot;map.tilegram.json&quot;, size=&quot;Population&quot;, spacing=0.05)
+<pre><code>loaded = SymbolCartogram.from_tilegram(&quot;map.tilegram.json&quot;, size=&quot;Population&quot;)
 restyled = loaded.restyle(size_scale=&quot;linear&quot;, spacing=0.2)</code></pre>
 <p>A given setting replaces the earlier one and the others stay. The tiles of every region stay. Other layouts than tile layouts reject these arguments.</p>
+<h2>Behavior change</h2>
+<p>A plain <code>from_tilegram(document)</code> draws the symbols with the gap of <code>TileLayout</code> (0.05), as a computed cartogram has it. Before, each symbol was its full tile; <code>spacing=0</code> gives that.</p>
 <h2>Computed, loaded and restyled</h2>
 <div class="figure">
 <img src="restyle_sizing.png" alt="Computed, loaded without settings, loaded with settings, restyled">
@@ -102,7 +104,7 @@ restyled = loaded.restyle(size_scale=&quot;linear&quot;, spacing=0.2)</code></pr
 <p>Restyled and loaded symbols equal newly created ones to rounding (below 1e-6 of a symbol width).</p>
 <p>With <code>pre_scale=True</code>, or <code>point_shapes=&quot;disk&quot;</code>, the sizes also shaped the arrangement at creation. <code>restyle</code> keeps that arrangement, and creating again may place tiles differently.</p>
 <h2>Choices to check</h2>
-<ul><li><code>from_tilegram</code> has <code>spacing=0</code> by default, so loading is unchanged; <code>TileLayout</code> has 0.05.</li><li>A region without a value in the <code>size</code> column raises <code>ValueError</code>.</li><li><code>size</code> cannot be unset with <code>restyle</code>.</li></ul>
+<ul><li>The document holds no gap: a map computed with another <code>spacing</code> needs that value passed when loading.</li><li>A region without a value in the <code>size</code> column raises <code>ValueError</code>.</li><li><code>size</code> cannot be unset with <code>restyle</code>.</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

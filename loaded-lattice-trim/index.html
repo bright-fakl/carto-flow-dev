@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #493: &quot;Loaded tilegrams leave out tiles beyond the map outline&quot;</title>
+<title>PR #493: &quot;A loaded tilegram shows the tiles of the file&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #493: &quot;Loaded tilegrams leave out tiles beyond the map outline&quot;</h1>
+<h1>PR #493: &quot;A loaded tilegram shows the tiles of the file&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -85,33 +85,46 @@
 <dt>Branch</dt><dd>fix/loaded-lattice-trim</dd>
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-26</dd>
-<dt>Before</dt><dd>plot_tiling in longitude and latitude raises for a reloaded world map</dd>
-<dt>After</dt><dd>it plots; the loaded lattice holds the tiles inside the outline only</dd>
+<dt>Before</dt><dd>loading adds up to hundreds of empty tiles, and the tile grid of a reloaded world map cannot be plotted in longitude and latitude</dd>
+<dt>After</dt><dd>loading gives the computed tiles; a file without them gives the assigned tiles only</dd>
 <dt>Inputs</dt><dd>twelve boxes of 30 by 20 degrees around the equator, projection=&quot;EPSG:8857&quot;</dd>
 </dl>
-<p class="desc">The lattice of a cartogram loaded from a document ends at the outline of the map, like a computed one</p>
-<h2>Cause</h2>
-<p>A tilegram holds a periodic lattice, and <code>from_tilegram</code> builds the cells around the assigned tiles. On a map of the whole earth, part of these lie beyond the outline of the map, where there is no longitude and latitude. A computed layout removes such tiles from its lattice; a loaded one did not.</p>
-<h2>Fix</h2>
-<p>With a projected coordinate system, the loaded lattice holds only the tiles inside the outline, tested the same way as in a computed layout. Adjacency and the rim are derived from those tiles. <code>to_tilegram</code> writes the lattice of the document unchanged.</p>
+<p class="desc">A tilegram holds the tiles of the layout, and loading adds no empty tiles</p>
+<h2>Problem</h2>
+<p><code>from_tilegram</code> built all lattice cells around the assigned tiles, two cells beyond them. These tiles were not in the file and not those of the computed layout. On a map of the whole earth part of them lay beyond the outline of the map, so that <code>plot_tiling</code> in longitude and latitude raised.</p>
+<h2>Design</h2>
+<ul><li><code>to_tilegram</code> writes every tile of the layout, used or not, as the new optional field <code>lattice.canvas</code> of a periodic lattice: runs <code>[j, k, first i, last i]</code>, one per unbroken row of each prototile.</li><li>A loaded periodic lattice has the tiles of the canvas and the assigned tiles. Without a canvas it has the assigned tiles only.</li><li>A tile assigned outside the canvas joins it. The canvas does not limit which tiles may be assigned.</li><li><code>apply_tilegram</code> adds to the tiles only those that the document assigns.</li><li>An explicit and a sphere lattice give all listed tiles. A tile grid plotted in another projection leaves out a tile that reaches beyond the outline of the map.</li><li>A document that assigns a tile beyond the outline is still rejected.</li></ul>
 <div class="figure">
-<img src="lattice.png" alt="Lattice of the computed cartogram and of the loaded one, before and after">
-<p class="caption">Lattice of the computed cartogram and of the loaded one, before and after</p>
+<img src="tiles.png" alt="Tiles of the computed cartogram and of the loaded one">
+<p class="caption">Tiles of the computed cartogram and of the loaded one</p>
 </div>
-<h2>Numbers</h2>
+<h2>Tiles of a loaded cartogram</h2>
 <table>
-<tr><th>Input</th><th>Computed tiles</th><th>Loaded before</th><th>Loaded after</th></tr>
-<tr><td>World, Equal Earth, hexagons</td><td>31</td><td>225</td><td>49</td></tr>
-<tr><td>World, Equal Earth, squares</td><td>24</td><td>80</td><td>50</td></tr>
-<tr><td>World, Mollweide, triangles</td><td>46</td><td>364</td><td>110</td></tr>
-<tr><td>World, Robinson, squares</td><td>24</td><td>80</td><td>56</td></tr>
-<tr><td>North polar map</td><td>31</td><td>63</td><td>31</td></tr>
-<tr><td>World, two bands of latitude</td><td>35</td><td>169</td><td>35</td></tr>
-<tr><td>Half of the world</td><td>20</td><td>72</td><td>26</td></tr>
-<tr><td>Planar, no outline</td><td>39</td><td>63</td><td>63</td></tr>
+<tr><th>Input</th><th>Computed</th><th>Loaded before</th><th>With canvas</th><th>Without canvas</th></tr>
+<tr><td>World, Equal Earth, hexagons</td><td>31</td><td>225</td><td>31</td><td>12</td></tr>
+<tr><td>World, Equal Earth, squares</td><td>24</td><td>80</td><td>24</td><td>12</td></tr>
+<tr><td>World, Mollweide, triangles</td><td>46</td><td>364</td><td>46</td><td>12</td></tr>
+<tr><td>World, Robinson, squares</td><td>24</td><td>80</td><td>24</td><td>12</td></tr>
+<tr><td>North polar map</td><td>31</td><td>63</td><td>31</td><td>8</td></tr>
+<tr><td>World, two bands of latitude</td><td>35</td><td>169</td><td>35</td><td>12</td></tr>
+<tr><td>Half of the world</td><td>20</td><td>72</td><td>20</td><td>5</td></tr>
+<tr><td>Planar, 9 regions</td><td>39</td><td>63</td><td>39</td><td>9</td></tr>
 </table>
-<p>Pockets, holes, holes over land, split and stray tiles and the regions with their tile count are the same for the computed and the loaded cartogram in all these cases, before and after. An explicit lattice gives the same numbers.</p>
-<p>The tile numbers differ where the outline does not bound the lattice: a document does not hold the window of the layout, and the loaded lattice reaches two cells beyond the assigned tiles.</p>
+<h2>Pockets and holes without a canvas</h2>
+<p>They are found on the lattice pattern, without adding tiles to the cartogram: the places of the lattice up to two cells beyond the assigned tiles, without the places beyond the outline of the map. A pocket is an empty place with more than half of its neighbors assigned. A hole is an empty place with no way over empty places to the rim.</p>
+<p>In 300 random assignments (planar hexagons, squares and triangles, a world map and a polar map) pockets, holes and holes over land were the same as on the canvas of the computed layout.</p>
+<h2>File size</h2>
+<table>
+<tr><th>Map</th><th>Tiles</th><th>Assigned</th><th>Runs</th><th>Without (bytes)</th><th>With (bytes)</th><th>Added</th><th>Added, gzip</th></tr>
+<tr><td>Grid of 3 by 3</td><td>39</td><td>9</td><td>9</td><td>2,403</td><td>2,553</td><td>150</td><td>52</td></tr>
+<tr><td>World, 12 boxes</td><td>31</td><td>12</td><td>11</td><td>4,037</td><td>4,218</td><td>181</td><td>65</td></tr>
+<tr><td>US states</td><td>159</td><td>49</td><td>19</td><td>125,231</td><td>125,536</td><td>305</td><td>117</td></tr>
+<tr><td>Grid of 40 by 40, hexagons</td><td>4,837</td><td>1,600</td><td>101</td><td>346,872</td><td>348,694</td><td>1,822</td><td>822</td></tr>
+<tr><td>Grid of 40 by 40, squares</td><td>4,624</td><td>1,600</td><td>68</td><td>346,765</td><td>348,016</td><td>1,251</td><td>192</td></tr>
+<tr><td>Grid of 40 by 40, triangles</td><td>4,732</td><td>1,600</td><td>142</td><td>346,562</td><td>349,082</td><td>2,520</td><td>826</td></tr>
+</table>
+<h2>Format</h2>
+<p>The field is optional and the version stays <code>1.0</code>, which no release has written yet. The schema and the format page describe it.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
