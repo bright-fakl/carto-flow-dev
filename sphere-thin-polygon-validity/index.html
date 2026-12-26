@@ -89,40 +89,53 @@
 <dt>After</dt><dd>it runs; 6 (population) and 3 (GDP) points are added</dd>
 <dt>Inputs</dt><dd>world countries by population and GDP, projection=&quot;sphere&quot;, premorph=True</dd>
 </dl>
-<p class="desc">Points are added along the shortest paths where edges would cross in the computing plane</p>
+<p class="desc">Points are added where straight segments would cross edges that do not meet in the input</p>
 <h2>Cause</h2>
-<p>A computation draws straight segments between the points it reads. On the sphere the segments are those of an equal-area cylindrical plane, and a longitude and latitude edge shorter than 1 degree got no points in between. Such a segment follows neither the straight line in longitude and latitude nor the shortest path. The cell of Chile has a part that is only meters wide near the south pole, with the points of its two sides at different places, and there the segments of the two sides cross.</p>
+<p>A computation draws straight segments between the points it reads. On the sphere the segments are those of an equal-area cylindrical plane, in a flat projection those of the projection. An edge means another line: the shortest path for longitude and latitude. Where edges are close, the segments can cross although the edges do not. The cell of Chile has a part only meters wide near the south pole, and there they do. On <code>main</code>, two regions can also overlap this way without either being invalid.</p>
 <h2>Fix</h2>
-<p>Where two edges of a region that is valid as given would cross, points are added on them along the shortest paths, the documented reading of such edges, until they do not. Nothing is removed or repaired: rings and parts stay. The added points are marked as added in the map, and neighbors share the edge and so the points.</p>
-<ul><li><strong>Where.</strong> In <code>read</code>, which the sphere computations of the Voronoi, flow, compaction and symbol functions use, and in the conversion to a flat projection, which all cartogram functions use.</li><li><strong>What is not resolved.</strong> After 10 doublings of the pieces (about 100 m apart) the edges keep the points they had. On the sphere the input check then raises <code>ValueError</code> and names the rows. In a flat projection the polygon stays invalid and the input check rejects it.</li></ul>
+<p>One routine, <code>_map/untangle.py</code>, used by the map on the sphere and by the conversion to a flat projection. The flat conversion does not use the map reader, which adds its 25 km points along shortest paths and would change every flat result.</p>
+<ul><li>All edges of the input are tested against all others. A crossing of segments counts if the two edges do not cross or touch in the input, other than at a shared end.</li><li>Both edges get more points on the lines they mean, doubling up to 10 times, until no such crossing is left. Every polygon with an edge gets the same points. Nothing is removed or repaired.</li><li>Input that already overlaps is left as it is: its crossing edges meet in the input.</li><li>The added points are marked in the map and in the state of a flow cartogram, on the sphere and in a flat projection.</li><li>Not resolved: edges of one region that still cross raise <code>ValueError</code> on the sphere (in a flat projection the input check rejects the polygon). Borders of two regions that cross as shortest paths, as borders without shared points do, give a <code>UserWarning</code>; such pairs get no points.</li></ul>
 <h2>Figures</h2>
 <p>Left: the input outlines, with the place of the crossing. Then the cells of the first cartogram, and the two sides around the crossing before and after. One row per weight. The windows after the change are wider, to show the added points.</p>
 <div class="figure">
 <img src="crossing.png" alt="Input, cells, crossing before and after">
 <p class="caption">Input, cells, crossing before and after</p>
 </div>
+<p>Two regions about 20 m apart. On <code>main</code> the straight segment of the blue edge passes above the orange vertex, so the regions overlap; with added points it passes below.</p>
+<div class="figure">
+<img src="two-regions.png" alt="Two regions, input, main and this PR">
+<p class="caption">Two regions, input, main and this PR</p>
+</div>
 <h2>Points and rings</h2>
 <p>The cell table as given, and as read on the sphere:</p>
 <table>
-<tr><th>Table</th><th>Parts</th><th>Rings</th><th>Coordinates given</th><th>Read before</th><th>Read after</th><th>Points added</th></tr>
-<tr><td>By population, all rows</td><td>397</td><td>408</td><td>54,155</td><td>54,031</td><td>54,037</td><td>6</td></tr>
-<tr><td>By population, Chile</td><td>26</td><td>34</td><td>3,258</td><td>3,258</td><td>3,264</td><td>6</td></tr>
-<tr><td>By GDP, all rows</td><td>422</td><td>437</td><td>48,319</td><td>48,105</td><td>48,108</td><td>3</td></tr>
-<tr><td>By GDP, Chile</td><td>43</td><td>50</td><td>2,713</td><td>2,713</td><td>2,716</td><td>3</td></tr>
+<tr><th>Table</th><th>Parts, given → read</th><th>Rings, given → read</th><th>Coordinates given</th><th>Read on <code>main</code></th><th>Read</th><th>Points added</th></tr>
+<tr><td>By population</td><td>397 → 393</td><td>408 → 404</td><td>54,155</td><td>54,031</td><td>54,037</td><td>6</td></tr>
+<tr><td>By GDP</td><td>422 → 420</td><td>437 → 435</td><td>48,319</td><td>48,105</td><td>48,108</td><td>3</td></tr>
 </table>
-<p>Reading joins the polygons that are cut at longitude 180, which gives 393 and 420 parts before and after the change.</p>
-<h2>Runs</h2>
+<p>The changes of parts and rings are those of <code>main</code>, which joins polygons cut at longitude 180.</p>
+<h2>Runs on these tables</h2>
 <table>
 <tr><th>Case</th><th>Before</th><th>After</th></tr>
-<tr><td>Second Voronoi cartogram, table by population</td><td><code>ValueError</code></td><td>mean area error 0.001 %</td></tr>
-<tr><td>Second Voronoi cartogram, table by GDP</td><td><code>ValueError</code></td><td>mean area error 0.003 %</td></tr>
-<tr><td>Flow cartogram of either table</td><td><code>ValueError</code></td><td>converged</td></tr>
-<tr><td>Compaction of either table</td><td><code>ValueError</code></td><td>runs</td></tr>
+<tr><td>Second Voronoi cartogram, by population / GDP</td><td><code>ValueError</code></td><td>mean area error 0.0007 % / 0.0026 %</td></tr>
+<tr><td>Flow cartogram</td><td><code>ValueError</code></td><td>converged</td></tr>
+<tr><td>Compaction</td><td><code>ValueError</code></td><td>runs (about 100 s)</td></tr>
 </table>
+<h2>Other input, compared with <code>main</code></h2>
+<p>World and US states, as given and densified, on the sphere and in several projections: the output is identical, except for US states densified with <code>segmentize</code> in EPSG:5070, where neighbors do not share all points (4 rows, 8 points added, overlaps of segments removed).</p>
+<p>A cell table whose borders do not share points (made with the code from before the fix of shared borders) is changed: on the sphere 2,455 and 4,429 points added and 126 and 117 rows named in the warning; in a flat projection 3,700 to 6,600 points added. By population, Voronoi and flow cartograms of it run. By GDP they raise <code>ValueError</code> for one row whose ring has too few points after reading, as on <code>main</code>.</p>
+<h2>Run time</h2>
+<table>
+<tr><th>Input (vertices)</th><th>Reading on the sphere, <code>main</code> → now</th><th>Flat conversion, <code>main</code> → now</th></tr>
+<tr><td>world (14,500)</td><td>0.12 → 0.12 s</td><td>0.06 to 0.08 → 0.10 to 0.42 s</td></tr>
+<tr><td>world, densified (98,000)</td><td>0.81 → 0.80 s</td><td>0.06 → 0.31 s</td></tr>
+<tr><td>US states, densified (110,000)</td><td>0.44 → 0.51 s</td><td>0.02 → 0.71 s</td></tr>
+<tr><td>cell table, 48,000 to 54,000</td><td>0.13 to 0.19 → 0.16 to 0.26 s</td><td>0.07 to 0.08 → 0.21 to 0.24 s</td></tr>
+<tr><td>cell table without shared borders (54,000)</td><td>0.21 → 1.4 to 1.6 s</td><td>0.07 → 8 to 9 s</td></tr>
+</table>
+<p>Every flat conversion now tests all edges, not only invalid rows.</p>
 <h2>Limits</h2>
-<ul><li>The test is on the segments that are drawn, not on the shortest paths themselves. In the table by GDP the shortest paths of two pairs of edges of the Chile cell still cross, by up to about 150 m, while the drawn segments do not.</li><li>The Chile cell of the table by GDP alone, in a polar azimuthal projection (also what <code>projection=&quot;auto&quot;</code> picks for this one row), stays invalid: there the segments follow the paths closely, and the paths cross.</li><li>A flat projection otherwise reads an edge as a straight line between its projected end points, not as the shortest path. Only the edges that would cross get points on the path.</li></ul>
-<h2>Run time and other results</h2>
-<p>Reading one of these tables on the sphere takes 0.34 to 0.48 s, against 0.22 to 0.30 s on <code>main</code>. Points are added only where edges would cross, so the points read from an input without such edges are the same as before.</p>
+<ul><li>The test is on the segments that are drawn. Segments can be free of crossings while two shortest paths still cross (in the table by GDP, two pairs of edges of the Chile cell, by up to about 150 m).</li><li>Only crossings of edges are found. A ring that lies wholly between a segment and the line it stands for changes sides without a crossing.</li><li>Edges are compared within one table. Frames converted separately (parents and children of a grouped cartogram, landmarks) are not compared with each other.</li><li>A flat projection reads an edge as a straight line of the projection, but the points added where edges would cross are on the shortest path.</li><li>Marks are kept where a result is built from a map with marks: the flow cartogram. The other methods return plain polygons on both surfaces, and no export option leaves added points out.</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
