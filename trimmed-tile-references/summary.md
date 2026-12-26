@@ -4,7 +4,7 @@ description: The tile set keeps in step with the tiles that are removed beyond t
 kind: pr
 pr: 490
 url: https://github.com/bright-fakl/carto-flow/pull/490
-topic: tiles
+topic: symbol
 project: carto-flow
 branch: fix/trimmed-tile-references
 base: main
