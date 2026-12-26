@@ -686,12 +686,12 @@ reply = "merge"
 ref = "pr:496"
 asked = 2026-12-26
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-68 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #496, open, against main. Report page slug: restyle-sizing-pr.
+What it does: from_tilegram and restyle take size, size_scale, size_reference, size_clip and spacing.
+What to check: from_tilegram defaults to spacing=0, creation to 0.05.
+CI: all jobs pass on c26736e.
+On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''
 
 [[approvals]]
