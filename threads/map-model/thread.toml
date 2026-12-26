@@ -469,6 +469,20 @@ Whether a fix where the cells are made is practical has not been tried.
 Recommendation: yes.
 '''
 
+[[pending]]
+id = "D-74"
+on_yes = "Reproduce it and file an issue for 3.0.0."
+on_no = "It stays a stated limit of PR 477."
+question = "File the failure of a second Voronoi cartogram from the cell table of a premorphed world run?"
+reply = "yes-no"
+asked = 2026-12-25
+brief = '''
+The cell table of a world cartogram computed with premorph=True raises ValueError (invalid geometry) when used as
+input: a cell is valid in longitude and latitude and invalid once the input check projects it. Found while testing
+PR 477.
+Recommendation: yes.
+'''
+
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
