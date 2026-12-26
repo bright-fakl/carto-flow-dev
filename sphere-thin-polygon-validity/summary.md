@@ -73,3 +73,8 @@ Reading joins the polygons that are cut at longitude 180, which gives 393 and 42
   one row), stays invalid: there the segments follow the paths closely, and the paths cross.
 - A flat projection otherwise reads an edge as a straight line between its projected end points, not as the shortest
   path. Only the edges that would cross get points on the path.
+
+## Run time and other results
+
+Reading one of these tables on the sphere takes 0.34 to 0.48 s, against 0.22 to 0.30 s on `main`. Points are added only
+where edges would cross, so the points read from an input without such edges are the same as before.
