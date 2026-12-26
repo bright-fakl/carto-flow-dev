@@ -1,0 +1,170 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #480: &quot;Compaction: borders no longer cross, and almost touching boundaries no longer stall&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #480: &quot;Compaction: borders no longer cross, and almost touching boundaries no longer stall&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../compaction-crossing-prevention/index.html">&quot;Compaction: borders no longer pass over small islands&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/480">https://github.com/bright-fakl/carto-flow/pull/480</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/475">#475</a></dd>
+<dt>Branch</dt><dd>fix/compaction-connected-crossing</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-25 23:00</dd>
+<dt>Before</dt><dd>main @ 8c97444</dd>
+<dt>After</dt><dd>fix/compaction-connected-crossing @ d103b9a</dd>
+<dt>Inputs</dt><dd>US states, counties and congressional districts, world countries, plane and sphere</dd>
+</dl>
+<p class="desc">Crossings are tested again after a change of neighbors, after a fix of the stall that the test had caused</p>
+<h2>Cause of the overlap</h2>
+<p>When the borders are divided into equal pieces again after a change of neighbors, borders that share an outline were not tested against each other. New Jersey and Delaware cross at <code>strength=1, coast_weight=0</code>.</p>
+<h2>Cause of the stall</h2>
+<p>Adding the test alone had stalled the descent on the sphere world: mean roundness of the countries 0.64 instead of 0.71 (measured before PR 470 was merged). On the current main the same test no longer happens to produce the geometry that stalls, so the mechanism was traced on the earlier base.</p>
+<ul><li>A vertex is pinned if it is closer to another boundary than 1 % of its edges or of the spacing.</li><li>A vertex with edges of about 1 m, 0.2 m from a coast on a map with a spacing of 40 km, is not pinned. Nothing in the smoothing metric couples it to that coast, so the descent direction moves the two relative to each other by far more than their distance.</li><li>The line search damps only the vertices of the unsafe pairs. The damped step raises the energy, and the search gives up at a step of 1e-4 spacings (4 m), still much longer than the distance.</li></ul>
+<h2>Fix</h2>
+<ol><li>A vertex closer than 1/1000 of the spacing (ten times the smallest step of the line search) to an edge is tied to both ends of the edge in the smoothing metric, with a weight that grows as 1/distance. The direction remains a descent direction and moves the two together. Pinning and the step test are unchanged.</li><li>The crossing test now also runs when the borders are divided again.</li></ol>
+<p>On the earlier base, with both, the mean roundness of the countries is 0.71.</p>
+<h2>Figures</h2>
+<p>New Jersey and Delaware, <code>strength=1, coast_weight=0</code>, zoomed on the point where they meet Pennsylvania. Overlaps are red. The result differs as a whole, so the coasts around the point are placed differently.</p>
+<div class="figure">
+<img src="nj_de_overlap.png" alt="New Jersey and Delaware">
+<p class="caption">New Jersey and Delaware</p>
+</div>
+<p>The stall on a minimal case: three regions with a shared border of 0.001 in a map 200 wide (the example of issue 460). On main the descent stops almost at once; the branch result matches what main gives for longer borders.</p>
+<div class="figure">
+<img src="short_border.png" alt="A very short border">
+<p class="caption">A very short border</p>
+</div>
+<p>US states, <code>strength=1, coast_weight=0</code>:</p>
+<div class="figure">
+<img src="map_states_plane_strong.png" alt="US states">
+<p class="caption">US states</p>
+</div>
+<p>Congressional districts, same parameters:</p>
+<div class="figure">
+<img src="map_districts_plane_strong.png" alt="Congressional districts">
+<p class="caption">Congressional districts</p>
+</div>
+<p>World countries in the plane (identical):</p>
+<div class="figure">
+<img src="map_world_plane.png" alt="World countries">
+<p class="caption">World countries</p>
+</div>
+<h2>Measures</h2>
+<table>
+<tr><th>Map</th><th>Rows changed by more than 0.1 %</th><th>Median change</th><th>Overlapping pairs, main / branch</th><th>Mean roundness, main / branch</th><th>Run time, main / branch</th></tr>
+<tr><td>US states, plane</td><td>49 of 49</td><td>0.35 %</td><td>0 / 0</td><td>0.733 / 0.735</td><td>10 s / 6 s</td></tr>
+<tr><td>US states, plane, strength 1</td><td>49 of 49</td><td>17 %</td><td>3 / 0</td><td>0.837 / 0.833</td><td>8 s / 9 s</td></tr>
+<tr><td>US states, sphere</td><td>17 of 51</td><td>0.05 %</td><td>0 / 0</td><td>0.717 / 0.717</td><td>4 s / 4 s</td></tr>
+<tr><td>US states, sphere, strength 1</td><td>49 of 51</td><td>1.4 %</td><td>0 / 0</td><td>0.833 / 0.833</td><td>6 s / 5 s</td></tr>
+<tr><td>US states after a flow cartogram</td><td>49 of 49</td><td>2.6 %</td><td>4 / 4</td><td>0.596 / 0.606</td><td>8 s / 10 s</td></tr>
+<tr><td>World, plane</td><td>0 of 176</td><td>0</td><td>0 / 0</td><td>0.731 / 0.731</td><td>31 s / 31 s</td></tr>
+<tr><td>World, sphere</td><td>22 of 176</td><td>0</td><td>0 / 0</td><td>0.715 / 0.714</td><td>42 s / 40 s</td></tr>
+<tr><td>Counties of Florida, Michigan, the northeast</td><td>0</td><td>0</td><td>0 / 0</td><td>unchanged</td><td>3 to 4 s</td></tr>
+<tr><td>Counties of Florida, sphere</td><td>0 of 67</td><td>0</td><td>0 / 0</td><td>0.752 / 0.752</td><td>7 s / 7 s</td></tr>
+<tr><td>Counties of Virginia, plane</td><td>92 of 133</td><td>0.13 %</td><td>0 / 0</td><td>0.775 / 0.775</td><td>8 s / 9 s</td></tr>
+<tr><td>Counties of Virginia, sphere</td><td>100 of 133</td><td>0.15 %</td><td>0 / 0</td><td>0.773 / 0.774</td><td>9 s / 9 s</td></tr>
+<tr><td>Districts, plane</td><td>424 of 432</td><td>0.3 %</td><td>0 / 0</td><td>0.718 / 0.719</td><td>41 s / 43 s</td></tr>
+<tr><td>Districts, sphere</td><td>432 of 432</td><td>1.5 %</td><td>0 / 0</td><td>0.726 / 0.723</td><td>69 s / 67 s</td></tr>
+<tr><td>Districts, plane, strength 1</td><td>432 of 432</td><td>21 %</td><td>1 / 3</td><td>0.829 / 0.825</td><td>84 s / 86 s</td></tr>
+</table>
+<p>The states after a flow cartogram overlap in the input. A change of <code>strength</code> by one part in a million moves main by a median of 0.1 to 9 % of a region&#x27;s area (states at strength 1: 4.6 %, districts at strength 1: 9 %), so single runs of the strong cases are not comparable row by row.</p>
+<p>Four runs with <code>strength</code> changed by parts in a million:</p>
+<table>
+<tr><th></th><th>main</th><th>branch</th></tr>
+<tr><td>States, strength 1, overlapping pairs</td><td>3 in every run</td><td>0</td></tr>
+<tr><td>Districts, strength 1, overlapping pairs</td><td>1 to 7</td><td>2 to 3</td></tr>
+<tr><td>Districts, strength 1, overlapping area over map area</td><td>0.8e-6 to 26e-6</td><td>0.55e-6 in every run</td></tr>
+<tr><td>Districts, strength 1, mean roundness</td><td>0.823 to 0.829</td><td>0.810 to 0.825</td></tr>
+</table>
+<p>Area errors are as on main. No run is reported as blocked, and no descent ended on a collapsed step size in 15 surveyed runs.</p>
+<h2>What is not as good, and not solved</h2>
+<ul><li><strong>Districts at strength 1 are slightly less round</strong> (mean over four runs 0.819 instead of 0.827). The crossing test alone did not show this in two runs (0.826 and 0.827); it comes with the ties.</li><li><strong>The remaining overlap of the districts</strong> is a small detached part placed onto a neighbor. No borders cross.</li><li><strong>The very close pairs that are pinned</strong> stay held in place, as before.</li><li><strong>Issue 460</strong> is only partly covered: its example no longer stalls, but a stall still gives no warning.</li></ul>
+<h2>Alternatives that were tried</h2>
+<table>
+<tr><th>Variant</th><th>Outcome</th></tr>
+<tr><td>Ties instead of pinning</td><td>parts that collapse reach contact, and areas are missed by up to 1.3 %</td></tr>
+<tr><td>No pinning and no ties</td><td>the descent is blocked on the minimal cases and the sphere world stalls</td></tr>
+<tr><td>Ties below 1/100 of the spacing instead of 1/1000</td><td>districts at strength 1 less round (0.816)</td></tr>
+<tr><td>Crossing test without ties</td><td>stalls on the earlier base</td></tr>
+</table>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
