@@ -30,7 +30,7 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Reviewer comment: Remove the rule of 466 in PR 476 when it is verified that it is no longer needed.
 - In progress by: agent
 
-## Waiting for you (6)
+## Waiting for you (7)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
@@ -69,7 +69,15 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #479, open. Report page slug: voronoi-elastic-share. What to check: the default strength changes from 0.3 to 1.0 (D-72); rounded bumps where the outline moves far.
 
-**symbol-tiles** (1 open)
+**symbol-tiles** (2 open)
+
+### D-73: File the two tilegram follow-ups of PR 478 (memory failure for tiny spread regions, plot_displacement without outlines)?
+- Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/)
+- Recommendation: not recorded
+- If unanswered: not recorded
+- If yes: Reproduce both with a memory limit and file them as issues for 3.0.0.
+- If no: Note both as limits; no issues.
+- Brief (start; full text on the thread page): From the report of PR 478, not reproduced yet. 0.3 degree regions spread over the earth fall back to the flat layout, which tries to allocate 57 GiB and fails. plot_displacement raises for a tilegram without reference outlines.
 
 ### T-57: Review and merge PR 478: tilegram export on the sphere (311)
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#478](https://github.com/bright-fakl/carto-flow/pull/478)
@@ -90,7 +98,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #479 (ready, CI passing); waiting: D-72, T-58
-- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #478 (ready, CI passing); waiting: T-57
+- [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Waiting for you; open #478 (ready, CI passing); waiting: D-73, T-57
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
 - [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Done

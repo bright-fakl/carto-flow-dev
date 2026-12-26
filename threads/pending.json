@@ -359,9 +359,56 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #479, open. Report page slug: voronoi-elastic-share.\nWhat to check: the default strength changes from 0.3 to 1.0 (D-72); rounded bumps where the outline moves far.\nOn \"merge\": only after D-72 is answered; verify all CI jobs passed on the head commit, squash merge."
   },
   {
+   "id": "D-73",
+   "kind": "question",
+   "rank": 6,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
+    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
+    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
+    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
+    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
+    "404": "https://github.com/bright-fakl/carto-flow/pull/404",
+    "478": "https://github.com/bright-fakl/carto-flow/pull/478"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "File the two tilegram follow-ups of PR 478 (memory failure for tiny spread regions, plot_displacement without outlines)?",
+   "question": "File the two tilegram follow-ups of PR 478 (memory failure for tiny spread regions, plot_displacement without outlines)?",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "",
+   "reply": "",
+   "on_yes": "Reproduce both with a memory limit and file them as issues for 3.0.0.",
+   "on_no": "Note both as limits; no issues.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-25",
+   "link": {},
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "From the report of PR 478, not reproduced yet. 0.3 degree regions spread over the earth fall back to the flat layout,\nwhich tries to allocate 57 GiB and fails. plot_displacement raises for a tilegram without reference outlines.\nRecommendation: yes."
+  },
+  {
    "id": "T-57",
    "kind": "task",
-   "rank": 6,
+   "rank": 7,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -1106,6 +1153,7 @@
    ],
    "component": "symbol-tiles",
    "open": [
+    "D-73",
     "T-57"
    ],
    "stale": false

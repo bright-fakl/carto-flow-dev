@@ -284,6 +284,19 @@ Repositories: code bright-fakl/carto-flow.
 Vertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it.
 '''
 
+[[pending]]
+id = "D-73"
+on_yes = "Reproduce both with a memory limit and file them as issues for 3.0.0."
+on_no = "Note both as limits; no issues."
+question = "File the two tilegram follow-ups of PR 478 (memory failure for tiny spread regions, plot_displacement without outlines)?"
+reply = "yes-no"
+asked = 2026-12-25
+brief = '''
+From the report of PR 478, not reproduced yet. 0.3 degree regions spread over the earth fall back to the flat layout,
+which tries to allocate 57 GiB and fails. plot_displacement raises for a tilegram without reference outlines.
+Recommendation: yes.
+'''
+
 [cold]
 done = [
   "Issue 311 (sphere mode for the tile layouts), step by step: PR 370 (one tile per region on an icosahedral hexagon grid) and PR 379 (tile_count, group_by, compactness) are merged.",
