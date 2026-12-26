@@ -34,6 +34,8 @@ result.
 - Both edges get more points on the lines they mean, doubling up to 10 times, until no such crossing is left. Every
   polygon with an edge gets the same points. Nothing is removed or repaired.
 - Input that already overlaps is left as it is: its crossing edges meet in the input.
+- Points that differ only by rounding (within 1e-9 degree) count as one point, and two edges with the same ends as one
+  line. No number of added points separates them. Later rounds test only segments near a changed edge.
 - The added points are marked in the map and in the state of a flow cartogram, on the sphere and in a flat projection.
 - Not resolved: edges of one region that still cross raise `ValueError` on the sphere (in a flat projection the input
   check rejects the polygon). Borders of two regions that cross as shortest paths, as borders without shared points do,
@@ -73,26 +75,37 @@ The changes of parts and rings are those of `main`, which joins polygons cut at 
 
 ## Other input, compared with `main`
 
-World and US states, as given and densified, on the sphere and in several projections: the output is identical, except
-for US states densified with `segmentize` in EPSG:5070, where neighbors do not share all points (4 rows, 8 points added,
-overlaps of segments removed).
+World and US states, as given and densified, on the sphere and in several projections: the output is identical. The cell
+tables, with and without shared borders, differ in one row (the thin part near the pole). A table made before the fix of
+shared borders has 6 and 3 points added. With GDP weights its cartograms raise for one row whose ring has too few
+points after reading, as on `main`.
 
-A cell table whose borders do not share points (made with the code from before the fix of shared borders) is changed: on
-the sphere 2,455 and 4,429 points added and 126 and 117 rows named in the warning; in a flat projection 3,700 to 6,600
-points added. By population, Voronoi and flow cartograms of it run. By GDP they raise `ValueError` for one row whose
-ring has too few points after reading, as on `main`.
+The first version of this routine added 2,500 to 6,600 points to that table and 8 to densified US states. Those edges
+differed only by rounding.
 
 ## Run time
 
-| Input (vertices) | Reading on the sphere, `main` → now | Flat conversion, `main` → now |
+| Input (vertices) | Reading on the sphere, `main` → first version → now | Flat conversion, `main` → first version → now |
 |---|---|---|
-| world (14,500) | 0.12 → 0.12 s | 0.06 to 0.08 → 0.10 to 0.42 s |
-| world, densified (98,000) | 0.81 → 0.80 s | 0.06 → 0.31 s |
-| US states, densified (110,000) | 0.44 → 0.51 s | 0.02 → 0.71 s |
-| cell table, 48,000 to 54,000 | 0.13 to 0.19 → 0.16 to 0.26 s | 0.07 to 0.08 → 0.21 to 0.24 s |
-| cell table without shared borders (54,000) | 0.21 → 1.4 to 1.6 s | 0.07 → 8 to 9 s |
+| world (14,500) | 0.12 → 0.12 → 0.15 s | 0.06 to 0.08 → 0.10 to 0.42 → 0.09 to 0.15 s |
+| world, densified (98,000) | 0.81 → 0.80 → 0.89 s | 0.06 → 0.31 → 0.13 s |
+| US states, densified (110,000) | 0.44 → 0.51 → 0.54 s | 0.02 → 0.71 → 0.25 s |
+| cell tables (54,000) | 0.13 to 0.19 → 0.16 to 0.26 → 0.26 to 0.30 s | 0.07 to 0.08 → 0.21 to 0.24 → 0.24 to 0.37 s |
+| cell tables without shared borders (54,000) | 0.21 → 1.4 to 1.6 → 0.35 to 0.54 s | 0.07 → 8 to 9 → 0.26 to 0.44 s |
 
-Every flat conversion now tests all edges, not only invalid rows.
+Times are single runs and vary by about 0.1 s. The profiled time in the crossing test of the flat conversion of the
+table without shared borders went from about 8.6 s to 0.01 s.
+
+## Two further checks
+
+- **Rings between a segment and its line.** For every edge of the world, the US states and the cell tables, on the
+  sphere and in two or three projections: no ring lies wholly between the segment and the shortest path. One or two
+  single vertices do, in the thin part near the pole.
+- **Conversion back to the input projection.** Round trips through two projections and flat Voronoi, flow and compaction
+  results added no crossings. A flow cartogram of the world on the sphere exports 30 crossings and 1 invalid row in
+  longitude and latitude, the same as `main`: an exported edge is a straight line, a computed edge the shortest path.
+  `line_tolerance=1000` does not change this. A flat flow cartogram of the whole world fails to export, with vertices
+  outside the projection.
 
 ## Limits
 
