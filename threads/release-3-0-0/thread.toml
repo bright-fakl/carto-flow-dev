@@ -9,6 +9,11 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 494
+parent = "issue:439"
+note = "correct the sentence on projected computations"
+
+[[items]]
 pr = 491
 parent = "issue:460"
 note = "stalled compaction is reported"
@@ -804,3 +809,19 @@ state = "done"
 acted = "2026-12-26T05:58:38Z"
 acted_by = "agent"
 acted_what = "PR 491 squash merged as aab11ea; worktree removed."
+
+[[pending]]
+id = "T-66"
+task = "Review and merge PR 494: docs, how a projected computation reads long edges"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:494"
+asked = 2026-12-26
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-66 merge": TODO (merge method, what follows, what not to touch)
+'''
