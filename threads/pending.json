@@ -477,59 +477,6 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
    "brief": "From the report of PR 478, not reproduced yet. 0.3 degree regions spread over the earth fall back to the flat layout,\nwhich tries to allocate 57 GiB and fails. plot_displacement raises for a tilegram without reference outlines.\nRecommendation: yes."
-  },
-  {
-   "id": "T-57",
-   "kind": "task",
-   "rank": 8,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
-    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
-    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
-    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
-    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
-    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
-    "404": "https://github.com/bright-fakl/carto-flow/pull/404",
-    "478": "https://github.com/bright-fakl/carto-flow/pull/478"
-   },
-   "pr": "pr:478",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review and merge PR 478: tilegram export on the sphere (311)",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-26",
-   "link": {
-    "ref": "pr:478",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/478",
-    "label": "#478",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #478, open. Report page slug: sphere-tilegram-pr.\nWhat to check: default results change (TileLayout with projection=\"auto\" computes whole-earth data on the sphere);\nthe fallback to Equal Earth for data needing more than 6000 tiles.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge. Ask before closing issue 311."
   }
  ],
  "approved": [],
@@ -646,6 +593,7 @@
   "T-53",
   "T-54",
   "T-55",
+  "T-57",
   "T-6",
   "T-7",
   "T-8",
@@ -680,6 +628,7 @@
   "T-39": "PR 454 merged",
   "T-46": "PR 462 merged",
   "T-44": "PR 459 merged",
+  "T-57": "PR 478 merged",
   "T-9": "PR 396 merged",
   "T-10": "PR 397 merged",
   "T-11": "PR 398 merged",
@@ -721,7 +670,7 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "component": "symbol-tiles",
    "state": "in-progress",
-   "pr": 478,
+   "pr": null,
    "claim": {
     "state": "in-progress",
     "by": "reviewer",
@@ -925,7 +874,7 @@
    "pr": null,
    "claim": null,
    "deferred_until": "",
-   "age_days": 1
+   "age_days": 2
   },
   {
    "number": 439,
@@ -1054,6 +1003,40 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 1
+  },
+  {
+   "number": 481,
+   "title": "TileLayout runs out of memory for tiny regions spread over the earth",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-26",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/481",
+   "thread": "",
+   "thread_url": "",
+   "component": "other",
+   "state": "untracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
+   "number": 482,
+   "title": "plot_displacement raises for a sphere tilegram without reference outlines",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-26",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/482",
+   "thread": "",
+   "thread_url": "",
+   "component": "other",
+   "state": "untracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
   }
  ],
  "threads": [
@@ -1170,8 +1153,7 @@
    ],
    "component": "symbol-tiles",
    "open": [
-    "D-73",
-    "T-57"
+    "D-73"
    ],
    "stale": false
   },
