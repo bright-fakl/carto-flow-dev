@@ -9,6 +9,11 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 487
+parent = "issue:439"
+note = "document long edges on the sphere"
+
+[[items]]
 pr = 479
 parent = "issue:438"
 
@@ -767,3 +772,19 @@ state = "approved"
 acted = "2026-12-26T04:10:53Z"
 acted_by = "agent"
 acted_what = "PR 479 squash merged as 3dedc0b; worktree removed."
+
+[[pending]]
+id = "T-61"
+task = "Review and merge PR 487: document long edges on the sphere"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:487"
+asked = 2026-12-26
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-61 merge": TODO (merge method, what follows, what not to touch)
+'''
