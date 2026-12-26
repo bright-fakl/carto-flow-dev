@@ -475,13 +475,14 @@ Whether a fix where the cells are made is practical has not been tried.
 Recommendation: yes.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-26
 id = "D-74"
-on_yes = "Reproduce it and file an issue for 3.0.0."
-on_no = "It stays a stated limit of PR 477."
+status = "decided"
+by = "reviewer"
+text = "Reproduce it and file an issue for 3.0.0."
+reason = "approved in chat; an agent also fixes it"
 question = "File the failure of a second Voronoi cartogram from the cell table of a premorphed world run?"
-reply = "yes-no"
-asked = 2026-12-25
 brief = '''
 The cell table of a world cartogram computed with premorph=True raises ValueError (invalid geometry) when used as
 input: a cell is valid in longitude and latitude and invalid once the input check projects it. Found while testing
@@ -1090,4 +1091,14 @@ by = "reviewer"
 title = "Accept PR 477, which closes rounding gaps when cells are read, not where they are made?"
 action = "Hold PR 477; an agent makes neighboring cells share their border points where they are computed."
 comment = "fix at the source; PR 477 held"
+state = "approved"
+
+[[approvals]]
+id = "D-74"
+approved = "2026-12-26T03:47:24Z"
+verdict = "yes"
+by = "reviewer"
+title = "File the failure of a second Voronoi cartogram from the cell table of a premorphed world run?"
+action = "Reproduce it and file an issue for 3.0.0."
+comment = "approved in chat; an agent also fixes it"
 state = "approved"
