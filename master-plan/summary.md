@@ -189,7 +189,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#474](https://github.com/bright-fakl/carto-flow/issues/474) bug: Voronoi on the sphere, two equal tiny regions on an island miss their areas | 3.0.0; done, PR [476](https://github.com/bright-fakl/carto-flow/pull/476) merged |
 | [#481](https://github.com/bright-fakl/carto-flow/issues/481) bug: `TileLayout` runs out of memory for tiny regions spread over the earth | 3.0.0 (decided 2026-12-25) |
 | [#482](https://github.com/bright-fakl/carto-flow/issues/482) bug: `plot_displacement` raises for a sphere tilegram without reference outlines | 3.0.0 (decided 2026-12-25) |
-| [#475](https://github.com/bright-fakl/carto-flow/issues/475) bug: compaction, connected borders can cross and leave regions overlapping | 3.0.0 (decided 2026-12-25); PR 471 merged, PR [480](https://github.com/bright-fakl/carto-flow/pull/480) open for review |
+| [#475](https://github.com/bright-fakl/carto-flow/issues/475) bug: compaction, connected borders can cross and leave regions overlapping | 3.0.0 (decided 2026-12-25); PR 471 merged, PR [480](https://github.com/bright-fakl/carto-flow/pull/480) merged; done |
 | [#431](https://github.com/bright-fakl/carto-flow/issues/431) animations draw landmarks and displacement coordinates | fixed by PR 448 |
 | [#430](https://github.com/bright-fakl/carto-flow/issues/430) insets for far-away regions | not assigned to 3.0.0 |
 | [#426](https://github.com/bright-fakl/carto-flow/issues/426) bug: tiny sphere output part read as the whole globe | 3.0.0, fixed by PR 428 (map model step 1, merged 2026-12-24) |
