@@ -807,21 +807,6 @@ acted = "2026-12-25T02:56:08Z"
 acted_by = "agent"
 acted_what = "PR 456 merged"
 
-[[pending]]
-id = "T-53"
-task = "Review and merge PR 471: compaction no longer covers islands (replaces 467)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:471"
-asked = 2026-12-25
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #471, open.
-What it does: every replacement of a border must leave unconnected outlines on the side they were on.
-What to check: connected borders can still cross (New Jersey and Delaware at strength 1, larger overlap than on main).
-On "merge": verify all CI jobs passed on the head commit, squash merge, then close #467.
-'''
-
 [[approvals]]
 id = "T-45"
 approved = "2026-12-25T07:34:37Z"
@@ -964,3 +949,13 @@ action = "Add issue 475 to 3.0.0 in the master plan and fix it: make the descent
 state = "in-progress"
 started = "2026-12-26T00:19:20Z"
 started_by = "agent"
+
+[[approvals]]
+id = "T-53"
+approved = "2026-12-26T00:21:12Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 471: compaction no longer covers islands (replaces 467)"
+action = "Review and merge PR 471: compaction no longer covers islands (replaces 467)"
+pr = "pr:471"
+state = "approved"
