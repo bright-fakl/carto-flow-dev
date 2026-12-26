@@ -9,6 +9,10 @@ tasks_as_of = 2026-12-22
 reports = ["pyfftw-to-scipy"]
 
 [[items]]
+pr = 479
+parent = "issue:438"
+
+[[items]]
 pr = 462
 parent = "issue:453"
 note = "faster CI"
@@ -720,3 +724,19 @@ comment = "Option B looks good, but it needs to be optimized; run time appears t
 state = "in-progress"
 started = "2026-12-26T00:18:54Z"
 started_by = "agent"
+
+[[pending]]
+id = "T-58"
+task = "Review and merge PR 479: elastic boundary, strength as share of mismatch removed (438)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:479"
+asked = 2026-12-26
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-58 merge": TODO (merge method, what follows, what not to touch)
+'''
