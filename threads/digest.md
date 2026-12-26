@@ -30,11 +30,27 @@ The reviewer answered these; the action is not done yet. Act on the recorded tex
 - Missing: in progress, not yet recorded as done
 - In progress by: agent
 
-## Waiting for you (2)
+## Waiting for you (4)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (2 open)
+**flow** (4 open)
+
+### D-70: Should PR 476 also remove the solver rule that PR 466 added, which it makes unnecessary?
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
+- Recommendation: not recorded
+- If unanswered: not recorded
+- If yes: In PR 476, remove the rule of PR 466 that does not count iterations for unbalanced groups, then report it for review.
+- If no: PR 476 stays as it is, and the rule of PR 466 stays.
+- Brief (start; full text on the thread page): Without the rule, main fails the tiny-island tests of 466 (world: 2410 % mean error). With PR 476 and without the rule, the Voronoi sphere and map tests pass and the second world run ends at 0.0029 % mean, 0.24 % largest, the same
+
+### D-71: Accept PR 477, which closes rounding gaps when cells are read, not where they are made?
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
+- Recommendation: not recorded
+- If unanswered: not recorded
+- If yes: PR 477 goes ahead; add a note to the code audit (issue 389) that the cells of a result do not form an exact coverage.
+- If no: Hold PR 477; an agent makes neighboring cells share their border points where they are computed.
+- Brief (start; full text on the thread page): PR 477 takes the union of the regions at 1e-9 degrees, the precision already used for the pieces of a cell. It covers any rounding gap, but a result's cells still do not share exact points and still warn about edges that do not match.
 
 ### T-55: Review and merge PR 476: tiny island regions reach their areas (474)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#476](https://github.com/bright-fakl/carto-flow/pull/476)
@@ -56,7 +72,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #477 (ready, CI passing), #476 (ready, CI passing); waiting: T-55, T-56
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #477 (ready, CI passing), #476 (ready, CI passing); waiting: D-70, D-71, T-55, T-56
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Open

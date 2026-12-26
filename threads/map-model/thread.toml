@@ -440,6 +440,34 @@ The fix needs a change to the descent; its effort is not estimated.
 Recommendation: yes, a result with overlapping regions is a correctness fault.
 '''
 
+[[pending]]
+id = "D-70"
+on_yes = "In PR 476, remove the rule of PR 466 that does not count iterations for unbalanced groups, then report it for review."
+on_no = "PR 476 stays as it is, and the rule of PR 466 stays."
+question = "Should PR 476 also remove the solver rule that PR 466 added, which it makes unnecessary?"
+reply = "yes-no"
+asked = 2026-12-25
+brief = '''
+Without the rule, main fails the tiny-island tests of 466 (world: 2410 % mean error). With PR 476 and without the
+rule, the Voronoi sphere and map tests pass and the second world run ends at 0.0029 % mean, 0.24 % largest, the same
+as with the rule. The rule worked around the derivative that 476 corrects.
+Recommendation: yes.
+'''
+
+[[pending]]
+id = "D-71"
+on_yes = "PR 477 goes ahead; add a note to the code audit (issue 389) that the cells of a result do not form an exact coverage."
+on_no = "Hold PR 477; an agent makes neighboring cells share their border points where they are computed."
+question = "Accept PR 477, which closes rounding gaps when cells are read, not where they are made?"
+reply = "yes-no"
+asked = 2026-12-25
+brief = '''
+PR 477 takes the union of the regions at 1e-9 degrees, the precision already used for the pieces of a cell. It covers
+any rounding gap, but a result's cells still do not share exact points and still warn about edges that do not match.
+Whether a fix where the cells are made is practical has not been tried.
+Recommendation: yes.
+'''
+
 [cold]
 done = [
   "Studies: sphere-map-model-grid (the design to implement), sphere-clean-slate-design (model and gridless prototype).",
