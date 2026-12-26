@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR bright-fakl/isotile#16: &quot;isotile: bounded temporary memory in cover and fill_region&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR bright-fakl/isotile#16: &quot;isotile: bounded temporary memory in cover and fill_region&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>isotile</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/isotile/pull/16">https://github.com/bright-fakl/isotile/pull/16</a></dd>
+<dt>Branch</dt><dd>fix/cover-memory</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-26 01:00</dd>
+<dt>Before</dt><dd>bright-fakl/isotile main at ecd430f</dd>
+<dt>After</dt><dd>fix/cover-memory @ d549a38 (5,101 passed, 206 skipped locally)</dd>
+<dt>Inputs</dt><dd>fill_region on a 1000 x 500 rectangle (hexagon, hexagon rotated by 37 degrees, square, IH7, puzzle_piece), peak RSS growth and time of single runs; old and new code compared on all 81 types</dd>
+</dl>
+<p class="desc">fill_region for about 122,000 tiles used 0.5 to 1.1 GB of temporary memory for a 9 MB result, because the straight-outline branch of cover clipped all candidate tiles at once and the clipping multiplied the point count per tile by 16. The tiles are now tested in chunks, only tiles on the region boundary are clipped, and the point arrays stay compact; the RSS growth is 17 to 50 MiB, the calls are 1.2 to 11 times faster, and the returned tiles are bit-identical.</p>
+<p><code>fill_region</code> for about 122,000 square or IH7 tiles used 0.7 to 1.1 GB of temporary memory for a 9 MB result.</p>
+<h2>Cause</h2>
+<ul><li>With straight outlines, <code>cover</code> passed all candidate tiles to <code>_overlap_area</code> at once, including the tiles inside the rectangle (only the curved branch skipped those).</li><li><code>_overlap_area</code> kept a rectangular array by writing two points per edge at each of the four sides, so the point count per tile grew 16 times (6 to 96 for a hexagon), mostly repeats.</li><li>All tiles of the cell range that bounds the rectangle were built, with their vertices, before any was selected.</li></ul>
+<h2>Fix</h2>
+<ul><li>The tiles of the cell range are built and tested in chunks of at most 200,000 outline points; only the selected ones are kept.</li><li>One code path for straight and curved outlines: tiles inside the rectangle are kept, tiles whose bounding box misses it are dropped, the rest are clipped.</li><li>Clipping skips zero-length edges and packs the points to the width of the longest polygon after each side.</li></ul>
+<p>The returned tiles (cells, aspects, transforms, order) are bit-identical to before in 7,992 comparisons of old and new code (1.13 million tiles): all 81 types, random parameters and edge curves, rotations, both outline options, thin regions, origins up to 1e10, several chunk sizes, and rectangles whose sides lie on tile borders.</p>
+<h2>Memory and time</h2>
+<p><code>fill_region</code> on a 1000 x 500 rectangle; growth of the process peak RSS during the call, single runs on one machine:</p>
+<table>
+<tr><th>Case</th><th>Tiles</th><th>RSS growth before</th><th>after</th><th>Time before</th><th>after</th></tr>
+<tr><td>hexagon</td><td>84,091</td><td>831 MiB</td><td>17 MiB</td><td>1.32 s</td><td>0.29 s</td></tr>
+<tr><td>hexagon, rotated</td><td>84,021</td><td>818 MiB</td><td>17 MiB</td><td>1.63 s</td><td>0.19 s</td></tr>
+<tr><td>square</td><td>122,512</td><td>723 MiB</td><td>21 MiB</td><td>1.09 s</td><td>0.10 s</td></tr>
+<tr><td>IH7</td><td>122,227</td><td>1063 MiB</td><td>21 MiB</td><td>1.97 s</td><td>0.25 s</td></tr>
+<tr><td>puzzle_piece (curved)</td><td>122,512</td><td>539 MiB</td><td>50 MiB</td><td>2.67 s</td><td>2.19 s</td></tr>
+<tr><td>hexagon, larger tiles</td><td>10,203</td><td>104 MiB</td><td>10 MiB</td><td>0.15 s</td><td>0.03 s</td></tr>
+</table>
+<p>Small calls are not slower (20 to 500 tiles: 0.9 to 7 ms before and 0.9 to 2 ms after for hexagons, 19 to 78 ms before and 6 to 30 ms after for <code>puzzle_piece</code>).</p>
+<p>The memory beyond the chunk size is that of the result, which is held twice while the chunks are joined.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
