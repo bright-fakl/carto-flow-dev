@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #488: &quot;Tile layout: memory of large lattices, plots without reference outlines&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #488: &quot;Tile layout: memory of large lattices, plots without reference outlines&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/488">https://github.com/bright-fakl/carto-flow/pull/488</a></dd>
+<dt>Branch</dt><dd>fix/tile-memory-and-displacement-outlines</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-25</dd>
+<dt>Before</dt><dd>tiny regions spread over the earth run out of memory</dd>
+<dt>After</dt><dd>ValueError before the lattice is built, with the tile_scale that fits</dd>
+<dt>Inputs</dt><dd>18 boxes of 0.3 degrees spread over the earth; unit squares on grids, projected</dd>
+</dl>
+<p class="desc">Memory no longer grows with the square of the lattice size; too large lattices raise early</p>
+<h2>Cause</h2>
+<ul><li>With one tile per region, the annealing held a table of all pairs of lattice tiles. Its size grows with the square of the lattice, for any input.</li><li>The lattice covers the whole map. Tiny regions spread over the earth need about 400,000 tiles, at about 9 KB each.</li><li>The limit of 200,000 tiles applied only to a <code>tile_scale</code> below 1.</li><li><code>plot_displacement</code>, <code>plot_adjacency(use_original_positions=True)</code> and <code>plot_comparison</code> did not handle a cartogram without outlines of the regions.</li></ul>
+<h2>Fix</h2>
+<ul><li>The annealing looks up the neighbor list of a tile.</li><li>The limit applies to every <code>tile_scale</code>; the message names the value that fits. A lattice restricted to the surroundings of the regions would avoid the limit and is not part of this change.</li><li>A warning reports matrices above 2 GB with one tile per region, as with <code>tile_count</code>.</li><li>The three plots raise a <code>ValueError</code> that names the missing reference outlines. Regions without an outline are left out when only some have one.</li></ul>
+<p>No layout result changes: six maps (states, Europe, world, sphere) give the same tiles before and after. No figures for that reason.</p>
+<h2>Measures</h2>
+<p>Peak memory of the process, about 0.33 GB before the layout starts, address space capped at 6 GB.</p>
+<table>
+<tr><th>Lattice tiles, regions</th><th>Before</th><th>After</th></tr>
+<tr><td>12,000, 18</td><td>0.50 GB</td><td>0.45 GB</td></tr>
+<tr><td>25,000, 18</td><td>0.98 GB</td><td>0.57 GB</td></tr>
+<tr><td>46,000, 400</td><td>2.74 GB</td><td>1.39 GB</td></tr>
+<tr><td>98,000, 18</td><td>fails (4.6 GB table)</td><td>1.19 GB</td></tr>
+<tr><td>18 spread boxes</td><td><code>MemoryError</code> at 4.75 GB</td><td><code>ValueError</code> at 0.29 GB</td></tr>
+<tr><td>18 spread boxes, <code>tile_scale=2.1</code></td><td>-</td><td>2.7 GB, 30 s</td></tr>
+</table>
+<table>
+<tr><th>Plot, tilegram without reference outlines</th><th>Before</th><th>After</th></tr>
+<tr><td><code>plot_displacement</code>, sphere</td><td>unrelated <code>ValueError</code></td><td><code>ValueError</code> naming the outlines</td></tr>
+<tr><td><code>plot_displacement</code>, plane</td><td>empty plot</td><td>the same</td></tr>
+<tr><td><code>plot_adjacency(use_original_positions=True)</code></td><td><code>OverflowError</code>, <code>ValueError</code>, <code>AttributeError</code></td><td>the same</td></tr>
+<tr><td><code>plot_comparison</code></td><td>error on the sphere, empty panel in the plane</td><td>the same</td></tr>
+</table>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
