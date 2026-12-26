@@ -140,7 +140,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-67 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #493, open, against main. Report page slug: loaded-lattice-trim.\nWhat it does: a loaded lattice holds only the tiles inside the map outline, so plot_tiling works in longitude and latitude.\nWhat to check: tile counts of loaded world maps drop; they can still differ from the computed map.\nCI: all jobs pass on db3c655.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
   }
  ],
  "approved": [],

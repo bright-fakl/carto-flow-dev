@@ -652,10 +652,10 @@ reply = "merge"
 ref = "pr:493"
 asked = 2026-12-26
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-67 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #493, open, against main. Report page slug: loaded-lattice-trim.
+What it does: a loaded lattice holds only the tiles inside the map outline, so plot_tiling works in longitude and latitude.
+What to check: tile counts of loaded world maps drop; they can still differ from the computed map.
+CI: all jobs pass on db3c655.
+On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''

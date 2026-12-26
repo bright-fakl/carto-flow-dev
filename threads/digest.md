@@ -29,7 +29,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-67: Review and merge PR 493: loaded tilegrams leave out tiles beyond the map outline
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#493](https://github.com/bright-fakl/carto-flow/pull/493)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #493, open, against main. Report page slug: loaded-lattice-trim. What it does: a loaded lattice holds only the tiles inside the map outline, so plot_tiling works in longitude and latitude.
 
 ## Reports that may need closing (2)
 
