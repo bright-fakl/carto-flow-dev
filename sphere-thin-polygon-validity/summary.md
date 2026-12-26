@@ -40,7 +40,7 @@ around the crossing before and after. One row per weight.
 | Second Voronoi cartogram, table by population | `ValueError` | mean area error 0.001 % |
 | Second Voronoi cartogram, table by GDP | `ValueError` | mean area error 0.003 % |
 | Flow cartogram of either table | `ValueError` | converged |
-| Compaction of either table | not measured | runs |
+| Compaction of either table | `ValueError` | runs |
 
 The repaired cell differs from the one read before by at most 2e-10 of its area. All parts are kept. Other rows are read
 as before.
