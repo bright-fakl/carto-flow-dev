@@ -13,11 +13,11 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 79 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Waiting for you (9)
+## Waiting for you (8)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (5 open)
+**flow** (4 open)
 
 ### D-71: Accept PR 477, which closes rounding gaps when cells are read, not where they are made?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
@@ -34,11 +34,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If yes: Reproduce it and file an issue for 3.0.0.
 - If no: It stays a stated limit of PR 477.
 - Brief (start; full text on the thread page): The cell table of a world cartogram computed with premorph=True raises ValueError (invalid geometry) when used as input: a cell is valid in longitude and latitude and invalid once the input check projects it. Found while testing
-
-### T-55: Review and merge PR 476: tiny island regions reach their areas (474)
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#476](https://github.com/bright-fakl/carto-flow/pull/476)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #476, open. Report page slug: sphere-voronoi-island-borders. What to check: other sphere results change: single small cells by up to 26 %; the US equal-weights run ends at 0.10 % mean error instead of 0.004 %.
 
 ### T-56: Review and merge PR 477: second Voronoi of a cell table (469)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#477](https://github.com/bright-fakl/carto-flow/pull/477)
@@ -90,7 +85,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #480 (ready, CI passing), #477 (ready, CI passing), #476 (ready, CI passing); waiting: D-71, D-74, T-55, T-56, T-59
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #480 (ready, CI passing), #477 (ready, CI passing); waiting: D-71, D-74, T-56, T-59
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #479 (ready, CI passing); waiting: D-72, T-58

@@ -1023,20 +1023,6 @@ acted_by = "agent"
 acted_what = "PR 471 squash merged as 8c97444; PR 467 closed; issue 468 closed."
 
 [[pending]]
-id = "T-55"
-task = "Review and merge PR 476: tiny island regions reach their areas (474)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:476"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #476, open. Report page slug: sphere-voronoi-island-borders.
-What to check: other sphere results change: single small cells by up to 26 %; the US equal-weights run ends at 0.10 % mean error instead of 0.004 %.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
-
-[[pending]]
 id = "T-56"
 task = "Review and merge PR 477: second Voronoi of a cell table (469)"
 expect = "Review, then press merge."
@@ -1080,3 +1066,14 @@ started_by = "agent"
 acted = "2026-12-26T02:10:24Z"
 acted_by = "agent"
 acted_what = "Rule kept: it is still needed with stall_iterations of 5 or less; PR 476 unchanged."
+
+[[approvals]]
+id = "T-55"
+approved = "2026-12-26T03:42:55Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 476: tiny island regions reach their areas (474)"
+action = "Review and merge PR 476: tiny island regions reach their areas (474)"
+comment = "approved in chat"
+pr = "pr:476"
+state = "approved"
