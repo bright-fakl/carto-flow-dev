@@ -805,22 +805,6 @@ What to check: connected borders can still cross (New Jersey and Delaware at str
 On "merge": verify all CI jobs passed on the head commit, squash merge, then close #467.
 '''
 
-[[pending]]
-id = "T-54"
-task = "Review and merge PR 473: public join_borders"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:473"
-asked = 2026-12-25
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #473, open. Report page slug: join-borders.
-What it does: geo_utils.join_borders(geometries, tolerance) for flat maps and the globe.
-What to check: it changes only places where two rows differ (the internal joining also merges within one region);
-a tolerance that is too large can open holes or make regions overlap.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
-
 [[approvals]]
 id = "T-45"
 approved = "2026-12-25T07:34:37Z"
@@ -935,4 +919,14 @@ verdict = "yes"
 by = "reviewer"
 title = "Accept PR 471 with crossings between connected borders left for a separate issue?"
 action = "Open an issue for crossings between connected borders; PR 471 goes ahead as it is."
+state = "approved"
+
+[[approvals]]
+id = "T-54"
+approved = "2026-12-26T00:09:51Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 473: public join_borders"
+action = "Review and merge PR 473: public join_borders"
+pr = "pr:473"
 state = "approved"
