@@ -79,64 +79,6 @@
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
    "brief": "Sent back 2026-12-26: replace the repair with points along shortest paths where edges would cross. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity.\nWhat it does: a polygon valid in longitude and latitude that crosses itself only in the computing plane is repaired where it is read.\nWhat to check: the repaired cell changes by at most 2e-10 of its area; a second Voronoi run also needs PR 477.\nCI: all jobs pass on 83561ea.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
-  },
-  {
-   "id": "T-62",
-   "kind": "task",
-   "rank": 2,
-   "component": "symbol-tiles",
-   "components": [
-    "symbol-tiles",
-    "sphere"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
-    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
-    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
-    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
-    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
-    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
-    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
-    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
-    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
-    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
-    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
-    "404": "https://github.com/bright-fakl/carto-flow/pull/404",
-    "478": "https://github.com/bright-fakl/carto-flow/pull/478",
-    "481": "https://github.com/bright-fakl/carto-flow/issues/481",
-    "482": "https://github.com/bright-fakl/carto-flow/issues/482",
-    "485": "https://github.com/bright-fakl/carto-flow/issues/485",
-    "488": "https://github.com/bright-fakl/carto-flow/pull/488",
-    "489": "https://github.com/bright-fakl/carto-flow/issues/489"
-   },
-   "pr": "pr:488",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "sphere-tiles",
-   "thread_title": "Tile layout on the sphere",
-   "title": "Review and merge PR 488: tile layout memory and plots without outlines (481, 482)",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-26",
-   "link": {
-    "ref": "pr:488",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/488",
-    "label": "#488",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #488, open, branch fix/tile-memory-and-displacement-outlines to main. Report page slug: tile-lattice-memory.\nWhat it does: looks up tile neighbors instead of a table of all pairs; more than 200,000 lattice tiles raises ValueError; plots without reference outlines raise a clear error.\nWhat to check: the input of issue 481 now raises instead of running; many regions on a lattice under the limit can still need several GB (warns).\nCI: all jobs pass on 64cd64d.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
   }
  ],
  "approved": [],
@@ -263,6 +205,7 @@
   "T-59",
   "T-6",
   "T-61",
+  "T-62",
   "T-7",
   "T-8",
   "T-9"
@@ -299,6 +242,7 @@
   "T-44": "PR 459 merged",
   "T-58": "PR 479 merged",
   "T-61": "PR 487 merged",
+  "T-62": "PR 488 merged",
   "T-9": "PR 396 merged",
   "T-10": "PR 397 merged",
   "T-11": "PR 398 merged",
@@ -346,40 +290,6 @@
    "age_days": 9
   },
   {
-   "number": 481,
-   "title": "TileLayout runs out of memory for tiny regions spread over the earth",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-26",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/481",
-   "thread": "sphere-tiles",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "component": "symbol-tiles",
-   "state": "has-pr",
-   "pr": 488,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 482,
-   "title": "plot_displacement raises for a sphere tilegram without reference outlines",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-26",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/482",
-   "thread": "sphere-tiles",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "component": "symbol-tiles",
-   "state": "has-pr",
-   "pr": 488,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
    "number": 486,
    "title": "A table valid in longitude and latitude is rejected as self-intersecting with projection=\"sphere\"",
    "labels": [
@@ -392,6 +302,23 @@
    "component": "flow",
    "state": "has-pr",
    "pr": 483,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
+   "number": 489,
+   "title": "to_tilegram writes wrong tile references when the lattice of a flat tile layout was trimmed to the map",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-26",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/489",
+   "thread": "sphere-tiles",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "component": "symbol-tiles",
+   "state": "has-pr",
+   "pr": 490,
    "claim": null,
    "deferred_until": "",
    "age_days": 0
@@ -612,23 +539,6 @@
    "age_days": 0
   },
   {
-   "number": 489,
-   "title": "to_tilegram writes wrong tile references when the lattice of a flat tile layout was trimmed to the map",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-26",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/489",
-   "thread": "sphere-tiles",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
-   "component": "symbol-tiles",
-   "state": "tracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
    "number": 90,
    "title": "Anisotropy: relate post-solve velocity modulation to a general permittivity field (and optional improvements)",
    "labels": [],
@@ -806,16 +716,14 @@
   {
    "slug": "sphere-tiles",
    "title": "Tile layout on the sphere",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "symbol-tiles",
     "sphere"
    ],
    "component": "symbol-tiles",
-   "open": [
-    "T-62"
-   ],
+   "open": [],
    "stale": false
   },
   {
