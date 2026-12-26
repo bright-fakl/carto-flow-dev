@@ -381,13 +381,14 @@ strength are very slow; B avoids it.
 Recommendation: yes.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-26
 id = "D-72"
-on_yes = "Keep 1.0 as the default strength in PR 479."
-on_no = "Change PR 479 to the default strength you give (0.3 if none) and update its report."
+status = "decided"
+by = "reviewer"
+text = "Keep 1.0 as the default strength in PR 479."
+reason = "approved in chat; elastic boundary is kept"
 question = "Change the default strength of ElasticBoundary from 0.3 to 1.0 (PR 479)?"
-reply = "yes-no"
-asked = 2026-12-25
 brief = '''
 Under option B, strength p removes 0.85 p of the area mismatch. Share of the US map that changes sides, unweighted /
 weighted: main at 0.3: 28 / 33 %; new at 0.3: 12 / 12 %; new at 1.0: 33 / 31 %. So 1.0 is close to today's default.
@@ -741,16 +742,22 @@ acted = "2026-12-26T01:39:51Z"
 acted_by = "agent"
 acted_what = "Option B built and optimized in PR 479; default strength is D-72."
 
-[[pending]]
+[[approvals]]
+id = "D-72"
+approved = "2026-12-26T04:07:32Z"
+verdict = "yes"
+by = "reviewer"
+title = "Change the default strength of ElasticBoundary from 0.3 to 1.0 (PR 479)?"
+action = "Keep 1.0 as the default strength in PR 479."
+comment = "approved in chat; elastic boundary is kept"
+state = "approved"
+
+[[approvals]]
 id = "T-58"
-task = "Review and merge PR 479: elastic boundary, strength as share of mismatch removed (438)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:479"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #479, open. Report page slug: voronoi-elastic-share.
-What to check: the default strength changes from 0.3 to 1.0 (D-72); rounded bumps where the outline moves far.
-On "merge": only after D-72 is answered; verify all CI jobs passed on the head commit, squash merge.
-'''
+approved = "2026-12-26T04:07:32Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 479: elastic boundary, strength as share of mismatch removed (438)"
+action = "Review and merge PR 479: elastic boundary, strength as share of mismatch removed (438)"
+pr = "pr:479"
+state = "approved"
