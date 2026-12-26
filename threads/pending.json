@@ -211,7 +211,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/477",
     "label": "#477",
     "state": "open",
-    "ci": "pass"
+    "ci": "wait"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
@@ -287,7 +287,7 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/480",
     "label": "#480",
     "state": "open",
-    "ci": "pass"
+    "ci": "wait"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
@@ -360,81 +360,9 @@
    "brief": "Under option B, strength p removes 0.85 p of the area mismatch. Share of the US map that changes sides, unweighted /\nweighted: main at 0.3: 28 / 33 %; new at 0.3: 12 / 12 %; new at 1.0: 33 / 31 %. So 1.0 is close to today's default.\nRecommendation: yes."
   },
   {
-   "id": "T-58",
-   "kind": "task",
-   "rank": 6,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
-    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
-    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
-    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
-    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
-    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
-    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
-    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
-    "439": "https://github.com/bright-fakl/carto-flow/issues/439",
-    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
-    "444": "https://github.com/bright-fakl/carto-flow/issues/444",
-    "445": "https://github.com/bright-fakl/carto-flow/pull/445",
-    "447": "https://github.com/bright-fakl/carto-flow/pull/447",
-    "448": "https://github.com/bright-fakl/carto-flow/pull/448",
-    "449": "https://github.com/bright-fakl/carto-flow/issues/449",
-    "451": "https://github.com/bright-fakl/carto-flow/pull/451",
-    "452": "https://github.com/bright-fakl/carto-flow/pull/452",
-    "453": "https://github.com/bright-fakl/carto-flow/issues/453",
-    "454": "https://github.com/bright-fakl/carto-flow/pull/454",
-    "459": "https://github.com/bright-fakl/carto-flow/pull/459",
-    "460": "https://github.com/bright-fakl/carto-flow/issues/460",
-    "462": "https://github.com/bright-fakl/carto-flow/pull/462",
-    "472": "https://github.com/bright-fakl/carto-flow/issues/472",
-    "474": "https://github.com/bright-fakl/carto-flow/issues/474",
-    "479": "https://github.com/bright-fakl/carto-flow/pull/479"
-   },
-   "pr": "pr:479",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Review and merge PR 479: elastic boundary, strength as share of mismatch removed (438)",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-26",
-   "link": {
-    "ref": "pr:479",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/479",
-    "label": "#479",
-    "state": "open",
-    "ci": "pass"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #479, open. Report page slug: voronoi-elastic-share.\nWhat to check: the default strength changes from 0.3 to 1.0 (D-72); rounded bumps where the outline moves far.\nOn \"merge\": only after D-72 is answered; verify all CI jobs passed on the head commit, squash merge."
-  },
-  {
    "id": "D-73",
    "kind": "question",
-   "rank": 7,
+   "rank": 6,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -594,6 +522,7 @@
   "T-54",
   "T-55",
   "T-57",
+  "T-58",
   "T-6",
   "T-7",
   "T-8",
@@ -619,6 +548,7 @@
   "T-54": "PR 473 merged",
   "T-53": "PR 471 merged",
   "T-15": "PR 405 merged",
+  "T-58": "PR 479 merged",
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
   "T-8": "PR 395 merged",
@@ -694,23 +624,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 9
-  },
-  {
-   "number": 438,
-   "title": "Voronoi cartogram: the default `ElasticBoundary()` produces long boundary spikes, and longer runs can raise `GEOSException`",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/438",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 479,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 1
   },
   {
    "number": 469,
@@ -1137,8 +1050,7 @@
    ],
    "component": "release",
    "open": [
-    "D-72",
-    "T-58"
+    "D-72"
    ],
    "stale": false
   },
