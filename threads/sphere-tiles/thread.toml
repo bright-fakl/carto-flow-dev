@@ -645,6 +645,19 @@ acted_by = "agent"
 acted_what = "PR 492 squash merged as 760e8a1; worktree removed."
 
 [[pending]]
+id = "D-75"
+task = "Restyling a computed cartogram: keep the tiles when new size settings would place them differently? (issue 495)"
+expect = "Yes keeps the tiles and only redraws; no rejects size settings in those two cases."
+reply = "yes or no"
+ref = "issue:495"
+asked = 2026-12-26
+on_yes = "Resume the styling agent: restyle keeps the tiles and only redraws; docs state the two cases."
+on_no = "Resume the styling agent: restyle rejects size settings for pre_scale and disk-point results, spacing allowed."
+brief = '''
+With pre_scale on several landmasses, or point input with point_shapes="disk", creating again with other size settings can place tiles differently. Loading a tilegram is not affected.
+'''
+
+[[pending]]
 id = "T-67"
 task = "Review and merge PR 493: loaded tilegrams leave out tiles beyond the map outline"
 expect = "Review, then press merge."

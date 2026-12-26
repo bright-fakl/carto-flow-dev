@@ -81,9 +81,71 @@
    "brief": "Sent back again 2026-12-26: one shared routine, keep the whole input's arrangement, mark added points. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity.\nWhat it does: where edges of a valid polygon would cross, adds points along shortest paths; no repair.\nWhat to check: on flat projections the added points cannot be left out of results; unresolved crossings are rejected.\nCI: all jobs pass on 3947337.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
   },
   {
+   "id": "D-75",
+   "kind": "question",
+   "rank": 2,
+   "component": "symbol-tiles",
+   "components": [
+    "symbol-tiles",
+    "sphere"
+   ],
+   "unblocks": 0,
+   "unblocks_ids": [],
+   "refs": {
+    "311": "https://github.com/bright-fakl/carto-flow/issues/311",
+    "370": "https://github.com/bright-fakl/carto-flow/pull/370",
+    "379": "https://github.com/bright-fakl/carto-flow/pull/379",
+    "384": "https://github.com/bright-fakl/carto-flow/pull/384",
+    "386": "https://github.com/bright-fakl/carto-flow/pull/386",
+    "396": "https://github.com/bright-fakl/carto-flow/pull/396",
+    "397": "https://github.com/bright-fakl/carto-flow/pull/397",
+    "398": "https://github.com/bright-fakl/carto-flow/pull/398",
+    "399": "https://github.com/bright-fakl/carto-flow/pull/399",
+    "400": "https://github.com/bright-fakl/carto-flow/pull/400",
+    "401": "https://github.com/bright-fakl/carto-flow/issues/401",
+    "404": "https://github.com/bright-fakl/carto-flow/pull/404",
+    "478": "https://github.com/bright-fakl/carto-flow/pull/478",
+    "481": "https://github.com/bright-fakl/carto-flow/issues/481",
+    "482": "https://github.com/bright-fakl/carto-flow/issues/482",
+    "485": "https://github.com/bright-fakl/carto-flow/issues/485",
+    "488": "https://github.com/bright-fakl/carto-flow/pull/488",
+    "489": "https://github.com/bright-fakl/carto-flow/issues/489",
+    "490": "https://github.com/bright-fakl/carto-flow/pull/490",
+    "492": "https://github.com/bright-fakl/carto-flow/pull/492",
+    "493": "https://github.com/bright-fakl/carto-flow/pull/493",
+    "495": "https://github.com/bright-fakl/carto-flow/issues/495"
+   },
+   "pr": "",
+   "waits": [],
+   "recommended_only": false,
+   "thread": "sphere-tiles",
+   "thread_title": "Tile layout on the sphere",
+   "title": "",
+   "question": "",
+   "recommendation": "",
+   "default_if_unanswered": "",
+   "expect": "Yes keeps the tiles and only redraws; no rejects size settings in those two cases.",
+   "reply": "",
+   "on_yes": "Resume the styling agent: restyle keeps the tiles and only redraws; docs state the two cases.",
+   "on_no": "Resume the styling agent: restyle rejects size settings for pre_scale and disk-point results, spacing allowed.",
+   "after": "",
+   "blocked": false,
+   "asked": "2026-12-26",
+   "link": {
+    "ref": "issue:495",
+    "url": "https://github.com/bright-fakl/carto-flow/issues/495",
+    "label": "#495",
+    "state": "open",
+    "ci": ""
+   },
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/",
+   "stale": false,
+   "brief": "With pre_scale on several landmasses, or point input with point_shapes=\"disk\", creating again with other size settings can place tiles differently. Loading a tilegram is not affected."
+  },
+  {
    "id": "T-67",
    "kind": "task",
-   "rank": 2,
+   "rank": 3,
    "component": "symbol-tiles",
    "components": [
     "symbol-tiles",
@@ -773,6 +835,7 @@
    ],
    "component": "symbol-tiles",
    "open": [
+    "D-75",
     "T-67"
    ],
    "stale": false
