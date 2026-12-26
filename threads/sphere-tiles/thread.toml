@@ -677,22 +677,6 @@ CI: all jobs pass on 44056d9.
 On "merge": verify all CI jobs passed on the head commit, squash merge. Conflicts with PR 496 in result.py.
 '''
 
-[[pending]]
-id = "T-68"
-task = "Review and merge PR 496: size and gap settings for loaded and computed tile cartograms"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:496"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #496, open, against main. Report page slug: restyle-sizing-pr.
-What it does: from_tilegram and restyle take size, size_scale, size_reference, size_clip and spacing.
-What to check: loading now draws the standard 0.05 gap (behavior change); a tilegram holds no gap.
-CI: all jobs pass on f3ea23e.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
-
 [[approvals]]
 id = "D-75"
 approved = "2026-12-26T22:40:20Z"
@@ -705,3 +689,14 @@ state = "done"
 acted = "2026-12-26T22:40:27Z"
 acted_by = "agent"
 acted_what = "styling agent resumed"
+
+[[approvals]]
+id = "T-68"
+approved = "2026-12-26T23:45:02Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 496: size and gap settings for loaded and computed tile cartograms"
+action = "Review and merge PR 496: size and gap settings for loaded and computed tile cartograms"
+comment = "approved in chat"
+pr = "pr:496"
+state = "approved"
