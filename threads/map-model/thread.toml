@@ -1059,12 +1059,12 @@ reply = "merge"
 ref = "pr:483"
 asked = 2026-12-26
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-60 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity.
+What it does: a polygon valid in longitude and latitude that crosses itself only in the computing plane is repaired where it is read.
+What to check: the repaired cell changes by at most 2e-10 of its area; a second Voronoi run also needs PR 477.
+CI: all jobs pass on 83561ea.
+On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''
 
 [[approvals]]
@@ -1104,9 +1104,12 @@ by = "reviewer"
 title = "Accept PR 477, which closes rounding gaps when cells are read, not where they are made?"
 action = "Hold PR 477; an agent makes neighboring cells share their border points where they are computed."
 comment = "fix at the source; PR 477 held"
-state = "in-progress"
+state = "done"
 started = "2026-12-26T03:47:26Z"
 started_by = "agent"
+acted = "2026-12-26T04:45:48Z"
+acted_by = "agent"
+acted_what = "PR 477 extended: neighboring cells share their border points."
 
 [[approvals]]
 id = "D-74"

@@ -13,16 +13,9 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 - issue #328 has an open PR (#330) but is in no thread. Fix: `python3 scripts/issues.py --track 328 --thread <slug>`
 - issue #90 has been in no thread for 79 days. Fix: `python3 scripts/issues.py --track 90 --thread <slug> (or --defer 90, or --close 90 --reason "not planned" --yes)`
 
-## Approved, waiting for action (2)
+## Approved, waiting for action (1)
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
-
-### D-71 (in-progress, no under 1 h ago): Accept PR 477, which closes rounding gaps when cells are read, not where they are made?
-- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
-- Action to take (recorded when approved): Hold PR 477; an agent makes neighboring cells share their border points where they are computed.
-- Missing: in progress, not yet recorded as done
-- Reviewer comment: fix at the source; PR 477 held
-- In progress by: agent
 
 ### D-74 (in-progress, yes under 1 h ago): File the failure of a second Voronoi cartogram from the cell table of a premorphed world run?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
@@ -45,7 +38,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-60: Review and merge PR 483: thin polygons near a pole are valid input (486)
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#483](https://github.com/bright-fakl/carto-flow/pull/483)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity. What it does: a polygon valid in longitude and latitude that crosses itself only in the computing plane is repaired where it is read.
 
 ## Reports that may need closing (2)
 

@@ -157,31 +157,10 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-60 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity.\nWhat it does: a polygon valid in longitude and latitude that crosses itself only in the computing plane is repaired where it is read.\nWhat to check: the repaired cell changes by at most 2e-10 of its area; a second Voronoi run also needs PR 477.\nCI: all jobs pass on 83561ea.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
   }
  ],
  "approved": [
-  {
-   "id": "D-71",
-   "kind": "question",
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Accept PR 477, which closes rounding gaps when cells are read, not where they are made?",
-   "verdict": "no",
-   "comment": "fix at the source; PR 477 held",
-   "approved": "2026-12-26T03:47:21Z",
-   "state": "in-progress",
-   "started_by": "agent",
-   "action": "Hold PR 477; an agent makes neighboring cells share their border points where they are computed.",
-   "missing": "in progress, not yet recorded as done",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/"
-  },
   {
    "id": "D-74",
    "kind": "question",
@@ -266,6 +245,7 @@
   "D-69",
   "D-7",
   "D-70",
+  "D-71",
   "D-72",
   "D-73",
   "D-8",
