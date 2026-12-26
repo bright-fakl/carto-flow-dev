@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #491: &quot;A stalled compaction is reported&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #491: &quot;A stalled compaction is reported&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/491">https://github.com/bright-fakl/carto-flow/pull/491</a></dd>
+<dt>Branch</dt><dd>fix/compaction-stall-warning</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+<dt>Before</dt><dd>a run held by a very short border ends early without a warning</dd>
+<dt>After</dt><dd>the run warns and names the rows; results are unchanged</dd>
+<dt>Inputs</dt><dd>three regions around a very short border; US states, world, counties, congressional districts; disks, squares, grids</dd>
+</dl>
+<p class="desc">compact_coverage warns whenever its last descent stalled, also when a very short border holds it</p>
+<h2>What still reproduces</h2>
+<table>
+<tr><th>Part of issue 460</th><th>On main</th></tr>
+<tr><td>Very short border stalls the solver</td><td>No: with a border of 2.5e-5 the map changes by 6.9 % (was 1 %); no stalled descent for lengths 1e-6 to 0.3</td></tr>
+<tr><td>Stall on the bundled world</td><td>No: no stalled descent at strength 0.3 and 1 in the plane</td></tr>
+<tr><td>Inexact copies of borders stop the US states short</td><td>No: change 1.196 for exact and for shifted borders</td></tr>
+<tr><td>No warning for a stall</td><td>Yes</td></tr>
+</table>
+<h2>Cause</h2>
+<p>The warning required that not a single step was accepted and that boundaries close together held back the last one. A descent held by the length barrier of a very short border accepts a step or two, and its steps are refused because the energy rises.</p>
+<h2>Fix</h2>
+<p>A descent is stalled if its step size collapses before 30 steps were accepted (the number the stop tests need) and a feature refused the last step: boundaries too close to move past each other, an arc shorter than its minimum, or an arc whose barrier alone accounts for the rise of the energy. A collapsed step size alone is no sign of a stall: on a disk or a square, which are at their optimum, most descents end this way.</p>
+<h2>Measures</h2>
+<p>Results are unchanged, so there are no before and after figures: the output polygons of main and of the branch are identical.</p>
+<table>
+<tr><th>Input</th><th>Stalled descents</th><th>Warning</th><th>Run time main / branch</th></tr>
+<tr><td>Short border, tie of almost touching features removed</td><td>4 of 5</td><td>yes, rows 0, 1, 2</td><td></td></tr>
+<tr><td>US states, plane, strength 0.3</td><td>0</td><td>no</td><td>2.5 s / 2.3 s</td></tr>
+<tr><td>US states, plane, strength 1</td><td>0</td><td>no</td><td>4.9 s / 4.7 s</td></tr>
+<tr><td>World, sphere, strength 0.3</td><td>0</td><td>no</td><td>51 s / 46 s</td></tr>
+<tr><td>World, plane, strength 0.3</td><td>0</td><td>no</td><td>41 s / 43 s</td></tr>
+<tr><td>Congressional districts, strength 0.3</td><td>0</td><td>no</td><td>54 s / 57 s</td></tr>
+<tr><td>Counties of 12 states, strength 0.3 and 1</td><td>0</td><td>no</td><td></td></tr>
+<tr><td>US states after a flow cartogram, strength 0.5 and 1</td><td>0</td><td>no</td><td></td></tr>
+<tr><td>Disks, squares, grids, triangles, thin rectangle (70 runs)</td><td>0</td><td>no</td><td></td></tr>
+<tr><td>US states by population, strength 0.5</td><td>29 of 60 (main: 28)</td><td>yes, as on main</td><td>201 s / 199 s</td></tr>
+</table>
+<h2>Left open</h2>
+<p>US states with target areas by population, a change of up to 96 times the area, stall because boundaries touch. The run reported this before. All areas are met within 0.04 %.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
