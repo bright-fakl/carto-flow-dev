@@ -460,13 +460,14 @@ as with the rule. The rule worked around the derivative that 476 corrects.
 Recommendation: yes.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-26
 id = "D-71"
-on_yes = "PR 477 goes ahead; add a note to the code audit (issue 389) that the cells of a result do not form an exact coverage."
-on_no = "Hold PR 477; an agent makes neighboring cells share their border points where they are computed."
+status = "decided"
+by = "reviewer"
+text = "Hold PR 477; an agent makes neighboring cells share their border points where they are computed."
+reason = "fix at the source; PR 477 held"
 question = "Accept PR 477, which closes rounding gaps when cells are read, not where they are made?"
-reply = "yes-no"
-asked = 2026-12-25
 brief = '''
 PR 477 takes the union of the regions at 1e-9 degrees, the precision already used for the pieces of a cell. It covers
 any rounding gap, but a result's cells still do not share exact points and still warn about edges that do not match.
@@ -1080,3 +1081,13 @@ state = "done"
 acted = "2026-12-26T03:42:58Z"
 acted_by = "agent"
 acted_what = "PR 476 squash merged as da9c6e2; worktree removed."
+
+[[approvals]]
+id = "D-71"
+approved = "2026-12-26T03:47:21Z"
+verdict = "no"
+by = "reviewer"
+title = "Accept PR 477, which closes rounding gaps when cells are read, not where they are made?"
+action = "Hold PR 477; an agent makes neighboring cells share their border points where they are computed."
+comment = "fix at the source; PR 477 held"
+state = "approved"
