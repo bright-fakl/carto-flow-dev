@@ -2,12 +2,13 @@
 title: The new map model with today's grid solver
 description: Points and borders on plane and sphere as the state of the flow cartogram, with the existing grids and solvers. Prototype measured against the library for areas, speed, crossings, repair, poles and saving, with stages for adoption and the relation to 3.0.0.
 kind: proposal
-status: open
+status: led-to
 topic: flow, infra
 project: carto-flow
 date: 2026-12-23
 related: sphere-clean-slate-design, sphere-map-model-design, sphere-outline-representation, sphere-equal-vertices, sphere-grid-study
 inputs: bundled world countries, US states and US counties; prototype code only, the library is unchanged
+closed: 2026-12-26 18:20
 ---
 
 ## Overview

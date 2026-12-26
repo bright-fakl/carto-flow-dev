@@ -2,12 +2,13 @@
 title: Implementation plan for the map model
 description: One design for flow, Voronoi, symbol and tile cartograms and compaction on plane and sphere, and the order of work before 3.0.0 in eight pull requests, with checks, removals, risks and decisions.
 kind: proposal
-status: open
+status: led-to
 topic: flow, voronoi, symbol, infra
 project: carto-flow
 date: 2026-12-24
-related: sphere-map-model-grid, sphere-clean-slate-design, sphere-map-model-design, sphere-outline-representation, master-plan
+related: sphere-map-model-grid, sphere-clean-slate-design, sphere-map-model-design, sphere-outline-representation, master-plan, map-model-step1-pr, map-model-step2-pr, map-model-step3-pr, map-model-step4-pr, map-model-step5-pr, map-model-step6-pr, map-model-step7-pr, map-model-step8-coast-share-pr, map-model-step8-compaction-overlap-pr, map-model-step8-compaction-pr, map-model-step8-crossed-pr, map-model-step8-docs-pr, map-model-step8-junction-pr, map-model-step8-pass-map-pr, map-model-step8-read-once-pr, map-model-step8-removals-pr, map-model-step8-voronoi-map-pr
 inputs: carto-flow main after pull request 416; bundled world countries and US states; prototype code only, the library is unchanged
+closed: 2026-12-26 18:20
 ---
 
 ## Short answer

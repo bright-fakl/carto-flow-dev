@@ -2,12 +2,13 @@
 title: One pole-free representation of region outlines on the sphere (issue 417)
 description: Inventory of the special cases for the poles and longitude 180, what unit vectors with a tracked inside would and would not fix, the edge definition, costs, and a staged path. No implementation.
 kind: exploration
-status: open
+status: led-to
 issue: 417
 topic: flow
 project: carto-flow
 date: 2026-12-23
 related: sphere-hole-poles, sphere-equal-vertices
+closed: 2026-12-26 18:20
 ---
 
 ## Result

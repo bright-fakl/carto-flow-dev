@@ -2,11 +2,12 @@
 title: "One map model for plane and sphere: what partial and full adoption take"
 description: Study of a proposed shared internal model (points and outlines, plane and sphere as plug-in surfaces). Measurements, per-method effects, size estimates, stages, alternatives and a recommendation. No implementation.
 kind: proposal
-status: open
+status: led-to
 topic: flow, infra
 project: carto-flow
 date: 2026-12-23
 related: sphere-outline-representation, sphere-equal-vertices, sphere-grid-study, sphere-hole-poles
+closed: 2026-12-26 18:20
 ---
 
 ## Short answer

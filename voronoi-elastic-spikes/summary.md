@@ -2,11 +2,13 @@
 title: Boundary spikes of the Voronoi elastic boundary
 description: The default ElasticBoundary turns the outline of the US states into long spikes; settings, sensitivity and likely cause.
 kind: study
-status: open
+status: led-to
 topic: voronoi
 project: carto-flow
 date: 2026-12-24
 inputs: carto-flow main after pull request 429; bundled US states
+related: voronoi-elastic-share
+closed: 2026-12-26 18:20
 ---
 
 ## Figure

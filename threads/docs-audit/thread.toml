@@ -23,3 +23,17 @@ done = false
 [[tasks]]
 text = "Remove the leftover .ipynb_checkpoints folders under docs/ (untracked, local cleanup)."
 done = false
+
+[cold]
+done = [
+  "Scope set, including isotile; not started.",
+]
+next = [
+  "Start after the code audit.",
+]
+reproduce = [
+  "Read issue 391 and the tasks above.",
+]
+risks = [
+  "Docstrings and docs describe behavior only.",
+]

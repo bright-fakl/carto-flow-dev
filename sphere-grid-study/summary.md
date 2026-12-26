@@ -2,13 +2,15 @@
 title: A cubed-sphere or icosahedral grid for flow cartograms on the sphere (issue 418)
 description: Profile of the current run time, a prototype solver and rasterizer for other grids, what an implementation takes, and a recommendation. The longitude-latitude grid is as accurate and faster to solve on; keep it.
 kind: exploration
-status: open
+status: no-action
+outcome: Keep the longitude-latitude grid; it is as accurate and faster to solve on.
 issue: 418
 topic: flow
 project: carto-flow
 date: 2026-12-23
 inputs: bundled world data (176 countries, pop_est), synthetic caps and Legendre patterns
 related: sphere-outline-representation
+closed: 2026-12-26 18:20
 ---
 
 ## Result

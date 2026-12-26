@@ -27,3 +27,17 @@ done = false
 [[tasks]]
 text = "Runs before the test and documentation audits, since refactors change both; needs all feature work."
 done = false
+
+[cold]
+done = [
+  "Scope set, including isotile, memory use and errors for far-out-of-range inputs; not started.",
+]
+next = [
+  "Start once the open feature PRs have merged.",
+]
+reproduce = [
+  "Read issue 389 and the tasks above.",
+]
+risks = [
+  "Refactors need bit-identical results; flow morphing has run-to-run noise of about 1e-16.",
+]

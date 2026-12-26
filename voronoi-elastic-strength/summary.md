@@ -2,7 +2,7 @@
 title: Making ElasticBoundary.strength linear, a transform (A) against a share of mismatch removed (B)
 description: A transform of the value is near linear only in weighted runs; stopping at a share p of the input area mismatch is linear on all data tested, and changes what unweighted runs do.
 kind: study
-status: open
+status: led-to
 topic: voronoi
 project: carto-flow
 date: 2026-12-25
@@ -10,7 +10,8 @@ issue: 438
 branch: fix/voronoi-elastic-spikes (local, not pushed); A and B are uncommitted prototype scripts
 base: main
 inputs: bundled US states, countries of Africa and Europe, a 7 x 7 grid; weighted and unweighted
-related: voronoi-elastic-fix, voronoi-elastic-spikes
+related: voronoi-elastic-fix, voronoi-elastic-spikes, voronoi-elastic-share
+closed: 2026-12-26 18:20
 ---
 
 ## Measure

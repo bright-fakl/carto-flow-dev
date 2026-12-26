@@ -2,12 +2,13 @@
 title: carto-flow from scratch, one design for the plane and the sphere
 description: Clean-slate design with plane and sphere as equal targets. One map model without poles or longitude 180, special handling only when reading and viewing, and a flow cartogram without a grid that is the same formula on both. Prototype measurements, limits and open questions. No assessment of whether to implement.
 kind: proposal
-status: open
+status: led-to
 topic: flow, voronoi, symbol, proportional, noncontiguous, infra
 project: carto-flow
 date: 2026-12-23
 related: sphere-map-model-design, sphere-outline-representation, sphere-grid-study, sphere-equal-vertices, sphere-hole-poles, sphere-pole-study, sphere-cartograms-study
 inputs: bundled world countries, US states and US counties; prototype code only, the library is unchanged
+closed: 2026-12-26 18:20
 ---
 
 ## Overview

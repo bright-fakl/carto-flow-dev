@@ -2,7 +2,7 @@
 title: Regular elastic boundary for the Voronoi cartogram, options and recommendation
 description: The elastic step is scaled to full speed in every iteration; a step that follows the pressure and decays, with refined rings, removes the spikes. Decision needed before a pull request.
 kind: study
-status: open
+status: led-to
 topic: voronoi
 project: carto-flow
 date: 2026-12-25
@@ -12,7 +12,8 @@ base: main
 before: main @ fa0b5c7
 after: fix/voronoi-elastic-spikes
 inputs: bundled US states, countries of Africa and Europe, a 7 x 7 grid
-related: voronoi-elastic-spikes
+related: voronoi-elastic-spikes, voronoi-elastic-share
+closed: 2026-12-26 18:20
 ---
 
 ## Decision needed
