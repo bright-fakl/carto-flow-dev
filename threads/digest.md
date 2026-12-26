@@ -17,17 +17,17 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-69 (in-progress, yes 1 h ago): Should issue 475 (connected borders can cross in the compaction) be fixed in 3.0.0?
+### D-69 (in-progress, yes 3 h ago): Should issue 475 (connected borders can cross in the compaction) be fixed in 3.0.0?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
 - Action to take (recorded when approved): Add issue 475 to 3.0.0 in the master plan and fix it: make the descent cope with borders that almost touch, then add the check.
 - Missing: in progress, not yet recorded as done
 - In progress by: agent
 
-## Waiting for you (8)
+## Waiting for you (9)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**flow** (4 open)
+**flow** (5 open)
 
 ### D-71: Accept PR 477, which closes rounding gaps when cells are read, not where they are made?
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/)
@@ -54,6 +54,11 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#477](https://github.com/bright-fakl/carto-flow/pull/477)
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #477, open. Report page slug: sphere-voronoi-cell-table. What to check: with premorph, single cells differ by up to 0.9 %; the cell table still warns about edges that do not match.
+
+### T-59: Review and merge PR 480: compaction borders no longer cross or stall (475)
+- Thread: [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/) [#480](https://github.com/bright-fakl/carto-flow/pull/480)
+- Expected: Review, then press merge.
+- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
 
 **release** (2 open)
 
@@ -95,7 +100,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
 - [Documentation audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/docs-audit/): Open
 - [Flow cartogram on the sphere: tiny and collapsed regions](https://bright-fakl.github.io/carto-flow-dev/threads/flow-sphere-defects/): Done
-- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #477 (ready, CI passing), #476 (ready, CI passing); waiting: D-71, D-74, T-55, T-56
+- [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Waiting for you; open #480 (ready, CI passing), #477 (ready, CI passing), #476 (ready, CI passing); waiting: D-71, D-74, T-55, T-56, T-59
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
 - [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #479 (ready, CI passing); waiting: D-72, T-58

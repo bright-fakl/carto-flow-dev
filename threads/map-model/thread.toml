@@ -7,6 +7,11 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 480
+parent = "issue:475"
+note = "compaction borders no longer cross or stall"
+
+[[items]]
 pr = 477
 parent = "issue:469"
 
@@ -1040,6 +1045,22 @@ Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
 PR: #477, open. Report page slug: sphere-voronoi-cell-table.
 What to check: with premorph, single cells differ by up to 0.9 %; the cell table still warns about edges that do not match.
 On "merge": verify all CI jobs passed on the head commit, squash merge.
+'''
+
+[[pending]]
+id = "T-59"
+task = "Review and merge PR 480: compaction borders no longer cross or stall (475)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:480"
+asked = 2026-12-26
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-59 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[approvals]]
