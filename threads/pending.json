@@ -138,34 +138,7 @@
    "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #488, open, branch fix/tile-memory-and-displacement-outlines to main. Report page slug: tile-lattice-memory.\nWhat it does: looks up tile neighbors instead of a table of all pairs; more than 200,000 lattice tiles raises ValueError; plots without reference outlines raise a clear error.\nWhat to check: the input of issue 481 now raises instead of running; many regions on a lattice under the limit can still need several GB (warns).\nCI: all jobs pass on 64cd64d.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
   }
  ],
- "approved": [
-  {
-   "id": "T-61",
-   "kind": "task",
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Review and merge PR 487: document long edges on the sphere",
-   "verdict": "merge",
-   "comment": "",
-   "approved": "2026-12-26T05:14:59Z",
-   "state": "approved",
-   "started_by": "",
-   "action": "Review and merge PR 487: document long edges on the sphere",
-   "missing": "PR 487 not merged",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {
-    "ref": "pr:487",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/487",
-    "label": "#487",
-    "state": "open"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -288,6 +261,7 @@
   "T-58",
   "T-59",
   "T-6",
+  "T-61",
   "T-7",
   "T-8",
   "T-9"
@@ -323,6 +297,7 @@
   "T-46": "PR 462 merged",
   "T-44": "PR 459 merged",
   "T-58": "PR 479 merged",
+  "T-61": "PR 487 merged",
   "T-9": "PR 396 merged",
   "T-10": "PR 397 merged",
   "T-11": "PR 398 merged",
@@ -368,23 +343,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 9
-  },
-  {
-   "number": 439,
-   "title": "Option to read long edges as straight lines in longitude and latitude",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-24",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/439",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 487,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 1
   },
   {
    "number": 481,
@@ -566,6 +524,23 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 2
+  },
+  {
+   "number": 439,
+   "title": "Option to read long edges as straight lines in longitude and latitude",
+   "labels": [
+    "enhancement"
+   ],
+   "created": "2026-12-24",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/439",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
+   "state": "tracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 1
   },
   {
    "number": 460,
@@ -800,8 +775,8 @@
   {
    "slug": "release-3-0-0",
    "title": "Release 3.0.0: remaining steps",
-   "status": "review",
-   "status_label": "In review",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "release",
     "tooling"
