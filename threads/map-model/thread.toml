@@ -7,6 +7,10 @@ updated = 2026-12-23
 reports = ["map-model-plan", "sphere-map-model-grid", "sphere-clean-slate-design", "sphere-map-model-design", "sphere-outline-representation"]
 
 [[items]]
+pr = 477
+parent = "issue:469"
+
+[[items]]
 pr = 476
 parent = "issue:474"
 
@@ -975,10 +979,24 @@ reply = "merge"
 ref = "pr:476"
 asked = 2026-12-26
 brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #476, open. Report page slug: sphere-voronoi-island-borders.
+What to check: other sphere results change: single small cells by up to 26 %; the US equal-weights run ends at 0.10 % mean error instead of 0.004 %.
+On "merge": verify all CI jobs passed on the head commit, squash merge.
+'''
+
+[[pending]]
+id = "T-56"
+task = "Review and merge PR 477: second Voronoi of a cell table (469)"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:477"
+asked = 2026-12-26
+brief = '''
 Repositories: TODO (code repository, reports repository)
 PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
 What it does: TODO (from the PR body)
 What to check: TODO (the figures, tests and numbers a reviewer needs)
 CI: TODO (result; also shown on the page at build time)
-On "T-55 merge": TODO (merge method, what follows, what not to touch)
+On "T-56 merge": TODO (merge method, what follows, what not to touch)
 '''
