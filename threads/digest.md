@@ -29,7 +29,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-66: Review and merge PR 494: docs, how a projected computation reads long edges
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#494](https://github.com/bright-fakl/carto-flow/pull/494)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #494, open, branch docs/projected-long-edges to main. Report page slug: docs-projected-long-edges. What it does: corrects one sentence on how projected computations read long edges.
 
 ## Reports that may need closing (2)
 
