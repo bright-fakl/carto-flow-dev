@@ -29,7 +29,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-65: Review and merge PR 492: reject tilegram tiles beyond the map outline
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#492](https://github.com/bright-fakl/carto-flow/pull/492)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #492, open, against main. Report page slug: tilegram-off-map-tiles. What it does: apply_tilegram and from_tilegram raise ValueError for an assigned tile beyond the map outline.
 
 ## Reports that may need closing (2)
 
