@@ -69,7 +69,7 @@ The changes of parts and rings are those of `main`, which joins polygons cut at 
 |---|---|---|
 | Second Voronoi cartogram, by population / GDP | `ValueError` | mean area error 0.0007 % / 0.0026 % |
 | Flow cartogram | `ValueError` | converged |
-| Compaction | `ValueError` | runs (about 103 s) |
+| Compaction | `ValueError` | runs (about 100 s) |
 
 ## Other input, compared with `main`
 
@@ -77,18 +77,20 @@ World and US states, as given and densified, on the sphere and in several projec
 for US states densified with `segmentize` in EPSG:5070, where neighbors do not share all points (4 rows, 8 points added,
 overlaps of segments removed).
 
-A cell table whose borders do not share points (made before the fix of shared borders) is changed: on the sphere 1,423
-and 2,680 points added and 129 and 114 rows named in the warning; in a flat projection 3,900 to 5,600 points added.
+A cell table whose borders do not share points (made with the code from before the fix of shared borders) is changed: on
+the sphere 2,455 and 4,429 points added and 126 and 117 rows named in the warning; in a flat projection 3,700 to 6,600
+points added. By population, Voronoi and flow cartograms of it run. By GDP they raise `ValueError` for one row whose
+ring has too few points after reading, as on `main`.
 
 ## Run time
 
 | Input (vertices) | Reading on the sphere, `main` → now | Flat conversion, `main` → now |
 |---|---|---|
-| world (14,500) | 0.12 → 0.13 s | 0.06 to 0.10 → 0.10 to 0.42 s |
-| world, densified (98,000) | 0.84 → 0.88 s | 0.07 → 0.29 s |
-| US states, densified (110,000) | 0.44 → 0.47 s | 0.02 → 0.71 s |
-| cell table, 54,000 | 0.13 → 0.19 s | 0.07 → 0.24 s |
-| cell table without shared borders (54,000) | 0.20 → 1.2 s | 0.07 → 8 to 9 s |
+| world (14,500) | 0.12 → 0.12 s | 0.06 to 0.08 → 0.10 to 0.42 s |
+| world, densified (98,000) | 0.81 → 0.80 s | 0.06 → 0.31 s |
+| US states, densified (110,000) | 0.44 → 0.51 s | 0.02 → 0.71 s |
+| cell table, 48,000 to 54,000 | 0.13 to 0.19 → 0.16 to 0.26 s | 0.07 to 0.08 → 0.21 to 0.24 s |
+| cell table without shared borders (54,000) | 0.21 → 1.4 to 1.6 s | 0.07 → 8 to 9 s |
 
 Every flat conversion now tests all edges, not only invalid rows.
 
