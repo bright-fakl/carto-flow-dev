@@ -611,10 +611,10 @@ reply = "merge"
 ref = "pr:490"
 asked = 2026-12-26
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-63 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
+PR: #490, open, branch for issue 489 to main. Report page slug: trimmed-tile-references.
+What it does: every per-tile field follows when tiles are removed, so a saved tilegram reloads in place.
+What to check: computed layouts are unchanged; apply_tilegram now also trims tiles beyond the map outline, except assigned ones.
+CI: all jobs pass on 1b301de.
+On "merge": verify all CI jobs passed on the head commit, squash merge.
 '''

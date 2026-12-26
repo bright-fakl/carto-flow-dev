@@ -29,7 +29,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-63: Review and merge PR 490: to_tilegram keeps tile references on a trimmed lattice (489)
 - Thread: [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/) [#490](https://github.com/bright-fakl/carto-flow/pull/490)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #490, open, branch for issue 489 to main. Report page slug: trimmed-tile-references. What it does: every per-tile field follows when tiles are removed, so a saved tilegram reloads in place.
 
 ## Reports that may need closing (2)
 
