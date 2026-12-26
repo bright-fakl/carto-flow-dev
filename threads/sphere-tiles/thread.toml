@@ -284,13 +284,14 @@ Repositories: code bright-fakl/carto-flow.
 Vertex counts differ between original and morphed regions (Antarctica at least). Reported by the subagent of PR 404, not verified independently; PR 404 does not fix it.
 '''
 
-[[pending]]
+[[decisions]]
+date = 2026-12-26
 id = "D-73"
-on_yes = "Reproduce both with a memory limit and file them as issues for 3.0.0."
-on_no = "Note both as limits; no issues."
+status = "decided"
+by = "reviewer"
+text = "Reproduce both with a memory limit and file them as issues for 3.0.0."
+reason = "no comment given"
 question = "File the two tilegram follow-ups of PR 478 (memory failure for tiny spread regions, plot_displacement without outlines)?"
-reply = "yes-no"
-asked = 2026-12-25
 brief = '''
 From the report of PR 478, not reproduced yet. 0.3 degree regions spread over the earth fall back to the flat layout,
 which tries to allocate 57 GiB and fails. plot_displacement raises for a tilegram without reference outlines.
@@ -535,17 +536,22 @@ acted = "2026-12-23T06:17:33Z"
 acted_by = "agent"
 acted_what = "PR 404 squash merged after all 9 CI jobs passed"
 
-[[pending]]
+[[approvals]]
 id = "T-57"
-task = "Review and merge PR 478: tilegram export on the sphere (311)"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:478"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #478, open. Report page slug: sphere-tilegram-pr.
-What to check: default results change (TileLayout with projection="auto" computes whole-earth data on the sphere);
-the fallback to Equal Earth for data needing more than 6000 tiles.
-On "merge": verify all CI jobs passed on the head commit, squash merge. Ask before closing issue 311.
-'''
+approved = "2026-12-26T03:55:12Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 478: tilegram export on the sphere (311)"
+action = "Review and merge PR 478: tilegram export on the sphere (311)"
+comment = "approved in chat"
+pr = "pr:478"
+state = "approved"
+
+[[approvals]]
+id = "D-73"
+approved = "2026-12-26T03:55:12Z"
+verdict = "yes"
+by = "reviewer"
+title = "File the two tilegram follow-ups of PR 478 (memory failure for tiny spread regions, plot_displacement without outlines)?"
+action = "Reproduce both with a memory limit and file them as issues for 3.0.0."
+state = "approved"
