@@ -5,6 +5,7 @@ import warnings
 from pathlib import Path
 
 import matplotlib
+from pyproj import Geod
 
 matplotlib.use("Agg")
 
@@ -69,12 +70,13 @@ edited = after.apply_tilegram(edited_document)
 
 
 
-def mark(ax, cartogram, view):
-    """Outline the tiles of the three countries."""
+def mark(ax, cartogram, view, center):
+    """Outline the tiles of the three countries that face the viewer."""
     rows = [i for i, label in enumerate(world.index) if world.loc[label, "name"] in moved]
     frame = cartogram.layout_result.tiles_gdf
-    frame = frame[frame.geometry_id.isin(rows)].to_crs(view)
-    frame = frame[frame.geometry.is_valid & ~frame.geometry.is_empty]
+    frame = frame[frame.geometry_id.isin(rows)]
+    middle = [Geod(ellps="WGS84").inv(*center, *g.representative_point().coords[0])[2] for g in frame.geometry]
+    frame = frame[[distance < 8e6 for distance in middle]].to_crs(view)
     frame.boundary.plot(ax=ax, color="black", linewidth=2, zorder=10)
 
 
@@ -84,8 +86,8 @@ for name, center in (("fig_roundtrip_africa.png", (20, 10)), ("fig_roundtrip_pac
     draw(after, axes[0], "computed", projection=view)
     draw(loaded, axes[1], "from_tilegram of its document", projection=view)
     draw(edited, axes[2], "apply_tilegram: three tiles moved by hand", projection=view)
-    mark(axes[0], after, view)
-    mark(axes[2], edited, view)
+    mark(axes[0], after, view, center)
+    mark(axes[2], edited, view, center)
     save(fig, name)
 
 # groups
