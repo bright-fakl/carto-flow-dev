@@ -10,7 +10,8 @@ after: investigate/gsm-scale @ bfb4253 (prototype, not for merging)
 inputs: the tables of exploration-gsm-scale (states at grids 128, 256 and 512, the multiresolution coarse level, three anisotropy runs, districts at 256 and 512, counties at 256 and 512); each case with refresh on rise off and on; cost = iterations + field recomputes x the case's recompute / step cost ratio
 kind: exploration
 topic: flow
-status: on-hold
+status: no-action
+outcome: closed 2026-12-27; the step size idea is noted on issue 75, its figures need to be measured again on the current solver
 related: flow-convergence-synthesis
 ---
 
