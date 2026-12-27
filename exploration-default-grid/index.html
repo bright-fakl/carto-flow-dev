@@ -1,0 +1,155 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Default grid of the flow cartogram: 256 or &quot;auto&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>Default grid of the flow cartogram: 256 or &quot;auto&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Created</dt><dd>2026-12-27 12:30</dd>
+<dt>Before</dt><dd>main @ 9b2f174 (MorphOptions default grid=256, n_iter=500)</dd>
+<dt>After</dt><dd>not a change; grid=&quot;auto&quot; passed as an option</dd>
+<dt>Inputs</dt><dd>US states (49), congressional districts (432), counties (3,108, EPSG:5070), Texas and Northeast counties, world without Antarctica (EPSG:8857), world on the sphere, squares of 1, 2 and 9 regions; NUMBA_NUM_THREADS=2 on a shared machine</dd>
+</dl>
+<p class="desc">Recommendation: keep 256. &quot;auto&quot; is more accurate on hard inputs (districts by minority population, counties, world), but as a default it raises on the sphere and in morph_geometries, changes results that already converge, and costs up to 17 times the run time and 400 MB more memory. Raising n_iter does nothing on 256.</p>
+<h2>Recommendation</h2>
+<p>Keep <code>grid=256</code> and <code>n_iter=500</code>. Point users to <code>grid=&quot;auto&quot;</code> for runs that stall (the stall warning says &quot;a finer grid=&quot; and could name it, for flat maps).</p>
+<p>The accuracy argument favors <code>&quot;auto&quot;</code>: in no tested flat case does it leave more regions off by more than 10 % than 256 does. Against changing the default:</p>
+<ul><li><strong>It raises where 256 works.</strong> The sphere does not support a ladder: <code>projection=&quot;sphere&quot;</code>, and <code>projection=&quot;auto&quot;</code> on the world dataset, raise with default options. So do <code>morph_geometries</code> and <code>MorphOptions().get_grid()</code>.</li><li><strong>Silent option loss.</strong> The deprecated <code>grid_margin</code> and <code>grid_square</code> are ignored with <code>&quot;auto&quot;</code>.</li><li><strong>Results change where nothing was wrong</strong> (table below).</li><li><strong>Cost</strong> on some inputs: districts by Hispanic population 1.2 s to 20 s, and about 400 MB more memory when the ladder reaches 2048.</li></ul>
+<p>If the default should change anyway, 3.0.0 is the release for it. It needs: 256 on the sphere and in the low-level functions (or a ladder there), handling of <code>grid_margin</code>/<code>grid_square</code>, new text for <code>preset_balanced</code> (&quot;the same values as <code>MorphOptions()</code>&quot;), and about 26 tests reviewed.</p>
+<h2>What changing would cost in results</h2>
+<p>Area difference between the 256 and <code>&quot;auto&quot;</code> outputs, for cases where both converge:</p>
+<table>
+<tr><th>case</th><th>symmetric difference / area, total</th><th>median centroid shift (region widths)</th></tr>
+<tr><td>nine squares</td><td>5 %</td><td>0.01</td></tr>
+<tr><td>states, population</td><td>8 %</td><td>0.02</td></tr>
+<tr><td>Northeast counties</td><td>22 %</td><td>0.07</td></tr>
+<tr><td>world, population (neither converges)</td><td>43 %</td><td>0.29</td></tr>
+<tr><td>districts, population</td><td>83 %</td><td>0.22</td></tr>
+</table>
+<p><code>&quot;auto&quot;</code> starts at the coarsest grid that resolves the smallest target, which can be 64 or 128. It stops as soon as the tolerances are met, so easy inputs can end less accurate: states by population mean error 0.2 % to 1.2 % (max 0.8 % to 5.7 %), states by poverty 0 to 6 regions off by more than 5 %.</p>
+<h2>Results</h2>
+<p>Regions off by more than 20 % / invalid polygons / seconds. n is the iteration limit.</p>
+<table>
+<tr><th>case</th><th>256, n=500</th><th>auto, n=500</th><th>auto, n=1500</th></tr>
+<tr><td>states, 4 variables</td><td>0 / 0 / 0.2-0.5</td><td>0 / 0-1 / 0.2-1.1</td><td>same</td></tr>
+<tr><td>districts, population</td><td>0 / 12 / 0.9</td><td>0 / 15 / 0.8</td><td>same</td></tr>
+<tr><td>districts, Black</td><td>13 / 147 / 1.6 (stalled)</td><td>0 / 70 / 2.9</td><td>same</td></tr>
+<tr><td>districts, Asian</td><td>3 / 134 / 2.0 (stalled)</td><td>0 / 66 / 5.6</td><td>0 / 66 / 15</td></tr>
+<tr><td>districts, Hispanic</td><td>7 / 80 / 1.2 (stalled)</td><td>0 / 47 / 20</td><td>same</td></tr>
+<tr><td>counties, population</td><td>1718 / 70 / 2.5 (stalled)</td><td>535 / 176 / 5.0</td><td>98 / 292 / 20</td></tr>
+<tr><td>counties, Black</td><td>2110 / 544 / 2.8</td><td>1701 / 778 / 6.6</td><td>1078 / 1396 / 25</td></tr>
+<tr><td>counties, Asian</td><td>2309 / 732 / 2.6</td><td>1994 / 825 / 3.8</td><td>1153 / 1797 / 21</td></tr>
+<tr><td>Texas counties</td><td>28 / 15 / 0.4</td><td>6 / 16 / 2.6</td><td>6 / 18 / 8.3</td></tr>
+<tr><td>Northeast counties</td><td>0 / 2 / 0.4</td><td>0 / 4 / 1.3</td><td>same</td></tr>
+<tr><td>world, population</td><td>10 / 2 / 0.3</td><td>6 / 2 / 0.7</td><td>3 / 5 / 5.1</td></tr>
+<tr><td>world, GDP</td><td>51 / 7 / 0.3</td><td>22 / 8 / 0.7</td><td>5 / 33 / 2.1</td></tr>
+<tr><td>world on the sphere</td><td>runs (max_iter)</td><td>raises</td><td>raises</td></tr>
+</table>
+<p>Tiny inputs (1, 2 and 9 squares, one with a 1000:1 ratio, one with a zero value): all converge with both. <code>&quot;auto&quot;</code> uses 64 or 128, runs faster, and leaves 4 and 1 invalid polygons on the skewed and zero-value squares, where 256 leaves none.</p>
+<p>Memory added by a run: 6-50 MB at 256; 110-130 MB when <code>&quot;auto&quot;</code> reaches about 1000; 390-550 MB at about 2000 (process peak about 0.8 GB).</p>
+<p>Vertices: the morph adds none. With counties densified to 1 km, invalid polygons fall to 1 (256), 17 (auto, 500) and 115 (auto, 1500), and run times rise to 10, 21 and 54 s. Accuracy with 1500 iterations improves to 40 regions off by more than 20 %.</p>
+<h2>n_iter</h2>
+<ul><li>On 256, <code>n_iter=1500</code> changes nothing on the tested stalled cases: the stall rule ends the run first.</li><li>With <code>&quot;auto&quot;</code>, <code>n_iter</code> is the total over all levels. A run that converges or stalls before 500 is unaffected.</li><li>A coarse level that keeps improving slowly can use the whole budget, so the ladder never refines. Counties by population: in EPSG:5070 the 512 level takes all 500 iterations (535 off by more than 20 %); in the bundled ESRI:102008 it stalls at 380 and 1024 takes the rest (112 off). The result depends strongly on this.</li><li>A higher limit is not uniformly better: counties by Black and Asian population get about twice the invalid polygons at 1500, Asian with a higher mean error (351 % to 429 %) and 6 % overlap.</li></ul>
+<p>So a change of the grid default does not need a change of <code>n_iter</code>. Raising it is a separate question, and it matters only with a ladder.</p>
+<h2>Other users of the default</h2>
+<table>
+<tr><th>user</th><th>grid today</th><th>effect of a new default</th></tr>
+<tr><td><code>preset_fast</code>, <code>preset_balanced</code>, <code>preset_high_quality</code></td><td>128, 256, 512 (explicit)</td><td>none</td></tr>
+<tr><td>Voronoi <code>premorph=True</code></td><td><code>preset_balanced</code> with <code>n_iter=400</code></td><td>none</td></tr>
+<tr><td>Voronoi <code>premorph=MorphOptions(...)</code> without <code>grid</code></td><td>default</td><td>changes</td></tr>
+<tr><td>tile pre-morph</td><td><code>MorphOptions(n_iter=100)</code></td><td>changes</td></tr>
+<tr><td>grouped cartogram, method &quot;flow&quot;</td><td>the caller&#x27;s options, else default</td><td>changes</td></tr>
+<tr><td>component scaling (<code>&quot;prescale&quot;</code>, <code>&quot;flow&quot;</code>)</td><td>part of the morph, same grid</td><td>changes</td></tr>
+<tr><td><code>workflow.results</code></td><td>one entry per pass</td><td>one per ladder level</td></tr>
+</table>
+<ul><li>Tile pre-morph, states sized by House seats: 256 ends at the 100-iteration limit with mean error 14 % (max 162 %); <code>&quot;auto&quot;</code> converges with 1.5 % (max 6 %). Worth a separate look, whatever the default is.</li><li>Voronoi premorph on counties by population (<code>n_iter=400</code>): 1591 regions off by more than 20 % at 256, 215 with <code>&quot;auto&quot;</code>.</li><li>Component scaling: <code>&quot;auto&quot;</code> is as good or better on population (states, districts, world); world by GDP with <code>&quot;prescale&quot;</code> improves from 30 to 3 regions off by more than 20 %, at 12 s against 0.4 s.</li></ul>
+<h2>Tests with the default patched</h2>
+<p>On a scratch copy with the default set to <code>&quot;auto&quot;</code>, the flow, Voronoi and grouped tests gave 926 passed, 23 failed, 3 errors. The 26 pass without the patch. Most are sphere cases that raise; the others assert the current default, iteration counts or warnings.</p>
+<h2>Scripts</h2>
+<p><code>run.py CASE CONFIG</code> runs one case (<code>data/results.jsonl</code>, <code>data/extra.jsonl</code>), <code>premorph.py</code> the Voronoi and tile pre-morph comparison (<code>data/premorph.txt</code>), <code>make_figures.py</code> the figures. Times are single runs.</p>
+<div class="figure">
+<img src="maps.png" alt="Input outlines, then 256, &quot;auto&quot; with 500 and with 1500 iterations. Color is the area error.">
+<p class="caption">Input outlines, then 256, &quot;auto&quot; with 500 and with 1500 iterations. Color is the area error.</p>
+</div><div class="figure">
+<img src="summary.png" alt="Share of regions off by more than 10 %, run time and added peak memory per case.">
+<p class="caption">Share of regions off by more than 10 %, run time and added peak memory per case.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
