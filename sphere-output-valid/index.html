@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Results on the sphere are valid polygons&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Results on the sphere are valid polygons&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>URL</dt><dd>(missing)</dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+</dl>
+<p class="desc">Why a world flow cartogram on the sphere returned an invalid Antarctica (issue 498), the fix, figures and timings.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/498">498</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/501">501</a>. Each figure shows the input outline, <code>main</code> and the PR; the Antarctica zooms add a reference with every edge drawn along its shortest path.</p>
+<p><strong>Cause.</strong> Two things make a returned polygon invalid on the sphere:</p>
+<ol><li>*Straight lines.* A returned edge is straight in longitude and latitude (or in the projection of the input), the computed edge is the shortest path. Where outlines are very close, the straight lines cross although the paths do not. This is the case named in the issue: also with <code>validity=&quot;repair-crossings&quot;</code>, where the computation has no crossing, Antarctica was returned invalid. <code>line_tolerance</code> did not help, since the outlines are closer than any sensible tolerance.</li><li>*Folds in the computation.* The flow makes some outlines cross as shortest paths (<code>invalid_regions</code>). Each outline was made valid on its own, so parts of one region could still overlap.</li></ol>
+<p><strong>Fix.</strong> Both are in the two places where results of the sphere become polygons, so they hold for every method that uses them:</p>
+<ul><li><code>_map/view.py</code> runs the routine of #483 (<code>untangle</code>) on the borders as drawn in longitude and latitude: only borders that cross there, and not as paths, get points. No drawing-only crossing was left in any case tried.</li><li><code>Resolution.backward</code> does the same for a sphere result returned in a projected input system.</li><li>Outlines that cross in the computation are returned as everything inside them (<code>make_valid(method=&quot;structure&quot;)</code>), and overlapping parts of one region are joined. Where regions cross each other in the computation, the returned polygons still overlap.</li></ul>
+<p><strong>What changes.</strong> A few vertices are added (world by population: 36 on borders). They exist only in the returned polygons: the result and its states keep their vertices and marks, so animations, which blend states, are unaffected. Returned polygons of two states can differ in vertex count where points were needed (they already did at longitude 180). <code>line_tolerance</code> keeps its equal numbers for its own points; the points against crossings come on top, per state. Because the returned shapes follow the paths more closely, a thin sliver filled by the straight lines before can be open now; it matches a reference with every edge drawn in 32 pieces.</p>
+<p><strong>Time</strong> (ms, best of repeated calls, <code>main</code> → this PR; &quot;total&quot; is the cartogram call without export):</p>
+<table>
+<tr><th>Input</th><th><code>to_geodataframe</code></th><th>with <code>line_tolerance=1000</code></th><th>total</th></tr>
+<tr><td>world, population</td><td>112 → 158</td><td>121 → 174</td><td>833 → 873</td></tr>
+<tr><td>world, GDP</td><td>126 → 173</td><td>136 → 187</td><td>898 → 902</td></tr>
+<tr><td>world, repair-crossings</td><td>126 → 161</td><td>141 → 174</td><td>1231 → 1236</td></tr>
+<tr><td>world, grid 512</td><td>146 → 186</td><td>155 → 197</td><td>1182 → 1170</td></tr>
+<tr><td>world, densified input</td><td>114 → 157</td><td>125 → 170</td><td>852 → 994</td></tr>
+<tr><td>US states, densified input</td><td>23 → 30</td><td>25 → 30</td><td>128 → 134</td></tr>
+<tr><td>US states, EPSG:5070 input</td><td>28 → 48</td><td>31 → 51</td><td>216 → 208</td></tr>
+<tr><td>world without Antarctica, EPSG:8857 input</td><td>146 → 326</td><td>142 → 328</td><td>1889 → 1948</td></tr>
+</table>
+<p>The added export time is the crossing test over all borders. The &quot;total&quot; column does not run the changed code, so its differences are noise of a shared machine.</p>
+<p><strong>Checked.</strong> Sphere flow (population, GDP, grid 512, repair-crossings, saved and loaded, intermediate states), Voronoi with and without premorph, symbol, tiles, noncontiguous, and projected input (EPSG:8857, 5070, 3857) give valid polygons on the world or the US states.</p>
+<h2>Figures</h2>
+<div class="figure">
+<img src="antarctica-population.png" alt="Antarctica, population">
+<p class="caption">Antarctica, population</p>
+</div>
+<div class="figure">
+<img src="antarctica-repair-crossings.png" alt="Antarctica, computation without crossings">
+<p class="caption">Antarctica, computation without crossings</p>
+</div>
+<div class="figure">
+<img src="antarctica-gdp.png" alt="Antarctica, GDP">
+<p class="caption">Antarctica, GDP</p>
+</div>
+<div class="figure">
+<img src="russia-equal-earth.png" alt="Russia, Equal Earth input">
+<p class="caption">Russia, Equal Earth input</p>
+</div>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

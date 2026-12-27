@@ -1,0 +1,196 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Square tiles on the sphere (study)</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>Square tiles on the sphere (study)</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/485">#485</a></dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+</dl>
+<p class="desc">Which grids give four-sided tiles on the whole globe, how much their tiles vary, how neighbors behave at the corners, what the sphere tile layout would need, and whether the tilegram format is affected.</p>
+<p>Issue 485 (split from 311). Not planned for 3.0.0. A study only: no change to the library.</p>
+<h2>Recommendation</h2>
+<ul><li>Use a <strong>cube sphere</strong>: the six faces of a cube, each cut into k by k tiles and blown up onto the globe. Move the tile corners so that all tiles have nearly the same area (&quot;optimized&quot; below). Tile areas are then 0.96 to 1.01 of the mean, better than today&#x27;s hexagon grid.</li><li><strong>Nothing has to change before 3.0.0.</strong> A tilegram of square sphere tiles is already a valid version 1.0 file, and today&#x27;s reader loads it.</li><li>The work is small, about one pull request, because the existing solver runs on the grid without changes.</li></ul>
+<h2>The candidate grids</h2>
+<p>No grid can cover a globe with squares only. Somewhere there are corners where 3 tiles (or 5) meet instead of 4. On a cube these are its 8 corners.</p>
+<p>At about 600 tiles. &quot;Area&quot; is tile area divided by the mean. &quot;Sides&quot; is the longest side of a tile divided by the shortest, worst tile. &quot;Angles&quot; are the smallest and largest corner angle (a square has 90).</p>
+<table>
+<tr><th>grid</th><th>area</th><th>sides</th><th>angles</th><th>remarks</th></tr>
+<tr><td>cube, gnomonic (straight projection)</td><td>0.45 to 1.84</td><td>1.40</td><td>64 to 120</td><td>areas vary too much</td></tr>
+<tr><td>cube, quadratic (used by the S2 library)</td><td>0.76 to 1.22</td><td>1.39</td><td>65 to 120</td><td></td></tr>
+<tr><td>cube, equiangular</td><td>0.90 to 1.17</td><td>1.41</td><td>65 to 120</td><td>one formula, simplest</td></tr>
+<tr><td><strong>cube, optimized</strong></td><td><strong>0.98 to 1.01</strong></td><td><strong>1.39</strong></td><td><strong>76 to 120</strong></td><td>corners computed, under 2 s</td></tr>
+<tr><td>cube, equal area (QSC)</td><td>1.00</td><td>1.48</td><td>73 to 129</td><td>curved edges, kinks along face diagonals</td></tr>
+<tr><td>HEALPix</td><td>1.00</td><td>1.67</td><td>54 to 146</td><td>diamonds: every tile stands on a tip</td></tr>
+<tr><td>rHEALPix</td><td>1.00</td><td>1.76</td><td>53 to 180</td><td>upright squares up to 42 degrees latitude; some polar tiles are triangles in effect</td></tr>
+<tr><td>rhombic triacontahedron</td><td>0.84 to 1.10</td><td>1.09</td><td>62 to 120</td><td>rhombi, not squares; 3 and 5 tiles meet at corners</td></tr>
+<tr><td>hexagons (today)</td><td>0.82 to 1.03</td><td>1.63</td><td></td><td>12 pentagons</td></tr>
+</table>
+<p>Tile area at several sizes (smallest to largest, relative to the mean):</p>
+<table>
+<tr><th>grid</th><th>96 tiles</th><th>600</th><th>2400</th><th>6144</th></tr>
+<tr><td>gnomonic</td><td>0.62 to 1.54</td><td>0.45 to 1.84</td><td>0.41 to 1.89</td><td>0.39 to 1.90</td></tr>
+<tr><td>quadratic</td><td>0.93 to 1.13</td><td>0.76 to 1.22</td><td>0.68 to 1.25</td><td>0.65 to 1.26</td></tr>
+<tr><td>equiangular</td><td>0.94 to 1.12</td><td>0.90 to 1.17</td><td>0.87 to 1.18</td><td>0.85 to 1.18</td></tr>
+<tr><td>optimized</td><td>0.99 to 1.00</td><td>0.98 to 1.01</td><td>0.96 to 1.01</td><td>0.96 to 1.01</td></tr>
+<tr><td>QSC, HEALPix, rHEALPix</td><td>1.00</td><td>1.00</td><td>1.00</td><td>1.00</td></tr>
+</table>
+<div class="figure">
+<img src="area_spread.png" alt="area_spread.png">
+<p class="caption">area_spread.png</p>
+</div>
+<div class="figure">
+<img src="grids_globe.png" alt="grids_globe.png">
+<p class="caption">grids_globe.png</p>
+</div>
+<p>Each grid: the whole globe, a corner where 3 tiles meet, and the north pole. Color is tile area.</p>
+<div class="figure">
+<img src="grids_lonlat.png" alt="grids_lonlat.png">
+<p class="caption">grids_lonlat.png</p>
+</div>
+<p>The same grids in longitude and latitude. HEALPix and rHEALPix have 588 and 600 tiles; the triacontahedron 480.</p>
+<p>H3 and other hexagon or triangle systems are not four-sided. A latitude and longitude grid with fewer tiles per row toward the poles has four-sided tiles, but the rows do not line up, so a tile touches 5 or 6 others like a brick.</p>
+<h2>What differs from squares on a flat map</h2>
+<p><strong>Neighbors.</strong> Every tile shares an edge with 4 tiles. An ordinary tile also touches 4 tiles at a corner only. The 24 tiles at the 8 cube corners touch only 3 that way, and the three tiles around a corner all share edges with each other.</p>
+<div class="figure">
+<img src="neighbors.png" alt="neighbors.png">
+<p class="caption">neighbors.png</p>
+</div>
+<p>Black: the tile. Blue: shares an edge. Orange: touches at a corner only.</p>
+<p><strong>Rows and columns.</strong> A row runs straight on across the cube edges and closes into a ring of 4k tiles. There are three families of such rings, not two, and none is &quot;the rows&quot; or &quot;the columns&quot; of the globe. Going once around a cube corner takes three right-angle turns instead of four.</p>
+<p><strong>Rotation.</strong> Tiles are not all upright. On the optimized grid about two thirds are within 10 degrees of north-up, the median is 4 to 7 degrees, and around the poles every angle up to 45 degrees occurs.</p>
+<p><strong>Poles and corners.</strong> The poles are the middle of the top and bottom face. The corners are at latitude 35 north and south, longitudes 45 and 135 east and west: near Iran, Japan and Australia, the others over sea. The <code>rotation</code> option would move them east or west.</p>
+<p><strong>Symbols drawn in tiles.</strong> By default the symbol is the tile&#x27;s own shape, so there is nothing to do. A plain square (<code>restyle(symbol=&quot;square&quot;)</code>) is drawn north-up. In a turned tile it has to shrink to fit: on the US example its area is 0.63 of the tile-shaped symbol in the median, 0.42 at worst.</p>
+<div class="figure">
+<img src="symbols.png" alt="symbols.png">
+<p class="caption">symbols.png</p>
+</div>
+<p>Squares kept north-up (left) and turned with their tile (right). Drawn for this page, not by the library.</p>
+<p><strong>Tile count.</strong> A cube sphere has 6 k² tiles. The step from one size to the next is up to 56 % between 100 and 300 tiles, 31 % up to 1000 and 17 % above. Hexagons: 33, 16 and 5 %.</p>
+<h2>Prototype with real data</h2>
+<p>The optimized grid was put in place of the hexagon grid inside the tile layout. The solver is unchanged. Neighbor pairs &quot;kept&quot; are the neighboring regions whose tiles share an edge; &quot;or corner&quot; also counts tiles that touch at a corner.</p>
+<table>
+<tr><th>data</th><th>tiles</th><th>kept</th><th>kept or corner</th></tr>
+<tr><td>world, squares on the globe</td><td>726</td><td>57 %</td><td>77 %</td></tr>
+<tr><td>world, hexagons on the globe</td><td>632</td><td>77 %</td><td>77 %</td></tr>
+<tr><td>world, squares on a flat map</td><td></td><td>57 %</td><td>75 %</td></tr>
+<tr><td>world, hexagons on a flat map</td><td></td><td>75 %</td><td>75 %</td></tr>
+<tr><td>US states, squares on the globe</td><td>3456</td><td>64 %</td><td>87 %</td></tr>
+<tr><td>US states, hexagons on the globe</td><td>3242</td><td>89 %</td><td>89 %</td></tr>
+<tr><td>US states, squares on a flat map</td><td></td><td>64 %</td><td>90 %</td></tr>
+<tr><td>US states, hexagons on a flat map</td><td></td><td>85 %</td><td>85 %</td></tr>
+</table>
+<p>The lower share for squares comes from the square itself (4 edge neighbors instead of 6). It is the same on a flat map, so it is no problem of the sphere grid. <code>tile_count</code> and <code>group_by</code> also ran on the square grid (every region got its number of tiles, no group was split).</p>
+<div class="figure">
+<img src="proto_world.png" alt="proto_world.png">
+<p class="caption">proto_world.png</p>
+</div>
+<div class="figure">
+<img src="proto_us_states.png" alt="proto_us_states.png">
+<p class="caption">proto_us_states.png</p>
+</div>
+<h2>What the hexagon implementation assumes</h2>
+<table>
+<tr><th>part</th><th>assumption</th><th>change for squares</th></tr>
+<tr><td>grid (<code>_sphere_grid.py</code>)</td><td>icosahedron, indices (m, n), a pentagon on each pole</td><td>new module, same output: centers, corners, edge neighbors</td></tr>
+<tr><td>solver and annealing</td><td>only neighbors and centers; straight-line push is off on the sphere</td><td>none</td></tr>
+<tr><td>allocation (<code>tile_count</code>, <code>group_by</code>)</td><td>neighbor matrix; &quot;more than half the neighbors&quot; adapts to 4</td><td>none</td></tr>
+<tr><td>coast term, holes</td><td>angle and counts follow the number of neighbors</td><td>none</td></tr>
+<tr><td>layout (<code>_on_sphere.py</code>)</td><td>only <code>tiling=&quot;hexagon&quot;</code>; grid size rule; result says hexagon</td><td>allow square, choose k, name the tiling</td></tr>
+<tr><td>metrics</td><td>pockets and holes from neighbors</td><td>none</td></tr>
+<tr><td>saved results, restyle, <code>apply_tilegram</code></td><td>the grid is stored as (m, n, rotation) and rebuilt as hexagons</td><td>store the grid family too; files without it stay hexagon</td></tr>
+<tr><td>symbol drawing</td><td>every tile has its own polygon</td><td>none; <code>from_tilegram</code> names a hexagon as the common symbol, to be corrected</td></tr>
+<tr><td>tilegram export</td><td>writes no corner contacts (&quot;no two tiles share only a corner&quot;)</td><td>write <code>corner_edges</code></td></tr>
+</table>
+<p>Size estimate: about 300 lines of source, 250 of tests and 50 of documentation, in one pull request.</p>
+<h2>Tilegram format</h2>
+<p>The sphere lattice of the format lists every tile with its center, its corners and the pairs of tiles that share an edge (<code>edges</code>) or only a corner (<code>corner_edges</code>). It does not say that the grid is icosahedral or hexagonal. So squares need no new field.</p>
+<p>Checked: the square US result was exported, <code>corner_edges</code> added by hand, and the file was read by the unchanged <code>from_tilegram</code>, which drew all 49 tiles. <code>apply_tilegram</code> on the computed result rejected it, as expected while the result rebuilds a hexagon grid.</p>
+<p>A field that names the grid (for an editor, say) is not hard to add later: a minor version may add optional fields and readers ignore fields they do not know. Edges are great-circle arcs, which fits the recommended grid; HEALPix, rHEALPix and QSC have curved edges and would need many points per tile.</p>
+<h2>Decisions for the owner</h2>
+<ol><li><strong>When.</strong> After 3.0.0, with nothing to prepare before the release. Recommended.</li><li><strong>Which grid.</strong> Optimized cube (areas within 4 %, recommended, about 60 more lines) or equiangular cube (one formula, areas 0.85 to 1.18).</li><li><strong><code>projection=&quot;auto&quot;</code> with square tiles.</strong> Today <code>tiling=&quot;square&quot;</code> on data covering the whole earth is computed on a flat Equal Earth map, with a warning. Once squares work on the sphere, <code>&quot;auto&quot;</code> would use the globe, so the same call gives a different map in a later 3.x release. Recommended: accept and note it in the changelog.</li><li><strong>Corner contacts.</strong> Keep &quot;neighbors share an edge&quot;, as on a flat map (recommended), or count corner contacts too (would change flat-map results as well; a separate piece of work).</li><li><strong>Square symbols.</strong> Keep them north-up, as on a flat map (recommended), or turn them with their tile.</li></ol>
+<h2>Not verified</h2>
+<p><code>pre_morph</code>, <code>components</code>, point input and landmarks on the square grid; the effect of the coast term; how an older carto-flow version reads a saved result of a square grid. The layout numbers are one run each.</p>
+<h2>Noticed on the way</h2>
+<p>Today&#x27;s hexagon grid gets less even as it grows: smallest tile 0.77 of the mean at 2562 tiles and 0.71 at 6252. More relaxation steps do not change this. It is not part of this issue.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

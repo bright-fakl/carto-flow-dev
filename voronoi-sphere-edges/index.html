@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #500: &quot;Voronoi on the sphere reads long edges as shortest paths&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #500: &quot;Voronoi on the sphere reads long edges as shortest paths&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/500">https://github.com/bright-fakl/carto-flow/pull/500</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/484">#484</a></dd>
+<dt>Branch</dt><dd>fix/voronoi-sphere-edges</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+<dt>Before</dt><dd>main @ 3c72c9c reads a long longitude and latitude edge as a straight line in longitude and latitude</dd>
+<dt>After</dt><dd>an edge longer than 1 degree is the shortest path between its end points (fix/voronoi-sphere-edges @ 4a11149)</dd>
+<dt>Inputs</dt><dd>two boxes along the 49th parallel; US and Mexico from a world simplified to 2 degrees; US states without Alaska and Hawaii</dd>
+</dl>
+<p class="desc">The Voronoi cartogram on the sphere reads its regions and boundary with the shared map reader, as the other methods do</p>
+<h2>Cause</h2>
+<p>The Voronoi cartogram on the sphere converted the input to longitude and latitude and then used it directly. It did not read it with the shared map reader (<code>_map/read.py</code>), so every step drew a long edge as a straight line in longitude and latitude:</p>
+<table>
+<tr><th>Where the input geometry is used</th><th>Before</th><th>Now</th></tr>
+<tr><td>input check (<code>check_input</code>)</td><td>shortest paths</td><td>unchanged</td></tr>
+<tr><td>land of <code>boundary=&quot;union&quot;</code>: grid samples, exact areas, clipping of the cells, map of the cells</td><td>straight</td><td>shortest paths</td></tr>
+<tr><td>boundary polygon</td><td>straight</td><td>shortest paths</td></tr>
+<tr><td>seeds, the point of a region without a cell, landmass check, feasibility check, <code>initial_area_cv</code></td><td>straight</td><td>shortest paths</td></tr>
+<tr><td>stored source regions: landmark placement, <code>plot</code>, topology analysis, continuing from the result</td><td>straight</td><td>shortest paths</td></tr>
+<tr><td><code>premorph</code> (the flow cartogram, and the regions it returns)</td><td>shortest paths</td><td>unchanged</td></tr>
+<tr><td>input that is a result computed on the sphere</td><td>shortest paths</td><td>unchanged</td></tr>
+<tr><td>projected input</td><td>straight lines of its projection</td><td>unchanged</td></tr>
+<tr><td><code>boundary=&quot;bbox&quot;</code></td><td>the whole earth</td><td>unchanged</td></tr>
+<tr><td>animation</td><td>draws cells and placed landmarks only</td><td>unchanged</td></tr>
+</table>
+<p>The edges of landmark polygons themselves are placed by code shared with other methods and are not changed here.</p>
+<h2>Fix</h2>
+<p>The regions and a boundary polygon go through <code>read(..., SPHERE)</code> and <code>view</code>. Only rows that receive added points are replaced; all others keep their coordinates. The map that the input check already builds is used again.</p>
+<h2>What changes</h2>
+<ul><li>Input whose longitude and latitude edges are all at most 1 degree (no points to add): bit-identical cells and positions, checked on the bundled world, the world segmented at 0.1 degrees, US states segmented at 1 degree and a <code>premorph</code> run on the world.</li><li>Projected input: bit-identical, checked on the 432 congressional districts.</li><li>Input with longer edges: the land, the areas and the seeds change.</li><li>A boundary edge that spans more than 180 degrees of longitude, as of <code>box(-180, -60, 180, 80)</code>, has no shortest path and now raises a <code>ValueError</code>. Input regions with such an edge already raised one.</li></ul>
+<table>
+<tr><th>Mean / max area error (%)</th><th>main</th><th>branch</th></tr>
+<tr><td>US states, equal weights</td><td>0.0097 / 0.238</td><td>0.0016 / 0.014</td></tr>
+<tr><td>world simplified to 2 degrees</td><td>0.0065 / 0.145</td><td>0.0202 / 0.242</td></tr>
+</table>
+<h2>Cells react strongly to the vertices of the input</h2>
+<p>The start of a generator is <code>point_on_surface</code> of the region, which depends on where the vertices are, not only on the shape. Points added along an edge move 6 of 51 state seeds by up to 0.7 degrees, and the relaxation then ends in another arrangement. This is not new: on main, the US states as bundled and the same shapes segmented along straight lines at 1 degree already differ by a median of 60 % of a cell&#x27;s area (28 % on this branch). A shift of all coordinates by 1e-7 degrees changes nothing visible.</p>
+<h2>Run time</h2>
+<p>Seconds, best of 3 (<code>premorph</code>: 1 run), two numba threads, on a machine shared with other work, so differences below about 1 s are noise.</p>
+<table>
+<tr><th>Case</th><th>main</th><th>branch</th></tr>
+<tr><td>world</td><td>5.0</td><td>5.3</td></tr>
+<tr><td>world segmented at 0.1 degrees (98k vertices)</td><td>9.7</td><td>9.2</td></tr>
+<tr><td>US states</td><td>2.0</td><td>2.1</td></tr>
+<tr><td>two boxes</td><td>3.4</td><td>3.0</td></tr>
+<tr><td>world simplified to 2 degrees</td><td>6.0</td><td>5.4</td></tr>
+<tr><td>world, <code>premorph=True</code></td><td>6.6</td><td>5.9</td></tr>
+</table>
+<p>The reading itself takes 0.02 to 0.08 s on these inputs and 0.65 s at 98k vertices; with <code>validate=True</code> it is not repeated.</p>
+<div class="figure">
+<img src="boundary.png" alt="A boundary polygon with 60 degree edges, over regions segmented at 1 degree. The top edge reaches 53 degrees north.">
+<p class="caption">A boundary polygon with 60 degree edges, over regions segmented at 1 degree. The top edge reaches 53 degrees north.</p>
+</div><div class="figure">
+<img src="regions.png" alt="Two boxes with 30 degree edges. The top edge of the result passes through 49.98 degrees north, as for flow and compaction.">
+<p class="caption">Two boxes with 30 degree edges. The top edge of the result passes through 49.98 degrees north, as for flow and compaction.</p>
+</div><div class="figure">
+<img src="simplified-countries.png" alt="Simplified outlines with a 28 degree edge on the 49th parallel.">
+<p class="caption">Simplified outlines with a 28 degree edge on the 49th parallel.</p>
+</div><div class="figure">
+<img src="us-states.png" alt="US states, edges up to 5.7 degrees. The outline moves by 2 km at most; the cells move much more (see below).">
+<p class="caption">US states, edges up to 5.7 degrees. The outline moves by 2 km at most; the cells move much more (see below).</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
