@@ -33,7 +33,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Done
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #512 (ready, CI passing), #515 (ready, CI running); waiting: T-75, T-76
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #512 (ready, CI passing), #515 (ready, CI passing); waiting: T-75, T-76
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Done
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
