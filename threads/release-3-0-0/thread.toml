@@ -856,18 +856,12 @@ note = "sphere results export valid polygons"
 [[items]]
 issue = 505
 
-[[pending]]
+[[approvals]]
 id = "T-70"
-task = "Review PR 501: sphere results export valid polygons"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:501"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #501, fixes #498, ready, branch against main
-What it does: adds points to exported borders only where the straight lines would cross although the shortest paths do not; where outlines really fold, exports the area inside them.
-What to check: report sphere-output-valid. Export time +40-50 ms on the world, about double with projected input. Added points are not marked and can differ in number between states. Real overlaps between regions remain.
-CI: see the PR.
-On "T-70 merge": squash merge at the checked head, update master plan.
-'''
+approved = "2026-12-27T01:59:11Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 501: sphere results export valid polygons"
+action = "Review PR 501: sphere results export valid polygons"
+pr = "pr:501"
+state = "approved"
