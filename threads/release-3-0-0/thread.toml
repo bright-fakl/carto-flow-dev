@@ -893,22 +893,6 @@ CI: all 7 jobs passed, mergeable.
 On "T-73 merge": squash merge at the checked head, close #113, update master plan.
 '''
 
-[[pending]]
-id = "T-74"
-task = "Review PR 508: projected input with vertices next to a pole"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:508"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #508, fixes #505, ready, against main, head 55d5e51
-What it does: vertices that a projection puts just beside a pole or longitude 180 are put on it, in the shared reader.
-What to check: report sphere-projected-input. Symbol results for some projected input change (Antarctica was read as invalid without a message).
-CI: all 7 jobs passed, mergeable.
-On "T-74 merge": squash merge at the checked head, update master plan.
-'''
-
 [[items]]
 issue = 502
 
@@ -962,3 +946,13 @@ state = "done"
 acted = "2026-12-27T03:44:53Z"
 acted_by = "agent"
 acted_what = "merged PR 506 as ebe0029"
+
+[[approvals]]
+id = "T-74"
+approved = "2026-12-27T03:54:05Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 508: projected input with vertices next to a pole"
+action = "Review PR 508: projected input with vertices next to a pole"
+pr = "pr:508"
+state = "approved"
