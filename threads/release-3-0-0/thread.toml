@@ -1047,6 +1047,22 @@ Order: merge #512 first; then retarget to main, merge main in, rerun CI.
 On "T-79 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-80"
+task = "Review PR 519: reprojection without torn polygons"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:519"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-80 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1083,3 +1099,8 @@ issue = 514
 pr = 518
 parent = "issue:514"
 note = "based on PR 512"
+
+[[items]]
+pr = 519
+parent = "issue:509"
+note = "reproject cuts polygons at the edge of the new map"
