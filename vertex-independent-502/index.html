@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #506: &quot;Results depend on the shapes of the input, not on where its vertices are&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #506: &quot;Results depend on the shapes of the input, not on where its vertices are&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/506">https://github.com/bright-fakl/carto-flow/pull/506</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/502">#502</a></dd>
+<dt>Branch</dt><dd>fix/vertex-independent-502</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+<dt>Before</dt><dd>main @ 16cda99 takes points from shapes with shapely point_on_surface</dd>
+<dt>After</dt><dd>area centroids, on the sphere for longitude and latitude, and a vertex independent interior point</dd>
+<dt>Inputs</dt><dd>US states, US states without Alaska and Hawaii, world countries; each as given and with points every 0.1 degrees along the same edges</dd>
+</dl>
+<p class="desc">The sphere Voronoi generators start at area centroids; other points taken from a shape are vertex independent</p>
+<h2>Cause</h2>
+<p><code>shapely.point_on_surface</code> puts its scan line between the two vertices nearest to the middle of a shape, so more points along an edge move the point. On the sphere the generators started at the area weighted mean of these points of the parts. The same function, or <code>representative_point</code>, was used for the projection center and globe view, colors by position, the planar Voronoi generator of a region whose centroid lies outside it, the fill of grouped cartograms, landmarks and regions of value zero.</p>
+<h2>Fix</h2>
+<ul><li>Sphere Voronoi: the generator starts at the area centroid on the sphere; where that lies outside the region, at a point inside its largest part. Edges up to 1 degree are straight in longitude and latitude, longer ones shortest paths, as they are read.</li><li>The other places use the area centroid or <code>interior_point</code>, the middle of the longest stretch of a horizontal line through the middle of the largest polygon.</li></ul>
+<h2>Numbers</h2>
+<p>Difference of a cell: area of the symmetric difference over the area of the cell. Errors are mean area errors.</p>
+<table>
+<tr><th>Input, points every</th><th>Start shift, median / max</th><th>Median cell difference</th><th>Max</th></tr>
+<tr><td>US without AK, HI, 1 degree: before</td><td>0 / 27 km</td><td>9.2 %</td><td>81 %</td></tr>
+<tr><td>after</td><td>0.02 / 0.11 m</td><td>0.002 %</td><td>0.003 %</td></tr>
+<tr><td>US without AK, HI, 0.1 degrees: before</td><td>4.0 / 32 km</td><td>36 %</td><td>206 %</td></tr>
+<tr><td>after</td><td>0.09 / 0.60 m</td><td>0.32 %</td><td>1.6 %</td></tr>
+<tr><td>US, 1 degree: before</td><td>0 / 27 km</td><td>38 %</td><td>253 %</td></tr>
+<tr><td>after</td><td>0.02 / 0.11 m</td><td>0.001 %</td><td>0.008 %</td></tr>
+<tr><td>US, 0.1 degrees: before</td><td>4.0 / 32 km</td><td>44 %</td><td>212 %</td></tr>
+<tr><td>after</td><td>0.09 / 0.60 m</td><td>6.0 %</td><td>248 %</td></tr>
+<tr><td>world, 0.1 degrees: before</td><td>6.3 / 28 km</td><td>133 %</td><td>482 %</td></tr>
+<tr><td>after</td><td>0.14 / 0.77 m</td><td>0.003 %</td><td>0.010 %</td></tr>
+<tr><td>world planar, 0.1 degrees: before</td><td></td><td>7.9 %</td><td>211 %</td></tr>
+<tr><td>after</td><td></td><td>0.000 %</td><td>1.9 %</td></tr>
+</table>
+<p>Run time of the sphere Voronoi cartogram is unchanged: 2.5 s (US), 3.4 s (US without AK, HI), 4.5 s (world), before and after. Mean area errors stay below 0.11 %; for the world it is 0.02 % where it was 0.0002 %.</p>
+<h2>What remains</h2>
+<p>Edges segmented as straight lines of longitude and latitude where the input has longer edges are another shape, since those are read as shortest paths. With 1 degree segments of the US states the cells still differ by a median 16 % (28 % before), and by 30 % without Alaska and Hawaii: the starts differ by up to 0.64 km, and the relaxation amplifies it.</p>
+<p>The relaxation on the sphere turns very small differences into large ones. Moving the starts by about 1 km changes the cells of the US states without Alaska and Hawaii by a median 47 %. The offsets of the cells are stepped by the sign of their error, which is discontinuous. In an experiment, not part of this change, steps proportional to the error reduced this to 0.5 %; for the world it stayed at 19 %.</p>
+<div class="figure">
+<img src="conus.png" alt="Cells of the input (black) and of the same shapes with points every 0.1 degrees (red, dashed), over the input outlines (gray). Dots are the generator starts. Median cell difference 36 % before, 0.32 % after.">
+<p class="caption">Cells of the input (black) and of the same shapes with points every 0.1 degrees (red, dashed), over the input outlines (gray). Dots are the generator starts. Median cell difference 36 % before, 0.32 % after.</p>
+</div><div class="figure">
+<img src="us.png" alt="The same for all US states. 44 % before, 6 % after: what remains comes from the relaxation (below), mostly in Alaska and the middle of the country.">
+<p class="caption">The same for all US states. 44 % before, 6 % after: what remains comes from the relaxation (below), mostly in Alaska and the middle of the country.</p>
+</div><div class="figure">
+<img src="world.png" alt="The same for world countries. 133 % before, 0.003 % after.">
+<p class="caption">The same for world countries. 133 % before, 0.003 % after.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
