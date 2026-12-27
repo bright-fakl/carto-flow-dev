@@ -968,22 +968,6 @@ parent = "issue:510"
 note = "conic input that reaches a pole"
 
 [[pending]]
-id = "T-75"
-task = "Review PR 512: compaction of conic input no longer runs out of memory"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:512"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #512, fixes #510, ready, against main, head 11e45e5
-What it does: an edge between two points on the same pole is read and written as the pole when the projection draws it as an arc.
-What to check: report sphere-compaction-conic-pole. Antarctica gains about 0.07 % area from conic input (slivers no longer cut out).
-CI: all 7 jobs passed, mergeable.
-On "T-75 merge": squash merge at the checked head, update master plan.
-'''
-
-[[pending]]
 id = "T-76"
 task = "Review PR 515: gallery pages without progress bars and warnings"
 expect = "Review, then press merge."
@@ -1104,3 +1088,14 @@ note = "based on PR 512"
 pr = 519
 parent = "issue:509"
 note = "reproject cuts polygons at the edge of the new map"
+
+[[approvals]]
+id = "T-75"
+approved = "2026-12-27T16:35:31Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 512: compaction of conic input no longer runs out of memory"
+action = "Review PR 512: compaction of conic input no longer runs out of memory"
+comment = "approved in chat"
+pr = "pr:512"
+state = "approved"
