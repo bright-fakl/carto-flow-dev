@@ -1,0 +1,174 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #517: &quot;Voronoi on the sphere: small input differences changed the cells completely&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #517: &quot;Voronoi on the sphere: small input differences changed the cells completely&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../sphere-output-valid/index.html">&quot;Results on the sphere are valid polygons&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/517">https://github.com/bright-fakl/carto-flow/pull/517</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/507">#507</a></dd>
+<dt>Created</dt><dd>2026-12-27</dd>
+</dl>
+<p class="desc">Cause and fix of issue 507, sensitivity before and after, run time, memory, area errors and what remains.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/507">507</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/517">517</a>.</p>
+<h2>Cause</h2>
+<ol><li><strong>Steps by the sign of the error.</strong> In every iteration the factors of the cells moved in 20 steps whose direction was the sign of the area error and whose length grew or halved. The result depended on the path of those steps: one flipped sign changed all later steps. This was the main source.</li><li><strong>A grid of points.</strong> Areas and cell middles were counted on grid points, so they changed in jumps, most for cells with few points. With exact factors but middles from the grid, a move of 1 m still moved generators of the world by up to 60 km.</li></ol>
+<h2>Fix</h2>
+<ul><li>Every iteration solves the factors on the exact cells with a damped Newton method: a step is taken only if no cell loses its land. Cells that this cannot move (land that is only an island) are fitted one at a time, as before. The planar raster method also ends with an exact Newton solve.</li><li>Each generator moves to the exact middle of its cell, computed with the area from the same boundary arcs.</li><li>The derivative of the areas is stored sparse. The grid and <code>SphereBackend.resolution</code> are removed.</li></ul>
+<h2>Sensitivity</h2>
+<p>Share of the land that belongs to another region after the start points are moved (normally distributed, with the given standard deviation in each direction).</p>
+<div class="figure">
+<img src="sensitivity.png" alt="Sensitivity before and after">
+<p class="caption">Sensitivity before and after</p>
+</div>
+<table>
+<tr><th>input</th><th>1 m</th><th>100 m</th><th>1 km</th><th>10 km</th><th>100 km</th></tr>
+<tr><td>US states, before</td><td>7.2</td><td>34</td><td>22</td><td>33</td><td>59</td></tr>
+<tr><td>US states, after</td><td>0.0</td><td>0.3</td><td>4.4</td><td>26</td><td>53</td></tr>
+<tr><td>US states by population, before</td><td>4.1</td><td>16</td><td>24</td><td>22</td><td>39</td></tr>
+<tr><td>US states by population, after</td><td>0.0</td><td>0.0</td><td>0.1</td><td>1.0</td><td>47</td></tr>
+<tr><td>countries, before</td><td>0.0</td><td>64</td><td>55</td><td>59</td><td>72</td></tr>
+<tr><td>countries, after</td><td>0.0</td><td>0.0</td><td>0.2</td><td>5.0</td><td>40</td></tr>
+<tr><td>countries by population, before</td><td>0.0</td><td>43</td><td>40</td><td>42</td><td>63</td></tr>
+<tr><td>countries by population, after</td><td>0.0</td><td>0.1</td><td>2.8</td><td>31</td><td>45</td></tr>
+</table>
+<table>
+<tr><th>input (1 km, 10 km)</th><th>before</th><th>after</th></tr>
+<tr><td>congressional districts</td><td>74, 73</td><td>11, 45</td></tr>
+<tr><td>congressional districts by population</td><td>76, 76</td><td>14, 44</td></tr>
+<tr><td>counties by population (1 km)</td><td>69</td><td>45</td></tr>
+</table>
+<p>Weights multiplied by 1 plus noise of the given standard deviation:</p>
+<table>
+<tr><th>input</th><th>0.01 % before / after</th><th>1 % before / after</th></tr>
+<tr><td>US states</td><td>1.5 / 0.0</td><td>20 / 1.7</td></tr>
+<tr><td>US states by population</td><td>2.1 / 0.0</td><td>13 / 1.6</td></tr>
+<tr><td>countries</td><td>0.0 / 0.0</td><td>62 / 3.9</td></tr>
+<tr><td>countries by population</td><td>36 / 0.2</td><td>48 / 16</td></tr>
+</table>
+<h2>Figures</h2>
+<p>Each figure shows the input, the cells, and the cells after the start points are moved by 1 km. Hatched land belongs to another region than without the move.</p>
+<div class="figure">
+<img src="states.png" alt="US states">
+<p class="caption">US states</p>
+</div>
+<div class="figure">
+<img src="states-weighted.png" alt="US states by population">
+<p class="caption">US states by population</p>
+</div>
+<div class="figure">
+<img src="world.png" alt="World countries">
+<p class="caption">World countries</p>
+</div>
+<div class="figure">
+<img src="world-weighted.png" alt="World countries by population">
+<p class="caption">World countries by population</p>
+</div>
+<div class="figure">
+<img src="districts.png" alt="Congressional districts by population">
+<p class="caption">Congressional districts by population</p>
+</div>
+<div class="figure">
+<img src="districts-zoom.png" alt="Congressional districts, zoomed">
+<p class="caption">Congressional districts, zoomed</p>
+</div>
+<h2>Run time, memory, area errors</h2>
+<p>Default settings, 30 iterations, 2 numba threads, one machine, compiled functions already cached. All runs converged. Area errors are the mean and maximum in percent (tolerance 1 %). Peak memory is that of the whole process.</p>
+<table>
+<tr><th>input</th><th>regions</th><th>time before / after (s)</th><th>peak memory before / after (MB)</th><th>error before</th><th>error after</th></tr>
+<tr><td>US states</td><td>49</td><td>5.8 / 5.3</td><td>669 / 657</td><td>0.10 / 0.25</td><td>0.003 / 0.01</td></tr>
+<tr><td>US states by population</td><td>49</td><td>7.2 / 2.7</td><td>667 / 656</td><td>0.001 / 0.02</td><td>0.001 / 0.01</td></tr>
+<tr><td>countries</td><td>177</td><td>7.7 / 9.9</td><td>696 / 695</td><td>0.02 / 0.22</td><td>0.000 / 0.01</td></tr>
+<tr><td>countries by population</td><td>177</td><td>5.8 / 29</td><td>695 / 693</td><td>0.001 / 0.04</td><td>0.000 / 0.01</td></tr>
+<tr><td>districts</td><td>432</td><td>26 / 15</td><td>683 / 670</td><td>0.001 / 0.01</td><td>0.001 / 0.01</td></tr>
+<tr><td>districts by population</td><td>432</td><td>21 / 15</td><td>683 / 667</td><td>0.001 / 0.10</td><td>0.002 / 0.01</td></tr>
+<tr><td>counties</td><td>3108</td><td>315 / 124</td><td>927 / 686</td><td>0.001 / 0.12</td><td>0.000 / 0.00</td></tr>
+<tr><td>counties by population</td><td>3108</td><td>510 / 363</td><td>857 / 686</td><td>0.000 / 0.01</td><td>0.000 / 0.01</td></tr>
+</table>
+<p>The weighted world is five times slower: its targets differ by six orders of magnitude, and each Newton solve needs about 25 evaluations of the cells because a tiny cell limits the length of the step.</p>
+<p>The continents by population missed their areas before (mean error 129 %) and reach them now (0.07 %).</p>
+<h2>What remains</h2>
+<p>The remaining sensitivity comes from Lloyd relaxation itself, not from the solve:</p>
+<ul><li>A tolerance of 1e-8 instead of 1e-4 for the areas in each iteration changes the result by 0.001 % of the land and the 1 km sensitivity not at all (districts by population: 13.58 % both).</li><li>The difference grows with the number of iterations (districts by population, 1 km): 5 iterations 5.6 %, 10: 8.0 %, 30: 14 %, 100: 21 %. Each step is continuous, but where two arrangements are both stable, the difference is amplified until one of them is taken.</li><li>It is largest where the move is not small compared with the cells (counties: cells some tens of kilometers across).</li><li>For comparison, the planar raster method changes 2.8 % (states), 0.6 % (states by population) and 36 % (districts by population) of the land for a 1 km move.</li></ul>
+<p>So small input differences can still change the arrangement, and no solver accuracy removes that. Ways to reduce it that change what the method computes, and were not tried here: an anchor that holds generators near their starts (<code>generator_anchor</code>), or fewer iterations.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

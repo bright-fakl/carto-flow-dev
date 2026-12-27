@@ -1,0 +1,121 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #516: &quot;Sphere results in a projection follow their edges near the far pole&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #516: &quot;Sphere results in a projection follow their edges near the far pole&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, voronoi, symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../sphere-compaction-conic-pole/index.html">&quot;Compaction of conic input ran out of memory&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/516">https://github.com/bright-fakl/carto-flow/pull/516</a></dd>
+<dt>Created</dt><dd>2026-12-27</dd>
+</dl>
+<p class="desc">Results converted vertex by vertex to a conic or azimuthal projection had wrong areas and invalid polygons where the projection stretches the earth (issue 513); cause, fix, figures and numbers.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/513">513</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/516">516</a>. Based on PR <a href="https://github.com/bright-fakl/carto-flow/pull/512">512</a>.</p>
+<p><strong>Cause.</strong> A sphere result was converted to the projection of the input vertex by vertex. A conic projection draws one pole as a long arc, an azimuthal projection draws the point opposite its center as a circle: there, vertices a few kilometers apart on the earth are thousands of kilometers apart, and the straight segment between them leaves the edge. A vertex on a pole also had an arbitrary longitude, and the pole opposite the center of an azimuthal equal-area projection has no coordinates at all.</p>
+<p><strong>Fix</strong> (<code>geo_utils/projection.py</code>, all methods; also planar results returned in another projection, and symbol results, which did not use this conversion):</p>
+<ul><li>Points are added on the shortest path of an edge whose straight segment is more than 1 km from it, or more than 10 m and enclosing more than 1 % of the square of the edge length in area on the earth.</li><li>A vertex on a pole that is not drawn as one point takes the longitudes of its two neighbors.</li><li>A pole without coordinates that is a circle on the map is taken 0.1 m beside it.</li><li>A polygon valid in longitude and latitude but not in the projection is repaired when that changes its area by less than 1 %.</li><li>A result that has no coordinates (the far pole of Lambert conformal conic) raises a <code>ValueError</code>; a region around the point opposite the center of an azimuthal projection gives a <code>UserWarning</code>.</li></ul>
+<h2>Figures</h2>
+<div class="figure">
+<img src="sector.png" alt="Compaction of a sector">
+<p class="caption">Compaction of a sector</p>
+</div>
+<p>The result of the flow cartogram has almost no Antarctica, by its population.</p>
+<div class="figure">
+<img src="world.png" alt="World flow cartogram">
+<p class="caption">World flow cartogram</p>
+</div>
+<h2>Numbers</h2>
+<p>Area of the returned polygon against its area on the earth, before (PR 512) and with this PR.</p>
+<table>
+<tr><th>case</th><th>before</th><th>this PR</th></tr>
+<tr><td>sector to the south pole, compaction, <code>aea</code></td><td>-9.1 %</td><td>+0.09 %</td></tr>
+<tr><td>world flow in <code>aea</code>, Antarctica</td><td>+6.1 %, invalid</td><td>+1.1 %, valid</td></tr>
+<tr><td>circle 30 km beside the far pole, <code>aea</code></td><td>-34 %</td><td>+0.11 %</td></tr>
+<tr><td>the same, north polar <code>laea</code></td><td>-25 %</td><td>-0.15 %</td></tr>
+<tr><td>circle 30 km beside the near pole, <code>aea</code></td><td>+4.6 %</td><td>-0.003 %</td></tr>
+<tr><td>cap around the far pole, <code>aea</code></td><td>+0.003 %</td><td>-0.10 %</td></tr>
+<tr><td>cap around the far pole, north polar <code>laea</code></td><td>invalid, no coordinates</td><td>-0.29 %, valid</td></tr>
+</table>
+<p>Returned world results in <code>aea</code>, Equal Earth and cylindrical equal-area differ only in Antarctica and, in the flow cartograms, in Russia (area change below 0.04 %). US states in <code>EPSG:5070</code> are identical. Converting a world result takes up to 0.25 s longer.</p>
+<h2>Open</h2>
+<ul><li>A region around the point opposite the center of an oblique or equatorial azimuthal projection cannot be a polygon there; it now warns.</li><li>The conversion does not cut a polygon at the edge of a conic or cylindrical map with a central meridian other than 0.</li><li>Edges along a pole are sampled every degree of longitude (PR 512), about 0.1 % of the area of a cap around the far pole. In <code>aea</code> this cap was closer before, where two errors canceled.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

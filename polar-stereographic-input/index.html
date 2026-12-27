@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #0: &quot;North polar stereographic world input failed in to_lonlat&quot;</title>
+<title>PR #518: &quot;North polar stereographic world input failed in to_lonlat&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,18 +74,18 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #0: &quot;North polar stereographic world input failed in to_lonlat&quot;</h1>
+<h1>PR #518: &quot;North polar stereographic world input failed in to_lonlat&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>flow, voronoi, symbol</dd>
-<dt>Status</dt><dd><span class="status todo">unknown</span></dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
 <dt>Related</dt><dd><a href="../sphere-compaction-conic-pole/index.html">&quot;Compaction of conic input ran out of memory&quot;</a> <span class="meta">(pr)</span></dd>
-<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/0">https://github.com/bright-fakl/carto-flow/pull/0</a></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/518">https://github.com/bright-fakl/carto-flow/pull/518</a></dd>
 <dt>Created</dt><dd>2026-12-27</dd>
 </dl>
 <p class="desc">Edges of the input that run toward a pole at infinity were cut into equal steps of the plane (issue 514); cause, fix, figure and numbers.</p>
-<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/514">514</a>.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/514">514</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/518">518</a>. Based on PR <a href="https://github.com/bright-fakl/carto-flow/pull/512">512</a>.</p>
 <p><strong>Cause.</strong> A north polar stereographic projection puts the south pole at infinity; <code>to_crs</code> gives Antarctica vertices about 4·10²³ m from the origin. <code>to_lonlat</code> added a point every 25 km of the plane along every edge, about 10¹⁹ points on one edge. Equal steps in the plane also do not cover such an edge on the earth: all but one would lie next to the pole. In Mercator input the same edges got their points, but the check that a point lies on the map of the projection failed next to the pole, where the forward projection does not return the point.</p>
 <p><strong>Fix.</strong></p>
 <ul><li>An edge longer than 500,000 km in the plane (12 times around the earth) gets points spaced 25 km apart on the earth, found by sampling the straight line in steps that halve toward its ends and toward the origin. <code>to_lonlat</code> and the reading of a map on the sphere use the same rule.</li><li>A vertex more than 100,000 km out whose position is next to a pole that is as far out counts as on the map.</li></ul>

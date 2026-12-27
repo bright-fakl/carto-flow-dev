@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>compaction-memory-fine-detail</title>
+<title>&quot;Why compaction memory grows with fine detail&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,21 +74,93 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>compaction-memory-fine-detail</h1>
+<h1>&quot;Why compaction memory grows with fine detail&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>exploration</dd>
 <dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-compaction-conic-pole/index.html">&quot;Compaction of conic input ran out of memory&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2026-12-27</dd>
 </dl>
-
-
+<p class="desc">Which inputs make compact_coverage use much memory, where the memory goes, and remedies with measurements.</p>
+<p>Exploration only; the library is unchanged. It follows PR <a href="https://github.com/bright-fakl/carto-flow/pull/512">512</a> (issue <a href="https://github.com/bright-fakl/carto-flow/issues/510">510</a>). All runs were under a 4.5 GB address space limit.</p>
+<h2>Short answer</h2>
+<ul><li>The compaction keeps every pair of a mesh vertex and a mesh edge closer than two mesh spacings (<code>2h</code>, with <code>h</code> 1/20 of the square root of the mean region area). Memory follows the number of such pairs.</li><li>Pairs explode where many vertices lie within <code>2h</code>: a few large regions (large <code>h</code>) with many vertices on short edges.</li><li>Real data does reach this, mostly <strong>not through holes but through detailed coasts</strong>: where one chord of a coast arc would cross another (a fjord or inlet), the mesh halves the spacing of the <strong>whole arc</strong>, up to 12 times. Canada&#x27;s main coast ends at 1/33 of the spacing it needs.</li><li>Tiny holes matter when they are real (lakes) or are slivers from polygons simplified one by one and then dissolved. Each hole gets at least 24 vertices.</li><li>On the bundled US and world maps the problem does not arise.</li></ul>
+<h2>Which inputs</h2>
+<p>Pairs of the mesh of the input, counted without storing them.</p>
+<table>
+<tr><th>Input</th><th>regions</th><th>mesh vertices</th><th>pairs</th></tr>
+<tr><td>US states</td><td>49</td><td>3,836</td><td>46 thousand</td></tr>
+<tr><td>US congressional districts</td><td>432</td><td>26,420</td><td>0.30 million</td></tr>
+<tr><td>US counties</td><td>3,108</td><td>177,852</td><td>1.2 million</td></tr>
+<tr><td>US counties, each simplified on its own (2 to 30 km, gaps between neighbors)</td><td>3,108</td><td>216,000 to 239,000</td><td>1.8 to 2.1 million</td></tr>
+<tr><td>World countries, bundled</td><td>177</td><td>18,400</td><td>0.16 million</td></tr>
+<tr><td>US or world dissolved to one region</td><td>1</td><td>222 and 483</td><td>3 and 5 thousand</td></tr>
+<tr><td>Flow cartogram of US counties by population</td><td>3,108</td><td>208,394</td><td>2.2 million</td></tr>
+<tr><td>Indonesia, Philippines, Greece (Natural Earth 10 m, one region)</td><td>1</td><td>379 to 497</td><td>3 to 5 thousand</td></tr>
+<tr><td>Finland, lakes removed (10 m)</td><td>1</td><td>2,601</td><td>0.89 million</td></tr>
+<tr><td>Norway (10 m)</td><td>1</td><td>4,576</td><td>0.76 million</td></tr>
+<tr><td>World countries (10 m)</td><td>258</td><td>72,549</td><td>5.2 million</td></tr>
+<tr><td>Canada (10 m)</td><td>1</td><td>9,798</td><td>4.8 million</td></tr>
+<tr><td>Canada, lakes removed (10 m)</td><td>1</td><td>20,530</td><td>13 million</td></tr>
+<tr><td>US counties simplified on their own at 2 km, then dissolved (3,458 sliver holes)</td><td>1</td><td>86,717</td><td>about 370 million (sampled)</td></tr>
+</table>
+<p>Gaps between neighboring regions cost little: they lie between regions and are not rings. The same gaps become holes once the regions are dissolved, and the last row would need tens of GB. It was not run.</p>
+<p>Islands do not add rings: detached parts below 1 % of their region are kept out of the mesh. Not measured: polygons traced from rasters, and results of nested cartograms or Voronoi cartograms.</p>
+<h2>Where the memory goes</h2>
+<p><strong>Pair search.</strong> The candidates are built from pairs of edge boxes and expanded to four vertex-edge candidates each. This peaks at 156 to 191 bytes per kept pair, against about 24 bytes that stay. For 121 holes, the search alone adds 1.1 GB of the 1.7 GB peak.</p>
+<p><strong>Solver.</strong> It keeps the pairs, their distances and flags for the whole step (about 40 bytes per pair, plus temporary arrays in each step test). The sparse matrix is not a factor here: only nearly touching pairs enter it (at most 18 thousand in these cases). The pair lists are already sparse; no mostly zero dense array was found.</p>
+<p><strong>Minimum of 24 vertices per ring</strong> (<code>min_ring_vertices</code>). Decides the hole cases, has no effect on coasts.</p>
+<table>
+<tr><th>pairs</th><th>24 (now)</th><th>8</th><th>4</th></tr>
+<tr><td>121 holes of 2 km in a 1,000 km square</td><td>8.4 million</td><td>0.94 million</td><td>0.23 million</td></tr>
+<tr><td>Canada, lakes removed</td><td>13.2 million</td><td>7.1 million</td><td>6.9 million</td></tr>
+<tr><td>Canada, Norway</td><td>unchanged</td><td>unchanged</td><td>unchanged</td></tr>
+</table>
+<p><strong>Mesh spacing and search radius.</strong> At a radius of <code>h</code>, <code>h/2</code> and <code>h/4</code> instead of <code>2h</code>, Canada has 2.1, 0.90 and 0.39 million pairs instead of 4.8 million. The radius follows from the largest step a vertex may take, so it cannot be lowered alone.</p>
+<p><strong>Halving of whole arcs.</strong> Splitting only the chords that cross, in a prototype of the mesh step:</p>
+<table>
+<tr><th>pairs</th><th>now</th><th>split crossing chords only</th><th>and ring minimum 8</th></tr>
+<tr><td>Canada</td><td>4.8 million</td><td>16 thousand</td><td></td></tr>
+<tr><td>Norway</td><td>0.76 million</td><td>15 thousand</td><td></td></tr>
+<tr><td>Finland, lakes removed</td><td>0.89 million</td><td>52 thousand</td><td></td></tr>
+<tr><td>Canada, lakes removed</td><td>13.2 million</td><td>4.2 million</td><td></td></tr>
+</table>
+<p>The number of vertices also depends by chance on the coordinates: the same Canada in two projections gives meshes of 5,522 to 10,781 vertices, and with lakes removed, EPSG:3978 input ran out of memory while equal-area input ran.</p>
 <div class="figure">
-<img src="mesh.png" alt="mesh.png">
-<p class="caption">mesh.png</p>
-</div><div class="figure">
-<img src="result.png" alt="result.png">
-<p class="caption">result.png</p>
+<img src="mesh.png" alt="Canada mesh: now and with only the crossing chords split">
+<p class="caption">Canada mesh: now and with only the crossing chords split</p>
 </div>
+<h2>Full runs</h2>
+<p>Same data in an equal-area projection; <code>strength</code> 0.3.</p>
+<table>
+<tr><th>Case</th><th>now</th><th>chunked pair search</th><th>split crossing chords, ring minimum 8, chunked</th></tr>
+<tr><td>Canada</td><td>238 s, 1.6 GB</td><td>not timed</td><td>7 s, 0.47 GB</td></tr>
+<tr><td>Canada, lakes removed</td><td>274 s, 3.6 GB</td><td>not timed</td><td>28 s, 0.60 GB</td></tr>
+<tr><td>Norway</td><td>15 s, 605 MB</td><td>13 s, 532 MB</td><td>10 s, 436 MB</td></tr>
+<tr><td>Finland, lakes removed</td><td>28 s, 661 MB</td><td>30 s, 580 MB</td><td>2 s, 402 MB</td></tr>
+<tr><td>121 holes</td><td>41 s, 1.7 GB</td><td>38 s, 1.25 GB</td><td>15 s, 0.49 GB</td></tr>
+</table>
+<p>The prototype changes the result, and for Canada visibly: Hudson Bay stays open now and is closed with the split chords. Which of the two is closer to what the method should give is not settled: the present run uses a mesh about 30 times finer than its spacing on the whole coast, and may stop before it has converged.</p>
+<div class="figure">
+<img src="result.png" alt="Canada compacted: now and with only the crossing chords split">
+<p class="caption">Canada compacted: now and with only the crossing chords split</p>
+</div>
+<h2>Remedies</h2>
+<table>
+<tr><th>Remedy</th><th>Memory</th><th>Run time</th><th>Results</th></tr>
+<tr><td>1. Build the pair candidates in chunks of edges</td><td>pair search 40 to 65 bytes per pair instead of 156 to 191; whole run 12 to 26 % lower</td><td>whole run about the same (search alone: -3 % to +80 %)</td><td>identical (same pair lists, same output)</td></tr>
+<tr><td>2. Split only the chords that cross, not the whole arc</td><td>up to 300 times fewer pairs on detailed coasts</td><td>Canada 238 s to 4 s</td><td>change where an arc is halved now: large on detailed coasts; on bundled maps 5 arcs (states), 6 (districts), none (counties, world)</td></tr>
+<tr><td>3. Keep small holes out of the mesh and move them as rigid shapes, as small islands are</td><td>removes the holes&#x27; vertices; needed for the sliver case</td><td>lower</td><td>holes keep their shape instead of being rounded</td></tr>
+<tr><td>3b. Fewer vertices for rings much smaller than <code>h</code></td><td>9 times fewer pairs for 121 holes with 8</td><td>121 holes: 41 s to 15 s</td><td>small rings get coarser</td></tr>
+<tr><td>4. Search radius per feature size</td><td>lower</td><td>lower</td><td>needs step limits per vertex; changes the safety rule of the solver</td></tr>
+</table>
+<p><strong>Recommendation.</strong> Do 2 first: it removes the cause that real data reaches, and leaves maps without crossing chords almost as they are. It needs the Canada figure judged, and a comparison on more coasts. Do 1 with it: it is small and changes no result. Then decide on 3 for lakes and slivers. Do not start on 4.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/327">327</a> (compaction of thousands of regions is slow) is a different case: US counties have 1.2 million pairs, so pair memory is not what holds it back.</p>
+<h2>Limits of these numbers</h2>
+<ul><li>The prototype of remedy 2 changes only the first mesh step, not the resampling after a change of neighbors.</li><li>&quot;Chunked&quot; was measured by replacing the pair search in a run; its effect on the solver arrays was not attempted.</li><li>Natural Earth 10 m data is not bundled with the package.</li></ul>
+
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>
