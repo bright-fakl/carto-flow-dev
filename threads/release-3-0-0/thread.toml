@@ -1055,12 +1055,12 @@ reply = "merge"
 ref = "pr:519"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-80 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #519, fixes #509, head 344fb03, against main
+What it does: new geo_utils.reproject cuts polygons at the edge of the new map; results use the same code.
+What to check: report reproject-without-tears. Cut shapes gain vertices. Sphere computations keep halves split by the input edge apart (not fixed here).
+CI: all jobs passed. Conflicts expected with #512 and #516.
+On "T-80 merge": squash merge at the checked head, update master plan.
 '''
 
 [[items]]
