@@ -45,7 +45,7 @@ Flow, Voronoi, symbols, tiles, compaction, noncontiguous and flow with `projecti
 - Symbol cartograms of Equal Earth, cylindrical equal-area and `+proj=laea` input (hexagon symbols move by up to some hundred kilometers; up to 1900 km for `+proj=laea`). `main` read Antarctica as an invalid polygon and used it without a message; it is now valid, and the layout moves (the other regions are read as before).
 - Symbol cartograms of input with central meridian 11°, which is torn (see below).
 
-**Run time** of reading is unchanged within measurement noise (0.15 to 0.35 s for the world).
+**Run time** (world, best of 7, `main` → this PR): reading is unchanged (108 to 116 ms for projected input); `to_lonlat` takes 115 to 124 ms → 124 to 130 ms.
 
 ## Open
 
