@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-80: Review PR 519: reprojection without torn polygons
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#519](https://github.com/bright-fakl/carto-flow/pull/519)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; agent running. Do not review yet. PR: #519, fixes #509, head 344fb03, against main
+- Brief (start; full text on the thread page): PR: #519, fixes #509, head c5a90fa, against main What it does: new geo_utils.reproject cuts polygons at the edge of the new map; results use the same code.
 
 ### T-82: Review PR 523: compaction uses much less memory on detailed coastlines
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#523](https://github.com/bright-fakl/carto-flow/pull/523)
@@ -48,7 +48,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Done
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #517 (ready, CI passing), #519 (ready, CI running), #523 (ready, CI passing), #524 (ready, CI passing), #525 (ready, CI passing); waiting: T-77, T-80, T-82, T-83, T-84
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #517 (ready, CI passing), #519 (ready, CI passing), #523 (ready, CI passing), #524 (ready, CI passing), #525 (ready, CI passing); waiting: T-77, T-80, T-82, T-83, T-84
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Done
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done

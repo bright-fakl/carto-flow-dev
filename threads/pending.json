@@ -201,11 +201,11 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/519",
     "label": "#519",
     "state": "open",
-    "ci": "wait"
+    "ci": "pass"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; agent running. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #519, fixes #509, head 344fb03, against main\nWhat it does: new geo_utils.reproject cuts polygons at the edge of the new map; results use the same code.\nWhat to check: report reproject-without-tears. Cut shapes gain vertices. Sphere computations keep halves split by the input edge apart (not fixed here).\nCI: all jobs passed. Conflicts expected with #512 and #516.\nOn \"T-80 merge\": squash merge at the checked head, update master plan."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #519, fixes #509, head c5a90fa, against main\nWhat it does: new geo_utils.reproject cuts polygons at the edge of the new map; results use the same code.\nWhat to check: report reproject-without-tears. Cut shapes gain vertices. Sphere computations keep halves split by the input edge apart (not fixed here).\nNow also joins split halves on the sphere: vertices within 1 m of the map edge lie on it, and edges between two of them follow the meridian.\nCI: all jobs passed. Conflicts expected with #512 and #516.\nOn \"T-80 merge\": squash merge at the checked head, update master plan."
   },
   {
    "id": "T-82",
