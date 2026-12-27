@@ -985,21 +985,6 @@ On "T-77 merge": squash merge at the checked head, close #502 and #507, update m
 '''
 
 [[pending]]
-id = "T-79"
-task = "Review PR 518 (fixes #514), after PR 512"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:518"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #518, fixes #514, head 6c1b055, against main
-What it does: Input with edges running to a pole that its projection puts at infinity raises a clear ValueError.
-CI: all jobs passed.
-On "T-79 merge": squash merge at the checked head, update master plan.
-'''
-
-[[pending]]
 id = "T-80"
 task = "Review PR 519: reprojection without torn polygons"
 expect = "Review, then press merge."
@@ -1125,3 +1110,14 @@ state = "done"
 acted = "2026-12-27T18:44:34Z"
 acted_by = "agent"
 acted_what = "squash merged as 43661e0"
+
+[[approvals]]
+id = "T-79"
+approved = "2026-12-27T18:58:52Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 518 (fixes #514), after PR 512"
+action = "Review PR 518 (fixes #514), after PR 512"
+comment = "approved in chat"
+pr = "pr:518"
+state = "approved"
