@@ -108,7 +108,7 @@
 </table>
 <p><strong>Results that differ from <code>main</code></strong> (all others are identical or differ by rounding, below 1e-6 m):</p>
 <ul><li>Symbol cartograms of Equal Earth, cylindrical equal-area and <code>+proj=laea</code> input (hexagon symbols move by up to some hundred kilometers; up to 1900 km for <code>+proj=laea</code>). <code>main</code> read Antarctica as an invalid polygon and used it without a message; it is now valid, and the layout moves (the other regions are read as before).</li><li>Symbol cartograms of input with central meridian 11°, which is torn (see below).</li></ul>
-<p><strong>Run time</strong> of reading is unchanged within measurement noise (0.15 to 0.35 s for the world).</p>
+<p><strong>Run time</strong> (world, best of 7, <code>main</code> → this PR): reading is unchanged (108 to 116 ms for projected input); <code>to_lonlat</code> takes 115 to 124 ms → 124 to 130 ms.</p>
 <h2>Open</h2>
 <ul><li>A projection whose map is cut inside a region (central meridian other than 0°, oblique aspects) tears that region in <code>to_crs</code>. The sphere methods read the torn outline as given; symbol and tile cartograms return without an error.</li><li>Compaction of the world in <code>+proj=aea +lat_1=20 +lat_2=60</code> runs out of memory, on <code>main</code> and with the fix.</li></ul>
 

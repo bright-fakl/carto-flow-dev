@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #503: &quot;Benchmarks measure peak memory; partial runs keep stored results&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #503: &quot;Benchmarks measure peak memory; partial runs keep stored results&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>infra</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/503">https://github.com/bright-fakl/carto-flow/pull/503</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/113">#113</a></dd>
+<dt>Branch</dt><dd>feat/benchmark-memory</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+</dl>
+<p class="desc">Peak memory of every benchmark case next to its run time, and the cause of the failed benchmark workflow run</p>
+<h2>Why the last workflow run failed</h2>
+<p>Run 49436958791 (branch <code>docs/component-scaling</code>) had 147 cases pass and one fail: <code>test_compaction_vertices_runtime[500]</code> loaded the US states with <code>simplify=500</code>, which downloads census data and needs an API key that the runner does not have. The version of this benchmark on <code>main</code> adds vertices to the bundled data instead, so <code>main</code> does not fail there. The failed case also stopped the workflow before it committed anything.</p>
+<h2>How memory is measured</h2>
+<ul><li>The value is the high-water mark of the resident memory of the process (<code>VmHWM</code> in Linux), set back before the call. It holds every allocation: Python, numpy, numba and GEOS.</li><li>Every case runs in a new process of its own, in a pass apart from the timing. One call loads and compiles what the case needs; the second call is measured.</li><li>&quot;Added by the call&quot; is the peak minus the memory before the call. &quot;Whole process&quot; also holds Python, the libraries and the input data.</li></ul>
+<p>Check against known allocations, in MiB:</p>
+<table>
+<tr><th>allocation</th><th>peak memory</th><th><code>tracemalloc</code></th></tr>
+<tr><td>nothing</td><td>0.0</td><td>0.0</td></tr>
+<tr><td>200 MiB numpy array</td><td>199.9</td><td>200.0</td></tr>
+<tr><td>200 MiB array inside numba</td><td>199.9</td><td>200.0</td></tr>
+<tr><td>2 million GEOS points</td><td>427</td><td>153</td></tr>
+<tr><td>200 MiB numpy array, after an 800 MiB call in the same process</td><td>199.8</td><td>200.0</td></tr>
+</table>
+<h2>How stored results are told apart</h2>
+<p>Every stored result names its run: date, CPU, cores, RAM, system, Python version and commit. A new run replaces the results of the cases it runs and keeps all others. Each performance page lists the runs behind its numbers and says so when more than one machine contributed. A case that fails or is killed keeps its earlier result and is listed on the page.</p>
+<h2>Workflow run on the branch</h2>
+<p>Run 52040125235 succeeded: 164 cases, all timed and measured, none failed, in 57 minutes. Runner: AMD EPYC 9V45, 4 cores, 16 GiB. The run found one error on a performance page: the table of splitting strategies of the proportional page read its case names the wrong way round, which the PR fixes.</p>
+<h2>Example numbers from that run</h2>
+<table>
+<tr><th>case</th><th>run time (s)</th><th>added by the call (MiB)</th><th>whole process (MiB)</th></tr>
+<tr><td>flow, US states, grid 256</td><td>0.16</td><td>9</td><td>388</td></tr>
+<tr><td>flow, US states, grid 512</td><td>0.23</td><td>22</td><td>403</td></tr>
+<tr><td>flow, US states, grid 1024</td><td>0.54</td><td>77</td><td>464</td></tr>
+<tr><td>flow, US states, grid 2048</td><td>1.90</td><td>293</td><td>705</td></tr>
+<tr><td>flow, congressional districts, grid 2048</td><td>2.19</td><td>300</td><td>725</td></tr>
+<tr><td>Voronoi raster, US states</td><td>0.88</td><td>23</td><td>367</td></tr>
+<tr><td>Voronoi raster, congressional districts</td><td>7.69</td><td>197</td><td>557</td></tr>
+<tr><td>Voronoi on the sphere, world</td><td>3.95</td><td>382</td><td>785</td></tr>
+<tr><td>dot density, districts, 1000 dots</td><td>2.73</td><td>146</td><td>507</td></tr>
+<tr><td>compaction on the sphere, world</td><td>31.36</td><td>144</td><td>553</td></tr>
+</table>
+<div class="figure">
+<img src="flow-memory.png" alt="Flow cartogram, serial: peak memory added by one call against the grid size, on the benchmark runner.">
+<p class="caption">Flow cartogram, serial: peak memory added by one call against the grid size, on the benchmark runner.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
