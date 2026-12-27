@@ -85,10 +85,10 @@
 <dt>Created</dt><dd>2026-12-27</dd>
 </dl>
 <p class="desc">Results converted vertex by vertex to a conic or azimuthal projection had wrong areas and invalid polygons where the projection stretches the earth (issue 513); cause, fix, figures and numbers.</p>
-<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/513">513</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/516">516</a>. Based on PR <a href="https://github.com/bright-fakl/carto-flow/pull/512">512</a>.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/513">513</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/516">516</a>. Compared with <code>main</code> after PR <a href="https://github.com/bright-fakl/carto-flow/pull/512">512</a>.</p>
 <p><strong>Cause.</strong> A sphere result was converted to the projection of the input vertex by vertex. A conic projection draws one pole as a long arc, an azimuthal projection draws the point opposite its center as a circle: there, vertices a few kilometers apart on the earth are thousands of kilometers apart, and the straight segment between them leaves the edge. A vertex on a pole also had an arbitrary longitude, and the pole opposite the center of an azimuthal equal-area projection has no coordinates at all.</p>
 <p><strong>Fix</strong> (<code>geo_utils/projection.py</code>, all methods; also planar results returned in another projection, and symbol results, which did not use this conversion):</p>
-<ul><li>Points are added on the shortest path of an edge whose straight segment is more than 1 km from it, or more than 10 m and enclosing more than 1 % of the square of the edge length in area on the earth.</li><li>A vertex on a pole that is not drawn as one point takes the longitudes of its two neighbors.</li><li>A pole without coordinates that is a circle on the map is taken 0.1 m beside it.</li><li>A polygon valid in longitude and latitude but not in the projection is repaired when that changes its area by less than 1 %.</li><li>A result that has no coordinates (the far pole of Lambert conformal conic) raises a <code>ValueError</code>; a region around the point opposite the center of an azimuthal projection gives a <code>UserWarning</code>.</li></ul>
+<ul><li>Points are added on the shortest path of an edge whose straight segment is far both from that path and from the edge as a straight line in longitude and latitude: more than 1 km, or more than 10 m and enclosing more than 1 % of the square of the edge length in area on the earth.</li><li>A vertex on a pole that is not drawn as one point takes the longitudes of its two neighbors.</li><li>A pole without coordinates that is a circle on the map is taken 0.1 m beside it.</li><li>Results are not repaired: an invalid result stays invalid.</li><li>A result that has no coordinates (the far pole of Lambert conformal conic) raises a <code>ValueError</code>; a region around the point opposite the center of an azimuthal projection gives a <code>UserWarning</code>.</li></ul>
 <h2>Figures</h2>
 <div class="figure">
 <img src="sector.png" alt="Compaction of a sector">
@@ -100,18 +100,40 @@
 <p class="caption">World flow cartogram</p>
 </div>
 <h2>Numbers</h2>
-<p>Area of the returned polygon against its area on the earth, before (PR 512) and with this PR.</p>
+<p>Area of the returned polygon against its area on the earth, before and with this PR.</p>
 <table>
 <tr><th>case</th><th>before</th><th>this PR</th></tr>
 <tr><td>sector to the south pole, compaction, <code>aea</code></td><td>-9.1 %</td><td>+0.09 %</td></tr>
-<tr><td>world flow in <code>aea</code>, Antarctica</td><td>+6.1 %, invalid</td><td>+1.1 %, valid</td></tr>
+<tr><td>world flow in <code>aea</code>, Antarctica</td><td>+6.1 %, invalid</td><td>+0.67 %, invalid</td></tr>
 <tr><td>circle 30 km beside the far pole, <code>aea</code></td><td>-34 %</td><td>+0.11 %</td></tr>
 <tr><td>the same, north polar <code>laea</code></td><td>-25 %</td><td>-0.15 %</td></tr>
 <tr><td>circle 30 km beside the near pole, <code>aea</code></td><td>+4.6 %</td><td>-0.003 %</td></tr>
 <tr><td>cap around the far pole, <code>aea</code></td><td>+0.003 %</td><td>-0.10 %</td></tr>
 <tr><td>cap around the far pole, north polar <code>laea</code></td><td>invalid, no coordinates</td><td>-0.29 %, valid</td></tr>
 </table>
-<p>Returned world results in <code>aea</code>, Equal Earth and cylindrical equal-area differ only in Antarctica and, in the flow cartograms, in Russia (area change below 0.04 %). US states in <code>EPSG:5070</code> are identical. Converting a world result takes up to 0.25 s longer.</p>
+<p>World flow results change in Antarctica (<code>aea</code>) and slightly in Russia (<code>aea</code>, Equal Earth: below 0.03 %). US states in <code>EPSG:5070</code> are identical.</p>
+<p>Antarctica of the world flow cartogram stays invalid in <code>aea</code>: parts of it are squeezed into thin slivers near 88° south, whose boundaries cross when their edges are read as shortest paths, though the polygon is valid in longitude and latitude.</p>
+<h2>Run time and memory</h2>
+<p>Time in seconds and peak memory in MB, <code>main</code> → this branch (conversion only, two threads; memory is the peak of the process).</p>
+<table>
+<tr><th>result</th><th>returned in</th><th>time</th><th>peak</th></tr>
+<tr><td>world, sphere</td><td><code>aea</code></td><td>0.31 → 0.31</td><td>340 → 341</td></tr>
+<tr><td>world, sphere</td><td>north polar <code>laea</code></td><td>0.34 → 0.35</td><td>343 → 343</td></tr>
+<tr><td>world, sphere</td><td>oblique <code>laea</code></td><td>0.15 → 0.18</td><td>339 → 339</td></tr>
+<tr><td>world, sphere</td><td>Equal Earth</td><td>0.04 → 0.08</td><td>334 → 338</td></tr>
+<tr><td>world, sphere</td><td>cylindrical equal-area</td><td>0.04 → 0.07</td><td>335 → 335</td></tr>
+<tr><td>counties (194 k points), sphere</td><td><code>EPSG:5070</code></td><td>0.15 → 0.23</td><td>378 → 379</td></tr>
+<tr><td>counties, sphere</td><td><code>EPSG:9311</code></td><td>0.24 → 0.46</td><td>380 → 381</td></tr>
+<tr><td>counties, sphere</td><td>Equal Earth</td><td>0.14 → 0.29</td><td>377 → 377</td></tr>
+<tr><td>counties, sphere</td><td>cylindrical equal-area</td><td>0.14 → 0.22</td><td>381 → 379</td></tr>
+<tr><td>symbols, world</td><td><code>aea</code>, <code>laea</code>, Equal Earth, cylindrical</td><td>0.003 → 0.015-0.034</td><td>275 → 282</td></tr>
+<tr><td>symbols, states</td><td><code>EPSG:5070</code>, <code>9311</code></td><td>0.002 → 0.01-0.05</td><td>275 → 277</td></tr>
+<tr><td>3108 circles of 64 points</td><td><code>EPSG:5070</code></td><td>0.03 → 0.14</td><td>294 → 320</td></tr>
+<tr><td>3108 circles</td><td><code>EPSG:9311</code></td><td>0.07 → 0.31</td><td>295 → 321</td></tr>
+<tr><td>counties, planar computation in <code>EPSG:3857</code></td><td>input projection</td><td>1.03 → 1.18</td><td>305 → 328</td></tr>
+<tr><td>states, planar computation in another projection</td><td>input projection</td><td>0.02 → 0.03</td><td>276 → 277</td></tr>
+</table>
+<p>What remains is the test itself: every edge&#x27;s midpoint is projected once to see whether its straight segment draws the edge. Symbol results returned projected input vertex by vertex before and were not tested at all.</p>
 <h2>Open</h2>
 <ul><li>A region around the point opposite the center of an oblique or equatorial azimuthal projection cannot be a polygon there; it now warns.</li><li>The conversion does not cut a polygon at the edge of a conic or cylindrical map with a central meridian other than 0.</li><li>Edges along a pole are sampled every degree of longitude (PR 512), about 0.1 % of the area of a cap around the far pole. In <code>aea</code> this cap was closer before, where two errors canceled.</li></ul>
 
