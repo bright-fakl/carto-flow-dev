@@ -40,6 +40,7 @@ Area of the returned polygon against its area on the earth, before (PR 512) and 
 | circle 30 km beside the far pole, `aea` | -34 % | +0.11 % |
 | the same, north polar `laea` | -25 % | -0.15 % |
 | circle 30 km beside the near pole, `aea` | +4.6 % | -0.003 % |
+| cap around the far pole, `aea` | +0.003 % | -0.10 % |
 | cap around the far pole, north polar `laea` | invalid, no coordinates | -0.29 %, valid |
 
 Returned world results in `aea`, Equal Earth and cylindrical equal-area differ only in Antarctica and, in the flow cartograms, in Russia (area change below 0.04 %). US states in `EPSG:5070` are identical. Converting a world result takes up to 0.25 s longer.
@@ -48,4 +49,4 @@ Returned world results in `aea`, Equal Earth and cylindrical equal-area differ o
 
 - A region around the point opposite the center of an oblique or equatorial azimuthal projection cannot be a polygon there; it now warns.
 - The conversion does not cut a polygon at the edge of a conic or cylindrical map with a central meridian other than 0.
-- Edges along a pole are sampled every degree of longitude (PR 512), about 0.1 % of the area of a cap around the far pole.
+- Edges along a pole are sampled every degree of longitude (PR 512), about 0.1 % of the area of a cap around the far pole. In `aea` this cap was closer before, where two errors canceled.
