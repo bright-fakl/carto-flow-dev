@@ -1039,12 +1039,12 @@ reply = "merge"
 ref = "pr:518"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-79 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #518, fixes #514, head f6c2f04, based on the branch of #512
+What it does: North polar stereographic input: points on endless edges are spaced on the earth. Check: tuned thresholds.
+CI: all jobs passed.
+Order: merge #512 first; then retarget to main, merge main in, rerun CI.
+On "T-79 merge": squash merge at the checked head, update master plan.
 '''
 
 [[items]]
