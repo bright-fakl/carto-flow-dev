@@ -974,10 +974,10 @@ reply = "merge"
 ref = "pr:512"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-75 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #512, fixes #510, ready, against main, head 11e45e5
+What it does: an edge between two points on the same pole is read and written as the pole when the projection draws it as an arc.
+What to check: report sphere-compaction-conic-pole. Antarctica gains about 0.07 % area from conic input (slivers no longer cut out).
+CI: all 7 jobs passed, mergeable.
+On "T-75 merge": squash merge at the checked head, update master plan.
 '''

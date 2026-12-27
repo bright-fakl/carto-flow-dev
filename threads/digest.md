@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-75: Review PR 512: compaction of conic input no longer runs out of memory
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#512](https://github.com/bright-fakl/carto-flow/pull/512)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #512, fixes #510, ready, against main, head 11e45e5 What it does: an edge between two points on the same pole is read and written as the pole when the projection draws it as an arc.
 
 ## Threads
 
