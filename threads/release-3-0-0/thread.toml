@@ -894,6 +894,22 @@ CI: all 7 jobs passed, mergeable.
 On "T-72 merge": squash merge at the checked head, update master plan, keep #502 open.
 '''
 
+[[pending]]
+id = "T-73"
+task = "Review PR 503: benchmarks measure peak memory"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:503"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-73 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 502
 
@@ -917,3 +933,8 @@ state = "approved"
 acted = "2026-12-27T02:45:12Z"
 acted_by = "agent"
 acted_what = "merged PR 504 as 1e749d9"
+
+[[items]]
+pr = 503
+parent = "issue:113"
+note = "benchmarks measure peak memory"
