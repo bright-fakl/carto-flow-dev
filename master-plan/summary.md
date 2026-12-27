@@ -197,6 +197,8 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#509](https://github.com/bright-fakl/carto-flow/issues/509) reprojection that does not tear polygons, for results and users | 3.0.0; PR [519](https://github.com/bright-fakl/carto-flow/pull/519) in review (T-80) |
 | [#510](https://github.com/bright-fakl/carto-flow/issues/510) bug: world compaction from a conic projection runs out of memory | done: PR [512](https://github.com/bright-fakl/carto-flow/pull/512) merged; memory study done (report compaction-memory-fine-detail) |
 | [#520](https://github.com/bright-fakl/carto-flow/issues/520) bug: compaction uses much memory and time on detailed coastlines | 3.0.0; agent running (started 2026-12-27) |
+| [#521](https://github.com/bright-fakl/carto-flow/issues/521) bug: flat-map Voronoi results change a lot with tiny input differences | 3.0.0 (decided 2026-12-27); agent running |
+| flow default `grid="auto"` | study running (2026-12-27) |
 | [#513](https://github.com/bright-fakl/carto-flow/issues/513) bug: sphere results in a conic projection are distorted near the far pole | 3.0.0; PR [516](https://github.com/bright-fakl/carto-flow/pull/516) in review (T-78), after PR 512 |
 | [#514](https://github.com/bright-fakl/carto-flow/issues/514) bug: polar stereographic world input fails with an unclear error | 3.0.0; PR [518](https://github.com/bright-fakl/carto-flow/pull/518) in review (T-79), after PR 512 |
 | [#499](https://github.com/bright-fakl/carto-flow/issues/499) Voronoi cells do not follow thin shapes after premorph | 3.0.0; study done (report voronoi-thin-shapes), owner decision open |
