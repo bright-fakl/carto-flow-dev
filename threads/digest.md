@@ -25,4 +25,4 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Done
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
-- [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Open
+- [Voronoi cartogram on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/voronoi-sphere/): Done
