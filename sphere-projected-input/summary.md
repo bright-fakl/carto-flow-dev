@@ -2,13 +2,15 @@
 title: "Projected input with polygons at a pole or at longitude 180"
 description: Why the world in an equal-area projection was rejected on the sphere (issue 505), the fix, figures and checks.
 kind: pr
+pr: 508
+url: https://github.com/bright-fakl/carto-flow/pull/508
 status: open
 topic: flow, voronoi, symbol
 project: carto-flow
 date: 2026-12-26
 related: sphere-output-valid
 ---
-Issue [505](https://github.com/bright-fakl/carto-flow/issues/505).
+Issue [505](https://github.com/bright-fakl/carto-flow/issues/505), PR [508](https://github.com/bright-fakl/carto-flow/pull/508).
 
 **Cause.** The sphere methods read projected input through the inverse of its projection. Next to a pole that inverse is not exact: a vertex on the south pole came back as latitude -89.999993 (Equal Earth) or -89.999998 (cylindrical equal-area, azimuthal). The reader takes a latitude within 1e-9 degrees as the pole, so the edges of Antarctica along the pole line were not joined, and what remained was an invalid polygon ("Too few points in geometry component"). On the outline of a map, the inverse also gave no position for some vertices (Mollweide, Robinson), which rejected the input as outside the area of the projection.
 
