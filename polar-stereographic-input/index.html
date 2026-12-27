@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #518: &quot;North polar stereographic world input failed in to_lonlat&quot;</title>
+<title>PR #518: &quot;Input that reaches a pole at infinity is rejected with a clear message&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #518: &quot;North polar stereographic world input failed in to_lonlat&quot;</h1>
+<h1>PR #518: &quot;Input that reaches a pole at infinity is rejected with a clear message&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -84,32 +84,21 @@
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/518">https://github.com/bright-fakl/carto-flow/pull/518</a></dd>
 <dt>Created</dt><dd>2026-12-27</dd>
 </dl>
-<p class="desc">Edges of the input that run toward a pole at infinity were cut into equal steps of the plane (issue 514); cause, fix, figure and numbers.</p>
-<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/514">514</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/518">518</a>. Based on PR <a href="https://github.com/bright-fakl/carto-flow/pull/512">512</a>.</p>
-<p><strong>Cause.</strong> A north polar stereographic projection puts the south pole at infinity; <code>to_crs</code> gives Antarctica vertices about 4·10²³ m from the origin. <code>to_lonlat</code> added a point every 25 km of the plane along every edge, about 10¹⁹ points on one edge. Equal steps in the plane also do not cover such an edge on the earth: all but one would lie next to the pole. In Mercator input the same edges got their points, but the check that a point lies on the map of the projection failed next to the pole, where the forward projection does not return the point.</p>
-<p><strong>Fix.</strong></p>
-<ul><li>An edge longer than 500,000 km in the plane (12 times around the earth) gets points spaced 25 km apart on the earth, found by sampling the straight line in steps that halve toward its ends and toward the origin. <code>to_lonlat</code> and the reading of a map on the sphere use the same rule.</li><li>A vertex more than 100,000 km out whose position is next to a pole that is as far out counts as on the map.</li></ul>
+<p class="desc">Projected input with edges to a pole that the projection puts at infinity failed with unrelated messages (issue 514); cause, change and checks.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/514">514</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/518">518</a>.</p>
+<p><strong>Cause.</strong> Some projections put a pole at infinity: a polar stereographic projection the opposite pole, Mercator both poles, Lambert conformal conic one. <code>to_crs</code> gives vertices there huge or infinite coordinates. A straight edge to such a vertex says nothing that can be followed: a point every 25 km of the plane is about 10¹⁹ points on one edge in stereographic input, and in Lambert conformal conic the longitude is lost.</p>
+<p><strong>Change.</strong> <code>to_lonlat</code> and the reading of a map on the sphere raise a <code>ValueError</code> that names the rows. A pole is at infinity where a point 11 cm from it has no coordinates, or is more than 50,000 km from the origin. An earlier version of this PR spaced points by their distance on the earth instead; it was replaced by the error.</p>
 <h2>Figure</h2>
 <div class="figure">
-<img src="antarctica.png" alt="Antarctica, input, main and this PR">
-<p class="caption">Antarctica, input, main and this PR</p>
+<img src="error.png" alt="Input and messages">
+<p class="caption">Input and messages</p>
 </div>
-<h2>Numbers</h2>
-<p>World data, input in <code>+proj=stere +lat_0=90</code>.</p>
-<table>
-<tr><th></th><th><code>main</code></th><th>this PR</th></tr>
-<tr><td><code>to_lonlat</code></td><td>error</td><td>0.9 s, 191,146 points, all valid, largest area error 0.15 % (Vanuatu)</td></tr>
-<tr><td>flow, population, sphere</td><td>runs</td><td>runs, 27 s</td></tr>
-<tr><td>symbol, population, sphere</td><td>runs</td><td>runs, 15 s, peak 1.0 GB</td></tr>
-<tr><td>Voronoi, population, sphere</td><td>error</td><td>286 s, peak 762 MB</td></tr>
-<tr><td>compaction, sphere</td><td>error</td><td>93 s, peak 580 MB</td></tr>
-</table>
-<p><code>to_lonlat</code> of the world in <code>+proj=merc</code>: <code>main</code> raises an error, this PR returns valid polygons (largest area error 0.13 %). A sector from 60° W to 60° E down to the south pole, in stereographic and Mercator input, keeps its area within 0.01 %.</p>
 <h2>What changes</h2>
-<p>Only edges longer than 500,000 km in the plane, and vertices that were rejected before, are handled differently. All other input is converted as before.</p>
-<h2>Open</h2>
-<ul><li>Lambert conformal conic puts one pole at infinity and returns no finite coordinates for it. Such input is still rejected, because its longitudes are lost.</li><li>A ring that reaches a pole at infinity has to run around it in steps. A ring closed along the pole by one edge between longitude 180 and -180 has both ends on one point of the plane and then covers the rest of the earth.</li></ul>
-
+<ul><li>The flow and symbol cartograms read a region that reaches such a pole only along a cut at longitude 180 as before, such as Antarctica of the world in north polar stereographic or Mercator input.</li><li>A Mercator region with other edges to the pole was accepted by these two methods and is now rejected.</li><li><code>to_lonlat</code>, and with it Voronoi and compaction, rejects the world in these projections as before, with the new message.</li><li><code>to_lonlat</code> with <code>densify=None</code> and input in other projections are not affected.</li></ul>
+<div class="figure">
+<img src="antarctica.png" alt="antarctica.png">
+<p class="caption">antarctica.png</p>
+</div>
 <a class="back" href="../index.html">&larr; back to index</a>
 
 </body>
