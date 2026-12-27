@@ -2,15 +2,15 @@
 title: "Sphere methods reject projected input that reprojection has torn"
 description: Why symbol and tile cartograms returned wrong areas for to_crs output with a shifted central meridian or oblique aspect (issue 509), why such input is rejected and not rejoined, and checks.
 kind: pr
-pr: 509
-url: https://github.com/bright-fakl/carto-flow/issues/509
+pr: 511
+url: https://github.com/bright-fakl/carto-flow/pull/511
 status: open
 topic: flow, voronoi, symbol
 project: carto-flow
 date: 2026-12-26
 related: sphere-projected-input
 ---
-Issue [509](https://github.com/bright-fakl/carto-flow/issues/509). The branch is based on PR [508](https://github.com/bright-fakl/carto-flow/pull/508).
+Issue [509](https://github.com/bright-fakl/carto-flow/issues/509), PR [511](https://github.com/bright-fakl/carto-flow/pull/511).
 
 **Cause.** `to_crs` moves the vertices of a polygon and keeps its edges straight. It does not split a polygon at the edge of the map. With a central meridian other than 0, an oblique aspect or an interrupted projection, an edge between the two sides of the map then runs across the whole map. The sphere methods read edges as given. Symbol and tile cartograms accept overlapping regions, so they ran on such input; flow, Voronoi and compaction rejected some cases because of the overlap.
 
