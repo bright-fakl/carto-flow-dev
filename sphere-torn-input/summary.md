@@ -4,7 +4,6 @@ description: Why symbol and tile cartograms returned wrong areas for to_crs outp
 kind: pr
 pr: 511
 url: https://github.com/bright-fakl/carto-flow/pull/511
-status: open
 topic: flow, voronoi, symbol
 project: carto-flow
 date: 2026-12-26
