@@ -1007,12 +1007,12 @@ reply = "merge"
 ref = "pr:517"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-77 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #517, fixes #507, ready, against main, head 7e6e5ac
+What it does: sphere Voronoi solves cell areas exactly in each iteration (damped Newton).
+What to check: report sphere-voronoi-sensitivity. All sphere Voronoi results change; SphereBackend.resolution is removed; world by population 5.8 -> 29 s.
+CI: all 7 jobs passed, mergeable.
+On "T-77 merge": squash merge at the checked head, close #502 and #507, update master plan.
 '''
 
 [[items]]
