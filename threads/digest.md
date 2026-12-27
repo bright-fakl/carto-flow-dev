@@ -8,16 +8,20 @@ Reply with ids in any chat or session, several per message: `D-3 yes`, `D-4 no, 
 Record an answer in the repository with `python3 scripts/answer.py D-3 yes "comment"` (carto-flow-dev), then push.
 Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 
-## Waiting for you (2)
+## Approved, waiting for action (1)
+
+The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
+
+### T-71 (approved, merge under 1 h ago): Review PR 504: square tiles on the sphere
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#504](https://github.com/bright-fakl/carto-flow/pull/504)
+- Action to take (recorded when approved): Review PR 504: square tiles on the sphere
+- Missing: PR 504 not merged
+
+## Waiting for you (1)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**release** (2 open)
-
-### T-71: Review PR 504: square tiles on the sphere
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#504](https://github.com/bright-fakl/carto-flow/pull/504)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #504, fixes #485, ready, branch against main, head 7631551 What it does: TileLayout(tiling="square") works with projection="sphere" (cube sphere, 6k^2 tiles).
+**release** (1 open)
 
 ### T-72: Review PR 506: results depend on shapes, not on vertex positions
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#506](https://github.com/bright-fakl/carto-flow/pull/506)
@@ -33,7 +37,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Done
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #504 (ready, CI passing), #506 (ready, CI passing); waiting: T-71, T-72
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #504 (ready, CI passing), #506 (ready, CI running); waiting: T-72
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Open
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done

@@ -878,22 +878,6 @@ parent = "issue:485"
 note = "square tiles on the sphere"
 
 [[pending]]
-id = "T-71"
-task = "Review PR 504: square tiles on the sphere"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:504"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #504, fixes #485, ready, branch against main, head 7631551
-What it does: TileLayout(tiling="square") works with projection="sphere" (cube sphere, 6k^2 tiles).
-What to check: report square-sphere-tiles-pr. Fewer neighbors share an edge than with hexagons; world with pre_morph leaves 23 holes (hexagons 0). The grid fit now uses a sparse matrix.
-CI: all 7 jobs passed, mergeable.
-On "T-71 merge": squash merge at the checked head, update master plan.
-'''
-
-[[pending]]
 id = "T-72"
 task = "Review PR 506: results depend on shapes, not on vertex positions"
 expect = "Review, then press merge."
@@ -920,3 +904,13 @@ note = "generator start points depend on shapes, not vertices"
 
 [[items]]
 issue = 507
+
+[[approvals]]
+id = "T-71"
+approved = "2026-12-27T02:44:16Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 504: square tiles on the sphere"
+action = "Review PR 504: square tiles on the sphere"
+pr = "pr:504"
+state = "approved"
