@@ -968,23 +968,6 @@ parent = "issue:510"
 note = "conic input that reaches a pole"
 
 [[pending]]
-id = "T-77"
-task = "Review PR 517: sphere Voronoi results no longer change much with tiny input differences"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:517"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #517, fixes #507, ready, against main, head 8315169
-What it does: sphere Voronoi solves cell areas exactly in each iteration (damped Newton).
-What to check: report sphere-voronoi-sensitivity. All sphere Voronoi results change; SphereBackend.resolution is removed; world by population 5.8 -> 29 s.
-Speed reworked (times on an idle machine): world countries by population 4.8 s before the PR, 22 s in the first version, 7.0 s now; counties 239 to 61 s.
-CI: all 7 jobs passed, mergeable.
-On "T-77 merge": squash merge at the checked head, close #502 and #507, update master plan.
-'''
-
-[[pending]]
 id = "T-82"
 task = "Review PR 523: compaction uses much less memory on detailed coastlines"
 expect = "Review, then press merge."
@@ -1182,3 +1165,14 @@ state = "approved"
 acted = "2026-12-27T22:06:21Z"
 acted_by = "agent"
 acted_what = "squash merged after merging main (changelog only)"
+
+[[approvals]]
+id = "T-77"
+approved = "2026-12-27T23:32:42Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 517: sphere Voronoi results no longer change much with tiny input differences"
+action = "Review PR 517: sphere Voronoi results no longer change much with tiny input differences"
+comment = "approved in chat"
+pr = "pr:517"
+state = "approved"
