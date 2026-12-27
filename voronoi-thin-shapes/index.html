@@ -1,0 +1,187 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Voronoi cells on thin shapes after premorph&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Voronoi cells on thin shapes after premorph&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../voronoi-region-pieces/index.html">&quot;Voronoi cartogram: regions given as several rows&quot;</a> <span class="meta">(pr)</span><br><a href="../voronoi-anchor-default/index.html">Default generator_anchor of 0.25 with premorph; prescale_components test</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/499">https://github.com/bright-fakl/carto-flow/issues/499</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/499">#499</a></dd>
+<dt>Created</dt><dd>2026-12-27 00:27</dd>
+<dt>After</dt><dd>main @ 12dce12</dd>
+<dt>Inputs</dt><dd>&quot;US states (49, population), the same with Michigan as two rows, 73 landmass rows of Asia and Oceania (weights: square root of area), world countries in Equal Earth (176, population), congressional districts (432, population), counties (3,108, population). Planar method, RasterBackend(resolution=300), 30 iterations, premorph=True unless noted.&quot;</dd>
+</dl>
+<p class="desc">&quot;How to measure a badly formed cell, which inputs are affected, why, and what the remedies cost. No library change.&quot;</p>
+<h2>Result</h2>
+<ul><li>A cell of one generator cannot follow a thin shape. That is a property of the power diagram, not a defect of the solver.</li><li>Much of what looks like the same defect is something else: the Lloyd iterations move the generator away from its premorphed position. <code>generator_anchor=1.0</code> (an existing option) removes most of that for states and a smaller part for other inputs. It does not fix the thin shapes.</li><li>Several generator points per region follow thin shapes much better, but the cells stop being convex and on many-region inputs break into detached pieces. With enough points the result is the premorphed flow cartogram.</li><li>Recommendation: document the limitation for 3.0.0, decide the anchor default separately, do not add several points per region now.</li></ul>
+<h2>Measure</h2>
+<p>With premorph, every region has a target shape S: its morphed outline, which has the area of its weight. The cell C has the same area, so the two can be compared directly.</p>
+<table>
+<tr><th>Symbol</th><th>Definition</th><th>Meaning</th></tr>
+<tr><td>c</td><td>area(C and S) / area(S)</td><td>share of the shape inside the region&#x27;s own cell</td></tr>
+<tr><td>d</td><td>share of S inside a disk of equal area at its central point</td><td>what a compact cell could cover; thin or multipart if d &lt; 0.6</td></tr>
+<tr><td>s</td><td>c after moving the cell&#x27;s centroid onto the shape&#x27;s</td><td>shape fit with the displacement removed</td></tr>
+</table>
+<ul><li><strong>Badly formed cell:</strong> c &lt; 0.4.</li><li><strong>Thin-shape case:</strong> s &lt; 0.5, mostly with d &lt; 0.6. No shift of the cell would fix it.</li><li><strong>Displaced cell:</strong> c &lt; 0.4 and s &gt;= 0.5. The cell has a usable shape but sits elsewhere.</li></ul>
+<p>A median state has c = 0.63 and s = 0.71: cells do not copy shapes, and that is normal. Without premorph there is no target (weighted cells must move and resize), so only shape likeness can be compared (below).</p>
+<h2>Affected inputs (current method)</h2>
+<table>
+<tr><th>Input</th><th>regions</th><th>thin (d &lt; 0.6), input</th><th>thin after premorph</th><th>median c</th><th>c &lt; 0.4</th><th>s &lt; 0.5</th></tr>
+<tr><td>US states</td><td>49</td><td>4</td><td>6</td><td>0.63</td><td>9</td><td>1</td></tr>
+<tr><td>States, Michigan two rows</td><td>50</td><td>4</td><td>7</td><td>0.62</td><td>9</td><td>2</td></tr>
+<tr><td>Asia and Oceania, landmass rows</td><td>73</td><td>20</td><td>19</td><td>0.71</td><td>17</td><td>12</td></tr>
+<tr><td>World countries</td><td>176</td><td>37</td><td>84</td><td>0.52</td><td>71</td><td>72</td></tr>
+<tr><td>Congressional districts</td><td>432</td><td>103</td><td>227</td><td>0.55</td><td>81</td><td>141</td></tr>
+<tr><td>Counties</td><td>3,108</td><td>117</td><td>1,808</td><td>0.38</td><td>1,631</td><td>1,304</td></tr>
+</table>
+<ul><li>States: hardly a thin-shape problem. Of the 9 badly formed cells, 8 are displaced (Idaho, Nevada, West Virginia and others) and 1 is thin (Delaware).</li><li>Districts and counties: the premorph turns round regions into filaments. This is where the problem is large.</li><li>World and Asia: narrow countries (Vietnam c = 0.38, Laos 0.32, Norway 0.38, Chile 0.49) and countries squeezed between heavy neighbors.</li><li>Multipart regions: with Michigan as one row the upper peninsula is 78 % covered (lower 98 %). As its own row it is 45 % covered. The issue reports 22 %: the start point changed in PR 506, and with the old start point this run gives 22 % again.</li><li>Island chains: Japan&#x27;s two main islands are 78 % covered (current), 99 % with several points. Detached parts of one row are reached only if the single cell happens to get there.</li><li>Counties with the default premorph do not converge (1,591 counties off their area by more than 20 %). The county numbers here use input segments of 1,000 m, <code>grid=1024</code> and <code>n_iter=1500</code> (68 counties off, 0.05 % of the area).</li></ul>
+<p>Without premorph, comparing shapes after aligning centroid and area (median overlap, compact / thin input regions): states 0.72 / 0.51, Michigan two rows 0.73 / 0.52, Asia 0.65 / 0.39, world 0.56 / 0.30. With premorph the compact and thin values are 0.75 / 0.54 (states) and 0.74 / 0.41 (world). Thin regions fit worse in both cases.</p>
+<h2>Causes</h2>
+<ol><li><strong>The premorph squeezes.</strong> A continuous map that reaches the target areas stretches and flattens regions. Michigan&#x27;s upper peninsula: d = 0.57 in the input, 0.13 after the morph. Morphs that squeeze less did not help: a coarse grid (64) and loose tolerances gave equal or worse cover; morphing to the square root of the weights gave far worse cover (states median 0.42), because the cells then have to move to reach their areas.</li><li><strong>One point per region.</strong> A cell is the set of points nearest to one generator (shifted by an offset). It is convex before clipping.</li><li><strong>Lloyd iterations.</strong> With the default anchor 0.25 the generator moves toward its cell&#x27;s centroid, away from the shape. This is the cause of most displaced cells.</li><li><strong>Start point.</strong> It matters for single regions (Michigan 22 % against 45 %), little overall. A pole of inaccessibility was not better (states 7 badly formed at anchor 0.25 but 6 against 2 at anchor 1; world 67 against 57).</li><li><strong>Weights are not the cause.</strong> Plain Voronoi cells of the morphed centroids, without offsets, cover less (states median 0.57 against 0.74) and miss the areas.</li></ol>
+<h2>Options</h2>
+<p><strong>A. Anchor 1.0 with premorph.</strong> The generators stay at the morphed centroids; only the offsets are fitted.</p>
+<p><strong>B. Several points per region, one offset per region.</strong> Points are k-means centers of samples of the morphed shape. k is the smallest number for which the pieces are compact (tau = second moment relative to a disk; smaller tau gives more points; at most 12). The cell is the union of the power cells of its points. All points of a region share one offset, which the existing power-diagram kernel and Newton solve fit, so areas stay exact and borders straight segments. The points are fixed.</p>
+<table>
+<tr><th>Input</th><th>variant</th><th>points</th><th>median c</th><th>c &lt; 0.4</th><th>s &lt; 0.5</th><th>input neighbors still touching</th></tr>
+<tr><td>States</td><td>current (0.25)</td><td>49</td><td>0.63</td><td>9</td><td>1</td><td>0.78</td></tr>
+<tr><td></td><td>A, anchor 1</td><td>49</td><td>0.74</td><td>2</td><td>1</td><td>0.83</td></tr>
+<tr><td></td><td>B, tau 2.0</td><td>63</td><td>0.77</td><td>3</td><td>1</td><td>0.85</td></tr>
+<tr><td></td><td>B, tau 1.3</td><td>173</td><td>0.84</td><td>1</td><td>1</td><td>0.97</td></tr>
+<tr><td></td><td>B, tau 1.1</td><td>473</td><td>0.92</td><td>0</td><td>0</td><td>0.99</td></tr>
+<tr><td>Michigan two rows</td><td>current</td><td>50</td><td>0.62</td><td>9</td><td>2</td><td>0.77</td></tr>
+<tr><td></td><td>A</td><td>50</td><td>0.74</td><td>2</td><td>2</td><td>0.83</td></tr>
+<tr><td></td><td>B, tau 1.3</td><td>183</td><td>0.84</td><td>1</td><td>2</td><td>0.97</td></tr>
+<tr><td>Asia rows</td><td>current</td><td>73</td><td>0.71</td><td>17</td><td>12</td><td>0.78</td></tr>
+<tr><td></td><td>A</td><td>73</td><td>0.77</td><td>9</td><td>9</td><td>0.80</td></tr>
+<tr><td></td><td>B, tau 1.3</td><td>299</td><td>0.93</td><td>1</td><td>0</td><td>0.96</td></tr>
+<tr><td>World</td><td>current</td><td>176</td><td>0.52</td><td>71</td><td>72</td><td>0.69</td></tr>
+<tr><td></td><td>A</td><td>176</td><td>0.61</td><td>57</td><td>66</td><td>0.74</td></tr>
+<tr><td></td><td>B, tau 1.3</td><td>923</td><td>0.80</td><td>28</td><td>39</td><td>0.91</td></tr>
+<tr><td>Districts</td><td>current</td><td>432</td><td>0.55</td><td>81</td><td>141</td><td>0.60</td></tr>
+<tr><td></td><td>A</td><td>432</td><td>0.60</td><td>52</td><td>131</td><td>0.64</td></tr>
+<tr><td></td><td>B, tau 1.3</td><td>3,179</td><td>0.84</td><td>0</td><td>10</td><td>0.96</td></tr>
+<tr><td>Counties</td><td>current</td><td>3,108</td><td>0.38</td><td>1,631</td><td>1,304</td><td>0.54</td></tr>
+<tr><td></td><td>A</td><td>3,108</td><td>0.50</td><td>1,225</td><td>1,210</td><td>0.60</td></tr>
+<tr><td></td><td>B, tau 1.3</td><td>20,551</td><td>0.75</td><td>493</td><td>630</td><td>0.86</td></tr>
+</table>
+<p>Mean area error is at most about 0.1 % in all rows.</p>
+<p>Michigan&#x27;s upper peninsula as its own row: 45 % (current), 48 % (A), 38 % (tau 2.0), 47 % (tau 1.3), 74 % (tau 1.1).</p>
+<p>Time of the Voronoi step (premorph not included) and peak memory of the whole process:</p>
+<table>
+<tr><th>Input</th><th>current</th><th>A</th><th>B, tau 1.3</th></tr>
+<tr><td>States</td><td>1 s, 0.3 GB</td><td>0.7 s, 0.3 GB</td><td>1 s, 0.3 GB</td></tr>
+<tr><td>World</td><td>1.5 to 5 s, 0.3 GB</td><td>4 to 6 s, 0.3 GB</td><td>12 to 22 s, 0.3 GB</td></tr>
+<tr><td>Districts</td><td>5 s, 0.3 GB</td><td>5 s, 0.3 GB</td><td>20 s, 0.3 GB</td></tr>
+<tr><td>Counties</td><td>190 s, 1.8 GB</td><td>134 s, 1.8 GB</td><td>128 s, 0.5 GB</td></tr>
+</table>
+<p>B runs without the raster relaxation loop, hence the lower county memory. A still runs the loop, which has no effect at anchor 1 and could be skipped.</p>
+<p>What B costs:</p>
+<ul><li><strong>Cells are no longer convex.</strong> Median area over convex hull area: states 0.98 (current), 0.74 (tau 1.3), 0.77 (flow cartogram). Districts 1.00 against 0.61.</li><li><strong>Detached pieces.</strong> 147 of 432 district cells have more than 5 % of their area outside their main parts (tau 1.3); denser points reduce this to 92, not to zero. States: 2.</li><li><strong>It approaches the flow cartogram.</strong> Borders between a large region with one point and small regions with many become round arcs.</li><li>Prototype only: no elastic boundary, contiguity repair, sphere or history. The sphere method would need its own work.</li></ul>
+<p><strong>C. Several points only for thin regions</strong> (d &lt; 0.6). Little gain (states median 0.73, against 0.74 for A): the neighbors&#x27; single cells still take the thin region&#x27;s ends.</p>
+<p><strong>D. A morph that squeezes less.</strong> No variant helped (cause 1).</p>
+<p><strong>E. Document the limitation.</strong> With premorph, a cell follows the position and area of its morphed region, not its outline. For thin or small multipart regions, the flow cartogram shows the shape; <code>premorph</code> with many small regions (counties) gives thin morphed shapes that no Voronoi cell follows.</p>
+<h2>Decisions for the owner</h2>
+<ol><li><strong>Anchor default with premorph:</strong> keep 0.25 or change to 1.0. 1.0 covers more (states 0.74 against 0.63; badly formed 2 against 9) and keeps more neighbors (0.83 against 0.78). Cells are slightly less round (perimeter over that of a circle of equal area: 1.69 against 1.64 for states, 1.38 against 1.31 for districts). PR 118 chose 0.25 for roundness. Not tested at 1.0: elastic boundary, <code>group_by</code>, contiguity repair, sphere.</li><li><strong>Should cells follow shapes at all?</strong> If yes, B is the principled way, after 3.0.0, with the detached pieces as the open problem. If no, close 499 with E.</li><li>Whether the county premorph that does not converge with default settings needs its own issue.</li></ol>
+<h2>Figures</h2>
+<div class="figure">
+<img src="asia_zoom.png" alt="Vietnam and Laos; Japan and North Korea.">
+<p class="caption">Vietnam and Laos; Japan and North Korea.</p>
+</div><div class="figure">
+<img src="districts.png" alt="The district with the most area in detached pieces under B. The morphed districts are filaments.">
+<p class="caption">The district with the most area in detached pieces under B. The morphed districts are filaments.</p>
+</div><div class="figure">
+<img src="measure.png" alt="c against d per region. Points below the red line are badly formed. Left of the dotted line the shape itself is thin.">
+<p class="caption">c against d per region. Points below the red line are badly formed. Left of the dotted line the shape itself is thin.</p>
+</div><div class="figure">
+<img src="michigan.png" alt="Michigan as two rows. Black: the upper peninsula.">
+<p class="caption">Michigan as two rows. Black: the upper peninsula.</p>
+</div><div class="figure">
+<img src="states.png" alt="US states. The input, the premorphed target shapes and the variants.">
+<p class="caption">US states. The input, the premorphed target shapes and the variants.</p>
+</div><div class="figure">
+<img src="states_zoom.png" alt="Zooms. Black: the morphed outline of the named states. Percentages: share covered, in the order West (Oregon, Idaho, Nevada), Northeast (Delaware, Vermont), South (Oklahoma, Arkansas, West Virginia).">
+<p class="caption">Zooms. Black: the morphed outline of the named states. Percentages: share covered, in the order West (Oregon, Idaho, Nevada), Northeast (Delaware, Vermont), South (Oklahoma, Arkansas, West Virginia).</p>
+</div><div class="figure">
+<img src="world_zoom.png" alt="Chile and Argentina; Norway and Sweden.">
+<p class="caption">Chile and Argentina; Norway and Sweden.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
