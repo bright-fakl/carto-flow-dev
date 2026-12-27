@@ -1033,6 +1033,22 @@ CI: all jobs passed.
 On "T-83 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-84"
+task = "Review PR 525: better stall warning and a more accurate tile pre-morph"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:525"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-84 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1166,3 +1182,7 @@ note = "compaction splits only crossing chords and searches pairs in chunks"
 pr = 524
 parent = "issue:521"
 note = "flat-map Voronoi measures cells exactly and takes plain relaxation steps"
+
+[[items]]
+pr = 525
+note = "stall warnings name grid auto; the tile pre-morph runs to the default iteration cap"
