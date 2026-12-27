@@ -12,10 +12,11 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### T-81 (approved, merge under 1 h ago): Review PR 522: document that Voronoi cells do not follow thin shapes
+### T-81 (in-progress, merge under 1 h ago): Review PR 522: document that Voronoi cells do not follow thin shapes
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#522](https://github.com/bright-fakl/carto-flow/pull/522)
 - Action to take (recorded when approved): Review PR 522: document that Voronoi cells do not follow thin shapes
 - Missing: PR 522 not merged
+- In progress by: coordinator, waiting for CI
 
 ## Waiting for you (4)
 
