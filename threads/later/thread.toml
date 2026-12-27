@@ -1,0 +1,32 @@
+title = "After 3.0.0"
+summary = "Issues decided to come after the 3.0.0 release."
+components = ["release"]
+type = "feature"
+release = "later"
+updated = 2026-12-26
+
+[[items]]
+issue = 439
+note = "straight-line reading of long edges; the design needs more thought"
+
+[[items]]
+issue = 485
+note = "square tiles on the sphere; study running"
+
+[[items]]
+issue = 425
+note = "gridless flow"
+
+[cold]
+done = [
+  "3.0.0 documents densify_coverage for straight edges (issue 439).",
+]
+next = [
+  "Nothing before the release, apart from the study of square tiles.",
+]
+reproduce = [
+  "Read the issues above.",
+]
+risks = [
+  "The tilegram format is released with 3.0.0; a later tiling must fit it.",
+]
