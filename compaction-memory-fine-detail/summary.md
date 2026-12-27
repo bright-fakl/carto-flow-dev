@@ -92,7 +92,7 @@ The prototype changes the result, and for Canada visibly: Hudson Bay stays open 
 
 | Remedy | Memory | Run time | Results |
 |---|---|---|---|
-| 1. Build the pair candidates in chunks of edges | pair search 40 to 65 bytes per pair instead of 156 to 191; whole run 12 to 27 % lower | about the same (search: -3 % to +65 %) | identical (same pair lists, same output) |
+| 1. Build the pair candidates in chunks of edges | pair search 40 to 65 bytes per pair instead of 156 to 191; whole run 12 to 26 % lower | whole run about the same (search alone: -3 % to +80 %) | identical (same pair lists, same output) |
 | 2. Split only the chords that cross, not the whole arc | up to 300 times fewer pairs on detailed coasts | Canada 238 s to 4 s | change where an arc is halved now: large on detailed coasts; on bundled maps 5 arcs (states), 6 (districts), none (counties, world) |
 | 3. Keep small holes out of the mesh and move them as rigid shapes, as small islands are | removes the holes' vertices; needed for the sliver case | lower | holes keep their shape instead of being rounded |
 | 3b. Fewer vertices for rings much smaller than `h` | 9 times fewer pairs for 121 holes with 8 | 121 holes: 41 s to 15 s | small rings get coarser |
