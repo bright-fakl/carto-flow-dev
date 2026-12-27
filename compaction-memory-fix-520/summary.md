@@ -70,15 +70,28 @@ Greece, Indonesia and the sliver cases are identical. Single detailed countries 
 
 ## Which Canada result is right
 
-Today Hudson Bay stays open; with the fix it is filled. The evidence says the open bay comes from a run that stops early on the fine mesh, not from a shape the method holds.
+Today Hudson Bay stays open; with the fix it is filled.
+
+**Today's open bay is a run that stops early or stalls**, not a converged shape.
 
 - On `main`, each descent ends after 70 to 160 steps because 95 % of the vertices moved less than 0.1 spacing over 30 steps. Steps are tiny there because vertices lie 1/32 of a spacing apart. In the first step the energy stops at 0.181; with that stop test off it goes on to 0.135.
-- With the test off, `main` still cannot get there: the step size collapses to its minimum (stall) and the last step hits 4,000 iterations. The bay stays open.
-- `main` on the same outline simplified to 10, 20 or 40 km (all far below the 158 km mesh spacing) fills the bay.
-- With the fix, the bay is filled by the normal run, on a mesh four times finer, on the outline simplified to 10 km, and after 40,000 iterations.
-- No neighbor change or arm cut is involved: the coast moves there continuously. Every step passes the same crossing test as before, areas are held (error below 1e-8 %), and the output is valid.
+- With the test off, `main` still does not converge: the step size collapses to its minimum (stall) and the last step hits 4,000 iterations. The bay stays open.
 
-The exact shape of the north coast is still not settled: with the simplified outline run to 40,000 iterations a notch remains, and default runs depend somewhat on input detail.
+**Filled is the usual outcome, but not the only one.** Runs that do not stall:
+
+| Code | input outline | normal run | run to 40,000 iterations |
+|---|---|---|---|
+| fix | full | filled | filled |
+| fix | full, mesh 4 times finer | filled | not run |
+| fix | simplified to 5 km | filled | not run |
+| fix | simplified to 10 km | filled | filled (a notch remains) |
+| fix | simplified to 20 km | open | filled |
+| fix | simplified to 40 km | open | open |
+| `main` | simplified to 10, 20, 40 km | filled | not run |
+
+All simplifications are far below the 158 km mesh spacing. So Canada at `strength=0.3` has two shapes of similar energy, and small differences in the input or the stop can select one. The explanation page already describes this for high strength. The fix gives the filled one, which is what a converged run of the full outline gives.
+
+**Safety rules.** No neighbor change or arm cut is involved: the coast moves there continuously. Every step passes the same crossing test as before, areas are held, and the output is valid.
 
 ![Hudson Bay, before and after](hudson.png)
 
@@ -114,7 +127,7 @@ So lakes are now affordable, and slivers of one state are fine. Slivers of a who
 
 ## Still open
 
-- **Stop rule.** The descent can end before it has converged on long outlines (Norway, Canada above).
+- **Stop rule.** The descent can end before it has converged on long outlines (Norway, Canada above), so results can depend on input detail below the mesh spacing.
 - **Finland without lakes:** 0.6 % of the area is lost because the main island of Åland finds no free position within the search distance and stays on the mainland. The placement code is unchanged; the mainland now reaches further.
 - **Uneven spacing in outputs.** Vertices slide during a descent, so some coasts show long straight pieces. `main` does this too.
 - **Small holes,** see above.
