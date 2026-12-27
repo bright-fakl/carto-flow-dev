@@ -5,6 +5,9 @@ kind: exploration
 topic: symbol
 project: carto-flow
 date: 2026-12-20
+related: sphere-tiles
+status: led-to
+closed: 2026-12-26 23:27
 ---
 
 Issue 311.

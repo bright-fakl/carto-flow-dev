@@ -7,7 +7,10 @@ project: carto-flow
 branch: sphere-area-kernel-study (local only, prototype in the scratch directory, nothing pushed)
 base: fix/voronoi-sphere-tiny-regions (PR 382, 306366a)
 date: 2026-12-21
+related: voronoi-sphere-kernel
 inputs: Natural Earth countries with a population (177), 12 most populous, Europe, Africa, continents; with and without premorph
+status: led-to
+closed: 2026-12-26 23:28
 ---
 
 Issue 385. Prototype and measurements; no PR.

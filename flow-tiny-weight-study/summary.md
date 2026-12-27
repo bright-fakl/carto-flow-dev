@@ -1,14 +1,17 @@
 ---
 title: Flow cartogram - why a region of tiny weight stops short of its target
 description: The error floor (error_floor, 1e-3 of the mean target area) caps both the stopping test and component_scaling="flow"; the history of the floor, and two rules that lift it for regions with a positive value compared with main.
-kind: study
+kind: exploration
 url: https://github.com/bright-fakl/carto-flow/issues/361
 topic: flow
 project: carto-flow
 date: 2026-12-22
+related: flow-area-floor-pr
 before: regions.png
 after: regions.png
 inputs: bundled world data (176 regions, population; GDP as a second column), sphere and EPSG:8857; synthetic square coverages with one or more tiny weights
+status: led-to
+closed: 2026-12-26 23:27
 ---
 
 Investigation of issue 361. No library change.

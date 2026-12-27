@@ -5,8 +5,10 @@ kind: exploration
 topic: symbol
 project: carto-flow
 date: 2026-12-26
-status: open
+status: led-to
+related: square-sphere-tiles-pr
 issue: 485
+closed: 2026-12-26 23:27
 ---
 
 Issue 485 (split from 311). Not planned for 3.0.0. A study only: no change to the library.

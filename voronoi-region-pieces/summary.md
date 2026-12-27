@@ -12,6 +12,7 @@ date: 2026-12-16
 before: A multi-part region has one generator, one weight and one cell, so its weight cannot be divided between the parts and landmarks on a detached part have no place of their own.
 after: "`create_voronoi_cartogram(region_by=...)` takes one row per piece; each row gets its own weight and cell, and `to_regions()` returns the union per region."
 inputs: The 3,108 counties of the 48 contiguous US states and DC, with Michigan as one row or as two landmass rows (weight is the summed county population), and 40 rows for countries of Asia and Oceania with several landmasses.
+status: deferred
 ---
 
 ## Michigan: one row and two rows

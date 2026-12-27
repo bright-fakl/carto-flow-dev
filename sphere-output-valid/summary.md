@@ -2,7 +2,8 @@
 title: "Results on the sphere are valid polygons"
 description: Why a world flow cartogram on the sphere returned an invalid Antarctica (issue 498), the fix, figures and timings.
 kind: pr
-status: open
+pr: 501
+url: https://github.com/bright-fakl/carto-flow/pull/501
 topic: flow
 project: carto-flow
 date: 2026-12-26

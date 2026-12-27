@@ -1,11 +1,14 @@
 ---
 title: "Sphere lattice in the tilegram format: design"
 description: Design for a third tilegram lattice type, "sphere", for tile layouts computed on the sphere, its effect on the other fields, reading and applying, and the switch of projection="auto"; open choices for review.
-kind: study
+kind: exploration
 url: https://github.com/bright-fakl/carto-flow/issues/311
 topic: symbol
 project: carto-flow
 date: 2026-12-22
+related: sphere-tilegram-pr
+status: led-to
+closed: 2026-12-26 23:27
 ---
 
 Part of issue 311. Design for review; no library code is changed.

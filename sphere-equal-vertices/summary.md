@@ -1,11 +1,14 @@
 ---
 title: "Equal vertex sets of sphere flow cartogram states (issue 410)"
 description: Why linear interpolation raises for a flow cartogram on the sphere, a second silent defect in chained morphs, and the design options with measurements. No pull request yet.
-kind: study
+kind: exploration
 url: https://bright-fakl.github.io/carto-flow-dev/sphere-equal-vertices/
 topic: flow
 project: carto-flow
 date: 2026-12-23
+related: sphere-map-model-design
+status: led-to
+closed: 2026-12-26 23:28
 ---
 
 World countries (176 regions, `pop_est`), `projection="sphere"`, defaults unless stated.

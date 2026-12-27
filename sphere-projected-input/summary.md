@@ -4,7 +4,6 @@ description: Why the world in an equal-area projection was rejected on the spher
 kind: pr
 pr: 508
 url: https://github.com/bright-fakl/carto-flow/pull/508
-status: open
 topic: flow, voronoi, symbol
 project: carto-flow
 date: 2026-12-26

@@ -1,11 +1,14 @@
 ---
 title: "Rectangles on the sphere: oriented boxes in the frame of each pair"
 description: Prototype of squares and rectangles on the sphere in the centroid and packing layouts, with a separating-axis test; measurements, size estimate and alternatives for issue 365.
-kind: study
+kind: exploration
 url: https://github.com/bright-fakl/carto-flow/issues/365
 topic: symbol
 project: carto-flow
 date: 2026-12-22
+related: sphere-boxes-pr
+status: led-to
+closed: 2026-12-26 23:27
 ---
 
 # Rectangles on the sphere: oriented boxes in the frame of each pair
