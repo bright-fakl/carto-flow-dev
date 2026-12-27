@@ -87,34 +87,7 @@
    "brief": "Sent back 2026-12-27 to define the 1 degree edge rule in one place. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #506, part of #502 (does not close it), ready, branch against main, head 339ad40\nWhat it does: start points come from the area centroid (or a shape-based inside point) instead of point_on_surface; same for projection center, globe view, grouped fill, landmarks, color by position.\nWhat to check: report vertex-independent-502. Changes most sphere results and planar results where a centroid lies outside its region. The sphere relaxation still amplifies small differences (US example 16 %).\nCI: all 7 jobs passed, mergeable.\nOn \"T-72 merge\": squash merge at the checked head, update master plan, keep #502 open."
   }
  ],
- "approved": [
-  {
-   "id": "T-71",
-   "kind": "task",
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Review PR 504: square tiles on the sphere",
-   "verdict": "merge",
-   "comment": "",
-   "approved": "2026-12-27T02:44:16Z",
-   "state": "approved",
-   "started_by": "",
-   "action": "Review PR 504: square tiles on the sphere",
-   "missing": "PR 504 not merged",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {
-    "ref": "pr:504",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/504",
-    "label": "#504",
-    "state": "open"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -250,6 +223,7 @@
   "T-69",
   "T-7",
   "T-70",
+  "T-71",
   "T-8",
   "T-9"
  ],
@@ -287,6 +261,7 @@
   "T-61": "PR 487 merged",
   "T-66": "PR 494 merged",
   "T-70": "PR 501 merged",
+  "T-71": "PR 504 merged",
   "T-9": "PR 396 merged",
   "T-10": "PR 397 merged",
   "T-11": "PR 398 merged",
@@ -311,23 +286,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 9
-  },
-  {
-   "number": 485,
-   "title": "Square tiles for tile layouts on the sphere",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-26",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/485",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 504,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   },
   {
    "number": 502,
@@ -734,8 +692,8 @@
   {
    "slug": "sphere-tiles",
    "title": "Tile layout on the sphere",
-   "status": "open",
-   "status_label": "Open",
+   "status": "done",
+   "status_label": "Done",
    "components": [
     "symbol-tiles",
     "sphere"
