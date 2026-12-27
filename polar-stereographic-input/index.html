@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #0: &quot;North polar stereographic world input failed in to_lonlat&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #0: &quot;North polar stereographic world input failed in to_lonlat&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, voronoi, symbol</dd>
+<dt>Status</dt><dd><span class="status todo">unknown</span></dd>
+<dt>Related</dt><dd><a href="../sphere-compaction-conic-pole/index.html">&quot;Compaction of conic input ran out of memory&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/0">https://github.com/bright-fakl/carto-flow/pull/0</a></dd>
+<dt>Created</dt><dd>2026-12-27</dd>
+</dl>
+<p class="desc">Edges of the input that run toward a pole at infinity were cut into equal steps of the plane (issue 514); cause, fix, figure and numbers.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/514">514</a>.</p>
+<p><strong>Cause.</strong> A north polar stereographic projection puts the south pole at infinity; <code>to_crs</code> gives Antarctica vertices about 4·10²³ m from the origin. <code>to_lonlat</code> added a point every 25 km of the plane along every edge, about 10¹⁹ points on one edge. Equal steps in the plane also do not cover such an edge on the earth: all but one would lie next to the pole. In Mercator input the same edges got their points, but the check that a point lies on the map of the projection failed next to the pole, where the forward projection does not return the point.</p>
+<p><strong>Fix.</strong></p>
+<ul><li>An edge longer than 500,000 km in the plane (12 times around the earth) gets points spaced 25 km apart on the earth, found by sampling the straight line in steps that halve toward its ends and toward the origin. <code>to_lonlat</code> and the reading of a map on the sphere use the same rule.</li><li>A vertex more than 100,000 km out whose position is next to a pole that is as far out counts as on the map.</li></ul>
+<h2>Figure</h2>
+<div class="figure">
+<img src="antarctica.png" alt="Antarctica, input, main and this PR">
+<p class="caption">Antarctica, input, main and this PR</p>
+</div>
+<h2>Numbers</h2>
+<p>World data, input in <code>+proj=stere +lat_0=90</code>.</p>
+<table>
+<tr><th></th><th><code>main</code></th><th>this PR</th></tr>
+<tr><td><code>to_lonlat</code></td><td>error</td><td>0.9 s, 191,146 points, all valid, largest area error 0.15 % (Vanuatu)</td></tr>
+<tr><td>flow, population, sphere</td><td>runs</td><td>runs, 27 s</td></tr>
+<tr><td>symbol, population, sphere</td><td>runs</td><td>runs, 15 s, peak 1.0 GB</td></tr>
+<tr><td>Voronoi, population, sphere</td><td>error</td><td>286 s, peak 762 MB</td></tr>
+<tr><td>compaction, sphere</td><td>error</td><td>93 s, peak 580 MB</td></tr>
+</table>
+<p><code>to_lonlat</code> of the world in <code>+proj=merc</code>: <code>main</code> raises an error, this PR returns valid polygons (largest area error 0.13 %). A sector from 60° W to 60° E down to the south pole, in stereographic and Mercator input, keeps its area within 0.01 %.</p>
+<h2>What changes</h2>
+<p>Only edges longer than 500,000 km in the plane, and vertices that were rejected before, are handled differently. All other input is converted as before.</p>
+<h2>Open</h2>
+<ul><li>Lambert conformal conic puts one pole at infinity and returns no finite coordinates for it. Such input is still rejected, because its longitudes are lost.</li><li>A ring that reaches a pole at infinity has to run around it in steps. A ring closed along the pole by one edge between longitude 180 and -180 has both ends on one point of the plane and then covers the rest of the earth.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
