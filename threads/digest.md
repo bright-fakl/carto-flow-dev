@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-77: Review PR 517: sphere Voronoi results no longer change much with tiny input differences
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#517](https://github.com/bright-fakl/carto-flow/pull/517)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): Sent back (2026-12-27): speed up slow world cases; waiting for a free agent. Do not review yet. PR: #517, fixes #507, ready, against main, head 7e6e5ac
+- Brief (start; full text on the thread page): PR: #517, fixes #507, ready, against main, head 8315169 What it does: sphere Voronoi solves cell areas exactly in each iteration (damped Newton).
 
 ### T-80: Review PR 519: reprojection without torn polygons
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#519](https://github.com/bright-fakl/carto-flow/pull/519)

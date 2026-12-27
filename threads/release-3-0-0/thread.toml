@@ -975,11 +975,11 @@ reply = "merge"
 ref = "pr:517"
 asked = 2026-12-27
 brief = '''
-Sent back (2026-12-27): speed up slow world cases; waiting for a free agent. Do not review yet.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #517, fixes #507, ready, against main, head 7e6e5ac
+PR: #517, fixes #507, ready, against main, head 8315169
 What it does: sphere Voronoi solves cell areas exactly in each iteration (damped Newton).
 What to check: report sphere-voronoi-sensitivity. All sphere Voronoi results change; SphereBackend.resolution is removed; world by population 5.8 -> 29 s.
+Speed reworked (times on an idle machine): world countries by population 4.8 s before the PR, 22 s in the first version, 7.0 s now; counties 239 to 61 s.
 CI: all 7 jobs passed, mergeable.
 On "T-77 merge": squash merge at the checked head, close #502 and #507, update master plan.
 '''
