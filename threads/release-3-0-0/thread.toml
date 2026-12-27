@@ -1017,6 +1017,22 @@ CI: all jobs passed.
 On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-83"
+task = "Review PR 524: flat-map Voronoi results no longer jump after tiny input changes"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:524"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-83 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1145,3 +1161,8 @@ acted_what = "squash merged after CI passed"
 pr = 523
 parent = "issue:520"
 note = "compaction splits only crossing chords and searches pairs in chunks"
+
+[[items]]
+pr = 524
+parent = "issue:521"
+note = "flat-map Voronoi measures cells exactly and takes plain relaxation steps"
