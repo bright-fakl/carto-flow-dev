@@ -983,6 +983,22 @@ CI: all 7 jobs passed, mergeable.
 On "T-75 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-76"
+task = "Review PR 515: gallery pages without progress bars and warnings"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:515"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-76 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -991,3 +1007,7 @@ issue = 513
 
 [[items]]
 issue = 514
+
+[[items]]
+pr = 515
+note = "gallery pages show only what the examples print"
