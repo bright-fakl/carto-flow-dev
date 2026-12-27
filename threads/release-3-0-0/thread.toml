@@ -991,12 +991,12 @@ reply = "merge"
 ref = "pr:515"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-76 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #515, ready, against main
+What it does: the docs build shows only what gallery examples print.
+What to check: library warnings (for example invalid geometries) are no longer visible on the pages.
+CI: check before merging.
+On "T-76 merge": squash merge at the checked head, update master plan.
 '''
 
 [[items]]
