@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #512: &quot;Compaction of conic input ran out of memory&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #512: &quot;Compaction of conic input ran out of memory&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction, voronoi, symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-projected-input/index.html">&quot;Projected input with polygons at a pole or at longitude 180&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/512">https://github.com/bright-fakl/carto-flow/pull/512</a></dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+</dl>
+<p class="desc">The straight lines between points on the pole arc of a conic projection left 360 slivers in Antarctica (issue 510); cause, fix, figures and numbers.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/510">510</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/512">512</a>.</p>
+<p><strong>Cause.</strong> A conic projection draws the south pole as an arc. <code>to_lonlat</code>, which converts projected input for the sphere methods, adds points every 25 km along the straight edges of the input, also along the straight line between two vertices on that arc. Those two vertices are one point on the earth, and the line between them leaves it by up to 68 km. In <code>+proj=aea</code> input, Antarctica had 360 such edges, each cutting a thin sliver out of the polygon at the pole (7,729 vertices instead of 1,374 in longitude and latitude).</p>
+<p>The slivers were meshed as 361 rings with 9,863 vertices, all within 68 km of the pole, while the mesh spacing of Antarctica is 175 km. The compaction stores every vertex-edge pair closer than two spacings, so all edges paired with all edges: 10^8 candidate pairs.</p>
+<p><strong>Fix.</strong></p>
+<ul><li><code>to_lonlat</code> adds no points to an edge between two vertices on the same pole where the projection draws the pole as a curve. The edge runs along the pole, as the reader of maps already takes it.</li><li>The way back does the same in reverse: a result returned in a conic projection gets points along the pole where an outline runs along it. Before, a straight line joined the two ends, for a region around the pole across the whole map.</li></ul>
+<h2>Figures</h2>
+<p>Antarctica of the <code>+proj=aea</code> input, converted to longitude and latitude, seen from above the south pole.</p>
+<div class="figure">
+<img src="pole.png" alt="Antarctica at the pole, before and after">
+<p class="caption">Antarctica at the pole, before and after</p>
+</div>
+<p>World compaction with <code>projection=&quot;sphere&quot;</code>. On <code>main</code> the second input runs out of memory.</p>
+<div class="figure">
+<img src="world.png" alt="World compaction from two inputs">
+<p class="caption">World compaction from two inputs</p>
+</div>
+<h2>Numbers</h2>
+<p>World data, <code>compact_coverage(..., projection=&quot;sphere&quot;)</code> under a 4.5 GB address space limit.</p>
+<table>
+<tr><th>Input</th><th><code>main</code>: time, peak memory</th><th>this PR: time, peak memory</th><th>largest area error</th></tr>
+<tr><td><code>+proj=aea</code></td><td>out of memory</td><td>50 s, 524 MB</td><td>0.07 %</td></tr>
+<tr><td><code>+proj=eqdc</code></td><td>not run</td><td>55 s, 522 MB</td><td>0.08 %</td></tr>
+<tr><td>longitude and latitude</td><td>71 s, 569 MB</td><td>51 s, 499 MB</td><td>0.07 %</td></tr>
+<tr><td>Equal Earth</td><td>53 s, 534 MB</td><td>53 s, 535 MB</td><td>0.08 %</td></tr>
+</table>
+<p>The longitude and latitude and Equal Earth results are bit-identical to <code>main</code>; the difference in time between these two runs of longitude and latitude input is not a change of the method.</p>
+<h2>What changes</h2>
+<ul><li><code>to_lonlat</code> output was compared with <code>main</code> for 20 inputs (the world in 18 coordinate systems, US states, part of Europe). It differs only for the world in <code>+proj=aea</code> and <code>+proj=eqdc</code>, in Antarctica.</li><li>For those inputs the slivers are now part of the region: Antarctica is about 0.07 % larger on the sphere, and symbol, Voronoi and compaction results of it change accordingly (Voronoi by population: Antarctica cell area 0.829 to 0.831 million km²).</li></ul>
+<h2>Open</h2>
+<ul><li>The memory of the compaction still grows with the square of the number of edges that lie within two mesh spacings of each other. A square with 121 holes of 2 km inside 1,000 km needs 1.7 GB (8.4 million pairs).</li><li>In a conic projection, points 25 km apart next to the far pole are thousands of kilometers apart. A result whose outline passes close to that pole, without running along it, is distorted when returned in the projection; the flow cartogram of the world in <code>+proj=aea</code> returns an invalid Antarctica, before and after this change.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
