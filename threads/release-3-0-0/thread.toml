@@ -1001,6 +1001,22 @@ CI: all jobs passed. Conflicts expected with #512 and #516.
 On "T-80 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-82"
+task = "Review PR 523: compaction uses much less memory on detailed coastlines"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:523"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-82 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1124,3 +1140,8 @@ state = "done"
 acted = "2026-12-27T18:58:55Z"
 acted_by = "agent"
 acted_what = "squash merged after CI passed"
+
+[[items]]
+pr = 523
+parent = "issue:520"
+note = "compaction splits only crossing chords and searches pairs in chunks"
