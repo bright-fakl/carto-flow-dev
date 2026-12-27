@@ -32,7 +32,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-83: Review PR 524: flat-map Voronoi results no longer jump after tiny input changes
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#524](https://github.com/bright-fakl/carto-flow/pull/524)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #524, fixes #521, head d39df0a, against main What it does: Euclidean cells are measured exactly instead of on a pixel grid; relaxation takes plain centroid steps.
 
 ## Threads
 

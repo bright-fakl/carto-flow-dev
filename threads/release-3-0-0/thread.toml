@@ -1025,12 +1025,12 @@ reply = "merge"
 ref = "pr:524"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-83 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #524, fixes #521, head d39df0a, against main
+What it does: Euclidean cells are measured exactly instead of on a pixel grid; relaxation takes plain centroid steps.
+What to check: report flat-voronoi-sensitivity. All default flat-map Voronoi results change; resolution settings no longer affect Euclidean runs on a rigid boundary.
+CI: all jobs passed.
+On "T-83 merge": squash merge at the checked head, update master plan.
 '''
 
 [[items]]
