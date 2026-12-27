@@ -977,8 +977,8 @@ asked = 2026-12-27
 brief = '''
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
 PR: #515, ready, against main
-What it does: the docs build shows only what gallery examples print.
-What to check: library warnings (for example invalid geometries) are no longer visible on the pages.
+What it does: gallery examples turn off progress bars and discard stray values, in code.
+What to check: library warnings are still shown on the globe animation page.
 CI: check before merging.
 On "T-76 merge": squash merge at the checked head, update master plan.
 '''
@@ -1058,7 +1058,7 @@ issue = 514
 
 [[items]]
 pr = 515
-note = "gallery pages show only what the examples print"
+note = "gallery examples print no progress bars or stray values"
 
 [[items]]
 issue = 507

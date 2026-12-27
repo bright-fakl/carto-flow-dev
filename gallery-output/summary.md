@@ -1,5 +1,5 @@
 ---
-title: "Gallery pages show only what the examples print"
+title: "Gallery examples print no progress bars or stray values"
 date: 2026-12-27
 kind: pr
 project: carto-flow
@@ -7,10 +7,10 @@ pr: 515
 url: https://github.com/bright-fakl/carto-flow/pull/515
 ---
 
-**Cause.** The gallery build copies everything an example writes into its page. Examples that did not pass `show_progress=False` showed the flow and packing progress bars, and warnings from carto-flow, matplotlib and geopandas were copied too. The values of last expressions were also shown.
+**Cause.** The gallery build copies everything an example writes into its page. Some calls did not pass `show_progress=False`, two examples ended a cell on a call that returns a value, and `plt.show()` adds a warning in local builds.
 
-**Fix.** A docs build hook turns off the progress bars and filters the warnings, and the gallery no longer captures expression values. One place covers existing and future examples.
+**Fix.** In the examples: progress bars are turned off in the calls, returned values are assigned to `_`, and `plt.show()` is removed.
 
-**Checked.** A build of the seven affected examples: the only output left is what `plot_election_area_bias` prints.
+**Checked.** A build of all 41 examples shows no progress bars or values.
 
-**Trade-off.** Warnings that say something about an example's result, such as invalid geometries in the COVID waves example, are no longer shown on the page.
+**Still shown.** Library warnings on the globe animation page (projection, grid resolution, invalid geometries), and a shapely deprecation warning from geopandas on the dot density page.
