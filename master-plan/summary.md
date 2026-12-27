@@ -129,7 +129,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#159](https://github.com/bright-fakl/carto-flow/issues/159) isotile | closed 2026-12-15 |
 | [#235](https://github.com/bright-fakl/carto-flow/issues/235) compaction run time | closed 2026-12-22 as accepted: default runs faster, strength 1 slower (at most 12.8 s) |
 | [#234](https://github.com/bright-fakl/carto-flow/issues/234) compaction cuts not nested in `release` | closed 2026-12-15 as a known limitation |
-| [#113](https://github.com/bright-fakl/carto-flow/issues/113) benchmarks | 3.0.0: add peak memory, run the workflow successfully (decided 2026-12-26) |
+| [#113](https://github.com/bright-fakl/carto-flow/issues/113) benchmarks | 3.0.0: add peak memory, run the workflow successfully; slowdown limits in CI and detailed breakdowns dropped (decided 2026-12-26) |
 | [#312](https://github.com/bright-fakl/carto-flow/issues/312) flow comparison for 3.0.0; [#313](https://github.com/bright-fakl/carto-flow/issues/313) extended comparison | 312 is part of the release, 313 later; they replace #75 and #80 (closed 2026-12-15)  312: no shape measure, figures instead; no fast flow solver without a ready-made implementation (2026-12-26) |
 | [#220](https://github.com/bright-fakl/carto-flow/issues/220) save/load for Voronoi and noncontiguous results | closed 2026-12-15 (316) |
 | [#209](https://github.com/bright-fakl/carto-flow/issues/209) nested group cartogram | closed 2026-12-21; grouped wrapper (`subdivide`) merged |
