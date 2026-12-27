@@ -825,24 +825,19 @@ pr = 500
 parent = "issue:484"
 note = "Voronoi on the sphere reads long edges as shortest paths"
 
-[[pending]]
-id = "T-69"
-task = "Review PR 500: Voronoi on the sphere reads long edges as shortest paths"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:500"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #500, fixes #484, ready (not draft), branch against main, head 4a11149
-What it does: Voronoi on the sphere reads the input and a boundary polygon with the shared map reader, so edges longer than 1 degree are shortest paths, as in the other methods.
-What to check: report voronoi-sphere-edges (long edges now bulge toward the pole; cells on US states move much more than the outline, because seeds depend on vertex positions). A boundary edge spanning more than 180 degrees of longitude now raises ValueError.
-CI: all 7 jobs passed, mergeable.
-On "T-69 merge": squash merge at the checked head, update master plan; no branch deletion by hand.
-'''
-
 [[items]]
 issue = 484
 
 [[items]]
 issue = 502
+
+[[approvals]]
+id = "T-69"
+approved = "2026-12-27T01:47:30Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 500: Voronoi on the sphere reads long edges as shortest paths"
+action = "Review PR 500: Voronoi on the sphere reads long edges as shortest paths"
+comment = "approved in chat"
+pr = "pr:500"
+state = "approved"
