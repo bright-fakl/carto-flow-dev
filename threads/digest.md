@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-71: Review PR 504: square tiles on the sphere
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#504](https://github.com/bright-fakl/carto-flow/pull/504)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #504, fixes #485, ready, branch against main, head 6604e61 What it does: TileLayout(tiling="square") works with projection="sphere" (cube sphere, 6k^2 tiles).
 
 ## Threads
 
