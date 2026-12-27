@@ -868,3 +868,27 @@ state = "approved"
 acted = "2026-12-27T02:00:59Z"
 acted_by = "agent"
 acted_what = "merged PR 501 as 9d5e459"
+
+[[items]]
+issue = 485
+
+[[items]]
+pr = 504
+parent = "issue:485"
+note = "square tiles on the sphere"
+
+[[pending]]
+id = "T-71"
+task = "Review PR 504: square tiles on the sphere"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:504"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-71 merge": TODO (merge method, what follows, what not to touch)
+'''
