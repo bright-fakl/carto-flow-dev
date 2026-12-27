@@ -877,22 +877,6 @@ pr = 504
 parent = "issue:485"
 note = "square tiles on the sphere"
 
-[[pending]]
-id = "T-73"
-task = "Review PR 503: benchmarks measure peak memory"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:503"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #503, refs #113 (close by hand after merge), ready, against main, head 440ceae
-What it does: benchmarks measure peak memory in a separate process per case; any subset can be run without losing other stored results; workflow ran successfully (164 cases).
-What to check: report benchmark-memory-pr. Linux only, one sample per case. Explanatory text on the performance pages not checked against new numbers.
-CI: all 7 jobs passed, mergeable.
-On "T-73 merge": squash merge at the checked head, close #113, update master plan.
-'''
-
 [[items]]
 issue = 502
 
@@ -959,3 +943,14 @@ state = "approved"
 acted = "2026-12-27T04:01:20Z"
 acted_by = "agent"
 acted_what = "merged PR 508 as c0732fb"
+
+[[approvals]]
+id = "T-73"
+approved = "2026-12-27T04:16:13Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 503: benchmarks measure peak memory"
+action = "Review PR 503: benchmarks measure peak memory"
+comment = "approved in chat"
+pr = "pr:503"
+state = "approved"
