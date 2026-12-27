@@ -992,7 +992,7 @@ reply = "merge"
 ref = "pr:519"
 asked = 2026-12-27
 brief = '''
-Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; waiting for a free agent. Do not review yet.
+Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; agent running. Do not review yet.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
 PR: #519, fixes #509, head 344fb03, against main
 What it does: new geo_utils.reproject cuts polygons at the edge of the new map; results use the same code.
@@ -1009,12 +1009,12 @@ reply = "merge"
 ref = "pr:523"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-82 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #523, fixes #520, head 65f89a9, against main
+What it does: only crossing pieces of an outline are split; pairs are searched in chunks. Also fixes two outlines touching at a point swapping arcs.
+What to check: report compaction-memory-fix-520. Results change (US states median 0.8 %, DC 39 %; single detailed countries up to 34 %). Norway's north end is pulled in further.
+CI: all jobs passed.
+On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
 [[items]]

@@ -201,7 +201,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; waiting for a free agent. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #519, fixes #509, head 344fb03, against main\nWhat it does: new geo_utils.reproject cuts polygons at the edge of the new map; results use the same code.\nWhat to check: report reproject-without-tears. Cut shapes gain vertices. Sphere computations keep halves split by the input edge apart (not fixed here).\nCI: all jobs passed. Conflicts expected with #512 and #516.\nOn \"T-80 merge\": squash merge at the checked head, update master plan."
+   "brief": "Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; agent running. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #519, fixes #509, head 344fb03, against main\nWhat it does: new geo_utils.reproject cuts polygons at the edge of the new map; results use the same code.\nWhat to check: report reproject-without-tears. Cut shapes gain vertices. Sphere computations keep halves split by the input edge apart (not fixed here).\nCI: all jobs passed. Conflicts expected with #512 and #516.\nOn \"T-80 merge\": squash merge at the checked head, update master plan."
   },
   {
    "id": "T-82",
@@ -302,7 +302,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-82 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #523, fixes #520, head 65f89a9, against main\nWhat it does: only crossing pieces of an outline are split; pairs are searched in chunks. Also fixes two outlines touching at a point swapping arcs.\nWhat to check: report compaction-memory-fix-520. Results change (US states median 0.8 %, DC 39 %; single detailed countries up to 34 %). Norway's north end is pulled in further.\nCI: all jobs passed.\nOn \"T-82 merge\": squash merge at the checked head, update master plan."
   }
  ],
  "approved": [],

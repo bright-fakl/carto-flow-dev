@@ -22,12 +22,12 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-80: Review PR 519: reprojection without torn polygons
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#519](https://github.com/bright-fakl/carto-flow/pull/519)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; waiting for a free agent. Do not review yet. PR: #519, fixes #509, head 344fb03, against main
+- Brief (start; full text on the thread page): Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; agent running. Do not review yet. PR: #519, fixes #509, head 344fb03, against main
 
 ### T-82: Review PR 523: compaction uses much less memory on detailed coastlines
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#523](https://github.com/bright-fakl/carto-flow/pull/523)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #523, fixes #520, head 65f89a9, against main What it does: only crossing pieces of an outline are split; pairs are searched in chunks. Also fixes two outlines touching at a point swapping arcs.
 
 ## Threads
 
