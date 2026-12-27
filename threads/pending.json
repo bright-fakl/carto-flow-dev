@@ -86,7 +86,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Sent back 2026-12-27 to define the 1 degree edge rule in one place. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #506, part of #502 (does not close it), ready, branch against main, head 339ad40\nWhat it does: start points come from the area centroid (or a shape-based inside point) instead of point_on_surface; same for projection center, globe view, grouped fill, landmarks, color by position.\nWhat to check: report vertex-independent-502. Changes most sphere results and planar results where a centroid lies outside its region. The sphere relaxation still amplifies small differences (US example 16 %).\nCI: all 7 jobs passed, mergeable.\nOn \"T-72 merge\": squash merge at the checked head, update master plan, keep #502 open."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #506, part of #502 (does not close it), ready, branch against main, head 6544f77\nWhat it does: start points come from the area centroid (or a shape-based inside point) instead of point_on_surface; same for projection center, globe view, grouped fill, landmarks, color by position.\nWhat to check: report vertex-independent-502. Changes most sphere results and planar results where a centroid lies outside its region. The sphere relaxation still amplifies small differences (US example 16 %).\nCI: all 7 jobs passed, mergeable.\nOn \"T-72 merge\": squash merge at the checked head, update master plan, keep #502 open."
   },
   {
    "id": "T-73",
@@ -173,7 +173,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-73 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #503, refs #113 (close by hand after merge), ready, against main, head 440ceae\nWhat it does: benchmarks measure peak memory in a separate process per case; any subset can be run without losing other stored results; workflow ran successfully (164 cases).\nWhat to check: report benchmark-memory-pr. Linux only, one sample per case. Explanatory text on the performance pages not checked against new numbers.\nCI: all 7 jobs passed, mergeable.\nOn \"T-73 merge\": squash merge at the checked head, close #113, update master plan."
   },
   {
    "id": "T-74",
@@ -260,7 +260,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-74 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #508, fixes #505, ready, against main, head 55d5e51\nWhat it does: vertices that a projection puts just beside a pole or longitude 180 are put on it, in the shared reader.\nWhat to check: report sphere-projected-input. Symbol results for some projected input change (Antarctica was read as invalid without a message).\nCI: all 7 jobs passed, mergeable.\nOn \"T-74 merge\": squash merge at the checked head, update master plan."
   }
  ],
  "approved": [],

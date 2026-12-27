@@ -17,17 +17,17 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-72: Review PR 506: results depend on shapes, not on vertex positions
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#506](https://github.com/bright-fakl/carto-flow/pull/506)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): Sent back 2026-12-27 to define the 1 degree edge rule in one place. Do not review yet. PR: #506, part of #502 (does not close it), ready, branch against main, head 339ad40
+- Brief (start; full text on the thread page): PR: #506, part of #502 (does not close it), ready, branch against main, head 6544f77 What it does: start points come from the area centroid (or a shape-based inside point) instead of point_on_surface; same for projection center, globe view, grouped fill, landmarks, color by position.
 
 ### T-73: Review PR 503: benchmarks measure peak memory
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#503](https://github.com/bright-fakl/carto-flow/pull/503)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #503, refs #113 (close by hand after merge), ready, against main, head 440ceae What it does: benchmarks measure peak memory in a separate process per case; any subset can be run without losing other stored results; workflow ran successfully (164 cases).
 
 ### T-74: Review PR 508: projected input with vertices next to a pole
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#508](https://github.com/bright-fakl/carto-flow/pull/508)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #508, fixes #505, ready, against main, head 55d5e51 What it does: vertices that a projection puts just beside a pole or longitude 180 are put on it, in the shared reader.
 
 ## Reports that may need closing (1)
 
