@@ -75,7 +75,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-69 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #500, fixes #484, ready (not draft), branch against main, head 4a11149\nWhat it does: Voronoi on the sphere reads the input and a boundary polygon with the shared map reader, so edges longer than 1 degree are shortest paths, as in the other methods.\nWhat to check: report voronoi-sphere-edges (long edges now bulge toward the pole; cells on US states move much more than the outline, because seeds depend on vertex positions). A boundary edge spanning more than 180 degrees of longitude now raises ValueError.\nCI: all 7 jobs passed, mergeable.\nOn \"T-69 merge\": squash merge at the checked head, update master plan; no branch deletion by hand."
   }
  ],
  "approved": [],

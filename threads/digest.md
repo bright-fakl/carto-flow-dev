@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-69: Review PR 500: Voronoi on the sphere reads long edges as shortest paths
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#500](https://github.com/bright-fakl/carto-flow/pull/500)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #500, fixes #484, ready (not draft), branch against main, head 4a11149 What it does: Voronoi on the sphere reads the input and a boundary polygon with the shared map reader, so edges longer than 1 degree are shortest paths, as in the other methods.
 
 ## Threads
 

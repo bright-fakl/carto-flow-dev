@@ -833,10 +833,10 @@ reply = "merge"
 ref = "pr:500"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-69 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #500, fixes #484, ready (not draft), branch against main, head 4a11149
+What it does: Voronoi on the sphere reads the input and a boundary polygon with the shared map reader, so edges longer than 1 degree are shortest paths, as in the other methods.
+What to check: report voronoi-sphere-edges (long edges now bulge toward the pole; cells on US states move much more than the outline, because seeds depend on vertex positions). A boundary edge spanning more than 180 degrees of longitude now raises ValueError.
+CI: all 7 jobs passed, mergeable.
+On "T-69 merge": squash merge at the checked head, update master plan; no branch deletion by hand.
 '''
