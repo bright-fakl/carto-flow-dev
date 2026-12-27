@@ -1041,12 +1041,12 @@ reply = "merge"
 ref = "pr:525"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-84 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #525, head e89695e, against main
+What it does: the stall and small-target warnings name grid="auto" where it can help; the tile pre-morph runs up to 500 iterations instead of 100.
+What to check: report stall-warning-tile-premorph-pr, tiles.png. Pre-morph accuracy improves clearly; the tile layouts are not clearly better.
+CI: all jobs passed.
+On "T-84 merge": squash merge at the checked head, update master plan.
 '''
 
 [[items]]
