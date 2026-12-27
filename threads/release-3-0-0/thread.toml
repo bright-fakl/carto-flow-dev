@@ -1015,6 +1015,22 @@ CI: all 7 jobs passed, mergeable.
 On "T-77 merge": squash merge at the checked head, close #502 and #507, update master plan.
 '''
 
+[[pending]]
+id = "T-78"
+task = "Review PR 516 (fixes #513), after PR 512"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:516"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-78 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1035,3 +1051,11 @@ issue = 507
 pr = 517
 parent = "issue:507"
 note = "sphere Voronoi solves cell areas on the exact cells"
+
+[[items]]
+issue = 513
+
+[[items]]
+pr = 516
+parent = "issue:513"
+note = "based on PR 512"
