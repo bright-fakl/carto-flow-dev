@@ -1,87 +1,6 @@
 {
- "generated": "2026-12-26",
- "items": [
-  {
-   "id": "T-60",
-   "kind": "task",
-   "rank": 1,
-   "component": "flow",
-   "components": [
-    "flow",
-    "sphere",
-    "compaction"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "419": "https://github.com/bright-fakl/carto-flow/issues/419",
-    "420": "https://github.com/bright-fakl/carto-flow/issues/420",
-    "421": "https://github.com/bright-fakl/carto-flow/issues/421",
-    "422": "https://github.com/bright-fakl/carto-flow/issues/422",
-    "423": "https://github.com/bright-fakl/carto-flow/issues/423",
-    "424": "https://github.com/bright-fakl/carto-flow/issues/424",
-    "425": "https://github.com/bright-fakl/carto-flow/issues/425",
-    "428": "https://github.com/bright-fakl/carto-flow/pull/428",
-    "429": "https://github.com/bright-fakl/carto-flow/pull/429",
-    "435": "https://github.com/bright-fakl/carto-flow/pull/435",
-    "437": "https://github.com/bright-fakl/carto-flow/pull/437",
-    "440": "https://github.com/bright-fakl/carto-flow/pull/440",
-    "441": "https://github.com/bright-fakl/carto-flow/pull/441",
-    "442": "https://github.com/bright-fakl/carto-flow/pull/442",
-    "446": "https://github.com/bright-fakl/carto-flow/pull/446",
-    "450": "https://github.com/bright-fakl/carto-flow/pull/450",
-    "455": "https://github.com/bright-fakl/carto-flow/pull/455",
-    "456": "https://github.com/bright-fakl/carto-flow/pull/456",
-    "457": "https://github.com/bright-fakl/carto-flow/pull/457",
-    "458": "https://github.com/bright-fakl/carto-flow/pull/458",
-    "461": "https://github.com/bright-fakl/carto-flow/pull/461",
-    "463": "https://github.com/bright-fakl/carto-flow/pull/463",
-    "464": "https://github.com/bright-fakl/carto-flow/pull/464",
-    "465": "https://github.com/bright-fakl/carto-flow/pull/465",
-    "466": "https://github.com/bright-fakl/carto-flow/pull/466",
-    "467": "https://github.com/bright-fakl/carto-flow/pull/467",
-    "468": "https://github.com/bright-fakl/carto-flow/issues/468",
-    "469": "https://github.com/bright-fakl/carto-flow/issues/469",
-    "470": "https://github.com/bright-fakl/carto-flow/pull/470",
-    "471": "https://github.com/bright-fakl/carto-flow/pull/471",
-    "473": "https://github.com/bright-fakl/carto-flow/pull/473",
-    "475": "https://github.com/bright-fakl/carto-flow/issues/475",
-    "476": "https://github.com/bright-fakl/carto-flow/pull/476",
-    "477": "https://github.com/bright-fakl/carto-flow/pull/477",
-    "480": "https://github.com/bright-fakl/carto-flow/pull/480",
-    "483": "https://github.com/bright-fakl/carto-flow/pull/483",
-    "484": "https://github.com/bright-fakl/carto-flow/issues/484",
-    "486": "https://github.com/bright-fakl/carto-flow/issues/486",
-    "498": "https://github.com/bright-fakl/carto-flow/issues/498"
-   },
-   "pr": "pr:483",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "map-model",
-   "thread_title": "Map model: one representation for plane and sphere",
-   "title": "Review and merge PR 483: thin polygons near a pole are valid input (486)",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-26",
-   "link": {
-    "ref": "pr:483",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/483",
-    "label": "#483",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.\nPR: #483, open, branch fix/sphere-read-keeps-valid to main. Report page slug: sphere-thin-polygon-validity.\nWhat it does: one shared routine adds points where straight segments of any two edges would cross; no repair.\nWhat to check: run time is close to main again; added points are marked only in the sphere map and flow states.\nCI: rerunning on c328d0d after a changelog merge.\nOn \"merge\": verify all CI jobs passed on the head commit, squash merge."
-  }
- ],
+ "generated": "2026-12-27",
+ "items": [],
  "approved": [],
  "acted": [
   "D-1",
@@ -206,6 +125,7 @@
   "T-58",
   "T-59",
   "T-6",
+  "T-60",
   "T-61",
   "T-62",
   "T-63",
@@ -227,6 +147,7 @@
   "T-21": "PR 415 merged",
   "T-22": "PR 416 merged",
   "T-23": "PR 427 merged",
+  "T-60": "PR 483 merged",
   "T-24": "PR 428 merged",
   "T-28": "PR 437 merged",
   "T-36": "PR 446 merged",
@@ -275,23 +196,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 9
-  },
-  {
-   "number": 486,
-   "title": "A table valid in longitude and latitude is rejected as self-intersecting with projection=\"sphere\"",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-26",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/486",
-   "thread": "map-model",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
-   "component": "flow",
-   "state": "has-pr",
-   "pr": 483,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   },
   {
    "number": 113,
@@ -475,6 +379,23 @@
    "age_days": 0
   },
   {
+   "number": 486,
+   "title": "A table valid in longitude and latitude is rejected as self-intersecting with projection=\"sphere\"",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-26",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/486",
+   "thread": "map-model",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/map-model/",
+   "component": "flow",
+   "state": "tracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 498,
    "title": "World flow cartogram on the sphere exports an invalid Antarctica",
    "labels": [
@@ -613,18 +534,16 @@
   {
    "slug": "map-model",
    "title": "Map model: one representation for plane and sphere",
-   "status": "waiting",
-   "status_label": "Waiting for you",
+   "status": "open",
+   "status_label": "Open",
    "components": [
     "flow",
     "sphere",
     "compaction"
    ],
    "component": "flow",
-   "open": [
-    "T-60"
-   ],
-   "stale": false
+   "open": [],
+   "stale": true
   },
   {
    "slug": "rectangles",
@@ -664,7 +583,7 @@
    ],
    "component": "release",
    "open": [],
-   "stale": false
+   "stale": true
   },
   {
    "slug": "sphere-tiles",
@@ -677,7 +596,7 @@
    ],
    "component": "symbol-tiles",
    "open": [],
-   "stale": false
+   "stale": true
   },
   {
    "slug": "test-audit",
