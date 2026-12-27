@@ -402,34 +402,7 @@
    "brief": "Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; waiting for a free agent. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #519, fixes #509, head 344fb03, against main\nWhat it does: new geo_utils.reproject cuts polygons at the edge of the new map; results use the same code.\nWhat to check: report reproject-without-tears. Cut shapes gain vertices. Sphere computations keep halves split by the input edge apart (not fixed here).\nCI: all jobs passed. Conflicts expected with #512 and #516.\nOn \"T-80 merge\": squash merge at the checked head, update master plan."
   }
  ],
- "approved": [
-  {
-   "id": "T-81",
-   "kind": "task",
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Review PR 522: document that Voronoi cells do not follow thin shapes",
-   "verdict": "merge",
-   "comment": "",
-   "approved": "2026-12-27T17:23:36Z",
-   "state": "in-progress",
-   "started_by": "coordinator, waiting for CI",
-   "action": "Review PR 522: document that Voronoi cells do not follow thin shapes",
-   "missing": "PR 522 not merged",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {
-    "ref": "pr:522",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/522",
-    "label": "#522",
-    "state": "open"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -572,6 +545,7 @@
   "T-75",
   "T-76",
   "T-8",
+  "T-81",
   "T-9"
  ],
  "acted_text": {
@@ -610,6 +584,7 @@
   "T-70": "PR 501 merged",
   "T-71": "PR 504 merged",
   "T-74": "PR 508 merged",
+  "T-81": "PR 522 merged",
   "T-9": "PR 396 merged",
   "T-10": "PR 397 merged",
   "T-11": "PR 398 merged",
@@ -634,23 +609,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 10
-  },
-  {
-   "number": 499,
-   "title": "Voronoi cells do not follow thin shapes after premorph",
-   "labels": [
-    "enhancement"
-   ],
-   "created": "2026-12-27",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/499",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 522,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   },
   {
    "number": 507,
