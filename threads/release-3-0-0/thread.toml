@@ -75,7 +75,7 @@ note = "drop pyfftw for scipy.fft (D-50)"
 
 [[items]]
 issue = 113
-note = "approved 2026-12-26: start the peak memory measurement once one of the running agents (485, 484, 498) finishes; then run the workflow"
+note = "approved 2026-12-26: start the peak memory measurement once one of the running agents (485, 484, 498) finishes; then run the workflow. Requirements: modular (separate from the timing, reusable across the benchmark files) and robust; any subset can be run locally, so a partial run must not break the performance pages or discard other stored results"
 
 [[items]]
 issue = 235
