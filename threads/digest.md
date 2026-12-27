@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-71: Review PR 504: square tiles on the sphere
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#504](https://github.com/bright-fakl/carto-flow/pull/504)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): Sent back 2026-12-27 to fit the grid with a sparse matrix (less memory, faster). Do not review yet. PR: #504, fixes #485, ready, branch against main, head 6604e61
+- Brief (start; full text on the thread page): PR: #504, fixes #485, ready, branch against main, head 7631551 What it does: TileLayout(tiling="square") works with projection="sphere" (cube sphere, 6k^2 tiles).
 
 ### T-72: Review PR 506: results depend on shapes, not on vertex positions
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#506](https://github.com/bright-fakl/carto-flow/pull/506)

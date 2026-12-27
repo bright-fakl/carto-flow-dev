@@ -84,7 +84,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Sent back 2026-12-27 to fit the grid with a sparse matrix (less memory, faster). Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #504, fixes #485, ready, branch against main, head 6604e61\nWhat it does: TileLayout(tiling=\"square\") works with projection=\"sphere\" (cube sphere, 6k^2 tiles).\nWhat to check: report square-sphere-tiles-pr. Fewer neighbors share an edge than with hexagons; world with pre_morph leaves 23 holes (hexagons 0).\nCI: all 7 jobs passed, mergeable.\nOn \"T-71 merge\": squash merge at the checked head, update master plan."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #504, fixes #485, ready, branch against main, head 7631551\nWhat it does: TileLayout(tiling=\"square\") works with projection=\"sphere\" (cube sphere, 6k^2 tiles).\nWhat to check: report square-sphere-tiles-pr. Fewer neighbors share an edge than with hexagons; world with pre_morph leaves 23 holes (hexagons 0). The grid fit now uses a sparse matrix.\nCI: all 7 jobs passed, mergeable.\nOn \"T-71 merge\": squash merge at the checked head, update master plan."
   },
   {
    "id": "T-72",
