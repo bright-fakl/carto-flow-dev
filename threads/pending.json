@@ -2,96 +2,9 @@
  "generated": "2026-12-26",
  "items": [
   {
-   "id": "T-72",
-   "kind": "task",
-   "rank": 1,
-   "component": "release",
-   "components": [
-    "release",
-    "tooling"
-   ],
-   "unblocks": 0,
-   "unblocks_ids": [],
-   "refs": {
-    "113": "https://github.com/bright-fakl/carto-flow/issues/113",
-    "235": "https://github.com/bright-fakl/carto-flow/issues/235",
-    "312": "https://github.com/bright-fakl/carto-flow/issues/312",
-    "358": "https://github.com/bright-fakl/carto-flow/issues/358",
-    "380": "https://github.com/bright-fakl/carto-flow/issues/380",
-    "392": "https://github.com/bright-fakl/carto-flow/issues/392",
-    "393": "https://github.com/bright-fakl/carto-flow/pull/393",
-    "394": "https://github.com/bright-fakl/carto-flow/pull/394",
-    "395": "https://github.com/bright-fakl/carto-flow/pull/395",
-    "431": "https://github.com/bright-fakl/carto-flow/issues/431",
-    "432": "https://github.com/bright-fakl/carto-flow/issues/432",
-    "433": "https://github.com/bright-fakl/carto-flow/issues/433",
-    "434": "https://github.com/bright-fakl/carto-flow/issues/434",
-    "436": "https://github.com/bright-fakl/carto-flow/pull/436",
-    "438": "https://github.com/bright-fakl/carto-flow/issues/438",
-    "443": "https://github.com/bright-fakl/carto-flow/issues/443",
-    "444": "https://github.com/bright-fakl/carto-flow/issues/444",
-    "445": "https://github.com/bright-fakl/carto-flow/pull/445",
-    "447": "https://github.com/bright-fakl/carto-flow/pull/447",
-    "448": "https://github.com/bright-fakl/carto-flow/pull/448",
-    "449": "https://github.com/bright-fakl/carto-flow/issues/449",
-    "451": "https://github.com/bright-fakl/carto-flow/pull/451",
-    "452": "https://github.com/bright-fakl/carto-flow/pull/452",
-    "453": "https://github.com/bright-fakl/carto-flow/issues/453",
-    "454": "https://github.com/bright-fakl/carto-flow/pull/454",
-    "459": "https://github.com/bright-fakl/carto-flow/pull/459",
-    "460": "https://github.com/bright-fakl/carto-flow/issues/460",
-    "462": "https://github.com/bright-fakl/carto-flow/pull/462",
-    "472": "https://github.com/bright-fakl/carto-flow/issues/472",
-    "474": "https://github.com/bright-fakl/carto-flow/issues/474",
-    "479": "https://github.com/bright-fakl/carto-flow/pull/479",
-    "484": "https://github.com/bright-fakl/carto-flow/issues/484",
-    "485": "https://github.com/bright-fakl/carto-flow/issues/485",
-    "487": "https://github.com/bright-fakl/carto-flow/pull/487",
-    "491": "https://github.com/bright-fakl/carto-flow/pull/491",
-    "494": "https://github.com/bright-fakl/carto-flow/pull/494",
-    "498": "https://github.com/bright-fakl/carto-flow/issues/498",
-    "499": "https://github.com/bright-fakl/carto-flow/issues/499",
-    "500": "https://github.com/bright-fakl/carto-flow/pull/500",
-    "501": "https://github.com/bright-fakl/carto-flow/pull/501",
-    "502": "https://github.com/bright-fakl/carto-flow/issues/502",
-    "503": "https://github.com/bright-fakl/carto-flow/pull/503",
-    "504": "https://github.com/bright-fakl/carto-flow/pull/504",
-    "505": "https://github.com/bright-fakl/carto-flow/issues/505",
-    "506": "https://github.com/bright-fakl/carto-flow/pull/506",
-    "507": "https://github.com/bright-fakl/carto-flow/issues/507",
-    "508": "https://github.com/bright-fakl/carto-flow/pull/508"
-   },
-   "pr": "pr:506",
-   "waits": [],
-   "recommended_only": false,
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Review PR 506: results depend on shapes, not on vertex positions",
-   "question": "",
-   "recommendation": "",
-   "default_if_unanswered": "",
-   "expect": "Review, then press merge.",
-   "reply": "merge",
-   "on_yes": "",
-   "on_no": "",
-   "after": "",
-   "blocked": false,
-   "asked": "2026-12-27",
-   "link": {
-    "ref": "pr:506",
-    "url": "https://github.com/bright-fakl/carto-flow/pull/506",
-    "label": "#506",
-    "state": "open",
-    "ci": "wait"
-   },
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #506, part of #502 (does not close it), ready, branch against main, head 6544f77\nWhat it does: start points come from the area centroid (or a shape-based inside point) instead of point_on_surface; same for projection center, globe view, grouped fill, landmarks, color by position.\nWhat to check: report vertex-independent-502. Changes most sphere results and planar results where a centroid lies outside its region. The sphere relaxation still amplifies small differences (US example 16 %).\nCI: all 7 jobs passed, mergeable.\nOn \"T-72 merge\": squash merge at the checked head, update master plan, keep #502 open."
-  },
-  {
    "id": "T-73",
    "kind": "task",
-   "rank": 2,
+   "rank": 1,
    "component": "release",
    "components": [
     "release",
@@ -178,7 +91,7 @@
   {
    "id": "T-74",
    "kind": "task",
-   "rank": 3,
+   "rank": 2,
    "component": "release",
    "components": [
     "release",
@@ -400,6 +313,7 @@
   "T-7",
   "T-70",
   "T-71",
+  "T-72",
   "T-8",
   "T-9"
  ],
@@ -424,6 +338,7 @@
   "T-53": "PR 471 merged",
   "T-59": "PR 480 merged",
   "T-15": "PR 405 merged",
+  "T-72": "PR 506 merged",
   "T-6": "PR 393 merged",
   "T-7": "PR 394 merged",
   "T-8": "PR 395 merged",
@@ -477,23 +392,6 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 10
-  },
-  {
-   "number": 502,
-   "title": "Voronoi results depend on where the input's vertices are",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-27",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/502",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "has-pr",
-   "pr": 506,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
   },
   {
    "number": 505,
@@ -662,6 +560,23 @@
    "age_days": 0
   },
   {
+   "number": 502,
+   "title": "Voronoi results depend on where the input's vertices are",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-27",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/502",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
+   "state": "tracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 507,
    "title": "Voronoi on the sphere: very small input differences change the cells completely",
    "labels": [
@@ -754,6 +669,40 @@
    "claim": null,
    "deferred_until": "",
    "age_days": 2
+  },
+  {
+   "number": 509,
+   "title": "Sphere methods accept outlines that reprojection has torn",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-27",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/509",
+   "thread": "",
+   "thread_url": "",
+   "component": "other",
+   "state": "untracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
+   "number": 510,
+   "title": "World compaction from a conic projection runs out of memory",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-27",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/510",
+   "thread": "",
+   "thread_url": "",
+   "component": "other",
+   "state": "untracked",
+   "pr": null,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
   }
  ],
  "threads": [
@@ -861,7 +810,6 @@
    ],
    "component": "release",
    "open": [
-    "T-72",
     "T-73",
     "T-74"
    ],
