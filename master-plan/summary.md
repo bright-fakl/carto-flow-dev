@@ -191,7 +191,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#481](https://github.com/bright-fakl/carto-flow/issues/481) bug: `TileLayout` runs out of memory for tiny regions spread over the earth | 3.0.0; done, PR [488](https://github.com/bright-fakl/carto-flow/pull/488) merged |
 | [#482](https://github.com/bright-fakl/carto-flow/issues/482) bug: `plot_displacement` raises for a sphere tilegram without reference outlines | 3.0.0; done, PR [488](https://github.com/bright-fakl/carto-flow/pull/488) merged |
 | [#484](https://github.com/bright-fakl/carto-flow/issues/484) bug: Voronoi on the sphere reads long edges as straight lines | 3.0.0 (decided 2026-12-25) |
-| [#485](https://github.com/bright-fakl/carto-flow/issues/485) square tiles for tile layouts on the sphere | after 3.0.0 |
+| [#485](https://github.com/bright-fakl/carto-flow/issues/485) square tiles for tile layouts on the sphere | after 3.0.0; [study](https://bright-fakl.github.io/carto-flow-dev/square-sphere-tiles-study/) done, no format change needed before the release |
 | [#486](https://github.com/bright-fakl/carto-flow/issues/486) bug: a table valid in longitude and latitude is rejected as self-intersecting on the sphere | done, PR [483](https://github.com/bright-fakl/carto-flow/pull/483) merged |
 | [#489](https://github.com/bright-fakl/carto-flow/issues/489) bug: `to_tilegram` writes wrong tile references for a trimmed flat tile layout | 3.0.0; PR [490](https://github.com/bright-fakl/carto-flow/pull/490) merged; done |
 | [#495](https://github.com/bright-fakl/carto-flow/issues/495) restyle size and gap of a loaded tilegram with the creation settings | 3.0.0; done, PR [496](https://github.com/bright-fakl/carto-flow/pull/496) merged |
