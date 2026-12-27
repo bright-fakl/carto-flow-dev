@@ -1035,21 +1035,6 @@ CI: all jobs passed. Conflicts expected with #512 and #516.
 On "T-80 merge": squash merge at the checked head, update master plan.
 '''
 
-[[pending]]
-id = "T-81"
-task = "Review PR 522: document that Voronoi cells do not follow thin shapes"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:522"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #522, closes #499, against main
-What it does: two short documentation additions, no code change.
-CI: check before merging.
-On "T-81 merge": squash merge at the checked head, update master plan.
-'''
-
 [[items]]
 issue = 509
 
@@ -1130,3 +1115,13 @@ acted_what = "squash merged after CI passed"
 pr = 522
 parent = "issue:499"
 note = "documentation of the thin shape behavior"
+
+[[approvals]]
+id = "T-81"
+approved = "2026-12-27T17:23:36Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 522: document that Voronoi cells do not follow thin shapes"
+action = "Review PR 522: document that Voronoi cells do not follow thin shapes"
+pr = "pr:522"
+state = "approved"
