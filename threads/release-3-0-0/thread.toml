@@ -1035,6 +1035,22 @@ CI: all jobs passed. Conflicts expected with #512 and #516.
 On "T-80 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-81"
+task = "Review PR 522: document that Voronoi cells do not follow thin shapes"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:522"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-81 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1110,3 +1126,8 @@ state = "done"
 acted = "2026-12-27T16:49:16Z"
 acted_by = "agent"
 acted_what = "squash merged after CI passed"
+
+[[items]]
+pr = 522
+parent = "issue:499"
+note = "documentation of the thin shape behavior"
