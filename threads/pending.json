@@ -167,7 +167,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-72 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #506, part of #502 (does not close it), ready, branch against main, head 339ad40\nWhat it does: start points come from the area centroid (or a shape-based inside point) instead of point_on_surface; same for projection center, globe view, grouped fill, landmarks, color by position.\nWhat to check: report vertex-independent-502. Changes most sphere results and planar results where a centroid lies outside its region. The sphere relaxation still amplifies small differences (US example 16 %).\nCI: all 7 jobs passed, mergeable.\nOn \"T-72 merge\": squash merge at the checked head, update master plan, keep #502 open."
   }
  ],
  "approved": [],
