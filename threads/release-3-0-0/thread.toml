@@ -968,22 +968,6 @@ parent = "issue:510"
 note = "conic input that reaches a pole"
 
 [[pending]]
-id = "T-76"
-task = "Review PR 515: gallery pages without progress bars and warnings"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:515"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #515, ready, against main
-What it does: gallery examples turn off progress bars and discard stray values, in code.
-What to check: library warnings are still shown on the globe animation page.
-CI: check before merging.
-On "T-76 merge": squash merge at the checked head, update master plan.
-'''
-
-[[pending]]
 id = "T-77"
 task = "Review PR 517: sphere Voronoi results no longer change much with tiny input differences"
 expect = "Review, then press merge."
@@ -1107,3 +1091,14 @@ state = "done"
 acted = "2026-12-27T16:35:38Z"
 acted_by = "agent"
 acted_what = "squash merged as 6eae1c0; 516 and 518 retargeted to main and updated"
+
+[[approvals]]
+id = "T-76"
+approved = "2026-12-27T16:49:13Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 515: gallery pages without progress bars and warnings"
+action = "Review PR 515: gallery pages without progress bars and warnings"
+comment = "approved in chat"
+pr = "pr:515"
+state = "approved"
