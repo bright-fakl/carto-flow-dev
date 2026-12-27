@@ -999,6 +999,22 @@ CI: check before merging.
 On "T-76 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-77"
+task = "Review PR 517: sphere Voronoi results no longer change much with tiny input differences"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:517"
+asked = 2026-12-27
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-77 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1011,3 +1027,11 @@ issue = 514
 [[items]]
 pr = 515
 note = "gallery pages show only what the examples print"
+
+[[items]]
+issue = 507
+
+[[items]]
+pr = 517
+parent = "issue:507"
+note = "sphere Voronoi solves cell areas on the exact cells"
