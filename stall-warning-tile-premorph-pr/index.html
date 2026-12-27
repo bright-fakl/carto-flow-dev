@@ -1,0 +1,153 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #525: &quot;Stall warning names grid=auto; tile pre-morph runs to its targets&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #525: &quot;Stall warning names grid=auto; tile pre-morph runs to its targets&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../exploration-default-grid/index.html">Default grid of the flow cartogram: 256 or &quot;auto&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/525">https://github.com/bright-fakl/carto-flow/pull/525</a></dd>
+<dt>Created</dt><dd>2026-12-27</dd>
+</dl>
+<p class="desc">The default tile pre-morph stopped at 100 iterations, far from the tile counts on several inputs; it now uses the flow cartogram defaults. Warnings for stalled flat-map morphs name grid=&quot;auto&quot;.</p>
+<p>PR <a href="https://github.com/bright-fakl/carto-flow/pull/525">525</a>.</p>
+<h2>Warnings</h2>
+<p>The default stays <code>grid=256</code>. The stall warning now names <code>MorphOptions(grid=&quot;auto&quot;)</code>, and so does the small-target warning when no grid up to 2048 cells resolves the regions. Neither does so on the sphere, for a ladder of grids, or from a grid of 2048 cells.</p>
+<p>Regions off by more than 20 %, flat maps:</p>
+<table>
+<tr><th>input</th><th>256</th><th>then <code>workflow.morph(grid=&quot;auto&quot;)</code></th><th><code>grid=&quot;auto&quot;</code> from the start</th></tr>
+<tr><td>US counties, population</td><td>1718</td><td>127</td><td>535</td></tr>
+<tr><td>US counties, Black population</td><td>2110</td><td>1286</td><td>1701</td></tr>
+<tr><td>districts, Black population</td><td>13</td><td>3</td><td>0</td></tr>
+<tr><td>districts, Hispanic population</td><td>7</td><td>2</td><td>0</td></tr>
+<tr><td>world, GDP</td><td>51</td><td>20</td><td>22</td></tr>
+<tr><td>world, population</td><td>10</td><td>4</td><td>6</td></tr>
+<tr><td>Texas counties, population</td><td>28</td><td>8</td><td>6</td></tr>
+</table>
+<p><code>grid=&quot;auto&quot;</code> does not solve the hard cases completely, and it can leave more invalid polygons: US counties by population have 70 at 256 and 176 with <code>&quot;auto&quot;</code>.</p>
+<h2>Tile pre-morph</h2>
+<p><strong>Cause.</strong> <code>TileLayout(pre_morph=True)</code> without <code>morph_options</code> used <code>MorphOptions(n_iter=100)</code>. The limit ended runs that were still improving. The grid is not the cause: <code>grid=&quot;auto&quot;</code> with 100 iterations fails on the same Texas input.</p>
+<p><strong>Fix.</strong> The default is <code>MorphOptions()</code>, 500 iterations. A run that converges or stalls within 100 iterations is unchanged.</p>
+<p>Pre-morph area error, mean / max in percent, and neighbor pairs that stay in contact in the layout (hexagons):</p>
+<table>
+<tr><th>input</th><th>100 (before)</th><th>500 (after)</th><th>&quot;auto&quot;, 100</th><th>contacts kept, before / after</th></tr>
+<tr><td>US states, House seats</td><td>18.4 / 207</td><td>0.6 / 6</td><td>2.2 / 8</td><td>91 / 92 of 107</td></tr>
+<tr><td>Europe, population</td><td>1.8 / 9</td><td>1.8 / 9</td><td>0.6 / 2</td><td>56 / 56 of 71</td></tr>
+<tr><td>South America, population</td><td>1.9 / 7</td><td>1.9 / 7</td><td>2.1 / 5</td><td>21 / 21 of 23</td></tr>
+<tr><td>Africa, population</td><td>1.2 / 9</td><td>1.2 / 9</td><td>2.0 / 9</td><td>81 / 81 of 110</td></tr>
+<tr><td>Washington counties, population</td><td>114.0 / 567</td><td>1.5 / 8</td><td>3.9 / 11</td><td>53 / 51 of 79</td></tr>
+<tr><td>Arizona counties, population</td><td>133.9 / 499</td><td>1.5 / 6</td><td>2.4 / 8</td><td>15 / 16 of 32</td></tr>
+<tr><td>Massachusetts counties, population</td><td>1.4 / 8</td><td>1.4 / 8</td><td>1.4 / 7</td><td>17 / 17 of 19</td></tr>
+<tr><td>Maryland counties, population</td><td>1.6 / 8</td><td>1.6 / 8</td><td>2.2 / 8</td><td>26 / 26 of 35</td></tr>
+<tr><td>California counties, population</td><td>31.8 / 267</td><td>2.0 / 7</td><td>1.7 / 8</td><td>94 / 91 of 134</td></tr>
+<tr><td>Texas counties, population</td><td>118.0 / 1007</td><td>2.3 / 9</td><td>118.2 / 1009</td><td>374 / 393 of 648</td></tr>
+<tr><td>districts grouped by state</td><td>18.1 / 204</td><td>0.7 / 6</td><td>2.1 / 8</td><td>633 / 624 of 1121</td></tr>
+<tr><td>states grouped by division</td><td>4.8 / 8</td><td>4.8 / 8</td><td>3.1 / 6</td><td>82 / 82 of 107</td></tr>
+<tr><td>US states, one tile each</td><td>0.8 / 9</td><td>0.8 / 9</td><td>3.4 / 10</td><td>90 / 90 of 107</td></tr>
+<tr><td>Europe, one tile each</td><td>2.3 / 8</td><td>2.3 / 8</td><td>4.0 / 9</td><td>55 / 55 of 71</td></tr>
+<tr><td>Texas counties, one tile each</td><td>0.4 / 6</td><td>0.4 / 6</td><td>0.5 / 5</td><td>553 / 553 of 648</td></tr>
+<tr><td>Washington counties, one tile each</td><td>1.6 / 9</td><td>1.6 / 9</td><td>1.0 / 8</td><td>64 / 64 of 79</td></tr>
+<tr><td>Ohio districts, one tile each</td><td>3.3 / 10</td><td>3.3 / 10</td><td>1.7 / 5</td><td>27 / 27 of 35</td></tr>
+<tr><td>US districts, one tile each</td><td>31.6 / 493</td><td>0.9 / 8</td><td>4.1 / 53</td><td>781 / 761 of 1121</td></tr>
+</table>
+<p>Totals over the 18 inputs:</p>
+<table>
+<tr><th></th><th>before</th><th>after</th></tr>
+<tr><td>pre-morph regions off by more than 20 %</td><td>545</td><td>0</td></tr>
+<tr><td>runs that reach the iteration limit</td><td>7</td><td>0</td></tr>
+<tr><td>neighbor pairs kept (of 4547)</td><td>3113</td><td>3100</td></tr>
+<tr><td>regions touching no true neighbor</td><td>13</td><td>16</td></tr>
+<tr><td>enclosed empty tiles over land</td><td>14</td><td>8</td></tr>
+<tr><td>invalid pre-morph polygons (made valid before use)</td><td>7</td><td>21</td></tr>
+<tr><td>layout run time, all inputs</td><td>42 s</td><td>41 s</td></tr>
+</table>
+<p>Peak memory per run is unchanged within a few MB. The layouts are about as good by neighbor contacts and by the direction between neighbors; the gain is that the pre-morph reaches the areas it is meant to have. Without a pre-morph the same inputs keep 3025 pairs.</p>
+<p>On the sphere the same limit applies: world by population, 800 tiles, goes from 36 % to 1.2 % mean error (148 iterations), Africa by population is unchanged.</p>
+<h2>Not covered</h2>
+<p>A morph that runs all <code>n_iter</code> iterations without stalling, with no region below a grid cell, ends without a warning, however far from its targets it is.</p>
+<div class="figure">
+<img src="premorph.png" alt="Input, pre-morph before and after. Color is the area error against the tile count.">
+<p class="caption">Input, pre-morph before and after. Color is the area error against the tile count.</p>
+</div><div class="figure">
+<img src="tiles.png" alt="Input and tile layouts before and after. A region keeps its color across the panels.">
+<p class="caption">Input and tile layouts before and after. A region keeps its color across the panels.</p>
+</div>
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

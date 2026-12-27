@@ -115,10 +115,39 @@
 <p>Results in longitude and latitude, Equal Earth at 0° and North America Albers input are identical to <code>main</code>, vertex for vertex (Voronoi, noncontiguous and symbol cartograms; sphere, <code>&quot;auto&quot;</code> and EPSG:8857).</p>
 <h2>Vertex correspondence</h2>
 <p>A geometry that is cut or joined does not keep its vertices one for one: it gains points at the cut and along curved edges, a polygon that is cut becomes a MultiPolygon, and the order of parts and vertices can change. All other geometries keep their vertices and order.</p>
+<h2>Both sides of the edge are read as one on the sphere</h2>
+<p>The edge of a Pacific-centered map is a curve, and the straight segments along its two sides showed different places. A sphere computation read a region cut there as separate parts.</p>
+<p>On input whose map is cut elsewhere than at longitude 180:</p>
+<ul><li>a vertex within 1 m of the edge is on it;</li><li>an edge with both ends on one side of the edge follows the meridian, and both sides get the same points;</li><li>the parts are then joined as at longitude 180, by the sphere reading and by <code>to_lonlat</code>.</li></ul>
+<div class="figure">
+<img src="joined.png" alt="Greenland read on the sphere and as a noncontiguous result: input, main and this PR">
+<p class="caption">Greenland read on the sphere and as a noncontiguous result: input, main and this PR</p>
+</div>
+<p>World countries reprojected to Equal Earth, cylindrical equal-area, Robinson (two central meridians), Mollweide, sinusoidal and Albers: the sphere reading has the same 286 polygons and 287 rings as longitude and latitude input, every region has the same number of parts, and areas agree within 0.2 %.</p>
+<p><strong>Data cut by other means</strong> (two boxes 1° to 25° long at 30° W, with sides of different length, projected without added points):</p>
+<table>
+<tr><th>gap on each side</th><th>joined</th></tr>
+<tr><td>0.1 mm to 0.44 m</td><td>yes, in all four maps tried</td></tr>
+<tr><td>1.1 m</td><td>only where the longitude gap is below 1 m at the latitude</td></tr>
+<tr><td>111 m</td><td>no, two parts as before</td></tr>
+</table>
+<p>The world cut by hand at 30° W with a gap of up to 0.1 m is read with the same polygons as longitude and latitude input. With a 111 m gap it is read as on <code>main</code>.</p>
+<p><strong>Tolerance.</strong> 1 m is far above the rounding of projections (0.1 mm) and far below the detail of map data. It has to allow for Robinson, whose inverse and forward are off by about 1 m next to the latitudes of its table.</p>
+<h2>Sphere methods on Pacific-centered input</h2>
+<p>World countries in Equal Earth at 150° E, against <code>main</code> with 516 and 518. &quot;Peak&quot; is the peak resident memory of the process.</p>
+<table>
+<tr><th>method</th><th>time <code>main</code> / PR</th><th>peak MB <code>main</code> / PR</th><th>torn</th><th>invalid</th></tr>
+<tr><td>flow</td><td>3.2 / 3.4 s</td><td>392 / 388</td><td>3 / 0</td><td>3 / 0</td></tr>
+<tr><td>Voronoi</td><td>9.5 / 6.5 s</td><td>721 / 721</td><td>0 / 0</td><td>3 / 0</td></tr>
+<tr><td>noncontiguous</td><td>0.9 / 1.1 s</td><td>381 / 383</td><td>0 / 0</td><td>0 / 0</td></tr>
+<tr><td>symbol</td><td>5.6 / 4.9 s</td><td>423 / 427</td><td>4 / 0</td><td>4 / 1</td></tr>
+<tr><td>partition</td><td>1.2 / 1.2 s</td><td>385 / 384</td><td>1 / 0</td><td>3 / 0</td></tr>
+<tr><td>dot density</td><td>under 1 s</td><td>321 / 320</td><td>0 / 0</td><td>0 / 0</td></tr>
+<tr><td>compaction</td><td>71 / 51 s</td><td>574 / 570</td><td>1 / 0</td><td>3 / 0</td></tr>
+</table>
+<p>Reading alone: <code>to_lonlat</code> 0.20 / 0.25 s, the sphere reading 0.07 / 0.12 s, with the same peak of allocated memory.</p>
 <h2>Open</h2>
-<ul><li>A computation on the sphere reads the parts of a region on both sides of the edge of the input map as separate parts, because the straight segments along the two sides do not coincide between vertices. A result can have an internal outline there, and after a morph the two parts are cut separately.</li><li>One partition result on the sphere (Antarctica, Pacific-centered input) is self-intersecting along the former edge of the input. The area affected is about one millionth of the region.</li><li>Flow and symbol cartograms of the whole world computed in a flat projection can still reach beyond the outline of the map and raise an error, as with longitude and latitude input.</li></ul>
-<h2>Merge order</h2>
-<p>Conflicts with PR <a href="https://github.com/bright-fakl/carto-flow/pull/516">516</a> in the conversion of results and with PR <a href="https://github.com/bright-fakl/carto-flow/pull/512">512</a> in imports. With 516 resolved to keep both, the projection tests pass and the Pacific-centered flow and symbol results stay valid and untorn.</p>
+<ul><li>The one invalid symbol (United States) lies around the north pole. The computation returns it as two parts that meet at 22.6° W, and <code>to_crs</code> of it is invalid on a map centered elsewhere, also without this change to the input.</li><li><code>to_lonlat</code> of the world cut by hand at 30° W without joining the parts at longitude 180 first can give invalid polygons at 180 for Fiji and Russia, as on <code>main</code>. <code>reproject</code> joins them.</li><li>Computations in a flat projection keep the two sides of the input&#x27;s edge as separate parts, unless the edge of the computation&#x27;s map is a meridian too.</li><li>Flow and symbol cartograms of the whole world computed in a flat projection can still reach beyond the outline of the map and raise an error, as with longitude and latitude input.</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 

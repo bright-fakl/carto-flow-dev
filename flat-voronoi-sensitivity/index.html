@@ -1,0 +1,194 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #524: &quot;Voronoi on flat maps: small input differences changed a part of the cells&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #524: &quot;Voronoi on flat maps: small input differences changed a part of the cells&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../sphere-voronoi-sensitivity/index.html">&quot;Voronoi on the sphere: small input differences changed the cells completely&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/524">https://github.com/bright-fakl/carto-flow/pull/524</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/521">#521</a></dd>
+<dt>Created</dt><dd>2026-12-27</dd>
+</dl>
+<p class="desc">Causes and fix of issue 521, sensitivity before and after, run time, memory, area errors and what remains.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/521">521</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/524">524</a>.</p>
+<h2>Causes</h2>
+<ol><li><strong>A grid of pixels.</strong> <code>RasterBackend</code> counted the area and the middle of each cell on pixels, so both changed in jumps. This is why a move of 1 m changed up to 10 % of the land.</li><li><strong>Steps past the centroid.</strong> Each iteration moved a generator up to 1.9 times the way to the centroid of its cell (<code>&quot;overrelax&quot;</code>), which enlarged small differences.</li></ol>
+<p>The final solve for weighted areas was already exact. <code>ExactBackend</code> measures exactly too: a move of 1 m leaves its result unchanged (states, world, districts).</p>
+<h2>Fix</h2>
+<ul><li>With Euclidean distances, area and centroid are computed on the clipped cell polygons. A numba kernel does this; it agrees with GEOS to 1e-13. Cells of unweighted runs are exact polygons instead of traced pixels.</li><li><code>RasterBackend</code> uses plain Lloyd steps (to the centroid).</li><li>Geodesic distances keep the grid. <code>ExactBackend</code> is unchanged: plain steps helped it in one input and not in others.</li></ul>
+<p>Share of each change, land changing region for a move of 1 km and 10 km, both with exact measurement, mean of three random moves:</p>
+<table>
+<tr><th>input</th><th>1 km, steps 1.9</th><th>1 km, plain</th><th>10 km, steps 1.9</th><th>10 km, plain</th></tr>
+<tr><td>states</td><td>1.1</td><td>3.1</td><td>24</td><td>23</td></tr>
+<tr><td>states by population</td><td>0.8</td><td>0.2</td><td>19</td><td>7.6</td></tr>
+<tr><td>world</td><td>7.2</td><td>2.3</td><td>28</td><td>16</td></tr>
+<tr><td>world by population</td><td>11</td><td>8.5</td><td>31</td><td>15</td></tr>
+<tr><td>districts</td><td>26</td><td>18</td><td>53</td><td>49</td></tr>
+<tr><td>districts by population</td><td>27</td><td>17</td><td>55</td><td>50</td></tr>
+</table>
+<h2>Sensitivity, before and after</h2>
+<p>Share of the land that belongs to another region after the start points are moved (normally distributed, with the given standard deviation in each direction; one random move per value). Before is <code>main</code>.</p>
+<table>
+<tr><th>input</th><th>1 m</th><th>100 m</th><th>1 km</th><th>10 km</th><th>100 km</th></tr>
+<tr><td>states, before</td><td>0.8</td><td>1.9</td><td>2.8</td><td>34</td><td>42</td></tr>
+<tr><td>states, after</td><td>0.0</td><td>0.5</td><td>3.3</td><td>28</td><td>48</td></tr>
+<tr><td>states by population, before</td><td>0.7</td><td>3.0</td><td>0.6</td><td>17</td><td>41</td></tr>
+<tr><td>states by population, after</td><td>0.0</td><td>0.0</td><td>0.1</td><td>3.8</td><td>46</td></tr>
+<tr><td>world, before</td><td>0.0</td><td>3.0</td><td>20</td><td>24</td><td>49</td></tr>
+<tr><td>world, after</td><td>0.0</td><td>0.2</td><td>1.5</td><td>15</td><td>48</td></tr>
+<tr><td>world by population, before</td><td>0.0</td><td>9.4</td><td>25</td><td>32</td><td>28</td></tr>
+<tr><td>world by population, after</td><td>0.0</td><td>0.5</td><td>11</td><td>12</td><td>27</td></tr>
+<tr><td>districts, before</td><td>6.6</td><td>17</td><td>33</td><td>50</td><td>86</td></tr>
+<tr><td>districts, after</td><td>0.0</td><td>1.1</td><td>17</td><td>46</td><td>86</td></tr>
+<tr><td>districts by population, before</td><td>10</td><td>30</td><td>35</td><td>56</td><td>87</td></tr>
+<tr><td>districts by population, after</td><td>0.0</td><td>1.5</td><td>14</td><td>48</td><td>87</td></tr>
+<tr><td>counties, before</td><td>2.4</td><td></td><td>36</td><td></td><td></td></tr>
+<tr><td>counties, after</td><td>0.0</td><td></td><td>7.7</td><td></td><td></td></tr>
+</table>
+<p>Counties by population are left out: their areas are not reached before or after (see below).</p>
+<h2>Figures</h2>
+<p>Each figure shows the input, the cells before and the cells after the change. Hatched land belongs to another region when the start points are moved by 1 km. All results of <code>RasterBackend</code> change.</p>
+<div class="figure">
+<img src="states-unweighted.png" alt="US states">
+<p class="caption">US states</p>
+</div>
+<div class="figure">
+<img src="states-weighted.png" alt="US states by population">
+<p class="caption">US states by population</p>
+</div>
+<div class="figure">
+<img src="world-unweighted.png" alt="World countries">
+<p class="caption">World countries</p>
+</div>
+<div class="figure">
+<img src="world-weighted.png" alt="World countries by population">
+<p class="caption">World countries by population</p>
+</div>
+<div class="figure">
+<img src="districts-unweighted.png" alt="Congressional districts">
+<p class="caption">Congressional districts</p>
+</div>
+<div class="figure">
+<img src="districts-weighted.png" alt="Congressional districts by population">
+<p class="caption">Congressional districts by population</p>
+</div>
+<div class="figure">
+<img src="counties-unweighted.png" alt="Counties">
+<p class="caption">Counties</p>
+</div>
+<h2>Run time and memory</h2>
+<p>30 iterations, 2 numba threads, one machine (shared with other work), compiled functions cached. Peak memory is that of the whole process. World is projected to EPSG:8857.</p>
+<table>
+<tr><th>input</th><th>regions</th><th>time before / after (s)</th><th>peak memory before / after (MB)</th></tr>
+<tr><td>states</td><td>49</td><td>1.1 / 0.6</td><td>390 / 355</td></tr>
+<tr><td>states by population</td><td>49</td><td>1.0 / 1.1</td><td>333 / 377</td></tr>
+<tr><td>world</td><td>177</td><td>2.4 / 0.6</td><td>391 / 345</td></tr>
+<tr><td>world by population</td><td>177</td><td>5.2 / 5.1</td><td>384 / 418</td></tr>
+<tr><td>districts</td><td>432</td><td>7.8 / 1.9</td><td>463 / 371</td></tr>
+<tr><td>districts by population</td><td>432</td><td>8.1 / 6.3</td><td>520 / 563</td></tr>
+<tr><td>counties</td><td>3108</td><td>53 / 5.0</td><td>642 / 526</td></tr>
+<tr><td>counties by population</td><td>3108</td><td>489 / 389</td><td>1826 / 1874</td></tr>
+<tr><td>elastic boundary, states</td><td>49</td><td>2.4 / 1.8</td><td>443 / 368</td></tr>
+<tr><td>elastic boundary, states by population</td><td>49</td><td>1.7 / 2.2</td><td>372 / 375</td></tr>
+<tr><td>elastic boundary, world by population</td><td>177</td><td>3.6 / 3.7</td><td>382 / 384</td></tr>
+<tr><td>elastic boundary, districts by population</td><td>432</td><td>4.3 / 4.5</td><td>402 / 483</td></tr>
+<tr><td>elastic boundary, counties</td><td>3108</td><td>41 / 4.6</td><td>701 / 534</td></tr>
+<tr><td>geodesic, states</td><td>49</td><td>1.8 / 1.8</td><td>451 / 435</td></tr>
+</table>
+<p>Weighted runs use up to 80 MB more: the new kernel is compiled code that they did not load before. The first call ever also compiles it, once (about 5 s).</p>
+<h2>Area errors</h2>
+<p>Mean and maximum in percent. Without weights the cells are not solved to equal area.</p>
+<table>
+<tr><th>input</th><th>before</th><th>after</th></tr>
+<tr><td>states</td><td>5.6 / 26</td><td>3.7 / 16</td></tr>
+<tr><td>states by population</td><td>0.002 / 0.07</td><td>0.001 / 0.01</td></tr>
+<tr><td>world</td><td>36 / 295</td><td>37 / 296</td></tr>
+<tr><td>world by population</td><td>0.000 / 0.01</td><td>0.000 / 0.01</td></tr>
+<tr><td>districts</td><td>37 / 90</td><td>41 / 116</td></tr>
+<tr><td>districts by population</td><td>0.01 / 0.20</td><td>0.01 / 0.22</td></tr>
+<tr><td>counties</td><td>54 / 239</td><td>54 / 252</td></tr>
+<tr><td>counties by population</td><td>15 / 3408</td><td>3.2 / 197</td></tr>
+</table>
+<h2>What remains</h2>
+<ul><li><strong>The relaxation.</strong> Areas and centroids are now exact, and the difference for a move of 1 km still grows with the number of iterations (districts / districts by population): 5 iterations 3.0 / 4.1 %, 10: 5.1 / 5.9 %, 30: 17 / 14 %, 100: 38 / 48 %. Where two arrangements are both stable, a small difference is amplified until one of them is taken.</li><li><strong>1 m is not exactly zero in every run.</strong> At 10 iterations districts by population change 3.4 %, at 100 iterations 1.0 %.</li><li><strong>Some cases are worse</strong> in the one random move above: states at 1 km and 100 km, states by population at 100 km. With an elastic boundary, plain steps raise the 1 km value for states (3.8 to 11 %) and lower most other elastic values.</li><li><strong>Counties by population miss their areas.</strong> The final area solve stops after 50 steps without converging, before and after this change, and its error depends on tiny differences of its start: 0.001 % to 25 % mean error for nearly identical states of the relaxation. It also takes most of the run time and memory of that case.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

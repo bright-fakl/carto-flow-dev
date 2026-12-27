@@ -81,6 +81,7 @@
 <dt>Topic</dt><dd>voronoi</dd>
 <dt>Status</dt><dd><span class="status todo">needs review</span></dd>
 <dt>Related</dt><dd><a href="../sphere-output-valid/index.html">&quot;Results on the sphere are valid polygons&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Referenced by</dt><dd><a href="../flat-voronoi-sensitivity/index.html">&quot;Voronoi on flat maps: small input differences changed a part of the cells&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/517">https://github.com/bright-fakl/carto-flow/pull/517</a></dd>
 <dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/507">#507</a></dd>
 <dt>Created</dt><dd>2026-12-27</dd>
@@ -90,7 +91,7 @@
 <h2>Cause</h2>
 <ol><li><strong>Steps by the sign of the error.</strong> In every iteration the factors of the cells moved in 20 steps whose direction was the sign of the area error and whose length grew or halved. The result depended on the path of those steps: one flipped sign changed all later steps. This was the main source.</li><li><strong>A grid of points.</strong> Areas and cell middles were counted on grid points, so they changed in jumps, most for cells with few points. With exact factors but middles from the grid, a move of 1 m still moved generators of the world by up to 60 km.</li></ol>
 <h2>Fix</h2>
-<ul><li>Every iteration solves the factors on the exact cells with a damped Newton method: a step is taken only if no cell loses its land. Cells that this cannot move (land that is only an island) are fitted one at a time, as before. The planar raster method also ends with an exact Newton solve.</li><li>Each generator moves to the exact middle of its cell, computed with the area from the same boundary arcs.</li><li>The derivative of the areas is stored sparse. The grid and <code>SphereBackend.resolution</code> are removed.</li></ul>
+<ul><li>Every iteration solves the factors on the exact cells with a damped Newton method: a step is taken only if no cell loses its land. Cells that this cannot move (land that is only an island) are fitted one at a time, as before. The planar raster method also ends with an exact Newton solve.</li><li>Each generator moves to the exact middle of its cell, computed with the area from the same boundary arcs.</li><li>The derivative of the areas is stored sparse. The grid and <code>SphereBackend.resolution</code> are removed.</li><li>When a generator moves, the factor of its cell follows, so the solve starts close to the new areas. A cell that holds no land gets it back with a small margin first, so it stays small. The cells are clipped in parallel.</li></ul>
 <h2>Sensitivity</h2>
 <p>Share of the land that belongs to another region after the start points are moved (normally distributed, with the given standard deviation in each direction).</p>
 <div class="figure">
@@ -106,13 +107,13 @@
 <tr><td>countries, before</td><td>0.0</td><td>64</td><td>55</td><td>59</td><td>72</td></tr>
 <tr><td>countries, after</td><td>0.0</td><td>0.0</td><td>0.2</td><td>5.0</td><td>40</td></tr>
 <tr><td>countries by population, before</td><td>0.0</td><td>43</td><td>40</td><td>42</td><td>63</td></tr>
-<tr><td>countries by population, after</td><td>0.0</td><td>0.1</td><td>2.8</td><td>31</td><td>45</td></tr>
+<tr><td>countries by population, after</td><td>0.0</td><td>0.0</td><td>0.5</td><td>5.9</td><td>22</td></tr>
 </table>
 <table>
 <tr><th>input (1 km, 10 km)</th><th>before</th><th>after</th></tr>
 <tr><td>congressional districts</td><td>74, 73</td><td>11, 45</td></tr>
 <tr><td>congressional districts by population</td><td>76, 76</td><td>14, 44</td></tr>
-<tr><td>counties by population (1 km)</td><td>69</td><td>45</td></tr>
+<tr><td>counties by population (1 km)</td><td>69</td><td>48</td></tr>
 </table>
 <p>Weights multiplied by 1 plus noise of the given standard deviation:</p>
 <table>
@@ -120,7 +121,7 @@
 <tr><td>US states</td><td>1.5 / 0.0</td><td>20 / 1.7</td></tr>
 <tr><td>US states by population</td><td>2.1 / 0.0</td><td>13 / 1.6</td></tr>
 <tr><td>countries</td><td>0.0 / 0.0</td><td>62 / 3.9</td></tr>
-<tr><td>countries by population</td><td>36 / 0.2</td><td>48 / 16</td></tr>
+<tr><td>countries by population</td><td>36 / 0.1</td><td>48 / 8.9</td></tr>
 </table>
 <h2>Figures</h2>
 <p>Each figure shows the input, the cells, and the cells after the start points are moved by 1 km. Hatched land belongs to another region than without the move.</p>
@@ -149,23 +150,27 @@
 <p class="caption">Congressional districts, zoomed</p>
 </div>
 <h2>Run time, memory, area errors</h2>
-<p>Default settings, 30 iterations, 2 numba threads, one machine, compiled functions already cached. All runs converged. Area errors are the mean and maximum in percent (tolerance 1 %). Peak memory is that of the whole process.</p>
+<p>Default settings, 30 iterations, 2 numba threads, one machine, compiled functions already cached, the runs of each input back to back. All runs converged. Area errors are the mean and maximum in percent (tolerance 1 %). Peak memory is that of the whole process.</p>
 <table>
 <tr><th>input</th><th>regions</th><th>time before / after (s)</th><th>peak memory before / after (MB)</th><th>error before</th><th>error after</th></tr>
-<tr><td>US states</td><td>49</td><td>5.8 / 5.3</td><td>669 / 657</td><td>0.10 / 0.25</td><td>0.003 / 0.01</td></tr>
-<tr><td>US states by population</td><td>49</td><td>7.2 / 2.7</td><td>667 / 656</td><td>0.001 / 0.02</td><td>0.001 / 0.01</td></tr>
-<tr><td>countries</td><td>177</td><td>7.7 / 9.9</td><td>696 / 695</td><td>0.02 / 0.22</td><td>0.000 / 0.01</td></tr>
-<tr><td>countries by population</td><td>177</td><td>5.8 / 29</td><td>695 / 693</td><td>0.001 / 0.04</td><td>0.000 / 0.01</td></tr>
-<tr><td>districts</td><td>432</td><td>26 / 15</td><td>683 / 670</td><td>0.001 / 0.01</td><td>0.001 / 0.01</td></tr>
-<tr><td>districts by population</td><td>432</td><td>21 / 15</td><td>683 / 667</td><td>0.001 / 0.10</td><td>0.002 / 0.01</td></tr>
-<tr><td>counties</td><td>3108</td><td>315 / 124</td><td>927 / 686</td><td>0.001 / 0.12</td><td>0.000 / 0.00</td></tr>
-<tr><td>counties by population</td><td>3108</td><td>510 / 363</td><td>857 / 686</td><td>0.000 / 0.01</td><td>0.000 / 0.01</td></tr>
+<tr><td>US states</td><td>49</td><td>4.1 / 2.8</td><td>751 / 745</td><td>0.10 / 0.25</td><td>0.003 / 0.01</td></tr>
+<tr><td>US states by population</td><td>49</td><td>4.0 / 3.5</td><td>756 / 747</td><td>0.001 / 0.02</td><td>0.001 / 0.01</td></tr>
+<tr><td>countries</td><td>177</td><td>3.9 / 4.2</td><td>805 / 801</td><td>0.02 / 0.22</td><td>0.000 / 0.01</td></tr>
+<tr><td>countries by population</td><td>177</td><td>4.8 / 7.0</td><td>791 / 788</td><td>0.001 / 0.04</td><td>0.000 / 0.01</td></tr>
+<tr><td>districts</td><td>432</td><td>19 / 9.9</td><td>787 / 784</td><td>0.001 / 0.01</td><td>0.001 / 0.01</td></tr>
+<tr><td>districts by population</td><td>432</td><td>13 / 9.3</td><td>782 / 782</td><td>0.001 / 0.10</td><td>0.002 / 0.01</td></tr>
+<tr><td>counties</td><td>3108</td><td>239 / 61</td><td>943 / 763</td><td>0.001 / 0.12</td><td>0.000 / 0.01</td></tr>
+<tr><td>counties by population</td><td>3108</td><td>432 / 142</td><td>873 / 766</td><td>0.000 / 0.01</td><td>0.000 / 0.01</td></tr>
 </table>
-<p>The weighted world is five times slower: its targets differ by six orders of magnitude, and each Newton solve needs about 25 evaluations of the cells because a tiny cell limits the length of the step.</p>
+<p>The world by population is still slower than before (4.8 to 7.0 s): every iteration solves the areas exactly, for targets that differ by six orders of magnitude.</p>
+<p>The first version of this fix took 22 s for it (countries unweighted 6.8 s). About 85 % of that time was evaluating the cells, about 1,900 times:</p>
+<ul><li>A generator that moved to the middle of a small cell, with its factor unchanged, took up to tens of thousands of times its target. Newton&#x27;s method then crawled, as a step may not empty any of the tiny cells.</li><li>A cell that got its land back was made as large as half the way to its neighbors, far above a tiny target.</li><li>The cells were clipped one after another.</li></ul>
+<p>With the three changes above it is about 780 evaluations, each about a third faster on two threads. On a single thread the countries take 5.8 s (before 4.2) and by population 10.8 s (before 4.9).</p>
 <p>The continents by population missed their areas before (mean error 129 %) and reach them now (0.07 %).</p>
 <h2>What remains</h2>
 <p>The remaining sensitivity comes from Lloyd relaxation itself, not from the solve:</p>
 <ul><li>A tolerance of 1e-8 instead of 1e-4 for the areas in each iteration changes the result by 0.001 % of the land and the 1 km sensitivity not at all (districts by population: 13.58 % both).</li><li>The difference grows with the number of iterations (districts by population, 1 km): 5 iterations 5.6 %, 10: 8.0 %, 30: 14 %, 100: 21 %. Each step is continuous, but where two arrangements are both stable, the difference is amplified until one of them is taken.</li><li>It is largest where the move is not small compared with the cells (counties: cells some tens of kilometers across).</li><li>For comparison, the planar raster method changes 2.8 % (states), 0.6 % (states by population) and 36 % (districts by population) of the land for a 1 km move.</li></ul>
+<p>One step is not continuous. When a cell holds no land even after getting it back, all generators that are over the sea start over at their regions. This happens for counties, not for the other inputs.</p>
 <p>So small input differences can still change the arrangement, and no solver accuracy removes that. Ways to reduce it that change what the method computes, and were not tried here: an anchor that holds generators near their starts (<code>generator_anchor</code>), or fewer iterations.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>

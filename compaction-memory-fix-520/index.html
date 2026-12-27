@@ -1,0 +1,200 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #523: &quot;Compaction: memory and time on detailed coastlines&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #523: &quot;Compaction: memory and time on detailed coastlines&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../compaction-memory-fine-detail/index.html">&quot;Why compaction memory grows with fine detail&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/523">https://github.com/bright-fakl/carto-flow/pull/523</a></dd>
+<dt>Branch</dt><dd>fix/compaction-memory-520</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-27</dd>
+</dl>
+<p class="desc">compact_coverage splits only the mesh pieces that would cross and searches vertex-edge pairs in chunks; figures, numbers, and what changes in results.</p>
+<p>Fixes issue <a href="https://github.com/bright-fakl/carto-flow/issues/520">520</a>. All figures: red is the input outline; &quot;before&quot; is <code>main</code>.</p>
+<h2>Cause</h2>
+<p>Where one piece of the resampled mesh crossed another, the spacing of the <strong>whole arc</strong> was halved, up to 12 times. Vertex-edge pairs grow steeply with that. The pair search also built all candidates at once.</p>
+<h2>Fix</h2>
+<ul><li>Only the chords that cross are split, when the mesh is built and when arcs are divided again (one shared function).</li><li>An arc with split chords is divided evenly again before the next of the five continuation steps. Without this, the split spots stayed crumpled and showed as notches in Norway and elsewhere. The arcs of small rings keep 24 vertices here.</li><li>Pairs are searched vertex by vertex in chunks of 1024. The pair lists and results are identical to <code>main</code> on all 9 cases tried.</li><li>A related defect, also on <code>main</code>: two closed outlines that touch in one point could swap arcs when divided again, and a region lost most of its area (75 % in the two-square test; 83 % on Canada during this work).</li></ul>
+<h2>Time and memory</h2>
+<p>One run each, other runs in parallel, so times are rough (within about 20 %).</p>
+<table>
+<tr><th>Input</th><th>vertices</th><th>pairs</th><th>time</th><th>peak memory</th></tr>
+<tr><td>Canada (10 m)</td><td>9798 to 603</td><td>5.0 million to 16 thousand</td><td>225 s to 4 s</td><td>1551 to 466 MB</td></tr>
+<tr><td>Canada, lakes removed</td><td>20530 to 9995</td><td>13.3 to 4.6 million</td><td>234 s to 131 s</td><td>3628 to 959 MB</td></tr>
+<tr><td>Norway</td><td>4576 to 723</td><td>857 to 17 thousand</td><td>18 s to 3 s</td><td>606 to 381 MB</td></tr>
+<tr><td>Finland, lakes removed</td><td>2601 to 1125</td><td>1.0 million to 58 thousand</td><td>38 s to 3 s</td><td>652 to 405 MB</td></tr>
+<tr><td>Chile</td><td>3441 to 503</td><td>535 to 9 thousand</td><td>32 s to 3 s</td><td>522 to 385 MB</td></tr>
+<tr><td>United Kingdom</td><td>1222 to 335</td><td>101 to 5 thousand</td><td>5 s to 1 s</td><td>389 to 368 MB</td></tr>
+<tr><td>121 holes of 2 km</td><td>unchanged</td><td>unchanged</td><td>38 s to 26 s</td><td>1687 to 936 MB</td></tr>
+<tr><td>US states</td><td>3836 to 3675</td><td>46 to 40 thousand</td><td>6.5 to 5.2 s</td><td>421 to 396 MB</td></tr>
+<tr><td>US congressional districts</td><td>26420 to 26371</td><td>unchanged</td><td>64 to 53 s</td><td>537 to 561 MB</td></tr>
+<tr><td>US counties</td><td>unchanged</td><td>unchanged</td><td>907 to 809 s</td><td>1046 to 1007 MB</td></tr>
+</table>
+<p>The chunked search alone lowers peak memory by up to 50 % (Canada 1551 to 975 MB, without lakes 3628 to 1833 MB, 121 holes 1687 to 936 MB).</p>
+<h2>What changes in results</h2>
+<p>Difference between the outputs of a region, as a share of its area:</p>
+<table>
+<tr><th>Input</th><th>median</th><th>95 %</th><th>max</th><th>regions above 1 %</th><th>neighbor pairs</th></tr>
+<tr><td>US states (49)</td><td>0.8 %</td><td>4.9 %</td><td>39 % (District of Columbia)</td><td>20</td><td>unchanged</td></tr>
+<tr><td>US congressional districts (432)</td><td>0.4 %</td><td>3.5 %</td><td>14 %</td><td>93</td><td>unchanged</td></tr>
+<tr><td>US counties (3108)</td><td>0.05 %</td><td>0.16 %</td><td>2.9 %</td><td>13</td><td>unchanged</td></tr>
+<tr><td>World, bundled (projected and on the sphere)</td><td>identical</td><td></td><td></td><td></td><td></td></tr>
+</table>
+<p>Greece, Indonesia and the sliver cases are identical. Single detailed countries change visibly: Canada 34 % of its area, Norway 32 %, Chile 30 %, Canada without lakes 21 %, United Kingdom 16 %, Finland without lakes 10 %.</p>
+<h3>US states</h3>
+<div class="figure">
+<img src="state.png" alt="US states">
+<p class="caption">US states</p>
+</div>
+<h3>US congressional districts</h3>
+<div class="figure">
+<img src="congressional_district.png" alt="Congressional districts">
+<p class="caption">Congressional districts</p>
+</div>
+<h3>US counties</h3>
+<div class="figure">
+<img src="county.png" alt="Counties">
+<p class="caption">Counties</p>
+</div>
+<h2>Which Canada result is right</h2>
+<p>Today Hudson Bay stays open; with the fix it is filled.</p>
+<p><strong>Today&#x27;s open bay is a run that stops early or stalls</strong>, not a converged shape.</p>
+<ul><li>On <code>main</code>, each descent ends after 70 to 160 steps because 95 % of the vertices moved less than 0.1 spacing over 30 steps. Steps are tiny there because vertices lie 1/32 of a spacing apart. In the first step the energy stops at 0.181; with that stop test off it goes on to 0.135.</li><li>With the test off, <code>main</code> still does not converge: the step size collapses to its minimum (stall) and the last step hits 4,000 iterations. The bay stays open.</li></ul>
+<p><strong>Filled is the usual outcome, but not the only one.</strong> Runs that do not stall:</p>
+<table>
+<tr><th>Code</th><th>input outline</th><th>normal run</th><th>run to 40,000 iterations</th></tr>
+<tr><td>fix</td><td>full</td><td>filled</td><td>filled</td></tr>
+<tr><td>fix</td><td>full, mesh 4 times finer</td><td>filled</td><td>not run</td></tr>
+<tr><td>fix</td><td>simplified to 5 km</td><td>filled</td><td>not run</td></tr>
+<tr><td>fix</td><td>simplified to 10 km</td><td>filled</td><td>filled (a notch remains)</td></tr>
+<tr><td>fix</td><td>simplified to 20 km</td><td>open</td><td>filled</td></tr>
+<tr><td>fix</td><td>simplified to 40 km</td><td>open</td><td>open</td></tr>
+<tr><td><code>main</code></td><td>simplified to 10, 20, 40 km</td><td>filled</td><td>not run</td></tr>
+</table>
+<p>All simplifications are far below the 158 km mesh spacing. So Canada at <code>strength=0.3</code> has two shapes of similar energy, and small differences in the input or the stop can select one. The explanation page already describes this for high strength. The fix gives the filled one, which is what a converged run of the full outline gives.</p>
+<p><strong>Safety rules.</strong> No neighbor change or arm cut is involved: the coast moves there continuously. Every step passes the same crossing test as before, areas are held, and the output is valid.</p>
+<div class="figure">
+<img src="hudson.png" alt="Hudson Bay, before and after">
+<p class="caption">Hudson Bay, before and after</p>
+</div>
+<div class="figure">
+<img src="canada.png" alt="Canada">
+<p class="caption">Canada</p>
+</div>
+<div class="figure">
+<img src="canada_lakes.png" alt="Canada without lakes">
+<p class="caption">Canada without lakes</p>
+</div>
+<h2>Norway needs a look</h2>
+<p>The north end is pulled in further than today. A run of the new code to 40,000 iterations pulls it in further still, so &quot;after&quot; lies between today and the energy minimum. <code>main</code> on the outline simplified to 10 km keeps the north end, but it also stops on the movement test. Whether a map should reach that minimum is a matter of <code>coast_weight</code> and of the stop rule, not of the mesh.</p>
+<div class="figure">
+<img src="norway_reference.png" alt="Norway against reference runs">
+<p class="caption">Norway against reference runs</p>
+</div>
+<div class="figure">
+<img src="norway.png" alt="Norway">
+<p class="caption">Norway</p>
+</div>
+<div class="figure">
+<img src="finland_lakes.png" alt="Finland without lakes">
+<p class="caption">Finland without lakes</p>
+</div>
+<div class="figure">
+<img src="chile.png" alt="Chile">
+<p class="caption">Chile</p>
+</div>
+<h2>Small holes</h2>
+<p>Holes are not affected by this fix at the start: each ring still gets at least 24 vertices.</p>
+<table>
+<tr><th>Case</th><th>holes</th><th>pairs</th><th>run</th></tr>
+<tr><td>121 holes of 2 km in a 1,000 km square</td><td>121</td><td>8.4 million</td><td>26 s, 0.94 GB (chunked search)</td></tr>
+<tr><td>Canada, lakes removed</td><td></td><td>4.6 million</td><td>131 s, 0.96 GB</td></tr>
+<tr><td>Virginia counties simplified one by one (2 km), dissolved</td><td>136</td><td>0.52 million</td><td>16 s, 0.46 GB</td></tr>
+<tr><td>Texas, same</td><td>200</td><td>1.1 million</td><td>20 s, 0.53 GB</td></tr>
+<tr><td>All US counties, same (not run)</td><td>3,458</td><td>about 370 million</td><td>would need tens of GB</td></tr>
+</table>
+<p>So lakes are now affordable, and slivers of one state are fine. Slivers of a whole country are not. What is left is to keep holes much smaller than the spacing out of the mesh and move them as rigid shapes, as small islands are.</p>
+<h2>Still open</h2>
+<ul><li><strong>Stop rule.</strong> The descent can end before it has converged on long outlines (Norway, Canada above), so results can depend on input detail below the mesh spacing.</li><li><strong>Finland without lakes:</strong> 0.6 % of the area is lost because the main island of Åland finds no free position within the search distance and stays on the mainland. The placement code is unchanged; the mainland now reaches further.</li><li><strong>Uneven spacing in outputs.</strong> Vertices slide during a descent, so some coasts show long straight pieces. <code>main</code> does this too.</li><li><strong>Small holes,</strong> see above.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
