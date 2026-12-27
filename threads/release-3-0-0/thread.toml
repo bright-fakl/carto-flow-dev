@@ -985,21 +985,6 @@ On "T-77 merge": squash merge at the checked head, close #502 and #507, update m
 '''
 
 [[pending]]
-id = "T-78"
-task = "Review PR 516 (fixes #513), after PR 512"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:516"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #516, fixes #513, head 1f461a4, against main
-What it does: Results converted to a conic or azimuthal projection get points where straight segments stray. Reworked: no repair; run time and memory in the report. Check: thresholds, antipode warning, invalid world flow Antarctica in aea (as on main).
-CI: all jobs passed.
-On "T-78 merge": squash merge at the checked head, update master plan.
-'''
-
-[[pending]]
 id = "T-79"
 task = "Review PR 518 (fixes #514), after PR 512"
 expect = "Review, then press merge."
@@ -1126,3 +1111,14 @@ started_by = "coordinator, waiting for CI"
 acted = "2026-12-27T17:32:10Z"
 acted_by = "agent"
 acted_what = "squash merged after CI passed; issue 499 closed"
+
+[[approvals]]
+id = "T-78"
+approved = "2026-12-27T18:44:31Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 516 (fixes #513), after PR 512"
+action = "Review PR 516 (fixes #513), after PR 512"
+comment = "approved in chat"
+pr = "pr:516"
+state = "approved"
