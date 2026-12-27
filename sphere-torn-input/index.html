@@ -1,0 +1,133 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #509: &quot;Sphere methods reject projected input that reprojection has torn&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #509: &quot;Sphere methods reject projected input that reprojection has torn&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, voronoi, symbol</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../sphere-projected-input/index.html">&quot;Projected input with polygons at a pole or at longitude 180&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/509">https://github.com/bright-fakl/carto-flow/issues/509</a></dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+</dl>
+<p class="desc">Why symbol and tile cartograms returned wrong areas for to_crs output with a shifted central meridian or oblique aspect (issue 509), why such input is rejected and not rejoined, and checks.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/509">509</a>. The branch is based on PR <a href="https://github.com/bright-fakl/carto-flow/pull/508">508</a>.</p>
+<p><strong>Cause.</strong> <code>to_crs</code> moves the vertices of a polygon and keeps its edges straight. It does not split a polygon at the edge of the map. With a central meridian other than 0, an oblique aspect or an interrupted projection, an edge between the two sides of the map then runs across the whole map. The sphere methods read edges as given. Symbol and tile cartograms accept overlapping regions, so they ran on such input; flow, Voronoi and compaction rejected some cases because of the overlap.</p>
+<p><strong>Fix.</strong> The shared reader of maps (<code>_map/read.py</code>) rejects, for a computation on the sphere with projected input, and names the rows:</p>
+<ul><li>an edge for which the path through the middle of its straight line is more than 3 times as long as the shortest path between its ends (and 1 degree longer), unless both ends lie on the edge of the map (rectangle around the world, outline of the map);</li><li>a polygon whose outline lies within 80 degrees of a point and which holds another region farther from that point (a region around the point opposite the center of an azimuthal projection, which turns inside out).</li></ul>
+<p>Voronoi with <code>validate=False</code>, which did not use this reader for the input, calls the same check.</p>
+<h2>Reject or rejoin</h2>
+<p>The input is rejected.</p>
+<ul><li>The coordinates do not determine the meaning. A rectangle in projected coordinates that spans 340 degrees of longitude has the same vertices as a torn region 20 degrees wide.</li><li>A ring around the point opposite the center of an azimuthal projection bounds two areas of the sphere. Which one is meant is not in the projected coordinates.</li><li>Reading torn edges as shortest paths needs the inside of every ring to be determined again, and rests on the detection above. A wrong detection would then change the geometry without a message.</li><li>Converting the torn data back to longitude and latitude does not help in general: regions split at longitude 180 come back with vertices on the wrong side (8 of 9 torn projections of the world tested). The data from before the projection is correct input.</li></ul>
+<h2>Figures</h2>
+<p>World by population. Columns: the projected input, how <code>main</code> reads it on the sphere (equal-area plane), the symbol cartogram <code>main</code> returns for it, and the cartogram from longitude and latitude. With the fix, all three inputs raise an error.</p>
+<div class="figure">
+<img src="torn.png" alt="Torn input">
+<p class="caption">Torn input</p>
+</div>
+<h2>Checks</h2>
+<p><strong>Torn input</strong> (world and US states in up to 40 projections each, those with finite coordinates). Largest area ratio error of a region as <code>main</code> reads it, for the rejected cases:</p>
+<table>
+<tr><th>Input</th><th>error on <code>main</code></th></tr>
+<tr><td><code>+proj=cea</code>, central meridian 11 / 150 / -100</td><td>54 / 223 / 2595</td></tr>
+<tr><td><code>+proj=moll +lon_0=150</code>, <code>+proj=eqearth +lon_0=90</code></td><td>223 / 24333</td></tr>
+<tr><td><code>+proj=sinu +lon_0=-60</code>, <code>+proj=eqc +lon_0=180</code></td><td>1730 / 2009</td></tr>
+<tr><td><code>+proj=laea +lat_0=40</code>, <code>+proj=aeqd +lat_0=40</code></td><td>1838 / 1836</td></tr>
+<tr><td>US states, <code>+proj=aeqd +lat_0=-30 +lon_0=100</code></td><td>3350</td></tr>
+<tr><td>Goode (<code>+proj=igh</code>)</td><td>already rejected, with a message about the area of the projection</td></tr>
+</table>
+<p>No accepted case of these has an area error above 0.16 (a ratio of 1.16); the largest is a small island in <code>+proj=laea</code>.</p>
+<p>Coarse outlines near the far side of an azimuthal projection are rejected by the same rule, as the world simplified to 1 or 5 degrees in <code>+proj=laea +lat_0=52 +lon_0=10</code> or <code>+proj=aeqd +lat_0=90</code>; <code>main</code> reads New Zealand and Antarctica there with areas 3 to 2300 times the correct ones.</p>
+<p><strong>Valid input.</strong></p>
+<table>
+<tr><th>Input</th><th>rejected</th></tr>
+<tr><td>World in projections that do not cut a region, and in 10 projections in the tests</td><td>0</td></tr>
+<tr><td>300 random longitude and latitude boxes that do not cross the cut, per case: 13 projections with random central meridians, vertex spacing 1, 5, 30 degrees and corners only</td><td>0</td></tr>
+<tr><td>Outlines of the whole map, rectangles around the world, disks of an azimuthal map</td><td>0</td></tr>
+<tr><td>4-corner rectangles in projected coordinates up to 60 % of the map: cylindrical equal-area, equirectangular, Mercator, conic, stereographic, Mollweide, orthographic</td><td>0</td></tr>
+<tr><td>The same, larger: cylindrical equal-area and equirectangular (spans above about 270 degrees)</td><td>90 to 110 of 300</td></tr>
+<tr><td>The same in Robinson and azimuthal projections, near the far side of the map</td><td>1 to 4 per case of 3 to 169</td></tr>
+</table>
+<p>The rejected rectangles have an edge that runs far from the shortest path between its corners. The same edge in longitude and latitude is rejected above 180 degrees of span. Points along the edge make the input valid.</p>
+<p><strong>Run time</strong> of the check: 0.02 s for the world (14 500 vertices), 0.1 s for 98 000 vertices, 0.4 s for the US counties (194 000 vertices). Reading the same input takes 0.2 to 0.8 s.</p>
+<h2>Open</h2>
+<ul><li>A region around the point opposite the center of an azimuthal projection that is the only region, or holds no other one, is read as the projected coordinates say (inside out).</li><li>A projected computation in another projection (<code>projection=&quot;EPSG:8857&quot;</code> with torn input) and <code>to_lonlat</code> are not checked.</li><li>A polygon that covers more than half of the earth and overlaps other regions, such as a background disk in a polar projection, is rejected as inside out.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
