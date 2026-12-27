@@ -1,0 +1,158 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #504: &quot;PR 504: square tiles on the sphere&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #504: &quot;PR 504: square tiles on the sphere&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>symbol</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/504">https://github.com/bright-fakl/carto-flow/pull/504</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/485">#485</a></dd>
+<dt>Branch</dt><dd>feat/square-sphere-tiles</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-26</dd>
+<dt>Before</dt><dd>&quot;square tiles only on a flat map&quot;</dd>
+<dt>After</dt><dd>&quot;square tiles on the sphere (cube sphere)&quot;</dd>
+<dt>Inputs</dt><dd>&quot;world countries, US states, random points&quot;</dd>
+</dl>
+<p class="desc">&quot;The tile layout gets square tiles on the sphere: a cube sphere with tile corners fitted for nearly equal areas. Hexagon results are unchanged.&quot;</p>
+<h1>PR 504: square tiles on the sphere</h1>
+<p><code>TileLayout(tiling=&quot;square&quot;)</code> works with <code>projection=&quot;sphere&quot;</code>, and with <code>&quot;auto&quot;</code> for whole-earth data. See the <a href="../square-sphere-tiles-study/">study</a>.</p>
+<h2>Figures</h2>
+<p>Input outlines are black. Hexagons are what main draws.</p>
+<div class="figure">
+<img src="world.png" alt="world.png">
+<p class="caption">world.png</p>
+</div>
+<div class="figure">
+<img src="us_states.png" alt="us_states.png">
+<p class="caption">us_states.png</p>
+</div>
+<p>The two grids, colored by tile area: the whole globe, the north pole and a corner of the cube (for hexagons the same three views).</p>
+<div class="figure">
+<img src="grids.png" alt="grids.png">
+<p class="caption">grids.png</p>
+</div>
+<p>Squares are the shape of their tile by default; plain squares are north-up.</p>
+<div class="figure">
+<img src="symbols.png" alt="symbols.png">
+<p class="caption">symbols.png</p>
+</div>
+<h2>Grid construction</h2>
+<table>
+<tr><th>grid</th><th>tiles</th><th>build</th><th>peak memory added</th><th>tile area / mean</th></tr>
+<tr><td>hexagon (6, 3)</td><td>632</td><td>0.5 s</td><td>1 MB</td><td>0.83 to 1.03</td></tr>
+<tr><td>square, k = 11</td><td>726</td><td>0.1 s</td><td>2 MB</td><td>0.97 to 1.01</td></tr>
+<tr><td>hexagon (16, 0)</td><td>2,562</td><td>3.1 s</td><td>6 MB</td><td>0.77 to 1.03</td></tr>
+<tr><td>square, k = 21</td><td>2,646</td><td>0.6 s</td><td>14 MB</td><td>0.96 to 1.01</td></tr>
+<tr><td>hexagon (14, 14)</td><td>5,882</td><td>6.9 s</td><td>10 MB</td><td>0.72 to 1.05</td></tr>
+<tr><td>square, k = 31</td><td>5,766</td><td>2.6 s</td><td>59 MB</td><td>0.96 to 1.01</td></tr>
+</table>
+<p>A grid is kept for the next call (under 0.02 ms).</p>
+<h2>Layouts</h2>
+<p>One run each with 2 numba threads. &quot;First&quot; includes building the grid. &quot;Kept&quot; is the share of neighboring regions whose tiles share an edge; &quot;or corner&quot; also counts tiles that touch at a corner. Memory is the peak of the process.</p>
+<table>
+<tr><th>data</th><th>tiling</th><th>tiles</th><th>first</th><th>later</th><th>memory</th></tr>
+<tr><td>world</td><td>hexagon</td><td>632</td><td>5.7 s</td><td>5.3 s</td><td>421 MB</td></tr>
+<tr><td>world</td><td>square</td><td>726</td><td>5.6 s</td><td>4.8 s</td><td>423 MB</td></tr>
+<tr><td>US states</td><td>hexagon</td><td>3,242</td><td>7.5 s</td><td>3.6 s</td><td>418 MB</td></tr>
+<tr><td>US states</td><td>square</td><td>3,456</td><td>4.3 s</td><td>3.3 s</td><td>425 MB</td></tr>
+</table>
+<table>
+<tr><th>case</th><th>tiling</th><th>kept</th><th>or corner</th><th>pockets</th><th>holes</th></tr>
+<tr><td>world</td><td>hexagon</td><td>77 %</td><td>77 %</td><td>21</td><td>3</td></tr>
+<tr><td>world</td><td>square</td><td>57 %</td><td>77 %</td><td>16</td><td>2</td></tr>
+<tr><td>world, <code>pre_morph</code></td><td>hexagon</td><td>77 %</td><td>77 %</td><td>23</td><td>0</td></tr>
+<tr><td>world, <code>pre_morph</code></td><td>square</td><td>58 %</td><td>78 %</td><td>26</td><td>23</td></tr>
+<tr><td>world, no coast term</td><td>hexagon</td><td>74 %</td><td>74 %</td><td>12</td><td>0</td></tr>
+<tr><td>world, no coast term</td><td>square</td><td>57 %</td><td>77 %</td><td>13</td><td>1</td></tr>
+<tr><td>US states</td><td>hexagon</td><td>89 %</td><td>89 %</td><td>2</td><td>0</td></tr>
+<tr><td>US states</td><td>square</td><td>64 %</td><td>87 %</td><td>1</td><td>0</td></tr>
+<tr><td>US states, <code>pre_morph</code></td><td>hexagon</td><td>86 %</td><td>86 %</td><td>2</td><td>2</td></tr>
+<tr><td>US states, <code>pre_morph</code></td><td>square</td><td>63 %</td><td>87 %</td><td>1</td><td>0</td></tr>
+<tr><td>US states, <code>group_by</code></td><td>hexagon</td><td>71 %</td><td>71 %</td><td>0</td><td>0</td></tr>
+<tr><td>US states, <code>group_by</code></td><td>square</td><td>52 %</td><td>79 %</td><td>0</td><td>0</td></tr>
+</table>
+<p><code>tile_count</code> and <code>group_by</code> gave every region its number of tiles with no group split, on both grids. <code>components</code>, point input, landmarks, rotation, saved files and tilegram documents also work on the square grid.</p>
+<p>A hole is an unused tile that cannot be reached from the open area through edges. In the world run with <code>pre_morph</code>, 13 of the 23 holes of the square grid are closed through corners as well. On a flat Equal Earth map the same data has 8 holes with hexagons and 10 with squares.</p>
+<h2>Hexagons</h2>
+<p>Identical to main for 8 inputs (world, with <code>pre_morph</code>, US states, with <code>tile_count</code>, with <code>group_by</code>, with rotation and spaced components, points as cells and as disks): symbols, tiles, saved file, tilegram document, and the loaded, applied and restyled cartograms.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
