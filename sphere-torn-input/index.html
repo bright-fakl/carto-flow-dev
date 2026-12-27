@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #509: &quot;Sphere methods reject projected input that reprojection has torn&quot;</title>
+<title>PR #511: &quot;Sphere methods reject projected input that reprojection has torn&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,18 +74,18 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #509: &quot;Sphere methods reject projected input that reprojection has torn&quot;</h1>
+<h1>PR #511: &quot;Sphere methods reject projected input that reprojection has torn&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>flow, voronoi, symbol</dd>
 <dt>Status</dt><dd><span class="status todo">open</span></dd>
 <dt>Related</dt><dd><a href="../sphere-projected-input/index.html">&quot;Projected input with polygons at a pole or at longitude 180&quot;</a> <span class="meta">(pr)</span></dd>
-<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/509">https://github.com/bright-fakl/carto-flow/issues/509</a></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/511">https://github.com/bright-fakl/carto-flow/pull/511</a></dd>
 <dt>Created</dt><dd>2026-12-26</dd>
 </dl>
 <p class="desc">Why symbol and tile cartograms returned wrong areas for to_crs output with a shifted central meridian or oblique aspect (issue 509), why such input is rejected and not rejoined, and checks.</p>
-<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/509">509</a>. The branch is based on PR <a href="https://github.com/bright-fakl/carto-flow/pull/508">508</a>.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/509">509</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/511">511</a>.</p>
 <p><strong>Cause.</strong> <code>to_crs</code> moves the vertices of a polygon and keeps its edges straight. It does not split a polygon at the edge of the map. With a central meridian other than 0, an oblique aspect or an interrupted projection, an edge between the two sides of the map then runs across the whole map. The sphere methods read edges as given. Symbol and tile cartograms accept overlapping regions, so they ran on such input; flow, Voronoi and compaction rejected some cases because of the overlap.</p>
 <p><strong>Fix.</strong> The shared reader of maps (<code>_map/read.py</code>) rejects, for a computation on the sphere with projected input, and names the rows:</p>
 <ul><li>an edge for which the path through the middle of its straight line is more than 3 times as long as the shortest path between its ends (and 1 degree longer), unless both ends lie on the edge of the map (rectangle around the world, outline of the map);</li><li>a polygon whose outline lies within 80 degrees of a point and which holds another region farther from that point (a region around the point opposite the center of an azimuthal projection, which turns inside out).</li></ul>
