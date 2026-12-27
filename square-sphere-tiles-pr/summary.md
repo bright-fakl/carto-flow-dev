@@ -42,13 +42,18 @@ Squares are the shape of their tile by default; plain squares are north-up.
 | grid | tiles | build | peak memory added | tile area / mean |
 |---|---|---|---|---|
 | hexagon (6, 3) | 632 | 0.5 s | 1 MB | 0.83 to 1.03 |
-| square, k = 11 | 726 | 0.1 s | 2 MB | 0.97 to 1.01 |
+| square, k = 11 | 726 | 0.06 s | 3 to 7 MB | 0.97 to 1.01 |
 | hexagon (16, 0) | 2,562 | 3.1 s | 6 MB | 0.77 to 1.03 |
-| square, k = 21 | 2,646 | 0.6 s | 14 MB | 0.96 to 1.01 |
+| square, k = 21 | 2,646 | 0.13 s | 6 to 10 MB | 0.96 to 1.01 |
 | hexagon (14, 14) | 5,882 | 6.9 s | 10 MB | 0.72 to 1.05 |
-| square, k = 31 | 5,766 | 2.6 s | 59 MB | 0.96 to 1.01 |
+| square, k = 31 | 5,766 | 0.23 s | 10 to 16 MB | 0.96 to 1.01 |
 
-A grid is kept for the next call (under 0.02 ms).
+A grid is kept for the next call (under 0.03 ms). Square times and memory are the range of three runs.
+
+The corners of the square grid are fitted with a sparse Jacobian, whose non-zero entries follow from which tile corners
+each free angle moves. Against the fit with a dense Jacobian, for every k from 1 to 31: the corners differ by less than
+0.0001 degree, the tile areas and the cost of the fit are the same, and so is the number of evaluations. At k = 31 the
+allocations of the fit go from 60 MB to 5 MB (traced).
 
 ## Layouts
 
@@ -57,10 +62,10 @@ tiles share an edge; "or corner" also counts tiles that touch at a corner. Memor
 
 | data | tiling | tiles | first | later | memory |
 |---|---|---|---|---|---|
-| world | hexagon | 632 | 5.7 s | 5.3 s | 421 MB |
-| world | square | 726 | 5.6 s | 4.8 s | 423 MB |
-| US states | hexagon | 3,242 | 7.5 s | 3.6 s | 418 MB |
-| US states | square | 3,456 | 4.3 s | 3.3 s | 425 MB |
+| world | hexagon | 632 | 5.3 s | 4.4 s | 422 MB |
+| world | square | 726 | 4.6 s | 4.0 s | 424 MB |
+| US states | hexagon | 3,242 | 6.2 s | 2.8 s | 417 MB |
+| US states | square | 3,456 | 3.2 s | 2.6 s | 424 MB |
 
 | case | tiling | kept | or corner | pockets | holes |
 |---|---|---|---|---|---|
