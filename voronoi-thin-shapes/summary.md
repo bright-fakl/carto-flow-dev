@@ -2,7 +2,8 @@
 title: "Voronoi cells on thin shapes after premorph"
 description: "How to measure a badly formed cell, which inputs are affected, why, and what the remedies cost. No library change."
 kind: exploration
-status: open
+status: led-to
+related: voronoi-thin-shapes-docs
 issue: 499
 url: https://github.com/bright-fakl/carto-flow/issues/499
 topic: voronoi

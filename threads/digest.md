@@ -34,10 +34,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; waiting for a free agent. Do not review yet. PR: #519, fixes #509, head 344fb03, against main
 
-## Reports that may need closing (1)
-
-- voronoi-thin-shapes: issues #499 closed; close with `python3 scripts/build_visual_checks_index.py --root . --set-status voronoi-thin-shapes led-to`
-
 ## Threads
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
