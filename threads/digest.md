@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-77: Review PR 517: sphere Voronoi results no longer change much with tiny input differences
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#517](https://github.com/bright-fakl/carto-flow/pull/517)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #517, fixes #507, ready, against main, head 7e6e5ac What it does: sphere Voronoi solves cell areas exactly in each iteration (damped Newton).
+- Brief (start; full text on the thread page): Sent back (2026-12-27): speed up slow world cases; waiting for a free agent. Do not review yet. PR: #517, fixes #507, ready, against main, head 7e6e5ac
 
 ### T-78: Review PR 516 (fixes #513), after PR 512
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#516](https://github.com/bright-fakl/carto-flow/pull/516)
@@ -32,7 +32,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-80: Review PR 519: reprojection without torn polygons
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#519](https://github.com/bright-fakl/carto-flow/pull/519)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #519, fixes #509, head 344fb03, against main What it does: new geo_utils.reproject cuts polygons at the edge of the new map; results use the same code.
+- Brief (start; full text on the thread page): Sent back (2026-12-27): join split halves on the sphere, if predictable and correct; waiting for a free agent. Do not review yet. PR: #519, fixes #509, head 344fb03, against main
 
 ## Threads
 
