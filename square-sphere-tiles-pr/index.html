@@ -116,21 +116,22 @@
 <table>
 <tr><th>grid</th><th>tiles</th><th>build</th><th>peak memory added</th><th>tile area / mean</th></tr>
 <tr><td>hexagon (6, 3)</td><td>632</td><td>0.5 s</td><td>1 MB</td><td>0.83 to 1.03</td></tr>
-<tr><td>square, k = 11</td><td>726</td><td>0.1 s</td><td>2 MB</td><td>0.97 to 1.01</td></tr>
+<tr><td>square, k = 11</td><td>726</td><td>0.06 s</td><td>3 to 7 MB</td><td>0.97 to 1.01</td></tr>
 <tr><td>hexagon (16, 0)</td><td>2,562</td><td>3.1 s</td><td>6 MB</td><td>0.77 to 1.03</td></tr>
-<tr><td>square, k = 21</td><td>2,646</td><td>0.6 s</td><td>14 MB</td><td>0.96 to 1.01</td></tr>
+<tr><td>square, k = 21</td><td>2,646</td><td>0.13 s</td><td>6 to 10 MB</td><td>0.96 to 1.01</td></tr>
 <tr><td>hexagon (14, 14)</td><td>5,882</td><td>6.9 s</td><td>10 MB</td><td>0.72 to 1.05</td></tr>
-<tr><td>square, k = 31</td><td>5,766</td><td>2.6 s</td><td>59 MB</td><td>0.96 to 1.01</td></tr>
+<tr><td>square, k = 31</td><td>5,766</td><td>0.23 s</td><td>10 to 16 MB</td><td>0.96 to 1.01</td></tr>
 </table>
-<p>A grid is kept for the next call (under 0.02 ms).</p>
+<p>A grid is kept for the next call (under 0.03 ms). Square times and memory are the range of three runs.</p>
+<p>The corners of the square grid are fitted with a sparse Jacobian, whose non-zero entries follow from which tile corners each free angle moves. Against the fit with a dense Jacobian, for every k from 1 to 31: the corners differ by less than 0.0001 degree, the tile areas and the cost of the fit are the same, and so is the number of evaluations. At k = 31 the allocations of the fit go from 60 MB to 5 MB (traced).</p>
 <h2>Layouts</h2>
 <p>One run each with 2 numba threads. &quot;First&quot; includes building the grid. &quot;Kept&quot; is the share of neighboring regions whose tiles share an edge; &quot;or corner&quot; also counts tiles that touch at a corner. Memory is the peak of the process.</p>
 <table>
 <tr><th>data</th><th>tiling</th><th>tiles</th><th>first</th><th>later</th><th>memory</th></tr>
-<tr><td>world</td><td>hexagon</td><td>632</td><td>5.7 s</td><td>5.3 s</td><td>421 MB</td></tr>
-<tr><td>world</td><td>square</td><td>726</td><td>5.6 s</td><td>4.8 s</td><td>423 MB</td></tr>
-<tr><td>US states</td><td>hexagon</td><td>3,242</td><td>7.5 s</td><td>3.6 s</td><td>418 MB</td></tr>
-<tr><td>US states</td><td>square</td><td>3,456</td><td>4.3 s</td><td>3.3 s</td><td>425 MB</td></tr>
+<tr><td>world</td><td>hexagon</td><td>632</td><td>5.3 s</td><td>4.4 s</td><td>422 MB</td></tr>
+<tr><td>world</td><td>square</td><td>726</td><td>4.6 s</td><td>4.0 s</td><td>424 MB</td></tr>
+<tr><td>US states</td><td>hexagon</td><td>3,242</td><td>6.2 s</td><td>2.8 s</td><td>417 MB</td></tr>
+<tr><td>US states</td><td>square</td><td>3,456</td><td>3.2 s</td><td>2.6 s</td><td>424 MB</td></tr>
 </table>
 <table>
 <tr><th>case</th><th>tiling</th><th>kept</th><th>or corner</th><th>pockets</th><th>holes</th></tr>
