@@ -8,11 +8,11 @@ Reply with ids in any chat or session, several per message: `D-3 yes`, `D-4 no, 
 Record an answer in the repository with `python3 scripts/answer.py D-3 yes "comment"` (carto-flow-dev), then push.
 Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 
-## Waiting for you (5)
+## Waiting for you (4)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**release** (5 open)
+**release** (4 open)
 
 ### T-77: Review PR 517: sphere Voronoi results no longer change much with tiny input differences
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#517](https://github.com/bright-fakl/carto-flow/pull/517)
@@ -34,11 +34,6 @@ Ordered by component (priority if set, then components with unblocked work, then
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): PR: #524, fixes #521, head d39df0a, against main What it does: Euclidean cells are measured exactly instead of on a pixel grid; relaxation takes plain centroid steps.
 
-### T-84: Review PR 525: better stall warning and a more accurate tile pre-morph
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#525](https://github.com/bright-fakl/carto-flow/pull/525)
-- Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #525, head e89695e, against main What it does: the stall and small-target warnings name grid="auto" where it can help; the tile pre-morph runs up to 500 iterations instead of 100.
-
 ## Threads
 
 - [Code audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/code-audit/): Open
@@ -48,7 +43,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Done
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #517 (ready, CI passing), #519 (ready, CI passing), #523 (ready, CI passing), #524 (ready, CI passing), #525 (ready, CI passing); waiting: T-77, T-80, T-82, T-83, T-84
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #517 (ready, CI passing), #519 (ready, CI passing), #523 (ready, CI passing), #524 (ready, CI passing); waiting: T-77, T-80, T-82, T-83
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Done
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
