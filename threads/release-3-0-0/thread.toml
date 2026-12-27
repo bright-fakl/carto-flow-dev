@@ -990,12 +990,12 @@ reply = "merge"
 ref = "pr:511"
 asked = 2026-12-27
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-76 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #511, fixes #509, ready, against main, head 4d43ae9
+What it does: sphere methods raise ValueError for projected input that reprojection has torn.
+What to check: report sphere-torn-input. Detection uses thresholds; some input main accepted is now rejected (large corner-only rectangles, coarse outlines near the antipode).
+CI: all 7 jobs passed, mergeable.
+On "T-76 merge": squash merge at the checked head, update master plan.
 '''
 
 [[items]]

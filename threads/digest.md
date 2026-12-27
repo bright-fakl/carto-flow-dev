@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-76: Review PR 511: sphere methods reject torn projected input
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#511](https://github.com/bright-fakl/carto-flow/pull/511)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #511, fixes #509, ready, against main, head 4d43ae9 What it does: sphere methods raise ValueError for projected input that reprojection has torn.
 
 ## Threads
 
