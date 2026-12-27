@@ -983,29 +983,8 @@ CI: all 7 jobs passed, mergeable.
 On "T-75 merge": squash merge at the checked head, update master plan.
 '''
 
-[[pending]]
-id = "T-76"
-task = "Review PR 511: sphere methods reject torn projected input"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:511"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #511, fixes #509, ready, against main, head 4d43ae9
-What it does: sphere methods raise ValueError for projected input that reprojection has torn.
-What to check: report sphere-torn-input. Detection uses thresholds; some input main accepted is now rejected (large corner-only rectangles, coarse outlines near the antipode).
-CI: all 7 jobs passed, mergeable.
-On "T-76 merge": squash merge at the checked head, update master plan.
-'''
-
 [[items]]
 issue = 509
-
-[[items]]
-pr = 511
-parent = "issue:509"
-note = "torn projected input is rejected on the sphere"
 
 [[items]]
 issue = 513
