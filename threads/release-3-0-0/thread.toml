@@ -1023,12 +1023,28 @@ reply = "merge"
 ref = "pr:516"
 asked = 2026-12-27
 brief = '''
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #516, fixes #513, head cf36597, based on the branch of #512
+What it does: Results converted to a conic or azimuthal projection get points where straight segments stray. Check: tuned thresholds, silent make_valid repair below 1 % area change, antipode gives a warning only.
+CI: all jobs passed.
+Order: merge #512 first; then retarget to main, merge main in, rerun CI.
+On "T-78 merge": squash merge at the checked head, update master plan.
+'''
+
+[[pending]]
+id = "T-79"
+task = "Review PR 518 (fixes #514), after PR 512"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:518"
+asked = 2026-12-27
+brief = '''
 Repositories: TODO (code repository, reports repository)
 PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
 What it does: TODO (from the PR body)
 What to check: TODO (the figures, tests and numbers a reviewer needs)
 CI: TODO (result; also shown on the page at build time)
-On "T-78 merge": TODO (merge method, what follows, what not to touch)
+On "T-79 merge": TODO (merge method, what follows, what not to touch)
 '''
 
 [[items]]
@@ -1058,4 +1074,12 @@ issue = 513
 [[items]]
 pr = 516
 parent = "issue:513"
+note = "based on PR 512"
+
+[[items]]
+issue = 514
+
+[[items]]
+pr = 518
+parent = "issue:514"
 note = "based on PR 512"
