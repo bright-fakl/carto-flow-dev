@@ -992,12 +992,10 @@ reply = "merge"
 ref = "pr:516"
 asked = 2026-12-27
 brief = '''
-Sent back (2026-12-27): remove the silent repair, check run time and memory. Do not review yet.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #516, fixes #513, head cf36597, based on the branch of #512
-What it does: Results converted to a conic or azimuthal projection get points where straight segments stray. Check: tuned thresholds, silent make_valid repair below 1 % area change, antipode gives a warning only.
+PR: #516, fixes #513, head 1f461a4, against main
+What it does: Results converted to a conic or azimuthal projection get points where straight segments stray. Reworked: no repair; run time and memory in the report. Check: thresholds, antipode warning, invalid world flow Antarctica in aea (as on main).
 CI: all jobs passed.
-Order: merge #512 first; then retarget to main, merge main in, rerun CI.
 On "T-78 merge": squash merge at the checked head, update master plan.
 '''
 
@@ -1009,12 +1007,10 @@ reply = "merge"
 ref = "pr:518"
 asked = 2026-12-27
 brief = '''
-Sent back (2026-12-27): reject the input with a clear error instead. Do not review yet.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #518, fixes #514, head f6c2f04, based on the branch of #512
-What it does: North polar stereographic input: points on endless edges are spaced on the earth. Check: tuned thresholds.
+PR: #518, fixes #514, head 6c1b055, against main
+What it does: Input with edges running to a pole that its projection puts at infinity raises a clear ValueError.
 CI: all jobs passed.
-Order: merge #512 first; then retarget to main, merge main in, rerun CI.
 On "T-79 merge": squash merge at the checked head, update master plan.
 '''
 

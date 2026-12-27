@@ -22,12 +22,12 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-78: Review PR 516 (fixes #513), after PR 512
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#516](https://github.com/bright-fakl/carto-flow/pull/516)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): Sent back (2026-12-27): remove the silent repair, check run time and memory. Do not review yet. PR: #516, fixes #513, head cf36597, based on the branch of #512
+- Brief (start; full text on the thread page): PR: #516, fixes #513, head 1f461a4, against main What it does: Results converted to a conic or azimuthal projection get points where straight segments stray. Reworked: no repair; run time and memory in the report. Check: thresholds, antipode warning, invalid world flo...
 
 ### T-79: Review PR 518 (fixes #514), after PR 512
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#518](https://github.com/bright-fakl/carto-flow/pull/518)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): Sent back (2026-12-27): reject the input with a clear error instead. Do not review yet. PR: #518, fixes #514, head f6c2f04, based on the branch of #512
+- Brief (start; full text on the thread page): PR: #518, fixes #514, head 6c1b055, against main What it does: Input with edges running to a pole that its projection puts at infinity raises a clear ValueError.
 
 ### T-80: Review PR 519: reprojection without torn polygons
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#519](https://github.com/bright-fakl/carto-flow/pull/519)
