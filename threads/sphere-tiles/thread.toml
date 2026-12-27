@@ -661,22 +661,6 @@ acted = "2026-12-26T06:18:13Z"
 acted_by = "agent"
 acted_what = "PR 492 squash merged as 760e8a1; worktree removed."
 
-[[pending]]
-id = "T-67"
-task = "Review and merge PR 493: loaded tilegrams leave out tiles beyond the map outline"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:493"
-asked = 2026-12-26
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev.
-PR: #493, open, against main. Report page slug: loaded-lattice-trim.
-What it does: saves the tile canvas in the tilegram; a file without one loads only the assigned tiles.
-What to check: new optional field lattice.canvas, close in content to the window field removed in the format review.
-CI: all jobs pass on 5ba086f.
-On "merge": verify all CI jobs passed on the head commit, squash merge.
-'''
-
 [[approvals]]
 id = "D-75"
 approved = "2026-12-26T22:40:20Z"
@@ -703,3 +687,14 @@ state = "done"
 acted = "2026-12-26T23:45:04Z"
 acted_by = "agent"
 acted_what = "PR 496 squash merged as 2f5e284; worktree removed."
+
+[[approvals]]
+id = "T-67"
+approved = "2026-12-27T00:19:54Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review and merge PR 493: loaded tilegrams leave out tiles beyond the map outline"
+action = "Review and merge PR 493: loaded tilegrams leave out tiles beyond the map outline"
+comment = "approved in chat"
+pr = "pr:493"
+state = "approved"
