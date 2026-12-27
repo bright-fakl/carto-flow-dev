@@ -169,7 +169,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #506, part of #502 (does not close it), ready, branch against main, head 339ad40\nWhat it does: start points come from the area centroid (or a shape-based inside point) instead of point_on_surface; same for projection center, globe view, grouped fill, landmarks, color by position.\nWhat to check: report vertex-independent-502. Changes most sphere results and planar results where a centroid lies outside its region. The sphere relaxation still amplifies small differences (US example 16 %).\nCI: all 7 jobs passed, mergeable.\nOn \"T-72 merge\": squash merge at the checked head, update master plan, keep #502 open."
+   "brief": "Sent back 2026-12-27 to define the 1 degree edge rule in one place. Do not review yet.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #506, part of #502 (does not close it), ready, branch against main, head 339ad40\nWhat it does: start points come from the area centroid (or a shape-based inside point) instead of point_on_surface; same for projection center, globe view, grouped fill, landmarks, color by position.\nWhat to check: report vertex-independent-502. Changes most sphere results and planar results where a centroid lies outside its region. The sphere relaxation still amplifies small differences (US example 16 %).\nCI: all 7 jobs passed, mergeable.\nOn \"T-72 merge\": squash merge at the checked head, update master plan, keep #502 open."
   }
  ],
  "approved": [],
@@ -405,6 +405,23 @@
    "age_days": 0
   },
   {
+   "number": 505,
+   "title": "Sphere flow cartogram rejects a projected world input containing Antarctica",
+   "labels": [
+    "bug"
+   ],
+   "created": "2026-12-27",
+   "url": "https://github.com/bright-fakl/carto-flow/issues/505",
+   "thread": "release-3-0-0",
+   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
+   "component": "release",
+   "state": "has-pr",
+   "pr": 508,
+   "claim": null,
+   "deferred_until": "",
+   "age_days": 0
+  },
+  {
    "number": 113,
    "title": "Expand benchmarks and performance pages to the other cartograms",
    "labels": [],
@@ -559,23 +576,6 @@
    ],
    "created": "2026-12-27",
    "url": "https://github.com/bright-fakl/carto-flow/issues/499",
-   "thread": "release-3-0-0",
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
-   "component": "release",
-   "state": "tracked",
-   "pr": null,
-   "claim": null,
-   "deferred_until": "",
-   "age_days": 0
-  },
-  {
-   "number": 505,
-   "title": "Sphere flow cartogram rejects a projected world input containing Antarctica",
-   "labels": [
-    "bug"
-   ],
-   "created": "2026-12-27",
-   "url": "https://github.com/bright-fakl/carto-flow/issues/505",
    "thread": "release-3-0-0",
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "component": "release",
