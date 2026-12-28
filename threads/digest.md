@@ -20,7 +20,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - If unanswered: not recorded
 - If yes: Start an agent to implement issue 528 as proposed: one PR, with before and after figures; merging stays a separate review.
 - If no: Keep the design open and revise it with the reviewer's comment.
-- Brief (start; full text on the thread page): Choosing a backend goes away. New settings: weights (as today), area_control=False for plain cells, distance="land" for land-only distance, elasticity for an outline that changes shape, projection="sphere" for the globe. 1. No area control is written area_control=False.
+- Brief (start; full text on the thread page): On hold (2026-12-28): do not answer yet. A quick prototype tests keeping cells connected over land by a rule on normal cells; if it works, the distance setting changes. Choosing a backend goes away. New settings: weights (as today), area_control=False for plain cells, distance="land" for land-only distance, elasticity for an outline that changes shape, projection="sphere" for the globe.
 
 ### T-82: Review PR 523: compaction uses much less memory on detailed coastlines
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#523](https://github.com/bright-fakl/carto-flow/pull/523)

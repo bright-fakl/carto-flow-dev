@@ -1195,6 +1195,7 @@ ref = "issue:528"
 on_yes = "Start an agent to implement issue 528 as proposed: one PR, with before and after figures; merging stays a separate review."
 on_no = "Keep the design open and revise it with the reviewer's comment."
 brief = '''
+On hold (2026-12-28): do not answer yet. A quick prototype tests keeping cells connected over land by a rule on normal cells; if it works, the distance setting changes.
 Choosing a backend goes away. New settings: weights (as today), area_control=False for plain cells, distance="land" for land-only distance, elasticity for an outline that changes shape, projection="sphere" for the globe.
 1. No area control is written area_control=False.
 2. Values given with area_control=False raise an error, unless a pre-morph or pre-scaling uses them.
