@@ -1185,3 +1185,24 @@ state = "done"
 acted = "2026-12-28T17:44:10Z"
 acted_by = "agent"
 acted_what = "merged PR 524 as 96dc01c; issue 521 closed"
+
+[[pending]]
+id = "D-76"
+question = "Issue 528: build the one-method Voronoi design with the eight recommended choices?"
+recommendation = "yes"
+asked = 2026-12-28
+ref = "issue:528"
+on_yes = "Start an agent to implement issue 528 as proposed: one PR, with before and after figures; merging stays a separate review."
+on_no = "Keep the design open and revise it with the reviewer's comment."
+brief = '''
+Choosing a backend goes away. New settings: weights (as today), area_control=False for plain cells, distance="land" for land-only distance, elasticity for an outline that changes shape, projection="sphere" for the globe.
+1. No area control is written area_control=False.
+2. Values given with area_control=False raise an error, unless a pre-morph or pre-scaling uses them.
+3. distance="land" also needs area_control=False; otherwise an error says so.
+4. Land distance stays as it is in this change. Its limits are documented and get a separate issue: it counts grid steps, not real distance, and one extra grid column (300 to 301) moved 19 of 49 states by more than 100 km.
+5. Old code that names a backend gets an error that names the replacement.
+6. Internal tuning settings are removed.
+7. The deprecated boundary snapping is removed.
+8. Plain cells on the sphere stay unsupported.
+Results change only for former ExactBackend users (expected, to be verified): up to 5.8 km on US states.
+'''
