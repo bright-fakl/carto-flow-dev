@@ -156,7 +156,7 @@
 <tr><td><code>ExactBackend</code></td><td>same cells as before at equal iteration counts, much faster; no equal-area solve</td></tr>
 </table>
 <p><code>ExactBackend</code> with the automatic stop: states 176 iterations in 0.6 s (<code>main</code>, 30 iterations: 1.5 s), districts 803 in 3.7 s (6.1 s), world 295 in 0.7 s (1.8 s).</p>
-<p>Settings without a use any more: <code>area_cv_tol</code> is deprecated (no effect on Euclidean <code>RasterBackend</code> runs, whose areas are exact; it still applies to <code>ExactBackend</code> and geodesic distances); <code>weight_ramp_iters</code> has no effect; <code>area_equalizer_rate</code> matters only as 0 without weights, which gives plain Voronoi cells. The area-CV history of a Euclidean <code>RasterBackend</code> run is now about zero throughout.</p>
+<p>The area coefficient of variation is removed, on flat maps and on the sphere: <code>area_cv_tol</code>, <code>metrics[&quot;initial_area_cv&quot;]</code> and <code>metrics[&quot;final_area_cv&quot;]</code> are gone, <code>convergence_history</code> and the history snapshots (<code>max_step</code>) hold the largest step of each iteration, and <code>plot_convergence</code> and the animation titles show it. A breaking change of 3.0. <code>weight_ramp_iters</code> has no effect, and <code>area_equalizer_rate</code> matters only as 0 without weights, which gives plain Voronoi cells.</p>
 <h2>Where the time goes on counties</h2>
 <p>One run each at default settings. The first two iterations, from an unrelaxed start, take 47 of 68 s without weights and 88 of 218 s by population. After them a step builds about 6 to 15 diagrams.</p>
 <table>
