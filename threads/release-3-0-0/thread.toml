@@ -407,6 +407,28 @@ weighted: main at 0.3: 28 / 33 %; new at 0.3: 12 / 12 %; new at 1.0: 33 / 31 %. 
 Recommendation: yes.
 '''
 
+[[decisions]]
+date = 2026-12-28
+id = "D-76"
+status = "decided"
+by = "reviewer"
+text = "Start an agent: first PR removes land distance, second PR makes the interface change, each with before and after figures; merging stays a separate review."
+reason = "approved in chat"
+question = "Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?"
+recommendation = "yes"
+brief = '''
+Decided in chat (2026-12-28): land distance is removed in 3.0.0 with no replacement, plain cells stay, and keeping cells connected over land becomes a follow-up after 3.0.0.
+New settings: weights (as today), area_control=False for plain cells, elasticity for an outline that changes shape, projection="sphere" for the globe.
+1. Names: elasticity and grid_resolution.
+2. Values given with area_control=False raise an error, unless a pre-morph or pre-scaling uses them.
+3. Old code that names a backend gets an error that names the replacement.
+4. Internal tuning settings are removed.
+5. The deprecated boundary snapping is removed.
+6. Plain cells on the sphere raise an error for now.
+Two pull requests, about 3000 to 3500 changed lines together. Results change only for former ExactBackend users (expected, to be verified) and for land distance users.
+'''
+link = "issue:528"
+
 [cold]
 done = [
   "Not recorded: the thread lists the steps as of 2026-12-14 (master plan); finished steps are not tracked here.",
@@ -1186,22 +1208,12 @@ acted = "2026-12-28T17:44:10Z"
 acted_by = "agent"
 acted_what = "merged PR 524 as 96dc01c; issue 521 closed"
 
-[[pending]]
+[[approvals]]
 id = "D-76"
-question = "Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?"
-recommendation = "yes"
-asked = 2026-12-28
-ref = "issue:528"
-on_yes = "Start an agent: first PR removes land distance, second PR makes the interface change, each with before and after figures; merging stays a separate review."
-on_no = "Keep the design open and revise it with the reviewer's comment."
-brief = '''
-Decided in chat (2026-12-28): land distance is removed in 3.0.0 with no replacement, plain cells stay, and keeping cells connected over land becomes a follow-up after 3.0.0.
-New settings: weights (as today), area_control=False for plain cells, elasticity for an outline that changes shape, projection="sphere" for the globe.
-1. Names: elasticity and grid_resolution.
-2. Values given with area_control=False raise an error, unless a pre-morph or pre-scaling uses them.
-3. Old code that names a backend gets an error that names the replacement.
-4. Internal tuning settings are removed.
-5. The deprecated boundary snapping is removed.
-6. Plain cells on the sphere raise an error for now.
-Two pull requests, about 3000 to 3500 changed lines together. Results change only for former ExactBackend users (expected, to be verified) and for land distance users.
-'''
+approved = "2026-12-28T23:24:45Z"
+verdict = "yes"
+by = "reviewer"
+title = "Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?"
+action = "Start an agent: first PR removes land distance, second PR makes the interface change, each with before and after figures; merging stays a separate review."
+comment = "approved in chat"
+state = "approved"
