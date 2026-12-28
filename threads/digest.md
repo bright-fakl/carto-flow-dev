@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-83: Review PR 524: flat-map Voronoi results no longer jump after tiny input changes
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#524](https://github.com/bright-fakl/carto-flow/pull/524)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): Waiting for your decision (2026-12-27): counties run done (345 s); decide on more speed work or building it. Do not merge yet. PR: #524, for #521, head c100e30, against main
+- Brief (start; full text on the thread page): Sent back (2026-12-27): build the fast exact-area method into the PR. Do not review yet. PR: #524, for #521, head c100e30, against main
 
 ## Threads
 
