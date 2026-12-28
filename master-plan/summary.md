@@ -199,6 +199,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#520](https://github.com/bright-fakl/carto-flow/issues/520) bug: compaction uses much memory and time on detailed coastlines | 3.0.0; PR [523](https://github.com/bright-fakl/carto-flow/pull/523) in review (T-82) |
 | [#521](https://github.com/bright-fakl/carto-flow/issues/521) bug: flat-map Voronoi results change a lot with tiny input differences | 3.0.0; PR [524](https://github.com/bright-fakl/carto-flow/pull/524) agent building the fast exact-area method into the PR; speed follow-up for large maps needed (T-83) |
 | [#526](https://github.com/bright-fakl/carto-flow/issues/526) Voronoi cartograms with thousands of regions are too slow | 3.0.0; target under 1 minute for counties; starts after PR 524 |
+| Docs: animated example of the Voronoi method | 3.0.0; separate PR after PR 524 is merged; small realistic map with unequal targets, showing that one step does not finish the cells |
 | flow default `grid="auto"` | decided 2026-12-27: keep 256. Queued for the next free agent: stall warning names grid="auto" for flat maps; check the tile pre-morph |
 | [#513](https://github.com/bright-fakl/carto-flow/issues/513) bug: sphere results in a conic projection are distorted near the far pole | done: PR [516](https://github.com/bright-fakl/carto-flow/pull/516) merged |
 | [#514](https://github.com/bright-fakl/carto-flow/issues/514) bug: polar stereographic world input fails with an unclear error | done: PR [518](https://github.com/bright-fakl/carto-flow/pull/518) merged |
