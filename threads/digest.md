@@ -12,11 +12,12 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### D-76 (approved, yes under 1 h ago): Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?
+### D-76 (in-progress, yes under 1 h ago): Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
 - Action to take (recorded when approved): Start an agent: first PR removes land distance, second PR makes the interface change, each with before and after figures; merging stays a separate review.
-- Missing: no action recorded
+- Missing: in progress, not yet recorded as done
 - Reviewer comment: approved in chat
+- In progress by: coordinator
 
 ## Waiting for you (1)
 
