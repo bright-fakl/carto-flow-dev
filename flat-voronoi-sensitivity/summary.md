@@ -115,10 +115,11 @@ on states and world (stalled after 400 iterations).
 `ExactBackend` with the automatic stop: states 176 iterations in 0.6 s (`main`, 30 iterations: 1.5 s), districts 803
 in 3.7 s (6.1 s), world 295 in 0.7 s (1.8 s).
 
-Settings without a use any more: `area_cv_tol` is deprecated (no effect on Euclidean `RasterBackend` runs, whose areas
-are exact; it still applies to `ExactBackend` and geodesic distances); `weight_ramp_iters` has no effect;
-`area_equalizer_rate` matters only as 0 without weights, which gives plain Voronoi cells. The area-CV history of a
-Euclidean `RasterBackend` run is now about zero throughout.
+The area coefficient of variation is removed, on flat maps and on the sphere: `area_cv_tol`,
+`metrics["initial_area_cv"]` and `metrics["final_area_cv"]` are gone, `convergence_history` and the history snapshots
+(`max_step`) hold the largest step of each iteration, and `plot_convergence` and the animation titles show it. A breaking
+change of 3.0. `weight_ramp_iters` has no effect, and `area_equalizer_rate` matters only as 0 without weights, which
+gives plain Voronoi cells.
 
 ## Where the time goes on counties
 
