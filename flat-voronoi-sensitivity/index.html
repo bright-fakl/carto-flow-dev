@@ -88,7 +88,7 @@
 <p class="desc">Issue 521 and PR 524; main against the PR in sensitivity, run time, area errors and shape, where a run stops, and where the time goes on counties.</p>
 <p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/521">521</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/524">524</a>.</p>
 <h2>Result</h2>
-<ul><li>A move of the start points by 1 m now changes at most 0.12 % of the land (<code>main</code>: up to 10 %).</li><li>A move by 1 km still changes about a quarter of the land on the congressional districts (<code>main</code>: a third). States change 2 % or less, the world by population 1 %.</li><li>Every cell has its target area within 1 %, weighted or not.</li><li>Points lie in their cells on the runs below, apart from 1 % on the world maps.</li></ul>
+<ul><li>On states, world and districts, a move of the start points by 1 m now changes at most 0.12 % of the land (<code>main</code>: up to 10 %). The counties were not measured.</li><li>A move by 1 km still changes about a quarter of the land on the congressional districts (<code>main</code>: a third). States change 2 % or less, the world by population 1 %.</li><li>Every cell has its target area within 1 %, weighted or not.</li><li>At most 0.2 % of the points lie outside their cells on the runs below, 1.1 % on the world maps.</li></ul>
 <h2>How a step works</h2>
 <p>Each iteration first solves the power offsets so that every cell has its target area (to 0.1 %), then moves every generator to the centroid of its cell (with the anchor and springs, if set) and returns points that left the land. The offsets move with their points. The run stops when the largest step stays below 1 % of the square root of the mean cell area for 10 iterations, or when it has stopped falling (stalled, with a warning).</p>
 <h2>Default settings</h2>
@@ -147,7 +147,7 @@
 <table>
 <tr><th>setting</th><th>effect of the change</th></tr>
 <tr><td>elastic boundary, springs, adhesion</td><td>settle in 66 to 296 iterations</td></tr>
-<tr><td>generator anchor</td><td>points stay outside their cells (37 to 86 %), as the anchor holds them away from the centroid; <code>main</code> 84 % or more</td></tr>
+<tr><td>generator anchor</td><td>points stay outside their cells (51 to 86 %), as the anchor holds them away from the centroid; <code>main</code> 84 % or more</td></tr>
 <tr><td>premorph</td><td>settles in about 25 iterations</td></tr>
 <tr><td>topology repair</td><td>run time on districts is dominated by the repair itself, which is unchanged</td></tr>
 <tr><td>zero weights</td><td>a region with zero weight keeps its generator where it is</td></tr>
