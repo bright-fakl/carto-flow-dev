@@ -8,17 +8,6 @@ Reply with ids in any chat or session, several per message: `D-3 yes`, `D-4 no, 
 Record an answer in the repository with `python3 scripts/answer.py D-3 yes "comment"` (carto-flow-dev), then push.
 Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 
-## Approved, waiting for action (1)
-
-The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
-
-### D-76 (in-progress, yes under 1 h ago): Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?
-- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/)
-- Action to take (recorded when approved): Start an agent: first PR removes land distance, second PR makes the interface change, each with before and after figures; merging stays a separate review.
-- Missing: in progress, not yet recorded as done
-- Reviewer comment: approved in chat
-- In progress by: coordinator
-
 ## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
@@ -33,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-85: Review PR 530: land distance is removed from the Voronoi cartogram
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#530](https://github.com/bright-fakl/carto-flow/pull/530)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #530, part of #528, head 2551533, against main What it does: removes distance_mode="geodesic" and everything that only served it (about 1,300 lines). Old calls get an error saying the feature was removed. There is no replacement; issue 529 tracks keeping cells conne...
 
 ## Threads
 

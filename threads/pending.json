@@ -213,32 +213,10 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-85 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #530, part of #528, head 2551533, against main\nWhat it does: removes distance_mode=\"geodesic\" and everything that only served it (about 1,300 lines). Old calls get an error saying the feature was removed. There is no replacement; issue 529 tracks keeping cells connected over land.\nWhat to check: report voronoi-remove-land-distance. Land distance users now get straight-line cells, which can cross water (US states: one cell, 28 % across Lake Michigan).\nChecked: code diff read; default, weighted, elastic, ExactBackend and premorph results on the states identical to main; all 7 CI jobs passed.\nOn \"merge\": squash merge at the checked head, update master plan, then start the second PR of 528."
   }
  ],
- "approved": [
-  {
-   "id": "D-76",
-   "kind": "question",
-   "thread": "release-3-0-0",
-   "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?",
-   "verdict": "yes",
-   "comment": "approved in chat",
-   "approved": "2026-12-28T23:24:45Z",
-   "state": "in-progress",
-   "started_by": "coordinator",
-   "action": "Start an agent: first PR removes land distance, second PR makes the interface change, each with before and after figures; merging stays a separate review.",
-   "missing": "in progress, not yet recorded as done",
-   "problem": "",
-   "note": "",
-   "acted_what": "",
-   "stale": false,
-   "age_hours": 0,
-   "link": {},
-   "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/"
-  }
- ],
+ "approved": [],
  "acted": [
   "D-1",
   "D-10",
@@ -306,6 +284,7 @@
   "D-73",
   "D-74",
   "D-75",
+  "D-76",
   "D-8",
   "D-9",
   "T-1",

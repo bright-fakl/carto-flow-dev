@@ -1013,12 +1013,12 @@ reply = "merge"
 ref = "pr:530"
 asked = 2026-12-28
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-85 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #530, part of #528, head 2551533, against main
+What it does: removes distance_mode="geodesic" and everything that only served it (about 1,300 lines). Old calls get an error saying the feature was removed. There is no replacement; issue 529 tracks keeping cells connected over land.
+What to check: report voronoi-remove-land-distance. Land distance users now get straight-line cells, which can cross water (US states: one cell, 28 % across Lake Michigan).
+Checked: code diff read; default, weighted, elastic, ExactBackend and premorph results on the states identical to main; all 7 CI jobs passed.
+On "merge": squash merge at the checked head, update master plan, then start the second PR of 528.
 '''
 
 [[items]]
@@ -1232,9 +1232,12 @@ by = "reviewer"
 title = "Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?"
 action = "Start an agent: first PR removes land distance, second PR makes the interface change, each with before and after figures; merging stays a separate review."
 comment = "approved in chat"
-state = "in-progress"
+state = "done"
 started = "2026-12-28T23:24:48Z"
 started_by = "coordinator"
+acted = "2026-12-28T23:55:55Z"
+acted_by = "agent"
+acted_what = "issue 529 filed; PR 530 opened (first of two); the second PR starts after its merge"
 
 [[items]]
 pr = 530
