@@ -1005,6 +1005,22 @@ CI: all jobs passed.
 On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-85"
+task = "Review PR 530: land distance is removed from the Voronoi cartogram"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:530"
+asked = 2026-12-28
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-85 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1219,3 +1235,8 @@ comment = "approved in chat"
 state = "in-progress"
 started = "2026-12-28T23:24:48Z"
 started_by = "coordinator"
+
+[[items]]
+pr = 530
+parent = "issue:528"
+note = "first of two PRs: removes land distance"
