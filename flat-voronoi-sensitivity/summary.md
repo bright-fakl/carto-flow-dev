@@ -14,11 +14,12 @@ Issue [521](https://github.com/bright-fakl/carto-flow/issues/521), PR [524](http
 
 ## Result
 
-- A move of the start points by 1 m now changes at most 0.12 % of the land (`main`: up to 10 %).
+- On states, world and districts, a move of the start points by 1 m now changes at most 0.12 % of the land (`main`:
+  up to 10 %). The counties were not measured.
 - A move by 1 km still changes about a quarter of the land on the congressional districts (`main`: a third).
   States change 2 % or less, the world by population 1 %.
 - Every cell has its target area within 1 %, weighted or not.
-- Points lie in their cells on the runs below, apart from 1 % on the world maps.
+- At most 0.2 % of the points lie outside their cells on the runs below, 1.1 % on the world maps.
 
 ## How a step works
 
@@ -104,7 +105,7 @@ on states and world (stalled after 400 iterations).
 | setting | effect of the change |
 |---|---|
 | elastic boundary, springs, adhesion | settle in 66 to 296 iterations |
-| generator anchor | points stay outside their cells (37 to 86 %), as the anchor holds them away from the centroid; `main` 84 % or more |
+| generator anchor | points stay outside their cells (51 to 86 %), as the anchor holds them away from the centroid; `main` 84 % or more |
 | premorph | settles in about 25 iterations |
 | topology repair | run time on districts is dominated by the repair itself, which is unchanged |
 | zero weights | a region with zero weight keeps its generator where it is |
