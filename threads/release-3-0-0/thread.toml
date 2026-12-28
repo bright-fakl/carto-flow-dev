@@ -983,23 +983,6 @@ CI: all jobs passed.
 On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
-[[pending]]
-id = "T-83"
-task = "Review PR 524: flat-map Voronoi results no longer jump after tiny input changes"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:524"
-asked = 2026-12-27
-brief = '''
-Ready for review (2026-12-28): your review comments are addressed; backend split is issue 528.
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #524, fixes #521, head c0355b6, against main
-What it does: cells get their exact target areas before every step, then each point moves to the middle of its cell; runs stop when the points settle.
-What to check: report flat-voronoi-sensitivity. All default flat-map Voronoi results change. A 1 km move of the input can still rearrange about a quarter of a district map. Counties stay slow (issue 526).
-CI: all jobs passed.
-On "T-83 merge": squash merge at the checked head, update master plan.
-'''
-
 [[items]]
 issue = 509
 
@@ -1188,3 +1171,14 @@ state = "done"
 acted = "2026-12-27T23:32:44Z"
 acted_by = "agent"
 acted_what = "squash merged after merging main (changelog only)"
+
+[[approvals]]
+id = "T-83"
+approved = "2026-12-28T17:44:07Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 524: flat-map Voronoi results no longer jump after tiny input changes"
+action = "Review PR 524: flat-map Voronoi results no longer jump after tiny input changes"
+comment = "approved in chat"
+pr = "pr:524"
+state = "approved"
