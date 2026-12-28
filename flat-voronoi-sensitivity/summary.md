@@ -1,85 +1,145 @@
 ---
-title: "Voronoi on flat maps: exact areas, a convergence monitor, and what they cost"
-description: Issue 521 and the follow-up to PR 524; equal areas, when a run stops, the area solve on large maps, run time, memory and the sensitivity that remains.
+title: "Voronoi on flat maps: exact areas in every step, and what sensitivity remains"
+description: Issue 521 and PR 524; main against the PR in sensitivity, run time, area errors and shape, where a run stops, and where the time goes on counties.
 kind: pr
 pr: 524
 url: https://github.com/bright-fakl/carto-flow/pull/524
 issue: 521
 topic: voronoi
 project: carto-flow
-date: 2026-12-27
+date: 2026-12-28
 related: sphere-voronoi-sensitivity
 ---
 Issue [521](https://github.com/bright-fakl/carto-flow/issues/521), PR [524](https://github.com/bright-fakl/carto-flow/pull/524).
 
-## To decide
+## Result
 
-**Running until the points settle brings the sensitivity of issue 521 back for large maps.** With the automatic stop,
-a move of the start points by 1 m changes up to 46 % of the land (counties). The same happens on `main` when it runs
-that long, so it comes from the relaxation: equal cells on a large map have many stable arrangements, and which one is
-reached depends on the last meter. Stopping early avoids it but leaves points outside their cells. The PR takes the
-automatic stop; the alternative is a lower default limit (about 100 iterations).
+- A move of the start points by 1 m now changes at most 0.12 % of the land (`main`: up to 10 %).
+- A move by 1 km still changes about a quarter of the land on the congressional districts (`main`: a third).
+  States change 2 % or less, the world by population 1 %.
+- Every cell has its target area within 1 %, weighted or not.
+- Points lie in their cells on the runs below, apart from 1 % on the world maps.
 
-Congressional districts without weights, start points moved by 1 m, land that changes region:
+## How a step works
 
-| iterations | 30 | 100 | 200 | 400 | 700 |
+Each iteration first solves the power offsets so that every cell has its target area (to 0.1 %), then moves every
+generator to the centroid of its cell (with the anchor and springs, if set) and returns points that left the land.
+The offsets move with their points. The run stops when the largest step stays below 1 % of the square root of the
+mean cell area for 10 iterations, or when it has stopped falling (stalled, with a warning).
+
+## Default settings
+
+`main` runs 30 iterations; the PR runs until the points settle. 2 numba threads on a shared machine. World is
+projected to EPSG:8857. "Outside" is the share of generator points outside their own cell; compactness is that of the
+cell hulls (1 is a circle).
+
+| input | iterations main / PR | time (s) main / PR | mean area error (%) main / PR | outside (%) main / PR | compactness main / PR |
 |---|---|---|---|---|---|
-| main | | 28 | | 48 | |
-| PR before this update | | 0.2 | | 9.9 | 13 |
-| PR now | 0.65 | 0.86 | 9.0 | 20 | 24 (default) |
+| states | 30 / 37 | 1.3 / 0.7 | 5.6 / 0.034 | 0 / 0 | 0.85 / 0.85 |
+| states by population | 30 / 83 | 0.9 / 1.4 | 0.0019 / 0.050 | 59 / 0 | 0.77 / 0.81 |
+| world | 30 / 76 | 2.1 / 1.4 | 36 / 0.033 | 1.1 / 1.1 | 0.83 / 0.82 |
+| world by population | 30 / 114 | 4.6 / 4.9 | 0.0001 / 0.022 | 90 / 1.1 | 0.50 / 0.73 |
+| districts | 30 / 107 | 6.7 / 4.7 | 37 / 0.021 | 0.2 / 0 | 0.86 / 0.88 |
+| districts by population | 30 / 119 | 7.3 / 5.0 | 0.014 / 0.020 | 98 / 0 | 0.77 / 0.87 |
+| counties | 30 / 152 | 43 / 68 | 54 / 0.022 | 0.1 / 0.2 | - / 0.89 |
+| counties by population | 30 / 679 | 346 / 218 | 15 / 0.0057 | 100 / 0.1 | - / 0.82 |
 
-## What changed in this update
+The largest single area error of the PR is 0.8 %. Peak memory of the process is about 0.48 GB on counties
+(`main`: 0.65 GB, by population 1.8 GB).
 
-- **Equal areas without weights.** Unweighted runs get the same final area solve as weighted runs.
-- **The run stops by itself.** *Settled*: the largest step of an iteration is below 0.3 % of the square root of the mean
-  cell area for 10 iterations. *Stalled*: the median of the largest step over 100 iterations has not fallen by 10 % for
-  300 iterations. The limit `n_iter` is now 2000 (30 on the sphere). `metrics["stop_reason"]` says which; a stalled run
-  and a run at the limit warn and are not converged. A `tol` replaces both rules; `area_cv_tol` is an additional, earlier
-  stop, and says nothing about the final areas.
-- **The area solve on large maps.** It stopped at 50 Newton steps. It now needs about 100 from an unfinished relaxation
-  of 3000 regions and fewer than 20 from a finished one, and each step is far cheaper.
+## Sensitivity
 
-## Why the area solve failed
+Land that changes region when the start points are moved, one random move per value, default settings:
 
-A Newton step often leaves some small cells without land; each gets its offset raised again. Finding that offset built
-a dense table of every land vertex against every region, several times per step: 1.8 GB and most of the run time.
-The lowest of a vertex's powers is that of the cell it is a vertex of, so the table is not needed. With that, 100 steps
-cost less than 50 did, and the limit is 500.
-
-Counties, same generators, different start of the solve (zero offsets, offsets disturbed, points moved by 1 m): the
-results differ on at most 0.03 % of the land. Before, the mean area error ranged from 0.001 % to 25 %.
-
-## Choosing when to stop
-
-Land that differs from a very long run (2000 or 3000 iterations), at the iteration where a threshold on the largest step
-is first met for 10 iterations:
-
-| input | threshold 1 % | threshold 0.3 % (chosen) |
+| input | 1 m (%) main / PR | 1 km (%) main / PR |
 |---|---|---|
-| states | 134 iterations, 3.3 % | 199, 1.0 % |
-| states by population | 172, 4.8 % | 400 (stalled), 4.2 % |
-| districts | 497, 12.5 % | 707, 9.0 % |
-| districts by population | 442, 12.3 % | 733, 4.7 % |
-| counties | 723, 25 %, 58 % of points outside their cell | 1761, 4.8 %, 0.2 % outside |
+| states | 0.83 / 0.001 | 2.8 / 2.0 |
+| states by population | 0.70 / 0.000 | 0.61 / 0.19 |
+| world by population | 0.000 / 0.000 | 25 / 1.1 |
+| districts | 6.6 / 0.12 | 33 / 25 |
+| districts by population | 10 / 0.064 | 35 / 27 |
 
-The world map and counties by population never meet either threshold within 2000 to 3000 iterations: their points keep
-moving. That is why there is a stall rule.
+The counties were not measured for sensitivity with this version. The same input gives the same result again.
 
-## Distortion
+The 1 km changes are not an effect of stopping early or late: on a large map equal or nearly equal cells have many
+stable arrangements, and a move of that size selects another one.
 
-At the default settings, points lie in their cells, except where the run stalls: world 3 % of the points outside,
-world by population 16 %, counties by population 29 %. With a small `n_iter` the areas are exact and the cells are not:
+## Where to stop
 
-| input, `n_iter=30` | points outside their cell | mean compactness of the cell hulls (default run) |
+Areas are exact after every step, so a stop on the area error cannot shorten a run. What can is how precisely the
+points have to settle: the largest step, as a share of the square root of the mean cell area. 1 % is chosen.
+
+| input | settle threshold | iterations | time (s) | compactness | 1 m (%) | 1 km (%) |
+|---|---|---|---|---|---|---|
+| states | 3 % | 20 | 0.6 | 0.85 | 0.002 | 2.3 |
+| states | 1 % | 37 | 0.7 | 0.85 | 0.001 | 2.0 |
+| states | 0.3 % | 216 | 1.7 | 0.85 | 0.001 | 20 |
+| states by population | 3 % | 63 | 1.2 | 0.81 | 0.000 | 0.32 |
+| states by population | 1 % | 83 | 1.4 | 0.81 | 0.000 | 0.19 |
+| states by population | 0.3 % | 235 | 2.7 | 0.82 | 0.000 | 0.012 |
+| districts | 3 % | 34 | 3.4 | 0.86 | 0.035 | 16 |
+| districts | 1 % | 107 | 5.0 | 0.88 | 0.12 | 25 |
+| districts | 0.3 % | 373 | 9.1 | 0.88 | 0.004 | 33 |
+| districts by population | 3 % | 30 | 3.3 | 0.86 | 0.023 | 16 |
+| districts by population | 1 % | 119 | 5.3 | 0.87 | 0.064 | 27 |
+| districts by population | 0.3 % | 275 | 7.9 | 0.88 | 0.072 | 31 |
+| counties | 3 % | 29 | 51 | 0.87 | | |
+| counties | 1 % | 152 | 68 | 0.89 | | |
+| counties | 0.3 % | 718 | 122 | 0.89 | | |
+| counties by population | 3 % | 316 | 175 | 0.82 | | |
+| counties by population | 1 % | 679 | 218 | 0.82 | | |
+| counties by population | 0.3 % | not settled at 1000 | 290 | 0.82 | | |
+
+## The stall rule
+
+It stays. No default run above stalls, and counties by population no longer warns. It is still what ends runs whose
+points cycle: topology repair with weights on states and world, and the elastic run with springs in the topology
+how-to.
+
+## Other settings
+
+Checked on states, world and districts. All runs keep areas within 1 % and settle, except topology repair with weights
+on states and world (stalled after 400 iterations).
+
+| setting | effect of the change |
+|---|---|
+| elastic boundary, springs, adhesion | settle in 66 to 296 iterations |
+| generator anchor | points stay outside their cells (37 to 86 %), as the anchor holds them away from the centroid; `main` 84 % or more |
+| premorph | settles in about 25 iterations |
+| topology repair | run time on districts is dominated by the repair itself, which is unchanged |
+| zero weights | a region with zero weight keeps its generator where it is |
+| geodesic distances | unchanged |
+| `ExactBackend` | same cells as before at equal iteration counts, much faster; no equal-area solve |
+
+`ExactBackend` with the automatic stop: states 176 iterations in 0.6 s (`main`, 30 iterations: 1.5 s), districts 803
+in 3.7 s (6.1 s), world 295 in 0.7 s (1.8 s).
+
+Settings without a use any more: `area_cv_tol` is deprecated (no effect on Euclidean `RasterBackend` runs, whose areas
+are exact; it still applies to `ExactBackend` and geodesic distances); `weight_ramp_iters` has no effect;
+`area_equalizer_rate` matters only as 0 without weights, which gives plain Voronoi cells. The area-CV history of a
+Euclidean `RasterBackend` run is now about zero throughout.
+
+## Where the time goes on counties
+
+One run each at default settings. The first two iterations, from an unrelaxed start, take 47 of 68 s without weights
+and 88 of 218 s by population. After them a step builds about 6 to 15 diagrams.
+
+| part | without weights (s) | by population (s) |
 |---|---|---|
-| states | 47 % | 0.83 (0.86) |
-| districts | 99 % | 0.76 (0.88) |
-| counties | 96 % | 0.80 (0.89) |
-| counties by population | 100 % | 0.60 (0.80) |
+| convex hull (Qhull) | 26 | 88 |
+| restoring empty cells, own code | 17 | 43 |
+| measuring areas and centroids | 11 | 33 |
+| ordering the cell vertices | 6 | 21 |
+| sparse solve | 5 | 23 |
+| everything else | 3 | 10 |
+| total | 68 | 218 |
+| diagrams built (of which while restoring cells) | 2966 (1535) | 10044 (3323) |
+
+Building shapely objects takes under 0.5 s. A run time below one minute is a follow-up.
 
 ## Figures
 
-Each figure: input, `main`, the PR before this update, the PR now; the lower row enlarges the red square.
+Each figure: input, `main`, the PR; the lower row enlarges the red square.
 
 ![US states](states-unweighted.png)
 
@@ -96,67 +156,3 @@ Each figure: input, `main`, the PR before this update, the PR now; the lower row
 ![Counties](counties-unweighted.png)
 
 ![Counties by population](counties-weighted.png)
-
-## Run time, memory and area errors
-
-Default settings of each version (30 iterations before this update), 2 numba threads, one core of a shared machine,
-compiled functions cached. Peak memory of the whole process. World is projected to EPSG:8857.
-
-| input | iterations | stop | time (s) main / before / now | memory (MB) main / before / now | mean area error (%) main / before / now |
-|---|---|---|---|---|---|
-| states | 199 | settled | 1.1 / 0.5 / 1.4 | 393 / 358 / 360 | 5.6 / 3.7 / 0.25 |
-| states by population | 510 | stalled | 0.8 / 1 / 3.1 | 345 / 386 / 359 | 0.0019 / 0.0006 / 0.0004 |
-| world | 1010 | stalled | 1.7 / 0.6 / 13 | 392 / 349 / 351 | 36 / 37 / 0.0025 |
-| world by population | 1310 | stalled | 4.5 / 5.1 / 21 | 385 / 429 / 352 | 0.0001 / 0 / 0.0001 |
-| districts | 707 | settled | 6.3 / 1.6 / 8.9 | 472 / 372 / 375 | 37 / 41 / 0.33 |
-| districts by population | 733 | settled | 6.7 / 6.2 / 12 | 532 / 571 / 373 | 0.014 / 0.014 / 0.16 |
-| counties | 1761 | settled | 43 / 4.2 / 175 | 652 / 532 / 409 | 54 / 54 / 0.0006 |
-| counties by population | 1210 | stalled | 346 / 288 / 139 | 1849 / 1893 / 411 | 15 / 3.2 / 0 |
-
-The elastic, geodesic and `ExactBackend` rows of an earlier pass, clocked less reliably:
-
-| input | iterations | stop | time (s) main / before / now | memory (MB) main / before / now | mean area error (%) main / before / now |
-|---|---|---|---|---|---|
-| elastic boundary, states | 301 | settled | 1.8 / 1.4 / 2.7 | 458 / 383 / 373 | 8.2 / 6.2 / 0.045 |
-| elastic boundary, states by population | 170 | settled | 1.3 / 1.5 / 1.7 | 383 / 387 / 371 | 0.15 / 0.089 / 0.035 |
-| elastic boundary, world | 565 | stalled | 2.1 / 1.1 / 12 | 453 / 359 / 359 | 20 / 17 / 0.012 |
-| elastic boundary, world by population | 840 | stalled | 2.9 / 3.4 / 17 | 393 / 399 / 358 | 0.0001 / 0.0009 / 0.0002 |
-| elastic boundary, districts | 624 | settled | 6.4 / 2.8 / 20 | 527 / 382 / 389 | 17 / 17 / 0.096 |
-| elastic boundary, districts by population | 713 | settled | 3.6 / 3.9 / 21 | 406 / 491 / 392 | 0.001 / 0.0001 / 0.35 |
-| elastic boundary, counties | 1496 | stalled | 29 / 4.1 / 91 | 707 / 543 / 417 | 36 / 30 / 0.26 |
-| geodesic, states | 49 | settled | n/a / 1.5 / 1.9 | 455 / 455 / 443 | 35 / 39 / 38 |
-| geodesic, world | 66 | settled | 1.7 / 1.7 / 2.1 | 437 / 438 / 439 | 73 / 78 / 76 |
-| geodesic, districts | 68 | settled | 4.1 / 4.4 / 3.7 | 510 / 511 / 509 | 60 / 66 / 65 |
-| ExactBackend, states | 299 | settled | 1.4 / 1.5 / 13 | 309 / 309 / 312 | 32 / 32 / 8.8 |
-| ExactBackend, world | 423 | settled | 1.6 / 1.6 / 21 | 300 / 303 / 302 | 54 / 54 / 43 |
-| ExactBackend, districts | 1200 | stalled | 4.1 / 4.1 / 189 | 325 / 327 / 328 | 57 / 57 / 16 |
-
-`ExactBackend` and geodesic distances do not solve for areas; `ExactBackend` now runs much longer by default.
-
-## Sensitivity at default settings
-
-Land that changes region when the start points are moved (one random move per value):
-
-| input | 1 m | 1 km | iterations |
-|---|---|---|---|
-| states | 0.00 | 4.2 | 199 |
-| states by population | 0.00 | 0.94 | 510 |
-| world | 42 | 71 | 1010 |
-| world by population | 32 | 44 | 1310 |
-| districts | 24 | 67 | 707 |
-| districts by population | 19 | 61 | 733 |
-| counties | 46 | 73 | 1761 |
-
-The same input gives the same result again.
-
-## Causes addressed earlier in this PR
-
-Cells were counted on a grid of pixels, and each generator stepped up to 1.9 times the way to its centroid. Both are
-replaced: areas and centroids are measured on the cell polygons, and `RasterBackend` uses plain Lloyd steps.
-
-## What remains
-
-- The sensitivity above (to decide).
-- World maps and counties by population end as stalled, with a warning.
-- `ExactBackend` and geodesic distances have no equal-area solve.
-- The sphere keeps 30 iterations and has no monitor.
