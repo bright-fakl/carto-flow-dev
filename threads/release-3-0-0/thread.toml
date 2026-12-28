@@ -991,9 +991,9 @@ reply = "merge"
 ref = "pr:524"
 asked = 2026-12-27
 brief = '''
-Sent back (2026-12-28): your review comments (redundant options, remove area CV). Do not review yet.
+Ready for review (2026-12-28): your review comments are addressed; backend split is issue 528.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #524, fixes #521, head 4a56760, against main
+PR: #524, fixes #521, head c0355b6, against main
 What it does: cells get their exact target areas before every step, then each point moves to the middle of its cell; runs stop when the points settle.
 What to check: report flat-voronoi-sensitivity. All default flat-map Voronoi results change. A 1 km move of the input can still rearrange about a quarter of a district map. Counties stay slow (issue 526).
 CI: all jobs passed.
