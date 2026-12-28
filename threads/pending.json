@@ -85,13 +85,13 @@
    "recommended_only": false,
    "thread": "release-3-0-0",
    "thread_title": "Release 3.0.0: remaining steps",
-   "title": "Issue 528: build the one-method Voronoi design with the eight recommended choices?",
-   "question": "Issue 528: build the one-method Voronoi design with the eight recommended choices?",
+   "title": "Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?",
+   "question": "Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?",
    "recommendation": "yes",
    "default_if_unanswered": "",
    "expect": "",
    "reply": "",
-   "on_yes": "Start an agent to implement issue 528 as proposed: one PR, with before and after figures; merging stays a separate review.",
+   "on_yes": "Start an agent: first PR removes land distance, second PR makes the interface change, each with before and after figures; merging stays a separate review.",
    "on_no": "Keep the design open and revise it with the reviewer's comment.",
    "after": "",
    "blocked": false,
@@ -105,7 +105,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "On hold (2026-12-28): do not answer yet. A quick prototype tests keeping cells connected over land by a rule on normal cells; if it works, the distance setting changes.\nChoosing a backend goes away. New settings: weights (as today), area_control=False for plain cells, distance=\"land\" for land-only distance, elasticity for an outline that changes shape, projection=\"sphere\" for the globe.\n1. No area control is written area_control=False.\n2. Values given with area_control=False raise an error, unless a pre-morph or pre-scaling uses them.\n3. distance=\"land\" also needs area_control=False; otherwise an error says so.\n4. Land distance stays as it is in this change. Its limits are documented and get a separate issue: it counts grid steps, not real distance, and one extra grid column (300 to 301) moved 19 of 49 states by more than 100 km.\n5. Old code that names a backend gets an error that names the replacement.\n6. Internal tuning settings are removed.\n7. The deprecated boundary snapping is removed.\n8. Plain cells on the sphere stay unsupported.\nResults change only for former ExactBackend users (expected, to be verified): up to 5.8 km on US states."
+   "brief": "Decided in chat (2026-12-28): land distance is removed in 3.0.0 with no replacement, plain cells stay, and keeping cells connected over land becomes a follow-up after 3.0.0.\nNew settings: weights (as today), area_control=False for plain cells, elasticity for an outline that changes shape, projection=\"sphere\" for the globe.\n1. Names: elasticity and grid_resolution.\n2. Values given with area_control=False raise an error, unless a pre-morph or pre-scaling uses them.\n3. Old code that names a backend gets an error that names the replacement.\n4. Internal tuning settings are removed.\n5. The deprecated boundary snapping is removed.\n6. Plain cells on the sphere raise an error for now.\nTwo pull requests, about 3000 to 3500 changed lines together. Results change only for former ExactBackend users (expected, to be verified) and for land distance users."
   },
   {
    "id": "T-82",

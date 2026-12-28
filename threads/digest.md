@@ -14,13 +14,13 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 **release** (2 open)
 
-### D-76: Issue 528: build the one-method Voronoi design with the eight recommended choices?
+### D-76: Issue 528: remove land distance and then build the one-method Voronoi design, with the recommended choices?
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#528](https://github.com/bright-fakl/carto-flow/issues/528)
 - Recommendation: yes
 - If unanswered: not recorded
-- If yes: Start an agent to implement issue 528 as proposed: one PR, with before and after figures; merging stays a separate review.
+- If yes: Start an agent: first PR removes land distance, second PR makes the interface change, each with before and after figures; merging stays a separate review.
 - If no: Keep the design open and revise it with the reviewer's comment.
-- Brief (start; full text on the thread page): On hold (2026-12-28): do not answer yet. A quick prototype tests keeping cells connected over land by a rule on normal cells; if it works, the distance setting changes. Choosing a backend goes away. New settings: weights (as today), area_control=False for plain cells, distance="land" for land-only distance, elasticity for an outline that changes shape, projection="sphere" for the globe.
+- Brief (start; full text on the thread page): Decided in chat (2026-12-28): land distance is removed in 3.0.0 with no replacement, plain cells stay, and keeping cells connected over land becomes a follow-up after 3.0.0. New settings: weights (as today), area_control=False for plain cells, elasticity for an outline that changes shape, projection="sphere" for the globe.
 
 ### T-82: Review PR 523: compaction uses much less memory on detailed coastlines
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#523](https://github.com/bright-fakl/carto-flow/pull/523)
