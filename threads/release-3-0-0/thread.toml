@@ -1005,6 +1005,22 @@ CI: all jobs passed.
 On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-87"
+task = "Review PR 534: Voronoi cartograms of thousands of regions run in under 1 minute"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:534"
+asked = 2026-12-29
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-87 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1276,3 +1292,8 @@ link = "issue:533"
 date = 2026-12-29
 text = "Issue 532 closed (not planned)."
 link = "issue:532"
+
+[[items]]
+pr = 534
+parent = "issue:526"
+note = "faster Voronoi cartograms of many regions"
