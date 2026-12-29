@@ -1013,12 +1013,12 @@ reply = "merge"
 ref = "pr:535"
 asked = 2026-12-29
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-88 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #535, closes #527, head 45b9639, against main
+What it does: two animations on the Voronoi algorithm page (relaxation only; relaxation and resizing), drawn when the docs are built. Docs only.
+What to check: report voronoi-method-animations: are the animations clear and the speed right.
+Checked: sampled frames of both; page text read; all 7 CI jobs passed.
+On "merge": squash merge at the checked head, update master plan.
 '''
 
 [[items]]
