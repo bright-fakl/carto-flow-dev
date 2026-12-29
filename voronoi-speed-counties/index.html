@@ -1,0 +1,163 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #534: &quot;Voronoi on flat maps: US counties in under 40 seconds&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #534: &quot;Voronoi on flat maps: US counties in under 40 seconds&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../flat-voronoi-sensitivity/index.html">&quot;Voronoi on flat maps: exact areas in every step, and what sensitivity remains&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/534">https://github.com/bright-fakl/carto-flow/pull/534</a></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/526">#526</a></dd>
+<dt>Created</dt><dd>2026-12-28</dd>
+</dl>
+<p class="desc">Issue 526 and PR 534; where the time went, what changed, timings per part, results before and after, and the trade-off of a looser stop rule.</p>
+<p>Issue <a href="https://github.com/bright-fakl/carto-flow/issues/526">526</a>, PR <a href="https://github.com/bright-fakl/carto-flow/pull/534">534</a>.</p>
+<h2>Result</h2>
+<p>US counties (3108 cells), 2 numba threads:</p>
+<table>
+<tr><th>run</th><th>before</th><th>after</th></tr>
+<tr><td>weighted by population</td><td>269 s, 679 iterations</td><td>37 s, 599 iterations</td></tr>
+<tr><td>equal areas</td><td>83 s, 152 iterations</td><td>14 s, 153 iterations</td></tr>
+</table>
+<p>States and districts by population take 0.7 s and 2.1 s (before: 1.5 s and 5.5 s). Peak memory on counties is 0.42 GB.</p>
+<h2>Cause</h2>
+<ul><li>The line search of the area solve rejected a full Newton step unless the gradient at its end still pointed along the step. Close to the solution that sign is random. In one step from iteration 100, full Newton steps brought the largest area error from 14 % to 0.18 %, 0.05 %, 0.013 % and were rejected each time; half steps only halved it.</li><li>Every diagram was a Qhull 3D hull plus sorting in NumPy, and restoring empty cells builds many diagrams.</li><li>Every cell was clipped against the boundary tiles, although about 90 % of the cells do not reach the boundary.</li></ul>
+<h2>Fix</h2>
+<ul><li>A step is also accepted if it halves the area residual (for a full step) without emptying another cell.</li><li>Power diagrams are built by a compiled incremental construction. Where the rounding error could decide a predicate (points on a lattice, on one circle), Qhull builds the diagram as before.</li><li>A grid marks the land away from the boundary; cells inside it are measured without clipping.</li><li>The sparse solve uses a symmetric factorization; the empty-cell levels are computed in compiled code.</li></ul>
+<h2>Time per part</h2>
+<p>Counties by population, single steps replayed from positions recorded in a run.</p>
+<table>
+<tr><th>step</th><th>before</th><th>after</th></tr>
+<tr><td>first iteration</td><td>33 s</td><td>6.8 s</td></tr>
+<tr><td>second iteration</td><td>63 s</td><td>10 s</td></tr>
+<tr><td>a late iteration</td><td>0.06 to 0.41 s</td><td>0.02 to 0.03 s</td></tr>
+</table>
+<table>
+<tr><th>part</th><th>before</th><th>after</th></tr>
+<tr><td>one diagram of 3108 cells</td><td>about 14 ms (hull 11 ms, ordering 2.5 ms)</td><td>1.7 ms</td></tr>
+<tr><td>measuring its cells</td><td>4 ms</td><td>1.5 ms</td></tr>
+<tr><td>one sparse solve</td><td>7 ms</td><td>5 ms</td></tr>
+<tr><td>diagrams of a late iteration</td><td>3 to 19</td><td>2 to 3</td></tr>
+</table>
+<p>Whole run by population, before (seconds): Qhull 105, empty-cell restore 49, measuring 38, sparse solve 27, NumPy ordering 25.</p>
+<p>The first run after installation compiles the new kernels once: a states run took 12 s instead of 7 s with an empty numba cache.</p>
+<h2>Results before and after</h2>
+<table>
+<tr><th>input</th><th>cells changed (% of land)</th><th>iterations before / after</th><th>roundness before / after</th><th>neighbors kept (%) before / after</th><th>change after 1 km (%) before / after</th></tr>
+<tr><td>states</td><td>0.02</td><td>37 / 37</td><td>0.848 / 0.848</td><td>68.8 / 68.8</td><td>1.4 / 1.4</td></tr>
+<tr><td>states by population</td><td>0.02</td><td>83 / 83</td><td>0.814 / 0.814</td><td>52.3 / 52.3</td><td>0.16 / 0.17</td></tr>
+<tr><td>districts</td><td>0.12</td><td>107 / 108</td><td>0.875 / 0.875</td><td>52.6 / 52.6</td><td>20 / 20</td></tr>
+<tr><td>districts by population</td><td>0.04</td><td>119 / 119</td><td>0.874 / 0.874</td><td>53.0 / 52.9</td><td>26 / 26</td></tr>
+<tr><td>world</td><td>0.01</td><td>76 / 76</td><td>0.824 / 0.824</td><td>45.7 / 45.7</td><td>5.7 / 5.7</td></tr>
+<tr><td>world by population</td><td>0.00</td><td>114 / 114</td><td>0.734 / 0.734</td><td>28.6 / 28.6</td><td>2.0 / 2.0</td></tr>
+<tr><td>counties</td><td>0.10</td><td>152 / 153</td><td>0.885 / 0.885</td><td>71.5 / 71.5</td><td>not measured</td></tr>
+<tr><td>counties by population</td><td>2.3</td><td>679 / 599</td><td>0.823 / 0.824</td><td>37.7 / 37.8</td><td>not measured</td></tr>
+</table>
+<p>No generator lies outside its cell in any of these runs. The largest area error is below 0.8 % before and after, and on counties by population it falls from 0.57 % to 0.014 %. Sphere results are unchanged.</p>
+<h2>Figures</h2>
+<p>States:</p>
+<div class="figure">
+<img src="states.png" alt="States: input, main, this PR">
+<p class="caption">States: input, main, this PR</p>
+</div>
+<p>Congressional districts:</p>
+<div class="figure">
+<img src="districts.png" alt="Districts: input, main, this PR">
+<p class="caption">Districts: input, main, this PR</p>
+</div>
+<p>Counties:</p>
+<div class="figure">
+<img src="county.png" alt="Counties: input, main, this PR">
+<p class="caption">Counties: input, main, this PR</p>
+</div>
+<h2>Open: a looser stop rule</h2>
+<p>The run stops when the largest step stays below 1 % of the square root of the mean cell area. Looser limits were compared and are not part of the PR.</p>
+<table>
+<tr><th>input</th><th>limit</th><th>iterations</th><th>roundness</th><th>neighbors kept (%)</th><th>change after 1 km (%)</th></tr>
+<tr><td>states by population</td><td>1 % / 2 % / 3 %</td><td>83 / 73 / 63</td><td>0.814 / 0.815 / 0.813</td><td>52.3 / 53.2 / 52.3</td><td>0.17 / 0.10 / 0.18</td></tr>
+<tr><td>districts</td><td>1 % / 2 % / 3 %</td><td>108 / 48 / 34</td><td>0.875 / 0.868 / 0.864</td><td>52.6 / 53.9 / 54.1</td><td>20 / 13 / 11</td></tr>
+<tr><td>districts by population</td><td>1 % / 2 % / 3 %</td><td>119 / 37 / 30</td><td>0.874 / 0.866 / 0.863</td><td>52.9 / 54.6 / 54.6</td><td>26 / 20 / 15</td></tr>
+<tr><td>counties</td><td>1 % / 2 % / 3 %</td><td>152 / 65 / 29</td><td>0.885 / 0.879 / 0.871</td><td>71.5 / 72.8 / 74.0</td><td>not measured</td></tr>
+<tr><td>counties by population</td><td>1 % / 2 % / 3 %</td><td>679 / 357 / 316</td><td>0.823 / 0.822 / 0.822</td><td>37.7 / 38.8 / 39.1</td><td>not measured</td></tr>
+</table>
+<p>The county rows are taken from the recorded iterations of one run before this PR. At 3 % the county cells differ from those of the 1 % stop on 21 % (equal areas) and 13 % (by population) of the land. Areas are on target at every limit (largest error below 0.7 % on states and districts).</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
