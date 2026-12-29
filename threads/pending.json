@@ -117,7 +117,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-90 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #541, head 4a99107, against main\nWhat it does: the pull of the coast toward the input coast is measured along every coast edge, not only at the computed points.\nWhat to check: report compaction-coast-pull (long run, US states at strength 1, Norway, coast_weight). Every map with a coast changes. Norway's north end is pulled in further and its islands bunch at the tip. 432 districts take about as long as before, with much run-to-run spread; 500 regions in 1 minute is borderline. South America at strength 1 with coast_weight 3 is worse. Three test thresholds were lowered.\nCI: all 7 jobs passed.\nOn \"merge\": squash merge at the checked head, update master plan, remove the worktree."
   }
  ],
  "approved": [],

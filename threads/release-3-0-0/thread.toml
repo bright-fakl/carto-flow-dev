@@ -1360,10 +1360,10 @@ reply = "merge"
 ref = "pr:541"
 asked = 2026-12-29
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-90 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #541, head 4a99107, against main
+What it does: the pull of the coast toward the input coast is measured along every coast edge, not only at the computed points.
+What to check: report compaction-coast-pull (long run, US states at strength 1, Norway, coast_weight). Every map with a coast changes. Norway's north end is pulled in further and its islands bunch at the tip. 432 districts take about as long as before, with much run-to-run spread; 500 regions in 1 minute is borderline. South America at strength 1 with coast_weight 3 is worse. Three test thresholds were lowered.
+CI: all 7 jobs passed.
+On "merge": squash merge at the checked head, update master plan, remove the worktree.
 '''

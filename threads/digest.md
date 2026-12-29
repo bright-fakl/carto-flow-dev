@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-90: Review PR 541: compaction measures the coast pull along the whole coast
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#541](https://github.com/bright-fakl/carto-flow/pull/541)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #541, head 4a99107, against main What it does: the pull of the coast toward the input coast is measured along every coast edge, not only at the computed points.
 
 ## Threads
 
