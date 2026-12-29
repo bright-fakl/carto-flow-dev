@@ -4,7 +4,8 @@ date: 2026-12-28
 kind: exploration
 topic: voronoi
 project: carto-flow
-status: open
+status: no-action
+outcome: default unchanged; issue 532 closed as not planned (2026-12-28)
 url: https://github.com/bright-fakl/carto-flow/issues/532
 ---
 
