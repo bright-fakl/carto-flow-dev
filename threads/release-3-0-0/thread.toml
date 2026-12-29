@@ -1005,22 +1005,6 @@ CI: all jobs passed.
 On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
-[[pending]]
-id = "T-88"
-task = "Review PR 535: animations that show how the Voronoi method works"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:535"
-asked = 2026-12-29
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #535, closes #527, head 45b9639, against main
-What it does: two animations on the Voronoi algorithm page (relaxation only; relaxation and resizing), drawn when the docs are built. Docs only.
-What to check: report voronoi-method-animations: are the animations clear and the speed right.
-Checked: sampled frames of both; page text read; all 7 CI jobs passed.
-On "merge": squash merge at the checked head, update master plan.
-'''
-
 [[items]]
 issue = 509
 
@@ -1317,3 +1301,13 @@ acted_what = "squash merged PR 534; issue 526 closed"
 pr = 535
 parent = "issue:527"
 note = "animated example of the Voronoi method"
+
+[[approvals]]
+id = "T-88"
+approved = "2026-12-29T05:45:14Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 535: animations that show how the Voronoi method works"
+action = "Review PR 535: animations that show how the Voronoi method works"
+pr = "pr:535"
+state = "approved"
