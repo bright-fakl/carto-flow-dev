@@ -43,7 +43,7 @@ Root-mean-square distance of the result coast from the input coast, measured den
 | South America on the sphere | 0.82 | 1.31 | 0.49 | 0.50 |
 | Norway | 1.11 | 0.91 | 0.70 | 0.71 |
 
-Long runs also need fewer steps after the change in five of the six cases, because vertices no longer keep sliding (South America on the sphere: 102,000 before, 33,000 after).
+Long runs also need fewer steps after the change in all six cases, because vertices no longer keep sliding (South America on the sphere: 102,000 before, 33,000 after).
 
 ## Usual stop
 
