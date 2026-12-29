@@ -110,7 +110,7 @@ South America at strength 1 with weight 3 is farther from the input than before,
 
 ![US states at strength 1, several weights](coast-weight.png)
 
-![South America, several weights](coast-weight-sa.png)
+![South America at default strength, several weights](coast-weight-sa.png)
 
 ## Other places that use the coast
 
