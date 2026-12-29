@@ -1005,22 +1005,6 @@ CI: all jobs passed.
 On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
-[[pending]]
-id = "T-85"
-task = "Review PR 530: land distance is removed from the Voronoi cartogram"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:530"
-asked = 2026-12-28
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #530, part of #528, head 2551533, against main
-What it does: removes distance_mode="geodesic" and everything that only served it (about 1,300 lines). Old calls get an error saying the feature was removed. There is no replacement; issue 529 tracks keeping cells connected over land.
-What to check: report voronoi-remove-land-distance. Land distance users now get straight-line cells, which can cross water (US states: one cell, 28 % across Lake Michigan).
-Checked: code diff read; default, weighted, elastic, ExactBackend and premorph results on the states identical to main; all 7 CI jobs passed.
-On "merge": squash merge at the checked head, update master plan, then start the second PR of 528.
-'''
-
 [[items]]
 issue = 509
 
@@ -1243,3 +1227,14 @@ acted_what = "issue 529 filed; PR 530 opened (first of two); the second PR start
 pr = 530
 parent = "issue:528"
 note = "first of two PRs: removes land distance"
+
+[[approvals]]
+id = "T-85"
+approved = "2026-12-29T00:06:08Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 530: land distance is removed from the Voronoi cartogram"
+action = "Review PR 530: land distance is removed from the Voronoi cartogram"
+comment = "approved in chat"
+pr = "pr:530"
+state = "approved"
