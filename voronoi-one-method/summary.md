@@ -42,15 +42,25 @@ Users chose one of three backend classes and then set options on it. The two fla
 
 Positions, cells, area errors and metrics on the US states are identical (bit for bit) before and after for: equal areas, weighted, plain (`area_equalizer_rate=0`), elastic (also weighted, plain, in a bounding box, after `premorph`), topology repair (also weighted), springs (also weighted), anchor, `premorph`, circle outline, `prescale_components`, simplified outline with history, sphere, sphere weighted, sphere with anchor and sphere with `premorph`. Saved results load unchanged.
 
-Cells that came from `ExactBackend` change:
+Cells that came from `ExactBackend` change. How evenly the cells are sized (spread is the standard deviation of the cell areas over their mean; smallest and largest cell relative to the mean):
 
-| US states | Largest point move | Median point move | Largest cell difference |
-|---|---|---|---|
-| plain cells | 6 km | 1 km | 3 % |
-| after `premorph`, equal values | 250 km | 104 km | 113 % |
-| after `premorph` by population | 514 km | 240 km | 189 % |
+| US states, plain cells | Before: spread, smallest, largest | After: spread, smallest, largest |
+|---|---|---|
+| no `premorph` | 15 %, 0.53, 1.25 | 16 %, 0.53, 1.25 |
+| after `premorph`, equal values | 9 %, 0.63, 1.16 | 9 %, 0.64, 1.21 |
+| after `premorph` by population | 10 %, 0.72, 1.34 | 11 %, 0.70, 1.25 |
 
-Two things differ for these runs. `ExactBackend` stepped past the centroid of each cell (over-relaxation), and it had no anchor after `premorph`; plain cells now take plain steps and are anchored like all other cells. With the overshoot turned off before the change and the anchor turned off after it, all three runs give the same positions. The overshoot alone accounts for a large part of the difference after `premorph`: with `generator_anchor=0` the cells still differ.
+How far points and cells move from the `ExactBackend` result (cell difference is the area in one cell but not the other, over the area before):
+
+| US states, plain cells | Point move: median, largest | Cell difference: median, largest |
+|---|---|---|
+| no `premorph` | 1 km, 6 km | 1 %, 3 % |
+| after `premorph`, equal values | 9 km, 276 km | 5 %, 145 % |
+| after `premorph` by population | 69 km, 701 km | 38 %, 207 % |
+
+What still differs: `ExactBackend` stepped past the centroid of each cell (over-relaxation), and plain cells now take plain steps. Neither run has an anchor. From the morphed starting positions the two step rules settle in different arrangements: the sizes are about as even, but cells sit in other places, and a few neighbors swap. With the overshoot turned off before the change, all three runs give the same positions as after it.
+
+After a `premorph`, the default anchor (0.25) applies only with `area_control=True`. Plain cells have no anchor unless `generator_anchor` is set, because relaxation is all that spaces them evenly and an anchor stops it short.
 
 ## Plain cells
 
@@ -64,4 +74,4 @@ Two things differ for these runs. `ExactBackend` stepped past the centroid of ea
 
 ![Plain cells after premorph by population](premorph-weighted.png)
 
-Plain cells do not control areas, so the errors against the population targets are large in both: the mean is 194 % before and 122 % after. Before, such a run warned that `ExactBackend` ignores weights and was reported as not converged; now it is converged, without a warning, and `area_errors` states the errors.
+Plain cells do not control areas, so the errors against the population targets are large in both: the mean is 194 % before and 185 % after. Before, such a run warned that `ExactBackend` ignores weights and was reported as not converged; now it is converged, without a warning, and `area_errors` states the errors.
