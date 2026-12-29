@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-82: Review PR 523: compaction uses much less memory on detailed coastlines
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#523](https://github.com/bright-fakl/carto-flow/pull/523)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #523, fixes #520, head 65f89a9, against main What it does: only crossing pieces of an outline are split; pairs are searched in chunks. Also fixes two outlines touching at a point swapping arcs.
+- Brief (start; full text on the thread page): On hold (2026-12-29): do not review yet. Waits for the compaction design review; the changelog also conflicts with main. PR: #523, fixes #520, head 65f89a9, against main
 
 ## Threads
 
