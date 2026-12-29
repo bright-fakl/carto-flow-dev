@@ -200,8 +200,7 @@ Design: landmass scaling, one least-squares fit of the landmass motions, blend o
 | [#521](https://github.com/bright-fakl/carto-flow/issues/521) bug: flat-map Voronoi results change a lot with tiny input differences | done: PR [524](https://github.com/bright-fakl/carto-flow/pull/524) merged 2026-12-28; large maps stay slow (issue 526) |
 | [#529](https://github.com/bright-fakl/carto-flow/issues/529) Voronoi cartogram: keep cells connected over land | after 3.0.0 (decided 2026-12-28); replaces land distance, which 3.0.0 removes |
 | [#532](https://github.com/bright-fakl/carto-flow/issues/532) Voronoi cartogram: anchor on by default whenever area control is on | 3.0.0 (changes every default result, so before the release) |
-| [#533](https://github.com/bright-fakl/carto-flow/issues/533) Voronoi cartogram: runs stop while the points are still drifting | 3.0.0 (changes results, so before the release); look at it with #526 |
-| [#526](https://github.com/bright-fakl/carto-flow/issues/526) Voronoi cartograms with thousands of regions are too slow | 3.0.0; target under 1 minute for counties; ready to start |
+| [#526](https://github.com/bright-fakl/carto-flow/issues/526) Voronoi cartograms with thousands of regions are too slow | 3.0.0; target under 1 minute for counties; ready to start; also test whether runs can stop earlier |
 | [#527](https://github.com/bright-fakl/carto-flow/issues/527) Docs: animated example of the Voronoi method | 3.0.0; separate PR; ready to start; small realistic map with unequal targets, showing that one step does not finish the cells |
 | flow default `grid="auto"` | decided 2026-12-27: keep 256. Queued for the next free agent: stall warning names grid="auto" for flat maps; check the tile pre-morph |
 | [#513](https://github.com/bright-fakl/carto-flow/issues/513) bug: sphere results in a conic projection are distorted near the far pole | done: PR [516](https://github.com/bright-fakl/carto-flow/pull/516) merged |
