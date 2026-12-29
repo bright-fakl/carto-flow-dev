@@ -1,0 +1,236 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #541: &quot;Compaction: the coast pull along the whole coast&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #541: &quot;Compaction: the coast pull along the whole coast&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../compaction-design-review/index.html">&quot;Compaction: design review&quot;</a> <span class="meta">(exploration)</span><br><a href="../compaction-memory-fix-520/index.html">&quot;Compaction: memory and time on detailed coastlines&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/541">https://github.com/bright-fakl/carto-flow/pull/541</a></dd>
+<dt>Branch</dt><dd>fix/compaction-coast-pull</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-29</dd>
+</dl>
+<p class="desc">compact_coverage measures the distance of the coast from the input outline along the whole coast, so long runs no longer leave straight lines across bays; figures, numbers, coast_weight.</p>
+<p>In the figures, &quot;before&quot; is <code>main</code>, &quot;after&quot; is the pull request, red is the input outline and a blue frame marks a zoom. Distances are in mesh spacings (1/20 of the square root of the mean region area).</p>
+<h2>Cause</h2>
+<p>The pull of the coast toward the input outline was a mean over the mesh vertices. A straight line between two distant vertices was not measured. The descent lowered the pull by sliding vertices away from the places where the coast had moved, and a longer run made the coast worse.</p>
+<h2>Fix</h2>
+<ul><li>The squared distance is integrated along the coast edges, with Simpson&#x27;s rule on start, middle and end of each edge. It is divided by the total boundary length, so that <code>coast_weight</code> keeps its scale.</li><li>An edge longer than 1.5 spacings is measured in several stretches. The number is updated between solver steps and only grows. With three points on every edge regardless of length, a long run still slid vertices until edges of up to 26 spacings passed between the measured points.</li><li>The search for nearby outline segments takes its search radius from the previous candidates instead of a new nearest-neighbor query. The results are the same.</li><li>The solver, the stop rule and the default <code>coast_weight</code> of 30 are unchanged.</li></ul>
+<h2>Long runs</h2>
+<p>&quot;Long run&quot; tightens both stop tests and allows 20,000 steps per descent. Blue dots are vertices.</p>
+<div class="figure">
+<img src="long-run.png" alt="South America, vertices at a usual stop and a long run">
+<p class="caption">South America, vertices at a usual stop and a long run</p>
+</div>
+<div class="figure">
+<img src="long-run-s1.png" alt="US states at strength 1, usual stop and long run">
+<p class="caption">US states at strength 1, usual stop and long run</p>
+</div>
+<p>Root-mean-square distance of the result coast from the input coast, measured densely along the result coast:</p>
+<table>
+<tr><th>input</th><th>before, usual stop</th><th>before, long run</th><th>after, usual stop</th><th>after, long run</th></tr>
+<tr><td>US states</td><td>0.38</td><td>0.49</td><td>0.37</td><td>0.38</td></tr>
+<tr><td>US states, strength 1</td><td>1.18</td><td>1.21</td><td>0.74</td><td>0.73</td></tr>
+<tr><td>South America</td><td>0.52</td><td>1.21</td><td>0.48</td><td>0.52</td></tr>
+<tr><td>South America, strength 1</td><td>3.16</td><td>3.26</td><td>1.56</td><td>1.56</td></tr>
+<tr><td>South America on the sphere</td><td>0.82</td><td>1.31</td><td>0.49</td><td>0.50</td></tr>
+<tr><td>Norway</td><td>1.11</td><td>0.91</td><td>0.70</td><td>0.71</td></tr>
+</table>
+<p>Long runs also need fewer steps after the change in all six cases, because vertices no longer keep sliding (South America on the sphere: 102,000 before, 33,000 after).</p>
+<h2>Usual stop</h2>
+<table>
+<tr><th>input</th><th>coast distance, before to after</th><th>99th percentile</th><th>run time</th></tr>
+<tr><td>US states</td><td>0.38 to 0.37</td><td>1.4 to 1.4</td><td>about 5 s both</td></tr>
+<tr><td>US states, strength 1</td><td>1.18 to 0.74</td><td>4.9 to 3.1</td><td>11 to 9 s</td></tr>
+<tr><td>432 congressional districts</td><td>0.42 to 0.43</td><td>1.7 to 1.7</td><td>46 to 52 s (mean of four)</td></tr>
+<tr><td>432 congressional districts, strength 1</td><td>1.46 to 0.82</td><td>6.8 to 3.3</td><td>101 to 91 s</td></tr>
+<tr><td>781 counties</td><td>0.30 to 0.29</td><td>1.1 to 1.1</td><td>94 to 71 s</td></tr>
+<tr><td>Europe</td><td>0.75 to 0.57</td><td>2.7 to 1.8</td><td>5 to 4 s</td></tr>
+<tr><td>Norway</td><td>1.11 to 0.70</td><td>3.8 to 1.7</td><td>2 to 3 s</td></tr>
+<tr><td>Canada</td><td>0.81 to 0.49</td><td>3.5 to 1.6</td><td>5 to 5 s</td></tr>
+</table>
+<p>Run time varies with tiny changes of the input: the four district runs, with <code>strength</code> changed in the sixth digit or so, took 43 to 52 s before and 44 to 63 s after. The coast search costs about 1 s more on the districts; the rest of the difference is the number of descent steps. At the mean, 500 regions take about a minute on this machine (two threads), so the margin to that target is gone on slow runs. Peak memory is unchanged. In every run the output is valid, no region is empty and regions do not overlap.</p>
+<h2>What changes in results</h2>
+<p>Every map with a coast changes. The median region differs from <code>main</code> in 1 to 5 % of its area at the default on the multi-region maps, in 11 to 33 % at strength 1 and with <code>target_areas</code>, and in 18 % (Canada) and 39 % (Norway) on single detailed countries. Neighbor pairs are unchanged except on the districts (1 pair at the default, 9 at strength 1), the counties (1) and US states with <code>target_areas</code> (1).</p>
+<div class="figure">
+<img src="us-default.png" alt="US states, default strength">
+<p class="caption">US states, default strength</p>
+</div>
+<div class="figure">
+<img src="us-strength1.png" alt="US states, strength 1">
+<p class="caption">US states, strength 1</p>
+</div>
+<div class="figure">
+<img src="districts.png" alt="432 congressional districts">
+<p class="caption">432 congressional districts</p>
+</div>
+<div class="figure">
+<img src="districts-strength1.png" alt="432 congressional districts, strength 1">
+<p class="caption">432 congressional districts, strength 1</p>
+</div>
+<div class="figure">
+<img src="counties.png" alt="781 counties; red is the input coast only">
+<p class="caption">781 counties; red is the input coast only</p>
+</div>
+<div class="figure">
+<img src="south-america.png" alt="South America, strength 1">
+<p class="caption">South America, strength 1</p>
+</div>
+<div class="figure">
+<img src="europe.png" alt="Europe">
+<p class="caption">Europe</p>
+</div>
+<div class="figure">
+<img src="europe-strength1.png" alt="Europe, strength 1">
+<p class="caption">Europe, strength 1</p>
+</div>
+<div class="figure">
+<img src="sphere.png" alt="South America on the sphere">
+<p class="caption">South America on the sphere</p>
+</div>
+<div class="figure">
+<img src="sphere-strength1.png" alt="South America on the sphere, strength 1">
+<p class="caption">South America on the sphere, strength 1</p>
+</div>
+<h3>Detailed coasts</h3>
+<div class="figure">
+<img src="norway.png" alt="Norway">
+<p class="caption">Norway</p>
+</div>
+<div class="figure">
+<img src="canada.png" alt="Canada">
+<p class="caption">Canada</p>
+</div>
+<p>Norway keeps its south coast much better. Its north end is pulled in further than before. The measure is one-sided, before and after: it measures the distance of the result coast from the input outline, not whether every part of the outline is still reached.</p>
+<p>Hudson Bay is filled before and after.</p>
+<h2>coast_weight</h2>
+<p>The same value now holds the coast about as before at the default strength, and more firmly at high strength.</p>
+<table>
+<tr><th><code>coast_weight</code></th><th>states, before</th><th>states, after</th><th>states s=1, before</th><th>states s=1, after</th><th>S. America, before</th><th>S. America, after</th><th>S. America s=1, before</th><th>S. America s=1, after</th></tr>
+<tr><td>3</td><td>0.88</td><td>0.91</td><td>1.96</td><td>1.72</td><td>1.36</td><td>1.32</td><td>3.06</td><td>4.82</td></tr>
+<tr><td>10</td><td>0.58</td><td>0.62</td><td>1.27</td><td>1.18</td><td>0.98</td><td>0.82</td><td>3.42</td><td>2.77</td></tr>
+<tr><td>30</td><td>0.38</td><td>0.37</td><td>1.18</td><td>0.74</td><td>0.52</td><td>0.48</td><td>3.16</td><td>1.56</td></tr>
+<tr><td>100</td><td>0.19</td><td>0.18</td><td>0.53</td><td>0.40</td><td>0.26</td><td>0.25</td><td>2.59</td><td>0.90</td></tr>
+<tr><td>300</td><td>0.10</td><td>0.10</td><td>0.26</td><td>0.21</td><td>0.13</td><td>0.13</td><td>0.56</td><td>0.31</td></tr>
+</table>
+<p>South America at strength 1 with weight 3 is farther from the input than before, and its coast is shorter. The integral is lowered both by moving the coast closer and by shortening the parts that are far away, and at a low weight tension adds to the second.</p>
+<div class="figure">
+<img src="coast-weight.png" alt="US states at strength 1, several weights">
+<p class="caption">US states at strength 1, several weights</p>
+</div>
+<div class="figure">
+<img src="coast-weight-sa.png" alt="South America, several weights">
+<p class="caption">South America, several weights</p>
+</div>
+<h2>Other places that use the coast</h2>
+<p>US states at strength 1 unless noted; coast distance before to after.</p>
+<table>
+<tr><th>setting</th><th>coast distance</th><th>note</th></tr>
+<tr><td><code>coast_floor=0.75</code></td><td>1.21 to 0.73</td><td></td></tr>
+<tr><td><code>coast_floor=0.75</code>, <code>coast_weight=0</code></td><td>identical results</td><td>the coast term is off</td></tr>
+<tr><td><code>adhesion=-1</code></td><td>1.43 to 0.81</td><td>same result with <code>allow_split</code></td></tr>
+<tr><td><code>adhesion=1</code></td><td>1.48 to 0.75</td><td></td></tr>
+<tr><td><code>release=0.2</code></td><td>0.96 to 0.71</td><td></td></tr>
+<tr><td><code>target_areas</code>, default strength</td><td>0.60 to 0.49</td><td></td></tr>
+<tr><td><code>target_areas</code></td><td>1.14 to 0.77</td><td></td></tr>
+<tr><td>sphere, default strength</td><td>0.82 to 0.49</td><td>obstacles between landmasses are unaffected by the term</td></tr>
+</table>
+<div class="figure">
+<img src="adhesion.png" alt="US states, adhesion -1">
+<p class="caption">US states, adhesion -1</p>
+</div>
+<div class="figure">
+<img src="target-areas.png" alt="US states with target areas, strength 1">
+<p class="caption">US states with target areas, strength 1</p>
+</div>
+<h2>Pull toward the start positions</h2>
+<p>This pull is also a mean over the vertices. It does not have the same gap: each vertex has its own start position, and the displacement is linear along an edge, so it is largest at the vertices. A vertex cannot slide away from a displaced stretch for free. Comparing the mean over the vertices with the integral along the edges, usual stop and long run:</p>
+<table>
+<tr><th>input</th><th>at vertices</th><th>along edges</th></tr>
+<tr><td>US states</td><td>1.87, 1.91</td><td>1.88, 2.10</td></tr>
+<tr><td>South America</td><td>3.01, 3.31</td><td>3.62, 3.78</td></tr>
+</table>
+<p>The two stay close, so nothing was changed. If it were changed, the pull would be integrated along the edges in the same way.</p>
+<h2>Open</h2>
+<ul><li>Run time at 500 regions is at the one-minute target rather than under it on some runs.</li><li>The stop rule and solver are unchanged.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
