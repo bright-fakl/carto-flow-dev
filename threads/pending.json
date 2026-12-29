@@ -227,7 +227,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-89 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report)\nPR: 537, \"feat!: Voronoi topology repair that keeps groups whole, and group_by that acts by itself\" (voronoi-group-repair-536 into main, ready, head f65b268)\nWhat it does: fixes issue 536. group_by now keeps groups together by itself: swap repair on equal areas, the group spring (0.5) on weighted maps. Repair is refused on weighted maps, runs once after the run, and is shared with the symbol tile layout. Compactness stays as a secondary step. Points that bounce get shorter steps.\nWhat to check: figures on the report page (districts, counties, world maps, compactness, shorter steps). Equal areas: no stray regions on the inputs tried. Weighted maps keep strays; counties by population end stalled with about 20 states split and more wrong directions than on main. Two weighted runs that stalled before still stall and end differently. Compactness raises lost neighbors from 29 to 40 percent on one test input. Counties by population take about 60 s.\nCI: all 7 jobs pass on f65b268.\nOn \"T-89 merge\": squash merge at that head; then update the tracker and master plan and remove the worktree. Leave PR 523 and PR 330 alone."
   }
  ],
  "approved": [],

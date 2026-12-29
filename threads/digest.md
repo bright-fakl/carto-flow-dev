@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-89: Review PR 537: Voronoi groups kept together, and group_by acts by itself
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#537](https://github.com/bright-fakl/carto-flow/pull/537)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: 537, "feat!: Voronoi topology repair that keeps groups whole, and group_by that acts by itself" (voronoi-group-repair-536 into main, ready, head f65b268) What it does: fixes issue 536. group_by now keeps groups together by itself: swap repair on equal areas, the group spring (0.5) on weighted maps. Repair is refused on weighted maps, runs once after the run, and is share...
 
 ## Threads
 
