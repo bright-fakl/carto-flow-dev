@@ -110,11 +110,11 @@
     "url": "https://github.com/bright-fakl/carto-flow/pull/523",
     "label": "#523",
     "state": "open",
-    "ci": "pass"
+    "ci": "wait"
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "On hold (2026-12-29): do not review yet. Waits for the compaction design review; the changelog also conflicts with main.\nRepositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #523, fixes #520, head 65f89a9, against main\nWhat it does: only crossing pieces of an outline are split; pairs are searched in chunks. Also fixes two outlines touching at a point swapping arcs.\nWhat to check: report compaction-memory-fix-520. Results change (US states median 0.8 %, DC 39 %; single detailed countries up to 34 %). Norway's north end is pulled in further.\nCI: all jobs passed.\nOn \"T-82 merge\": squash merge at the checked head, update master plan."
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #523, fixes #520, head eb4663c, against main\nWhat it does: only crossing pieces of an outline are split; pairs are searched in chunks. Also fixes two outlines touching at a point swapping arcs.\nWhat to check: report compaction-memory-fix-520 and the design review (compaction-design-review), which recommends merging. Results change (US states median 0.8 %, DC 39 %; single detailed countries up to 34 %; Hudson Bay is filled). Norway's north end is pulled in further.\nCI: see the checks on the PR; head updated with main (changelog conflict resolved).\nOn \"T-82 merge\": squash merge at the checked head, update master plan. The coast pull fix builds on this PR and merges after it."
   }
  ],
  "approved": [],

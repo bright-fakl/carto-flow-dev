@@ -997,13 +997,12 @@ reply = "merge"
 ref = "pr:523"
 asked = 2026-12-27
 brief = '''
-On hold (2026-12-29): do not review yet. Waits for the compaction design review; the changelog also conflicts with main.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #523, fixes #520, head 65f89a9, against main
+PR: #523, fixes #520, head eb4663c, against main
 What it does: only crossing pieces of an outline are split; pairs are searched in chunks. Also fixes two outlines touching at a point swapping arcs.
-What to check: report compaction-memory-fix-520. Results change (US states median 0.8 %, DC 39 %; single detailed countries up to 34 %). Norway's north end is pulled in further.
-CI: all jobs passed.
-On "T-82 merge": squash merge at the checked head, update master plan.
+What to check: report compaction-memory-fix-520 and the design review (compaction-design-review), which recommends merging. Results change (US states median 0.8 %, DC 39 %; single detailed countries up to 34 %; Hudson Bay is filled). Norway's north end is pulled in further.
+CI: see the checks on the PR; head updated with main (changelog conflict resolved).
+On "T-82 merge": squash merge at the checked head, update master plan. The coast pull fix builds on this PR and merges after it.
 '''
 
 [[items]]
