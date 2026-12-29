@@ -1005,6 +1005,22 @@ CI: all jobs passed.
 On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-86"
+task = "Review PR 531: one Voronoi method with plain settings instead of backends"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:531"
+asked = 2026-12-29
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-86 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1241,3 +1257,8 @@ state = "done"
 acted = "2026-12-29T00:06:12Z"
 acted_by = "agent"
 acted_what = "squash merged PR 530"
+
+[[items]]
+pr = 531
+parent = "issue:528"
+note = "second of two PRs: one method with plain settings"
