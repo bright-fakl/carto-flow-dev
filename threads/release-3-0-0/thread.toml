@@ -1005,23 +1005,6 @@ CI: all jobs passed.
 On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
-[[pending]]
-id = "T-86"
-task = "Review PR 531: one Voronoi method with plain settings instead of backends"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:531"
-asked = 2026-12-29
-brief = '''
-Ready again (2026-12-28): plain cells have no anchor by default, and are as even as before (spread 11 % against 10 %).
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #531, closes #528, head 5d45d95, against main
-What it does: removes the three backends. New settings: area_control, elasticity, and grid, anchor and spring options. Breaking change.
-What to check: report voronoi-one-method. Only former ExactBackend runs change; after a pre-morph by much (up to 701 km on US states, median 69 km), because the overshoot is gone.
-Checked: default, weighted, elastic and pre-morph results on the states identical to main; all 7 CI jobs passed.
-On "merge": squash merge at the checked head, update master plan.
-'''
-
 [[items]]
 issue = 509
 
@@ -1269,3 +1252,14 @@ issue = 532
 
 [[items]]
 issue = 533
+
+[[approvals]]
+id = "T-86"
+approved = "2026-12-29T03:28:52Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 531: one Voronoi method with plain settings instead of backends"
+action = "Review PR 531: one Voronoi method with plain settings instead of backends"
+comment = "approved in chat"
+pr = "pr:531"
+state = "approved"
