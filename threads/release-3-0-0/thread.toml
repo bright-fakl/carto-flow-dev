@@ -1013,12 +1013,12 @@ reply = "merge"
 ref = "pr:534"
 asked = 2026-12-29
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-87 merge": TODO (merge method, what follows, what not to touch)
+Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
+PR: #534, closes #526, head 6f59e65, against main
+What it does: compiled diagram construction, no clipping away from the boundary, a better step test in the area solve. US counties: weighted 270 s to 37 s, equal areas 80 s to 14 s.
+What to check: report voronoi-speed-counties. States and districts change by at most 0.12 % of land; weighted counties by 2.3 % (same quality). 280 new lines of compiled geometry code with a Qhull fallback.
+Checked: county timings and state and district comparison rerun; all 7 CI jobs passed.
+On "merge": squash merge at the checked head, update master plan.
 '''
 
 [[items]]

@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-87: Review PR 534: Voronoi cartograms of thousands of regions run in under 1 minute
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#534](https://github.com/bright-fakl/carto-flow/pull/534)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #534, closes #526, head 6f59e65, against main What it does: compiled diagram construction, no clipping away from the boundary, a better step test in the area solve. US counties: weighted 270 s to 37 s, equal areas 80 s to 14 s.
 
 ## Threads
 

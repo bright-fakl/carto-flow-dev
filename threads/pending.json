@@ -221,7 +221,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-87 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #534, closes #526, head 6f59e65, against main\nWhat it does: compiled diagram construction, no clipping away from the boundary, a better step test in the area solve. US counties: weighted 270 s to 37 s, equal areas 80 s to 14 s.\nWhat to check: report voronoi-speed-counties. States and districts change by at most 0.12 % of land; weighted counties by 2.3 % (same quality). 280 new lines of compiled geometry code with a Qhull fallback.\nChecked: county timings and state and district comparison rerun; all 7 CI jobs passed.\nOn \"merge\": squash merge at the checked head, update master plan."
   }
  ],
  "approved": [],
