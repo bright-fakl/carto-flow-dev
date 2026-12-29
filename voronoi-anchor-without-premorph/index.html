@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Voronoi anchor without premorph: 0.25 is not safe as a default yet&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Voronoi anchor without premorph: 0.25 is not safe as a default yet&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi</dd>
+<dt>Status</dt><dd><span class="status done">no-action</span></dd>
+<dt>Outcome</dt><dd>default unchanged; issue 532 closed as not planned (2026-12-28)</dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/532">https://github.com/bright-fakl/carto-flow/issues/532</a></dd>
+<dt>Created</dt><dd>2026-12-28</dd>
+</dl>
+
+<p>Question: can <code>generator_anchor=None</code> mean 0.25 whenever area control is on? Compared anchor 0 and 0.25 without <code>premorph</code>, one run per case. No code was changed.</p>
+<p><strong>Result.</strong> Area errors stay below 1 % and no cell is empty in any case. Three cases are clearly worse with 0.25:</p>
+<ul><li><strong>Sphere, weighted world.</strong> Cells are much less round, 143 of 176 points lie outside their cell (up to 6.4 cell sizes), and moving one country by about 1 km moves 137 to 147 cells by more than 0.1 cell sizes (up to 11). With anchor 0 this is 0 to 6 cells. Anchor 0.1 still moves 25 cells in two of three tries.</li><li><strong>Topology repair without weights.</strong> Every case tried (states, districts, flat world) stops as stalled and not converged, after 400 to 500 iterations. Anchor 0.1 also stalls on the states. With <code>premorph</code> both anchors converge.</li><li><strong>Flat world, weighted.</strong> Median roundness falls from 0.58 to 0.48 and 143 of 176 points lie outside their cell.</li></ul>
+<p>Without <code>premorph</code>, points outside their cells are common with 0.25 in every case and absent or rare with 0. In its favor, input neighbors stay together more often and most runs need fewer iterations.</p>
+<p>Roundness is 4 pi area / perimeter squared, median over cells. A point is outside if its distance to the cell exceeds 1 % of the cell size (square root of the mean cell area). &quot;Moved&quot; counts cells that move more than 0.1 cell sizes after one region is shifted by about 1 km. Values are anchor 0 / anchor 0.25.</p>
+<table>
+<tr><th>Case</th><th>Roundness</th><th>Points outside (farthest)</th><th>Neighbors touching</th><th>Iterations</th><th>Moved</th></tr>
+<tr><td>49 states, equal</td><td>0.83 / 0.79</td><td>0 / 13 (0.4)</td><td>69 / 77 %</td><td>37 / 41</td><td>0 / 0</td></tr>
+<tr><td>49 states, population</td><td>0.71 / 0.68</td><td>0 / 24 (0.4)</td><td>52 / 68 %</td><td>83 / 37</td><td>0 / 0</td></tr>
+<tr><td>49 states, strongly uneven</td><td>0.60 / 0.57</td><td>0 / 35 (0.9)</td><td>32 / 57 %</td><td>63 / 60</td><td>0 / 0</td></tr>
+<tr><td>49 states, some weights zero</td><td>0.68 / 0.69</td><td>0 / 17 (0.4)</td><td>53 / 66 %</td><td>54 / 52</td><td>0 / 0</td></tr>
+<tr><td>50 states and DC with Alaska and Hawaii, population</td><td>0.61 / 0.64</td><td>0 / 31 (2.2)</td><td>46 / 61 %</td><td>64 / 25</td><td>0 / 0</td></tr>
+<tr><td>The same with <code>prescale_components</code></td><td>0.70 / 0.68</td><td>0 / 24 (0.4)</td><td>52 / 68 %</td><td>83 / 37</td><td>0 / 0</td></tr>
+<tr><td>432 districts, equal</td><td>0.89 / 0.82</td><td>0 / 373 (1.9)</td><td>53 / 59 %</td><td>107 / 55</td><td>12 / 0</td></tr>
+<tr><td>432 districts, strongly uneven</td><td>0.70 / 0.64</td><td>0 / 367 (3.6)</td><td>26 / 48 %</td><td>411 / 59</td><td>61 / 0</td></tr>
+<tr><td>432 districts, some weights zero</td><td>0.88 / 0.82</td><td>0 / 323 (1.7)</td><td>53 / 60 %</td><td>115 / 77</td><td>0 / 0</td></tr>
+<tr><td>Elasticity 0.5, states</td><td>0.72 / 0.70</td><td>0 / 10 (0.2)</td><td>57 / 76 %</td><td>67 / 37</td><td>0 / 0</td></tr>
+<tr><td>Adjacency spring 0.2, states</td><td>0.76 / 0.69</td><td>0 / 22 (0.4)</td><td>59 / 71 %</td><td>69 / 29</td><td>11 / 0</td></tr>
+<tr><td>World flat, equal</td><td>0.75 / 0.71</td><td>0 / 75 (1.4)</td><td>48 / 57 %</td><td>67 / 29</td><td>0 / 0</td></tr>
+<tr><td>World flat, population</td><td>0.58 / 0.48</td><td>0 / 143 (2.4)</td><td>33 / 47 %</td><td>226 / 38</td><td>2 / 1</td></tr>
+<tr><td>World sphere, equal</td><td>0.75 / 0.73</td><td>9 / 88 (1.2)</td><td>60 / 62 %</td><td>30 / 30</td><td>0 / 0</td></tr>
+<tr><td>World sphere, population</td><td>0.63 / 0.46</td><td>13 / 143 (6.4)</td><td>30 / 44 %</td><td>30 / 30</td><td>1 / 147</td></tr>
+</table>
+<p>Topology repair every 10 iterations:</p>
+<table>
+<tr><th>Case (no weights)</th><th>Largest area error</th><th>Iterations, stop</th><th>Run time</th></tr>
+<tr><td>49 states</td><td>0.2 / 0.6 %</td><td>37 settled / 500 stalled</td><td>2 / 15 s</td></tr>
+<tr><td>432 districts</td><td>0.2 / 0.1 %</td><td>111 settled / 400 stalled</td><td>80 / 268 s</td></tr>
+<tr><td>World flat</td><td>0.2 / 1.0 %</td><td>77 settled / 400 stalled</td><td>5 / 37 s</td></tr>
+</table>
+<p>Median distance from the input position barely changes on the districts (5.64 to 5.61 cell sizes, equal weights) and falls most on the weighted sphere (3.6 to 2.2). Several landmasses, with and without <code>prescale_components</code>, show nothing clearly worse.</p>
+<p>For comparison, the current default with <code>premorph</code> (anchor 0.25) leaves 0 of 49 points outside on population-weighted states and 142 of 432 on strongly uneven districts (farthest 0.6 cell sizes).</p>
+<p>Red dots are points outside their cell, joined to it by a red line in the zoom.</p>
+<div class="figure">
+<img src="states.png" alt="States weighted by population">
+<p class="caption">States weighted by population</p>
+</div>
+<div class="figure">
+<img src="districts.png" alt="Districts">
+<p class="caption">Districts</p>
+</div>
+<div class="figure">
+<img src="world-flat.png" alt="World, flat, weighted by population">
+<p class="caption">World, flat, weighted by population</p>
+</div>
+<div class="figure">
+<img src="world-sphere.png" alt="World, sphere, weighted by population">
+<p class="caption">World, sphere, weighted by population</p>
+</div>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
