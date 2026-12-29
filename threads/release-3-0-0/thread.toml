@@ -989,22 +989,6 @@ pr = 512
 parent = "issue:510"
 note = "conic input that reaches a pole"
 
-[[pending]]
-id = "T-82"
-task = "Review PR 523: compaction uses much less memory on detailed coastlines"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:523"
-asked = 2026-12-27
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #523, fixes #520, head eb4663c, against main
-What it does: only crossing pieces of an outline are split; pairs are searched in chunks. Also fixes two outlines touching at a point swapping arcs.
-What to check: report compaction-memory-fix-520 and the design review (compaction-design-review), which recommends merging. Results change (US states median 0.8 %, DC 39 %; single detailed countries up to 34 %; Hudson Bay is filled). Norway's north end is pulled in further.
-CI: see the checks on the PR; head updated with main (changelog conflict resolved).
-On "T-82 merge": squash merge at the checked head, update master plan. The coast pull fix builds on this PR and merges after it.
-'''
-
 [[items]]
 issue = 509
 
@@ -1348,3 +1332,13 @@ started_by = "coordinator"
 acted = "2026-12-29T20:25:22Z"
 acted_by = "agent"
 acted_what = "PR 537 squash merged at d87c840 (d319692); issue 536 closed; worktree removed"
+
+[[approvals]]
+id = "T-82"
+approved = "2026-12-29T22:11:20Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 523: compaction uses much less memory on detailed coastlines"
+action = "Review PR 523: compaction uses much less memory on detailed coastlines"
+pr = "pr:523"
+state = "approved"
