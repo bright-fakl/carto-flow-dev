@@ -10,7 +10,7 @@ branch: docs/voronoi-method-animation
 base: main
 date: 2026-12-29 00:24
 before: main at 0bfc3bc
-after: docs/voronoi-method-animation at 46e3c19
+after: docs/voronoi-method-animation at 45b9639
 inputs: a toy island with eleven regions; unequal targets (values 4 to 18); defaults of create_voronoi_cartogram.
 ---
 
