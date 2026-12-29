@@ -1006,6 +1006,22 @@ CI: all jobs passed.
 On "T-82 merge": squash merge at the checked head, update master plan.
 '''
 
+[[pending]]
+id = "T-89"
+task = "Review PR 537: Voronoi groups kept together, and group_by acts by itself"
+expect = "Review, then press merge."
+reply = "merge"
+ref = "pr:537"
+asked = 2026-12-29
+brief = '''
+Repositories: TODO (code repository, reports repository)
+PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
+What it does: TODO (from the PR body)
+What to check: TODO (the figures, tests and numbers a reviewer needs)
+CI: TODO (result; also shown on the page at build time)
+On "T-89 merge": TODO (merge method, what follows, what not to touch)
+'''
+
 [[items]]
 issue = 509
 
@@ -1320,3 +1336,8 @@ started_by = "coordinator"
 acted = "2026-12-29T05:45:37Z"
 acted_by = "agent"
 acted_what = "squash merged PR 535; issue 527 closed"
+
+[[items]]
+pr = 537
+parent = "issue:536"
+note = "Voronoi group repair: groups kept whole, group_by acts by itself"

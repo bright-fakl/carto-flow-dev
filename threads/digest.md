@@ -8,16 +8,21 @@ Reply with ids in any chat or session, several per message: `D-3 yes`, `D-4 no, 
 Record an answer in the repository with `python3 scripts/answer.py D-3 yes "comment"` (carto-flow-dev), then push.
 Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 
-## Waiting for you (1)
+## Waiting for you (2)
 
 Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.
 
-**release** (1 open)
+**release** (2 open)
 
 ### T-82: Review PR 523: compaction uses much less memory on detailed coastlines
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#523](https://github.com/bright-fakl/carto-flow/pull/523)
 - Expected: Review, then press merge.
 - Brief (start; full text on the thread page): On hold (2026-12-29): do not review yet. Waits for the compaction design review; the changelog also conflicts with main. PR: #523, fixes #520, head 65f89a9, against main
+
+### T-89: Review PR 537: Voronoi groups kept together, and group_by acts by itself
+- Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#537](https://github.com/bright-fakl/carto-flow/pull/537)
+- Expected: Review, then press merge.
+- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
 
 ## Threads
 
@@ -28,7 +33,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Done
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #523 (ready, CI passing); waiting: T-82
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #523 (ready, CI passing), #537 (ready, CI passing); waiting: T-82, T-89
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Done
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
