@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-86: Review PR 531: one Voronoi method with plain settings instead of backends
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#531](https://github.com/bright-fakl/carto-flow/pull/531)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: #531, closes #528, head 3fe330f, against main What it does: removes the three backends. New settings: area_control, elasticity, and grid, anchor and spring options. Breaking change.
+- Brief (start; full text on the thread page): Sent back (2026-12-28): plain cells after a pre-morph were uneven because of the anchor; the anchor is being turned off for plain cells. Do not review yet. PR: #531, closes #528, head 3fe330f, against main
 
 ## Threads
 
