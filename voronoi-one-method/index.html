@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #531: &quot;Voronoi cartogram: one method with plain settings&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #531: &quot;Voronoi cartogram: one method with plain settings&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>voronoi-flat</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/531">https://github.com/bright-fakl/carto-flow/pull/531</a></dd>
+<dt>Branch</dt><dd>feat/voronoi-one-method</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-28</dd>
+<dt>Before</dt><dd>plain.png</dd>
+<dt>After</dt><dd>plain.png</dd>
+<dt>Inputs</dt><dd>US states</dd>
+</dl>
+<p class="desc">The backends are removed; only cells that came from ExactBackend change.</p>
+<h2>Cause</h2>
+<p>Users chose one of three backend classes and then set options on it. The two flat-map backends computed cells the same way, so their names no longer described a difference, and several settings had no effect.</p>
+<h2>Change</h2>
+<p><code>backend=</code>, <code>RasterBackend</code>, <code>ExactBackend</code> and <code>SphereBackend</code> are removed. The two flat engines are one relaxation loop in which only the cell rule differs: solved power offsets (areas controlled) or zero offsets (plain cells). The elastic outline is a separate part. Internal tuning settings and boundary snapping are removed. Code that names a backend or removed class gets an error that names the replacement.</p>
+<h2>Settings</h2>
+<table>
+<tr><th>What you want</th><th>Before</th><th>After</th></tr>
+<tr><td>Equal areas</td><td>default</td><td>default</td></tr>
+<tr><td>Areas by a value</td><td><code>weights=&quot;Population&quot;</code></td><td><code>weights=&quot;Population&quot;</code></td></tr>
+<tr><td>Plain Voronoi cells</td><td><code>backend=ExactBackend()</code></td><td><code>area_control=False</code></td></tr>
+<tr><td>Elastic outline</td><td><code>backend=RasterBackend(boundary=ElasticBoundary(strength=0.5))</code></td><td><code>elasticity=0.5</code></td></tr>
+<tr><td>Sphere</td><td><code>projection=&quot;sphere&quot;</code>, <code>SphereBackend(...)</code></td><td><code>projection=&quot;sphere&quot;</code></td></tr>
+<tr><td>Keep points near their start</td><td><code>RasterBackend(generator_anchor=0.5)</code></td><td><code>VoronoiOptions(generator_anchor=0.5)</code></td></tr>
+<tr><td>Keep neighbors together</td><td><code>RasterBackend(adjacency_spring=0.1)</code></td><td><code>VoronoiOptions(adjacency_spring=0.1)</code></td></tr>
+<tr><td>Keep groups together</td><td><code>RasterBackend(intra_group_spring=0.5)</code></td><td><code>VoronoiOptions(intra_group_spring=0.5)</code></td></tr>
+<tr><td>Grid of the elastic outline</td><td><code>RasterBackend(resolution=300)</code></td><td><code>VoronoiOptions(grid_resolution=300)</code></td></tr>
+</table>
+<p><code>weights</code> with <code>area_control=False</code> raise an error unless <code>premorph</code> or <code>prescale_components</code> uses them. Plain cells on the sphere raise an error.</p>
+<h2>Results</h2>
+<p>Positions, cells, area errors and metrics on the US states are identical (bit for bit) before and after for: equal areas, weighted, plain (<code>area_equalizer_rate=0</code>), elastic (also weighted, plain, in a bounding box, after <code>premorph</code>), topology repair (also weighted), springs (also weighted), anchor, <code>premorph</code>, circle outline, <code>prescale_components</code>, simplified outline with history, sphere, sphere weighted, sphere with anchor and sphere with <code>premorph</code>. Saved results load unchanged.</p>
+<p>Cells that came from <code>ExactBackend</code> change. How evenly the cells are sized (spread is the standard deviation of the cell areas over their mean; smallest and largest cell relative to the mean):</p>
+<table>
+<tr><th>US states, plain cells</th><th>Before: spread, smallest, largest</th><th>After: spread, smallest, largest</th></tr>
+<tr><td>no <code>premorph</code></td><td>15 %, 0.53, 1.25</td><td>16 %, 0.53, 1.25</td></tr>
+<tr><td>after <code>premorph</code>, equal values</td><td>9 %, 0.63, 1.16</td><td>9 %, 0.64, 1.21</td></tr>
+<tr><td>after <code>premorph</code> by population</td><td>10 %, 0.72, 1.34</td><td>11 %, 0.70, 1.25</td></tr>
+</table>
+<p>How far points and cells move from the <code>ExactBackend</code> result (cell difference is the area in one cell but not the other, over the area before):</p>
+<table>
+<tr><th>US states, plain cells</th><th>Point move: median, largest</th><th>Cell difference: median, largest</th></tr>
+<tr><td>no <code>premorph</code></td><td>1 km, 6 km</td><td>1 %, 3 %</td></tr>
+<tr><td>after <code>premorph</code>, equal values</td><td>9 km, 276 km</td><td>5 %, 145 %</td></tr>
+<tr><td>after <code>premorph</code> by population</td><td>69 km, 701 km</td><td>38 %, 207 %</td></tr>
+</table>
+<p>What still differs: <code>ExactBackend</code> stepped past the centroid of each cell (over-relaxation), and plain cells now take plain steps. Neither run has an anchor. From the morphed starting positions the two step rules settle in different arrangements: the sizes are about as even, but cells sit in other places, and a few neighbors swap. With the overshoot turned off before the change, all three runs give the same positions as after it.</p>
+<p>After a <code>premorph</code>, the default anchor (0.25) applies only with <code>area_control=True</code>. Plain cells have no anchor unless <code>generator_anchor</code> is set, because relaxation is all that spaces them evenly and an anchor stops it short.</p>
+<h2>Plain cells</h2>
+<div class="figure">
+<img src="plain.png" alt="Plain cells">
+<p class="caption">Plain cells</p>
+</div>
+<h2>Plain cells after premorph, equal values</h2>
+<div class="figure">
+<img src="premorph.png" alt="Plain cells after premorph">
+<p class="caption">Plain cells after premorph</p>
+</div>
+<h2>Plain cells after premorph by population</h2>
+<div class="figure">
+<img src="premorph-weighted.png" alt="Plain cells after premorph by population">
+<p class="caption">Plain cells after premorph by population</p>
+</div>
+<p>Plain cells do not control areas, so the errors against the population targets are large in both: the mean is 194 % before and 185 % after. Before, such a run warned that <code>ExactBackend</code> ignores weights and was reported as not converged; now it is converged, without a warning, and <code>area_errors</code> states the errors.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
