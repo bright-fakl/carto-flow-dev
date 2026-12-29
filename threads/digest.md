@@ -22,7 +22,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-86: Review PR 531: one Voronoi method with plain settings instead of backends
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#531](https://github.com/bright-fakl/carto-flow/pull/531)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): Sent back (2026-12-28): plain cells after a pre-morph were uneven because of the anchor; the anchor is being turned off for plain cells. Do not review yet. PR: #531, closes #528, head 3fe330f, against main
+- Brief (start; full text on the thread page): Ready again (2026-12-28): plain cells have no anchor by default, and are as even as before (spread 11 % against 10 %). PR: #531, closes #528, head 5d45d95, against main
 
 ## Threads
 
