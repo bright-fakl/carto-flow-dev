@@ -1383,11 +1383,10 @@ reply = "merge"
 ref = "pr:543"
 asked = 2026-12-30
 brief = '''
-On hold (2026-12-29): sent back to replace the two zip rules with one rule without tuned constants. Do not review yet.
 Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #543, head 5cc0fe8a, against main
-What it does: input coast that no land covers any more is pulled back toward the coast of its own landmass.
-What to check: report compaction-lost-land (arms, own-coast, Norway, US states at strength 1, counties). Every map with a coast changes, gets less round and keeps sharper corners; three test thresholds were lowered. Decision: the second added rule (narrow land near a zip is no longer held) has two tuned constants and removes most of the gain on the 781 counties; without it that run takes twice as long.
+PR: #543, head 6fdb39aa, against main
+What it does: input coast that no land covers any more is pulled back toward the coast of its own landmass. A collapsed arm is now zipped only if that does not raise the energy (no tuned constants).
+What to check: report compaction-lost-land (arms, own-coast, Norway, counties, section Zips). Every map with a coast changes. Most zips are now refused, so narrow land stays as a thin strip. Some runs are slower (strength 1, target areas). Open choice before merging: skip zips altogether while coast_weight > 0 (faster, about the same lost land, not implemented).
 CI: all 7 jobs passed.
-On "merge": squash merge at the checked head, update master plan, remove the worktree.
+On "merge": accepts the zip rule as it is; squash merge at the checked head, update master plan, remove the worktree.
 '''
