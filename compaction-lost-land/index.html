@@ -1,0 +1,227 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #543: &quot;Compaction: keeping arms and peninsulas (lost land)&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #543: &quot;Compaction: keeping arms and peninsulas (lost land)&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../compaction-two-way-coast/index.html">&quot;Compaction: keeping arms and peninsulas&quot;</a> <span class="meta">(exploration)</span><br><a href="../compaction-coast-pull/index.html">&quot;Compaction: the coast pull along the whole coast&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/543">https://github.com/bright-fakl/carto-flow/pull/543</a></dd>
+<dt>Branch</dt><dd>feat/compaction-lost-land</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2026-12-29</dd>
+</dl>
+<p class="desc">compact_coverage also pulls the coast back toward parts of the input outline that no land covers any more, per landmass; figures, lost land, roundness, run time, memory, and where the gain is small.</p>
+<p>In the figures, &quot;before&quot; is <code>main</code>, &quot;after&quot; is the pull request, red is the input outline and a blue frame marks a zoom. Each row uses the same settings before and after.</p>
+<h2>What changes</h2>
+<ul><li>A second coast term, with the same weight as <code>coast_weight</code> and no new parameter. It takes points along the input outline. A point that no land covers is pulled toward the nearest coast; a covered point costs nothing.</li><li>Each landmass of the input is pulled only toward its own coast, and only its own land covers its points.</li><li>Every map with a coast changes. Less land is lost, shapes are a little less round, and corners stay sharper.</li><li><strong>A zip gives up points.</strong> This rule is new compared with the study and is the main thing to judge (see &quot;Zips&quot; below).</li></ul>
+<h2>Test shapes</h2>
+<p>Share of the arm length that is lost, default settings:</p>
+<table>
+<tr><th>shape</th><th>before</th><th>after</th></tr>
+<tr><td>arm width 10</td><td>82 %</td><td>15 %</td></tr>
+<tr><td>arm width 20</td><td>74 %</td><td>12 %</td></tr>
+<tr><td>arm width 40</td><td>55 %</td><td>3 %</td></tr>
+<tr><td>arm width 80</td><td>1 %</td><td>0 %</td></tr>
+<tr><td>long arm, separate land beside it</td><td>44 %</td><td>5 %</td></tr>
+<tr><td>long arm, separate land beyond the tip</td><td>40 %</td><td>5 %</td></tr>
+<tr><td>arm with small islands</td><td>57 %</td><td>6 %</td></tr>
+</table>
+<p>With the pull going to any landmass, the arm beside close land loses 31 %, and with close land beyond its tip 12 %. The pull to its own coast gives 5 % in both.</p>
+<div class="figure">
+<img src="arms.png" alt="Arms of four widths">
+<p class="caption">Arms of four widths</p>
+</div>
+<div class="figure">
+<img src="own-coast.png" alt="Separate land and small islands next to an arm">
+<p class="caption">Separate land and small islands next to an arm</p>
+</div>
+<div class="figure">
+<img src="bay.png" alt="Bays, a thin isthmus, a short land connection">
+<p class="caption">Bays, a thin isthmus, a short land connection</p>
+</div>
+<p>Corners are visibly sharper after the change (squares, the mouth of the wide bay).</p>
+<h2>Maps</h2>
+<p><strong>Lost land</strong> is the root-mean-square distance from the input coast to the result coast of the same landmass, zero where land still covers the input coast. <strong>Coast distance</strong> is from the result coast to the input coast. Both are in point spacings. <strong>Roundness</strong> is 1 for a circle, for the largest part of each region. <strong>Neighbors</strong> is the number of neighbor pairs that differ between before and after.</p>
+<table>
+<tr><th>map, strength</th><th>lost land</th><th>coast distance</th><th>roundness</th><th>neighbors</th></tr>
+<tr><td>US states, 0.3</td><td>0.75 → 0.27</td><td>0.37 → 0.24</td><td>0.738 → 0.711</td><td>0 of 107</td></tr>
+<tr><td>US states, 1</td><td>1.48 → 0.54</td><td>0.74 → 0.52</td><td>0.794 → 0.778</td><td>0</td></tr>
+<tr><td>South America, 0.3</td><td>0.60 → 0.37</td><td>0.49 → 0.37</td><td>0.753 → 0.740</td><td>0</td></tr>
+<tr><td>South America, 1</td><td>1.26 → 0.70</td><td>1.56 → 0.94</td><td>0.850 → 0.833</td><td>0</td></tr>
+<tr><td>South America on the sphere, 0.3</td><td>1.45 → 0.33</td><td>0.49 → 0.34</td><td>0.755 → 0.741</td><td>0</td></tr>
+<tr><td>South America on the sphere, 1</td><td>3.27 → 0.67</td><td>1.42 → 0.83</td><td>0.854 → 0.833</td><td>0</td></tr>
+<tr><td>Europe on the sphere, 0.3</td><td>0.91 → 0.29</td><td>0.44 → 0.30</td><td>0.679 → 0.646</td><td>0 of 17</td></tr>
+<tr><td>432 districts, 0.3</td><td>1.40 → 0.83</td><td>0.44 → 0.31</td><td>0.727 → 0.701</td><td>2 of 1128</td></tr>
+<tr><td>432 districts, 1</td><td>2.31 → 0.99</td><td>0.83 → 0.61</td><td>0.790 → 0.780</td><td>3</td></tr>
+<tr><td>781 counties, 0.3</td><td>1.18 → <strong>1.12</strong></td><td>0.29 → 0.21</td><td>0.795 → 0.783</td><td>2 of 1980</td></tr>
+<tr><td>781 counties, 1</td><td>2.72 → 1.36</td><td>0.59 → 0.41</td><td>0.844 → 0.838</td><td>6</td></tr>
+<tr><td>Norway, 0.3</td><td>7.14 → 0.36</td><td>0.71 → 0.35</td><td>0.562 → 0.256</td><td></td></tr>
+<tr><td>Canada, 0.3</td><td>0.92 → 0.51</td><td>0.55 → 0.44</td><td>0.815 → 0.727</td><td></td></tr>
+</table>
+<p>All results are valid, with no overlaps and no empty regions. Norway and Canada lose roundness because the result keeps their shape: before, the north of Norway is removed and the rest is a rounder body.</p>
+<p>On the districts, most of the remaining lost land after the change comes from one small separate landmass of two district parts, which loses more than half of its area both before and after. Without it, the value at strength 0.3 is about 0.44 (before: about 1.2). The cause of that area loss was not examined.</p>
+<div class="figure">
+<img src="norway.png" alt="Norway">
+<p class="caption">Norway</p>
+</div>
+<div class="figure">
+<img src="us-s03.png" alt="US states, strength 0.3">
+<p class="caption">US states, strength 0.3</p>
+</div>
+<div class="figure">
+<img src="us-s1.png" alt="US states, strength 1">
+<p class="caption">US states, strength 1</p>
+</div>
+<div class="figure">
+<img src="canada.png" alt="Canada">
+<p class="caption">Canada</p>
+</div>
+<div class="figure">
+<img src="sa-s03.png" alt="South America, strength 0.3">
+<p class="caption">South America, strength 0.3</p>
+</div>
+<div class="figure">
+<img src="sa-s1.png" alt="South America, strength 1">
+<p class="caption">South America, strength 1</p>
+</div>
+<div class="figure">
+<img src="sphere.png" alt="Sphere">
+<p class="caption">Sphere</p>
+</div>
+<div class="figure">
+<img src="districts-s03.png" alt="432 districts, strength 0.3">
+<p class="caption">432 districts, strength 0.3</p>
+</div>
+<div class="figure">
+<img src="districts-s1.png" alt="432 districts, strength 1">
+<p class="caption">432 districts, strength 1</p>
+</div>
+<div class="figure">
+<img src="counties-s03.png" alt="781 counties, strength 0.3">
+<p class="caption">781 counties, strength 0.3</p>
+</div>
+<div class="figure">
+<img src="counties-s1.png" alt="781 counties, strength 1">
+<p class="caption">781 counties, strength 1</p>
+</div>
+<h2>Zips</h2>
+<p>Compaction zips an arm whose walls come closer than half the release length. The new term holds an arm, and where the input arm is about that narrow, the two work against each other: the arm was cut, grew back, and was cut again. On a test spike this took 14 rounds. On the 781 counties (a barrier island) it took 34 rounds instead of 16, and 156 s instead of 75 s.</p>
+<p>The pull request gives up, after a zip:</p>
+<ol><li>the points whose nearest coast is the boundary that is cut off, and</li><li>the points where the input land is narrower than the release length, within 0.5 × √(region area) of that boundary.</li></ol>
+<p>The price is that long, very narrow input land that compaction zips is not held. On the 781 counties at strength 0.3 the gain then almost disappears (1.18 → 1.12).</p>
+<table>
+<tr><th>rule, 781 counties at 0.3</th><th>lost land</th><th>rounds</th><th>time</th></tr>
+<tr><td>before (<code>main</code>)</td><td>1.18</td><td>16</td><td>66 to 88 s</td></tr>
+<tr><td>rule 1 only</td><td>0.92</td><td>34</td><td>137 to 156 s</td></tr>
+<tr><td>rules 1 and 2 (pull request)</td><td>1.12</td><td>17</td><td>85 to 110 s</td></tr>
+</table>
+<p>The alternative is rule 1 alone: more narrow land is kept on such maps, at about twice the run time. Both constants of rule 2 were chosen from a few runs on this map and the US states.</p>
+<h2>Other parameters</h2>
+<p>US states. Neighbor pairs that differ: 0, except 2 with <code>release=0.15</code> and 1 with target areas.</p>
+<table>
+<tr><th>setting</th><th>lost land</th><th>coast distance</th><th>roundness</th><th>time (s)</th></tr>
+<tr><td><code>adhesion=-1</code></td><td>0.72 → 0.28</td><td>0.40 → 0.27</td><td>0.756 → 0.732</td><td>5.3 → 5.5</td></tr>
+<tr><td><code>adhesion=1</code></td><td>0.73 → 0.27</td><td>0.36 → 0.22</td><td>0.691 → 0.652</td><td>4.4 → 4.1</td></tr>
+<tr><td><code>release=0.15</code></td><td>0.77 → 0.45</td><td>0.37 → 0.25</td><td>0.738 → 0.719</td><td>5.5 → 6.5</td></tr>
+<tr><td>strength 1, <code>coast_floor=1</code></td><td>1.44 → 0.52</td><td>0.71 → 0.51</td><td>0.785 → 0.773</td><td>8.1 → 6.2</td></tr>
+<tr><td>target areas 0.8 to 1.25 times</td><td>1.45 → 0.51</td><td>0.71 → 0.54</td><td>0.744 → 0.721</td><td>14.5 → 21.4</td></tr>
+<tr><td>strength 1, <code>allow_split</code></td><td>1.48 → 0.54</td><td>0.74 → 0.52</td><td>0.794 → 0.778</td><td>6.1 → 6.7</td></tr>
+</table>
+<div class="figure">
+<img src="options.png" alt="Options">
+<p class="caption">Options</p>
+</div>
+<h2>Run time and memory</h2>
+<p>One run each, two threads. Single runs vary by about 20 %.</p>
+<table>
+<tr><th>map, strength</th><th>time (s)</th><th>peak memory (MB)</th></tr>
+<tr><td>US states, 0.3 and 1</td><td>4.8 → 5.1 and 6.2 → 6.9</td><td>about 400, unchanged</td></tr>
+<tr><td>432 districts, 0.3</td><td>55 to 70 → 49 to 63</td><td>473 → 478</td></tr>
+<tr><td>432 districts, 1</td><td>82 to 85 → 84 to 91</td><td>475 → 474</td></tr>
+<tr><td>781 counties, 0.3</td><td>66 to 88 → 85 to 110</td><td>541 → 544</td></tr>
+<tr><td>781 counties, 1</td><td>131 → 126</td><td>about 550, unchanged</td></tr>
+</table>
+<ul><li><strong>Memory.</strong> With the allocator set to return freed memory to the system, peak memory is the same before and after. With default settings it varies by 100 MB and more between runs of the same code. This explains the rise on the districts that the study reported.</li><li><strong>Run time.</strong> The covered test counts a stretch of coast that lies wholly to one side of a point by its two ends, which keeps the cost of the new term low. The 781 counties at strength 0.3 and the target areas are 25 to 50 % slower.</li></ul>
+<h2>Not covered</h2>
+<ul><li>A release that cuts a land connection did not occur in any of the runs with <code>allow_split</code>.</li><li>Merging the parts of one region (issue <a href="https://github.com/bright-fakl/carto-flow/issues/539">539</a>) is not built. A merge would have to give both parts one landmass number; old coasts along the strait then lie inside land and cost nothing.</li><li>Antarctica, a full world map and maps with thousands of regions were not run.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
