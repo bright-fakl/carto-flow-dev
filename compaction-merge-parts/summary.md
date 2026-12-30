@@ -90,7 +90,7 @@ Landmasses that hold parts of one region which touch in the input are compacted 
 
 ## Choices to judge
 
-- **Islands.** They merge by the same rule as larger parts, so most near islands disappear. The alternative is to merge only meshed parts and keep islands as they are: on US states that would leave 2 merges and remove nothing else.
+- **Islands.** An island that comes within the contact width of its region disappears; unlike a merge of larger parts, this has no energy test and no check for water between them. Most near islands disappear. The alternative is to merge only meshed parts and keep islands as they are: on US states that would leave 2 merges and remove nothing else.
 - **Contact width.** The zip width is used. The alternative is the release length, twice as wide: the Straits of Mackinac then merge, and more islands are absorbed. At strength 0.3 it gives 4 merged pairs and 655 islands on US states (instead of 2 and 515), 4 and 34 on Washington and Oregon (2 and 21), 4 and 52 on Michigan and Wisconsin (4 and 32), and 3 and 19 on Canada (3 and 15). `release=0.1` widens the contact in the same way (US states: 4 and 664), but also changes when borders are released.
 
 ## For vertex tracking

@@ -1407,10 +1407,10 @@ reply = "merge"
 ref = "pr:545"
 asked = 2026-12-30
 brief = '''
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On "T-92 merge": TODO (merge method, what follows, what not to touch)
+Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report)
+PR: 545, compaction can merge parts of a region, branch feat/compaction-merge-parts to main, head 9ce4390
+What it does: adds compact_coverage(..., merge_parts=True), off by default. Parts of one region that come within the contact width merge; islands that close disappear and their area goes to the rest of the region.
+What to check: figures canada, states, south-america on the report page. Two choices: islands disappear on distance alone (no energy test; US states 515 of 770), and the contact width (at the default the Straits of Mackinac stay open). Lost land rises with the option on; results with it off are unchanged.
+CI: all 7 checks pass, mergeable.
+On "T-92 merge": squash merge at the full head sha, no branch delete; remove the agent worktree; close issue 539 if the merge does not.
 '''

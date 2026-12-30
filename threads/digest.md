@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-92: Review PR 545: compaction can merge parts of a region
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#545](https://github.com/bright-fakl/carto-flow/pull/545)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: 545, compaction can merge parts of a region, branch feat/compaction-merge-parts to main, head 9ce4390 What it does: adds compact_coverage(..., merge_parts=True), off by default. Parts of one region that come within the contact width merge; islands that close disappear and their area goes to the rest of the region.
 
 ## Threads
 
