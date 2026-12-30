@@ -1410,7 +1410,7 @@ reply = "merge"
 ref = "pr:545"
 asked = 2026-12-30
 brief = '''
-On hold (2026-12-30): the four changes are in (head 87af543, CI green); waiting for a decision on whether island-to-island joining stays. Do not review yet.
+On hold (2026-12-30): quick test of merge, then remove small parts, then compact everything (with #546); the PR may change. Do not review yet.
 Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report)
 PR: 545, compaction can merge parts of a region, branch feat/compaction-merge-parts to main, head 9ce4390
 What it does: adds compact_coverage(..., merge_parts=True), off by default. Parts of one region that come within the contact width merge; islands that close disappear and their area goes to the rest of the region.
