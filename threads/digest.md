@@ -14,10 +14,10 @@ Ordered by component (priority if set, then components with unblocked work, then
 
 **release** (1 open)
 
-### T-92: Review PR 545: compaction can merge parts of a region
+### T-92: Review PR 545: compaction merges and removes small parts; default results change
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#545](https://github.com/bright-fakl/carto-flow/pull/545)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): On hold (2026-12-30): being rebuilt: independent merge_parts and min_part_area (also closes 546), map-wide floor for compaction, default results change. Do not review yet. PR: 545, compaction can merge parts of a region, branch feat/compaction-merge-parts to main, head 9ce4390
+- Brief (start; full text on the thread page): PR: 545, compaction merges and removes small parts, branch feat/compaction-merge-parts to main, head 5c485d8 What it does: (1) merge_parts, off by default: parts of one region that are close merge. (2) min_part_area, off by default: removes detached parts below your limit. Closes 539 and 546. (3) Changes default results: every...
 
 ## Threads
 
