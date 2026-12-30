@@ -18,7 +18,7 @@ In the figures, "before" is `main`, "after" is the pull request, red is the inpu
 - A second coast term, with the same weight as `coast_weight` and no new parameter. It takes points along the input outline. A point that no land covers is pulled toward the nearest coast; a covered point costs nothing.
 - Each landmass of the input is pulled only toward its own coast, and only its own land covers its points.
 - Every map with a coast changes. Less land is lost, shapes are a little less round, and corners stay sharper.
-- **A zip gives up points.** This rule is new compared with the study and is the main thing to judge (see "Zips" below).
+- **A thin arm is zipped only if that does not raise the energy.** With `coast_weight` above 0 most zips are now refused and narrow land stays as a thin strip. This is new compared with the study and is the main thing to judge (see "Zips" below).
 
 ## Test shapes
 
@@ -50,23 +50,21 @@ Corners are visibly sharper after the change (squares, the mouth of the wide bay
 
 | map, strength | lost land | coast distance | roundness | neighbors |
 |---|---|---|---|---|
-| US states, 0.3 | 0.75 → 0.27 | 0.37 → 0.24 | 0.738 → 0.711 | 0 of 107 |
-| US states, 1 | 1.48 → 0.54 | 0.74 → 0.52 | 0.794 → 0.778 | 0 |
+| US states, 0.3 | 0.75 → 0.25 | 0.37 → 0.24 | 0.738 → 0.711 | 0 of 107 |
+| US states, 1 | 1.48 → 0.51 | 0.74 → 0.52 | 0.794 → 0.775 | 0 |
 | South America, 0.3 | 0.60 → 0.37 | 0.49 → 0.37 | 0.753 → 0.740 | 0 |
 | South America, 1 | 1.26 → 0.70 | 1.56 → 0.94 | 0.850 → 0.833 | 0 |
 | South America on the sphere, 0.3 | 1.45 → 0.33 | 0.49 → 0.34 | 0.755 → 0.741 | 0 |
 | South America on the sphere, 1 | 3.27 → 0.67 | 1.42 → 0.83 | 0.854 → 0.833 | 0 |
 | Europe on the sphere, 0.3 | 0.91 → 0.29 | 0.44 → 0.30 | 0.679 → 0.646 | 0 of 17 |
-| 432 districts, 0.3 | 1.40 → 0.83 | 0.44 → 0.31 | 0.727 → 0.701 | 2 of 1128 |
-| 432 districts, 1 | 2.31 → 0.99 | 0.83 → 0.61 | 0.790 → 0.780 | 3 |
-| 781 counties, 0.3 | 1.18 → **1.12** | 0.29 → 0.21 | 0.795 → 0.783 | 2 of 1980 |
-| 781 counties, 1 | 2.72 → 1.36 | 0.59 → 0.41 | 0.844 → 0.838 | 6 |
+| 432 districts, 0.3 | 1.40 → 0.32 | 0.44 → 0.33 | 0.727 → 0.707 | 2 of 1128 |
+| 432 districts, 1 | 2.31 → 0.65 | 0.83 → 0.69 | 0.790 → 0.788 | 2 |
+| 781 counties, 0.3 | 1.18 → 0.21 | 0.29 → 0.22 | 0.795 → 0.790 | 2 of 1980 |
+| 781 counties, 1 | 2.72 → 0.40 | 0.59 → 0.41 | 0.844 → 0.838 | 6 |
 | Norway, 0.3 | 7.14 → 0.36 | 0.71 → 0.35 | 0.562 → 0.256 | |
 | Canada, 0.3 | 0.92 → 0.51 | 0.55 → 0.44 | 0.815 → 0.727 | |
 
 All results are valid, with no overlaps and no empty regions. Norway and Canada lose roundness because the result keeps their shape: before, the north of Norway is removed and the rest is a rounder body.
-
-On the districts, most of the remaining lost land after the change comes from one small separate landmass of two district parts, which loses more than half of its area both before and after. Without it, the value at strength 0.3 is about 0.44 (before: about 1.2). The cause of that area loss was not examined.
 
 ![Norway](norway.png)
 
@@ -92,35 +90,43 @@ On the districts, most of the remaining lost land after the change comes from on
 
 ## Zips
 
-Compaction zips an arm whose walls come closer than half the release length. The new term holds an arm, and where the input arm is about that narrow, the two work against each other: the arm was cut, grew back, and was cut again. On a test spike this took 14 rounds. On the 781 counties (a barrier island) it took 34 rounds instead of 16, and 156 s instead of 75 s.
+Compaction zips an arm whose walls come closer than half the release length. The new term holds an arm, so the two can work against each other. On the 781 counties the arm in question is a barrier island about as wide as the zip width. It meets a county border near its tip, so one zip removes only two boundary edges on each wall. The pull of lost land, from the input coast next to the cut and farther along the island, then draws the stub out again, and the next round cuts it again: 34 rounds instead of 16.
 
-The pull request gives up, after a zip:
+The pull request makes a zip only if the energy does not rise: the tension the zip saves must be at least what it costs in the two coast terms. No area is adjusted and no vertex is moved for the comparison, and no point of the input outline is dropped. There is no new constant. With `coast_weight=0` every collapsed arm is zipped, as before.
 
-1. the points whose nearest coast is the boundary that is cut off, and
-2. the points where the input land is narrower than the release length, within 0.5 × √(region area) of that boundary.
+The effect is that the pull mostly wins: 21 of 25 zip attempts are refused on the counties and 80 of 89 on the districts (strength 0.3). A test spike 1 % of the region width, which `main` zips, is now kept.
 
-The price is that long, very narrow input land that compaction zips is not held. On the 781 counties at strength 0.3 the gain then almost disappears (1.18 → 1.12).
-
-| rule, 781 counties at 0.3 | lost land | rounds | time |
+| 781 counties, strength 0.3 | lost land | rounds | time (s) |
 |---|---|---|---|
-| before (`main`) | 1.18 | 16 | 66 to 88 s |
-| rule 1 only | 0.92 | 34 | 137 to 156 s |
-| rules 1 and 2 (pull request) | 1.12 | 17 | 85 to 110 s |
+| before (`main`) | 1.18 | 16 | 66 to 88 |
+| give up only the points nearest to the cut | 0.92 | 34 | 137 to 156 |
+| give up those and thin input land nearby (two tuned constants) | 1.12 | 17 | 85 to 110 |
+| zip only if the energy does not rise (pull request) | 0.21 | 17 | 65 to 78 |
+| no zips while the coast is pulled (not implemented) | 0.20 | 11 | 43 |
 
-The alternative is rule 1 alone: more narrow land is kept on such maps, at about twice the run time. Both constants of rule 2 were chosen from a few runs on this map and the US states.
+The last row is a simpler rule that was measured for comparison: skip zips whenever `coast_weight` is above 0.
+
+| map, strength | pull request: lost land, rounds, time (s) | no zips: lost land, rounds, time (s) |
+|---|---|---|
+| 432 districts, 0.3 | 0.32, 17, 65 | 0.31, 10, 43 |
+| 432 districts, 1 | 0.65, 20, 102 | 0.59, 15, 71 |
+| 781 counties, 0.3 | 0.21, 17, 65 | 0.20, 11, 43 |
+| 781 counties, 1 | 0.40, 20, 149 | 0.41, 13, 104 |
+
+It is faster than both `main` and the pull request, with about the same lost land. The difference in behavior is that the pull request still zips an arm that costs less in the coast terms than it saves in tension. All results with either rule are valid and no warnings were raised.
 
 ## Other parameters
 
-US states. Neighbor pairs that differ: 0, except 2 with `release=0.15` and 1 with target areas.
+US states. Neighbor pairs that differ: 0, except 3 with target areas.
 
 | setting | lost land | coast distance | roundness | time (s) |
 |---|---|---|---|---|
-| `adhesion=-1` | 0.72 → 0.28 | 0.40 → 0.27 | 0.756 → 0.732 | 5.3 → 5.5 |
-| `adhesion=1` | 0.73 → 0.27 | 0.36 → 0.22 | 0.691 → 0.652 | 4.4 → 4.1 |
-| `release=0.15` | 0.77 → 0.45 | 0.37 → 0.25 | 0.738 → 0.719 | 5.5 → 6.5 |
-| strength 1, `coast_floor=1` | 1.44 → 0.52 | 0.71 → 0.51 | 0.785 → 0.773 | 8.1 → 6.2 |
-| target areas 0.8 to 1.25 times | 1.45 → 0.51 | 0.71 → 0.54 | 0.744 → 0.721 | 14.5 → 21.4 |
-| strength 1, `allow_split` | 1.48 → 0.54 | 0.74 → 0.52 | 0.794 → 0.778 | 6.1 → 6.7 |
+| `adhesion=-1` | 0.72 → 0.25 | 0.40 → 0.27 | 0.756 → 0.731 | 5.3 → 6.1 |
+| `adhesion=1` | 0.73 → 0.24 | 0.36 → 0.22 | 0.691 → 0.656 | 4.4 → 4.5 |
+| `release=0.15` | 0.77 → 0.25 | 0.37 → 0.25 | 0.738 → 0.715 | 5.5 → 7.9 |
+| strength 1, `coast_floor=1` | 1.44 → 0.51 | 0.71 → 0.51 | 0.785 → 0.773 | 8.1 → 6.4 |
+| target areas 0.8 to 1.25 times | 1.45 → 0.47 | 0.71 → 0.52 | 0.744 → 0.725 | 14.5 → 24.8 |
+| strength 1, `allow_split` | 1.48 → 0.51 | 0.74 → 0.52 | 0.794 → 0.775 | 6.1 → 6.6 |
 
 ![Options](options.png)
 
@@ -128,16 +134,16 @@ US states. Neighbor pairs that differ: 0, except 2 with `release=0.15` and 1 wit
 
 One run each, two threads. Single runs vary by about 20 %.
 
-| map, strength | time (s) | peak memory (MB) |
-|---|---|---|
-| US states, 0.3 and 1 | 4.8 → 5.1 and 6.2 → 6.9 | about 400, unchanged |
-| 432 districts, 0.3 | 55 to 70 → 49 to 63 | 473 → 478 |
-| 432 districts, 1 | 82 to 85 → 84 to 91 | 475 → 474 |
-| 781 counties, 0.3 | 66 to 88 → 85 to 110 | 541 → 544 |
-| 781 counties, 1 | 131 → 126 | about 550, unchanged |
+| map, strength | time (s) | rounds | peak memory (MB) |
+|---|---|---|---|
+| US states, 0.3 and 1 | 4.8 → 5.4 and 6.2 → 6.7 | unchanged | about 400, unchanged |
+| 432 districts, 0.3 | 55 to 70 → 65 to 75 | 15 → 17 | 473 → 476 |
+| 432 districts, 1 | 82 to 85 → 102 to 113 | 17 → 20 | 475 → 473 |
+| 781 counties, 0.3 | 66 to 88 → 65 to 78 | 16 → 17 | 541 → 542 |
+| 781 counties, 1 | 122 to 131 → 149 | 16 → 20 | about 550, unchanged |
 
 - **Memory.** With the allocator set to return freed memory to the system, peak memory is the same before and after. With default settings it varies by 100 MB and more between runs of the same code. This explains the rise on the districts that the study reported.
-- **Run time.** The covered test counts a stretch of coast that lies wholly to one side of a point by its two ends, which keeps the cost of the new term low. The 781 counties at strength 0.3 and the target areas are 25 to 50 % slower.
+- **Run time.** The districts and the counties at strength 1 take up to 35 % longer, with more rounds, and the zip test itself takes a few seconds. Target areas take 70 % longer on the US states (15 → 21 rounds).
 
 ## Not covered
 
