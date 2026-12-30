@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-91: Review PR 543: compaction keeps arms and peninsulas
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#543](https://github.com/bright-fakl/carto-flow/pull/543)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: #543, head 5cc0fe8a, against main What it does: input coast that no land covers any more is pulled back toward the coast of its own landmass.
 
 ## Threads
 

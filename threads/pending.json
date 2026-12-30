@@ -119,7 +119,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-91 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev\nPR: #543, head 5cc0fe8a, against main\nWhat it does: input coast that no land covers any more is pulled back toward the coast of its own landmass.\nWhat to check: report compaction-lost-land (arms, own-coast, Norway, US states at strength 1, counties). Every map with a coast changes, gets less round and keeps sharper corners; three test thresholds were lowered. Decision: the second added rule (narrow land near a zip is no longer held) has two tuned constants and removes most of the gain on the 781 counties; without it that run takes twice as long.\nCI: all 7 jobs passed.\nOn \"merge\": squash merge at the checked head, update master plan, remove the worktree."
   }
  ],
  "approved": [],
