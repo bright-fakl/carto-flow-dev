@@ -1375,18 +1375,13 @@ pr = 543
 parent = "issue:542"
 note = "compaction: lost-land coast pull, own landmass only"
 
-[[pending]]
+[[approvals]]
 id = "T-91"
-task = "Review PR 543: compaction keeps arms and peninsulas"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:543"
-asked = 2026-12-30
-brief = '''
-Repositories: code bright-fakl/carto-flow, reports bright-fakl/carto-flow-dev
-PR: #543, head 6fdb39aa, against main
-What it does: input coast that no land covers any more is pulled back toward the coast of its own landmass. A collapsed arm is now zipped only if that does not raise the energy (no tuned constants).
-What to check: report compaction-lost-land (arms, own-coast, Norway, counties, section Zips). Every map with a coast changes. Most zips are now refused, so narrow land stays as a thin strip. Some runs are slower (strength 1, target areas). Open choice before merging: skip zips altogether while coast_weight > 0 (faster, about the same lost land, not implemented).
-CI: all 7 jobs passed.
-On "merge": accepts the zip rule as it is; squash merge at the checked head, update master plan, remove the worktree.
-'''
+approved = "2026-12-30T03:28:34Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 543: compaction keeps arms and peninsulas"
+action = "Review PR 543: compaction keeps arms and peninsulas"
+comment = "approved in chat"
+pr = "pr:543"
+state = "approved"
