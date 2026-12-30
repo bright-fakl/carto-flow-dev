@@ -131,12 +131,12 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 <h1>Code audit before 3.0.0</h1>
 <div><span class="badge b-open">Open</span> <span class="tag" title="Release">release</span><span class="tag" title="Geo utilities">geo-utils</span><span class="tag rel">audit</span><span class="tag rel">3.0.0</span></div>
 <p class="lead">Best practices across the packages; findings with proposed refactors, verified by bit-identical results.</p>
-<p class="small mut">5 of 5 steps open. Last hand-written update 2026-12-14.</p>
-<div class="warn bad">Some GitHub data could not be loaded; titles and states may be missing.</div>
-<h2>Picking this up cold</h2><div class="card"><dl class="cold"><dt>Current state</dt><dd><ul class="cold"><li><a href="https://github.com/bright-fakl/carto-flow/issues/389">#389</a> <span class="badge b-open">?</span> (not loaded from GitHub)</li></ul></dd><dt>Done</dt><dd><ul class="cold"><li>Scope set, including isotile, memory use and errors for far-out-of-range inputs; not started.</li></ul></dd><dt>Next</dt><dd><ul class="cold"><li>Start once the open feature PRs have merged.</li></ul></dd><dt>Reproduce</dt><dd><ul class="cold"><li>Read issue 389 and the tasks above.</li></ul></dd><dt>Open risks</dt><dd><ul class="cold"><li>Refactors need bit-identical results; flow morphing has run-to-run noise of about 1e-16.</li></ul></dd><dt>Binding decisions</dt><dd><span class="mut">none recorded</span></dd><dt>Reports</dt><dd><span class="mut">none</span></dd><dt>Open items</dt><dd><span class="mut">none</span></dd></dl><p class="small mut">Working rules: <a href="https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md">WORKING-RULES.md</a>. Everything above is in repositories; if a step needs something not listed, it is not recorded.</p></div>
+<p class="small mut">open issue <a href="https://github.com/bright-fakl/carto-flow/issues/389">#389</a>; 5 of 5 steps open. Last hand-written update 2026-12-14.</p>
+<div class="warn">Newer than this page: #389 on 2026-12-27, after the last update on 2026-12-14. Check the decisions and questions below.</div>
+<h2>Picking this up cold</h2><div class="card"><dl class="cold"><dt>Current state</dt><dd><ul class="cold"><li><a href="https://github.com/bright-fakl/carto-flow/issues/389">#389</a> <span class="badge b-waiting">open</span> Code audit before 3.0.0</li></ul></dd><dt>Done</dt><dd><ul class="cold"><li>Scope set, including isotile, memory use and errors for far-out-of-range inputs; not started.</li></ul></dd><dt>Next</dt><dd><ul class="cold"><li>Start once the open feature PRs have merged.</li></ul></dd><dt>Reproduce</dt><dd><ul class="cold"><li>Read issue 389 and the tasks above.</li></ul></dd><dt>Open risks</dt><dd><ul class="cold"><li>Refactors need bit-identical results; flow morphing has run-to-run noise of about 1e-16.</li></ul></dd><dt>Binding decisions</dt><dd><span class="mut">none recorded</span></dd><dt>Reports</dt><dd><span class="mut">none</span></dd><dt>Open items</dt><dd><span class="mut">none</span></dd></dl><p class="small mut">Working rules: <a href="https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md">WORKING-RULES.md</a>. Everything above is in repositories; if a step needs something not listed, it is not recorded.</p></div>
 
 <h2>Issues, pull requests and reports</h2>
-<div class="card"><ul class="tree"><li><span class="badge b-open">?</span> <a href="https://github.com/bright-fakl/carto-flow/issues/389">#389</a> (not loaded from GitHub) </li></ul></div>
+<div class="card"><ul class="tree"><li><span class="badge b-waiting">open</span> <a href="https://github.com/bright-fakl/carto-flow/issues/389">#389</a> Code audit before 3.0.0 </li></ul></div>
 <h2>Steps <span class="n">as listed (date not recorded); not checked against GitHub</span></h2><div class="card"><ul class="tree">
 <li><span class="badge b-open">open</span> Includes isotile: design and public interface, memory use and compact data layouts.</li>
 <li><span class="badge b-open">open</span> Modularity, overengineering (options and hooks with one user, layers that only forward), duplication between layouts, planar and sphere paths, layering, public versus internal API, naming, dead code, function size, error handling.</li>
@@ -144,8 +144,10 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 <li><span class="badge b-open">open</span> Error messages for inputs far outside what a method is meant for: no bare internal errors. Example to confirm: compaction of the world by population on the sphere raises a RuntimeError (Factor is exactly singular).</li>
 <li><span class="badge b-open">open</span> Runs before the test and documentation audits, since refactors change both; needs all feature work.</li>
 </ul></div>
-<h2>Timeline <span class="n">0 events</span></h2>
+<h2>Timeline <span class="n">1 events</span></h2>
 <details><summary>Show the timeline</summary>
+<div class="day">2026-12-22</div>
+<div class="ev" data-f data-comps=" release geo-utils " data-kind="issue"><span class="k"><a href="https://github.com/bright-fakl/carto-flow/issues/389">issue</a></span><span class="tm">11:50</span><span>Issue #389 opened: Code audit before 3.0.0 </span></div>
 </details>
 </main>
 <script>
