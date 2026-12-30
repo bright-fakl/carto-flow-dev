@@ -1,0 +1,241 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Compaction: keeping arms and peninsulas&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Compaction: keeping arms and peninsulas&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../compaction-coast-pull/index.html">&quot;Compaction: the coast pull along the whole coast&quot;</a> <span class="meta">(pr)</span><br><a href="../compaction-design-review/index.html">&quot;Compaction: design review&quot;</a> <span class="meta">(exploration)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/542">https://github.com/bright-fakl/carto-flow/issues/542</a></dd>
+<dt>Created</dt><dd>2026-12-29</dd>
+</dl>
+<p class="desc">Should compaction also measure the coast from the input to the result? Measuring only the input coast that is no longer covered by land keeps arms and peninsulas and does not reopen bays. Prototype, figures and numbers.</p>
+<p>Study only; the library is unchanged. In all figures the red line is the input outline, the input is shown beside the results and a blue frame marks a zoom. &quot;main&quot; is the library with PR <a href="https://github.com/bright-fakl/carto-flow/pull/541">541</a>.</p>
+<h2>Short answer</h2>
+<ul><li><strong>Yes, add a second coast term, but count only lost land:</strong> the parts of the input coast that the result no longer covers with land.</li><li>It keeps arms and peninsulas. On the test shape with an arm of width 20 the arm loses 12 % of its length instead of 74 %.</li><li>A bay that compaction fills costs nothing under this term, because the old bay coast lies inside land. Bays and fjords behave as they do now.</li><li>Roundness drops a little (0.01 to 0.03 on the multi-region maps).</li><li>A higher <code>coast_weight</code> is not as good on real maps: it loses more land and usually makes shapes less round. On single arms of the test shape, <code>coast_weight</code> 300 can keep more.</li><li>No new parameter is needed: the second term uses <code>coast_weight</code> too.</li></ul>
+<h2>The problem</h2>
+<p>The coast pull asks, for every point of the <strong>result</strong> coast, how far it is from the input coast. When a thin arm is pulled in, the new coast runs across the base of the arm, close to the arm&#x27;s side walls. So the measure hardly notices that the rest of the arm is gone.</p>
+<h2>What was compared</h2>
+<table>
+<tr><th>name</th><th>what it adds to the pull of today</th></tr>
+<tr><td>main</td><td>nothing</td></tr>
+<tr><td>both directions</td><td>every point of the input coast is pulled toward the nearest result coast</td></tr>
+<tr><td>both, inlets filled</td><td>the same, but inlets narrower than a few point spacings are first filled in the input</td></tr>
+<tr><td><strong>lost land only</strong></td><td>only points of the input coast that lie <strong>outside</strong> the result land are pulled to the nearest result coast</td></tr>
+<tr><td>higher <code>coast_weight</code></td><td>nothing new; 100 or 300 instead of 30</td></tr>
+<tr><td>narrow land weighted</td><td>nothing new; today&#x27;s pull is made up to 16 times stronger where the input land is narrow</td></tr>
+</table>
+<p>&quot;Extra weight 1x&quot; means the second term has the same weight as <code>coast_weight</code>.</p>
+<h2>Test shapes</h2>
+<p>A round body of diameter 200 with a straight arm of length 100, default strength. Share of the arm length that is lost:</p>
+<table>
+<tr><th>arm width</th><th>main</th><th>lost land only</th><th>both directions</th><th><code>coast_weight</code> 100</th><th><code>coast_weight</code> 300</th><th>narrow land weighted</th></tr>
+<tr><td>10</td><td>82 %</td><td>15 %</td><td>15 %</td><td>74 %</td><td>47 %</td><td>67 %</td></tr>
+<tr><td>20</td><td>74 %</td><td>12 %</td><td>12 %</td><td>61 %</td><td>2 %</td><td>10 %</td></tr>
+<tr><td>40</td><td>55 %</td><td>3 %</td><td>3 %</td><td>2 %</td><td>0 %</td><td>12 %</td></tr>
+<tr><td>80</td><td>1 %</td><td>0 %</td><td>0 %</td><td>0 %</td><td>0 %</td><td>1 %</td></tr>
+</table>
+<div class="figure">
+<img src="arms.png" alt="Arms of four widths">
+<p class="caption">Arms of four widths</p>
+</div>
+<h2>Bays and fjords</h2>
+<p>&quot;Both directions&quot; cannot tell a filled bay from a lost tip: in both cases part of the input coast is far from the result coast. It therefore pulls bays open again.</p>
+<div class="figure">
+<img src="bay.png" alt="A shape with a narrow fjord and a wide bay">
+<p class="caption">A shape with a narrow fjord and a wide bay</p>
+</div>
+<p>&quot;Lost land only&quot; tells them apart without any setting:</p>
+<table>
+<tr><th>what happened</th><th>where the old coast is now</th><th>cost</th></tr>
+<tr><td>a bay was filled</td><td>inside land</td><td>none</td></tr>
+<tr><td>an arm or tip was cut back</td><td>in open water</td><td>grows with the distance</td></tr>
+</table>
+<p>The same is true on Canada: &quot;lost land only&quot; fills Hudson Bay, as main does. &quot;Both directions&quot; keeps it open.</p>
+<div class="figure">
+<img src="canada.png" alt="Canada and Hudson Bay">
+<p class="caption">Canada and Hudson Bay</p>
+</div>
+<p>Filling narrow inlets in the input first (at 2 spacings) stopped the fjord from being pulled open. It does not help with wide bays such as Hudson Bay by construction, and it adds a length setting. It is not needed.</p>
+<h2>Maps</h2>
+<p><strong>Lost land</strong> is the root-mean-square distance from the input coast to the result coast, counting zero where the input coast is still covered by land. <strong>Coast distance</strong> is the measure of the earlier pages (result coast to input coast). Both are in point spacings; lower is better. <strong>Roundness</strong> is 1 for a circle, taken for the largest part of each region and averaged; higher is rounder.</p>
+<table>
+<tr><th>map, strength</th><th>lost land: main</th><th>lost land only</th><th><code>coast_weight</code> 100</th><th>roundness: main</th><th>lost land only</th><th><code>coast_weight</code> 100</th></tr>
+<tr><td>US states, 0.3</td><td>0.75</td><td><strong>0.25</strong></td><td>0.41</td><td>0.738</td><td>0.709</td><td>0.698</td></tr>
+<tr><td>US states, 1</td><td>1.47</td><td><strong>0.51</strong></td><td>0.94</td><td>0.794</td><td>0.778</td><td>0.774</td></tr>
+<tr><td>South America, 0.3</td><td>0.58</td><td><strong>0.36</strong></td><td>0.38</td><td>0.753</td><td>0.742</td><td>0.696</td></tr>
+<tr><td>South America, 1</td><td>1.22</td><td><strong>0.69</strong></td><td>0.75</td><td>0.850</td><td>0.834</td><td>0.759</td></tr>
+<tr><td>South America on the sphere, 0.3</td><td>1.45</td><td><strong>0.33</strong></td><td>0.87</td><td>0.755</td><td>0.741</td><td>0.724</td></tr>
+<tr><td>South America on the sphere, 1</td><td>3.27</td><td><strong>0.67</strong></td><td>2.40</td><td>0.854</td><td>0.833</td><td>0.822</td></tr>
+<tr><td>432 congressional districts, 0.3</td><td>1.21</td><td><strong>0.32</strong></td><td>not run</td><td>0.727</td><td>0.697</td><td>not run</td></tr>
+<tr><td>432 congressional districts, 1</td><td>2.24</td><td><strong>0.58</strong></td><td>not run</td><td>0.790</td><td>0.772</td><td>not run</td></tr>
+<tr><td>Norway, 0.3</td><td>7.14</td><td><strong>0.36</strong></td><td>1.54</td><td>0.562</td><td>0.256</td><td>0.300</td></tr>
+<tr><td>Canada, 0.3</td><td>0.82</td><td><strong>0.48</strong></td><td>0.73</td><td>0.815</td><td>0.742</td><td>0.617</td></tr>
+</table>
+<p>On every map where both were run, &quot;lost land only&quot; loses less land than <code>coast_weight</code> 100, and on all of those except Norway it is also rounder.</p>
+<p>The low roundness on Norway is expected: main removes the northern part of the country and turns the rest into a rounder body. The input itself has a roundness of 0.01.</p>
+<p>Coast distance also improves (US states 0.37 to 0.24, South America 0.48 to 0.38, Norway 0.70 to 0.35). &quot;Both directions&quot; loses about as little land as &quot;lost land only&quot;, but rounds less (US states 0.688 against 0.709).</p>
+<div class="figure">
+<img src="norway.png" alt="Norway">
+<p class="caption">Norway</p>
+</div>
+<div class="figure">
+<img src="us-s03.png" alt="US states, default strength">
+<p class="caption">US states, default strength</p>
+</div>
+<div class="figure">
+<img src="us-s03-zoom.png" alt="US states, default strength, zooms">
+<p class="caption">US states, default strength, zooms</p>
+</div>
+<div class="figure">
+<img src="us-s1.png" alt="US states, strength 1">
+<p class="caption">US states, strength 1</p>
+</div>
+<div class="figure">
+<img src="us-s1-zoom.png" alt="US states, strength 1, zooms">
+<p class="caption">US states, strength 1, zooms</p>
+</div>
+<div class="figure">
+<img src="sa-s03.png" alt="South America, default strength">
+<p class="caption">South America, default strength</p>
+</div>
+<div class="figure">
+<img src="sa-s1.png" alt="South America, strength 1">
+<p class="caption">South America, strength 1</p>
+</div>
+<div class="figure">
+<img src="sphere.png" alt="South America on the sphere">
+<p class="caption">South America on the sphere</p>
+</div>
+<h2>How much the results change</h2>
+<p>&quot;Lost land only&quot; compared with main:</p>
+<table>
+<tr><th>map, strength</th><th>area that differs, median region</th><th>neighbor pairs changed</th></tr>
+<tr><td>US states, 0.3 and 1</td><td>5 % and 9 %</td><td>0 of 107</td></tr>
+<tr><td>South America, 0.3 and 1</td><td>3 % and 7 %</td><td>0</td></tr>
+<tr><td>432 districts, 0.3 and 1</td><td>7 % and 14 %</td><td>2 and 15 of about 1,130</td></tr>
+</table>
+<p>All results in the tables are valid, with no overlaps and no empty regions.</p>
+<h2>Weight of the second term, and coast_weight</h2>
+<p>US states. The last row lowers <code>coast_weight</code> and the second term together.</p>
+<table>
+<tr><th>setting</th><th>lost land, strength 0.3</th><th>roundness</th><th>lost land, strength 1</th><th>roundness</th></tr>
+<tr><td>main</td><td>0.75</td><td>0.738</td><td>1.47</td><td>0.794</td></tr>
+<tr><td>extra weight 0.3x</td><td>0.37</td><td>0.717</td><td>0.88</td><td>0.785</td></tr>
+<tr><td>extra weight 1x</td><td>0.25</td><td>0.709</td><td>0.51</td><td>0.778</td></tr>
+<tr><td>extra weight 3x</td><td>0.15</td><td>0.669</td><td>0.34</td><td>0.765</td></tr>
+<tr><td><code>coast_weight</code> 300, no second term</td><td>0.18</td><td>0.629</td><td>0.52</td><td>0.741</td></tr>
+<tr><td><code>coast_weight</code> 10, extra weight 1x</td><td>0.45</td><td>0.740</td><td>0.95</td><td>0.792</td></tr>
+</table>
+<div class="figure">
+<img src="weights.png" alt="Weights at strength 1">
+<p class="caption">Weights at strength 1</p>
+</div>
+<p>The last row matches the roundness of main and still loses about 40 % less land. Arms are kept less well there: 23 % of the width-20 arm is lost (12 % at <code>coast_weight</code> 30).</p>
+<h2>Run time and memory</h2>
+<p>One run each, two threads. The second term is compiled in the prototype, but not optimized.</p>
+<table>
+<tr><th>map, strength</th><th>time, main</th><th>time, lost land only</th><th>peak memory, main to lost land only</th></tr>
+<tr><td>US states, 0.3</td><td>5.4 s</td><td>5.5 s</td><td>400 to 432 MB</td></tr>
+<tr><td>US states, 1</td><td>6.7 s</td><td>7.3 s</td><td>402 to 422 MB</td></tr>
+<tr><td>South America, 1</td><td>2.8 s</td><td>3.6 s</td><td>355 to 380 MB</td></tr>
+<tr><td>Norway, 0.3</td><td>2.6 s</td><td>1.8 s</td><td>391 to 413 MB</td></tr>
+<tr><td>432 districts, 0.3</td><td>60 s</td><td>51 s</td><td>527 to 694 MB</td></tr>
+<tr><td>432 districts, 1</td><td>80 s</td><td>73 s</td><td>620 to 594 MB</td></tr>
+</table>
+<p>The extra search costs little, because only the points outside the land need a nearest-coast search and arms no longer have to be pulled in. The memory difference on the districts at 0.3 was not examined.</p>
+<p>Longer runs (tighter stop tests) do not undo the gain: lost land stays the same on US states at strength 1 (0.51), South America (0.37, 0.69) and Norway (0.36). The input points are fixed, so the descent cannot slide them out of the way.</p>
+<h2>A weight that depends on local land width</h2>
+<p>This is not a simpler way to the same result. It works for some arm widths (20) and not for others (10). On the maps it either loses more land than the second term or rounds much less (South America: 0.34 lost, roundness 0.620 against 0.742), and it needs a width setting and a measurement of the width. It was also 2 to 3 times slower in this unoptimized form.</p>
+<h2>Sphere</h2>
+<p>Each landmass is projected and run by the same engine, so the term applies unchanged. The gain on South America is larger than in the flat projection. Only South America was run; a world map with obstacles between several landmasses was not.</p>
+<h2>Later work</h2>
+<ul><li><strong>Merging parts of one region</strong> (issue <a href="https://github.com/bright-fakl/carto-flow/issues/539">539</a>): the old coasts along a strait end up inside land after a merge and cost nothing. &quot;Lost land only&quot; should not resist merging, while &quot;both directions&quot; would pull the strait open. Not tested.</li><li><strong>Following vertices</strong> (issue <a href="https://github.com/bright-fakl/carto-flow/issues/540">540</a>): the term does not pair input and result vertices, so it does not interfere. Arms that are kept should be easier to follow than arms that are gone.</li></ul>
+<h2>Recommendation</h2>
+<ol><li>Add the <strong>lost land</strong> term to the coast pull, with the same weight as <code>coast_weight</code>, and no new parameter. It belongs to <code>coast_weight</code>: with 0 both terms are off.</li><li>Keep the default <code>coast_weight</code> of 30. If the small loss of roundness is not wanted, 10 is the alternative, at the price of the last table&#x27;s last row.</li><li>Do not add &quot;both directions&quot;, inlet filling or a width-dependent weight.</li></ol>
+<p>Before merging, judge the figures: every map with a coast changes.</p>
+<p>One choice is a matter of taste, not of measurement: whether large bays such as Hudson Bay should stay open. &quot;Lost land only&quot; leaves that as it is today. Keeping them open needs &quot;both directions&quot; or a separate setting.</p>
+<h2>Limits of this study</h2>
+<ul><li>The pull goes to the nearest result coast, which can belong to another part or landmass.</li><li>Land covered by a different region counts as covered. The term keeps land in place, not each region in place.</li><li>Not tested: <code>adhesion</code>, <code>release</code>, <code>coast_floor</code>, <code>allow_split</code>, <code>target_areas</code>, counties, Europe, thousands of regions.</li><li>Very small islands are moved as rigid shapes and are not part of either coast term.</li><li>Run times are single runs and can be off by about 20 %.</li></ul>
+<h2>Prototype</h2>
+<p><a href="proto.py">proto.py</a> holds all variants. It patches the library in the running process: <code>proto.install(mode=&quot;cover&quot;, back=1.0)</code> gives &quot;lost land only&quot;, <code>mode=&quot;both&quot;</code> both directions, <code>closing=1</code> the filled inlets and <code>width=8</code> the width weight. In the library this would be one compiled function next to <code>coast_energy</code> and a list of input coast points stored with the outline.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
