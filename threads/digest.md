@@ -12,11 +12,12 @@ Working rules: https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/W
 
 The reviewer answered these; the action is not done yet. Act on the recorded text below (not on the current thread text), verify it, then record `python3 scripts/answer.py --acted ID "what was done"`. Claim first with `--start ID "who"`; on a failure record `--note ID "why"`. Stale after 4 hours. Never mark done without the fact.
 
-### T-91 (approved, merge under 1 h ago): Review PR 543: compaction keeps arms and peninsulas
+### T-91 (in-progress, merge under 1 h ago): Review PR 543: compaction keeps arms and peninsulas
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#543](https://github.com/bright-fakl/carto-flow/pull/543)
 - Action to take (recorded when approved): Review PR 543: compaction keeps arms and peninsulas
 - Missing: PR 543 not merged
 - Reviewer comment: approved in chat
+- In progress by: coordinator
 
 ## Waiting for you (0)
 
