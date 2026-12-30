@@ -188,3 +188,17 @@ One choice is a matter of taste, not of measurement: whether large bays such as 
 ## Prototype
 
 [proto.py](proto.py) holds all variants. It patches the library in the running process: `proto.install(mode="cover", back=1.0)` gives "lost land only", `mode="both"` both directions, `closing=1` the filled inlets and `width=8` the width weight. In the library this would be one compiled function next to `coast_energy` and a list of input coast points stored with the outline.
+
+## Pulling only toward a landmass's own coast
+
+With the pull going to the nearest result coast of any landmass, a neighbor can take over lost land: it bulges toward the lost points and the arm recovers less. Pulling each input coast point only toward the coast of the landmass it came from, and counting it as covered only by that landmass, removes this. An implementation needs this rule.
+
+| test shape (arm 20 wide), default settings | main | any coast | own coast |
+|---|---|---|---|
+| arm alone | 52% | 5% | 5% |
+| separate land beside the arm | 45% | 26% | 5% |
+| separate land beyond the tip | 45% | 13% | 4% |
+
+Values are the share of the arm length lost. Tested on these shapes only, not on real maps.
+
+![Pull toward any coast against own coast only](own-coast.png)
