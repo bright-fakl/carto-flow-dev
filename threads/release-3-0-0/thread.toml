@@ -1410,7 +1410,7 @@ reply = "merge"
 ref = "pr:545"
 asked = 2026-12-30
 brief = '''
-On hold (2026-12-30): quick test of merge, remove small, compact everything is done; waiting for the design decision. Do not review yet.
+On hold (2026-12-30): being rebuilt: independent merge_parts and min_part_area (also closes 546), map-wide floor for compaction, default results change. Do not review yet.
 Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report)
 PR: 545, compaction can merge parts of a region, branch feat/compaction-merge-parts to main, head 9ce4390
 What it does: adds compact_coverage(..., merge_parts=True), off by default. Parts of one region that come within the contact width merge; islands that close disappear and their area goes to the rest of the region.
