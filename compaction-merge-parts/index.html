@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PR #545: &quot;Compaction: merging parts of a region that touch&quot;</title>
+<title>PR #545: &quot;Compaction: merging parts, removing small ones, meshing above a floor&quot;</title>
 <style>
 
   :root { color-scheme: light dark; }
@@ -74,7 +74,7 @@
 </head>
 <body>
 <a class="back" href="../index.html">&larr; back to index</a>
-<h1>PR #545: &quot;Compaction: merging parts of a region that touch&quot;</h1>
+<h1>PR #545: &quot;Compaction: merging parts, removing small ones, meshing above a floor&quot;</h1>
 <dl class="meta-list">
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
@@ -86,134 +86,92 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2026-12-30</dd>
 </dl>
-<p class="desc">compact_coverage can merge the parts of one region that touch, at a relative or absolute contact distance; figures, large distances, what merges on real maps and the cost.</p>
-<p>In the figures, &quot;main&quot; is without merging, &quot;d74110a&quot; is the earlier head of the pull request and &quot;after&quot; is the current one; red is the input outline and a blue frame marks a zoom. With the option off the results are identical to <code>main</code>.</p>
-<h2>The option</h2>
+<p class="desc">compact_coverage meshes every detached part above a map-wide floor (breaking), merges parts of a region that touch and removes small detached parts; before and after figures and measurements.</p>
+<p>In the figures, red is the input outline. &quot;main&quot; is the released behavior, &quot;new, all options off&quot; the pull request without any option.</p>
+<h2>What changes</h2>
 <table>
-<tr><th><code>merge_parts</code></th><th>contact distance</th></tr>
-<tr><td><code>False</code> (default)</td><td>no merging</td></tr>
-<tr><td><code>True</code></td><td><code>0.025 * sqrt(target area)</code></td></tr>
-<tr><td>a number <code>c</code>, <code>0 &lt; c &lt; 1</code></td><td><code>c * sqrt(target area)</code>, relative like <code>release</code></td></tr>
-<tr><td><code>&quot;10 km&quot;</code>, <code>&quot;500 m&quot;</code></td><td>the same distance for every region</td></tr>
+<tr><th></th><th>rule</th></tr>
+<tr><td><strong>Floor</strong> (no option, breaking, 3.0.0)</td><td>A detached part is meshed from <code>(release / 2)^2 * mean region area</code> on, one value for the whole map (0.0625 % of the mean area at the default). Before: from 1 % of its region. Smaller parts keep their shape.</td></tr>
+<tr><td><code>merge_parts</code></td><td><code>True</code>, a number below 1, or <code>&quot;10 km&quot;</code>. Parts above the floor merge on the mesh; parts below it are absorbed by their land or bridged to each other.</td></tr>
+<tr><td><code>min_part_area</code></td><td><code>None</code>, a number below 1 (fraction of the region), or <code>&quot;100 km2&quot;</code>. Removes detached parts below it after merging and joining, once; never a region&#x27;s largest part. No floor applies to it.</td></tr>
 </table>
-<p>Other values raise an error; a number of 1 or more suggests the text form. A distance needs coordinates with a unit of length (a projected coordinate system, converted if it is not in meters, or the sphere).</p>
-<h2>The rule</h2>
-<p>Two parts of one region touch where their coasts are closer than the contact distance, with only water between them. With <code>merge_parts</code> on, the start runs in this order:</p>
-<ol><li><strong>Large (meshed) parts that touch merge</strong>, from the nearest contact on, repeated until nothing more merges.</li><li><strong>Small islands</strong> (below 1 % of their region, not meshed) <strong>within the distance of a large part are absorbed</strong>, if the shortest line between them crosses no other region or obstacle. They disappear and the large parts take their area. An absorbed island does not lead to farther ones.</li><li><strong>The remaining small islands of a region that are within the distance join</strong>, from the nearest pair on, chains allowed. The facing stretches of the two coasts are removed and the ends connected, as for large parts, plus a band along the shortest line so that no bridge is narrower than a collapsed arm. A bridge never crosses other land.</li></ol>
-<p>The joined shapes are formed on the input outlines before the mesh is built, so a group of 1 % or more is already a part when step 1 runs.</p>
-<ul><li><strong>Minimum width of every bridge:</strong> <code>release / 2 * sqrt(target area)</code>, the width below which a thin arm counts as collapsed. A merge of large parts that would leave a narrower neck is not made.</li><li><strong>During the run</strong>, large parts merge and islands are absorbed as they come close, under the same water condition. A merge of large parts also needs that the boundary energy does not rise.</li><li><strong>Area.</strong> Every region keeps its area. A joined group that stays below 1 % keeps the added water as its own area, which is taken from the large parts of the region.</li></ul>
-<h2>Chains</h2>
+<p>A warning says when the meshed parts besides one per region outnumber the regions.</p>
+<p>A region with a target value of zero now loses its detached parts below the floor only; before, all below 1 % of the region.</p>
+<h2>US maps</h2>
 <div class="figure">
-<img src="chains-shapes.png" alt="Synthetic chains">
-<p class="caption">Synthetic chains</p>
+<img src="maps-us.png" alt="US maps">
+<p class="caption">US maps</p>
 </div>
+<h2>Canada, South America, Europe, world</h2>
 <div class="figure">
-<img src="chains-keys.png" alt="Florida Keys, US states">
-<p class="caption">Florida Keys, US states</p>
+<img src="maps-world.png" alt="World maps">
+<p class="caption">World maps</p>
 </div>
-<ul><li><strong>The hairlines are gone.</strong> Every bridge has at least the collapsed width.</li><li><strong>Specks look inflated.</strong> The width is relative to the region, about 10 km on a US state: two specks close together become a blob of that width.</li><li><strong>No bridge was cut by compaction:</strong> on all maps below, no zip touched a bridge. A meshed chain is rounded and pulled in at its ends by tension.</li><li>A speck next to a large island is now absorbed by it; next to a small island it joins with a narrow neck instead of a triangle.</li></ul>
-<h2>Maps, before and after</h2>
-<div class="figure">
-<img src="before-after-states.png" alt="US states">
-<p class="caption">US states</p>
-</div>
-<div class="figure">
-<img src="before-after-canada.png" alt="Canada">
-<p class="caption">Canada</p>
-</div>
-<div class="figure">
-<img src="before-after-florida.png" alt="Florida counties">
-<p class="caption">Florida counties</p>
-</div>
+<h2>Measurements (strength 0.3)</h2>
+<p>Lost land is the root-mean-square distance from the input coast to the coast of the result, zero where land still covers it, in point spacings; a removed part counts as lost.</p>
 <table>
-<tr><th>map, strength 0.3</th><th>contact</th><th>parts: main, d74110a, after</th><th>lost land: main, d74110a, after</th><th>merged pairs</th><th>islands absorbed</th><th>time (s): main, d74110a, after</th><th>peak memory (MB)</th></tr>
-<tr><td>US states</td><td>True</td><td>829, 92, 146</td><td>0.22, 0.41, 0.35</td><td>1</td><td>571</td><td>5.6, 5.1, 6.3</td><td>416</td></tr>
-<tr><td>US states</td><td>0.05</td><td>829, 66, 92</td><td>0.22, 0.60, 0.38</td><td>2</td><td>681</td><td>5.6, 5.4, 5.4</td><td>408</td></tr>
-<tr><td>US states</td><td>25 km</td><td>829, 64, 75</td><td>0.22, 0.60, 0.41</td><td>3</td><td>716</td><td>5.6, 6.5, 6.3</td><td>412</td></tr>
-<tr><td>US states</td><td>50 km</td><td>829, 55, 65</td><td>0.22, 0.65, 0.50</td><td>4</td><td>745</td><td>5.6, 11, 7.6</td><td>409</td></tr>
-<tr><td>US states</td><td>200 km</td><td>829, 53, 56</td><td>0.22, 0.58, 0.81</td><td>3</td><td>770</td><td>5.6, 19, 7.1</td><td>396</td></tr>
-<tr><td>Canada</td><td>True</td><td>30, 4, 6</td><td>0.42, 0.76, 0.60</td><td>3</td><td>15</td><td>0.6, 0.7, 0.8</td><td>349</td></tr>
-<tr><td>Canada</td><td>200 km</td><td>30, 1, 4</td><td>0.42, 0.64, 0.67</td><td>3</td><td>20</td><td>0.6, 0.6, 0.7</td><td>347</td></tr>
-<tr><td>Washington, Oregon counties</td><td>True</td><td>139, 103, 108</td><td>0.19, 0.25, 0.24</td><td>2</td><td>24</td><td>4.4, 4.8, 5.6</td><td>430</td></tr>
-<tr><td>Washington, Oregon counties</td><td>50 km</td><td>139, 79, 77</td><td>0.19, 0.26, 0.48</td><td>8</td><td>54</td><td>4.4, 12, 7.7</td><td>393</td></tr>
-<tr><td>Michigan, Wisconsin counties</td><td>True</td><td>295, 235, 240</td><td>0.24, 0.29, 0.25</td><td>3</td><td>29</td><td>8.7, 9.2, 9.5</td><td>434</td></tr>
-<tr><td>Michigan, Wisconsin counties</td><td>50 km</td><td>295, 165, 168</td><td>0.24, 0.54, 0.95</td><td>3</td><td>124</td><td>8.7, 85, 32</td><td>475</td></tr>
-<tr><td>Michigan, Wisconsin counties</td><td>200 km</td><td>295, 165, 168</td><td>0.24, 0.52, 0.95</td><td>3</td><td>124</td><td>8.7, 153, 41</td><td>445</td></tr>
-<tr><td>Florida counties</td><td>True</td><td>193, 144, 145</td><td>0.30, 0.33, 0.30</td><td>0</td><td>18</td><td>5.9, 7.2, 7.3</td><td>422</td></tr>
-<tr><td>Florida counties</td><td>50 km</td><td>193, 75, 78</td><td>0.30, 0.50, 2.35</td><td>2</td><td>112</td><td>5.9, 76, 20</td><td>423</td></tr>
-<tr><td>Florida counties</td><td>200 km</td><td>193, 74, 77</td><td>0.30, 0.55, 3.12</td><td>2</td><td>114</td><td>5.9, 125, 28</td><td>430</td></tr>
-<tr><td>Maine, New Hampshire, Massachusetts counties</td><td>True</td><td>288, 115, 132</td><td>0.28, 0.50, 0.35</td><td>1</td><td>97</td><td>4.6, 4.8, 4.6</td><td>406</td></tr>
-<tr><td>Maine, New Hampshire, Massachusetts counties</td><td>200 km</td><td>288, 47, 50</td><td>0.28, 0.56, 1.13</td><td>3</td><td>235</td><td>4.6, 22, 7.8</td><td>389</td></tr>
-<tr><td>Virginia, Maryland, Delaware counties</td><td>True</td><td>199, 191, 191</td><td>0.26, 0.27, 0.27</td><td>0</td><td>8</td><td>20, 20, 19</td><td>462</td></tr>
-<tr><td>Virginia, Maryland, Delaware counties</td><td>200 km</td><td>199, 171, 171</td><td>0.26, 0.37, 0.58</td><td>0</td><td>28</td><td>20, 70, 47</td><td>457</td></tr>
+<tr><th>map (limit)</th><th>run</th><th>parts</th><th>lost land</th><th>max area error (%)</th><th>time (s)</th><th>peak memory (MB)</th></tr>
+<tr><td>US states (100 km2)</td><td>main</td><td>829</td><td>0.22</td><td>0.000</td><td>6.3</td><td>467</td></tr>
+<tr><td></td><td>all off</td><td>829</td><td>0.21</td><td>0.000</td><td>7.6</td><td>414</td></tr>
+<tr><td></td><td>merge</td><td>131</td><td>0.31</td><td>0.000</td><td>6.4</td><td>401</td></tr>
+<tr><td></td><td>removal</td><td>76</td><td>0.44</td><td>0.000</td><td>6.7</td><td>411</td></tr>
+<tr><td></td><td>both</td><td>80</td><td>0.37</td><td>0.000</td><td>7.3</td><td>401</td></tr>
+<tr><td>Florida counties (10 km2)</td><td>main</td><td>193</td><td>0.30</td><td>0.000</td><td>6.1</td><td>433</td></tr>
+<tr><td></td><td>all off</td><td>193</td><td>0.28</td><td>0.000</td><td>6.4</td><td>439</td></tr>
+<tr><td></td><td>merge</td><td>145</td><td>0.32</td><td>0.000</td><td>7.8</td><td>403</td></tr>
+<tr><td></td><td>removal</td><td>82</td><td>2.63</td><td>0.000</td><td>6.3</td><td>442</td></tr>
+<tr><td></td><td>both</td><td>84</td><td>2.57</td><td>0.000</td><td>7.4</td><td>425</td></tr>
+<tr><td>Canada (1000 km2)</td><td>main</td><td>30</td><td>0.42</td><td>0.000</td><td>0.6</td><td>356</td></tr>
+<tr><td></td><td>all off</td><td>30</td><td>0.40</td><td>0.000</td><td>1.8</td><td>364</td></tr>
+<tr><td></td><td>merge</td><td>5</td><td>0.55</td><td>0.000</td><td>1.0</td><td>356</td></tr>
+<tr><td></td><td>removal</td><td>30</td><td>0.40</td><td>0.000</td><td>1.8</td><td>364</td></tr>
+<tr><td></td><td>both</td><td>5</td><td>0.55</td><td>0.000</td><td>1.0</td><td>353</td></tr>
+<tr><td>South America (1000 km2)</td><td>main</td><td>15</td><td>0.38</td><td>0.000</td><td>1.8</td><td>362</td></tr>
+<tr><td></td><td>all off</td><td>15</td><td>0.38</td><td>0.000</td><td>1.8</td><td>365</td></tr>
+<tr><td></td><td>merge</td><td>14</td><td>0.37</td><td>0.000</td><td>1.7</td><td>366</td></tr>
+<tr><td></td><td>removal</td><td>15</td><td>0.38</td><td>0.000</td><td>1.8</td><td>369</td></tr>
+<tr><td></td><td>both</td><td>14</td><td>0.37</td><td>0.000</td><td>1.7</td><td>360</td></tr>
+<tr><td>Europe (1000 km2)</td><td>main</td><td>44</td><td>0.36</td><td>0.000</td><td>3.2</td><td>390</td></tr>
+<tr><td></td><td>all off</td><td>44</td><td>0.36</td><td>0.000</td><td>3.3</td><td>397</td></tr>
+<tr><td></td><td>merge</td><td>44</td><td>0.36</td><td>0.000</td><td>3.4</td><td>405</td></tr>
+<tr><td></td><td>removal</td><td>44</td><td>0.36</td><td>0.000</td><td>3.3</td><td>403</td></tr>
+<tr><td></td><td>both</td><td>44</td><td>0.36</td><td>0.000</td><td>3.4</td><td>398</td></tr>
+<tr><td>world, Equal Earth (1000 km2)</td><td>main</td><td>289</td><td>0.81</td><td>0.000</td><td>47.6</td><td>526</td></tr>
+<tr><td></td><td>all off</td><td>289</td><td>0.88</td><td>0.000</td><td>56.9</td><td>555</td></tr>
+<tr><td></td><td>merge</td><td>241</td><td>0.93</td><td>0.000</td><td>60.9</td><td>502</td></tr>
+<tr><td></td><td>removal</td><td>285</td><td>2.40</td><td>0.000</td><td>57.8</td><td>535</td></tr>
+<tr><td></td><td>both</td><td>239</td><td>2.42</td><td>0.000</td><td>70.8</td><td>479</td></tr>
+<tr><td>US states, sphere (100 km2)</td><td>main</td><td>828</td><td>0.18</td><td>0.004</td><td>18.8</td><td>532</td></tr>
+<tr><td></td><td>all off</td><td>828</td><td>0.18</td><td>0.004</td><td>16.1</td><td>468</td></tr>
+<tr><td></td><td>merge</td><td>176</td><td>0.30</td><td>0.002</td><td>8.8</td><td>416</td></tr>
+<tr><td></td><td>removal</td><td>76</td><td>0.41</td><td>0.002</td><td>11.5</td><td>426</td></tr>
+<tr><td></td><td>both</td><td>73</td><td>0.39</td><td>0.002</td><td>9.5</td><td>399</td></tr>
+<tr><td>world, sphere (1000 km2)</td><td>main</td><td>287</td><td>0.77</td><td>0.029</td><td>37.1</td><td>512</td></tr>
+<tr><td></td><td>all off</td><td>287</td><td>0.77</td><td>0.029</td><td>47.6</td><td>513</td></tr>
+<tr><td></td><td>merge</td><td>255</td><td>0.97</td><td>0.052</td><td>50.1</td><td>485</td></tr>
+<tr><td></td><td>removal</td><td>286</td><td>0.77</td><td>0.028</td><td>53.2</td><td>513</td></tr>
+<tr><td></td><td>both</td><td>254</td><td>0.97</td><td>0.042</td><td>50.8</td><td>479</td></tr>
 </table>
-<p><strong>Lost land</strong> is the root-mean-square distance from the input coast to the coast of the result, zero where land still covers it, in point spacings. All results are valid, without overlaps or empty regions, every region keeps its area and no neighbor pair changes (except one on South America at strength 1, as at d74110a).</p>
-<ul><li><strong>At large distances almost all islands are absorbed by their land</strong> (all 770 on US states at 200 km), because absorption comes before joining and has no distance limit other than the contact distance. Little is left to chain. Lost land rises accordingly, most on Florida counties (the Keys).</li><li><strong>Large distances are much cheaper</strong> than at d74110a.</li></ul>
+<p>All runs are valid with no empty region. US states have no region off its area with the new floor (largest error 3e-12 %).</p>
+<h2>What to judge</h2>
+<ul><li><strong>All options off.</strong> US states, Florida counties, South America and Europe look the same as <code>main</code> except for small islands, which are now rounded into coarse shapes (New England). Canada changes most: its mid-sized Arctic islands become round.</li><li><strong>Canada takes 1.8 s instead of 0.6 s</strong> and warns (22 parts against 1 region). The warning rule fires on any map with more detached parts than regions, however cheap.</li><li><strong>World maps run longer with the floor</strong>: 57 s against 48 s (Equal Earth), 48 s against 37 s (sphere). US states take 7.6 against 6.3 s; US states on the sphere are faster, 16 against 19 s.</li><li><strong>Removal costs lost land</strong>, most where the removed parts lie far from other land (Florida Keys, remote islands on the world map).</li></ul>
+<h2>Limitations found</h2>
+<p><strong>Parts just above the floor can fail to merge.</strong> A merge on the mesh needs a neck as wide as a collapsed arm of the region, <code>release / 2 * sqrt(region area)</code>. The floor uses the mean region area. Synthetic case, one region much larger than the others (floor side 16, collapsed width 50), two squares 10 apart:</p>
 <table>
-<tr><th>added water kept by groups below 1 %</th><th>at True</th><th>largest share of a region</th></tr>
-<tr><td>US states</td><td>4,750 km²</td><td>0.8 %</td></tr>
-<tr><td>Canada</td><td>46,600 km²</td><td>0.5 %</td></tr>
-<tr><td>Florida counties</td><td>66 km²</td><td>1.9 %</td></tr>
-<tr><td>Michigan, Wisconsin counties</td><td>49 km²</td><td>0.7 %</td></tr>
-<tr><td>Maine, New Hampshire, Massachusetts counties</td><td>98 km²</td><td>0.9 %</td></tr>
+<tr><th>side of the squares</th><th>12</th><th>18</th><th>30</th><th>45</th><th>55</th><th>65</th><th>80</th></tr>
+<tr><td>parts of the region (3 = not merged)</td><td>2 (bridged)</td><td>3</td><td>3</td><td>3</td><td>2</td><td>2</td><td>2</td></tr>
 </table>
-<h2>Maps at the default contact distance</h2>
-<div class="figure">
-<img src="states.png" alt="US states, strength 0.3">
-<p class="caption">US states, strength 0.3</p>
-</div>
-<div class="figure">
-<img src="states-strength1.png" alt="US states, strength 1">
-<p class="caption">US states, strength 1</p>
-</div>
-<div class="figure">
-<img src="canada.png" alt="Canada, strength 0.3">
-<p class="caption">Canada, strength 0.3</p>
-</div>
-<div class="figure">
-<img src="canada-strength1.png" alt="Canada, strength 1">
-<p class="caption">Canada, strength 1</p>
-</div>
-<div class="figure">
-<img src="south-america.png" alt="South America">
-<p class="caption">South America</p>
-</div>
-<div class="figure">
-<img src="washington.png" alt="Washington and Oregon counties, strength 0.3">
-<p class="caption">Washington and Oregon counties, strength 0.3</p>
-</div>
-<div class="figure">
-<img src="washington-strength1.png" alt="Washington and Oregon counties, strength 1">
-<p class="caption">Washington and Oregon counties, strength 1</p>
-</div>
-<div class="figure">
-<img src="michigan-wisconsin.png" alt="Michigan and Wisconsin counties">
-<p class="caption">Michigan and Wisconsin counties</p>
-</div>
-<div class="figure">
-<img src="maine.png" alt="Maine, New Hampshire and Massachusetts counties">
-<p class="caption">Maine, New Hampshire and Massachusetts counties</p>
-</div>
-<div class="figure">
-<img src="shapes.png" alt="Test shapes">
-<p class="caption">Test shapes</p>
-</div>
-<h2>Sphere</h2>
-<p>Landmasses that hold parts of one region which touch in the input are compacted together, and islands are joined within them. A chain of islands that reaches larger land is included; islands that are close only to each other stay separate, unlike in the plane. Parts that only approach during the compaction, on separate landmasses, do not merge.</p>
+<p>On US states, Florida counties, Canada, South America, Europe and the world, no two meshed parts of a region within the contact distance were left apart at <code>merge_parts=True</code>. No rule was added.</p>
+<p><strong>Stopped-early warning.</strong> US states with <code>min_part_area=&quot;100 km2&quot;</code> alone stops early at Texas. The result differs from the 200 km2 run by up to 21 km there (one point spacing is 20 km). 10, 50, 200 and 1000 km2 do not stop.</p>
+<p><strong>Target value zero with <code>min_part_area</code></strong> (US states, several states set to zero):</p>
 <table>
-<tr><th>map on the sphere, 0.3</th><th>contact</th><th>parts: main, after</th><th>merged pairs</th><th>islands absorbed</th><th>time (s): main, after</th></tr>
-<tr><td>US states</td><td>True</td><td>828, 191</td><td>1</td><td>572</td><td>11, 7.3</td></tr>
-<tr><td>US states</td><td>200 km</td><td>828, 55</td><td>4</td><td>770</td><td>11, 8.2</td></tr>
-<tr><td>South America</td><td>True</td><td>15, 14</td><td>1</td><td>0</td><td>2.4, 1.8</td></tr>
-<tr><td>Canada</td><td>True</td><td>30, 9</td><td>3</td><td>15</td><td>2.2, 1.0</td></tr>
-<tr><td>Washington, Oregon counties</td><td>True</td><td>139, 113</td><td>3</td><td>22</td><td>8.3, 8.3</td></tr>
+<tr><th>zero states</th><th><code>min_part_area</code></th><th>result</th></tr>
+<tr><td>Michigan, Hawaii, Maine</td><td>0.001</td><td><code>ZeroDivisionError</code></td></tr>
+<tr><td>Michigan</td><td>0.001</td><td>16 regions up to 5 % off</td></tr>
+<tr><td>Michigan, Hawaii, Maine; Michigan</td><td><code>&quot;100 km2&quot;</code></td><td>correct</td></tr>
+<tr><td>Florida; Rhode Island, Massachusetts, New York, Washington</td><td>both</td><td>correct</td></tr>
 </table>
-<h2>Choices to judge</h2>
-<ul><li><strong>Width of specks.</strong> The minimum width inflates small islands of large regions.</li><li><strong>Narrow necks of large parts are now refused</strong>, not widened: one merge fewer at True on US states, Florida counties and Michigan and Wisconsin counties each. Widening a mesh merge would need added vertices or a longer removed stretch.</li><li><strong>Absorption at large distances</strong> removes nearly all islands that have open water to their land, however far.</li><li><strong>Blocking.</strong> A bridge is not made if it touches other land, so some close islands stay apart.</li><li><strong>The Straits of Mackinac</strong> do not merge at the default; <code>0.05</code> or <code>&quot;25 km&quot;</code> merges them.</li></ul>
-<h2>For vertex tracking</h2>
-<p>Anchors of the vertices that remain are those they had. Following input vertices to the result (issue <a href="https://github.com/bright-fakl/carto-flow/issues/540">540</a>) has to handle the vertices of the removed stretches, which have no counterpart after a merge; the two new edges, whose resampled vertices get anchors interpolated across the input gap; and absorbed islands, which have no vertices; and joined islands, whose bridges have no counterpart in the input.</p>
-<h2>Not covered</h2>
-<ul><li>Parts that are close only through a short border between two other regions are not merged.</li><li>Contact measured on the input outline instead of the mesh was not tried.</li><li>Norway has one part in the clipped world data and was not run. Antarctica, a world map and maps with thousands of regions were not run.</li></ul>
+<p>A meshed detached part of a zero region now exists from the floor on (before: from 1 %), and it can shrink to no area. Making zero regions drop all detached parts removed the crash but left 38 regions up to 25 % off with <code>merge_parts=True</code>, so it was not kept. Without <code>min_part_area</code>, zero targets gave correct areas.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
