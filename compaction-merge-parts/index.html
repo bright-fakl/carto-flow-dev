@@ -92,11 +92,24 @@
 <table>
 <tr><th></th><th>rule</th></tr>
 <tr><td><strong>Floor</strong> (no option, breaking, 3.0.0)</td><td>A detached part is meshed from <code>(release / 2)^2 * mean region area</code> on, one value for the whole map (0.0625 % of the mean area at the default). Before: from 1 % of its region. Smaller parts keep their shape.</td></tr>
+<tr><td><strong>Vertices of small rings</strong> (no option, fix)</td><td>A small ring keeps about 24 vertices also after an arm is cut or borders change. <code>main</code> loses them there too.</td></tr>
 <tr><td><code>merge_parts</code></td><td><code>True</code>, a number below 1, or <code>&quot;10 km&quot;</code>. Parts above the floor merge on the mesh; parts below it are absorbed by their land or bridged to each other.</td></tr>
 <tr><td><code>min_part_area</code></td><td><code>None</code>, a number below 1 (fraction of the region), or <code>&quot;100 km2&quot;</code>. Removes detached parts below it after merging and joining, once; never a region&#x27;s largest part. No floor applies to it.</td></tr>
 </table>
 <p>A warning says when the meshed parts besides one per region outnumber the regions.</p>
 <p>A region with a target value of zero now loses its detached parts below the floor only; before, all below 1 % of the region.</p>
+<h2>Islands that came out as triangles</h2>
+<p>Off Massachusetts. The division of the borders into pieces kept about 24 vertices on a small ring only when the mesh was first built. After any cut or merge every border was divided at the common spacing again, and a small island dropped to 3 or 4 vertices and lost up to half of its area. The released version does the same; meshing more islands made it visible.</p>
+<div class="figure">
+<img src="islands-ma.png" alt="Massachusetts islands">
+<p class="caption">Massachusetts islands</p>
+</div>
+<table>
+<tr><th>detached parts over 100 km2, contiguous US states, all off</th><th>main</th><th>5c485d8</th><th>now</th></tr>
+<tr><td>number</td><td>21</td><td>8</td><td>17</td></tr>
+<tr><td>with fewer than 8 vertices</td><td>2</td><td>6</td><td>0</td></tr>
+<tr><td>median vertices</td><td>28</td><td>4.5</td><td>24</td></tr>
+</table>
 <h2>US maps</h2>
 <div class="figure">
 <img src="maps-us.png" alt="US maps">
@@ -107,71 +120,154 @@
 <img src="maps-world.png" alt="World maps">
 <p class="caption">World maps</p>
 </div>
+<h2>Run time</h2>
+<table>
+<tr><th>all options off, time (s), best of 2 or 3 runs</th><th>main</th><th>before this fix (5c485d8)</th><th>now</th></tr>
+<tr><td>US states, contiguous</td><td>6.2</td><td>8.2</td><td>9.5</td></tr>
+<tr><td>Florida counties</td><td>6.4</td><td>7.2</td><td>8.0</td></tr>
+<tr><td>US states, sphere</td><td>12.0</td><td>15.6</td><td>16.4</td></tr>
+</table>
+<p>More vertices make each step dearer (16 % more vertices on average on the states) and add 2 rounds of changes (13 instead of 11). The test for crossing borders is about 10 times faster with the same output, which saves about 1 s on the states.</p>
+<p>Not done, for you to decide:</p>
+<table>
+<tr><th>change</th><th>time, contiguous states (s)</th><th>cost</th></tr>
+<tr><td>keep about 16 vertices instead of 24</td><td>8.2 instead of 9.5 (8 or 12 give the same time as 16)</td><td>coarser islands</td></tr>
+<tr><td>end a step after 1 round that changes nothing instead of 2</td><td>8.4 instead of 9.5</td><td>shapes move by up to 15 km, also where no island is involved (point spacing 20 km)</td></tr>
+</table>
 <h2>Measurements (strength 0.3)</h2>
-<p>Lost land is the root-mean-square distance from the input coast to the coast of the result, zero where land still covers it, in point spacings; a removed part counts as lost.</p>
+<p>Lost land is the root-mean-square distance from the input coast to the coast of the result, zero where land still covers it, in point spacings; a removed part counts as lost. Times are single runs and vary by about 1 s, more on the sphere.</p>
 <table>
 <tr><th>map (limit)</th><th>run</th><th>parts</th><th>lost land</th><th>max area error (%)</th><th>time (s)</th><th>peak memory (MB)</th></tr>
-<tr><td>US states (100 km2)</td><td>main</td><td>829</td><td>0.22</td><td>0.000</td><td>6.3</td><td>467</td></tr>
-<tr><td></td><td>all off</td><td>829</td><td>0.21</td><td>0.000</td><td>7.6</td><td>414</td></tr>
-<tr><td></td><td>merge</td><td>131</td><td>0.31</td><td>0.000</td><td>6.4</td><td>401</td></tr>
-<tr><td></td><td>removal</td><td>76</td><td>0.44</td><td>0.000</td><td>6.7</td><td>411</td></tr>
-<tr><td></td><td>both</td><td>80</td><td>0.37</td><td>0.000</td><td>7.3</td><td>401</td></tr>
-<tr><td>Florida counties (10 km2)</td><td>main</td><td>193</td><td>0.30</td><td>0.000</td><td>6.1</td><td>433</td></tr>
-<tr><td></td><td>all off</td><td>193</td><td>0.28</td><td>0.000</td><td>6.4</td><td>439</td></tr>
-<tr><td></td><td>merge</td><td>145</td><td>0.32</td><td>0.000</td><td>7.8</td><td>403</td></tr>
-<tr><td></td><td>removal</td><td>82</td><td>2.63</td><td>0.000</td><td>6.3</td><td>442</td></tr>
-<tr><td></td><td>both</td><td>84</td><td>2.57</td><td>0.000</td><td>7.4</td><td>425</td></tr>
-<tr><td>Canada (1000 km2)</td><td>main</td><td>30</td><td>0.42</td><td>0.000</td><td>0.6</td><td>356</td></tr>
-<tr><td></td><td>all off</td><td>30</td><td>0.40</td><td>0.000</td><td>1.8</td><td>364</td></tr>
-<tr><td></td><td>merge</td><td>5</td><td>0.55</td><td>0.000</td><td>1.0</td><td>356</td></tr>
-<tr><td></td><td>removal</td><td>30</td><td>0.40</td><td>0.000</td><td>1.8</td><td>364</td></tr>
-<tr><td></td><td>both</td><td>5</td><td>0.55</td><td>0.000</td><td>1.0</td><td>353</td></tr>
-<tr><td>South America (1000 km2)</td><td>main</td><td>15</td><td>0.38</td><td>0.000</td><td>1.8</td><td>362</td></tr>
-<tr><td></td><td>all off</td><td>15</td><td>0.38</td><td>0.000</td><td>1.8</td><td>365</td></tr>
+<tr><td>US states (100 km2)</td><td>main</td><td>829</td><td>0.22</td><td>0.000</td><td>5.8</td><td>406</td></tr>
+<tr><td></td><td>all off</td><td>829</td><td>0.22</td><td>0.000</td><td>9.4</td><td>410</td></tr>
+<tr><td></td><td>merge</td><td>130</td><td>0.31</td><td>0.000</td><td>8.2</td><td>416</td></tr>
+<tr><td></td><td>removal</td><td>76</td><td>0.45</td><td>0.000</td><td>9.0</td><td>415</td></tr>
+<tr><td></td><td>both</td><td>78</td><td>0.37</td><td>0.000</td><td>9.1</td><td>432</td></tr>
+<tr><td>Florida counties (10 km2)</td><td>main</td><td>193</td><td>0.30</td><td>0.000</td><td>6.0</td><td>425</td></tr>
+<tr><td></td><td>all off</td><td>193</td><td>0.28</td><td>0.000</td><td>8.0</td><td>460</td></tr>
+<tr><td></td><td>merge</td><td>144</td><td>0.32</td><td>0.000</td><td>10.8</td><td>432</td></tr>
+<tr><td></td><td>removal</td><td>82</td><td>2.64</td><td>0.000</td><td>7.0</td><td>447</td></tr>
+<tr><td></td><td>both</td><td>84</td><td>2.58</td><td>0.000</td><td>8.9</td><td>410</td></tr>
+<tr><td>Canada (1000 km2)</td><td>main</td><td>30</td><td>0.42</td><td>0.000</td><td>0.6</td><td>352</td></tr>
+<tr><td></td><td>all off</td><td>30</td><td>0.40</td><td>0.000</td><td>1.6</td><td>364</td></tr>
+<tr><td></td><td>merge</td><td>5</td><td>0.57</td><td>0.000</td><td>1.0</td><td>354</td></tr>
+<tr><td></td><td>removal</td><td>30</td><td>0.40</td><td>0.000</td><td>1.7</td><td>362</td></tr>
+<tr><td></td><td>both</td><td>5</td><td>0.57</td><td>0.000</td><td>1.0</td><td>355</td></tr>
+<tr><td>South America (1000 km2)</td><td>main</td><td>15</td><td>0.38</td><td>0.000</td><td>1.8</td><td>363</td></tr>
+<tr><td></td><td>all off</td><td>15</td><td>0.37</td><td>0.000</td><td>1.7</td><td>363</td></tr>
 <tr><td></td><td>merge</td><td>14</td><td>0.37</td><td>0.000</td><td>1.7</td><td>366</td></tr>
-<tr><td></td><td>removal</td><td>15</td><td>0.38</td><td>0.000</td><td>1.8</td><td>369</td></tr>
-<tr><td></td><td>both</td><td>14</td><td>0.37</td><td>0.000</td><td>1.7</td><td>360</td></tr>
-<tr><td>Europe (1000 km2)</td><td>main</td><td>44</td><td>0.36</td><td>0.000</td><td>3.2</td><td>390</td></tr>
-<tr><td></td><td>all off</td><td>44</td><td>0.36</td><td>0.000</td><td>3.3</td><td>397</td></tr>
-<tr><td></td><td>merge</td><td>44</td><td>0.36</td><td>0.000</td><td>3.4</td><td>405</td></tr>
-<tr><td></td><td>removal</td><td>44</td><td>0.36</td><td>0.000</td><td>3.3</td><td>403</td></tr>
-<tr><td></td><td>both</td><td>44</td><td>0.36</td><td>0.000</td><td>3.4</td><td>398</td></tr>
-<tr><td>world, Equal Earth (1000 km2)</td><td>main</td><td>289</td><td>0.81</td><td>0.000</td><td>47.6</td><td>526</td></tr>
-<tr><td></td><td>all off</td><td>289</td><td>0.88</td><td>0.000</td><td>56.9</td><td>555</td></tr>
-<tr><td></td><td>merge</td><td>241</td><td>0.93</td><td>0.000</td><td>60.9</td><td>502</td></tr>
-<tr><td></td><td>removal</td><td>285</td><td>2.40</td><td>0.000</td><td>57.8</td><td>535</td></tr>
-<tr><td></td><td>both</td><td>239</td><td>2.42</td><td>0.000</td><td>70.8</td><td>479</td></tr>
-<tr><td>US states, sphere (100 km2)</td><td>main</td><td>828</td><td>0.18</td><td>0.004</td><td>18.8</td><td>532</td></tr>
-<tr><td></td><td>all off</td><td>828</td><td>0.18</td><td>0.004</td><td>16.1</td><td>468</td></tr>
-<tr><td></td><td>merge</td><td>176</td><td>0.30</td><td>0.002</td><td>8.8</td><td>416</td></tr>
-<tr><td></td><td>removal</td><td>76</td><td>0.41</td><td>0.002</td><td>11.5</td><td>426</td></tr>
-<tr><td></td><td>both</td><td>73</td><td>0.39</td><td>0.002</td><td>9.5</td><td>399</td></tr>
-<tr><td>world, sphere (1000 km2)</td><td>main</td><td>287</td><td>0.77</td><td>0.029</td><td>37.1</td><td>512</td></tr>
-<tr><td></td><td>all off</td><td>287</td><td>0.77</td><td>0.029</td><td>47.6</td><td>513</td></tr>
-<tr><td></td><td>merge</td><td>255</td><td>0.97</td><td>0.052</td><td>50.1</td><td>485</td></tr>
-<tr><td></td><td>removal</td><td>286</td><td>0.77</td><td>0.028</td><td>53.2</td><td>513</td></tr>
-<tr><td></td><td>both</td><td>254</td><td>0.97</td><td>0.042</td><td>50.8</td><td>479</td></tr>
+<tr><td></td><td>removal</td><td>15</td><td>0.37</td><td>0.000</td><td>1.7</td><td>362</td></tr>
+<tr><td></td><td>both</td><td>14</td><td>0.37</td><td>0.000</td><td>1.6</td><td>364</td></tr>
+<tr><td>Europe (1000 km2)</td><td>main</td><td>44</td><td>0.36</td><td>0.000</td><td>3.2</td><td>407</td></tr>
+<tr><td></td><td>all off</td><td>44</td><td>0.36</td><td>0.000</td><td>3.2</td><td>391</td></tr>
+<tr><td></td><td>merge</td><td>44</td><td>0.36</td><td>0.000</td><td>3.3</td><td>399</td></tr>
+<tr><td></td><td>removal</td><td>44</td><td>0.36</td><td>0.000</td><td>3.2</td><td>399</td></tr>
+<tr><td></td><td>both</td><td>44</td><td>0.36</td><td>0.000</td><td>3.2</td><td>399</td></tr>
+<tr><td>world, Equal Earth (1000 km2)</td><td>main</td><td>289</td><td>0.81</td><td>0.000</td><td>47.4</td><td>467</td></tr>
+<tr><td></td><td>all off</td><td>289</td><td>0.88</td><td>0.000</td><td>61.1</td><td>470</td></tr>
+<tr><td></td><td>merge</td><td>240</td><td>0.93</td><td>0.000</td><td>62.3</td><td>508</td></tr>
+<tr><td></td><td>removal</td><td>285</td><td>2.40</td><td>0.000</td><td>61.2</td><td>579</td></tr>
+<tr><td></td><td>both</td><td>238</td><td>2.42</td><td>0.000</td><td>68.7</td><td>538</td></tr>
+<tr><td>US states, sphere (100 km2)</td><td>main</td><td>828</td><td>0.18</td><td>0.004</td><td>10.8</td><td>455</td></tr>
+<tr><td></td><td>all off</td><td>829</td><td>0.20</td><td>0.001</td><td>17.5</td><td>462</td></tr>
+<tr><td></td><td>merge</td><td>174</td><td>0.29</td><td>0.001</td><td>9.6</td><td>424</td></tr>
+<tr><td></td><td>removal</td><td>76</td><td>0.42</td><td>0.001</td><td>11.7</td><td>430</td></tr>
+<tr><td></td><td>both</td><td>72</td><td>0.39</td><td>0.001</td><td>11.0</td><td>421</td></tr>
+<tr><td>world, sphere (1000 km2)</td><td>main</td><td>287</td><td>0.77</td><td>0.029</td><td>37.7</td><td>519</td></tr>
+<tr><td></td><td>all off</td><td>287</td><td>0.77</td><td>0.031</td><td>49.4</td><td>514</td></tr>
+<tr><td></td><td>merge</td><td>251</td><td>0.98</td><td>0.008</td><td>49.9</td><td>493</td></tr>
+<tr><td></td><td>removal</td><td>286</td><td>0.77</td><td>0.034</td><td>49.2</td><td>516</td></tr>
+<tr><td></td><td>both</td><td>251</td><td>0.98</td><td>0.043</td><td>49.5</td><td>483</td></tr>
 </table>
-<p>All runs are valid with no empty region. US states have no region off its area with the new floor (largest error 3e-12 %).</p>
+<p>All runs are valid with no empty region.</p>
 <h2>What to judge</h2>
-<ul><li><strong>All options off.</strong> US states, Florida counties, South America and Europe look the same as <code>main</code> except for small islands, which are now rounded into coarse shapes (New England). Canada changes most: its mid-sized Arctic islands become round.</li><li><strong>Canada takes 1.8 s instead of 0.6 s</strong> and warns (22 parts against 1 region). The warning rule fires on any map with more detached parts than regions, however cheap.</li><li><strong>World maps run longer with the floor</strong>: 57 s against 48 s (Equal Earth), 48 s against 37 s (sphere). US states take 7.6 against 6.3 s; US states on the sphere are faster, 16 against 19 s.</li><li><strong>Removal costs lost land</strong>, most where the removed parts lie far from other land (Florida Keys, remote islands on the world map).</li></ul>
+<ul><li><strong>All options off.</strong> US states, Florida counties, South America and Europe look the same as <code>main</code> except for small islands, which are rounded (New England, Massachusetts). Canada changes most: its mid-sized Arctic islands become round.</li><li><strong>Canada takes 1.6 s instead of 0.6 s</strong> and warns (22 parts against 1 region). The warning rule fires on any map with more detached parts than regions, however cheap.</li><li><strong>Runs are longer with all options off</strong>, see the run time table; world maps by a quarter to a third.</li><li><strong>Removal costs lost land</strong>, most where the removed parts lie far from other land (Florida Keys, remote islands on the world map). The areas of the regions stay on target.</li></ul>
 <h2>Limitations found</h2>
 <p><strong>Parts just above the floor can fail to merge.</strong> A merge on the mesh needs a neck as wide as a collapsed arm of the region, <code>release / 2 * sqrt(region area)</code>. The floor uses the mean region area. Synthetic case, one region much larger than the others (floor side 16, collapsed width 50), two squares 10 apart:</p>
 <table>
 <tr><th>side of the squares</th><th>12</th><th>18</th><th>30</th><th>45</th><th>55</th><th>65</th><th>80</th></tr>
 <tr><td>parts of the region (3 = not merged)</td><td>2 (bridged)</td><td>3</td><td>3</td><td>3</td><td>2</td><td>2</td><td>2</td></tr>
 </table>
-<p>On US states, Florida counties, Canada, South America, Europe and the world, no two meshed parts of a region within the contact distance were left apart at <code>merge_parts=True</code>. No rule was added.</p>
-<p><strong>Stopped-early warning.</strong> US states with <code>min_part_area=&quot;100 km2&quot;</code> alone stops early at Texas. The result differs from the 200 km2 run by up to 21 km there (one point spacing is 20 km). 10, 50, 200 and 1000 km2 do not stop.</p>
-<p><strong>Target value zero with <code>min_part_area</code></strong> (US states, several states set to zero):</p>
+<p>With <code>merge_parts=True</code>, pairs of this kind are left apart on real maps too: one on US states, one on Florida counties, three in the world. No rule was added.</p>
+<h2>Maps with target values of zero</h2>
+<p>Two causes, both also in <code>main</code>:</p>
+<ol><li>Dividing the borders again could reverse a ring of a few vertices, or leave it without area (three equal pieces along a sliver). A state is only accepted if every part has positive area, so no part of the whole map could be moved afterwards. Now such borders keep more vertices.</li><li>The step that reaches the areas ends when the largest relative area error stops falling. A region with target zero that cannot shrink further has an error thousands of times that of any other region, and ended the step for all of them, which then kept the areas they had. Now only regions with a target decide.</li></ol>
+<p>Contiguous US states, targets equal to the input areas with the listed states at zero, all options off; &quot;off&quot; counts regions with a target that miss it by more than 0.1 %:</p>
 <table>
-<tr><th>zero states</th><th><code>min_part_area</code></th><th>result</th></tr>
-<tr><td>Michigan, Hawaii, Maine</td><td>0.001</td><td><code>ZeroDivisionError</code></td></tr>
-<tr><td>Michigan</td><td>0.001</td><td>16 regions up to 5 % off</td></tr>
-<tr><td>Michigan, Hawaii, Maine; Michigan</td><td><code>&quot;100 km2&quot;</code></td><td>correct</td></tr>
-<tr><td>Florida; Rhode Island, Massachusetts, New York, Washington</td><td>both</td><td>correct</td></tr>
+<tr><th>zero states</th><th>main: regions off (max), time</th><th>pull request: regions off (max), time</th></tr>
+<tr><td>Michigan</td><td>0, 25 s</td><td>0, 25 s</td></tr>
+<tr><td>Florida</td><td>0, 18 s</td><td>0, 23 s</td></tr>
+<tr><td>Rhode Island, Massachusetts, New York, Washington</td><td>0, 37 s</td><td>0, 62 s</td></tr>
+<tr><td>Michigan, Maine</td><td>5 (0.97 %), 62 s</td><td>0, 71 s</td></tr>
+<tr><td>California, Texas</td><td>0, 73 s</td><td>3 (0.20 %), 177 s</td></tr>
+<tr><td>Delaware, Maryland, New Jersey</td><td>0, 27 s</td><td>0, 19 s</td></tr>
+<tr><td>Vermont, New Hampshire, Maine</td><td>0, 40 s</td><td>0, 122 s (warns stopped early)</td></tr>
+<tr><td>Kansas, Nebraska, Colorado</td><td>45 (34 %), 242 s</td><td>2 (0.53 %), 35 s</td></tr>
+<tr><td>Montana</td><td>0, 21 s</td><td>1 (0.15 %), 25 s</td></tr>
+<tr><td>District of Columbia, Rhode Island, Delaware</td><td>0, 8 s</td><td>0, 14 s</td></tr>
+<tr><td>Louisiana, Florida</td><td>2 (0.28 %), 43 s</td><td>0, 75 s</td></tr>
+<tr><td>Michigan, Virginia, Washington</td><td>0, 39 s</td><td>12 (0.89 %), 54 s</td></tr>
 </table>
-<p>A meshed detached part of a zero region now exists from the floor on (before: from 1 %), and it can shrink to no area. Making zero regions drop all detached parts removed the crash but left 38 regions up to 25 % off with <code>merge_parts=True</code>, so it was not kept. Without <code>min_part_area</code>, zero targets gave correct areas.</p>
+<p>No region is off by more than 1 % in these 12 cases (<code>main</code>: one case with 45 regions up to 34 %). Three cases are worse than <code>main</code> below 1 %, and several take up to three times as long.</p>
+<p>The table is in EPSG:5070. <strong>The result depends on the projection.</strong> A second check in ESRI:102008 (the coordinates that the data loads in), all options off:</p>
+<table>
+<tr><th>zero states</th><th>main: off (worst)</th><th>pull request: off (worst)</th></tr>
+<tr><td>Rhode Island, Massachusetts, New York, Washington</td><td>0</td><td>0</td></tr>
+<tr><td>Michigan, Virginia, Washington</td><td>0 (0.03 %)</td><td>42 (8.7 %)</td></tr>
+</table>
+<p>So in this second case the pull request is clearly worse than <code>main</code>, with errors above 1 %, and the statement below that no region is off by more than 1 % holds only for the runs in the table above.</p>
+<p>With options, on Michigan, Florida, the four states, and Delaware, Maryland, New Jersey: 9 of 12 runs have no region off by more than 0.1 %; Delaware, Maryland, New Jersey with <code>merge_parts</code> leaves 1 region 0.19 % off; Michigan with both options leaves 1 region 8.6 % off; Delaware, Maryland, New Jersey with both options did not finish in 250 s. <code>projection=&quot;sphere&quot;</code> does not accept target values of zero, on <code>main</code> either.</p>
+<p><strong>#547 is not fixed.</strong> With population targets (the issue&#x27;s example, far from the input areas): Michigan, Hawaii, Maine zero raises <code>ZeroDivisionError</code> on <code>main</code> after 62 s and did not finish in 600 s with this pull request; Michigan alone did not finish in 600 s on <code>main</code> and returns after 294 s here, with 30 regions more than 1 % off.</p>
+<p>Maps without zero values give the same geometries as before this change (checked on the maps above except the world on the sphere, with options off, merging and removal).</p>
+<h3>Threads of zero regions: cause known, fix tried and not kept</h3>
+<p>The release length of a border, the arm width and the reach of a cut all grow with the square root of the target area of the region. For a target of zero (a millionth of the mean) they are about 20 m, 10 m and 100 m, against about 20 km between the points of the mesh. So no border of such a region is released and no thread of it is cut.</p>
+<p>Tried (commit 72dc80e, reverted in 5c89075): take the three lengths from the mean target for regions with target zero. It is <strong>not in this pull request</strong>:</p>
+<ul><li>On CI the case Rhode Island, Massachusetts, New York, Washington zero missed an area by 46 %; the same commit met all areas locally (with 1 and with 2 threads). The CI result is the same on Python 3.10, 3.13 and with pandas 3.</li><li>Local results, contiguous US states, targets equal to the input areas with the listed states at zero, all options off; regions off by more than 0.1 % (worst), time:</li></ul>
+<table>
+<tr><th>zero states</th><th>main, ESRI:102008</th><th>with the change, ESRI:102008</th><th>with the change, EPSG:5070</th></tr>
+<tr><td>Michigan</td><td>0, 25 s</td><td>0, 180 s</td><td>0, 47 s</td></tr>
+<tr><td>Florida</td><td>0, 14 s</td><td>0, 17 s</td><td>0, 69 s</td></tr>
+<tr><td>Rhode Island, Massachusetts, New York, Washington</td><td>0, 19 s</td><td>0, 102 s</td><td>0, 96 s</td></tr>
+<tr><td>Michigan, Maine</td><td>0, 40 s</td><td>0, 83 s</td><td>0, 94 s</td></tr>
+<tr><td>California, Texas</td><td>0, 55 s</td><td>0, 136 s</td><td>0, 195 s</td></tr>
+<tr><td>Delaware, Maryland, New Jersey</td><td>0, 28 s</td><td>0, 32 s</td><td>0, 57 s</td></tr>
+<tr><td>Vermont, New Hampshire, Maine</td><td>0, 25 s</td><td>0, 37 s</td><td>25 (3.9 %), 126 s</td></tr>
+<tr><td>Kansas, Nebraska, Colorado</td><td>46 (48 %), 94 s</td><td>4 (0.22 %), 35 s</td><td>0, 47 s</td></tr>
+<tr><td>Montana</td><td>0, 29 s</td><td>0, 29 s</td><td>0, 32 s</td></tr>
+<tr><td>District of Columbia, Rhode Island, Delaware</td><td>0, 8 s</td><td>0, 13 s</td><td>0, 66 s</td></tr>
+<tr><td>Louisiana, Florida</td><td>0, 31 s</td><td>0, 48 s</td><td>0, 46 s</td></tr>
+<tr><td>Michigan, Virginia, Washington</td><td>0 (0.03 %), 60 s</td><td>1 (0.18 %), 117 s</td><td>0, 115 s</td></tr>
+</table>
+<ul><li>Very small targets that are not zero: applying the mean lengths below the floor of the parts fixed the factor 0.0001 (Rhode Island, Massachusetts, New York, Washington: 4 regions up to 0.46 % before, none after, 28 s to 259 s), but at the factor 0.001 it left 44 regions off by up to 12 % (none before). The reverted commit therefore applied to zero only.</li><li>Maps without zero values had identical geometries (states, Florida counties, Canada, South America, Europe, world; options off and merging; the two states on the sphere differed by 2 mm).</li><li>Run time: in the four-state case the change takes 101 s against 30 s without it (ESRI:102008): 313 arm cuts proposed against 91, 28 descents against 16, 3128 iterations against 1901, and twice the time per iteration, with more vertices in the mesh (4945 against 4058 on average). Many of the proposed cuts are refused and proposed again in the next round.</li><li>#547 script with the change: Michigan, Hawaii, Maine did not finish in 600 s (<code>main</code>: <code>ZeroDivisionError</code> after 61 s); Michigan alone returned after 543 s with 46 regions off by more than 0.1 %, 17 by more than 1 %, the worst by 100 % (<code>main</code>: did not finish in 600 s).</li></ul>
+<p><strong>Why threads survive even with longer lengths</strong> (state at the end of the four-state run): the large remainders are about 0.5 km wide on average, far below the width of 10 km, and one arm per ring is found. Every cut of it is refused:</p>
+<ul><li>New York, Massachusetts and Rhode Island: the polygons after the cut cross themselves. The chord joins vertices of the two walls about 20 km apart along the thread, and the thread is bent at that scale.</li><li>Washington: the cut raises the energy (the coast terms hold the thread), or, at the longest length, gives invalid polygons.</li><li>Remainders of less than 1 km2 are thinner still; most are not reported as arms at all.</li></ul>
+<p>Cutting to equal length on both walls and retrying at half the length (also after an energy rise) reduced the remainders from about 910 km2 to 610 km2 in that case, but moved borders by up to 44 km on maps without zero values, so it was not kept.</p>
+<h3>Perimeter squared over area as a measure of stringiness (measured only)</h3>
+<p>P²/A is 13 for a circle and 16 for a square. It depends on the detail of the outline, so it is given for the outline as is and simplified to half the mesh spacing (about 10 km). Mean width is 2A/P.</p>
+<table>
+<tr><th>piece</th><th>P²/A</th><th>simplified</th><th>mean width, km</th></tr>
+<tr><td>Chile</td><td>134</td><td>133</td><td>150</td></tr>
+<tr><td>Vietnam</td><td>74</td><td>73</td><td>135</td></tr>
+<tr><td>Norway</td><td>67</td><td>67</td><td>140</td></tr>
+<tr><td>Oklahoma panhandle</td><td>79</td><td>78</td><td>28</td></tr>
+<tr><td>Cape Cod</td><td>103</td><td>54</td><td>8</td></tr>
+<tr><td>Florida</td><td>76</td><td>54</td><td>89</td></tr>
+<tr><td>Delmarva</td><td>94</td><td>44</td><td>17</td></tr>
+<tr><td>Gambia</td><td>36</td><td>37</td><td>40</td></tr>
+<tr><td>Florida panhandle</td><td>43</td><td>32</td><td>56</td></tr>
+<tr><td>Idaho panhandle</td><td>30</td><td>25</td><td>80</td></tr>
+<tr><td>Delaware, New Jersey, Vermont, Rhode Island, Tennessee</td><td>29 to 37</td><td>24 to 30</td><td>17 to 109</td></tr>
+</table>
+<p>Pieces cut off by the change above, and what was left (P²/A as is):</p>
+<table>
+<tr><th>set</th><th>pieces</th><th>quartiles of P²/A (min, 25 %, median, 75 %, max)</th><th>median width, km</th></tr>
+<tr><td>cut, map without zeros</td><td>9</td><td>21, 25, 29, 77, 134</td><td>2.8</td></tr>
+<tr><td>cut, zero regions (four states / Michigan, Virginia, Washington)</td><td>76 / 105</td><td>29, 327, 1514, 6959, 68770 / 35, 564, 2606, 3630, 200402</td><td>0.04 / 0.05</td></tr>
+<tr><td>cut, other regions of those maps</td><td>47 / 51</td><td>24, 66, 183, 591, 13124 / 26, 47, 115, 452, 7577</td><td>0.45 / 0.79</td></tr>
+<tr><td>left of zero regions</td><td>12 / 12</td><td>342, 2239, 5198, 7846, 110171 / 1374, 5037, 7072, 11096, 33557</td><td>0.02 / 0.01</td></tr>
+</table>
+<ul><li><strong>Separation.</strong> The remainders of zero regions (342 and up) are well apart from natural thin land (at most 134). The pieces that are cut are not: a quarter of the pieces cut in zero regions, and most cut on maps without zeros, lie in the range of natural land. P²/A of a short compact stub is low even when it has to go.</li><li><strong>Width.</strong> Mean width separates the remainders (under 0.1 km) from natural land (8 km and more) at least as well, and has a length the mesh can be compared with.</li><li><strong>Location.</strong> P²/A is a number for a whole piece. To say where to cut, one would have to split the outline into candidate pieces (every chord across the part) and rank them, which is more work than the width test, which marks the pinched vertices directly.</li><li><strong>Constant.</strong> A threshold somewhere between about 150 and 340 would be a new tuned number, and it would depend on the detail of the input outline.</li></ul>
+<p>So P²/A does not replace the width test. It could at most report that a finished region is stringy.</p>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
