@@ -1413,7 +1413,7 @@ reply = "merge"
 ref = "pr:545"
 asked = 2026-12-30
 brief = '''
-On hold (2026-12-30): triangles fixed (head 03498a9), but some maps with zero target values now miss their areas; fix not yet decided. Do not review yet.
+On hold (2026-12-31): compaction after a flow cartogram with zero values misses areas (main is correct); being fixed. Do not review yet.
 Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report)
 PR: 545, compaction merges and removes small parts, branch feat/compaction-merge-parts to main, head 5c485d8
 What it does: (1) merge_parts, off by default: parts of one region that are close merge. (2) min_part_area, off by default: removes detached parts below your limit. Closes 539 and 546. (3) Changes default results: every part above a map-wide floor is now compacted, in place of the 1% rule.

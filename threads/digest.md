@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-92: Review PR 545: compaction merges and removes small parts; default results change
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#545](https://github.com/bright-fakl/carto-flow/pull/545)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): On hold (2026-12-30): triangles fixed (head 03498a9), but some maps with zero target values now miss their areas; fix not yet decided. Do not review yet. PR: 545, compaction merges and removes small parts, branch feat/compaction-merge-parts to main, head 5c485d8
+- Brief (start; full text on the thread page): On hold (2026-12-31): compaction after a flow cartogram with zero values misses areas (main is correct); being fixed. Do not review yet. PR: 545, compaction merges and removes small parts, branch feat/compaction-merge-parts to main, head 5c485d8
 
 ## Threads
 
