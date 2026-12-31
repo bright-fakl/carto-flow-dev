@@ -155,6 +155,15 @@ Contiguous US states, targets equal to the input areas with the listed states at
 
 No region is off by more than 1 % in these 12 cases (`main`: one case with 45 regions up to 34 %). Three cases are worse than `main` below 1 %, and several take up to three times as long.
 
+The table is in EPSG:5070. **The result depends on the projection.** A second check in ESRI:102008 (the coordinates that the data loads in), all options off:
+
+| zero states | main: off (worst) | pull request: off (worst) |
+|---|---|---|
+| Rhode Island, Massachusetts, New York, Washington | 0 | 0 |
+| Michigan, Virginia, Washington | 0 (0.03 %) | 42 (8.7 %) |
+
+So in this second case the pull request is clearly worse than `main`, with errors above 1 %, and the statement below that no region is off by more than 1 % holds only for the runs in the table above.
+
 With options, on Michigan, Florida, the four states, and Delaware, Maryland, New Jersey: 9 of 12 runs have no region off by more than 0.1 %; Delaware, Maryland, New Jersey with `merge_parts` leaves 1 region 0.19 % off; Michigan with both options leaves 1 region 8.6 % off; Delaware, Maryland, New Jersey with both options did not finish in 250 s. `projection="sphere"` does not accept target values of zero, on `main` either.
 
 **#547 is not fixed.** With population targets (the issue's example, far from the input areas): Michigan, Hawaii, Maine zero raises `ZeroDivisionError` on `main` after 62 s and did not finish in 600 s with this pull request; Michigan alone did not finish in 600 s on `main` and returns after 294 s here, with 30 regions more than 1 % off.
