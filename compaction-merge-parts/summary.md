@@ -129,18 +129,34 @@ All runs are valid with no empty region.
 
 With `merge_parts=True`, pairs of this kind are left apart on real maps too: one on US states, one on Florida counties, three in the world. No rule was added.
 
-**Target value zero.** Maps with zero targets are sensitive: small changes of the mesh decide between a correct result, a few percent of area error, and a `ZeroDivisionError`. This holds on `main` too (issue 547; `main` leaves 0.97 % with Michigan, Hawaii and Maine zero). US states, 4 sets of zero states, 5 option sets; cases that are not listed are correct in both:
+## Maps with target values of zero
 
-| zero states | options | before this fix (5c485d8) | now |
-|---|---|---|---|
-| Michigan, Hawaii, Maine | `merge_parts` | correct | 4 regions up to 1.4 % off |
-| Michigan, Hawaii, Maine | `min_part_area=0.001` | `ZeroDivisionError` | correct |
-| Michigan, Hawaii, Maine | both | correct | `ZeroDivisionError` |
-| Michigan | none | correct | 1 region 1.4 % off |
-| Michigan | `min_part_area=0.001` | 16 regions up to 5.3 % off | correct |
-| Rhode Island, Massachusetts, New York, Washington | none | correct | 5 regions up to 5.5 % off |
-| Rhode Island, Massachusetts, New York, Washington | `min_part_area=0.001` | correct | 1 region 2 % off |
-| Rhode Island, Massachusetts, New York, Washington | both | 22 regions up to 47 % off | correct |
-| Rhode Island, Massachusetts, New York, Washington | `"100 km2"` | correct | 3 regions up to 1.9 % off |
+Two causes, both also in `main`:
 
-The vertex rule does not apply to regions with target zero: with it, one case ran 200 s instead of 20 s and left 8 regions up to 5.4 % off.
+1. Dividing the borders again could reverse a ring of a few vertices, or leave it without area (three equal pieces along a sliver). A state is only accepted if every part has positive area, so no part of the whole map could be moved afterwards. Now such borders keep more vertices.
+2. The step that reaches the areas ends when the largest relative area error stops falling. A region with target zero that cannot shrink further has an error thousands of times that of any other region, and ended the step for all of them, which then kept the areas they had. Now only regions with a target decide.
+
+Contiguous US states, targets equal to the input areas with the listed states at zero, all options off; "off" counts regions with a target that miss it by more than 0.1 %:
+
+| zero states | main: regions off (max), time | pull request: regions off (max), time |
+|---|---|---|
+| Michigan | 0, 25 s | 0, 25 s |
+| Florida | 0, 18 s | 0, 23 s |
+| Rhode Island, Massachusetts, New York, Washington | 0, 37 s | 0, 62 s |
+| Michigan, Maine | 5 (0.97 %), 62 s | 0, 71 s |
+| California, Texas | 0, 73 s | 3 (0.20 %), 177 s |
+| Delaware, Maryland, New Jersey | 0, 27 s | 0, 19 s |
+| Vermont, New Hampshire, Maine | 0, 40 s | 0, 122 s (warns stopped early) |
+| Kansas, Nebraska, Colorado | 45 (34 %), 242 s | 2 (0.53 %), 35 s |
+| Montana | 0, 21 s | 1 (0.15 %), 25 s |
+| District of Columbia, Rhode Island, Delaware | 0, 8 s | 0, 14 s |
+| Louisiana, Florida | 2 (0.28 %), 43 s | 0, 75 s |
+| Michigan, Virginia, Washington | 0, 39 s | 12 (0.89 %), 54 s |
+
+No region is off by more than 1 % in these 12 cases (`main`: one case with 45 regions up to 34 %). Three cases are worse than `main` below 1 %, and several take up to three times as long.
+
+With options, on Michigan, Florida, the four states, and Delaware, Maryland, New Jersey: 9 of 12 runs have no region off by more than 0.1 %; Delaware, Maryland, New Jersey with `merge_parts` leaves 1 region 0.19 % off; Michigan with both options leaves 1 region 8.6 % off; Delaware, Maryland, New Jersey with both options did not finish in 250 s. `projection="sphere"` does not accept target values of zero, on `main` either.
+
+**#547 is not fixed.** With population targets (the issue's example, far from the input areas): Michigan, Hawaii, Maine zero raises `ZeroDivisionError` on `main` after 62 s and did not finish in 600 s with this pull request; Michigan alone did not finish in 600 s on `main` and returns after 294 s here, with 30 regions more than 1 % off.
+
+Maps without zero values give the same geometries as before this change (checked on the maps above except the world on the sphere, with options off, merging and removal).
