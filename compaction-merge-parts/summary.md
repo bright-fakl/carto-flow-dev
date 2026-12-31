@@ -169,3 +169,74 @@ With options, on Michigan, Florida, the four states, and Delaware, Maryland, New
 **#547 is not fixed.** With population targets (the issue's example, far from the input areas): Michigan, Hawaii, Maine zero raises `ZeroDivisionError` on `main` after 62 s and did not finish in 600 s with this pull request; Michigan alone did not finish in 600 s on `main` and returns after 294 s here, with 30 regions more than 1 % off.
 
 Maps without zero values give the same geometries as before this change (checked on the maps above except the world on the sphere, with options off, merging and removal).
+
+### Threads of zero regions: cause known, fix tried and not kept
+
+The release length of a border, the arm width and the reach of a cut all grow with the square root of the target area of the region. For a target of zero (a millionth of the mean) they are about 20 m, 10 m and 100 m, against about 20 km between the points of the mesh. So no border of such a region is released and no thread of it is cut.
+
+Tried (commit 72dc80e, reverted in 5c89075): take the three lengths from the mean target for regions with target zero. It is **not in this pull request**:
+
+- On CI the case Rhode Island, Massachusetts, New York, Washington zero missed an area by 46 %; the same commit met all areas locally (with 1 and with 2 threads). The CI result is the same on Python 3.10, 3.13 and with pandas 3.
+- Local results, contiguous US states, targets equal to the input areas with the listed states at zero, all options off; regions off by more than 0.1 % (worst), time:
+
+| zero states | main, ESRI:102008 | with the change, ESRI:102008 | with the change, EPSG:5070 |
+|---|---|---|---|
+| Michigan | 0, 25 s | 0, 180 s | 0, 47 s |
+| Florida | 0, 14 s | 0, 17 s | 0, 69 s |
+| Rhode Island, Massachusetts, New York, Washington | 0, 19 s | 0, 102 s | 0, 96 s |
+| Michigan, Maine | 0, 40 s | 0, 83 s | 0, 94 s |
+| California, Texas | 0, 55 s | 0, 136 s | 0, 195 s |
+| Delaware, Maryland, New Jersey | 0, 28 s | 0, 32 s | 0, 57 s |
+| Vermont, New Hampshire, Maine | 0, 25 s | 0, 37 s | 25 (3.9 %), 126 s |
+| Kansas, Nebraska, Colorado | 46 (48 %), 94 s | 4 (0.22 %), 35 s | 0, 47 s |
+| Montana | 0, 29 s | 0, 29 s | 0, 32 s |
+| District of Columbia, Rhode Island, Delaware | 0, 8 s | 0, 13 s | 0, 66 s |
+| Louisiana, Florida | 0, 31 s | 0, 48 s | 0, 46 s |
+| Michigan, Virginia, Washington | 0 (0.03 %), 60 s | 1 (0.18 %), 117 s | 0, 115 s |
+
+- Very small targets that are not zero: applying the mean lengths below the floor of the parts fixed the factor 0.0001 (Rhode Island, Massachusetts, New York, Washington: 4 regions up to 0.46 % before, none after, 28 s to 259 s), but at the factor 0.001 it left 44 regions off by up to 12 % (none before). The reverted commit therefore applied to zero only.
+- Maps without zero values had identical geometries (states, Florida counties, Canada, South America, Europe, world; options off and merging; the two states on the sphere differed by 2 mm).
+- Run time: in the four-state case the change takes 101 s against 30 s without it (ESRI:102008): 313 arm cuts proposed against 91, 28 descents against 16, 3128 iterations against 1901, and twice the time per iteration, with more vertices in the mesh (4945 against 4058 on average). Many of the proposed cuts are refused and proposed again in the next round.
+- #547 script with the change: Michigan, Hawaii, Maine did not finish in 600 s (`main`: `ZeroDivisionError` after 61 s); Michigan alone returned after 543 s with 46 regions off by more than 0.1 %, 17 by more than 1 %, the worst by 100 % (`main`: did not finish in 600 s).
+
+**Why threads survive even with longer lengths** (state at the end of the four-state run): the large remainders are about 0.5 km wide on average, far below the width of 10 km, and one arm per ring is found. Every cut of it is refused:
+
+- New York, Massachusetts and Rhode Island: the polygons after the cut cross themselves. The chord joins vertices of the two walls about 20 km apart along the thread, and the thread is bent at that scale.
+- Washington: the cut raises the energy (the coast terms hold the thread), or, at the longest length, gives invalid polygons.
+- Remainders of less than 1 km2 are thinner still; most are not reported as arms at all.
+
+Cutting to equal length on both walls and retrying at half the length (also after an energy rise) reduced the remainders from about 910 km2 to 610 km2 in that case, but moved borders by up to 44 km on maps without zero values, so it was not kept.
+
+### Perimeter squared over area as a measure of stringiness (measured only)
+
+P²/A is 13 for a circle and 16 for a square. It depends on the detail of the outline, so it is given for the outline as is and simplified to half the mesh spacing (about 10 km). Mean width is 2A/P.
+
+| piece | P²/A | simplified | mean width, km |
+|---|---|---|---|
+| Chile | 134 | 133 | 150 |
+| Vietnam | 74 | 73 | 135 |
+| Norway | 67 | 67 | 140 |
+| Oklahoma panhandle | 79 | 78 | 28 |
+| Cape Cod | 103 | 54 | 8 |
+| Florida | 76 | 54 | 89 |
+| Delmarva | 94 | 44 | 17 |
+| Gambia | 36 | 37 | 40 |
+| Florida panhandle | 43 | 32 | 56 |
+| Idaho panhandle | 30 | 25 | 80 |
+| Delaware, New Jersey, Vermont, Rhode Island, Tennessee | 29 to 37 | 24 to 30 | 17 to 109 |
+
+Pieces cut off by the change above, and what was left (P²/A as is):
+
+| set | pieces | quartiles of P²/A (min, 25 %, median, 75 %, max) | median width, km |
+|---|---|---|---|
+| cut, map without zeros | 9 | 21, 25, 29, 77, 134 | 2.8 |
+| cut, zero regions (four states / Michigan, Virginia, Washington) | 76 / 105 | 29, 327, 1514, 6959, 68770 / 35, 564, 2606, 3630, 200402 | 0.04 / 0.05 |
+| cut, other regions of those maps | 47 / 51 | 24, 66, 183, 591, 13124 / 26, 47, 115, 452, 7577 | 0.45 / 0.79 |
+| left of zero regions | 12 / 12 | 342, 2239, 5198, 7846, 110171 / 1374, 5037, 7072, 11096, 33557 | 0.02 / 0.01 |
+
+- **Separation.** The remainders of zero regions (342 and up) are well apart from natural thin land (at most 134). The pieces that are cut are not: a quarter of the pieces cut in zero regions, and most cut on maps without zeros, lie in the range of natural land. P²/A of a short compact stub is low even when it has to go.
+- **Width.** Mean width separates the remainders (under 0.1 km) from natural land (8 km and more) at least as well, and has a length the mesh can be compared with.
+- **Location.** P²/A is a number for a whole piece. To say where to cut, one would have to split the outline into candidate pieces (every chord across the part) and rank them, which is more work than the width test, which marks the pinched vertices directly.
+- **Constant.** A threshold somewhere between about 150 and 340 would be a new tuned number, and it would depend on the detail of the input outline.
+
+So P²/A does not replace the width test. It could at most report that a finished region is stringy.
