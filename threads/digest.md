@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-93: Review PR 548: compaction with zero values; one far-target case gets worse
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#548](https://github.com/bright-fakl/carto-flow/pull/548)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): On hold (2027-01-01): a study of compaction with targets far from the input areas is running and affects this PR. Do not review yet. PR: 548, compaction with zero values, branch fix/compaction-zero-values to main, head b86de7d
+- Brief (start; full text on the thread page): PR: 548, compaction with zero values, branch fix/compaction-zero-values to main, head b86de7d What it does: fixes missed areas (a step could end on a changed mesh without adjusting areas), a ZeroDivisionError and one slowdown with zero values. Part of 547, which stays open.
 
 ## Threads
 
