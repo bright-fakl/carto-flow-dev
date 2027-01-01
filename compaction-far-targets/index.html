@@ -1,0 +1,203 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Compaction with target areas far from the input areas&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Compaction with target areas far from the input areas&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Related</dt><dd><a href="../compaction-zero-values/index.html">&quot;Compaction: zero values, missed areas and long runs&quot;</a> <span class="meta">(pr)</span><br><a href="../compaction-merge-parts/index.html">&quot;Compaction: merging parts, removing small ones, meshing above a floor&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>Created</dt><dd>2027-01-01</dd>
+</dl>
+<p class="desc">Why compact_coverage loses areas when a small region must grow a hundredfold, what was tried, and the recommended workflow (flow cartogram first, then compaction).</p>
+<p>Study only; no library code changes. Test case: US states in EPSG:5070 with the latest population as target areas. The District of Columbia must grow 117 times, Alaska shrink to 1/73. In the figures a red outline marks a region that misses its area by more than 1 %.</p>
+<h2>Recommendation</h2>
+<ol><li>For target areas far from the input areas, run a flow cartogram with the same values first, repair the polygons and compact the result. It needs no new code and no new constant. Every area is met, every neighbor pair is kept on the test case (all but one on the random targets), the result is the same when the input is scaled by 1 &amp;plusmn; 1e-9, and it takes seconds instead of minutes. The warning for a change of more than a factor of 1.5 and the documentation of <code>target_areas</code> should say so.</li><li>As a separate change to the library, ramp the target areas over the five continuation steps, as strength and border cost already are. Linear and geometric ramps give similar results; the linear one was faster. It removes the loss of areas for direct calls (0 to 3 states off instead of 24 to 35) without a new constant. The shapes are still worse than with the flow cartogram first, and it changes results for any call with <code>target_areas</code>.</li><li>Optionally, stop one stuck part from ending the area solve for all parts (hold that part at its area and continue). This addresses the defect itself; with the ramp it did not trigger on the test case.</li><li>Do not change the units of the pulls. Do not build the scaled reference now.</li><li>PR 548: merge as is. Its 36 states off against 24 on <code>main</code> is run instability.</li></ol>
+<div class="figure">
+<img src="pop_candidates.png" alt="Candidates">
+<p class="caption">Candidates</p>
+</div>
+<div class="figure">
+<img src="pop_zoom_northeast.png" alt="Northeast, each panel framed on the same states">
+<p class="caption">Northeast, each panel framed on the same states</p>
+</div>
+<h2>Cause of the loss of areas</h2>
+<p>The area solve (<code>solver._reach_areas</code>) moves all parts toward their targets together and gives up when the largest relative error of any part stops falling. It then takes the areas reached so far as the targets of <strong>all</strong> parts. One part that cannot move therefore ends the solve for the whole map, in that round and in every later round, and the errors that topology changes and resampling introduce are no longer removed.</p>
+<p>The stuck part is the District of Columbia. In the first step, on both <code>main</code> and 7523a30, its ring shrinks from 168 km&amp;sup2; to about 7 km&amp;sup2; while its target is 19,600 km&amp;sup2;; boundaries come within meters of each other and up to 24 of its 26 vertices are pinned. On 7523a30 the ring is next resampled to 4 vertices and then grows to its target. On <code>main</code> the ring keeps about 28 vertices and stays stuck.</p>
+<p>Two changes of PR 545 make the difference: the floor below which a detached part is not meshed, and the finer spacing of small rings in every resampling (<code>mesh.resample_arcs</code>). With both reverted on <code>main</code>, the areas of all regions and the vertex counts are identical to 7523a30 in every traced round (the first 5). Reverting only one of them does not restore the result. The inside-out test of the resampled rings has no effect in the traced rounds.</p>
+<p>Holding only the stuck part, as a prototype, leaves 1 state off after every round and 3 at the end.</p>
+<h2>The result is unstable, on 7523a30 too</h2>
+<p>States off by more than 1 % for the input scaled by 1, 1 + 1e-9 and 1 - 1e-9:</p>
+<table>
+<tr><th>version</th><th>1</th><th>1 + 1e-9</th><th>1 - 1e-9</th></tr>
+<tr><td>7523a30 (before PR 545)</td><td>3</td><td>39</td><td>13</td></tr>
+<tr><td><code>main</code> (2083172)</td><td>24</td><td>35</td><td>33</td></tr>
+<tr><td>PR 548</td><td>36</td><td>39</td><td>8</td></tr>
+<tr><td>ramp, geometric</td><td>1</td><td>0</td><td>2</td></tr>
+<tr><td>ramp, linear</td><td>1</td><td>3</td><td>1</td></tr>
+<tr><td>flow cartogram first</td><td>0</td><td>0</td><td>0</td></tr>
+</table>
+<p>The good result of 7523a30 depends on the District of Columbia getting unstuck by chance.</p>
+<div class="figure">
+<img src="pop_instability.png" alt="Instability">
+<p class="caption">Instability</p>
+</div>
+<h2>Candidates</h2>
+<ul><li><strong>Pulls in units of max(target, input area).</strong> Alone: no effect (36 states off). With the ramp: 0 off, within the spread of the ramp alone.</li><li><strong>Scaled reference.</strong> Each region&#x27;s input outline is scaled to its target area about its centroid and moved to the region&#x27;s current centroid in every round; coast and lost land of a region refer only to its own outline; a vertex shared by several regions is pulled to the mean of their positions. Alone it still fails (47 off). With the ramp it keeps shapes best of the direct methods, but the moving centroids let groups of states drift apart. It would need a decision on shared borders and much faster code.</li><li><strong>Warped reference (flow cartogram first).</strong> The pulls then refer to outlines that already have nearly the target areas. The flow cartogram alone leaves 6 states off by up to 9 %; compaction removes that and raises compactness.</li><li><strong>Ramp.</strong> At step k of 5 the targets are <code>A * (T / A)**(k / 5)</code> (geometric) or <code>A + k / 5 * (T - A)</code> (linear), with input area <code>A</code> and final target <code>T</code>. It is skipped when no area changes. Ten steps also gave no states off in the traced part of the run, but had not finished after 30 minutes and were stopped.</li></ul>
+<div class="figure">
+<img src="pop_other.png" alt="Other candidates">
+<p class="caption">Other candidates</p>
+</div>
+<h2>Measurements</h2>
+<p>Compactness: mean 4&amp;pi;A/P&amp;sup2; of the largest part of each region. Shape: mean overlap (intersection over union) of the largest part with the input, both moved to one centroid and scaled to one area; in brackets the 10th percentile. Neighbors: share of the input&#x27;s adjacent pairs still adjacent / new pairs.</p>
+<h3>Population targets</h3>
+<table>
+<tr><th>method</th><th>off &gt; 0.1 %</th><th>off &gt; 1 %</th><th>worst</th><th>compactness</th><th>shape</th><th>neighbors</th></tr>
+<tr><td>7523a30</td><td>21</td><td>3</td><td>14 %</td><td>0.44</td><td>0.50 (0.29)</td><td>0.88 / 18</td></tr>
+<tr><td><code>main</code></td><td>48</td><td>24</td><td>99 %</td><td>0.47</td><td>0.48 (0.29)</td><td>0.88 / 19</td></tr>
+<tr><td>PR 548</td><td>50</td><td>36</td><td>100 %</td><td>0.48</td><td>0.48 (0.34)</td><td>0.92 / 16</td></tr>
+<tr><td>hold the stuck part</td><td>12</td><td>3</td><td>100 %</td><td>0.45</td><td>0.47 (0.23)</td><td>0.89 / 26</td></tr>
+<tr><td>pulls in max(target, input)</td><td>49</td><td>36</td><td>100 %</td><td>0.58</td><td>0.50 (0.19)</td><td>0.83 / 22</td></tr>
+<tr><td>ramp, geometric</td><td>18</td><td>1</td><td>3.3 %</td><td>0.57</td><td>0.51 (0.27)</td><td>0.73 / 27</td></tr>
+<tr><td>ramp, linear</td><td>17</td><td>1</td><td>2.6 %</td><td>0.43</td><td>0.47 (0.18)</td><td>0.86 / 15</td></tr>
+<tr><td>ramp and pulls in max</td><td>0</td><td>0</td><td>0.0 %</td><td>0.60</td><td>0.54 (0.26)</td><td>0.78 / 18</td></tr>
+<tr><td>scaled reference</td><td>51</td><td>47</td><td>100 %</td><td>0.43</td><td>0.55 (0.30)</td><td>0.83 / 18</td></tr>
+<tr><td>scaled reference and ramp</td><td>13</td><td>0</td><td>0.8 %</td><td>0.55</td><td>0.59 (0.35)</td><td>0.93 / 7</td></tr>
+<tr><td>flow cartogram alone</td><td>29</td><td>6</td><td>9.0 %</td><td>0.45</td><td>0.58 (0.39)</td><td>1.00 / 0</td></tr>
+<tr><td><strong>flow cartogram, then compaction</strong></td><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>0.0 %</strong></td><td><strong>0.63</strong></td><td><strong>0.60 (0.39)</strong></td><td><strong>1.00 / 0</strong></td></tr>
+</table>
+<p>Compactness of the ramp varies between 0.45 and 0.59 over the three scalings.</p>
+<h3>Other target areas</h3>
+<p>Moderate: factors 0.57 to 2.0. Random: factors 0.04 to 6 (log-normal, seed 0).</p>
+<table>
+<tr><th>case</th><th>method</th><th>off &gt; 0.1 %</th><th>off &gt; 1 %</th><th>compactness</th><th>shape</th><th>neighbors</th></tr>
+<tr><td>moderate</td><td><code>main</code></td><td>0</td><td>0</td><td>0.70</td><td>0.68</td><td>0.97 / 3</td></tr>
+<tr><td>moderate</td><td>ramp, geometric</td><td>0</td><td>0</td><td>0.75</td><td>0.70</td><td>0.93 / 8</td></tr>
+<tr><td>moderate</td><td>ramp, linear</td><td>0</td><td>0</td><td>0.73</td><td>0.70</td><td>0.95 / 5</td></tr>
+<tr><td>moderate</td><td>scaled reference and ramp</td><td>0</td><td>0</td><td>0.71</td><td>0.76</td><td>1.00 / 0</td></tr>
+<tr><td>moderate</td><td>flow first</td><td>0</td><td>0</td><td>0.73</td><td>0.79</td><td>1.00 / 0</td></tr>
+<tr><td>random</td><td><code>main</code></td><td>0</td><td>0</td><td>0.45</td><td>0.48</td><td>0.84 / 26</td></tr>
+<tr><td>random</td><td>ramp, geometric</td><td>16</td><td>0</td><td>0.64</td><td>0.56</td><td>0.69 / 30</td></tr>
+<tr><td>random</td><td>ramp, linear</td><td>26</td><td>1</td><td>0.53</td><td>0.53</td><td>0.79 / 24</td></tr>
+<tr><td>random</td><td>scaled reference and ramp</td><td>23</td><td>1</td><td>0.56</td><td>0.61</td><td>0.96 / 4</td></tr>
+<tr><td>random</td><td>flow first</td><td>0</td><td>0</td><td>0.60</td><td>0.58</td><td>0.99 / 1</td></tr>
+</table>
+<p><code>main</code> meets all areas in the random case: large factors alone do not cause the failure. The ramp leaves more regions between 0.1 % and 1 % there. <code>main</code> on the moderate case, input scaled by 1 + 1e-9, changes single regions completely while the measures stay about the same.</p>
+<div class="figure">
+<img src="moderate.png" alt="Moderate change">
+<p class="caption">Moderate change</p>
+</div>
+<div class="figure">
+<img src="random_targets.png" alt="Random targets">
+<p class="caption">Random targets</p>
+</div>
+<h3>Zero values</h3>
+<p>Four states at zero (targets otherwise the input areas), and flow cartogram with zeros, repair, compaction. No method misses a sized region by more than 0.1 %: <code>main</code>, PR 548, both ramps, holding the stuck part, and flow first.</p>
+<div class="figure">
+<img src="zeros.png" alt="Four states at zero">
+<p class="caption">Four states at zero</p>
+</div>
+<div class="figure">
+<img src="flow_zeros.png" alt="Flow cartogram with zeros, then compaction">
+<p class="caption">Flow cartogram with zeros, then compaction</p>
+</div>
+<h3>No area change</h3>
+<p>The ramp, holding the stuck part, PR 548 and the pulls in max(target, input) give geometries identical to <code>main</code>. The scaled reference changes all regions (symmetric difference up to 11 % of a region).</p>
+<h3>Run time</h3>
+<p>Seconds, one run at a time on the same machine with 2 threads. The flow-first time includes the flow cartogram.</p>
+<table>
+<tr><th>case</th><th><code>main</code></th><th>ramp, geometric</th><th>ramp, linear</th><th>flow first</th></tr>
+<tr><td>population</td><td>395</td><td>407</td><td>292</td><td>5</td></tr>
+<tr><td>moderate</td><td>64</td><td>150</td><td>47</td><td>4</td></tr>
+</table>
+<h2>Alaska alone</h2>
+<p>Alaska and a square that takes its area. Shrunk to 1/3, the scaled reference gives the most recognizable Alaska without thin arms (shape 0.91, <code>main</code> 0.81, flow first 0.84). Shrunk to 1/80, every method leaves thin arms; this is also what Alaska looks like in the full flow cartogram, which compaction does not repair.</p>
+<div class="figure">
+<img src="ak3.png" alt="Alaska to 1/3">
+<p class="caption">Alaska to 1/3</p>
+</div>
+<div class="figure">
+<img src="ak80.png" alt="Alaska to 1/80">
+<p class="caption">Alaska to 1/80</p>
+</div>
+<h2>Not tested</h2>
+<ul><li>Maps other than US states, maps on the sphere, county maps.</li><li><code>merge_parts</code>, <code>min_part_area</code>, <code>coast_floor</code>, <code>adhesion</code> with any prototype.</li><li>The prototypes are not written for merging. With the ramp or the stuck-part hold enabled, 177 compaction tests pass and 2 fail because of a shortcut in the prototype that carries input areas from one test to the next; both pass alone.</li><li>Flow-first on inputs where the flow cartogram itself does not converge.</li><li>Holding the stuck part: only the population, moderate, zero and no-change cases, no scaled inputs.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
