@@ -124,7 +124,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-93 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report, folder compaction-zero-values)\nPR: 548, compaction with zero values, branch fix/compaction-zero-values to main, head b86de7d\nWhat it does: fixes missed areas (a step could end on a changed mesh without adjusting areas), a ZeroDivisionError and one slowdown with zero values. Part of 547, which stays open.\nCheck before merging: with population targets far from the input areas and no zeros, 36 of 51 states are off by more than 1% (main 24, before PR 545: 3) and the run takes 913 s (main 539 s). Two full-size zero sets take about twice as long as main. Agent figures, not rechecked.\nCI: all 7 checks pass.\nOn \"T-93 merge\": squash merge at the full head sha, no branch delete; remove the agent worktree; leave 547 open."
   }
  ],
  "approved": [],
