@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #548: &quot;Compaction: zero values, missed areas and long runs&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #548: &quot;Compaction: zero values, missed areas and long runs&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../compaction-merge-parts/index.html">&quot;Compaction: merging parts, removing small ones, meshing above a floor&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/548">https://github.com/bright-fakl/carto-flow/pull/548</a></dd>
+<dt>Branch</dt><dd>fix/compaction-zero-values</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2027-01-01</dd>
+</dl>
+<p class="desc">compact_coverage descends once more when a step ends on a changed mesh, survives a part without area and no longer treats the first mesh of zero regions differently; figures, measurements and the open point of targets far from the input areas.</p>
+<p>Red is the input outline, blue the states with a target value of zero. Targets are the input areas with the listed states set to zero, in EPSG:5070, all options off.</p>
+<h2>Michigan, Virginia and Washington at zero</h2>
+<p>On <code>main</code>, 8 states miss their area by up to 0.67 %. A continuation step ended after a topology change without a descent on the rebuilt mesh. The pull request adds that descent.</p>
+<div class="figure">
+<img src="mvw.png" alt="Michigan, Virginia and Washington at zero">
+<p class="caption">Michigan, Virginia and Washington at zero</p>
+</div>
+<h2>Michigan at zero</h2>
+<p>The first mesh now divides the rings of zero regions like all others. The result changes in detail, and the run takes 35 s instead of 98 s.</p>
+<div class="figure">
+<img src="mi.png" alt="Michigan at zero">
+<p class="caption">Michigan at zero</p>
+</div>
+<h2>Full-size states at zero</h2>
+<p>The other sets (Florida; Louisiana, Florida; Vermont, New Hampshire, Maine; Delaware, Maryland, New Jersey; Montana; District of Columbia, Rhode Island, Delaware) also have no state off with the pull request.</p>
+<p>Single runs; they vary by tens of seconds.</p>
+<table>
+<tr><th>zero states</th><th>off by more than 0.1 %: 7523a30 / main / pull request</th><th>time (s): 7523a30 / main / pull request</th></tr>
+<tr><td>Michigan</td><td>0 / 0 / 0</td><td>31 / 98 / 35</td></tr>
+<tr><td>Michigan, Virginia, Washington</td><td>0 / 8 / 0</td><td>45 / 62 / 117</td></tr>
+<tr><td>the same, ESRI:102008</td><td>0 / 0 / 0</td><td>74 / 459 / 60</td></tr>
+<tr><td>Michigan, Maine</td><td>5 / 0 / 0</td><td>76 / 65 / 179</td></tr>
+<tr><td>Rhode Island, Massachusetts, New York, Washington</td><td>0 / 0 / 0</td><td>45 / 41 / 54</td></tr>
+<tr><td>California, Texas</td><td>0 / 0 / 0</td><td>95 / 100 / 121</td></tr>
+<tr><td>Kansas, Nebraska, Colorado</td><td>45 / 0 / 0</td><td>332 / 31 / 29</td></tr>
+</table>
+<h2>Compaction after a flow cartogram with zero values</h2>
+<p>12 sets of zero states, both target choices. No region with a target is off by more than 0.1 % with the pull request, except one region (0.13 %) for Florida with default targets, as on <code>main</code>. Four states (Rhode Island, Massachusetts, New York, Washington) with <code>target_areas=&quot;value&quot;</code>: 43 s on <code>main</code>, 73 s here (single runs, two at once).</p>
+<h2>Maps without zero values</h2>
+<p>Identical geometries to <code>main</code> for US states (also with merging, removal, the sphere and value targets), Florida counties, Canada, South America, Europe and the world. For population targets on the contiguous states the result differs: the largest area error is 0.73 % on <code>main</code> and 0 here (934 s and 860 s).</p>
+<h2>What to judge</h2>
+<ul><li><strong>Slower cases.</strong> Michigan, Virginia, Washington in EPSG:5070 and Michigan, Maine take about twice as long as on <code>main</code> and on 7523a30.</li><li><strong>Kept rule.</strong> The area step holds zero regions at their area before it gives up. A zero region has no area to reach. Without the rule, Kansas, Nebraska and Colorado at zero leaves 45 states off by up to 22 %.</li><li><strong>Not solved: targets far from the input areas.</strong> Runs take many minutes and can miss areas widely, with or without zero values (table below).</li></ul>
+<h2>Population targets, 51 states with Alaska, Hawaii and Puerto Rico</h2>
+<p>Single runs, several at once.</p>
+<table>
+<tr><th>run</th><th>time (s)</th><th>states off by more than 1 %</th></tr>
+<tr><td>Michigan, Hawaii, Maine at zero, 7523a30</td><td><code>ZeroDivisionError</code> after about 60</td><td></td></tr>
+<tr><td>the same, main</td><td>no result within 590</td><td></td></tr>
+<tr><td>the same, pull request</td><td>1629</td><td>0</td></tr>
+<tr><td>no zero values, 7523a30</td><td>542</td><td>3 (worst 14 %)</td></tr>
+<tr><td>no zero values, main</td><td>539</td><td>24 (worst 99 %)</td></tr>
+<tr><td>no zero values, pull request</td><td>913</td><td>36 (worst 100 %)</td></tr>
+</table>
+<p>The runs without zero values are unstable: <code>main</code> is already far from 7523a30, and the pull request, which differs from <code>main</code> from its first added descent on, is further off.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
