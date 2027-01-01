@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-92: Review PR 545: compaction merges and removes small parts; default results change
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#545](https://github.com/bright-fakl/carto-flow/pull/545)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): On hold (2026-12-31): compaction after a flow cartogram with zero values misses areas (main is correct); being fixed. Do not review yet. PR: 545, compaction merges and removes small parts, branch feat/compaction-merge-parts to main, head 5c485d8
+- Brief (start; full text on the thread page): PR: 545, compaction merges and removes small parts, branch feat/compaction-merge-parts to main, head b374d0e What it does: (1) merge_parts, off by default: parts of one region that are close merge. (2) min_part_area, off by default: removes detached parts below your limit. Closes 539 and 546. (3) Changes default results: every...
 
 ## Threads
 
@@ -28,7 +28,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 - [Map model: one representation for plane and sphere](https://bright-fakl.github.io/carto-flow-dev/threads/map-model/): Done
 - [Rectangles in the centroid and packing layouts](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles/): Done
 - [Rectangles: ellipses and the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/rectangles-followups/): Open
-- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #545 (ready, CI running); waiting: T-92
+- [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/): Waiting for you; open #545 (ready, CI passing); waiting: T-92
 - [Tile layout on the sphere](https://bright-fakl.github.io/carto-flow-dev/threads/sphere-tiles/): Done
 - [Test audit before 3.0.0](https://bright-fakl.github.io/carto-flow-dev/threads/test-audit/): Open
 - [Thread system and workflow](https://bright-fakl.github.io/carto-flow-dev/threads/thread-system/): Done
