@@ -131,73 +131,60 @@ With `merge_parts=True`, pairs of this kind are left apart on real maps too: one
 
 ## Maps with target values of zero
 
-Two causes, both also in `main`:
+### Compaction after a flow cartogram with zero values
 
-1. Dividing the borders again could reverse a ring of a few vertices, or leave it without area (three equal pieces along a sliver). A state is only accepted if every part has positive area, so no part of the whole map could be moved afterwards. Now such borders keep more vertices.
-2. The step that reaches the areas ends when the largest relative area error stops falling. A region with target zero that cannot shrink further has an error thousands of times that of any other region, and ended the step for all of them, which then kept the areas they had. Now only regions with a target decide.
+Flow cartogram of the contiguous US states by population with the listed states at zero, `repair_polygons` on its result, then `compact_coverage`. "off" counts regions with a target that miss it by more than 0.1 %.
 
-Contiguous US states, targets equal to the input areas with the listed states at zero, all options off; "off" counts regions with a target that miss it by more than 0.1 %:
+| zero states | `target_areas="value"`, main | pull request | default targets, main | pull request |
+|---|---|---|---|---|
+| MI | 0, 10 s | 0, 14 s | 0, 7 s | 0, 11 s |
+| FL | 0, 13 s | 0, 18 s | 0, 9 s | 0, 12 s |
+| RI, MA, NY, WA | 0, 21 s | 0, 48 s | 0, 24 s | 0, 34 s |
+| MI, ME | 0, 10 s | 0, 14 s | 0, 8 s | 0, 10 s |
+| CA, TX | 21 (1.4 %), 7 s | 0, 27 s | 0, 13 s | 0, 14 s |
+| DE, MD, NJ | 0, 21 s | 0, 32 s | 0, 10 s | 0, 34 s |
+| VT, NH, ME | 21 (0.97 %), 6 s | 0, 12 s | 0, 10 s | 0, 16 s |
+| KS, NE, CO | 0, 12 s | 0, 12 s | 0, 8 s | 0, 14 s |
+| MT | 0, 14 s | 0, 11 s | 0, 7 s | 0, 14 s |
+| DC, RI, DE | 18 (0.75 %), 12 s | 0, 14 s | 0, 9 s | 0, 13 s |
+| LA, FL | 0, 11 s | 0, 22 s | 0, 9 s | 0, 15 s |
+| MI, VA, WA | 0, 42 s | 0, 35 s | 0, 19 s | 0, 37 s |
 
-| zero states | main: regions off (max), time | pull request: regions off (max), time |
+- No region is off with the pull request; `main` has regions off for three sets with `target_areas="value"`.
+- **Run time**: for RI, MA, NY, WA, timed again on an idle machine, 41 s against 22 s on `main` with `target_areas="value"`, and 36 s against 27 s with default targets.
+- **What broke it** (earlier commit of this pull request, e486702): rings of zero regions were again given extra vertices, and the area step failed more often. For RI, MA, NY, WA zero, the vertices on those rings grew from 1320 to 3168 over the run, the step gave up in most rounds and set the targets of other regions to the areas they had (up to 390 times their target), and 5 states ended up to 60 % off.
+- **Fix**, two parts, no new constant or option: before the area step gives up, the regions with target zero are no longer asked to shrink, and the steps continue for the others; and the input outline of a region with target zero adds no vertices to the first mesh. Without the second part (commit 8789552), DE, MD, NJ had 5 regions off by 0.5 % and the four-state case took 63 s.
+- **Robustness**: that case and the same states at zero on the input areas stay correct with the input scaled by 1 ± 1e-12, 1e-9, 1e-7 and 1 + 1e-5 (12 runs).
+- With `merge_parts=True` (RI, MA, NY, WA): default targets no region off, after a crash (`GEOSException`) was fixed; `target_areas="value"` 1 region off by 0.63 %. With `min_part_area="100 km2"`: no region off in both. `main` has neither option.
+- After a Voronoi cartogram (`weights="value"`), 12 sets, both target choices: no region off on `main` or here. The zero regions come out as empty geometries, which are reported as invalid on both.
+- **The flow result itself is invalid geometry** before repair, with no compaction involved: for RI, MA, NY, WA zero the polygons of New York, Massachusetts and Rhode Island (zero) and of Connecticut, New Jersey and Vermont are not valid. After repair the polygons are valid but do not form a coverage (they overlap). Not changed here.
+
+### Full-size states at zero
+
+Targets equal to the input areas, EPSG:5070, all options off. Maps like these stay a known limitation under #547.
+
+| zero states | main: regions off (max), time | pull request |
 |---|---|---|
-| Michigan | 0, 25 s | 0, 25 s |
-| Florida | 0, 18 s | 0, 23 s |
-| Rhode Island, Massachusetts, New York, Washington | 0, 37 s | 0, 62 s |
-| Michigan, Maine | 5 (0.97 %), 62 s | 0, 71 s |
-| California, Texas | 0, 73 s | 3 (0.20 %), 177 s |
-| Delaware, Maryland, New Jersey | 0, 27 s | 0, 19 s |
-| Vermont, New Hampshire, Maine | 0, 40 s | 0, 122 s (warns stopped early) |
-| Kansas, Nebraska, Colorado | 45 (34 %), 242 s | 2 (0.53 %), 35 s |
-| Montana | 0, 21 s | 1 (0.15 %), 25 s |
-| District of Columbia, Rhode Island, Delaware | 0, 8 s | 0, 14 s |
-| Louisiana, Florida | 2 (0.28 %), 43 s | 0, 75 s |
-| Michigan, Virginia, Washington | 0, 39 s | 12 (0.89 %), 54 s |
+| Michigan | 0, 25 s | 0, 83 s |
+| Florida | 0, 18 s | 0, 22 s |
+| RI, MA, NY, WA | 0, 37 s | 0, 31 s |
+| Michigan, Maine | 5 (0.97 %), 62 s | 0, 46 s |
+| California, Texas | 0, 73 s | 0, 76 s |
+| DE, MD, NJ | 0, 27 s | 0, 25 s |
+| VT, NH, ME | 0, 40 s | 0, 51 s |
+| KS, NE, CO | 45 (34 %), 242 s | 0, 19 s |
+| Montana | 0, 21 s | 0, 18 s |
+| DC, RI, DE | 0, 8 s | 0, 12 s |
+| Louisiana, Florida | 2 (0.28 %), 43 s | 0, 31 s |
+| Michigan, Virginia, Washington | 0, 39 s | 8 (0.67 %), 53 s |
 
-No region is off by more than 1 % in these 12 cases (`main`: one case with 45 regions up to 34 %). Three cases are worse than `main` below 1 %, and several take up to three times as long.
+In ESRI:102008, RI, MA, NY, WA (40 s) and Michigan, Virginia, Washington have no region off either, but the second takes 391 s (`main`: 19 and 60 s; 51 s at commit 8789552). These changes leave maps without zero values identical (states, Florida counties, Canada, South America, Europe, world, states on the sphere; options off and merging). Small changes of the input or of the method can still move an area of these maps by much: variants tried on the way to this fix each failed on one of the cases above.
 
-The table is in EPSG:5070. **The result depends on the projection.** A second check in ESRI:102008 (the coordinates that the data loads in), all options off:
+**#547 script** (population targets, far from the input areas): not run on the final code. At commit 8789552 neither Michigan, Hawaii, Maine nor Michigan alone finished in 600 s (before that commit, Michigan alone returned after 294 s with 30 regions more than 1 % off). `main`: Michigan, Hawaii, Maine raises `ZeroDivisionError` after 61 s, Michigan alone does not finish in 600 s. #547 stays open.
 
-| zero states | main: off (worst) | pull request: off (worst) |
-|---|---|---|
-| Rhode Island, Massachusetts, New York, Washington | 0 | 0 |
-| Michigan, Virginia, Washington | 0 (0.03 %) | 42 (8.7 %) |
+### Cutting limits and stringiness
 
-So in this second case the pull request is clearly worse than `main`, with errors above 1 %, and the statement below that no region is off by more than 1 % holds only for the runs in the table above.
-
-With options, on Michigan, Florida, the four states, and Delaware, Maryland, New Jersey: 9 of 12 runs have no region off by more than 0.1 %; Delaware, Maryland, New Jersey with `merge_parts` leaves 1 region 0.19 % off; Michigan with both options leaves 1 region 8.6 % off; Delaware, Maryland, New Jersey with both options did not finish in 250 s. `projection="sphere"` does not accept target values of zero, on `main` either.
-
-**#547 is not fixed.** With population targets (the issue's example, far from the input areas): Michigan, Hawaii, Maine zero raises `ZeroDivisionError` on `main` after 62 s and did not finish in 600 s with this pull request; Michigan alone did not finish in 600 s on `main` and returns after 294 s here, with 30 regions more than 1 % off.
-
-Maps without zero values give the same geometries as before this change (checked on the maps above except the world on the sphere, with options off, merging and removal).
-
-### Threads of zero regions: cause known, fix tried and not kept
-
-The release length of a border, the arm width and the reach of a cut all grow with the square root of the target area of the region. For a target of zero (a millionth of the mean) they are about 20 m, 10 m and 100 m, against about 20 km between the points of the mesh. So no border of such a region is released and no thread of it is cut.
-
-Tried (commit 72dc80e, reverted in 5c89075): take the three lengths from the mean target for regions with target zero. It is **not in this pull request**:
-
-- On CI the case Rhode Island, Massachusetts, New York, Washington zero missed an area by 46 %; the same commit met all areas locally (with 1 and with 2 threads). The CI result is the same on Python 3.10, 3.13 and with pandas 3.
-- Local results, contiguous US states, targets equal to the input areas with the listed states at zero, all options off; regions off by more than 0.1 % (worst), time:
-
-| zero states | main, ESRI:102008 | with the change, ESRI:102008 | with the change, EPSG:5070 |
-|---|---|---|---|
-| Michigan | 0, 25 s | 0, 180 s | 0, 47 s |
-| Florida | 0, 14 s | 0, 17 s | 0, 69 s |
-| Rhode Island, Massachusetts, New York, Washington | 0, 19 s | 0, 102 s | 0, 96 s |
-| Michigan, Maine | 0, 40 s | 0, 83 s | 0, 94 s |
-| California, Texas | 0, 55 s | 0, 136 s | 0, 195 s |
-| Delaware, Maryland, New Jersey | 0, 28 s | 0, 32 s | 0, 57 s |
-| Vermont, New Hampshire, Maine | 0, 25 s | 0, 37 s | 25 (3.9 %), 126 s |
-| Kansas, Nebraska, Colorado | 46 (48 %), 94 s | 4 (0.22 %), 35 s | 0, 47 s |
-| Montana | 0, 29 s | 0, 29 s | 0, 32 s |
-| District of Columbia, Rhode Island, Delaware | 0, 8 s | 0, 13 s | 0, 66 s |
-| Louisiana, Florida | 0, 31 s | 0, 48 s | 0, 46 s |
-| Michigan, Virginia, Washington | 0 (0.03 %), 60 s | 1 (0.18 %), 117 s | 0, 115 s |
-
-- Very small targets that are not zero: applying the mean lengths below the floor of the parts fixed the factor 0.0001 (Rhode Island, Massachusetts, New York, Washington: 4 regions up to 0.46 % before, none after, 28 s to 259 s), but at the factor 0.001 it left 44 regions off by up to 12 % (none before). The reverted commit therefore applied to zero only.
-- Maps without zero values had identical geometries (states, Florida counties, Canada, South America, Europe, world; options off and merging; the two states on the sphere differed by 2 mm).
-- Run time: in the four-state case the change takes 101 s against 30 s without it (ESRI:102008): 313 arm cuts proposed against 91, 28 descents against 16, 3128 iterations against 1901, and twice the time per iteration, with more vertices in the mesh (4945 against 4058 on average). Many of the proposed cuts are refused and proposed again in the next round.
-- #547 script with the change: Michigan, Hawaii, Maine did not finish in 600 s (`main`: `ZeroDivisionError` after 61 s); Michigan alone returned after 543 s with 46 regions off by more than 0.1 %, 17 by more than 1 %, the worst by 100 % (`main`: did not finish in 600 s).
+The release length of a border and the width and reach of a cut grow with the square root of the target area, so around a zero region they are a few meters and its threads are not cut. A fix that used the mean target for these lengths was tried and reverted (72dc80e, 5c89075): it made a tested case miss an area by 46 % on CI. Cuts of such threads are also refused because the result crosses itself. Perimeter squared over area was measured as a replacement for the width test and does not support it (details in the report).
 
 **Why threads survive even with longer lengths** (state at the end of the four-state run): the large remainders are about 0.5 km wide on average, far below the width of 10 km, and one arm per ring is found. Every cut of it is refused:
 
@@ -225,7 +212,7 @@ P²/A is 13 for a circle and 16 for a square. It depends on the detail of the ou
 | Idaho panhandle | 30 | 25 | 80 |
 | Delaware, New Jersey, Vermont, Rhode Island, Tennessee | 29 to 37 | 24 to 30 | 17 to 109 |
 
-Pieces cut off by the change above, and what was left (P²/A as is):
+Pieces cut off with the reverted limits change, and what was left (P²/A as is):
 
 | set | pieces | quartiles of P²/A (min, 25 %, median, 75 %, max) | median width, km |
 |---|---|---|---|
