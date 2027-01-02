@@ -135,7 +135,7 @@ details>summary{cursor:pointer;color:var(--mut);margin:6px 0}
 
 <h2>Waiting for you <span class="n">1</span></h2>
 <p class="legend"><span><span class="kind decision">Decision</span> answer yes or no</span><span><span class="kind rec">Recommended</span> a decision proposed, not yet decided</span><span><span class="kind task">Task</span> do it, then reply with its own word (merge, done)</span><span class="mut">Ordered by component (priority if set, then components with unblocked work, then those that unblock most items, then oldest); within a component decisions before tasks, blocked last, oldest first.</span></p>
-<h3 class="grp" title="Release">release <span class="n">1 open</span></h3><div class="item task" data-id="T-96"><div class="ih"><span class="kind task">Task</span><span class="tag id">T-96</span><span class="meta"><a href="../threads/release-3-0-0/index.html">Release 3.0.0: remaining steps</a> <span class="tag" title="Tooling">tooling</span></span></div><div class="qq">Review PR 552: faster island placement, output identical</div><div class="small"><a href="https://github.com/bright-fakl/carto-flow/pull/552">#552</a> <span class="badge b-review">open</span> · <span class="ci wait"></span>CI running · <span class="mut">no report</span></div><div class="act"><span class="mut">Expected:</span> Review, then press merge.</div><details class="brief"><summary>Action brief</summary><div class="bf"><dl><dt>Repositories</dt><dd>TODO (code repository, reports repository)</dd><dt>PR</dt><dd>TODO (number, title, branch, draft or ready) (TODO: branch and base)</dd><dt>What it does</dt><dd>TODO (from the PR body)</dd><dt>What to check</dt><dd>TODO (the figures, tests and numbers a reviewer needs)</dd><dt>CI</dt><dd>TODO (result; also shown on the page at build time)<br>On &quot;T-96 merge&quot;: TODO (merge method, what follows, what not to touch)</dd></dl></div><div class="small"><button type="button" class="cp" data-prompt="You are picking up an open item of the carto-flow project. Nothing else is assumed to be known to you:
+<h3 class="grp" title="Release">release <span class="n">1 open</span></h3><div class="item task" data-id="T-96"><div class="ih"><span class="kind task">Task</span><span class="tag id">T-96</span><span class="meta"><a href="../threads/release-3-0-0/index.html">Release 3.0.0: remaining steps</a> <span class="tag" title="Tooling">tooling</span></span></div><div class="qq">Review PR 552: faster island placement, output identical</div><div class="small"><a href="https://github.com/bright-fakl/carto-flow/pull/552">#552</a> <span class="badge b-review">open</span> · <span class="ci wait"></span>CI running · <span class="mut">no report</span></div><div class="act"><span class="mut">Expected:</span> Review, then press merge.</div><details class="brief"><summary>Action brief</summary><div class="bf"><dl><dt>Repositories</dt><dd>bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report compaction-one-step, needs a push)</dd><dt>PR</dt><dd>552, into main, ready</dd><dt>What it does</dt><dd>places islands in the output assembly with a spatial index.</dd><dt>What to check</dt><dd><ul><li>Geometries are identical to main on 37 cases including 432 districts; run time about 5% lower (agent&#x27;s runs).</li><li>The other change of the study (one continuation step) got worse in several cases and is not in this PR.</li></ul></dd><dt>CI</dt><dd>running when written; the merge step verifies it.<br>On &quot;T-96 merge&quot;: squash merge at the full head sha, no branch delete; remove the agent worktree; leave issue <a href="https://github.com/bright-fakl/carto-flow/issues/544" rel="noopener">544</a> open.</dd></dl></div><div class="small"><button type="button" class="cp" data-prompt="You are picking up an open item of the carto-flow project. Nothing else is assumed to be known to you:
 the thread page, the linked pull requests, issues and reports are the source of truth.
 Working rules (read first): https://github.com/bright-fakl/carto-flow-dev/blob/main/threads/WORKING-RULES.md
 Thread page: https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/
@@ -143,12 +143,14 @@ Item T-96: Review PR 552: faster island placement, output identical
 Answer of the reviewer: T-96 merge
 
 Action brief:
-Repositories: TODO (code repository, reports repository)
-PR: TODO (number, title, branch, draft or ready) (TODO: branch and base)
-What it does: TODO (from the PR body)
-What to check: TODO (the figures, tests and numbers a reviewer needs)
-CI: TODO (result; also shown on the page at build time)
-On &quot;T-96 merge&quot;: TODO (merge method, what follows, what not to touch)
+Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report compaction-one-step, needs a push)
+PR: 552, into main, ready
+What it does: places islands in the output assembly with a spatial index.
+What to check:
+- Geometries are identical to main on 37 cases including 432 districts; run time about 5% lower (agent&#x27;s runs).
+- The other change of the study (one continuation step) got worse in several cases and is not in this PR.
+CI: running when written; the merge step verifies it.
+On &quot;T-96 merge&quot;: squash merge at the full head sha, no branch delete; remove the agent worktree; leave issue 544 open.
 
 When done, record the outcome in the thread file as the working rules describe (move the entry from [[pending]] to [[decisions]] with the same id). Do not merge anything.">Copy prompt (merge)</button><span class="mut">copies a prompt for a fresh agent or session: rules link, item, answer and brief</span></div></details><div class="cf"><span class="lab">asked 2027-01-02 (today) · review, then reply merge: an agent merges it and the card closes when GitHub shows it merged</span><code class="reply">T-96 merge</code></div></div>
 <h2>In review <span class="n">2</span></h2>
