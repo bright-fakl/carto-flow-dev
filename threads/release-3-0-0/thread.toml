@@ -1444,22 +1444,12 @@ acted_what = "PR 548 squash merged as 779fac1; agent worktree removed; issue 547
 pr = 550
 note = "compaction: coast_pull from 0 to 1, flow results compacted to their target areas"
 
-[[pending]]
+[[approvals]]
 id = "T-94"
-task = "Review PR 550: coast_pull scale and automatic targets from flow results"
-expect = "Review, then press merge."
-reply = "merge"
-ref = "pr:550"
-asked = 2027-01-02
-brief = '''
-Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report compaction-coast-pull-scale, needs a push)
-PR: 550, feat/compaction-coast-pull into main, ready, head 4504787
-What it does: replaces coast_weight (default 30) by coast_pull (0 to below 1, default 0.6, weight 29.6); a flow cartogram result passed without target_areas is compacted to its intended areas; all parameters after strength become keyword-only (added by the agent, not asked for).
-What to check:
-- The meaning of coast_pull: the value is the share kept of a bulge about 0.4 times as wide as the region; a region-wide bulge keeps much more (0.90 at 0.6). The docs say "about half as wide".
-- Visible differences from main from the change of weight: up to 5% of a region's area in area preservation at strength 0.3, up to 33% for flow results (Western Sahara), up to 162% at strength 1. Main shows the same size of difference for a change of the weight in the 15th digit (strength 1, Europe).
-- The flow example of the how-to now warns that the compaction stopped early; main does not.
-- Figures: world, Europe, South America, US states.
-CI: all 7 jobs pass.
-On "T-94 merge": squash merge at the full head sha, no branch delete; remove the agent worktree.
-'''
+approved = "2027-01-02T05:20:31Z"
+verdict = "merge"
+by = "reviewer"
+title = "Review PR 550: coast_pull scale and automatic targets from flow results"
+action = "Review PR 550: coast_pull scale and automatic targets from flow results"
+pr = "pr:550"
+state = "approved"
