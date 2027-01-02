@@ -1,0 +1,188 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Compaction: where the run time goes and what would shorten it&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Compaction: where the run time goes and what would shorten it&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/544">#544</a></dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2027-01-02</dd>
+</dl>
+<p class="desc">One descent step instead of five cuts run time by about a third (more on the largest map). A quasi-Newton solver needs about half the iterations and gives rounder results, but does not save time overall and is slower on large maps.</p>
+<p>No pull request, no library change. Base: branch <code>fix/compaction-zero-warnings</code>. Prototypes are switches in a scratch copy. Each time is one run on a warm cache with 2 threads; repeated runs vary by about 10 %.</p>
+<h2>Short answer</h2>
+<ul><li>Time is spread out: the two coast distance terms, the crossing checks, the linear system and the mesh changes each take a fifth to a third, depending on the map.</li><li>The cheapest large gain is to apply the requested strength at once instead of in five steps: run time × 0.66 over ten cases, × 0.37 on a map of 432 districts, with about the same shapes.</li><li>A quasi-Newton solver (L-BFGS) reaches the current energy 1.4 to 4 times sooner within one descent. Run to its own stop it gives rounder maps and lower energy, but whole runs are not faster, and large maps are slower.</li><li>Today a descent stops far from a minimum: between 5 and 90 % of its possible decrease is left.</li></ul>
+<div class="figure">
+<img src="flow.png" alt="US (with Alaska), South America, Europe, flow cartogram results">
+<p class="caption">US (with Alaska), South America, Europe, flow cartogram results</p>
+</div>
+<div class="figure">
+<img src="area.png" alt="The same maps with their areas kept">
+<p class="caption">The same maps with their areas kept</p>
+</div>
+<div class="figure">
+<img src="strength1.png" alt="Strength 1">
+<p class="caption">Strength 1</p>
+</div>
+<div class="figure">
+<img src="large.png" alt="432 congressional districts">
+<p class="caption">432 congressional districts</p>
+</div>
+<h2>1. Where the time goes</h2>
+<p>Current code, strength 0.3. &quot;US&quot; in this table is the contiguous states.</p>
+<table>
+<tr><th>phase</th><th>US after flow cartogram (13 s)</th><th>Europe, area kept (8 s)</th><th>432 districts, area kept (94 s)</th></tr>
+<tr><td>distances to the original outline (coast and lost land)</td><td>30 %</td><td>42 %</td><td>19 %</td></tr>
+<tr><td>crossing checks (pair search, step test)</td><td>15 %</td><td>18 %</td><td>20 %</td></tr>
+<tr><td>linear system (factorize, solve, area projection)</td><td>19 %</td><td>23 %</td><td>27 %</td></tr>
+<tr><td>of which factorization</td><td>8 %</td><td>8 %</td><td>13 %</td></tr>
+<tr><td>mesh changes and setup (build, rebuild, releases, thin arms)</td><td>20 %</td><td>8 %</td><td>26 %</td></tr>
+<tr><td>output assembly (placing islands)</td><td>9 %</td><td>0 %</td><td>2 %</td></tr>
+<tr><td>other</td><td>7 %</td><td>9 %</td><td>6 %</td></tr>
+</table>
+<p>About 22 % of all iterations are refused steps. Peak memory is 0.4 GB, and 0.6 GB for the districts.</p>
+<h2>2. Candidates</h2>
+<p>Totals over ten cases: US with Alaska, South America and Europe (flow result and area kept, strength 0.3), contiguous US (both, and the flow result at strength 1), South America flow result at strength 1. Where &quot;cases&quot; is below ten, the two US-with-Alaska runs or more are missing. Compactness is the mean over regions (higher is rounder); the change is against the current code.</p>
+<table>
+<tr><th>candidate</th><th>cases</th><th>run time</th><th>iterations</th><th>compactness change</th><th>energy change</th><th>verdict</th></tr>
+<tr><td>strength applied in one step</td><td>10</td><td>× 0.66</td><td>× 0.57</td><td>+0.010</td><td>-0.4 %</td><td>take, after a visual check</td></tr>
+<tr><td>island placement with a spatial index</td><td>5</td><td>× 0.94</td><td>same</td><td>identical output</td><td>identical</td><td>take</td></tr>
+<tr><td>L-BFGS, stop window 10</td><td>10</td><td>× 1.06</td><td>× 0.56</td><td>+0.020</td><td>-1.2 %</td><td>for quality, not speed</td></tr>
+<tr><td>L-BFGS, current stop window 30</td><td>8</td><td>× 1.67</td><td>× 1.11</td><td>+0.017</td><td>-0.5 %</td><td>no</td></tr>
+<tr><td>both: one step and L-BFGS</td><td>8</td><td>× 0.59</td><td>× 0.24</td><td>+0.009</td><td>+0.1 % (up to +3.6 %)</td><td>not yet</td></tr>
+<tr><td>step length from the last two steps (Barzilai-Borwein)</td><td>8</td><td>× 0.87</td><td>× 0.74</td><td>-0.005</td><td>+0.1 %</td><td>no</td></tr>
+<tr><td>current solver, stop window 10</td><td>8</td><td>× 0.57</td><td>× 0.34</td><td>-0.019</td><td>+1.4 %</td><td>no: only stops earlier</td></tr>
+<tr><td>factorization reused for 10 steps instead of 5</td><td>3</td><td>× 0.91</td><td>same</td><td>+0.001</td><td>+0.0 %</td><td>within timing noise</td></tr>
+</table>
+<p>All outputs are valid polygons, and all area errors stay below 0.06 %. The current code warns that it stopped early on both contiguous US cases at strength 0.3; with one step or with L-BFGS (window 10) these two warnings do not appear. On the zero-target case L-BFGS with the current stop window also stalled twice and took six times as long as now.</p>
+<p>Per case (run time, mean compactness):</p>
+<table>
+<tr><th>case</th><th>now</th><th>one step</th><th>L-BFGS, window 10</th></tr>
+<tr><td>US with Alaska, flow result</td><td>21 s, 0.562</td><td>12 s, 0.570</td><td>29 s, 0.620</td></tr>
+<tr><td>US with Alaska, area kept</td><td>20 s, 0.618</td><td>14 s, 0.628</td><td>22 s, 0.634</td></tr>
+<tr><td>US contiguous, flow result</td><td>13 s, 0.583</td><td>7 s, 0.587</td><td>12 s, 0.601</td></tr>
+<tr><td>US contiguous, area kept</td><td>10 s, 0.638</td><td>5 s, 0.644</td><td>8 s, 0.657</td></tr>
+<tr><td>South America, flow result</td><td>1.9 s, 0.667</td><td>1.1 s, 0.674</td><td>1.5 s, 0.680</td></tr>
+<tr><td>South America, area kept</td><td>1.8 s, 0.728</td><td>1.3 s, 0.729</td><td>1.0 s, 0.729</td></tr>
+<tr><td>Europe, flow result</td><td>9 s, 0.671</td><td>4 s, 0.675</td><td>8 s, 0.691</td></tr>
+<tr><td>Europe, area kept</td><td>9 s, 0.697</td><td>5 s, 0.703</td><td>6 s, 0.704</td></tr>
+<tr><td>US contiguous, flow result, strength 1</td><td>17 s, 0.654</td><td>17 s, 0.688</td><td>21 s, 0.686</td></tr>
+<tr><td>South America, flow result, strength 1</td><td>3.6 s, 0.737</td><td>3.6 s, 0.758</td><td>3.3 s, 0.758</td></tr>
+<tr><td>432 districts, area kept</td><td>95 s, 0.688</td><td>35 s, 0.682</td><td>111 s, 0.711</td></tr>
+<tr><td>US flow result with three states at target zero</td><td>24 s, 0.559</td><td>not run</td><td>43 s, 0.584</td></tr>
+</table>
+<h3>One step instead of five</h3>
+<p>The current code raises strength and border cost in five steps, each with its own descents and mesh changes. The prototype makes one step.</p>
+<p>What gets worse:</p>
+<ul><li>The results differ (the typical region of the districts map by 2 % of its area).</li><li>At strength 1 on the US states more neighbor pairs change: 6 lost and 6 new, against 3 and 3.</li><li>The 432 districts are slightly less round (0.682 against 0.688, energy 0.7 % higher).</li><li>At strength 1 no time is saved.</li><li>Borders that were split to avoid crossings are no longer evened out between steps. No case showed an effect.</li></ul>
+<h3>L-BFGS</h3>
+<p>The prototype keeps the last 10 step pairs and uses the current smoothing metric with its area constraints as the starting matrix. Steps, area projection and crossing checks are unchanged. The pairs hold the gradient change of the energy minus that of the area constraints.</p>
+<div class="figure">
+<img src="convergence.png" alt="Energy against time within one descent">
+<p class="caption">Energy against time within one descent</p>
+</div>
+<p>With the current stop test (energy fall over the last 30 steps) it keeps finding improvement and runs longer. The stop window of 10, equal to the number of pairs, is one changed constant, chosen once and not tuned.</p>
+<p>What gets worse:</p>
+<ul><li>Slower on the larger maps: 432 districts +17 %, US with Alaska (flow result) +40 %, zero-target case +80 %.</li><li>One iteration costs more, up to twice on the districts. Longer steps make the cached lists of nearby features and nearest outline segments go out of date more often: the outline distance took 28 s instead of 18 s, and the crossing pair search 17 s instead of 10 s.</li><li>More neighbor pairs change: 5 lost and 5 new on the US with Alaska flow result (none now), 7 and 8 at strength 1.</li><li>Refused steps are as frequent as now (22 %).</li></ul>
+<h3>Spread between runs perturbed by 1e-12</h3>
+<p>Four runs per case, coast weight changed by 0 to 3 parts in 10^12. Difference per region: area of the symmetric difference relative to the region.</p>
+<table>
+<tr><th>flow result case</th><th>worst region now</th><th>worst region L-BFGS</th><th>typical region now</th><th>typical region L-BFGS</th></tr>
+<tr><td>South America</td><td>4 %</td><td>7 %</td><td>0.1 %</td><td>2.5 %</td></tr>
+<tr><td>Europe</td><td>16 %</td><td>6 %</td><td>1.8 %</td><td>1.1 %</td></tr>
+<tr><td>US contiguous</td><td>6 %</td><td>100 %</td><td>1.6 %</td><td>3.2 %</td></tr>
+<tr><td>US contiguous, strength 1</td><td>111 %</td><td>54 %</td><td>26 %</td><td>12 %</td></tr>
+</table>
+<p>L-BFGS does not remove the sensitivity. It helps where the spread was large and adds to it where it was small. The 100 % is the District of Columbia, a small region that ends in a different place. The compactness range over the four runs narrows at strength 1 (0.638 to 0.682 now, 0.684 to 0.686 with L-BFGS).</p>
+<h2>3. Recommended order</h2>
+<table>
+<tr><th>order</th><th>change</th><th>size</th><th>expected gain</th></tr>
+<tr><td>1</td><td>Find the other regions with a spatial index when placing islands, instead of a union of all regions</td><td>about 10 lines</td><td>about 1 s on the US states (5 to 10 %); output unchanged</td></tr>
+<tr><td>2</td><td>Apply strength and border cost in one step</td><td>removes about 10 lines</td><td>run time × 0.66, × 0.37 on 432 districts; results change</td></tr>
+<tr><td>3</td><td>Measure lost land only near the changed edges when a release is tried (not prototyped)</td><td>medium</td><td>at most 8 % on the districts</td></tr>
+<tr><td>4</td><td>Move the crossing search and spacing of resampled borders out of Python loops (not prototyped)</td><td>medium</td><td>at most 10 % on the districts</td></tr>
+<tr><td>5</td><td>L-BFGS with a stop window of 10</td><td>about 100 lines</td><td>rounder maps and lower energy at about the same total time; do it after reducing the cost of cache rebuilds</td></tr>
+</table>
+<h2>Not verified</h2>
+<ul><li>One step: not tried on <code>merge_parts</code>, <code>min_part_area</code>, <code>adhesion</code>, <code>coast_floor</code>, the sphere, or inputs other than the ones above; not tried for the spread between perturbed runs.</li><li>Not tried: Newton steps, borders at their release length held as constraints, a sufficient-decrease line search, a different stop test than the two windows.</li><li>The island placement change was compared on five cases.</li><li>Timings are single runs on one machine. Energies of different solvers are compared on the final mesh of each run, which can differ after different mesh changes.</li><li>The zero-target energies are not comparable and are left out of the totals.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
