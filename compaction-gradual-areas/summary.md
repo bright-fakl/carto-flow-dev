@@ -14,7 +14,8 @@ related: compaction-far-targets, compaction-zero-values
 ## Changes
 
 1. With `target_areas`, the area target at step *t* is `A + t * (T - A)` (input area `A`, requested area `T`), as
-   strength and border cost already are. Before, the whole change was requested from the first step.
+   strength and border cost already are. Before, the whole change was requested from the first step. A region with
+   target zero is asked to shrink from the first step on, as before.
 2. When the area solve stalls, only the stuck parts keep the area they have: those whose area moved, over the last
    40 solver steps, by less than 2 % of the change they still need (the part with the largest error if there is
    none). The steps continue for the other parts. Before, every part kept the area it had.
@@ -59,9 +60,9 @@ adjacent pairs still adjacent / new pairs.
 | moderate | main | 0 | 0 / 51 | 0.0 % | 0.70 | 0.68 | 0.97 / 3 | 176 s |
 | | this change | 0 | 0 / 51 | 0.0 % | 0.72 | 0.71 | 0.96 / 4 | 59 s |
 | four states at zero | main | 0 | 0 / 45 | 0.0 % | 0.67 | 0.75 | 1.00 / 1 | 77 s |
-| | this change | 0 | 0 / 45 | 0.0 % | 0.70 | 0.76 | 0.99 / 1 | 19 s |
+| | this change | 0 | 0 / 45 | 0.0 % | 0.68 | 0.75 | 1.00 / 1 | 30 s |
 | flow cartogram with zeros first | main | 0 | 0 / 45 | 0.0 % | 0.66 | 0.80 | 1.00 / 2 | 105 s |
-| | this change | 0 | 0 / 45 | 0.0 % | 0.67 | 0.81 | 1.00 / 2 | 57 s |
+| | this change | 0 | 0 / 45 | 0.0 % | 0.67 | 0.80 | 1.00 / 2 | 73 s |
 | input areas | main | 0 | 0 / 51 | 0.0 % | 0.72 | 0.84 | 1.00 / 0 | 7 s |
 | | this change | 0 | 0 / 51 | 0.0 % | 0.72 | 0.84 | 1.00 / 0 | 13 s |
 
