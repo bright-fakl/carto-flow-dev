@@ -1,0 +1,145 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Compaction: one step instead of five gets worse on several options&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Compaction: one step instead of five gets worse on several options&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>exploration</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Issue</dt><dd><a href="https://github.com/bright-fakl/carto-flow/issues/544">#544</a></dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2027-01-02</dd>
+</dl>
+<p class="desc">Applying strength and adhesion at once halves the run time, but gives less compact regions with adhesion 1 and with zero target values, and more changed neighbors at strength 1. No pull request for it. Island placement with a spatial index is in PR 552.</p>
+<p>Two speed changes were to be made to compaction. The second, island placement, is in pull request 552. The first, applying <code>strength</code> and <code>adhesion</code> in one step instead of five, has <strong>no pull request</strong>: it was to be dropped if it got worse on options that the <a href="../compaction-speed-study/summary.md">speed study</a> had not tried, and it does. The change is kept on a local branch.</p>
+<h2>Short answer</h2>
+<ul><li>Run time over 74 pairs of runs: × 0.56 (1081 s to 608 s).</li><li>Mean compactness over the same runs is unchanged (+0.001; 43 rounder, 19 less round by more than 0.002), but the losses are concentrated: <strong>adhesion 1</strong> and <strong>zero target values</strong>.</li><li>All results are valid polygons without empty regions, except that Europe compacted on the sphere has one invalid region with five steps and with one step. There are no new warnings. Area errors stay below 0.07 %.</li></ul>
+<h2>What gets worse</h2>
+<table>
+<tr><th>case</th><th>measure</th><th>five steps</th><th>one step</th></tr>
+<tr><td>adhesion 1, Europe, flow result</td><td>compactness</td><td>0.632</td><td>0.579</td></tr>
+<tr><td>adhesion 1, South America, areas kept</td><td>compactness</td><td>0.685</td><td>0.634</td></tr>
+<tr><td>adhesion 1, South America, flow result</td><td>compactness</td><td>0.658</td><td>0.629</td></tr>
+<tr><td>adhesion 1, US, flow result</td><td>compactness</td><td>0.512</td><td>0.493</td></tr>
+<tr><td>Europe, two targets of zero</td><td>compactness</td><td>0.666</td><td>0.587</td></tr>
+<tr><td>South America, one target of zero, strength 1</td><td>compactness of the least compact region</td><td>0.453</td><td>0.245</td></tr>
+<tr><td>US flow result, three targets of zero, strength 1</td><td>neighbor pairs lost + gained</td><td>3 + 3</td><td>6 + 6</td></tr>
+<tr><td>US flow result, strength 1 (also with <code>allow_split</code>)</td><td>neighbor pairs lost + gained</td><td>2 + 2</td><td>6 + 7</td></tr>
+<tr><td>coast floor 1, Europe, flow result, strength 1</td><td>compactness</td><td>0.740</td><td>0.719</td></tr>
+<tr><td>coast floor 1, US, flow result, strength 1</td><td>smallest coast relative to its floor</td><td>1.00</td><td>0.98</td></tr>
+<tr><td>Europe, flow result, strength 1, runs perturbed by 1e-12</td><td>largest difference of a region between runs</td><td>8 %</td><td>75 %</td></tr>
+</table>
+<div class="figure">
+<img src="adhesion1.png" alt="Adhesion 1: input, five steps, one step">
+<p class="caption">Adhesion 1: input, five steps, one step</p>
+</div>
+<p>With two targets of zero the run ends early: borders and coasts stay close to the rough input outlines. No warning says so.</p>
+<div class="figure">
+<img src="zero.png" alt="Europe with two targets of zero: input, five steps, one step">
+<p class="caption">Europe with two targets of zero: input, five steps, one step</p>
+</div>
+<p>At strength 1 the US result is rounder with one step, and changes more neighbors.</p>
+<div class="figure">
+<img src="strength1.png" alt="US flow result at strength 1: input, five steps, one step">
+<p class="caption">US flow result at strength 1: input, five steps, one step</p>
+</div>
+<p>Smaller losses:</p>
+<ul><li>Relative overlap area rises in some strength 1 runs, from below 1e-6 to at most 5e-6 (US and Europe), and from 2e-5 to 1e-4 on Europe with zero targets, whose input already has overlaps.</li><li>The largest area error rises from about 0.0002 % to 0.04 to 0.06 % on some US runs at strength 1.</li><li>South America, flow result, default: the typical difference between perturbed runs is 0.6 % of a region against 0.05 %.</li></ul>
+<h2>What does not get worse</h2>
+<ul><li><code>merge_parts</code> and <code>min_part_area</code> (10 cases with each or both maps): the same or rounder, fewer or equal neighbor changes, run time about halved.</li><li>Adhesion -1: close to five steps, both ways (compactness -0.016 to +0.014).</li><li><code>release</code> 0.01 and 0.2: mixed, small differences.</li><li>The sphere: compactness the same or higher on the cases that both ran. The US flow result on the sphere took 315 s with one step; with five steps it had not finished after 8 minutes and was stopped.</li><li>Landmarks: every point stays inside its region.</li><li>Spread between perturbed runs, other than the two cases above: smaller with one step (US flow result at strength 1: largest difference 111 % to 34 %).</li></ul>
+<h2>Default settings</h2>
+<div class="figure">
+<img src="default.png" alt="Default settings: input, five steps, one step">
+<p class="caption">Default settings: input, five steps, one step</p>
+</div>
+<h2>Island placement with a spatial index</h2>
+<p>Geometries are bit-identical to <code>main</code> on 37 cases (432 congressional districts, US with Alaska, South America, Europe; flow results and kept areas; <code>merge_parts</code>, <code>min_part_area</code>, zero targets, landmarks). Total run time × 0.95.</p>
+<h2>Districts</h2>
+<p>432 congressional districts with their areas kept:</p>
+<table>
+<tr><th></th><th>five steps</th><th>one step</th><th>spatial index only</th></tr>
+<tr><td>run time</td><td>95 s</td><td>33 s</td><td>92 s</td></tr>
+<tr><td>mean compactness</td><td>0.690</td><td>0.684</td><td>0.690</td></tr>
+<tr><td>neighbor pairs lost + gained</td><td>11 + 13</td><td>8 + 10</td><td>11 + 13</td></tr>
+</table>
+<h2>Not verified</h2>
+<ul><li>Whether more descents or a tighter stop test would remove the losses of the one-step change.</li><li>A world map. Counties. Values of adhesion, strength and release other than those named.</li><li>The sphere with the US flow result under five steps, which did not finish.</li><li>Timings are single runs on one machine with 2 threads.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>

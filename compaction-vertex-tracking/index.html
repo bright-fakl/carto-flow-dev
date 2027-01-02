@@ -1,0 +1,190 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>&quot;Compaction: following vertices from input to result&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>&quot;Compaction: following vertices from input to result&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>proposal</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>flow, infra</dd>
+<dt>Status</dt><dd><span class="status todo">open</span></dd>
+<dt>Created</dt><dd>2027-01-02</dd>
+</dl>
+<p class="desc">Design study for issue 540. Borders present in input and result are matched, the others shrink to a point in one middle state, so each half of the animation is a linear interpolation without gaps. Works in the plane and on the sphere; merged and split parts are not finished.</p>
+<p>Study for <a href="https://github.com/bright-fakl/carto-flow/issues/540">issue 540</a>. Prototype only, on <code>main</code> at ea48380; no library change.</p>
+<h2>Recommendation</h2>
+<p>Make the matching after the run, from the finished result, with <strong>three states: input, a middle state, result</strong>. The compaction engine records where each point of its final mesh started, and that is all the matching needs.</p>
+<ol><li>Cut input and result outlines into <strong>borders</strong>: stretches between two points where three or more regions (or regions and water) meet, each labelled with what lies on its two sides.</li><li>A border of the result and a border of the input with the same two sides are <strong>matched</strong>. Along a matched border the vertices of both are kept, placed by where the result vertices started.</li><li>Every other border <strong>shrinks to a point</strong>: an input border that no longer exists, or a new border of the result.</li><li>The <strong>middle state</strong> is halfway between input and result on the matched borders, with each group of shrunk borders at one point.</li></ol>
+<p>The animation interpolates linearly from the input to the middle state, then from the middle state to the result. Both states of a border are shared by its two sides, so no gap or overlap can open from neighbors moving differently. With no change of neighbors, the middle state is exactly halfway and the whole is one linear interpolation. There are no options and no tuned values. The result of <code>compact_coverage</code> itself does not change.</p>
+<table>
+<tr><th>case</th><th>state of the study</th></tr>
+<tr><td>released borders, cut arms, removed and absorbed parts, islands</td><td>works in the prototype</td></tr>
+<tr><td>sphere: longitude 180, pole, landmass by landmass</td><td>works in the prototype, same matching</td></tr>
+<tr><td>merged parts (<code>merge_parts</code>)</td><td><strong>not finished</strong></td></tr>
+<tr><td>split parts (<code>allow_split</code>)</td><td><strong>not tested</strong>; expected to need the same work as merging</td></tr>
+</table>
+<p>It fits 3.0.0 for the plane and the sphere if matched states are not offered with <code>merge_parts</code> and <code>allow_split</code>: one module of about 300 lines, a way to get the states from the result, and tests. It reads only the final mesh, so it does not depend on the number of continuation steps.</p>
+<h3>What a consumer does</h3>
+<p>Play two segments: for a position <code>t</code> up to 0.5 interpolate <code>input → middle</code> at <code>2t</code>, after that <code>middle → result</code> at <code>2t - 1</code>. Each segment is a pair of states with equal rings and vertex counts. The two segments can differ in count where neighbors change (9,169 and 9,195 vertices in the released-borders run below).</p>
+<h2>Designs compared</h2>
+<table>
+<tr><th>design</th><th>first and last state</th><th>gaps in between</th></tr>
+<tr><td>move each input vertex like the nearest mesh point</td><td>last state differs by 0.3 to 6.9 % of the map area</td><td>openings at released borders</td></tr>
+<tr><td>matched outlines, input vertices only, one interpolation</td><td>small regions off by up to 37 % in the last state</td><td>openings</td></tr>
+<tr><td>matched outlines, input and result vertices, one interpolation</td><td>exact</td><td>openings, 0.8 % of the map area in a strong run</td></tr>
+<tr><td><strong>matched borders, middle state</strong></td><td>exact</td><td>none in that run</td></tr>
+<tr><td>record the matching through every mesh change in the engine</td><td>exact</td><td>not prototyped</td></tr>
+</table>
+<p>Keeping only the input vertex count does not work, because the result&#x27;s curves have more bends than the input has vertices in places.</p>
+<div class="figure">
+<img src="baseline.png" alt="Last state with matched outlines and with nearest-point movement">
+<p class="caption">Last state with matched outlines and with nearest-point movement</p>
+</div>
+<h2>Changes of topology</h2>
+<h3>Released borders</h3>
+<p>One interpolation opens gaps: the two released regions part from the start, while the two new neighbors only touch at the end. With the middle state, the old border shrinks to a point and then the new one grows from it.</p>
+<p>Four rectangles, one border exchanged:</p>
+<div class="figure">
+<img src="topology_exchange.png" alt="One exchange">
+<p class="caption">One exchange</p>
+</div>
+<p>US states, flow cartogram of population, then compaction with <code>strength=1.0</code>, <code>release=0.2</code> (strong on purpose: 13 borders released, 13 new). The largest opening of the single interpolation:</p>
+<div class="figure">
+<img src="topology_released.png" alt="Released borders">
+<p class="caption">Released borders</p>
+</div>
+<table>
+<tr><th></th><th>openings at 50 %</th><th>overlap at 50 %</th><th>largest difference from a linear change of area</th></tr>
+<tr><td>one interpolation</td><td>0.79 %</td><td>0.08 %</td><td>10 %</td></tr>
+<tr><td>middle state</td><td>0</td><td>0.001 %</td><td>29 %</td></tr>
+</table>
+<p>The price is that areas change less evenly, most where borders shrink, and that the speed changes at the middle.</p>
+<h3>Cut arms</h3>
+<p>The vertices of an arm slide onto the edge that cuts it off, or the arm&#x27;s border shrinks to a point. The flow-then-compaction runs all cut arms (6 to 149 attempts per run), with no separate handling.</p>
+<h3>Removed and absorbed parts, closing holes, islands</h3>
+<p>Parts that are removed or absorbed shrink to a point over the first segment. With <code>min_part_area=&quot;300 km2&quot;</code> on census states (1,094 parts removed) both ends are exact. Islands move as rigid shapes. A narrow hole in a single region shrank evenly, but did not close completely; a hole that closes completely was not tested.</p>
+<h3>Merged parts: not finished</h3>
+<p>A merged outline is made of stretches of two input outlines. The prototype cuts the result outline where its vertices started on a different input part. On census states with <code>merge_parts=True</code> (28 merges) this is not enough: one of 49 regions grows to five times its area in the middle (below), 3 regions are invalid in the first state, and openings of 0.8 % of the map area appear (the result itself has 0.6 % enclosed water).</p>
+<div class="figure">
+<img src="topology_merge.png" alt="Merged parts, the failing region">
+<p class="caption">Merged parts, the failing region</p>
+</div>
+<p>The cause is that one input coast can feed several result stretches. Finding those cut points afterwards would need a threshold on how far the start positions jump. Proposal: let the engine record the end points of each merge (and split) when it makes it. This is a small change in the engine, not prototyped.</p>
+<h3>Splits: not tested</h3>
+<p><code>allow_split</code> produced no split on US states or on a synthetic map with a thin neck.</p>
+<h2>Sphere</h2>
+<p>The same matching is made for each landmass in the plane in which it was compacted. Its points are then put on the sphere, each state is interpolated there (straight between unit vectors, then normalized), and the existing drawing function of the map cuts every frame at longitude 180 and closes it at the poles. The plane differs only in that the points are not normalized and nothing is cut.</p>
+<p>Two things are specific to the sphere:</p>
+<ul><li>Vertices added on an edge have to be placed along the great circle of the edge, not along the straight line of the projection.</li><li>Cutting happens per frame, so the longitude and latitude polygons of the frames differ in vertex count (9,276 to 9,314 below). The states with matching vertices are the points on the sphere. A fixed pair of GeoDataFrames in longitude and latitude cannot carry a crossing of longitude 180.</li></ul>
+<p>17 countries, including Russia, Antarctica, Fiji, Canada and the United States, <code>projection=&quot;sphere&quot;</code>, <code>strength=1.0</code>, <code>release=0.2</code>. Straight edges in the second row are the crop of the figure; the line to the pole in the first is the cut of the polygon.</p>
+<div class="figure">
+<img src="sphere.png" alt="Sphere">
+<p class="caption">Sphere</p>
+</div>
+<p>The first and last states differ from input and result by 0.005 % and 0.02 % of the area, the latter in thin slivers along coasts (cause not established). Overlap stays below 0.001 %. Landmasses are compacted one after another and only their end positions are checked against each other. The matching took 0.3 s, the compaction 9 s, one frame 0.1 s.</p>
+<h2>More intermediate states</h2>
+<p>Without changes of neighbors. Columns: input, 25 %, 50 %, 75 %, result.</p>
+<p>US states from census data (49 regions, about 33,000 input vertices, over 1,000 small islands), flow cartogram, then compaction:</p>
+<div class="figure">
+<img src="islands.png" alt="Islands">
+<p class="caption">Islands</p>
+</div>
+<p>US states with Alaska, compaction with default settings:</p>
+<div class="figure">
+<img src="states.png" alt="Area preservation">
+<p class="caption">Area preservation</p>
+</div>
+<p><strong>Small folds</strong> remain in middle states: on the census map up to 16 of 49 regions are reported invalid. Most differ by rounding only; the largest fold measured (with one interpolation) was 0.19 % of its region. Nothing repairs them.</p>
+<h2>Run time and memory</h2>
+<p>One thread, on a machine that was also doing other timing runs. Memory is the peak traced by Python during the matching.</p>
+<table>
+<tr><th>map</th><th>compaction</th><th>matching</th><th>matching memory</th><th>vertices per state</th></tr>
+<tr><td>US states</td><td>5 to 15 s</td><td>0.2 s</td><td>4.5 MB</td><td>11,752</td></tr>
+<tr><td>US states, flow then compaction, released borders</td><td>12 s</td><td>0.15 s</td><td>3.7 MB</td><td>9,169 / 9,195</td></tr>
+<tr><td>census states, flow then compaction</td><td>19 s</td><td>0.6 s</td><td>8 MB</td><td>37,209</td></tr>
+<tr><td>same, parts removed</td><td>not recorded</td><td>0.5 s</td><td>8 MB</td><td>36,626 / 31,786</td></tr>
+</table>
+<p>The result object would have to keep the final mesh of each landmass and its projection (about 1 MB on these maps).</p>
+<h2>Other questions of the issue</h2>
+<p><strong>Detail that resampling drops.</strong> Kept: input vertices are in the first state as they are. In the last state they lie on the result outline, so they cannot cross there.</p>
+<p><strong>Record intermediate states of a run?</strong> No. Continuation steps and rounds are steps of a solver, each with its own mesh, and each pair of them would need the same matching.</p>
+<p><strong>Earlier flow states (<code>Cartogram.lift_coordinates</code>).</strong> The matching places each vertex on a segment of the compaction input. The same places can be evaluated on any state with the vertices of the flow result, including lifted earlier states. Tested with one interpolation, from the original input over a flow cartogram to the compacted result, on the census map: 0.0002 % overlap and at most 15 regions with small folds. On US states in longitude and latitude the flow run adds vertices before it starts, so the original has to be lifted first; not run.</p>
+<h2>Not tested</h2>
+<p>Split parts, <code>coast_floor</code>, point rows and landmarks, regions with a target of zero, holes that close completely. The animation was judged from five still frames, not played. Timings are single runs.</p>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
