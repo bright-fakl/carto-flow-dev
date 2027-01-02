@@ -86,25 +86,33 @@
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2027-01-02</dd>
 </dl>
-<p class="desc">compact_coverage stops an area correction that diverges instead of running it into overflow, and the large-change warning names the flow cartogram when the areas come from its result; before/after figure and area errors.</p>
-<p>US states in EPSG:5070. Flow cartogram with default options, then <code>compact_coverage(cartogram)</code>. Each row shows the input outlines, the flow cartogram, the result on <code>main</code> and the result with the pull request.</p>
+<p class="desc">compact_coverage ends an area correction at the first iteration that does not reduce the largest area error, and the large-change warning names the flow cartogram; comparison of main, the earlier size limit and rejected variants.</p>
+<p>The area correction reuses the factorization of its start. Far from the start it can diverge or stall. On <code>main</code> it ran all 12 iterations, up to overflow. It now ends at the first correction that does not reduce the largest absolute area error; that correction is dropped. If it was the first one, the step is refused. No size limit or constant is involved. The stop test is unchanged: relative error below 1e-7. Both look at the parts that have a constraint row; a part without a free vertex has none.</p>
+<p>Columns: input outlines, flow cartogram, <code>main</code>, first version of the pull request (size limit), the strict variant (refuse the step), this version.</p>
 <div class="figure">
-<img src="before_after.png" alt="Input, flow cartogram, main and fix">
-<p class="caption">Input, flow cartogram, main and fix</p>
+<img src="versions.png" alt="Four zero-value cases in all versions">
+<p class="caption">Four zero-value cases in all versions</p>
 </div>
-<h2>Cause</h2>
-<p>The area correction reuses the factorization of its start. Far from the start it can diverge, with an error that grows quadratically, until it overflowed. Where it stopped short of overflow, its result was shortened to a fraction of the mesh spacing and often taken as a step. It now stops when a correction moves a vertex further than the mesh is wide, and the step is halved.</p>
-<h2>Results</h2>
+<p>Flow cartogram output compacted with its original targets (EPSG:5070 for the US). Each cell is <code>main</code> / first version of the pull request (size limit) / this version.</p>
 <table>
-<tr><th>zero targets</th><th>borders</th><th>largest area error, nonzero states: main / pull request</th></tr>
-<tr><td>none</td><td>identical</td><td>0.0002 % / 0.0002 %</td></tr>
-<tr><td>4</td><td>differ</td><td>0.0055 % / 0.0002 %</td></tr>
-<tr><td>5</td><td>differ</td><td>0.000001 % / 0.0002 %</td></tr>
-<tr><td>12</td><td>differ</td><td>0.000002 % / 0.000004 %</td></tr>
-<tr><td>12, reproduction of the issue (all 51 states)</td><td>differ</td><td>0.30 % / 0.30 %</td></tr>
+<tr><th>zero states</th><th>largest area error, nonzero states</th><th>mean compactness</th><th>run time (s)</th><th>overflow warnings on <code>main</code></th></tr>
+<tr><td>4</td><td>0.0055 % / 0.0002 % / 0.0002 %</td><td>0.565 / 0.566 / 0.562</td><td>45 / 48 / 15</td><td>10</td></tr>
+<tr><td>5</td><td>0.000001 % / 0.0002 % / 0.000001 %</td><td>0.559 / 0.560 / 0.559</td><td>35 / 17 / 19</td><td>7</td></tr>
+<tr><td>12</td><td>0.000002 % / 0.000004 % / 0.000004 %</td><td>0.555 / 0.562 / 0.563</td><td>20 / 22 / 21</td><td>0</td></tr>
+<tr><td>12, all 51 states</td><td>0.30 % / 0.30 % / 0.30 %</td><td>0.600 / 0.602 / 0.589</td><td>42 / 27 / 16</td><td>6</td></tr>
 </table>
-<p>Compacting the input without targets gives identical borders. All outputs are valid and no region is empty.</p>
-<p>Not compared: explicit <code>target_areas</code> with zeros on unmorphed input, the sphere, and run times under equal load.</p>
+<p>Difference of each region from <code>main</code> (area of the symmetric difference over the region&#x27;s area), this version: median 2.2 %, 2.7 %, 2.5 % and 5.6 % in the four rows; largest 27 %, 33 %, 12 % and 27 %. All outputs are valid and no region with a target is empty. The overlap between regions is below 0.012 % of the total area in all three versions.</p>
+<p>Area preservation (US contiguous, all 51 states, South America, Europe) and flow cartograms without zero values (all 51 states, South America, Europe) give identical borders in all versions.</p>
+<p>Steps refused because the area correction failed:</p>
+<table>
+<tr><th>zero states</th><th>continuation steps: refused / tried</th><th>energy descent: refused corrections</th></tr>
+<tr><td>4</td><td>94 / 274</td><td>0 of 1699</td></tr>
+<tr><td>5</td><td>31 / 162</td><td>0 of 1928</td></tr>
+<tr><td>12</td><td>200 / 666</td><td>0 of 1921</td></tr>
+<tr><td>12, all 51 states</td><td>283 / 1046</td><td>0 of 1815</td></tr>
+</table>
+<h2>Variants that were rejected</h2>
+<ul><li>Refusing the whole step when any correction does not reduce the largest relative error: the 12 states case on all 51 states ends with 37 states off by up to 133 %, and the 4 and 12 state cases are hardly compacted. A correction often reduces the error once and then stalls, and the step that had made progress is lost.</li><li>Keeping the corrections that reduce the largest relative error: on all 51 states the result overlaps itself by 0.5 % of the total area. Regions that are to shrink away have tiny targets and dominate a relative error.</li><li>The same, leaving the regions that shrink away out of the error: overlap 4.6 % on all 51 states, and overflow warnings remain in two cases.</li></ul>
 
 <a class="back" href="../index.html">&larr; back to index</a>
 
