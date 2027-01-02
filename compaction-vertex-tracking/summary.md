@@ -85,7 +85,7 @@ The price is that areas change less evenly, most where borders shrink, and that 
 
 ### Cut arms
 
-The vertices of an arm slide onto the edge that cuts it off, or the arm's border shrinks to a point. Every test run cut
+The vertices of an arm slide onto the edge that cuts it off, or the arm's border shrinks to a point. The flow-then-compaction runs all cut
 arms (6 to 149 attempts per run), with no separate handling.
 
 ### Removed and absorbed parts, closing holes, islands
