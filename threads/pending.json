@@ -126,7 +126,7 @@
    },
    "thread_url": "https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/",
    "stale": false,
-   "brief": "Repositories: TODO (code repository, reports repository)\nPR: TODO (number, title, branch, draft or ready) (TODO: branch and base)\nWhat it does: TODO (from the PR body)\nWhat to check: TODO (the figures, tests and numbers a reviewer needs)\nCI: TODO (result; also shown on the page at build time)\nOn \"T-95 merge\": TODO (merge method, what follows, what not to touch)"
+   "brief": "Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report compaction-zero-warnings, needs a push)\nPR: 551, fix/compaction-zero-warnings into main, ready, head f136b56\nWhat it does: stops the area correction once it diverges and refuses that step (main accepted such steps, which caused the overflow warnings with zero targets); for targets taken from a flow result, the large-change warning now names the flow run.\nWhat to check:\n- Results change in every run with zero targets; area preservation and flow without zeros are identical (agent's comparison).\n- Nonzero states stay within 0.3 % of target; figure main against fix in the report.\n- Not run: explicit target_areas with zeros on unmorphed input, prescaled flow, sphere.\nCI: 6 of 7 jobs pass at writing; Python 3.13 tests pending.\nOn \"T-95 merge\": squash merge at the full head sha, no branch delete; remove the agent worktree; check that issue 547 closed."
   }
  ],
  "approved": [],
