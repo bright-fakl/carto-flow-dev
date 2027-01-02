@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PR #549: &quot;Compaction: gradual area targets and stuck parts&quot;</title>
+<style>
+
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 2px solid #ddd; padding-bottom: 0.3rem; }
+  h3, h4 { font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.85rem; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  th[data-col] { cursor: pointer; user-select: none; }
+  th[data-col]:hover { background: #eef; }
+  tr.todo { background: #fffbe6; }
+  tr.todo td:first-child { border-left: 3px solid #d98c00; }
+  tr.parked { background: #f2f2f5; }
+  tr.parked td:first-child { border-left: 3px solid #8a8a99; }
+  .status { font-size: 0.8rem; white-space: nowrap; }
+  .status.todo { color: #8a5a00; font-weight: 600; }
+  .status.parked { color: #5a5a6a; font-style: italic; }
+  .status.done { color: #4a7a4a; }
+  th { background: rgba(0,0,0,0.05); }
+  code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+  ul, ol { padding-left: 1.4rem; }
+  pre { background: rgba(0,0,0,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  dl.meta-list { margin: 1rem 0; }
+  dl.meta-list dt { font-weight: 600; float: left; clear: left; width: 8rem; color: #555; }
+  dl.meta-list dd { margin-left: 8rem; margin-bottom: 0.35rem; }
+  .figure { margin: 1.5rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .caption { font-size: 0.85rem; color: #555; margin: 0.5rem 0 0; }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .toc-item { margin: 1rem 0; padding: 12px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .toc-item h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
+  .meta { font-size: 0.8rem; color: #777; }
+  .desc { color: #333; }
+  .back { display: inline-block; margin: 1rem 0; font-size: 0.9rem; }
+  a { color: #0645ad; }
+  table { overflow-x: auto; display: block; }
+
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #eee; }
+    table, th, td { border-color: #444 !important; }
+    th[data-col]:hover { background: #26304a !important; }
+    tr.todo { background: #2a2618 !important; }
+    tr.parked { background: #222 !important; }
+    .status.parked { color: #9a9aaa !important; }
+    .status.todo { color: #e0b050 !important; }
+    .status.done { color: #8fbf8f !important; }
+    th { background: rgba(255,255,255,0.08); }
+    code { background: rgba(255,255,255,0.1); }
+    .figure, .toc-item { background: #242424; border-color: #333; }
+    .meta { color: #999; }
+    .desc { color: #ddd; }
+    dl.meta-list dt { color: #aaa; }
+    a { color: #7fb3ff; }
+  }
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">&larr; back to index</a>
+<h1>PR #549: &quot;Compaction: gradual area targets and stuck parts&quot;</h1>
+<dl class="meta-list">
+<dt>Kind</dt><dd>pr</dd>
+<dt>Project</dt><dd>carto-flow</dd>
+<dt>Topic</dt><dd>compaction</dd>
+<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Related</dt><dd><a href="../compaction-far-targets/index.html">&quot;Compaction with target areas far from the input areas&quot;</a> <span class="meta">(exploration)</span><br><a href="../compaction-zero-values/index.html">&quot;Compaction: zero values, missed areas and long runs&quot;</a> <span class="meta">(pr)</span></dd>
+<dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/549">https://github.com/bright-fakl/carto-flow/pull/549</a></dd>
+<dt>Branch</dt><dd>fix/compaction-gradual-areas</dd>
+<dt>Base</dt><dd>main</dd>
+<dt>Created</dt><dd>2027-01-01</dd>
+</dl>
+<p class="desc">compact_coverage spreads a requested area change over its five steps and no longer lets one stuck part end the area correction for all parts; tables, before and after figures, run times and what is still wrong.</p>
+<h2>Changes</h2>
+<ol><li>With <code>target_areas</code>, the area target at step *t* is <code>A + t * (T - A)</code> (input area <code>A</code>, requested area <code>T</code>), as strength and border cost already are. Before, the whole change was requested from the first step. A region with target zero is asked to shrink from the first step on, as before.</li><li>When the area solve stalls, only the stuck parts keep the area they have: those whose area moved, over the last 40 solver steps, by less than 2 % of the change they still need (the part with the largest error if there is none). The steps continue for the other parts. Before, every part kept the area it had.</li></ol>
+<p><code>main</code> is 779fac1. In the figures a red outline marks a region that misses its area by more than 1 %.</p>
+<h2>Cut-outs of the failing case</h2>
+<p>Named states with the area targets of the full population map; a square far away takes the area they give up. &quot;ramp only&quot; is change 1 without change 2.</p>
+<table>
+<tr><th>case</th><th>version</th><th>off &gt; 1 %</th><th>worst</th><th>compactness</th><th>time</th></tr>
+<tr><td>DC and 6 neighbors</td><td>main</td><td>1 / 7</td><td>100 %</td><td>0.48</td><td>11 s</td></tr>
+<tr><td></td><td>ramp only</td><td>0 / 7</td><td>0.0 %</td><td>0.44</td><td>14 s</td></tr>
+<tr><td></td><td>this change</td><td>0 / 7</td><td>0.0 %</td><td>0.44</td><td>11 s</td></tr>
+<tr><td>DC, neighbors, New England, New York</td><td>main</td><td>14 / 14</td><td>190 %</td><td>0.41</td><td>36 s</td></tr>
+<tr><td></td><td>ramp only</td><td>3 / 14</td><td>81 %</td><td>0.46</td><td>33 s</td></tr>
+<tr><td></td><td>this change</td><td>6 / 14</td><td>34 %</td><td>0.50</td><td>25 s</td></tr>
+<tr><td>DC, neighbors, Plains states</td><td>main</td><td>2 / 15</td><td>100 %</td><td>0.25</td><td>27 s</td></tr>
+<tr><td></td><td>ramp only</td><td>0 / 15</td><td>0.0 %</td><td>0.33</td><td>22 s</td></tr>
+<tr><td></td><td>this change</td><td>0 / 15</td><td>0.0 %</td><td>0.33</td><td>21 s</td></tr>
+</table>
+<p>On the 14 state cut-out, change 2 lowers the largest error and leaves more regions off. This is not solved.</p>
+<div class="figure">
+<img src="cut_dc.png" alt="DC and neighbors">
+<p class="caption">DC and neighbors</p>
+</div>
+<div class="figure">
+<img src="cut_east.png" alt="Eastern cut-out">
+<p class="caption">Eastern cut-out</p>
+</div>
+<h2>Full maps</h2>
+<p>US states in EPSG:5070, one run each.</p>
+<p>Compactness: mean 4&amp;pi;A/P&amp;sup2; of the largest part of each region. Shape: mean overlap (intersection over union) of the largest part with the input, moved to one centroid and scaled to one area. Neighbors: share of the input&#x27;s adjacent pairs still adjacent / new pairs.</p>
+<table>
+<tr><th>targets</th><th>version</th><th>off &gt; 0.1 %</th><th>off &gt; 1 %</th><th>worst</th><th>compactness</th><th>shape</th><th>neighbors</th><th>time</th></tr>
+<tr><td>population</td><td>main</td><td>50</td><td>36 / 51</td><td>100 %</td><td>0.48</td><td>0.48</td><td>0.92 / 16</td><td>1075 s</td></tr>
+<tr><td></td><td>this change</td><td>0</td><td>0 / 51</td><td>0.0 %</td><td>0.57</td><td>0.53</td><td>0.78 / 32</td><td>1102 s</td></tr>
+<tr><td>moderate</td><td>main</td><td>0</td><td>0 / 51</td><td>0.0 %</td><td>0.70</td><td>0.68</td><td>0.97 / 3</td><td>176 s</td></tr>
+<tr><td></td><td>this change</td><td>0</td><td>0 / 51</td><td>0.0 %</td><td>0.72</td><td>0.71</td><td>0.96 / 4</td><td>59 s</td></tr>
+<tr><td>four states at zero</td><td>main</td><td>0</td><td>0 / 45</td><td>0.0 %</td><td>0.67</td><td>0.75</td><td>1.00 / 1</td><td>77 s</td></tr>
+<tr><td></td><td>this change</td><td>0</td><td>0 / 45</td><td>0.0 %</td><td>0.68</td><td>0.75</td><td>1.00 / 1</td><td>30 s</td></tr>
+<tr><td>flow cartogram with zeros first</td><td>main</td><td>0</td><td>0 / 45</td><td>0.0 %</td><td>0.66</td><td>0.80</td><td>1.00 / 2</td><td>105 s</td></tr>
+<tr><td></td><td>this change</td><td>0</td><td>0 / 45</td><td>0.0 %</td><td>0.67</td><td>0.80</td><td>1.00 / 2</td><td>73 s</td></tr>
+<tr><td>input areas</td><td>main</td><td>0</td><td>0 / 51</td><td>0.0 %</td><td>0.72</td><td>0.84</td><td>1.00 / 0</td><td>7 s</td></tr>
+<tr><td></td><td>this change</td><td>0</td><td>0 / 51</td><td>0.0 %</td><td>0.72</td><td>0.84</td><td>1.00 / 0</td><td>13 s</td></tr>
+</table>
+<p>Times were measured with other programs running on the machine and differ by tens of percent between runs.</p>
+<h3>Population targets</h3>
+<p>All areas are met. The shapes are far from the input, more neighbor pairs change than on <code>main</code>, and the result has thin threads. Overlapping area falls from 1.6 % of the map on <code>main</code> to 0.4 %; it is not zero. A flow cartogram first remains the better way to large area changes.</p>
+<div class="figure">
+<img src="population.png" alt="Population targets">
+<p class="caption">Population targets</p>
+</div>
+<div class="figure">
+<img src="population_northeast.png" alt="Population targets, Northeast, both results framed on the same states">
+<p class="caption">Population targets, Northeast, both results framed on the same states</p>
+</div>
+<h3>Moderate changes (factors 0.57 to 2)</h3>
+<p>All areas are met before and after. Every region changes. New York and Pennsylvania get a long pointed extension toward the north that <code>main</code> does not have.</p>
+<div class="figure">
+<img src="moderate.png" alt="Moderate change">
+<p class="caption">Moderate change</p>
+</div>
+<div class="figure">
+<img src="moderate_northeast.png" alt="Moderate change, Northeast">
+<p class="caption">Moderate change, Northeast</p>
+</div>
+<h2>Maps that keep their areas</h2>
+<p>Geometries are identical to <code>main</code> without <code>target_areas</code>: US states, US census states, South America, Europe, Africa, the world in Equal Earth and the world on the sphere.</p>
+<h2>Not tested</h2>
+<ul><li>The population map with the input scaled by 1 &amp;plusmn; 1e-9: whether the run is now stable is not shown for this code. The study of far targets found 0 to 3 states off for a linear ramp.</li><li>Area changes on the sphere, county maps, <code>merge_parts</code>, <code>min_part_area</code> and <code>coast_floor</code> together with <code>target_areas</code>.</li></ul>
+
+<a class="back" href="../index.html">&larr; back to index</a>
+
+</body>
+</html>
