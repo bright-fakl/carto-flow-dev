@@ -1,6 +1,6 @@
 # Threads digest
 
-Generated 2027-01-01 from the thread files and GitHub. Source of truth: the thread pages (https://bright-fakl.github.io/carto-flow-dev/threads/) and the working rules.
+Generated 2027-01-02 from the thread files and GitHub. Source of truth: the thread pages (https://bright-fakl.github.io/carto-flow-dev/threads/) and the working rules.
 
 ## How to answer
 
