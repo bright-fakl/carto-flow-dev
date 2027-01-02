@@ -79,12 +79,13 @@
 <dt>Kind</dt><dd>pr</dd>
 <dt>Project</dt><dd>carto-flow</dd>
 <dt>Topic</dt><dd>compaction</dd>
-<dt>Status</dt><dd><span class="status todo">needs review</span></dd>
+<dt>Status</dt><dd><span class="status done">merged</span></dd>
 <dt>Related</dt><dd><a href="../compaction-zero-values/index.html">&quot;Compaction: zero values, missed areas and long runs&quot;</a> <span class="meta">(pr)</span></dd>
 <dt>URL</dt><dd><a href="https://github.com/bright-fakl/carto-flow/pull/551">https://github.com/bright-fakl/carto-flow/pull/551</a></dd>
 <dt>Branch</dt><dd>fix/compaction-zero-warnings</dd>
 <dt>Base</dt><dd>main</dd>
 <dt>Created</dt><dd>2027-01-02</dd>
+<dt>Closed</dt><dd>2027-01-02 02:12</dd>
 </dl>
 <p class="desc">compact_coverage ends an area correction at the first iteration that does not reduce the largest area error, and the large-change warning names the flow cartogram; comparison of main, the earlier size limit and rejected variants.</p>
 <p>The area correction reuses the factorization of its start. Far from the start it can diverge or stall. On <code>main</code> it ran all 12 iterations, up to overflow. It now ends at the first correction that does not reduce the largest absolute area error; that correction is dropped. If it was the first one, the step is refused. No size limit or constant is involved. The stop test is unchanged: relative error below 1e-7. Both look at the parts that have a constraint row; a part without a free vertex has none.</p>
