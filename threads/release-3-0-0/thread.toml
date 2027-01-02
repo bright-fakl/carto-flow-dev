@@ -1472,6 +1472,7 @@ reply = "merge"
 ref = "pr:551"
 asked = 2027-01-02
 brief = '''
+On hold (2027-01-02): sent back to use an error-reduction test instead of a size limit. Do not review yet.
 Repositories: bright-fakl/carto-flow (code), bright-fakl/carto-flow-dev (report compaction-zero-warnings, needs a push)
 PR: 551, fix/compaction-zero-warnings into main, ready, head f136b56
 What it does: stops the area correction once it diverges and refuses that step (main accepted such steps, which caused the overflow warnings with zero targets); for targets taken from a flow result, the large-change warning now names the flow run.

@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-95: Review PR 551: diverging area correction with zero targets
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#551](https://github.com/bright-fakl/carto-flow/pull/551)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: 551, fix/compaction-zero-warnings into main, ready, head f136b56 What it does: stops the area correction once it diverges and refuses that step (main accepted such steps, which caused the overflow warnings with zero targets); for targets taken from a flow result, the large-change war...
+- Brief (start; full text on the thread page): On hold (2027-01-02): sent back to use an error-reduction test instead of a size limit. Do not review yet. PR: 551, fix/compaction-zero-warnings into main, ready, head f136b56
 
 ## Threads
 
