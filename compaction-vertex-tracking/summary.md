@@ -1,6 +1,6 @@
 ---
 title: "Compaction: following vertices from input to result"
-description: Design study for issue 540. Matching the input outlines to the result outlines gives two states with equal vertex counts that can be interpolated linearly, without changing the engine.
+description: Design study for issue 540. Borders present in input and result are matched, the others shrink to a point in one middle state, so each half of the animation is a linear interpolation without gaps. Works in the plane and on the sphere; merged and split parts are not finished.
 kind: proposal
 status: open
 topic: flow, infra
@@ -12,129 +12,174 @@ library change.
 
 ## Recommendation
 
-Compute the matching after the run, from the finished result. The compaction engine already records, for each point of
-its final mesh, where that point started. From this, every output ring is matched to its input ring:
+Make the matching after the run, from the finished result, with **three states: input, a middle state, result**. The
+compaction engine records where each point of its final mesh started, and that is all the matching needs.
 
-1. Each result vertex gets a place on the input ring: the nearest point to where it started. Where two regions share a
-   border in the input, both use that border, so they get the same places.
-2. Points where three or more regions (or regions and water) meet are tied to the same meeting point of the input.
-3. Places are made to run in order around the ring.
-4. Every input vertex is added to the ring at its place.
+1. Cut input and result outlines into **borders**: stretches between two points where three or more regions (or regions
+   and water) meet, each labelled with what lies on its two sides.
+2. A border of the result and a border of the input with the same two sides are **matched**. Along a matched border the
+   vertices of both are kept, placed by where the result vertices started.
+3. Every other border **shrinks to a point**: an input border that no longer exists, or a new border of the result.
+4. The **middle state** is halfway between input and result on the matched borders, with each group of shrunk borders
+   at one point.
 
-Both states then have the same rings with the same number of vertices: **all input vertices and all result vertices**.
-The first state has exactly the input shape, the last exactly the result shape, and one linear interpolation joins them.
-No options and no tuned values. The result of `compact_coverage` itself does not change.
+The animation interpolates linearly from the input to the middle state, then from the middle state to the result. Both
+states of a border are shared by its two sides, so no gap or overlap can open from neighbors moving differently. With no
+change of neighbors, the middle state is exactly halfway and the whole is one linear interpolation. There are no
+options and no tuned values. The result of `compact_coverage` itself does not change.
 
-It fits 3.0.0 for computations in the plane without `merge_parts`: one module of about 200 lines, a way to get the two
-states from the result (for example `matched_geometries()` returning two GeoDataFrames), and tests. It reads only the
-final mesh, so it does not depend on the number of continuation steps (checked with one and five).
+| case | state of the study |
+|---|---|
+| released borders, cut arms, removed and absorbed parts, islands | works in the prototype |
+| sphere: longitude 180, pole, landmass by landmass | works in the prototype, same matching |
+| merged parts (`merge_parts`) | **not finished** |
+| split parts (`allow_split`) | **not tested**; expected to need the same work as merging |
+
+It fits 3.0.0 for the plane and the sphere if matched states are not offered with `merge_parts` and `allow_split`: one
+module of about 300 lines, a way to get the states from the result, and tests. It reads only the final mesh, so it does
+not depend on the number of continuation steps.
+
+### What a consumer does
+
+Play two segments: for a position `t` up to 0.5 interpolate `input → middle` at `2t`, after that `middle → result` at
+`2t - 1`. Each segment is a pair of states with equal rings and vertex counts. The two segments can differ in count
+where neighbors change (9,169 and 9,195 vertices in the released-borders run below).
 
 ## Designs compared
 
-| design | vertices per state | first state | last state | verdict |
-|---|---|---|---|---|
-| A: move each input vertex like the nearest mesh point | input | exact | 0.3 to 6.9 % of the map area differs from the result; region areas off by up to 54 % | no |
-| B: matched outlines, input vertices only | input | exact | 0.02 to 1.2 % differs; small regions off by up to 37 % | only if the input count must be kept |
-| **C: matched outlines, input and result vertices** | input + result | exact | exact | recommended |
-| D: carry the matching through every mesh change in the engine | input + result | exact | exact | not prototyped; see below |
+| design | first and last state | gaps in between |
+|---|---|---|
+| move each input vertex like the nearest mesh point | last state differs by 0.3 to 6.9 % of the map area | openings at released borders |
+| matched outlines, input vertices only, one interpolation | small regions off by up to 37 % in the last state | openings |
+| matched outlines, input and result vertices, one interpolation | exact | openings, 0.8 % of the map area in a strong run |
+| **matched borders, middle state** | exact | none in that run |
+| record the matching through every mesh change in the engine | exact | not prototyped |
 
-D would change the mesh, surgery and merge code. It is the clean way to handle merged parts, but it does not remove the
-openings at released borders.
+Keeping only the input vertex count does not work, because the result's curves have more bends than the input has
+vertices in places.
 
-![Last state of design C and design A, strong settings](baseline.png)
+![Last state with matched outlines and with nearest-point movement](baseline.png)
 
-## Intermediate states
-
-Columns: input, 25 %, 50 %, 75 %, result.
+## Changes of topology
 
 ### Released borders
 
-US states, flow cartogram of population, then compaction with `strength=1.0`, `release=0.2` (strong on purpose:
-13 borders released, 12 new ones, 35 attempts at cutting thin arms). The second row shows the largest opening.
+One interpolation opens gaps: the two released regions part from the start, while the two new neighbors only touch at
+the end. With the middle state, the old border shrinks to a point and then the new one grows from it.
 
-![Released borders](released.png)
+Four rectangles, one border exchanged:
 
-### Islands
+![One exchange](topology_exchange.png)
+
+US states, flow cartogram of population, then compaction with `strength=1.0`, `release=0.2` (strong on purpose: 13
+borders released, 13 new). The largest opening of the single interpolation:
+
+![Released borders](topology_released.png)
+
+| | openings at 50 % | overlap at 50 % | largest difference from a linear change of area |
+|---|---|---|---|
+| one interpolation | 0.79 % | 0.08 % | 10 % |
+| middle state | 0 | 0.001 % | 29 % |
+
+The price is that areas change less evenly, most where borders shrink, and that the speed changes at the middle.
+
+### Cut arms
+
+The vertices of an arm slide onto the edge that cuts it off, or the arm's border shrinks to a point. Every test run cut
+arms (6 to 149 attempts per run), with no separate handling.
+
+### Removed and absorbed parts, closing holes, islands
+
+Parts that are removed or absorbed shrink to a point over the first segment. With `min_part_area="300 km2"` on census
+states (1,094 parts removed) both ends are exact. Islands move as rigid shapes. A narrow hole in a single region shrank
+evenly, but did not close completely; a hole that closes completely was not tested.
+
+### Merged parts: not finished
+
+A merged outline is made of stretches of two input outlines. The prototype cuts the result outline where its vertices
+started on a different input part. On census states with `merge_parts=True` (28 merges) this is not enough: one of 49
+regions grows to five times its area in the middle (below), 3 regions are invalid in the first state, and openings of
+0.8 % of the map area appear (the result itself has 0.6 % enclosed water).
+
+![Merged parts, the failing region](topology_merge.png)
+
+The cause is that one input coast can feed several result stretches. Finding those cut points afterwards would need a
+threshold on how far the start positions jump. Proposal: let the engine record the end points of each merge (and
+split) when it makes it. This is a small change in the engine, not prototyped.
+
+### Splits: not tested
+
+`allow_split` produced no split on US states or on a synthetic map with a thin neck.
+
+## Sphere
+
+The same matching is made for each landmass in the plane in which it was compacted. Its points are then put on the
+sphere, each state is interpolated there (straight between unit vectors, then normalized), and the existing drawing
+function of the map cuts every frame at longitude 180 and closes it at the poles. The plane differs only in that the
+points are not normalized and nothing is cut.
+
+Two things are specific to the sphere:
+
+- Vertices added on an edge have to be placed along the great circle of the edge, not along the straight line of the
+  projection.
+- Cutting happens per frame, so the longitude and latitude polygons of the frames differ in vertex count (9,276 to
+  9,314 below). The states with matching vertices are the points on the sphere. A fixed pair of GeoDataFrames in
+  longitude and latitude cannot carry a crossing of longitude 180.
+
+17 countries, including Russia, Antarctica, Fiji, Canada and the United States, `projection="sphere"`, `strength=1.0`,
+`release=0.2`. Straight edges in the second row are the crop of the figure; the line to the pole in the first is the cut
+of the polygon.
+
+![Sphere](sphere.png)
+
+The first and last states differ from input and result by 0.005 % and 0.02 % of the area, the latter in thin slivers
+along coasts (cause not established). Overlap stays below 0.001 %. Landmasses are compacted one after another and only
+their end positions are checked against each other. The matching took 0.3 s, the compaction 9 s, one frame 0.1 s.
+
+## More intermediate states
+
+Without changes of neighbors. Columns: input, 25 %, 50 %, 75 %, result.
 
 US states from census data (49 regions, about 33,000 input vertices, over 1,000 small islands), flow cartogram, then
-compaction. Islands move as rigid shapes.
+compaction:
 
 ![Islands](islands.png)
 
-### Area preservation
-
-US states with Alaska, compaction with default settings.
+US states with Alaska, compaction with default settings:
 
 ![Area preservation](states.png)
 
-## Gaps and overlaps in intermediate states
-
-- A border that the input and the result share has the same vertices and the same motion on both sides, so no gap or
-  overlap can open there.
-- A **released border** opens a gap from the start, while the two regions that become neighbors only touch at the end.
-  So there are openings during the animation, and none at either end. This follows from one straight interpolation with
-  a change of neighbors.
-- **Small folds**: on the census map, up to 17 of 49 regions are reported invalid in a middle state. Most differ by
-  rounding only; the largest fold is 0.19 % of its region. The prototype does not repair them.
-- **Areas** do not change linearly in between.
-
-| run | openings at 50 % (share of map area) | overlap at 50 % | largest difference from a linear change of area |
-|---|---|---|---|
-| states, default | 0 | 0 | 0.9 % |
-| states, `strength=0.9` | 0 | 0 | 3.7 % |
-| states, flow then compaction | 0 | 0 | 1.3 % |
-| same, `strength=1.0`, `release=0.2` | 0.8 % | 0.08 % | 10 % |
-| census, flow then compaction | 0.001 % | 0 | 2.2 % |
+**Small folds** remain in middle states: on the census map up to 16 of 49 regions are reported invalid. Most differ by
+rounding only; the largest fold measured (with one interpolation) was 0.19 % of its region. Nothing repairs them.
 
 ## Run time and memory
 
 One thread, on a machine that was also doing other timing runs. Memory is the peak traced by Python during the matching.
 
-| map | compaction | matching | matching memory | vertices: input / result / per matched state |
+| map | compaction | matching | matching memory | vertices per state |
 |---|---|---|---|---|
-| states | 5 to 15 s | 0.13 s | 4.5 MB | 5,177 / 6,472 / 11,486 |
-| states, flow then compaction | 5 to 6 s | 0.12 s | 4 MB | 5,177 / 4,884 / 9,898 |
-| census, flow then compaction | 19 s | 1.1 s | 23 MB | 32,262 / 11,150 / 36,879 |
+| US states | 5 to 15 s | 0.2 s | 4.5 MB | 11,752 |
+| US states, flow then compaction, released borders | 12 s | 0.15 s | 3.7 MB | 9,169 / 9,195 |
+| census states, flow then compaction | 19 s | 0.6 s | 8 MB | 37,209 |
+| same, parts removed | not recorded | 0.5 s | 8 MB | 36,626 / 31,786 |
 
-The result object would have to keep the final mesh (under 1 MB on these maps) so that the matching can be made on
-demand.
+The result object would have to keep the final mesh of each landmass and its projection (about 1 MB on these maps).
 
-## The questions of the issue
-
-**Which input state is matched?** Both: every input vertex is kept, and the result vertices are added. The input count
-alone is not enough (design B), because the result's curves have more bends than the input has vertices in places.
-
-**Changes of neighbors.** Released borders: the two sides get separate vertices that coincide at the start. Cut arms:
-the input vertices of the arm end up on the edge that cuts it off. Merged parts (#539): **not solved.** Two input
-rings become one output ring; the prototype starts 0.8 % of the map area away from the input on the census map with
-`merge_parts=True`. A single pair of states would need either the joining neck in the first state or a change in the
-number of rings. Proposal: do not offer matched states with `merge_parts` in 3.0.0.
+## Other questions of the issue
 
 **Detail that resampling drops.** Kept: input vertices are in the first state as they are. In the last state they lie on
-the result outline, so they cannot move into crossing positions there.
-
-**Islands, collapsing parts, regions with no area.** Rigid islands translate linearly. Parts that the compaction absorbs
-or removes shrink to a point in the prototype. Regions with a target of zero and holes that close completely were not
-tested; a closing hole would also shrink to a point.
-
-**Sphere.** Not prototyped. The matching could be made in the local projection of each landmass. The added points at
-longitude 180, at the poles and along long edges would then have to be made for each frame after interpolating, so a
-fixed pair of GeoDataFrames would not be enough. Proposal: plane only in 3.0.0.
-
-**Straight interpolation free of overlaps?** Not in general: see above. Proposal: accept the openings and small folds,
-and say so in the documentation. Avoiding the openings needs a middle state at which the released border has become a
-point, which is more than one interpolation.
+the result outline, so they cannot cross there.
 
 **Record intermediate states of a run?** No. Continuation steps and rounds are steps of a solver, each with its own
 mesh, and each pair of them would need the same matching.
 
-**Earlier flow states (`Cartogram.lift_coordinates`).** The matching says, for each vertex, on which input segment it
-lies and where. The same places can be evaluated on any state that has the vertices of the flow result, including lifted
-earlier states. Tested for input, flow, compaction on the census map: interpolating from the original input straight to
-the compacted result gives at most 15 regions with small folds and 0.0002 % overlap. On the US states in longitude and
-latitude the flow run adds vertices before it starts, so the original has to be lifted first; not run.
+**Earlier flow states (`Cartogram.lift_coordinates`).** The matching places each vertex on a segment of the compaction
+input. The same places can be evaluated on any state with the vertices of the flow result, including lifted earlier
+states. Tested with one interpolation, from the original input over a flow cartogram to the compacted result, on the
+census map: 0.0002 % overlap and at most 15 regions with small folds. On US states in longitude and latitude the flow
+run adds vertices before it starts, so the original has to be lifted first; not run.
 
 ## Not tested
 
-The sphere, `allow_split`, `coast_floor`, `min_part_area`, point rows and landmarks, regions with a target of zero,
-holes inside a region that close. The animation was judged from five still frames, not played. Timings are single runs.
+Split parts, `coast_floor`, point rows and landmarks, regions with a target of zero, holes that close completely. The
+animation was judged from five still frames, not played. Timings are single runs.
