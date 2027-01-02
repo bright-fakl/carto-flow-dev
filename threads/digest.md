@@ -17,7 +17,7 @@ Ordered by component (priority if set, then components with unblocked work, then
 ### T-94: Review PR 550: coast_pull scale and automatic targets from flow results
 - Thread: [Release 3.0.0: remaining steps](https://bright-fakl.github.io/carto-flow-dev/threads/release-3-0-0/) [#550](https://github.com/bright-fakl/carto-flow/pull/550)
 - Expected: Review, then press merge.
-- Brief (start; full text on the thread page): PR: TODO (number, title, branch, draft or ready) (TODO: branch and base) What it does: TODO (from the PR body)
+- Brief (start; full text on the thread page): PR: 550, feat/compaction-coast-pull into main, ready, head 4504787 What it does: replaces coast_weight (default 30) by coast_pull (0 to below 1, default 0.6, weight 29.6); a flow cartogram result passed without target_areas is compacted to its intended areas; all parameters after stren...
 
 ## Threads
 
