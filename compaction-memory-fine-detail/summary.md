@@ -2,11 +2,12 @@
 title: "Why compaction memory grows with fine detail"
 description: Which inputs make compact_coverage use much memory, where the memory goes, and remedies with measurements.
 kind: exploration
-status: open
+status: led-to
 topic: compaction
 project: carto-flow
 date: 2026-12-27
 related: sphere-compaction-conic-pole
+closed: 2027-01-02 02:20
 ---
 Exploration only; the library is unchanged. It follows PR [512](https://github.com/bright-fakl/carto-flow/pull/512) (issue [510](https://github.com/bright-fakl/carto-flow/issues/510)). All runs were under a 4.5 GB address space limit.
 

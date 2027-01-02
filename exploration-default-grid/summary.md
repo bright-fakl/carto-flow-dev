@@ -3,11 +3,12 @@ title: Default grid of the flow cartogram: 256 or "auto"
 description: Recommendation: keep 256. "auto" is more accurate on hard inputs (districts by minority population, counties, world), but as a default it raises on the sphere and in morph_geometries, changes results that already converge, and costs up to 17 times the run time and 400 MB more memory. Raising n_iter does nothing on 256.
 kind: exploration
 topic: flow
-status: open
+status: led-to
 date: 2026-12-27 12:30
 before: main @ 9b2f174 (MorphOptions default grid=256, n_iter=500)
 after: not a change; grid="auto" passed as an option
 inputs: US states (49), congressional districts (432), counties (3,108, EPSG:5070), Texas and Northeast counties, world without Antarctica (EPSG:8857), world on the sphere, squares of 1, 2 and 9 regions; NUMBA_NUM_THREADS=2 on a shared machine
+closed: 2027-01-02 02:20
 ---
 
 ## Recommendation

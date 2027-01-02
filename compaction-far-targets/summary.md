@@ -6,6 +6,8 @@ topic: compaction
 project: carto-flow
 date: 2027-01-01
 related: compaction-zero-values, compaction-merge-parts
+status: led-to
+closed: 2027-01-02 02:20
 ---
 Study only; no library code changes. Test case: US states in EPSG:5070 with the latest population as target areas.
 The District of Columbia must grow 117 times, Alaska shrink to 1/73. In the figures a red outline marks a region that

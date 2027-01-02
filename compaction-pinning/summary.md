@@ -7,6 +7,7 @@ project: carto-flow
 base: fix/compaction-zero-values
 date: 2027-01-01
 related: compaction-zero-values
+status: on-hold
 ---
 No pull request. "Today" is the branch of PR 548. Every run listed was checked for proper crossings between any ring
 edges of all regions, for overlaps between regions and for invalid regions.

@@ -243,16 +243,14 @@ Dev reports: this repository. Memory and decisions of earlier sessions are not p
 
 ## 7. Reports
 
-Open on purpose:
+Open on purpose (2027-01-02):
 
 | report | status | next |
 |---|---|---|
 | master-plan | open | this page |
-| sphere-3-0-decisions | open | until G13 to G17 are merged |
-| flow-combined-prescale-study | open | until component scaling is merged |
-| sphere-hex-grid-prototype | open | tiles on the sphere: not decided |
-| flow-prescale-study, flow-designed-density-study | open | to check whether the combined study replaces them |
-| exploration-overview | on-hold | waits for [#75](https://github.com/bright-fakl/carto-flow/issues/75) |
+| compaction-sensitivity | open | until the speed and solver study ([#544](https://github.com/bright-fakl/carto-flow/issues/544)) reports |
+| compaction-pinning | on-hold | replacement not ready |
+| report for [PR 330](https://github.com/bright-fakl/carto-flow/pull/330) | deferred | the PR is on hold |
 
 ## 8. Clean-up
 

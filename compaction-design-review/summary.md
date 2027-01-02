@@ -2,11 +2,12 @@
 title: "Compaction: design review"
 description: Why compaction is slow to finish and sensitive to small changes, a comparison of candidate designs with prototypes, and a recommendation for 3.0.0.
 kind: exploration
-status: open
+status: led-to
 topic: compaction
 project: carto-flow
 date: 2026-12-29
 related: compaction-memory-fine-detail, compaction-memory-fix-520, compaction-redesign-study, compaction-zc2-pr, compaction-followup-study
+closed: 2027-01-02 02:20
 ---
 Study only; the library is unchanged. Prototypes were run on `main`, and on the branch of PR [523](https://github.com/bright-fakl/carto-flow/pull/523) for detailed coasts. In all figures, red is the input outline and a blue frame marks a zoom.
 

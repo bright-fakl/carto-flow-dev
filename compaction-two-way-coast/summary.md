@@ -2,12 +2,13 @@
 title: "Compaction: keeping arms and peninsulas"
 description: Should compaction also measure the coast from the input to the result? Measuring only the input coast that is no longer covered by land keeps arms and peninsulas and does not reopen bays. Prototype, figures and numbers.
 kind: exploration
-status: open
+status: led-to
 topic: compaction
 project: carto-flow
 url: https://github.com/bright-fakl/carto-flow/issues/542
 date: 2026-12-29
 related: compaction-coast-pull, compaction-design-review
+closed: 2027-01-02 02:20
 ---
 Study only; the library is unchanged. In all figures the red line is the input outline, the input is shown beside the results and a blue frame marks a zoom. "main" is the library with PR [541](https://github.com/bright-fakl/carto-flow/pull/541).
 
